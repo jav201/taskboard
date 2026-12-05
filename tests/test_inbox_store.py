@@ -300,9 +300,13 @@ async def _capture(pilot, app):
     return await fx.open_capture(pilot, app)
 
 
-async def _flush_idle(pilot, app, *, require_timer: bool = True):
-    """Stop the pending debounce, invoke its real callback, and let Textual settle."""
+async def _flush_idle(pilot, app, *, require_timer: bool = True,
+                      allow_already_fired: bool = False):
+    """Run the real idle callback and settle, unless an opted-in debounce already fired."""
     view = fx.capture_view(app)
+    if view._timer is None and allow_already_fired:
+        await pilot.pause()
+        return
     if require_timer:
         assert view._timer is not None, "pad change did not schedule the idle flush"
     if view._timer is not None:
@@ -1444,25 +1448,83 @@ def test_TC_4677c_the_cap_holds_on_disk(tmp_path):
     assert os.path.getsize(store) == CAP and store.read_bytes() == before
 
 
-async def test_TC_4677b_the_view_says_the_pad_is_over_the_cap(home):
+async def test_TC_4677b_the_view_says_the_pad_is_over_the_cap(home, monkeypatch):
     """TC-4677b (LLR-4407.37, pilot): a pad of 8 400 000 characters (84 000 lines), idle flush
     → `inbox.json could not be saved: inbox.json would hold <n> bytes, over the 8388608-byte
-    limit, so it was not written`; the file's bytes and `app.inbox.pad` unchanged."""
+    limit, so it was not written`; the file's bytes and `app.inbox.pad` unchanged. Settling an
+    already-fired debounce must not repeat the failed write or warning."""
     fx.build_f(home)
     store = fx.write_store(home, pad="small")
     before = store.read_bytes()
     pad = ("a" * 99 + "\n") * 84_000
     pad = pad[:-1] + "a"
     n = _would_hold(pad)
+    Inbox = _I()
+    write_attempts = []
+    real = Inbox.write_pad
+
+    def spy(self, *a, **k):
+        write_attempts.append(())
+        return real(self, *a, **k)
+    monkeypatch.setattr(Inbox, "write_pad", spy)
     app = fx.open_f_app()
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.set_pad(pilot, app, pad)
-        await _flush_idle(pilot, app)
-        _one(app, f"inbox.json could not be saved: inbox.json would hold {n} bytes, over the "
-                  "8388608-byte limit, so it was not written")
+        view = fx.capture_view(app)
+        if view._timer is not None:
+            view._timer.stop()
+            view._idle()
+            await pilot.pause()
+        assert view._timer is None
+        assert len(write_attempts) == 1
+        warning = (f"inbox.json could not be saved: inbox.json would hold {n} bytes, over the "
+                   "8388608-byte limit, so it was not written")
+        _one(app, warning)
         assert _inbox_of(app).pad == "small"
+        assert store.read_bytes() == before
+        await _flush_idle(pilot, app, allow_already_fired=True)
+        assert len(write_attempts) == 1
+        _one(app, warning)
+        assert _inbox_of(app).pad == "small"
+        assert store.read_bytes() == before
     assert store.read_bytes() == before
+
+
+async def test_TC_4677b_the_opt_in_idle_helper_flushes_a_pending_timer(home, monkeypatch):
+    """Opting in to an already-fired flush must not skip a pending timer: its real callback
+    still runs once and persists the pad."""
+    fx.build_f(home)
+    store = fx.write_store(home, pad="small")
+    Inbox = _I()
+    write_attempts = []
+    real = Inbox.write_pad
+
+    def spy(self, *a, **k):
+        write_attempts.append(())
+        return real(self, *a, **k)
+    monkeypatch.setattr(Inbox, "write_pad", spy)
+    app = fx.open_f_app()
+    async with app.run_test(size=fx.W118) as pilot:
+        await _capture(pilot, app)
+        view = fx.capture_view(app)
+        idle_calls = 0
+        real_idle = view._idle
+
+        def idle_spy():
+            nonlocal idle_calls
+            idle_calls += 1
+            real_idle()
+        monkeypatch.setattr(view, "_idle", idle_spy)
+        await fx.set_pad(pilot, app, "changed")
+        assert view._timer is not None
+        await _flush_idle(pilot, app, allow_already_fired=True)
+        assert view._timer is None
+        assert idle_calls == 1
+        assert len(write_attempts) == 1
+        assert _store(home)["pad"] == "changed"
+    assert _store(home)["pad"] == "changed"
+    assert len(write_attempts) == 1
 
 
 def test_TC_4678_no_copy_kept_is_reported_with_no_backup(tmp_path, monkeypatch):

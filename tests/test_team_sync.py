@@ -334,8 +334,8 @@ async def test_daemon_sync_pulls_foreign_tasks(tmp_path, monkeypatch):
             }), encoding="utf-8"
         )
         app._team_sync_tick()
-        await pilot.pause()
         assert calls == ["sync", "update"]
+        await pilot.pause()
         titles = [t.title for t, _ in app.team_state.foreign_tasks()]
         assert "Ana task" in titles
 
