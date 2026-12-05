@@ -300,6 +300,21 @@ async def _capture(pilot, app):
     return await fx.open_capture(pilot, app)
 
 
+async def _flush_idle(pilot, app, *, require_timer: bool = True,
+                      allow_already_fired: bool = False):
+    """Run the real idle callback and settle, unless an opted-in debounce already fired."""
+    view = fx.capture_view(app)
+    if view._timer is None and allow_already_fired:
+        await pilot.pause()
+        return
+    if require_timer:
+        assert view._timer is not None, "pad change did not schedule the idle flush"
+    if view._timer is not None:
+        view._timer.stop()
+    view._idle()
+    await pilot.pause()
+
+
 def _one(app, text: str, severity: str | None = "warning"):
     got = fx.notified(app, text)
     assert len(got) == 1, f"expected one notice {text!r}, got {fx.messages(app)}"
@@ -747,7 +762,7 @@ async def test_TC_4581b_the_apps_store_is_the_registrys_folders(home):
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.type_text(pilot, "x")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
     assert (home / "inbox.json").exists()
     assert not (p["A"].parent / "inbox.json").exists()
 
@@ -821,7 +836,7 @@ async def test_TC_4584b_the_views_write_keeps_another_windows_entry(home):
         y = _load(p["store"])
         y.write_pad("", record=_e("b", "e1", board=p["C"], project="pv"))
         await fx.type_text(pilot, "x")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
     data = _store(home)
     assert [d["task"] for d in data["dumped"]] == ["e1"] and data["pad"] == "x"
 
@@ -897,7 +912,7 @@ def test_TC_4589_an_unreadable_store_that_cannot_be_kept_is_never_written_over(t
 
 
 async def test_TC_4589b_the_view_says_the_store_was_not_written(home, monkeypatch):
-    """TC-4589b (LLR-4407.9, pilot): typing + 1.3 s → the file's bytes unchanged and the save
+    """TC-4589b (LLR-4407.9, pilot): typing + idle flush → the file's bytes unchanged and the save
     notice holds `was not written`."""
     fx.build_f(home)
     fx.inbox()
@@ -907,7 +922,7 @@ async def test_TC_4589b_the_view_says_the_store_was_not_written(home, monkeypatc
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.type_text(pilot, "x")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
         assert any("was not written" in m for m in fx.messages(app)), fx.messages(app)
     assert (home / "inbox.json").read_bytes() == b"{not json"
 
@@ -959,7 +974,7 @@ async def test_TC_4592b_a_non_boolean_flag_shows_the_notice(home, value):
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.type_text(pilot, "a\n____\n")
-        await pilot.pause(0.3)
+        await pilot.pause()
         assert len(fx.notified(app, DIVIDER_NOTICE)) == 1, fx.messages(app)
 
 
@@ -1076,8 +1091,8 @@ async def test_TC_4597_exiting_writes_an_unwritten_pad(home, how):
 
 
 async def test_TC_4598_an_unchanged_pad_is_never_written(home):
-    """TC-4598 (LLR-4407.18, pilot arms): open, move the cursor, 1.3 s, `esc` → the store's
-    bytes and mtime unchanged; with no store, no file created. NC write on close always:
+    """TC-4598 (LLR-4407.18, pilot arms): open, move the cursor, idle flush, `esc` → the
+    store's bytes and mtime unchanged; with no store, no file created. NC write on close always:
     RED."""
     fx.build_f(home)
     store = fx.write_store(home, pad="a\nb")
@@ -1086,7 +1101,7 @@ async def test_TC_4598_an_unchanged_pad_is_never_written(home):
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.press(pilot, "up", "left")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app, require_timer=False)
         await fx.press(pilot, "escape")
         assert not fx.on_capture(app)
     assert (store.read_bytes(), store.stat().st_mtime_ns) == before
@@ -1096,7 +1111,7 @@ async def test_TC_4598_an_unchanged_pad_is_never_written(home):
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.press(pilot, "left")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app, require_timer=False)
         await fx.press(pilot, "escape")
     assert not store.exists()
 
@@ -1166,7 +1181,7 @@ async def test_TC_4600b_the_views_pad_is_stored_verbatim(home):
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.set_pad(pilot, app, "a\n________\n\nb  ")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
     assert _store(home)["pad"] == "a\n________\n\nb  "
 
 
@@ -1176,7 +1191,7 @@ async def _merged_view(home, pilot, app, p):
     await _capture(pilot, app)
     _load(p["store"]).write_pad("a\n____\nc", record=_e("b", "eb", board=p["C"], project="pv"))
     await fx.set_pad(pilot, app, "a\n____\nb\n____\nd", cursor=(4, 1))
-    await pilot.pause(1.3)
+    await _flush_idle(pilot, app)
 
 
 async def test_TC_4601_a_union_replaces_the_pads_text(home):
@@ -1216,8 +1231,8 @@ def test_TC_4603_a_failed_write_keeps_the_pad_and_entries(tmp_path, monkeypatch)
 
 
 async def test_TC_4603b_the_view_says_the_save_failed(home, monkeypatch):
-    """TC-4603b (LLR-4407.23, pilot): a held lock, `x` typed, LOCK_WAIT + 1.3 s → a notice
-    starting `inbox.json could not be saved: ` holding `is busy`; the pad keeps `x`;
+    """TC-4603b (LLR-4407.23, pilot): a held lock, `x` typed, idle flush → a notice starting
+    `inbox.json could not be saved: ` holding `is busy`; the pad keeps `x`;
     `dumped` unchanged."""
     p = fx.build_f(home)
     app = fx.open_f_app()
@@ -1225,7 +1240,7 @@ async def test_TC_4603b_the_view_says_the_save_failed(home, monkeypatch):
         await _capture(pilot, app)
         _hold_lock(p["store"], monkeypatch)
         await fx.type_text(pilot, "x")
-        await pilot.pause(2.0)
+        await _flush_idle(pilot, app)
         got = [m for m in fx.messages(app) if m.startswith("inbox.json could not be saved: ")]
         assert got and "is busy" in got[0], fx.messages(app)
         assert _pad(app) == "x" and _inbox_of(app).dumped == []
@@ -1271,7 +1286,7 @@ async def test_TC_4605_a_second_esc_closes_unless_a_key_came_between(home, monke
 
 async def test_TC_4607_the_view_writes_no_board_and_no_other_store(home):
     """TC-4607 (LLR-4407.27): sha256 of both board files, both histories, `people.json` and
-    `marks.json` equal before `n` and after typing + 1.3 s + `esc` (6/6). NC
+    `marks.json` equal before `n` and after typing + idle flush + `esc` (6/6). NC
     `app.board.save()` on open: RED."""
     p = fx.build_f(home)
     app = fx.open_f_app()
@@ -1280,7 +1295,7 @@ async def test_TC_4607_the_view_writes_no_board_and_no_other_store(home):
         before = fx.shas(p)
         await fx.open_capture(pilot, app)
         await fx.type_text(pilot, "abc")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
         await fx.press(pilot, "escape")
         assert fx.shas(p) == before
     assert _store(home)["pad"] == "abc"
@@ -1433,25 +1448,83 @@ def test_TC_4677c_the_cap_holds_on_disk(tmp_path):
     assert os.path.getsize(store) == CAP and store.read_bytes() == before
 
 
-async def test_TC_4677b_the_view_says_the_pad_is_over_the_cap(home):
-    """TC-4677b (LLR-4407.37, pilot): a pad of 8 400 000 characters (84 000 lines), 1.3 s →
-    `inbox.json could not be saved: inbox.json would hold <n> bytes, over the 8388608-byte
-    limit, so it was not written`; the file's bytes and `app.inbox.pad` unchanged."""
+async def test_TC_4677b_the_view_says_the_pad_is_over_the_cap(home, monkeypatch):
+    """TC-4677b (LLR-4407.37, pilot): a pad of 8 400 000 characters (84 000 lines), idle flush
+    → `inbox.json could not be saved: inbox.json would hold <n> bytes, over the 8388608-byte
+    limit, so it was not written`; the file's bytes and `app.inbox.pad` unchanged. Settling an
+    already-fired debounce must not repeat the failed write or warning."""
     fx.build_f(home)
     store = fx.write_store(home, pad="small")
     before = store.read_bytes()
     pad = ("a" * 99 + "\n") * 84_000
     pad = pad[:-1] + "a"
     n = _would_hold(pad)
+    Inbox = _I()
+    write_attempts = []
+    real = Inbox.write_pad
+
+    def spy(self, *a, **k):
+        write_attempts.append(())
+        return real(self, *a, **k)
+    monkeypatch.setattr(Inbox, "write_pad", spy)
     app = fx.open_f_app()
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.set_pad(pilot, app, pad)
-        await pilot.pause(1.5)
-        _one(app, f"inbox.json could not be saved: inbox.json would hold {n} bytes, over the "
-                  "8388608-byte limit, so it was not written")
+        view = fx.capture_view(app)
+        if view._timer is not None:
+            view._timer.stop()
+            view._idle()
+            await pilot.pause()
+        assert view._timer is None
+        assert len(write_attempts) == 1
+        warning = (f"inbox.json could not be saved: inbox.json would hold {n} bytes, over the "
+                   "8388608-byte limit, so it was not written")
+        _one(app, warning)
         assert _inbox_of(app).pad == "small"
+        assert store.read_bytes() == before
+        await _flush_idle(pilot, app, allow_already_fired=True)
+        assert len(write_attempts) == 1
+        _one(app, warning)
+        assert _inbox_of(app).pad == "small"
+        assert store.read_bytes() == before
     assert store.read_bytes() == before
+
+
+async def test_TC_4677b_the_opt_in_idle_helper_flushes_a_pending_timer(home, monkeypatch):
+    """Opting in to an already-fired flush must not skip a pending timer: its real callback
+    still runs once and persists the pad."""
+    fx.build_f(home)
+    store = fx.write_store(home, pad="small")
+    Inbox = _I()
+    write_attempts = []
+    real = Inbox.write_pad
+
+    def spy(self, *a, **k):
+        write_attempts.append(())
+        return real(self, *a, **k)
+    monkeypatch.setattr(Inbox, "write_pad", spy)
+    app = fx.open_f_app()
+    async with app.run_test(size=fx.W118) as pilot:
+        await _capture(pilot, app)
+        view = fx.capture_view(app)
+        idle_calls = 0
+        real_idle = view._idle
+
+        def idle_spy():
+            nonlocal idle_calls
+            idle_calls += 1
+            real_idle()
+        monkeypatch.setattr(view, "_idle", idle_spy)
+        await fx.set_pad(pilot, app, "changed")
+        assert view._timer is not None
+        await _flush_idle(pilot, app, allow_already_fired=True)
+        assert view._timer is None
+        assert idle_calls == 1
+        assert len(write_attempts) == 1
+        assert _store(home)["pad"] == "changed"
+    assert _store(home)["pad"] == "changed"
+    assert len(write_attempts) == 1
 
 
 def test_TC_4678_no_copy_kept_is_reported_with_no_backup(tmp_path, monkeypatch):
@@ -1575,7 +1648,7 @@ def _raise_on_store(real):
 
 async def test_TC_4681b_the_view_retries_the_pending_record(home, monkeypatch):
     """TC-4681b (LLR-4407.41, pilot): after the failed dump of N2, a new note `x` typed and
-    1.3 s → the stored pad is N1|x, `dumped` holds N2's entry, `pending` empty."""
+    idle-flushed → the stored pad is N1|x, `dumped` holds N2's entry, `pending` empty."""
     p = _pilot_store(home)
     app = fx.open_f_app()
     async with app.run_test(size=fx.W118) as pilot:
@@ -1584,7 +1657,7 @@ async def test_TC_4681b_the_view_retries_the_pending_record(home, monkeypatch):
         pad.move_cursor(pad.document.end)
         await pilot.pause()
         await fx.type_text(pilot, "\n____\nx")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
         data = _store(home)
         assert data["pad"] == _pad(app) == fx.N1 + "\n____\nx"
         assert [d["text"] for d in data["dumped"]] == [fx.N2]
@@ -1643,15 +1716,15 @@ def test_TC_4683_a_lone_surrogate_in_the_store_makes_it_unreadable(tmp_path):
 
 
 async def test_TC_4683b_typing_over_a_surrogate_store_raises_nothing(home):
-    """TC-4683b (LLR-4407.43, pilot): such a store, `x` typed, 1.3 s → the app still runs and
-    the store holds pad `x`."""
+    """TC-4683b (LLR-4407.43, pilot): such a store, `x` typed and idle-flushed → the app still
+    runs and the store holds pad `x`."""
     fx.build_f(home)
     fx.write_store(home, raw='{"version": 1, "pad": "a\\ud800b", "dumped": []}')
     app = fx.open_f_app()
     async with app.run_test(size=fx.W118) as pilot:
         await _capture(pilot, app)
         await fx.type_text(pilot, "x")
-        await pilot.pause(1.3)
+        await _flush_idle(pilot, app)
         assert fx.on_capture(app)
     assert _store(home)["pad"] == "x"
 

@@ -627,6 +627,11 @@ def date_chip(task: Task, today: date, board: Board) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 # frame helpers (all take the OUTER width `w`)
 # ---------------------------------------------------------------------------
+@functools.lru_cache(maxsize=256)
+def _strip_success(markup: str) -> str:
+    return Text.from_markup(markup, emoji=False).plain
+
+
 def _strip(markup: str) -> str:
     r"""The visible text of a markup row — rich's own parse, never a regex.
 
@@ -640,7 +645,7 @@ def _strip(markup: str) -> str:
     shortcode to a 2-cell glyph inside the measure while the painters priced
     it as 5 literal cells (the test_cells width law)."""
     try:
-        return Text.from_markup(markup, emoji=False).plain
+        return _strip_success(markup)
     except Exception:
         return markup
 
@@ -5059,18 +5064,20 @@ def render_team_filter_chrome(active: str) -> str:
 
 
 def _member_tasks_for_filter(board: Board, team_state: TeamState,
-                             uid: str, team_filter: str):
+                             uid: str, team_filter: str, foreign_tasks=None):
     """The tasks that belong to ``uid`` after applying the classification filter.
 
     The operator's own tasks come from the local ``board``; everyone else's come
-    from ``team_state.foreign_tasks()`` filtered by owner.  The filter semantics
-    are documented in ``render_team_filter_chrome``.
+    from the render pass's foreign-task snapshot filtered by owner.  The filter
+    semantics are documented in ``render_team_filter_chrome``.
     """
     team_ids = team_state.team_project_ids()
     if uid == team_state.user_id:
         tasks = list(board.tasks)
     else:
-        tasks = [t for t, owner in team_state.foreign_tasks() if owner == uid]
+        if foreign_tasks is None:
+            foreign_tasks = team_state.foreign_tasks()
+        tasks = [t for t, owner in foreign_tasks if owner == uid]
     if team_filter == "todo":
         return tasks
     if team_filter == "equipo":
@@ -5142,6 +5149,7 @@ def render_standup(board, show_archived, selected_id, today=None,
 
     names = team_state.member_names()
     hues = team_state.member_hues()
+    foreign_tasks = team_state.foreign_tasks()
     max_load = 5
     load_bar_w = max_load
 
@@ -5151,7 +5159,8 @@ def render_standup(board, show_archived, selected_id, today=None,
         hue = hues.get(uid, "mut")
         is_self = uid == team_state.user_id
 
-        tasks = _member_tasks_for_filter(board, team_state, uid, team_filter)
+        tasks = _member_tasks_for_filter(board, team_state, uid, team_filter,
+                                         foreign_tasks=foreign_tasks)
         open_tasks = [t for t in tasks if not board.is_done(t)]
         load = min(len(open_tasks), max_load)
         bar = "▰" * load + "▱" * (max_load - load)
@@ -5245,6 +5254,7 @@ def render_people(board, show_archived, selected_id, today=None,
 
     names = team_state.member_names()
     hues = team_state.member_hues()
+    foreign_tasks = team_state.foreign_tasks()
     prefix_w = 2
 
     for member in roster:
@@ -5253,7 +5263,8 @@ def render_people(board, show_archived, selected_id, today=None,
         hue = hues.get(uid, "mut")
         is_self = uid == team_state.user_id
 
-        tasks = _member_tasks_for_filter(board, team_state, uid, team_filter)
+        tasks = _member_tasks_for_filter(board, team_state, uid, team_filter,
+                                         foreign_tasks=foreign_tasks)
         tasks = sort_by_due(tasks)
 
         if uid == team_state.user_id:
@@ -8535,8 +8546,6 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
                  height: int = 0, *, team_state: TeamState | None = None) -> Text:
     """The in-app team setup screen.  It edits a staged copy of the team
     configuration; nothing on disk changes until `ctrl+s` commits."""
-    from .team_sync import probe_setup_health
-
     w = _clamp_width(width)
     state = setup_state or {}
     enabled = bool(state.get("enabled"))
@@ -8547,7 +8556,11 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
     roster = state.get("roster", [])
     cursor_section = state.get("cursor_section", 0)
     cursor_row = state.get("cursor_row", 0)
-    checks = probe_setup_health(state, team_state)
+    if "health" in state:
+        checks = state["health"]
+    else:
+        from .team_sync import probe_setup_health
+        checks = probe_setup_health(state, team_state)
 
     # Header
     lines: list[Text] = []
@@ -8695,9 +8708,11 @@ def nav_model(mode, board, show_archived, today=None, width: int = 68,
         if team_state is None:
             return []
         ids: list[str] = []
+        foreign_tasks = team_state.foreign_tasks()
         for member in team_state.roster():
             uid = member["id"]
-            tasks = _member_tasks_for_filter(board, team_state, uid, team_filter)
+            tasks = _member_tasks_for_filter(board, team_state, uid, team_filter,
+                                             foreign_tasks=foreign_tasks)
             tasks = sort_by_due(tasks)
             ids.extend(t.id for t in tasks)
         return [ids]

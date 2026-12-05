@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -292,7 +293,7 @@ async def test_first_run_team_mode_prompts_identity_and_syncs(tmp_path):
     assert "Ana task" in titles
 
 
-async def test_daemon_sync_pulls_foreign_tasks(tmp_path):
+async def test_daemon_sync_pulls_foreign_tasks(tmp_path, monkeypatch):
     shared_dir = tmp_path / "shared"
     _write_team(shared_dir)
     board_path = tmp_path / "board.json"
@@ -301,11 +302,28 @@ async def test_daemon_sync_pulls_foreign_tasks(tmp_path):
     board.settings["team_user_id"] = "jav"
     board.save()
 
-    app = TaskboardApp(board_path=str(board_path), team_sync_interval=0.01)
+    app = TaskboardApp(board_path=str(board_path), team_sync_interval=3600.0)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()
         assert app.team_state is not None
         assert app.team_state.foreign_tasks() == []
+        assert app._team_timer is not None
+        app._team_timer.stop()
+
+        calls = []
+        real_sync = app._run_team_sync
+        real_refresh = app.refresh_view
+
+        def sync():
+            calls.append("sync")
+            real_sync()
+
+        def refresh():
+            calls.append("update")
+            real_refresh()
+
+        monkeypatch.setattr(app, "_run_team_sync", sync)
+        monkeypatch.setattr(app, "refresh_view", refresh)
 
         # teammate pushes after the app is already running
         (shared_dir / "board.ana.json").write_text(
@@ -315,9 +333,38 @@ async def test_daemon_sync_pulls_foreign_tasks(tmp_path):
                 "tasks": [{"title": "Ana task", "project_id": "web", "phase": "Doing"}],
             }), encoding="utf-8"
         )
-        await pilot.pause(0.05)
+        app._team_sync_tick()
+        assert calls == ["sync", "update"]
+        await pilot.pause()
         titles = [t.title for t, _ in app.team_state.foreign_tasks()]
         assert "Ana task" in titles
+
+
+async def test_daemon_timer_invokes_sync_tick(tmp_path, monkeypatch):
+    shared_dir = tmp_path / "shared"
+    _write_team(shared_dir)
+    board_path = tmp_path / "board.json"
+    board = Board.load(str(board_path))
+    board.settings["team_shared_dir"] = str(shared_dir)
+    board.settings["team_user_id"] = "jav"
+    board.save()
+
+    app = TaskboardApp(board_path=str(board_path), team_sync_interval=0.01)
+    fired = asyncio.Event()
+    ticks = 0
+    real_tick = app._team_sync_tick
+
+    def tick():
+        nonlocal ticks
+        ticks += 1
+        app._team_timer.stop()
+        real_tick()
+        fired.set()
+
+    monkeypatch.setattr(app, "_team_sync_tick", tick)
+    async with app.run_test(size=(120, 40)):
+        await asyncio.wait_for(fired.wait(), timeout=1.0)
+    assert ticks == 1
 
 
 def test_team_mode_off_when_no_shared_dir(tmp_path):

@@ -24,14 +24,15 @@ on:
 
 jobs:
   suite:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ["ubuntu-latest", "windows-latest"]
         # the floor `pyproject.toml` declares. It said 3.10 and the first CI run
         # proved that false -- `textual-image` needs >=3.12 and pip refused to
         # install at all. The floor is now 3.12 and this matrix is what keeps
-        # the two honest with each other.
+        # the two honest with each other on both operating systems.
         python-version: ["3.12"]
 
     steps:

@@ -28,9 +28,11 @@ views over one JSON board, with optional team sync through a shared folder.
 ## Requirements
 
 - Python **3.12 or newer** (`requires-python = ">=3.12"`).
-- **Windows first.** It is built and used on Windows; opening raw image files uses
-  `os.startfile`, which is Windows-only. The clipboard code has macOS and Linux branches, but
-  those platforms are not tested here.
+- **Windows, macOS and Linux.** Raw image files open with the OS default handler:
+  `os.startfile` on Windows, and a local `file://` URI through Python's `webbrowser` on macOS
+  and Linux.
+- **Linux clipboard helper.** Text copy/paste requires either `xclip` or `xsel` on `PATH`;
+  install one with your distribution's package manager.
 - Built and verified against **Textual 8.2.8 / rich 15.0.0** (pinned in `requirements.txt`).
   The install pulls in every runtime dependency (`textual`, `tzdata`, `pillow`,
   `textual-image`).
@@ -421,8 +423,10 @@ Everything lives under `~/.taskboard/` (or beside the file you pass with `--boar
 | `marks.json.corrupt` | A copy of an unreadable `marks.json`, kept before the app starts with no classes |
 | `open/` | One small file per window per open board (when it opened, its process id), removed when the window leaves the board; another window opening the same board says so once |
 
-Never commit a real board: the repo's pre-commit hook (`tools/precommit_privacy.py`) refuses
-files that carry your board's text.
+Never commit a real board: the repo's pre-commit hook refuses files that carry your board's
+text. Turn it on once per clone with `git config core.hooksPath .githooks` (see
+[the privacy hook](RUN.md#the-privacy-hook)). Git checks out `.githooks/pre-commit` executable;
+it dispatches to `tools/precommit_privacy.py`.
 
 ## Command line
 
@@ -439,7 +443,8 @@ files that carry your board's text.
 ## Development
 
 See [`RUN.md`](RUN.md) for the environment, the test suite and the privacy hook. CI runs the
-suite on pushes to `main` and on pull requests (`.github/workflows/ci.yml`).
+same Python 3.12 suite on Ubuntu and Windows, without fail-fast cancellation, on pushes to
+`main` and on pull requests (`.github/workflows/ci.yml`).
 
 ```
 taskboard/
@@ -475,6 +480,5 @@ once on load.
 
 ## Limitations
 
-- Raw image opening is Windows-only; macOS and Linux are untested.
 - The Standup and People views need team mode.
 - A real board is never part of this repo; the screenshots use the seeded demo data.

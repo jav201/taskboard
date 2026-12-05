@@ -2,4 +2,7 @@
 # Refuses a commit whose STAGED content carries the operator's board data.
 # Logic lives in tools/precommit_privacy.py so it can be tested; this file is
 # only the wiring. Enable with:  git config core.hooksPath .githooks
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "$(git rev-parse --show-toplevel)/tools/precommit_privacy.py"
+fi
 exec python "$(git rev-parse --show-toplevel)/tools/precommit_privacy.py"

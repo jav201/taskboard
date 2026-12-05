@@ -2356,6 +2356,8 @@ class TaskboardApp(App):
         self._gantt_group: str | None = None
         self._gantt_previous: str | None = None
         self._tick_n = 0                 # drives the gantt flow packet
+        self._grid_refresh_pending = False
+        self._grid_rendered_date: date | None = None
         self._last_history_error: str | None = None  # suppress duplicate warnings
         self.team_sync_interval = team_sync_interval
         self.team_state: TeamState | None = None
@@ -2514,6 +2516,22 @@ class TaskboardApp(App):
     def action_boards(self) -> None:
         """`B`: the home."""
         self.push_screen(BoardsHome())
+
+    def pop_screen(self):
+        uncovering_grid = (len(self.screen_stack) == 2
+                           and isinstance(self.screen, BoardsHome)
+                           and self.view_mode == "swimlanes"
+                           and self.lanes_presentation == "grid")
+        result = super().pop_screen()
+        if uncovering_grid:
+            self._grid_refresh_pending = True
+            self.call_next(self._refresh_uncovered_grid)
+        return result
+
+    def _refresh_uncovered_grid(self) -> None:
+        if self._grid_refresh_pending and len(self.screen_stack) == 1:
+            self.refresh_view()
+        self._grid_refresh_pending = False
 
     def _bring(self, kind: type, make) -> None:
         """The screen of `kind` on top: the one already on the stack, the screens over
@@ -2890,6 +2908,7 @@ class TaskboardApp(App):
             return
         try:
             self._run_team_sync()
+            self._refresh_setup_health()
             self.refresh_view()
         except Exception as exc:
             self.notify(f"Team sync failed: {exc}", title="Team sync",
@@ -2952,6 +2971,11 @@ class TaskboardApp(App):
             "cursor_row": 0,
         }
 
+    def _refresh_setup_health(self) -> None:
+        if self._setup_state is not None:
+            self._setup_state["health"] = probe_setup_health(
+                self._setup_state, self.team_state)
+
     # ---- clock -------------------------------------------------------------
     def _tick(self) -> None:
         ribbons = self.query("#ribbon")
@@ -2961,8 +2985,14 @@ class TaskboardApp(App):
         if self._tick_n % 30 == 0 and self._presence is not None and not renew(self._presence):
             # the marker went (removed by hand, or as stale by another window): back
             self._presence = announce(self.board.path, datetime.now())
-        if self.view_mode in ("gantt", "swimlanes"):
-            # gantt: advance the flow packet. lanes: breathe the today rule.
+        if self.view_mode == "swimlanes" and self.lanes_presentation == "grid":
+            today = date.today()
+            if today != self._grid_rendered_date and len(self.screen_stack) == 1:
+                self._repaint_flow()
+                self._grid_rendered_date = today
+        elif self.view_mode == "gantt" or (self.view_mode == "swimlanes"
+                                           and self.lanes_presentation != "grid"):
+            # gantt: advance the flow packet. waves: breathe the today rule.
             # Both keep scroll and selection exactly where they were.
             self._repaint_flow()
 
@@ -4161,6 +4191,7 @@ class TaskboardApp(App):
             self.focused_project_id = None
 
     def refresh_view(self) -> None:
+        self._grid_refresh_pending = False
         self._validate_focus()
         self._select_first()
         self._track_gantt_group()
@@ -4189,6 +4220,8 @@ class TaskboardApp(App):
                               team_filter=self.team_filter,
                               setup_state=self._setup_state)
         board_widget.update(content)
+        if self.view_mode == "swimlanes" and self.lanes_presentation == "grid":
+            self._grid_rendered_date = date.today()
         self._scroll_selected_into_view()
         self._heal_selection_after_repaint()
 
@@ -4244,6 +4277,7 @@ class TaskboardApp(App):
         if mode == "setup":
             self._pre_setup_view = self.view_mode
             self._setup_state = self._stage_setup_state()
+            self._refresh_setup_health()
         self.view_mode = mode
         self._refresh_keybar()      # the bar states the CURRENT view's keys
         self.refresh_view()
@@ -4314,6 +4348,7 @@ class TaskboardApp(App):
                 self._run_team_sync()
 
         self.board.save()
+        self._refresh_setup_health()
         self._setup_state = None
         self.view_mode = self._pre_setup_view
         self._refresh_keybar()
@@ -4372,6 +4407,7 @@ class TaskboardApp(App):
         if value is None or self._setup_state is None:
             return
         self._setup_state["shared_dir"] = value.strip()
+        self._refresh_setup_health()
         self.refresh_view()
 
     def _clamp_interval(self, value: str | None) -> int | None:
@@ -4391,6 +4427,7 @@ class TaskboardApp(App):
         if minutes is None:
             return
         self._setup_state["interval_minutes"] = minutes
+        self._refresh_setup_health()
         self.refresh_view()
 
     def _on_setup_project_name_edited(self, idx: int, value: str | None) -> None:
@@ -4399,6 +4436,7 @@ class TaskboardApp(App):
         projects = self._setup_state.get("projects", [])
         if 0 <= idx < len(projects):
             projects[idx]["name"] = value.strip() or projects[idx].get("id", "")
+            self._refresh_setup_health()
             self.refresh_view()
 
     def _on_setup_member_name_edited(self, idx: int, value: str | None) -> None:
@@ -4407,6 +4445,7 @@ class TaskboardApp(App):
         roster = self._setup_state.get("roster", [])
         if 0 <= idx < len(roster):
             roster[idx]["name"] = value.strip() or roster[idx].get("id", "")
+            self._refresh_setup_health()
             self.refresh_view()
 
     def action_setup_toggle(self) -> None:
@@ -4416,6 +4455,7 @@ class TaskboardApp(App):
         section, row, _ = self._setup_cursor_item()
         if section == "equipo" and row == 0:
             self._setup_state["enabled"] = not self._setup_state.get("enabled", False)
+            self._refresh_setup_health()
         elif section == "equipo" and row == 4:
             # cycle identity through roster + None
             roster = self._setup_state.get("roster", [])
@@ -4426,10 +4466,12 @@ class TaskboardApp(App):
             except ValueError:
                 nxt = ids[0] if ids else None
             self._setup_state["user_id"] = nxt
+            self._refresh_setup_health()
         elif section == "proyectos":
             projects = self._setup_state.get("projects", [])
             if 0 <= row < len(projects):
                 projects[row]["shared"] = not projects[row].get("shared", False)
+                self._refresh_setup_health()
         self.refresh_view()
 
     def action_setup_add(self) -> None:
@@ -4454,6 +4496,7 @@ class TaskboardApp(App):
                         severity="warning", markup=False)
             return
         roster.append({"id": uid, "name": uid, "hue": "mut"})
+        self._refresh_setup_health()
         self.refresh_view()
 
     def _on_setup_project_added(self, value: str | None) -> None:
@@ -4468,6 +4511,7 @@ class TaskboardApp(App):
         from .models import PROJECT_COLORS
         projects.append({"id": pid, "name": pid, "color": PROJECT_COLORS[0],
                          "status": "on_track", "template": "", "shared": False})
+        self._refresh_setup_health()
         self.refresh_view()
 
     def action_setup_remove(self) -> None:
@@ -4483,12 +4527,14 @@ class TaskboardApp(App):
                 if self._setup_state.get("user_id") == removed.get("id"):
                     self._setup_state["user_id"] = None
                 self._setup_state["cursor_row"] = max(0, row - 1)
+                self._refresh_setup_health()
                 self.refresh_view()
         elif section == "proyectos":
             projects = self._setup_state.get("projects", [])
             if 0 <= row < len(projects):
                 projects.pop(row)
                 self._setup_state["cursor_row"] = max(0, row - 1)
+                self._refresh_setup_health()
                 self.refresh_view()
 
     def action_team_filter_cycle(self) -> None:
@@ -4899,8 +4945,9 @@ class TaskboardApp(App):
         """Open a local image path in the OS viewer, gated for safety (C-6).
 
         Only an EXISTING regular file whose extension is in the image allowlist
-        is passed to os.startfile; UNC and file:// paths are refused; any
-        os-level failure is swallowed so a keypress never crashes the app."""
+        is opened with the OS handler; UNC and file:// paths are refused; any
+        OS-level or URI-conversion failure is swallowed so a keypress never
+        crashes the app."""
         if ref.startswith(("\\\\", "//")):          # UNC path -> refuse (F3)
             return
         if ref.lower().startswith("file://"):       # file URL -> refuse (F3)
@@ -4910,8 +4957,11 @@ class TaskboardApp(App):
         if not os.path.isfile(ref):                 # must be an existing file (F3)
             return
         try:
-            os.startfile(ref)                       # Windows-only (DD-4)
-        except OSError:
+            if hasattr(os, "startfile"):
+                os.startfile(ref)                   # Windows (DD-4)
+            else:
+                webbrowser.open(Path(ref).resolve().as_uri())
+        except (OSError, ValueError):
             pass
 
     # ---- project -----------------------------------------------------------

@@ -115,8 +115,12 @@ def file_lock(path, label: str | None = None):
     while True:
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except (FileExistsError, PermissionError):
-            fd = None   # PermissionError: Windows, while another instance removes it
+        except FileExistsError:
+            fd = None
+        except PermissionError:
+            if os.name != "nt":
+                raise
+            fd = None   # Windows, while another instance removes it
         if fd is not None:
             try:
                 os.write(fd, token)

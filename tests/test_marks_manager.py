@@ -32,7 +32,7 @@ from textual.widgets import Input, Select
 
 import milestone_marks_fixture as fx
 from taskboard import app as app_module
-from taskboard import keymap, modals, views
+from taskboard import keymap, modals, models, views
 from taskboard.app import BoardsHome, MarksManager, TaskboardApp
 from taskboard.marks import MARKS_NAME
 
@@ -49,7 +49,7 @@ class _Today(date):
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
-    for mod in (app_module, modals, views):
+    for mod in (app_module, modals, models, views):
         monkeypatch.setattr(mod, "date", _Today)
     return tmp_path / ".taskboard"
 
