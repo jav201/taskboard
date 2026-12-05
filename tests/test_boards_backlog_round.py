@@ -168,15 +168,16 @@ def test_TC_2409_the_markers(home, monkeypatch):
     """TC-2409: two announces are two files; another window's fresh marker counts,
     one 121 s old (or 121 s in the future) is removed, 119 s counts; a marker of the
     wrong shape counts with no time; a directory and a foreign name are left alone;
-    `withdraw` removes only its own; a failed create or write leaves nothing; two
-    spellings of one file share one pattern."""
+    `withdraw` removes only its own; a failed create or write leaves nothing; on Windows,
+    two spellings of one file share one pattern."""
     p = home / "b" / "board.json"
     a, b = boards.announce(p, NOW), boards.announce(p, NOW)
     assert a and b and a != b and a.parent == home / "open"
     assert json.loads(a.read_text(encoding="utf-8"))["since"] == "2026-10-20T09:30"
     assert boards.open_elsewhere(p, a) == [NOW]
     rel = Path(os.path.relpath(p, Path.cwd())) if p.drive == Path.cwd().drive else p
-    assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+    if os.name == "nt":
+        assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
     assert boards.open_elsewhere(rel, a) == [NOW]
     _age(b, 121)
     assert boards.open_elsewhere(p, a) == [] and not b.exists()

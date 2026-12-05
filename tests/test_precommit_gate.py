@@ -142,6 +142,34 @@ def test_the_hook_wired_in_this_repo_points_at_the_script():
         f"core.hooksPath is {got!r}; run: git config core.hooksPath .githooks")
 
 
+def test_the_tracked_hook_is_executable_for_linux():
+    """Linux executes the hook itself, so the mode stored by Git must carry the
+    executable bit; a working shebang and correct hooksPath cannot fix 100644."""
+    entry = subprocess.run(
+        ["git", "ls-files", "-s", "--", ".githooks/pre-commit"], cwd=ROOT,
+        capture_output=True, text=True, check=True).stdout.strip()
+    assert entry, "the pre-commit hook is not tracked"
+    mode = entry.split(maxsplit=1)[0]
+    assert mode == "100755", (
+        f"Git will check the hook out as {mode}; set it with: "
+        "git update-index --chmod=+x .githooks/pre-commit")
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux system-python dispatch")
+def test_git_hook_run_uses_system_python3_without_a_virtualenv(board, tmp_path):
+    """The real Git dispatch must work with system python3 and no `python` on
+    PATH. A separate empty index keeps this integration probe away from the
+    developer's staged work."""
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "TASKBOARD_BOARD": str(board),
+        "GIT_INDEX_FILE": str(tmp_path / "empty-index"),
+    }
+    r = subprocess.run(["git", "hook", "run", "pre-commit"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"stdout: {r.stdout}\nstderr: {r.stderr}"
+
+
 # --------------------------------------------------------------------------- #
 # the CI gate — the half of the protection that a fresh clone cannot skip
 # --------------------------------------------------------------------------- #
@@ -149,12 +177,15 @@ def test_ci_actually_runs_the_suite_and_enables_the_hooks():
     """A workflow that stops invoking the suite is a green tick over nothing,
     and nothing else in the repository would notice.
 
-    Two claims, both load-bearing:
+    Four claims, all load-bearing:
       * it RUNS pytest — otherwise CI enforces no law at all;
       * it sets `core.hooksPath` — CI is a fresh clone every time, so without
         that step `test_the_hook_wired_in_this_repo_points_at_the_script` fails
         there and the obvious "fix" is to weaken that law instead of doing the
-        setup it exists to demand.
+        setup it exists to demand;
+      * the same job runs on Linux and Windows;
+      * fail-fast is off, so one platform's failure cannot cancel the other's
+        evidence.
 
     Parsed as YAML rather than grepped, so a command mentioned in a comment
     cannot satisfy it."""
@@ -165,7 +196,13 @@ def test_ci_actually_runs_the_suite_and_enables_the_hooks():
     wf = ROOT / ".github" / "workflows" / "ci.yml"
     assert wf.is_file(), "the CI workflow is gone"
     spec = yaml.safe_load(wf.read_text(encoding="utf-8"))
-    runs = [s.get("run", "") for s in spec["jobs"]["suite"]["steps"]]
+    suite = spec["jobs"]["suite"]
+    strategy = suite["strategy"]
+    matrix = strategy["matrix"]
+    assert matrix.get("os") == ["ubuntu-latest", "windows-latest"], matrix
+    assert suite.get("runs-on") == "${{ matrix.os }}", suite.get("runs-on")
+    assert strategy.get("fail-fast") is False, strategy
+    runs = [s.get("run", "") for s in suite["steps"]]
     # INVOKED, not merely mentioned. `any("pytest" in r)` was the first version
     # and a mutation replacing the step with `echo 'no pytest here'` SURVIVED
     # it — the word was in the string, so the substring test was satisfied by a
@@ -177,9 +214,8 @@ def test_ci_actually_runs_the_suite_and_enables_the_hooks():
 
 
 def test_ci_tests_the_python_floor_the_project_promises():
-    """`pyproject.toml` says >= 3.10. A gate that only exercises the version on
-    the author's machine does not test that promise, and the promise is what a
-    fresh clone relies on."""
+    """`pyproject.toml` says >= 3.12. A gate that does not exercise that floor
+    does not test the promise a fresh clone relies on."""
     import re
     import yaml
     floor = re.search(r'requires-python\s*=\s*">=\s*([\d.]+)"',

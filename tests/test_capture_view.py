@@ -191,6 +191,15 @@ async def dump_at(pilot, app, row: int, col: int = 0, key: str = "alt+d"):
     await pilot.pause(0.1)
 
 
+async def flush_capture(pilot, app):
+    """Run the real debounce callback now, cancelling its pending timer."""
+    view = fx.capture_view(app)
+    assert view._timer is not None, "pad change did not schedule the idle flush"
+    view._timer.stop()
+    view._idle()
+    await pilot.pause()
+
+
 def row_of(text: str, needle: str) -> int:
     """The pad row index of the first line starting with `needle`."""
     for i, line in enumerate(text.split("\n")):
@@ -642,9 +651,9 @@ async def test_TC_4445_a_stored_flag_keeps_the_notice_away(home):
 
 
 async def test_TC_4446c_a_long_divider_is_kept_as_typed(home):
-    """TC-4446c (LLR-4402.16, pilot): `______` typed → the pad text and the stored `pad` both hold
-    `______` (the rule is a rendering; the text is what the owner typed). NC: normalised to
-    `____`."""
+    """TC-4446c (LLR-4402.16, pilot): `______` typed → after the real store-write debounce, the
+    pad text and the stored `pad` both hold `______` (the rule is a rendering; the text is what
+    the owner typed). NC: normalised to `____`."""
     async with capture(home) as (app, pilot, p):
         await fx.type_text(pilot, "a\n______\nb")
         await pilot.pause(1.3)
@@ -821,9 +830,10 @@ async def test_TC_4480_boards_not_read_are_named_in_the_head(home, extra, tail):
 
 async def test_TC_4481_a_notes_hits_are_computed_once_per_distinct_text(home, monkeypatch):
     """TC-4481 (LLR-4403.21): pad N1|N2|N3 painted, then 5 characters typed at the end of N2's
-    first line and 1.3 s waited → N1's and N3's texts are not scored again, no scored text is
-    scored twice, and N2's final text exactly once (a spy on taskboard.app.suggest). The
-    threshold's "exactly 1 for note 2" assumed the withdrawn 1 s scoring pause (A-1: the rail
+    first line and the pending idle callback run → N1's and N3's texts are not scored again, no
+    scored text is scored twice, and N2's final text exactly once (a spy on
+    taskboard.app.suggest). The threshold's "exactly 1 for note 2" assumed the withdrawn 1 s
+    scoring pause (A-1: the rail
     scores on every change), so the test holds the LLR's own words: at most once per distinct
     note text. NC: no cache."""
     calls = spy_suggest(monkeypatch)
@@ -838,7 +848,7 @@ async def test_TC_4481_a_notes_hits_are_computed_once_per_distinct_text(home, mo
         seen_before = len(calls)
         await fx.cursor_to(pilot, app, 3, len("Volume lab fails on WSL"))
         await fx.type_text(pilot, "xyzzy")
-        await pilot.pause(1.3)
+        await flush_capture(pilot, app)
         later = calls[seen_before:]
         assert scored(N1) not in later and scored(N3) not in later, later
         assert len(calls) == len(set(calls)), [c for c in calls if calls.count(c) > 1]
@@ -2174,7 +2184,7 @@ async def test_AT_4404_undo_the_dumps_newest_first(home):
         p["store"].write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         await fx.cursor_to(pilot, app, 0, len("keep me"))
         await fx.type_text(pilot, "!")
-        await pilot.pause(1.3)
+        await flush_capture(pilot, app)
         assert all(e["task"] != "tst1" for e in fx.read_store(home)["dumped"])
 
 
@@ -2733,7 +2743,7 @@ async def test_AT_4406_the_store_survives_corruption_a_busy_lock_and_a_failed_wr
         home, monkeypatch):
     """AT-4406 (K-5; HLR-4407): an unreadable `inbox.json` (`{"pad": 5}`) → `n` shows the
     empty pad and the set-aside notice, `inbox.json.corrupt` equals the bad bytes; a held
-    `inbox.json.lock` → typing then waiting gives the save notice and the pad keeps the
+    `inbox.json.lock` → typing then flushing gives the save notice and the pad keeps the
     text; `esc` warns once, `esc` again closes. A store write failing right after a dump →
     the task is on its board, the note leaves the pad, the notice says the save is retried;
     the next successful write stores the dumped entry and `alt+u` undoes that dump (ARCH-4:
@@ -2753,7 +2763,7 @@ async def test_AT_4406_the_store_survives_corruption_a_busy_lock_and_a_failed_wr
 
         lock = _st_hold_lock(p["store"], monkeypatch)
         await fx.type_text(pilot, "x")
-        await pilot.pause(2.0)
+        await flush_capture(pilot, app)
         saved = [m for m in fx.messages(app) if m.startswith("inbox.json could not be saved: ")]
         assert saved and "is busy" in saved[0], fx.messages(app)
         assert _st_pad(app) == "x"
@@ -2779,7 +2789,7 @@ async def test_AT_4406_the_store_survives_corruption_a_busy_lock_and_a_failed_wr
         assert len(retried) == 1, fx.messages(app)
 
         await fx.type_text(pilot, "y")
-        await pilot.pause(1.3)
+        await flush_capture(pilot, app)
         data = fx.read_store(home)
         assert [d["task"] for d in data["dumped"]] == new
         assert data["pad"] == _st_pad(app) == "y"
@@ -2820,7 +2830,7 @@ async def test_AT_4408_two_windows_on_one_store_lose_no_note_and_dump_none_twice
         pad.move_cursor(pad.document.end)
         await pilot.pause()
         await fx.type_text(pilot, "\n____\nd")
-        await pilot.pause(1.3)
+        await flush_capture(pilot, app)
         assert fx.read_store(home)["pad"] == "a\n____\nc\n____\nd"
         assert _st_pad(app) == "a\n____\nc\n____\nd"
         assert len(fx.notified(app, merged)) == 1, fx.messages(app)
@@ -2874,5 +2884,5 @@ async def test_AT_4408_two_windows_on_one_store_lose_no_note_and_dump_none_twice
         await fx.open_capture(pilot, app)
         Inbox.load(p["store"]).write_pad("x")
         await fx.set_pad(pilot, app, "x\n____\nfollow up")
-        await pilot.pause(1.3)
+        await flush_capture(pilot, app)
         assert fx.read_store(home)["pad"] == "x\n____\nfollow up"

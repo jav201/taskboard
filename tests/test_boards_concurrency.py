@@ -126,6 +126,20 @@ def test_TC_2301_the_lock_is_exclusive_and_released(tmp_path, monkeypatch):
     assert str(err.value).startswith("Client · Retail RAG is busy"), err.value
 
 
+@pytest.mark.skipif(os.name == "nt", reason="POSIX has no Windows lock-removal race")
+def test_TC_2301_posix_lock_permission_denial_is_not_contention(tmp_path, monkeypatch):
+    """TC-2301: POSIX permission denial reaches the caller promptly, unchanged."""
+    def denied(*args, **kwargs):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(boards.os, "open", denied)
+    monkeypatch.setattr(boards, "LOCK_WAIT", 0.2, raising=False)
+    started = time.monotonic()
+    with pytest.raises(PermissionError, match="Permission denied"):
+        with boards.file_lock(tmp_path / "boards.json"):
+            pass
+    assert time.monotonic() - started < 1
+
+
 def test_TC_2301_a_stale_lock_is_taken_over_and_a_fresh_one_is_not(tmp_path, monkeypatch):
     """TC-2301: a lock file more than `LOCK_STALE` seconds old (or in the future —
     a skewed clock) is a dead instance's and is taken over at once; one younger

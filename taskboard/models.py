@@ -672,14 +672,18 @@ def stash_clipboard_text(text: str | None) -> bool:
         if sys.platform == "win32":
             return _win_clipboard_set(text)
         import subprocess
-        argv = (["pbcopy"] if sys.platform == "darwin"
-                else ["xclip", "-selection", "clipboard", "-i"])
-        res = subprocess.run(argv, input=text.encode("utf-8"), timeout=2,
-                             capture_output=True)
-        if res.returncode != 0 and sys.platform != "darwin":
-            res = subprocess.run(["xsel", "-b", "-i"], input=text.encode("utf-8"),
-                                 timeout=2, capture_output=True)
-        return res.returncode == 0
+        providers = ([["pbcopy"]] if sys.platform == "darwin" else
+                     [["xclip", "-selection", "clipboard", "-i"],
+                      ["xsel", "-b", "-i"]])
+        for argv in providers:
+            try:
+                res = subprocess.run(argv, input=text.encode("utf-8"), timeout=2,
+                                     capture_output=True)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if res.returncode == 0:
+                return True
+        return False
     except Exception:
         return False
 

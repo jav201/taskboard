@@ -703,6 +703,19 @@ async def test_open_images_allowlist_and_isfile(tmp_path, monkeypatch):
         assert started == [str(real)]       # only the existing allowed image file
 
 
+async def test_open_images_raw_without_startfile_uses_file_uri(tmp_path, monkeypatch):
+    """Without Windows' os.startfile, raw local images open through a file URI."""
+    real = tmp_path / "ok.png"
+    real.write_bytes(b"x")
+    opened = []
+    monkeypatch.delattr("taskboard.app.os.startfile", raising=False)
+    monkeypatch.setattr("taskboard.app.webbrowser.open", opened.append)
+    app = make_app(tmp_path)
+    async with app.run_test() as pilot:
+        app.open_all_images_raw(Task("imgs", images=[str(real)]))
+    assert opened == [real.resolve().as_uri()]
+
+
 SEED_DENYLIST = re.compile(
     r"grndia|textualize\.io|job\s*hunt|m22|dev-flow|proposal v2|funnel|"
     r"portfolio|interview prep|cv refresh|systems 5/5|count-guard|rag paper|"

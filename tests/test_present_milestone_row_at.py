@@ -277,16 +277,16 @@ async def test_AT_4655_the_hint_row_is_base(home, size):
 
 
 async def test_AT_4656_the_x_deck_is_the_base_deck(home):
-    """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
-    the base oracle captured on 8ca174c through the same keys on the same fixture;
+    """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's canonical-LF
+    sha256 equals the base oracle captured on 8ca174c through the same keys on the same fixture;
     3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
     (`test_present_milestone_row.py`), 3/3 RED."""
-    gold = mp.golden()["deck_app"]
+    gold = mp.golden()["deck_l0"]
     async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
         for v in (1, 2, 3):
             await keys(pilot, str(v), "x")
             name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
                     f"present-pilot-rollout-{TODAY.isoformat()}.html")
             path = home / "reports" / name
-            assert mp.sha(path.read_bytes()) == gold[str(v)], v
+            assert mp.sha(path.read_bytes().replace(b"\r\n", b"\n")) == gold[str(v)], v
             path.unlink()

@@ -16,6 +16,7 @@ app-local clipboard.
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -408,6 +409,34 @@ async def test_HF3_the_editor_still_pastes(home, monkeypatch):
         await pilot.press("ctrl+v")
         await pilot.pause()
         assert "into the notes" in notes.text
+
+
+@pytest.mark.parametrize("error", [
+    FileNotFoundError("xclip is not installed"),
+    subprocess.TimeoutExpired(["xclip"], 2),
+    subprocess.SubprocessError("xclip failed"),
+], ids=["missing-xclip", "timed-out-xclip", "failing-xclip"])
+def test_HF3_stash_falls_back_to_xsel_when_xclip_cannot_complete(monkeypatch, error):
+    """WHY: losing or waiting on xclip must not discard a Linux copy when xsel
+    is available; subprocess failures need the same per-provider handling as
+    the clipboard reader. RED: the writer returns False without trying xsel."""
+    from taskboard.models import stash_clipboard_text
+    monkeypatch.setattr(sys, "platform", "linux")
+    calls = []
+
+    def run(argv, **kwargs):
+        calls.append((argv, kwargs))
+        if argv[0] == "xclip":
+            raise error
+        return subprocess.CompletedProcess(argv, 0)
+
+    monkeypatch.setattr(subprocess, "run", run)
+    assert stash_clipboard_text("copy through the fallback") is True
+    assert [argv for argv, _ in calls] == [
+        ["xclip", "-selection", "clipboard", "-i"],
+        ["xsel", "-b", "-i"],
+    ]
+    assert calls[1][1]["input"] == b"copy through the fallback"
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="the Win32 clipboard pair")
