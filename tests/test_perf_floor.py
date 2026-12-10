@@ -442,6 +442,55 @@ async def test_TC_5123_each_selection_key_renders_exactly_once(tmp_path, monkeyp
                 f"key {key!r} made {len(calls) - before} board renders")
 
 
+async def test_TC_5124_the_tick_renders_once_when_the_date_changes(tmp_path, monkeypatch, frozen):
+    """TC-5124 (LLR-5003.4, HLR-5003): the tick whose calendar date differs from
+    the date of the last board render invokes the board renderer exactly once,
+    and the later ticks of that same date invoke it zero times (2/2). The date
+    the renderers read is `views.date.today()`; `_tick` and `refresh_view` read
+    `app.date.today()` — both patched to one rolling clock, the seam the test
+    steps across midnight."""
+    _quiet_presence(monkeypatch)
+    views, app_mod = _views(), _app_mod()
+
+    class _Clock(date):
+        today_value = TODAY
+
+        @classmethod
+        def today(cls):
+            return cls.today_value
+
+    monkeypatch.setattr(views, "date", _Clock)
+    monkeypatch.setattr(app_mod, "date", _Clock)
+
+    calls = _render_probe(monkeypatch)
+    app = _open_app(tmp_path, _board(tmp_path))
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        _tick_timer(app)
+        await pilot.press("3")
+        await pilot.pause()
+        assert app.view_mode == "gantt"
+        renders = len(calls)
+
+        for _ in range(60):                 # the same date: the idle floor holds
+            app._tick()
+        await pilot.pause()
+        assert len(calls) - renders == 0, (
+            f"{len(calls) - renders} board renders on 60 same-date ticks")
+
+        _Clock.today_value = TODAY + timedelta(days=1)   # midnight passes
+        app._tick()
+        await pilot.pause()
+        assert len(calls) - renders == 1, (
+            f"{len(calls) - renders} board renders on the first tick after the date change")
+
+        for _ in range(60):                 # later ticks of the new date: nothing
+            app._tick()
+        await pilot.pause()
+        assert len(calls) - renders == 1, (
+            f"{len(calls) - renders} board renders across the date change and its later ticks")
+
+
 # --------------------------------------------------------------------------- #
 # HLR-5004 — the frozen tick
 # --------------------------------------------------------------------------- #
@@ -528,20 +577,23 @@ async def test_TC_5132_the_packet_and_the_today_rule_do_not_move(tmp_path, monke
 # --------------------------------------------------------------------------- #
 # HLR-5005 — the pointer rests
 # --------------------------------------------------------------------------- #
-async def test_TC_5141_the_pointer_neither_repaints_nor_highlights(tmp_path, monkeypatch, frozen):
+@pytest.mark.parametrize("key,mode", [("3", "gantt"), ("1", "swimlanes"), ("4", "kanban")])
+async def test_TC_5141_the_pointer_neither_repaints_nor_highlights(tmp_path, monkeypatch, frozen, key, mode):
     """AT-5003 (pilot, pointer sweep). TC-5141 (LLR-5005.1, HLR-5005): the mounted board has `auto_links` off; a
     sweep of pointer moves across the board's spans — over a task's link region
-    included — paints nothing: no board repaint, no link highlight, the painted
-    lines unchanged (flag, repaint count, no highlight — 3/3)."""
+    included — paints nothing on the gantt, the lanes and the kanban: no board
+    repaint, no link highlight, the painted lines unchanged (flag, repaint
+    count, no highlight — 3/3, on each of the three views)."""
     _quiet_presence(monkeypatch)
     counts = _paint_probe(monkeypatch)
     app = _open_app(tmp_path, _board(tmp_path))
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
         _tick_timer(app)
-        await pilot.press("4")              # kanban: the card title is a link
+        await pilot.press(key)              # the task title is a link in each view
         await pilot.pause()
         board = app.query_one("#board")
+        assert app.view_mode == mode, f"key {key} left {app.view_mode}"
         assert board.auto_links is False, "the board still tracks links"
 
         rows = _rows(board)
@@ -740,42 +792,55 @@ def test_TC_5172_hostile_titles_stay_literal_and_exact_width(title):
 
 
 # --------------------------------------------------------------------------- #
-# AT-5005 — no product change
+# AT-5005 — the memos do not change the frame
 # --------------------------------------------------------------------------- #
-async def test_AT_5005_every_view_frame_equals_the_tick_zero_oracle(tmp_path, monkeypatch, frozen):
-    """AT-5005 (HLR-5008): after fired ticks, every view the app renders is
-    byte-identical to the same render at tick 0 — the base oracle computed here
-    with the shipped renderer over the app's own inputs — and the board shows it.
+async def test_AT_5005_every_view_frame_equals_the_memo_bypassed_frame(tmp_path, monkeypatch, frozen):
+    """AT-5005 (HLR-5008, partial): for every view the app renders, the frame
+    rendered with the row-measurement memos bypassed (`_strip`/`_pad_width`
+    `__wrapped__` — base measured every row from scratch) is byte-identical to
+    the frame rendered with the memos warm (rendered twice, the second kept),
+    plain and markup.
 
-    The oracle is `render_view(..., tick=0)` run in this session over the very
-    arguments the app passed: base's behaviour at app start, which is the frame
-    the increment must still paint."""
+    The only render-path change incA1 makes is the two memos, so base-identity
+    is the cold frame; a memo that returns a wrong width (e.g. keyed on
+    `len(markup)` alone) reds this on the view whose row it mismeasures. A
+    tick-0 self-comparison is vacuous (the frozen `_RENDER_TICK` forces the
+    oracle to equal the recorded call), and a frozen `2050ec4` oracle is
+    rejected — incA2 changes three frames on purpose — so base byte-identity
+    across the batch rests on this test plus the pre-existing golden-frame and
+    width-law suites (R-E5-1)."""
     _quiet_presence(monkeypatch)
     views = _views()
+    strip_memo, pad_memo = views._strip, views._pad_width
+    assert hasattr(strip_memo, "__wrapped__") and hasattr(pad_memo, "__wrapped__"), (
+        "the memos expose no __wrapped__: the bypass seam is gone")
     calls = _render_probe(monkeypatch)
     app = _open_app(tmp_path, _board(tmp_path))
     problems = []
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
         _tick_timer(app)
-        board = app.query_one("#board")
         for key, mode in VIEW_KEYS.items():
             await pilot.press(key)
             await pilot.pause()
             assert app.view_mode == mode, f"key {key} left {app.view_mode}"
-            for _ in range(3):
-                app._tick()
+            # cold: the memos bypassed — base measured every row from scratch
+            monkeypatch.setattr(views, "_strip", strip_memo.__wrapped__)
+            monkeypatch.setattr(views, "_pad_width", pad_memo.__wrapped__)
             before = len(calls)
             await pilot.press(key)
             await pilot.pause()
-            assert len(calls) > before, f"the {mode} view rendered nothing"
-            call = calls[-1]
-            if call["kwargs"].get("tick") != 0:
-                problems.append(f"{mode}: rendered at tick {call['kwargs'].get('tick')!r}")
-                continue
-            oracle = views.render_view(*call["args"], **{**call["kwargs"], "tick": 0})
-            if _frame_bytes(call["out"]) != _frame_bytes(oracle):
-                problems.append(f"{mode}: the frame differs from the tick-0 oracle")
-            if str(board.render()) != call["out"].plain:
-                problems.append(f"{mode}: the board does not show the frame the app rendered")
-    assert not problems, "views that broke the no-product-change law:\n" + "\n".join(problems)
+            assert len(calls) > before, f"the {mode} view rendered nothing (cold)"
+            cold = calls[-1]["out"]
+            # warm: the memos restored, rendered twice, the second kept
+            monkeypatch.setattr(views, "_strip", strip_memo)
+            monkeypatch.setattr(views, "_pad_width", pad_memo)
+            for _ in range(2):
+                before = len(calls)
+                await pilot.press(key)
+                await pilot.pause()
+                assert len(calls) > before, f"the {mode} view rendered nothing (warm)"
+            warm = calls[-1]["out"]
+            if _frame_bytes(cold) != _frame_bytes(warm):
+                problems.append(f"{mode}: the memos changed the frame")
+    assert not problems, "views whose memos changed the frame:\n" + "\n".join(problems)

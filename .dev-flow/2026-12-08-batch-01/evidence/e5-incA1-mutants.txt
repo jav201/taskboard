@@ -1,0 +1,69 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_AT_5005_every_view_frame_equals_the_memo_bypassed_frame _________
+
+tmp_path = PosixPath('/home/javierg/.hermes/cache/scratch/pytest-of-javierg/pytest-130/test_AT_5005_every_view_frame_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa86821ed70>
+frozen = None
+
+    async def test_AT_5005_every_view_frame_equals_the_memo_bypassed_frame(tmp_path, monkeypatch, frozen):
+        """AT-5005 (HLR-5008, partial): for every view the app renders, the frame
+        rendered with the row-measurement memos bypassed (`_strip`/`_pad_width`
+        `__wrapped__` — base measured every row from scratch) is byte-identical to
+        the frame rendered with the memos warm (rendered twice, the second kept),
+        plain and markup.
+    
+        The only render-path change incA1 makes is the two memos, so base-identity
+        is the cold frame; a memo that returns a wrong width (e.g. keyed on
+        `len(markup)` alone) reds this on the view whose row it mismeasures. A
+        tick-0 self-comparison is vacuous (the frozen `_RENDER_TICK` forces the
+        oracle to equal the recorded call), and a frozen `2050ec4` oracle is
+        rejected — incA2 changes three frames on purpose — so base byte-identity
+        across the batch rests on this test plus the pre-existing golden-frame and
+        width-law suites (R-E5-1)."""
+        _quiet_presence(monkeypatch)
+        views = _views()
+        strip_memo, pad_memo = views._strip, views._pad_width
+        assert hasattr(strip_memo, "__wrapped__") and hasattr(pad_memo, "__wrapped__"), (
+            "the memos expose no __wrapped__: the bypass seam is gone")
+        calls = _render_probe(monkeypatch)
+        app = _open_app(tmp_path, _board(tmp_path))
+        problems = []
+        async with app.run_test(size=SIZE) as pilot:
+            await pilot.pause()
+            _tick_timer(app)
+            for key, mode in VIEW_KEYS.items():
+                await pilot.press(key)
+                await pilot.pause()
+                assert app.view_mode == mode, f"key {key} left {app.view_mode}"
+                # cold: the memos bypassed — base measured every row from scratch
+                monkeypatch.setattr(views, "_strip", strip_memo.__wrapped__)
+                monkeypatch.setattr(views, "_pad_width", pad_memo.__wrapped__)
+                before = len(calls)
+                await pilot.press(key)
+                await pilot.pause()
+                assert len(calls) > before, f"the {mode} view rendered nothing (cold)"
+                cold = calls[-1]["out"]
+                # warm: the memos restored, rendered twice, the second kept
+                monkeypatch.setattr(views, "_strip", strip_memo)
+                monkeypatch.setattr(views, "_pad_width", pad_memo)
+                for _ in range(2):
+                    before = len(calls)
+                    await pilot.press(key)
+                    await pilot.pause()
+                    assert len(calls) > before, f"the {mode} view rendered nothing (warm)"
+                warm = calls[-1]["out"]
+                if _frame_bytes(cold) != _frame_bytes(warm):
+                    problems.append(f"{mode}: the memos changed the frame")
+>       assert not problems, "views whose memos changed the frame:\n" + "\n".join(problems)
+E       AssertionError: views whose memos changed the frame:
+E         swimlanes: the memos changed the frame
+E         agenda: the memos changed the frame
+E         gantt: the memos changed the frame
+E         chainmap: the memos changed the frame
+E       assert not ['swimlanes: the memos changed the frame', 'agenda: the memos changed the frame', 'gantt: the memos changed the frame', 'chainmap: the memos changed the frame']
+
+tests/test_perf_floor.py:843: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_perf_floor.py::test_AT_5005_every_view_frame_equals_the_memo_bypassed_frame
+1 failed, 21 deselected in 4.16s

@@ -153,16 +153,20 @@ first clause — with no product change; the ease-of-use clauses are the rest of
 
 ### 4.3 The idle floor (HLR-5003)
 
-- **LLR-5003.1 — Event.** When the 1 s tick fires while the view is the gantt, the system shall not invoke the board renderer.
-  Threshold: 60 ticks → the `render_view` call-count delta is 0 and the `#board` widget's rendered text is
-  byte-identical before and after; 2/2 (count, bytes). *NC:* `_tick` still calls `_repaint_flow` → ≥1 render
-  and the bytes change → RED.
-- **LLR-5003.2 — Event.** When the 1 s tick fires while the view is the lanes, the system shall not invoke the board renderer.
+- **LLR-5003.1 — Event.** When the 1 s tick fires while the view is the gantt and the calendar date is unchanged, the system shall not invoke the board renderer.
+  Threshold: 60 ticks on the same date → the `render_view` call-count delta is 0 and the `#board` widget's
+  rendered text is byte-identical before and after; 2/2 (count, bytes). *NC:* `_tick` still calls
+  `_repaint_flow` → ≥1 render and the bytes change → RED.
+- **LLR-5003.2 — Event.** When the 1 s tick fires while the view is the lanes and the calendar date is unchanged, the system shall not invoke the board renderer.
   Threshold: as LLR-5003.1 on `swimlanes`; 2/2. *NC:* the `("gantt", "swimlanes")` gate kept → ≥1 render → RED.
 - **LLR-5003.3 — Event.** When a key re-renders the board, the system shall invoke the board renderer exactly once.
   Threshold: three different keys that move the selection (`↓`, `↑`, `j`) → each produces exactly 1
   `render_view` call; 3/3. *NC:* a key path that renders twice (a stray `_repaint_flow` left behind) → 2
   calls → RED.
+- **LLR-5003.4 — Event.** When the 1 s tick fires and the calendar date differs from the date of the last board render, the system shall invoke the board renderer exactly once.
+  Threshold: the first tick after the date changes → exactly 1 `render_view` call, and the later ticks of
+  that same date → 0; 2/2 (the date-change tick, the later ticks of the new date). *NC:* no date check in
+  `_tick` → 0 renders on the date-change tick → RED.
 
 ### 4.4 The frozen tick (HLR-5004)
 
@@ -256,8 +260,8 @@ pure functions" owner rule holds. The only tests that re-baseline are `tests/tes
 
 ## 7. Counts
 
-US 1 · HLR 8 · LLR 13 (5001: 1, 5002: 1, 5003: 3, 5004: 2, 5005: 1, 5006: 1, 5007: 2, 5008: 2) · AT 5 ·
-TC 13 (5101..5172).
+US 1 · HLR 8 · LLR 14 (5001: 1, 5002: 1, 5003: 4, 5004: 2, 5005: 1, 5006: 1, 5007: 2, 5008: 2) · AT 5 ·
+TC 14 (5101..5172).
 
 ## Rulings applied
 

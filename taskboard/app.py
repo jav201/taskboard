@@ -2366,6 +2366,7 @@ class TaskboardApp(App):
         self._gantt_group: str | None = None
         self._gantt_previous: str | None = None
         self._tick_n = 0                 # tick counter; gates the % 30 presence renewal
+        self._last_render_date = date.today()   # the date of the last board render (R-E5-2)
         self._last_history_error: str | None = None  # suppress duplicate warnings
         self.team_sync_interval = team_sync_interval
         self.team_state: TeamState | None = None
@@ -2971,6 +2972,12 @@ class TaskboardApp(App):
         if self._tick_n % 30 == 0 and self._presence is not None and not renew(self._presence):
             # the marker went (removed by hand, or as stale by another window): back
             self._presence = announce(self.board.path, datetime.now())
+        if date.today() != self._last_render_date:
+            # the calendar rolled past midnight: one render follows the new date
+            # (today rule, overdue chips, `ago` labels); the rest of the day rests (R-E5-2).
+            # Recorded here too, so a screen with no board cannot make every tick retry.
+            self._last_render_date = date.today()
+            self.refresh_view()
 
     def _apply_clock_settings(self) -> None:
         ribbons = self.query("#ribbon")
@@ -4171,6 +4178,7 @@ class TaskboardApp(App):
         board_widget.update(content)
         self._scroll_selected_into_view()
         self._heal_selection_after_repaint()
+        self._last_render_date = date.today()
 
     def _heal_selection_after_repaint(self) -> None:
         """The resize heal in one pass (LLR-1105.1): re-verify the selection

@@ -22,7 +22,7 @@ turns this RED, by file, line and source. HLR-401, LLR-401.1, LLR-401.2, LLR-401
 
 Out of its reach, declared: the board renderers in `views.py` (they import no
 Textual; their seat is Rich markup built with `escape`, BACKLOG `collapse_runs` S-2),
-reached from here only by the two board repaints, which EXEMPT names (D-405).
+reached from here only by the one board repaint, which EXEMPT names (D-405).
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ TEXT_BUILDERS = {"Text", "assemble"}
 PARSERS = {"_rich", "from_markup", "from_ansi"}
 
 # Sites whose markup is built ONLY from app constants, so no user or synced text can
-# reach them — and the two board repaints, whose seat is views.py's own (D-405). Keyed by (module, enclosing function, sink, the value's source text):
+# reach them — and the one board repaint, whose seat is views.py's own (D-405). Keyed by (module, enclosing function, sink, the value's source text):
 # a new value fed into one of these functions is a new key, and RED (S-7, Q-8).
 EXEMPT = {
     ("app.py", "MarksManager._paint", "update",

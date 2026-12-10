@@ -1,0 +1,57 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_TC_5124_the_tick_renders_once_when_the_date_changes ___________
+
+tmp_path = PosixPath('/home/javierg/.hermes/cache/scratch/pytest-of-javierg/pytest-127/test_TC_5124_the_tick_renders_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f9be51ee9e0>
+frozen = None
+
+    async def test_TC_5124_the_tick_renders_once_when_the_date_changes(tmp_path, monkeypatch, frozen):
+        """TC-5124 (LLR-5003.4, HLR-5003): the tick whose calendar date differs from
+        the date of the last board render invokes the board renderer exactly once,
+        and the later ticks of that same date invoke it zero times (2/2). The date
+        the renderers read is `views.date.today()`; `_tick` and `refresh_view` read
+        `app.date.today()` — both patched to one rolling clock, the seam the test
+        steps across midnight."""
+        _quiet_presence(monkeypatch)
+        views, app_mod = _views(), _app_mod()
+    
+        class _Clock(date):
+            today_value = TODAY
+    
+            @classmethod
+            def today(cls):
+                return cls.today_value
+    
+        monkeypatch.setattr(views, "date", _Clock)
+        monkeypatch.setattr(app_mod, "date", _Clock)
+    
+        calls = _render_probe(monkeypatch)
+        app = _open_app(tmp_path, _board(tmp_path))
+        async with app.run_test(size=SIZE) as pilot:
+            await pilot.pause()
+            _tick_timer(app)
+            await pilot.press("3")
+            await pilot.pause()
+            assert app.view_mode == "gantt"
+            renders = len(calls)
+    
+            for _ in range(60):                 # the same date: the idle floor holds
+                app._tick()
+            await pilot.pause()
+            assert len(calls) - renders == 0, (
+                f"{len(calls) - renders} board renders on 60 same-date ticks")
+    
+            _Clock.today_value = TODAY + timedelta(days=1)   # midnight passes
+            app._tick()
+            await pilot.pause()
+>           assert len(calls) - renders == 1, (
+                f"{len(calls) - renders} board renders on the first tick after the date change")
+E           AssertionError: 0 board renders on the first tick after the date change
+E           assert (4 - 4) == 1
+E            +  where 4 = len([{'args': ('swimlanes', <taskboard.models.Board object at 0x7f9be36fb250>, False, 't1'), 'kwargs': {'width': 0, 'heigh...an(3374, 3375, '#8b98a5'), Span(3376, 3392, '#5b6675'), Span(3392, 3394, '#8b98a5'), Span(3395, 3408, '#5b6675')] ''>}])
+
+tests/test_perf_floor.py:484: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_perf_floor.py::test_TC_5124_the_tick_renders_once_when_the_date_changes
+1 failed, 21 deselected in 0.70s
