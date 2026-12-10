@@ -71,8 +71,8 @@ bare, dateless) exist only for the arms F does not hold.
 | LLR-5013.1/3 | TC-5151 | test_TC_5151_the_cap_stands_at_the_plan_finish_cell | full |
 | LLR-5013.2/1 | TC-5152 | test_TC_5152_no_dashed_run_between_the_diamond_and_the_cap | full |
 | LLR-5013.2/2 | TC-5152 | test_TC_5152_no_dashed_run_between_the_diamond_and_the_cap | full |
-| LLR-5013.3/1 | TC-5153 | test_TC_5153_the_committed_due_diamond_is_painted_at_the_committed_due_cell | full |
-| LLR-5013.3/2 | TC-5153 | test_TC_5153_the_committed_due_diamond_is_painted_at_the_committed_due_cell | full |
+| LLR-5013.3/1 | TC-5153 | test_TC_5153_the_committed_due_diamond_is_painted_at_the_committed_due_cell | partial (R-E5-7) |
+| LLR-5013.3/2 | TC-5153 | test_TC_5153_the_committed_due_diamond_is_painted_at_the_committed_due_cell | partial (R-E5-7) |
 | LLR-5013.3/3 | TC-5153 | test_TC_5153_the_committed_due_diamond_stays_and_is_distinct | full |
 | LLR-5013.4/1 | TC-5154 | test_TC_5154_no_cap_and_no_text_without_a_finish_or_off_window | full |
 | LLR-5013.4/2 | TC-5154 | test_TC_5154_no_cap_and_no_text_without_a_finish_or_off_window | full |
@@ -92,7 +92,7 @@ bare, dateless) exist only for the arms F does not hold.
 | LLR-5015.1/2 | TC-5171 | test_TC_5171_plan_move_records_the_finish_before_and_after | full |
 | LLR-5015.2/1 | TC-5172 | test_TC_5172_the_toast_states_ends_before_arrow_after | full |
 | LLR-5015.3/1 | TC-5173 | test_TC_5173_the_toast_renders_no_due_for_a_missing_finish | full |
-| LLR-5015.3/2 | TC-5173 | test_TC_5173_the_toast_renders_no_due_for_a_missing_finish | full |
+| LLR-5015.3/2 | TC-5173 | test_TC_5173_the_toast_renders_no_due_for_a_missing_finish | partial (R-E5-10) |
 | LLR-5015.4/1 | TC-5174 | test_TC_5174_the_inbox_move_states_no_ends | full |
 | LLR-5015.5/1 | TC-5175 | test_TC_5175_the_toast_row_never_exceeds_its_width | full |
 | LLR-5015.6/1 | TC-5176 | test_TC_5176_an_unchanged_finish_states_no_ends | full |
@@ -112,7 +112,7 @@ TC-5182 is retired with it and no row is written.
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
 | AT-5011/1 | LLR-5011.1–.6 | test_AT_5011_the_fact_over_fixture_F | full |
-| AT-5012/1 | LLR-5012.1–.7, LLR-5013.1–.4 | test_AT_5012_the_gantt_row_through_keys | full |
+| AT-5012/1 | LLR-5012.1–.7, LLR-5013.1–.4 | test_AT_5012_the_gantt_row_through_keys | partial (R-E5-7) |
 | AT-5013/1 | LLR-5014.1–.3 | test_AT_5013_the_bands_through_keys | full |
 | AT-5014/1 | LLR-5015.1–.6 | test_AT_5014_the_toast_through_keys | full |
 | AT-5015/1 | LLR-5016.1–.3 | test_AT_5015_the_legend_through_keys | full |

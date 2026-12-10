@@ -20,3 +20,11 @@ Integrator's first run: 12 failed, 503 passed (15 suites) — `evidence/e4-incA2
   AT-2603/AT-2606: the milestone segment loses the `ends` fact's width (R-E3-8, accepted); each test keeps
   its intent (the band names what is coming; a class's state and its filter show in text) at a width where
   the segment holds the milestone title whole, and says why in its docstring.
+
+- **R-E5-8 (records only, owner review item).** With the `ends` fact placed first, the chain-map band
+  head sheds `N open not linked` at 118 (Mobile App, Data Warehouse) and at 80 (Website Redesign,
+  API Platform); at 80 Retail RAG keeps only `ends Nov 1 · on the due`. At the owner's widths, 196 and
+  194, every band keeps every fact (probe on the kg board). Related finding: at 80 and 118 the kanban
+  band shows `ends Nov 1 · on the due · project due +12d` and sheds the milestone fact
+  `◆ Nov 1 Pilot sign-off`; at 160 it fits. No product change; `REQUIREMENTS.md` HLR-801 and the
+  LLR-801.1 band-head prose are amended in the batch-end canon fold.

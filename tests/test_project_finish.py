@@ -903,10 +903,13 @@ def test_TC_5183_no_legend_entry_names_a_mark_the_frame_does_not_draw(tmp_path):
             assert caps_listed == [FINISH_MEANING], caps_listed
 
 
-def test_TC_5184_no_forecast_or_predicted_in_the_new_text(tmp_path):
+async def test_TC_5184_no_forecast_or_predicted_in_the_new_text(tmp_path, frozen):
     """LLR-5016.4: no text this increment adds or changes carries `forecast` or
-    `predicted` (the report disclaimers are out of scope and are negations)."""
+    `predicted` — the painted surfaces, the legend meanings and the Move toast's
+    own text (a real +7d plan_move of Portal's t-ship, R-E5-9) included (the
+    report disclaimers are out of scope and are negations)."""
     v = _views()
+    m = _models()
     plan_finish_text = getattr(v, "plan_finish_text")
     banned = re.compile(r"forecast|predicted", re.I)
     texts = [plan_finish_text(date(2026, 1, 12), date(2026, 1, 15)),
@@ -918,7 +921,14 @@ def test_TC_5184_no_forecast_or_predicted_in_the_new_text(tmp_path):
         texts += _gantt_lines(b, width)
         texts += list(_kanban_band_lines(b, width).values())
         texts += list(_chainmap_band_lines(b, width).values())
-    texts += [m for _s, m in v.legend_entries("gantt", b, TODAY, 118, 30)]
+    texts += [mm for _s, mm in v.legend_entries("gantt", b, TODAY, 118, 30)]
+    # the Move toast's own text (R-E5-9): a real +7d plan_move of Portal's t-ship
+    app = _mk_app(_saved(fixture_f(tmp_path / "toast.json")))
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await pilot.pause()
+        board = app.board
+        plan = m.plan_move(board, "t-ship", 0, 7, m.resolve_mode(board, "t-ship"), TODAY)
+        texts.append(app._cascade_toast(board.task_by_id("t-ship"), plan, 0))
     for t in texts:
         assert not banned.search(t), t
 
@@ -1239,9 +1249,10 @@ async def test_AT_5015_the_legend_through_keys(tmp_path, frozen):
             assert any(ch in painted for ch in plain if ch != " "), (plain, meaning)
 
 
-def test_AT_5016_the_name_is_plan_finish(tmp_path):
+async def test_AT_5016_the_name_is_plan_finish(tmp_path, frozen):
     """AT-5016: grep the changed surfaces and the toasts for `forecast` /
-    `predicted` → 0 hits (the report disclaimers are excluded)."""
+    `predicted` → 0 hits — the Move toast's own text (a real +7d plan_move,
+    R-E5-9) included (the report disclaimers are excluded)."""
     v = _views()
     m = _models()
     plan_finish_text = getattr(v, "plan_finish_text")
@@ -1255,5 +1266,12 @@ def test_AT_5016_the_name_is_plan_finish(tmp_path):
         surfaces += list(_kanban_band_lines(b, width).values())
         surfaces += list(_chainmap_band_lines(b, width).values())
     surfaces += [s + " " + mm for s, mm in v.legend_entries("gantt", b, TODAY, 118, 30)]
+    # the Move toast's own text (R-E5-9): a real +7d plan_move of Portal's t-ship
+    app = _mk_app(_saved(fixture_f(tmp_path / "toast.json")))
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await pilot.pause()
+        board = app.board
+        plan = m.plan_move(board, "t-ship", 0, 7, m.resolve_mode(board, "t-ship"), TODAY)
+        surfaces.append(app._cascade_toast(board.task_by_id("t-ship"), plan, 0))
     hits = [t for t in surfaces if banned.search(t)]
     assert not hits, hits

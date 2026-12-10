@@ -151,8 +151,8 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
   Threshold: F at 118 → `┤` at Portal's 01-12 cell and Signals' 01-11 cell; 2/2. *NC:* no cap → RED. (TC-5151)
 - **LLR-5013.2 — State.** While a project's plan finish is after its committed due, the system shall draw no dashed run: the `┤` cap stands right of the `◆`, and the gap is carried by the gap clause `▲<N>d over`.
   Threshold: F → Signals draws no dashed cells (the `◆` at 01-08 stands left of the `┤` at 01-11, nothing between); Portal (finish before due) also draws none; 2/2. *NC:* draw the dashed run from the `◆` to the `┤` → RED (an overrun line the ruling forbids). (TC-5152)
-- **LLR-5013.3 — Ubiquitous.** The system shall keep the committed-due `◆` at the committed-due cell, distinct from the `┤` cap.
-  Threshold: F → `◆` at Portal's 01-15 and Signals' 01-08, `┤` at the finish cells; 2/2. *NC:* move the `◆` to the plan finish → RED (the committed due and the finish merge). (TC-5153)
+- **LLR-5013.3 — Ubiquitous.** The system shall keep the committed-due `◆` at the committed-due cell, distinct from the `┤` cap; when the committed due and the progress dot `●` share a cell, the dot wins (base precedence, unchanged; R-E4-5).
+  Threshold: F → `◆` at Portal's 01-15 and Signals' 01-08 (on a shared cell the dot `●` holds it, so no `◆` is painted there), `┤` at the finish cells; 2/2. *NC:* move the `◆` to the plan finish → RED (the committed due and the finish merge). (TC-5153)
 - **LLR-5013.4 — Ubiquitous.** The system shall draw no `┤` cap or dashed run for a project with no plan finish, and no `┤` cap or field text when the plan-finish cell is outside the drawn window.
   Threshold: F → P4 draws no cap or run; a finish off-screen right draws no `┤` and no field text; 2/2. *NC:* draw `┤` at a negative or past-the-window cell → RED. (TC-5154)
 
@@ -171,7 +171,7 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
   Threshold: move Portal's t-ship by +7d → `plan.project_end_before == 2026-01-12`, `plan.project_end_after == 2026-01-19`; 2/2. *NC:* compute "after" by re-reading the not-yet-written board → after == before: RED. (appendix #13) (TC-5171)
 - **LLR-5015.2 — Event.** When a date move's message is shown for a task in a project, the system shall state in it the project's plan finish before and after as `ends <before> → <after>`.
   Threshold: move Portal's t-ship +7d → the toast contains `ends Jan 12 → Jan 19`; 1/1. *NC:* omit the segment → RED. (TC-5172)
-- **LLR-5015.3 — Ubiquitous.** The system shall render the before/after dates in the toast as `ends <Mon> <D>` (`_md`), or `no due` when there is none.
+- **LLR-5015.3 — Ubiquitous.** The system shall render the before/after dates in the toast as `ends <Mon> <D>` (`_md`), or `no due` when there is none. `plan_move` never turns a readable due into none, so the `→ no due` arm is a renderer contract (the text the toast would print), not an event the product produces.
   Threshold: a project that gains a finish → `ends no due → Jan 12`; a move that removes the finish → `ends Jan 12 → no due`; 2/2. *NC:* render None as the empty string → `ends  → Jan 12`: RED. (TC-5173)
 - **LLR-5015.4 — Unwanted.** If the moved task has no project (the Inbox), then the system shall state no `ends` segment in the message.
   Threshold: move an Inbox task → the toast contains no `ends`; 1/1. *NC:* state `ends …` for the Inbox → RED. (TC-5174)
@@ -194,7 +194,7 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
 ## 5. Acceptance tests (black-box, through keys where the view has them)
 
 - **AT-5011** — the fact. Fixture F: `project_end` → Portal `2026-01-12` (milestone counted, done/archived excluded, start-only excluded), Signals `2026-01-11`, Refresh `2026-01-10`, P4 `None`; unreadable dues ignored. (LLR-5011.1–.6)
-- **AT-5012** — the gantt row. Fixture F, `1` at 118x30 and 80x24: Portal's span field `ends Jan 12 · 3d spare` at cells 28..49, Signals' `ends Jan 11 · ▲3d over` from cell 20, Refresh's `ends Jan 10 · no due` from cell 18, P4's field with no `ends` text; `┤` at each finish (Portal 20, Signals 18, Refresh 16), `◆` still at each committed due (Portal 26, Signals 12), no dashed run anywhere; a finish off the window draws no `┤` and no field text; every line exactly the width. (LLR-5012.1–.7; LLR-5013.1–.4)
+- **AT-5012** — the gantt row. Fixture F, `1` at 118x30 and 80x24: Portal's span field `ends Jan 12 · 3d spare` at cells 28..49, Signals' `ends Jan 11 · ▲3d over` from cell 20, Refresh's `ends Jan 10 · no due` from cell 18, P4's field with no `ends` text; `┤` at each finish (Portal 20, Signals 18, Refresh 16), `◆` still at each committed due (Portal 26, Signals 12 — on a cell the progress dot `●` shares, the dot wins; base precedence, R-E4-5), no dashed run anywhere; a finish off the window draws no `┤` and no field text; every line exactly the width. (LLR-5012.1–.7; LLR-5013.1–.4)
 - **AT-5013** — the bands. `2` (kanban, grouped by project) and the chain-map view on F: Portal's band rule `ends Jan 12 · 3d spare`, Signals' `ends Jan 11 · ▲3d over`, Refresh's `ends Jan 10 · no due`, P4's no `ends` fact — on the kanban after the count facts, on the chain map after the band name; at 118 every band shows its `ends` fact whole with the kanban `carries a ◆` legend flag true; every band line exactly the width. (LLR-5014.1–.3)
 - **AT-5014** — the toast. Move Portal's t-ship +7d: the Move toast holds `ends Jan 12 → Jan 19`; move an Inbox task: no `ends`; a move that gives a project its first finish: `ends no due → Jan 12`; a move that does not change the finish: no `ends` segment; at a narrow width the toast stays ≤ width via the shipped `fit` (the `ends` segment may be cut with `…`). (LLR-5015.1–.6)
 - **AT-5015** — the legend. `?` on the gantt of F: the `┤` entry present; no dashed-run entry anywhere (the ruling draws no dashed run); no entry names an absent mark; the meanings address no reader. (LLR-5016.1–.3)
@@ -220,10 +220,12 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
 **Count: 12 units in 3 source files** (models.py 3, views.py 8, app.py 1) — within the PLAN-A "Files (3)" budget.
 `_apply_cascade` (`app.py:3947-3969`) is **unchanged**: it already snapshots, applies, pushes one undo entry, saves and notifies; the toast it calls now carries the `ends` segment. `keymap.py`, `parse_iso`, `is_open`, `date_base`, `gantt_due_chip`'s date forms, `_due_fact`'s non-band callers and the task/milestone chips are **unchanged on purpose**.
 
-**Tests.** New: `tests/test_project_finish.py` (the fact, the overrun wording, `ends A → B` on a move, no `forecast`/`predicted`). Changed: `tests/test_gantt_board.py` (30), `tests/test_legend.py` (29), `tests/test_chainmap.py` (11), `tests/test_cascade_app.py` (toast `ends` segment), `tests/test_kanban_milestones.py` (the pinned segment text/room), `tests/test_milestone_marks.py` (the `◆` source census), `tests/test_kanban_readable.py` (the contiguous band text), and the 30 `no due` assertions across 14 files (verified by grep: `test_gantt_board.py` 6, `test_app.py` 5, `test_link_picker.py` 4, `test_cascade_app.py` 2, `test_gantt.py` 2, `test_gantt_link.py` 2, `test_gantt_milestones.py` 2, `test_links.py` 1, `test_milestone_row.py` 1, `test_milestone_row_at.py` 1, `test_present_milestone.py` 1, `test_present_milestone_row.py` 1, `test_present_rulers.py` 1,
-`test_present_views.py` 1). Only the project-span-field "no due"/date assertions in those files move to
-`ends <date>` (or to "no `ends` text" where the project has no finish); task-row and milestone-chip
-"no due" assertions are unaffected.
+**Tests.** New: `tests/test_project_finish.py` (the fact, the overrun wording, `ends A → B` on a move, no
+`forecast`/`predicted`). Changed (R-E4-6): `tests/test_chainmap.py` (TC-801/TC-802 exact frames),
+`tests/test_kanban_readable.py` (the contiguous band text), `tests/test_kanban_milestones.py` (the
+pinned segment text/room), `tests/test_milestone_marks.py` (the `◆` source census). E5 re-baselines
+(R-E5-6, docstring + golden only): `tests/milestone_row_link_golden.json`, `tests/test_boards_home.py`,
+`tests/test_milestone_row.py`, `tests/test_milestone_row_at.py`.
 
 ## 7. Counts
 

@@ -44,7 +44,7 @@ func: CHANGED: gains `finish` (`date | None = None`); only the board gantt's `sp
 module: taskboard/views.py
 examples: (TC-5151) F at 118 → `┤` at Portal's `2026-01-12` cell and Signals' `2026-01-11` cell
 examples: (TC-5152) F → Signals: `◆` at `2026-01-08` left of `┤` at `2026-01-11`, no dashed cell between; Portal draws none
-examples: (TC-5153) F → `◆` at Portal's `2026-01-15` and Signals' `2026-01-08`; `┤` at the finish cells
+examples: (TC-5153) F → `◆` at Portal's `2026-01-15` and Signals' `2026-01-08` (on a cell shared with the progress dot `●`, the dot wins — base precedence, R-E4-5); `┤` at the finish cells
 examples: (TC-5154) P4 → no `┤` and no dashed run; a finish off the window → no `┤`
 
 _band_facts
