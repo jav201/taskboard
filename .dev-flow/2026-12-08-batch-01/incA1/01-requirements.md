@@ -89,7 +89,7 @@ first clause — with no product change; the ease-of-use clauses are the rest of
 
 ### HLR-5003 — the idle floor
 - **Traceability:** US-5001 · COMMISSION "the 1 s tick stops repainting the board" · measured 52–122 ms/s → ~0
-- **Statement (State):** While the app is open on the gantt or lanes view, the system shall not re-render the board on the 1 s tick.
+- **Statement (State):** While the app is open on the gantt or lanes view, the system shall not re-render the board on the 1 s tick, except once on the first tick after the calendar date changes (LLR-5003.4; amended at E5, R-E5-2).
 - **Validation:** `test` — render-count probe (new `tests/test_perf_floor.py`)
 - **Numeric pass threshold:** all LLR-5003.n thresholds.
 - **Acceptance test(s):** AT-5001
@@ -129,8 +129,8 @@ first clause — with no product change; the ease-of-use clauses are the rest of
 
 ### HLR-5008 — byte-identical output
 - **Traceability:** US-5001 · "no product change" · owner rule "renderers stay pure functions" and "every rendered row is exactly the view width"
-- **Statement (Ubiquitous):** The system shall render, for the same inputs and tick value, a board byte-identical to the base render.
-- **Validation:** `test` — golden frames against the `2050ec4` oracle at tick 0, plus the width law
+- **Statement (Ubiquitous):** The system shall render, for the same inputs and tick value, the same board byte for byte with the row-measurement memos as without them (amended at E5, R-E5-1: base identity across the batch rests on the golden-frame and width-law suites).
+- **Validation:** `test` — memo-bypassed against memo-warm frames on every view (AT-5005), plus the width law
 - **Numeric pass threshold:** all LLR-5008.n thresholds.
 - **Acceptance test(s):** AT-5005
 - **Negative control:** a memo that returns a wrong width for some row (e.g. keys on the stripped text and collides two markups of different widths) — a row leaves the view width; TC-5171 RED.

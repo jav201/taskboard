@@ -1,0 +1,14 @@
+batch end full suite on 56b14cb (merge of incA1+incA2), Linux, 2026-12-10T16:12:55-06:00, 135 files in 4 sequential chunks
+== chunk 1: test_added_list.py .. test_english.py (34 files)
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+1 failed, 1573 passed, 2 skipped in 477.22s (0:07:57)
+== chunk 2: test_field.py .. test_milestone_offer_seam.py (34 files)
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+2 failed, 1159 passed, 3 skipped in 342.38s (0:05:42)
+== chunk 3: test_milestone_row_at.py .. test_prism_laws.py (34 files)
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+2 failed, 911 passed in 325.22s (0:05:25)
+== chunk 4: test_privacy_sweep.py .. test_wave.py (33 files)
+808 passed, 32 skipped in 91.37s (0:01:31)

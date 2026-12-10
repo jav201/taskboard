@@ -14,15 +14,16 @@ examples: (TC-5141) `BoardView.auto_links` `False`; N pointer-move events crossi
 examples: (TC-5151) `BoardView.ALLOW_SELECT` `False`; mouse-down, drag, mouse-up across the board → no `Selected` event and no reverse-video selection painted
 
 TaskboardApp._tick
-req: LLR-5001.1, LLR-5002.1, LLR-5003.1, LLR-5003.2
+req: LLR-5001.1, LLR-5002.1, LLR-5003.1, LLR-5003.2, LLR-5003.4
 in: none
 out: None
 func: CHANGED: drop the `if self.view_mode in ("gantt", "swimlanes"): self._repaint_flow()` block; keep update_clock(), `_tick_n += 1` and the `% 30` presence renewal. The tick drives the clock and presence but no longer re-renders the board
 module: taskboard/app.py
-modify: [Data: TaskboardApp._tick_n] (replace); [Data: TaskboardApp._presence] (replace)
+modify: [Data: TaskboardApp._tick_n] (replace); [Data: TaskboardApp._presence] (replace); [Data: TaskboardApp._last_render_date] (replace)
 examples: (TC-5101) 60 fired ticks → `60` `Ribbon.update_clock` calls; the ribbon's rendered text across two consecutive ticks differs only in `HH:MM:SS`
 examples: (TC-5111) `_presence` set and `renew` falsy, 60 ticks → `2` `announce` calls (ticks 30 and 60); `_presence` unset → `0` calls
 examples: (TC-5121) 60 ticks on the gantt → the `render_view` call-count delta is `0` and the `#board` text is byte-identical before and after
+examples: (TC-5124) E5 addition (R-E5-2): when `date.today()` differs from `_last_render_date`, record the new date and call refresh_view once — 60 same-date ticks → `0` renders; the first tick after midnight → `1`; 60 more ticks of the new date → still `1`
 examples: (TC-5122) 60 ticks on the lanes → the `render_view` call-count delta is `0` and the `#board` text is byte-identical before and after
 
 TaskboardApp._repaint_flow
@@ -34,12 +35,12 @@ module: taskboard/app.py
 examples: (TC-5123) three keys that move the selection (`↓`, `↑`, `j`) → each produces exactly `1` `render_view` call (no stray `_repaint_flow` left behind)
 
 TaskboardApp.refresh_view
-req: LLR-5004.1, LLR-5004.2
+req: LLR-5004.1, LLR-5004.2, LLR-5003.4
 in: none
 out: None
 func: CHANGED: pass `tick=_RENDER_TICK` (a named constant, 0) to render_view instead of `tick=self._tick_n` — the sole render site now feeds a frozen tick, so the gantt flow packet and the lanes today-rule cannot jump on the next key or resize
 module: taskboard/app.py
-modify: [Data: TaskboardApp._line_map] (replace)
+modify: [Data: TaskboardApp._line_map] (replace); [Data: TaskboardApp._last_render_date] (replace)
 examples: (TC-5131) render at start, advance `_tick_n` by 5 through `_tick`, render again via a key → the `tick` kwarg `render_view` received is identical in both calls (both `0`)
 examples: (TC-5132) 5 key-driven refreshes interleaved with `_tick` advances, on a board with an in-progress long-reach task → the set of `▬` packet columns and the today-rule glyph are identical across all 5 renders
 
@@ -75,9 +76,14 @@ desc: the named constant refresh_view now passes as `tick` to render_view — th
 in: int = 1024
 desc: the named constant bound of both row-measurement memos (_strip's plain-text cache and _pad's width cache) (R-A1-2)
 
+[Data: TaskboardApp._last_render_date]
+in: date
+desc: the calendar date of the last board render; set by refresh_view and by _tick before its date-change render (R-E5-2)
+
 ## Edges
 
 [Data: _RENDER_TICK] ──▶ TaskboardApp.refresh_view
+TaskboardApp._tick ──▶ TaskboardApp.refresh_view
 [Data: _STRIP_CACHE_MAX] ──▶ _strip
 [Data: _STRIP_CACHE_MAX] ──▶ _pad
 BoardView ──▶ [Data: BoardView.auto_links]

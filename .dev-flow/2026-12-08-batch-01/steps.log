@@ -9,3 +9,4 @@ E5 incA1 corrections R-E5-1..4 applied (DeepSeek): R-E5-2 test-first RED on base
 2026-12-10 E5 incA1 | Opus 5.5 (integrator) | review ruled R-E5-1..4, runs and law guards GREEN, 04-validation written
 E5 incA2 corrections R-E5-5..11 applied (DeepSeek): re-baselined tests/milestone_row_link_golden.json from the product, TC-2203 kanban/chain-map painter exemption, TC-5184/AT-5016 toast corpus, LLR-5013.3/AT-5012/LLR-5015.3 + §6 canon; GREEN 877 passed, 1 failed (test_AT_4656_the_x_deck_is_the_base_deck, pre-existing on the batch base), 0 skipped (20 suites, evidence/e5-incA2-green.txt)
 2026-12-10 E5 incA2 | Opus 5.5 (integrator) | review ruled R-E5-5..11, runs and law guards GREEN, 04-validation written
+2026-12-10 batch end | Opus 5.5 (integrator), DeepSeek v4 Pro (canon draft) | full suite 4451 passed / 5 failed (all pre-existing on ae43f24) / 37 skipped; E2 extraction R-BE-1..4, no drift; canon +60 rows, 7 amended; review.html built
