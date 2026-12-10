@@ -70,6 +70,11 @@ from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agend
 # through — which is why the motion laws read it instead of assuming it.
 TICK_SECONDS = 1.0
 
+# The frozen tick value every board render is fed (R-A1-1): the renderers keep
+# their `tick` parameter, but the app no longer passes the advancing counter, so
+# the gantt flow packet and the lanes today-rule rest on their tick-0 glyph.
+_RENDER_TICK = 0
+
 # Written into board.json the first time the renumbering notice is shown, so it
 # is shown exactly once per board rather than at every launch.
 RENUMBER_NOTICE_KEY = "seen_view_renumber_2026_07"
@@ -86,6 +91,11 @@ VIEW_KEYS = {"1": "swimlanes", "2": "agenda", "3": "gantt", "4": "kanban",
 
 class BoardView(Static):
     """The main board surface; re-renders the active view whenever it resizes."""
+
+    # The idle floor: no link tracking repaint on hover, no drag selection
+    # (HLR-5005, HLR-5006). The board will own drags in batch 5 (A14).
+    auto_links = False
+    ALLOW_SELECT = False
 
     def on_resize(self, event: events.Resize) -> None:
         self.app.refresh_view()
@@ -2355,7 +2365,7 @@ class TaskboardApp(App):
         # previous group stays open while it fits (answer UXV-2, HLR-207)
         self._gantt_group: str | None = None
         self._gantt_previous: str | None = None
-        self._tick_n = 0                 # drives the gantt flow packet
+        self._tick_n = 0                 # tick counter; gates the % 30 presence renewal
         self._last_history_error: str | None = None  # suppress duplicate warnings
         self.team_sync_interval = team_sync_interval
         self.team_state: TeamState | None = None
@@ -2961,36 +2971,6 @@ class TaskboardApp(App):
         if self._tick_n % 30 == 0 and self._presence is not None and not renew(self._presence):
             # the marker went (removed by hand, or as stale by another window): back
             self._presence = announce(self.board.path, datetime.now())
-        if self.view_mode in ("gantt", "swimlanes"):
-            # gantt: advance the flow packet. lanes: breathe the today rule.
-            # Both keep scroll and selection exactly where they were.
-            self._repaint_flow()
-
-    def _repaint_flow(self) -> None:
-        """Re-render the board content at the new tick WITHOUT re-selecting or
-        scrolling, so the gantt flow animates without yanking the viewport."""
-        boards = self.query("#board")
-        if not boards:
-            return
-        bw = boards.first(BoardView)
-        vps = self.query("#viewport")
-        h = vps.first().size.height if vps else (bw.size.height or 0)
-        self._line_map = {}
-        bw.update(render_view(self.view_mode, self.board, self.show_archived,
-                              self.selected_task_id, width=bw.size.width or 0, height=h,
-                              line_map=self._line_map,
-                              presentation=self.kanban_presentation, tick=self._tick_n,
-                              kanban_sort=self.kanban_sort,
-                              kanban_group=self.kanban_group,
-                              kanban_collapsed=self.kanban_collapsed,
-                              kanban_focus=self.focused_project_id,
-                              gantt_focus=self.focused_project_id,
-                              gantt_previous=self._gantt_previous,
-                              lanes_presentation=self.lanes_presentation,
-                              focus_presentation=self.focus_presentation,
-                              search_query=self.search_query,
-                              team_state=self.team_state,
-                              team_filter=self.team_filter))
 
     def _apply_clock_settings(self) -> None:
         ribbons = self.query("#ribbon")
@@ -4175,7 +4155,7 @@ class TaskboardApp(App):
         content = render_view(self.view_mode, self.board, self.show_archived,
                               self.selected_task_id, width=w, height=h,
                               line_map=self._line_map,
-                              presentation=self.kanban_presentation, tick=self._tick_n,
+                              presentation=self.kanban_presentation, tick=_RENDER_TICK,
                               kanban_sort=self.kanban_sort,
                               kanban_group=self.kanban_group,
                               kanban_collapsed=self.kanban_collapsed,

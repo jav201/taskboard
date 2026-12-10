@@ -627,6 +627,13 @@ def date_chip(task: Task, today: date, board: Board) -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 # frame helpers (all take the OUTER width `w`)
 # ---------------------------------------------------------------------------
+
+# The bound of both row-measurement memos (R-A1-2): `_strip`'s plain-text cache
+# and `_pad`'s width cache each hold at most this many entries, LRU-evicted.
+_STRIP_CACHE_MAX = 1024
+
+
+@functools.lru_cache(maxsize=_STRIP_CACHE_MAX)
 def _strip(markup: str) -> str:
     r"""The visible text of a markup row — rich's own parse, never a regex.
 
@@ -1630,11 +1637,18 @@ def lane_geometry(inner: int, height: int) -> FieldGeo:
                       today_cell=label_w + today_dc // 2)
 
 
+@functools.lru_cache(maxsize=_STRIP_CACHE_MAX)
+def _pad_width(markup: str) -> int:
+    """The measured visible-cell width of a composed markup row — the quantity
+    `_pad` pads with, memoized on the row's markup (bounded LRU, R-A1-2)."""
+    return vis(_strip(markup))
+
+
 def _pad(markup: str, width: int) -> str:
     """Pad a composed row out to `width` visible cells. Never truncates: every
     piece is built to its own exact width, so a short row is a rounding gap and
     a long one is a bug the width tests must catch, not hide."""
-    return markup + " " * max(0, width - vis(_strip(markup)))
+    return markup + " " * max(0, width - _pad_width(markup))
 
 
 Row = tuple[str, "str | None"]      # (markup, the task this row names)

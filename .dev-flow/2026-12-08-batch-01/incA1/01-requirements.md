@@ -114,7 +114,7 @@ first clause — with no product change; the ease-of-use clauses are the rest of
 ### HLR-5006 — no drag selection
 - **Traceability:** US-5001 · COMMISSION "stops text selection by drag (`ALLOW_SELECT` off — the board will own drags in batch 5)"
 - **Statement (State):** While the user drags the pointer across the board, the system shall not select board text.
-- **Validation:** `test` — `BoardView.ALLOW_SELECT is False`; no `Selected` event on a drag
+- **Validation:** `test` — `BoardView.ALLOW_SELECT is False`; no selected text after a drag (R-E4-1)
 - **Numeric pass threshold:** LLR-5006.1.
 - **Acceptance test(s):** AT-5003
 - **Negative control:** `ALLOW_SELECT` left `True` — a drag posts `Selected`; TC-5151 RED.
@@ -185,9 +185,9 @@ first clause — with no product change; the ease-of-use clauses are the rest of
 ### 4.6 The drag (HLR-5006)
 
 - **LLR-5006.1 — State.** While the user drags the pointer across the board, the system shall not select board text.
-  Threshold: `BoardView.ALLOW_SELECT is False`; mouse-down, drag, mouse-up across the board → no `Selected`
-  event posted and no reverse-video selection painted; 3/3. *NC:* `ALLOW_SELECT` left `True` → a `Selected`
-  event fires → RED.
+  Threshold: `BoardView.ALLOW_SELECT is False`; mouse-down, drag, mouse-up across the board → the screen holds no selected text (R-E4-1; Textual 8.2.8 posts `TextSelected` on every mouse-up whatever `ALLOW_SELECT` says)
+  and no reverse-video selection painted; 3/3. *NC:* `ALLOW_SELECT` left `True` → the drag leaves selected
+  text → RED.
 
 ### 4.7 The bound (HLR-5007)
 
@@ -209,7 +209,7 @@ first clause — with no product change; the ease-of-use clauses are the rest of
 - **LLR-5008.2 — Unwanted.** If a row's markup holds markup brackets, backslashes, wide glyphs, control characters, or a title longer than the view width, then the system shall draw it as literal text within the view width and raise no exception.
   Threshold: titles `a]b[/]`, `[@click=app.quit]x`, `\`, `x\`, `a\[b]`, `日本語のタイトル`, a control-character
   title, and a 10 000-cell title, each measured through the memo and rendered → the row's `cell_len` equals
-  the view width, the plain text holds the title (or its `…` cut) literally, 0 exceptions, and the output is
+  the view width, the plain text holds the title (or its `…` cut) literally, control characters removed as the board door removes them (R-E4-2), 0 exceptions, and the output is
   byte-identical to base; 8/8. *NC:* the memo bypasses `_strip`'s `emoji=False`/exception fallback and
   returns a width that differs from base → a row leaves the view width → RED. (The memo keys on the already-
   composed markup string, so user text is never parsed as markup — the owner rule holds unchanged.)
@@ -224,7 +224,7 @@ first clause — with no product change; the ease-of-use clauses are the rest of
   packet column at start, wait several ticks, then press `↓`/`↑`/`j` (each re-renders): the packet stays in
   the same column and the lanes today-rule stays on the same glyph on every refresh. (HLR-5004 · LLR-5004.1–.2)
 - **AT-5003** — the pointer rests. Sweep the pointer across the board (gantt and lanes): no repaint, no
-  link highlight; press-and-drag across the board: nothing is selected, no `Selected` echo. (HLR-5005, 5006 ·
+  link highlight; press-and-drag across the board: nothing is selected (no selected text). (HLR-5005, 5006 ·
   LLR-5005.1, 5006.1)
 - **AT-5004** — the memo is bounded and exact. Render a board with more than the bound's worth of distinct
   rows (hostile titles included): the memo's size never exceeds `_STRIP_CACHE_MAX`, every row is exactly the
