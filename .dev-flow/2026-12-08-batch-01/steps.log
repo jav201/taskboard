@@ -1,2 +1,3 @@
 E0 batch-01 open: commission + PLAN-A batch 1 split incA1 (perf floor) / incA2 (plan finish); branch feat/ux-a-batch1 from 2050ec4 (Claude Opus 5.5)
 E1 batch-01: incA1 HLR 8 / LLR 13 / AT 5; incA2 HLR 6 / LLR 28 (1 removed by R-A2-4) / AT 6; rulings R-A1-1..6, R-A2-1..7 in 00-e1-rulings.md; trace: TEST 57 + EVID 2 + CASE 2 (test cases pending), US 0, SLICE 0 (drafts DeepSeek v4 Pro via Hermes $0.39 + fixes $0.09; rulings and corrections Claude Opus 5.5)
+E2 batch-01: graphs incA1 (baseline 6 / proto 6 nodes), incA2 models+app (2 / 3), views (6 / 7); lint not-read 0 x5 (conductor re-run); rulings R-E2-1..6; interfaces I-1, I-4 amended (DeepSeek v4 Pro via Hermes $0.51; rulings Claude Opus 5.5)
