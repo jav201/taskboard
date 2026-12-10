@@ -316,14 +316,19 @@ def _cards(rows):
 
 
 async def test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_coming(tmp_path):
-    """AT-603 (US-603): at 118×30 grouped the header says 25 tasks, every column tag
+    """AT-603 (US-603): at 160×30 grouped the header says 25 tasks, every column tag
     counts work only, no milestone title is in a card; Website Redesign's rule reads
-    `◆ ‹today+10›` Launch… `· in 10d ── ◆ ‹today−12›` Mockups… `✓` with `4 open`;
-    at 118×40 Ops & Security's rule holds `Security review sign-off · 2d late` in
-    over; `g` (priority) puts no `◆` on any rule; matrix and lanes paint no milestone
-    and say 25 tasks; the nav walks none; `M` on a card leaves the selection on a
-    drawn card and the next `]` moves THAT card; at 80×24 the Website rule holds
-    `◆ ‹today+10› · in 10d`. RED on base: the milestones are cards and counted."""
+    `◆ ‹today+10›` Launch new homepage `· in 10d ── ◇ ‹today−12›` Mockups approved
+    `✓` with `4 open`; at 160×40 Ops & Security's rule holds `Security review
+    sign-off · 2d late` in over; `g` (priority) puts no `◆` on any rule; matrix and
+    lanes paint no milestone and say 25 tasks; the nav walks none; `M` on a card
+    leaves the selection on a drawn card and the next `]` moves THAT card; at 108×24
+    the Website rule holds `◆ ‹today+10› · in 10d` (the ladder's date-only rung, the
+    title shed). R-E4-6: the band rule now also
+    carries the plan-finish `ends <Mon> <D> · <gap>` fact (LLR-5014.1), which takes
+    the milestone segment's width, so the 118-cell frames clip the milestone title;
+    the test is widened to 160 cells, where the segment holds the milestone title
+    whole (R-E3-8, accepted). RED on base: the milestones are cards and counted."""
     path = tmp_path / "board.json"
     b = kg_board.milestones(kg_board.shifted(path), date.today())
     b.settings[RENUMBER] = True
@@ -332,7 +337,7 @@ async def test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_comin
     today = date.today()
     work = kanban_work(b.visible_tasks(False))
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
-    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+    async with app.run_test(size=(160, 30), notifications=True) as pilot:
         await pilot.press("4")
         await pilot.pause()
         rows = _painted(app)
@@ -384,7 +389,7 @@ async def test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_comin
         assert app.board.task_by_id("tw6").phase == "Backlog"
     path.write_bytes(original)
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
-    async with app.run_test(size=(118, 40)) as pilot:
+    async with app.run_test(size=(160, 40)) as pilot:
         await pilot.press("4")
         await pilot.pause()
         rows = _painted(app)
@@ -399,7 +404,7 @@ async def test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_comin
         if d_i is not None:
             assert ops[d_i][1] == HEX["over"].lower()   # the date says late
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
-    async with app.run_test(size=(80, 24)) as pilot:
+    async with app.run_test(size=(108, 24)) as pilot:
         await pilot.press("4")
         await pilot.pause()
         web = next(r for r in _text(_painted(app)) if r.startswith("▐ Website Redesign"))

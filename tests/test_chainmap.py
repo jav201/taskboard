@@ -75,14 +75,20 @@ def _base(tmp_path, *, together: bool = False):
 # --------------------------------------------------------------------------- #
 def test_TC_801_the_exact_c2b_frame_at_118x30(tmp_path, frozen):
     """TC-801 (LLR-801.1): on the base board with Data Warehouse `together`, the
-    rendered frame at 118x30 equals C-2b-118x30.txt, line for line."""
+    rendered frame at 118x30 equals C-2b-118x30.txt, line for line. Re-baselined
+    under R-E4-6: the band rows gain the plan-finish `ends <Mon> <D> · <gap>`
+    fact (LLR-5014.2); the shipped left-to-right clip sheds a band's last fact
+    where the wider ladder no longer fits."""
     b = _base(tmp_path, together=True)
     got = _render(b, "tm3", 118, 30)
     assert got == _frame("C-2b-118x30.txt")
 
 
 def test_TC_802_the_exact_c2b_frame_at_80x24(tmp_path, frozen):
-    """TC-802 (LLR-801.1): the same board at 80x24 equals C-2b-80x24.txt."""
+    """TC-802 (LLR-801.1): the same board at 80x24 equals C-2b-80x24.txt.
+    Re-baselined under R-E4-6: the band rows gain the `ends <Mon> <D> · <gap>`
+    fact and the 80-column clip sheds the band's last fact, as the shipped clip
+    does."""
     b = _base(tmp_path, together=True)
     got = _render(b, "tm3", 80, 24)
     assert got == _frame("C-2b-80x24.txt")

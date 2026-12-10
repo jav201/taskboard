@@ -1,0 +1,13 @@
+FAILED tests/test_project_finish.py::test_TC_5146_the_text_must_end_before_the_fields_last_cell[70]
+FAILED tests/test_project_finish.py::test_TC_5146_the_text_must_end_before_the_fields_last_cell[50]
+FAILED tests/test_project_finish.py::test_TC_5151_the_cap_stands_at_the_plan_finish_cell
+FAILED tests/test_project_finish.py::test_TC_5153_the_committed_due_diamond_is_painted_at_the_committed_due_cell
+FAILED tests/test_project_finish.py::test_AT_5012_the_gantt_row_through_keys[size0]
+FAILED tests/test_project_finish.py::test_AT_5012_the_gantt_row_through_keys[size1]
+FAILED tests/test_chainmap.py::test_TC_801_the_exact_c2b_frame_at_118x30
+FAILED tests/test_chainmap.py::test_TC_802_the_exact_c2b_frame_at_80x24
+FAILED tests/test_kanban_milestones.py::test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_coming
+FAILED tests/test_milestone_marks.py::test_AT_2603_the_state_shows_in_text
+FAILED tests/test_milestone_marks.py::test_AT_2606_hash_pay_filters_to_that_class
+FAILED tests/test_kanban_readable.py::test_TC_306_each_project_is_named_once_by_a_band_rule
+12 failed, 503 passed in 183.26s (0:03:03)

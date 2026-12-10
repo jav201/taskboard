@@ -34,7 +34,8 @@ from . import history
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
                      critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
-                     open_predecessors, parse_iso, present_order, unblocks_count, _md)
+                     open_predecessors, parse_iso, present_order, project_end,
+                     unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
 from .wave import DOT_ROWS, Bitmap, load_curve
 
@@ -3048,14 +3049,22 @@ def gantt_lane_label(lane: tuple[Task, ...], selected_id: str | None, board: Boa
             + (" " + c(f"▲{late}", "over") if late else ""))
 
 
-def _gantt_span(project, ax: GanttAxis, progress: float, tick: int
-                ) -> list[tuple[str, str]]:
+def _gantt_span(project, ax: GanttAxis, progress: float, tick: int,
+                finish: date | None = None) -> list[tuple[str, str]]:
     """The project span on the fitted axis: ash behind today, hue ahead, `◆`
     on the committed due, `●` where the work got to (breathing only while it
-    is behind — the shipped ration, `_progress_glyph`)."""
+    is behind — the shipped ration, `_progress_glyph`), and — only when the
+    board gantt's `span_row` passes a `finish` — a `┤` cap in the project hue
+    at the plan-finish cell (R-A2-4). The cap is written before the shipped
+    `◆` line below, so a committed due on the same cell overwrites it
+    (R-E2-5 by construction); no dashed run is ever drawn."""
     cells = [(" ", "dim")] * ax.w
     s, e = parse_iso(project.start_date), parse_iso(project.due_date)
     if s is None and e is None:
+        if finish is not None:
+            fc = ax.cell(finish)
+            if 0 <= fc < ax.w:
+                cells[fc] = ("┤", project.color)   # the plan-finish cap (LLR-5013.1)
         return cells
     c0, c1 = ax.cell(s or ax.today), ax.cell(e or ax.today)
     if c1 < c0:
@@ -3063,6 +3072,10 @@ def _gantt_span(project, ax: GanttAxis, progress: float, tick: int
     a, b = max(0, c0), min(ax.w - 1, c1)
     for x in range(a, b + 1):
         cells[x] = (FIELD_REACH, "ash" if x < ax.tc else project.color)
+    if finish is not None:
+        fc = ax.cell(finish)
+        if 0 <= fc < ax.w:
+            cells[fc] = ("┤", project.color)   # the plan-finish cap (LLR-5013.1)
     if e is not None and 0 <= c1 < ax.w:
         cells[c1] = ("◆", project.color)
     if c0 < 0:
@@ -3077,6 +3090,54 @@ def _gantt_span(project, ax: GanttAxis, progress: float, tick: int
     elif a <= b:
         dot = min(max(dot, a), b)
         cells[dot] = (_progress_glyph(c0, c1, ax.tc, progress, tick), project.color)
+    return cells
+
+
+def plan_finish_text(end: date | None, due: date | None) -> str:
+    """The plan-finish words (I-3, R-A2-6): `ends <Mon> <D>` (`_md`, no leading
+    zero) plus the gap clause — ` · <N>d spare` when the finish is before the
+    committed due, ` · ▲<N>d over` when after it, ` · on the due` when equal,
+    ` · no due` when there is none — in calendar days. `''` when there is no
+    finish. The words `forecast` and `predicted` never appear. Shared by the
+    gantt field, the kanban band and the chain-map band."""
+    if end is None:
+        return ""
+    text = f"ends {_md(end)}"
+    if due is None:
+        return text + " · no due"
+    n = (due - end).days
+    if n > 0:
+        return f"{text} · {n}d spare"
+    if n < 0:
+        return f"{text} · ▲{-n}d over"
+    return text + " · on the due"
+
+
+def _place_finish(cells: list[tuple[str, str]], text: str, cap_c: int | None,
+                  diamond_c: int | None, tc: int, field_w: int
+                  ) -> list[tuple[str, str]]:
+    """Place the gantt plan-finish field text (I-5, LLR-5012.6): one glyph per
+    cell, starting two cells right of the rightmost of the `┤` cap and the `◆`
+    (a `None` counts as absent), shedding the gap clause then the whole text
+    when it would not end before the field's last cell or would cover the
+    today-rule cell or a non-blank cell. No text when `ends <Mon> <D>` still
+    does not fit (the cap stays), and no text when the finish is outside the
+    window (`cap_c` None). Generated from dates only, one glyph per cell —
+    never a `run:` tone writer (SEC-9)."""
+    if cap_c is None or not text:
+        return cells
+    cells = list(cells)
+    right = cap_c if diamond_c is None else max(cap_c, diamond_c)
+    start = right + 2
+    head, _sep, _gap = text.partition(" · ")
+    for piece in (text, head):
+        n = vis(piece)
+        end = start + n
+        if n and end <= field_w - 1 and not (start <= tc < end) \
+                and all(cells[i][0] == " " for i in range(start, end)):
+            for i, ch in enumerate(piece):
+                cells[start + i] = (ch, "mut") if ch != " " else (" ", "gap")
+            return cells
     return cells
 
 
@@ -3519,7 +3580,8 @@ def _gantt_legend(width: int, drawn: set[str], classes: tuple = (),
     height has a row to spare. The class entries ride between the selection
     and the stock entries (LLR-2607.2): the shape in the class colour beside
     the name; `◆ milestone` among the stock entries is the unclassified
-    mark's one mention (delta A8). When the operator turned the critical
+    mark's one mention (delta A8). The `┤` plan-finish entry appears only
+    when the frame drew the cap. When the operator turned the critical
     chain off (`C`, hotfix 2026-11-05), the chain's seat says so, and names
     the key that turns it back on, instead of listing the chain."""
     wide = width >= 100
@@ -3534,6 +3596,7 @@ def _gantt_legend(width: int, drawn: set[str], classes: tuple = (),
              ("·", "dim", "chain off · C", "chainoff"),
              ("●", "mut", "progress", "progress"),
              ("◆", "mut", "committed due" if wide else "due", "due"),
+             ("┤", "mut", "plan finish", "finish"),
              ("◂▸", "mut", "beyond window", "beyond")]
     items = [it for it in items if it[3] in drawn or (it[3] == "chainoff" and chain_off)]
     if classes:
@@ -3670,13 +3733,21 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     def span_row(g: GanttGroup, paged: bool = False) -> str:
         if g.project is not None:
             prog = board.project_progress(g.project.id, show_archived)
-            cells = _gantt_span(g.project, ax, prog, tick)
+            finish = project_end(board, g.project.id)
+            cells = _gantt_span(g.project, ax, prog, tick, finish)
             if any(gl == "◆" for gl, _ in cells):
                 drawn.add("due")
+            if any(gl == "┤" for gl, _ in cells):
+                drawn.add("finish")
             if any(gl == PROGRESS_DOT or gl in PULSE_PHASES for gl, _ in cells):
                 drawn.add("progress")
             chip = (gantt_due_chip(g.project.due_date, today, chip_w) if g.open
                     else " " * chip_w)
+            due = parse_iso(g.project.due_date)
+            cap_c = ax.cell(finish) if finish is not None and 0 <= ax.cell(finish) < ax.w else None
+            diamond_c = ax.cell(due) if due is not None and 0 <= ax.cell(due) < ax.w else None
+            cells = _place_finish(cells, plan_finish_text(finish, due),
+                                  cap_c, diamond_c, ax.tc, ax.w)
         else:
             cells, chip = [(" ", "dim")] * ax.w, " " * chip_w
         return row(_gantt_group_label(g, label_w, paged), " ", cells, chip)
@@ -5800,7 +5871,7 @@ def _band_rule(facts: list[tuple], seps: list[int], w: int) -> str:
     return "".join(out)
 
 
-def _band_facts(band: KanbanBand, today: date) -> list[tuple]:
+def _band_facts(band: KanbanBand, today: date, board: Board) -> list[tuple]:
     facts = [("▐ ", band.color), (band.name, band.color, True),
              (f"  {band.n_open} open", "mut")]
     if band.n_high:
@@ -5809,6 +5880,9 @@ def _band_facts(band: KanbanBand, today: date) -> list[tuple]:
     if p is not None:
         if p.status == "at_risk":
             facts.append((" · at risk", "over"))
+        end = project_end(board, p.id)
+        if end is not None:
+            facts.append((" · " + plan_finish_text(end, parse_iso(p.due_date)), "mut"))
         due = parse_iso(p.due_date)
         if due is not None:
             text, tone = _due_fact(due, today)
@@ -5891,7 +5965,7 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
     `?` legend read, so the legend names `◆` exactly when a rule draws one (code
     review K-1, the no-ghost law). Only the project grouping's bands have a project
     (D-607)."""
-    facts = _band_facts(band, today)
+    facts = _band_facts(band, today, board)
     if band.project is None:
         return facts, False
     items = band_milestones(board, band.project, today, show_archived)
@@ -6783,9 +6857,13 @@ def render_chainmap(board, show_archived, selected_id, today=None,
             tail_n = 0
         own = [t for t in tasks if t.project_id == pr.id]
         n_un = sum(1 for t in own if t not in ts and not board.is_done(t))
-        facts = [c(f"{len(ts)} linked", "dim")] + ([c(f"{n_un} open not linked", "dim")] if n_un else [])
+        facts = [c(f"{len(ts)} linked", "dim")] \
+            + ([c(f"{n_un} open not linked", "dim")] if n_un else [])
         if any(t.id in chain for t in ts):
             facts.insert(1, _chainmap_st("━", HEX["bright"], None, True) + c(" critical chain", "hd"))
+        finish_text = plan_finish_text(project_end(board, pr.id), parse_iso(pr.due_date))
+        if finish_text:
+            facts.insert(0, c(finish_text, "mut"))
         mode = _chainmap_mode(pr)
         body.append(_chainmap_band_rule(pr, facts, _chainmap_switch(mode, wide,
                                                                     mode != CASCADE_DEFAULT_MODE), w))
@@ -9106,6 +9184,8 @@ def legend_entries(mode: str, board: Board, today: date | None = None,
             out.append((c(PROGRESS_DOT, hue), "how far the work actually got"))
         if "due" in drawn:
             out.append((c("◆", hue), "the project's committed due date"))
+        if "finish" in drawn:
+            out.append((c("┤", hue), "the plan finish: where the open dated work ends"))
         out.append((c(RULE, "accent"), "today"))
         if gax.guides():
             out.append((c(LATTICE + FIELD_WEEK + LATTICE, "dim"),
