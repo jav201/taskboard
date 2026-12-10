@@ -1,0 +1,186 @@
+mutant-run: 37 mutants from the planned E1 negative controls
+
+HLR-5011 drops-milestones: KILLED (exit 1) target -k TC_5131
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5131_the_latest_open_due_is_the_plan_finish
+    1 failed, 53 deselected in 0.50s
+
+LLR-5011.1 max-over-all-tasks: KILLED (exit 1) target -k TC_5131
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5131_the_latest_open_due_is_the_plan_finish
+    1 failed, 53 deselected in 0.54s
+
+LLR-5011.2 skip-milestones: KILLED (exit 1) target -k TC_5132
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5132_a_milestones_due_counts_as_open_dated_work
+    1 failed, 53 deselected in 0.51s
+
+LLR-5011.3 drop-is_open-guard: KILLED (exit 1) target -k TC_5133
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5133_done_and_archived_work_never_become_the_finish
+    1 failed, 53 deselected in 0.50s
+
+LLR-5011.4 return-today-when-none: KILLED (exit 1) target -k TC_5134
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5134_no_open_dated_work_means_no_plan_finish
+    1 failed, 53 deselected in 0.50s
+
+LLR-5011.5 fromisoformat-unguarded: KILLED (exit 1) target -k TC_5135
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5135_an_unreadable_due_is_undated
+    1 failed, 53 deselected in 0.52s
+
+LLR-5011.6 due-or-start: KILLED (exit 1) target -k TC_5136
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5136_a_start_without_a_due_contributes_no_due
+    1 failed, 53 deselected in 0.52s
+
+LLR-5011.7 scan-inbox: KILLED (exit 1) target -k TC_5137
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5137_no_project_id_never_scans_the_inbox
+    1 failed, 53 deselected in 0.52s
+
+LLR-5011.8 fallback-stored-due: KILLED (exit 1) target -k TC_5138
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5138_a_moved_due_of_none_makes_the_task_undated_after
+    1 failed, 53 deselected in 0.52s
+
+HLR-5012 keep-due-chip: KILLED (exit 1) target -k TC_5141
+    FAILED tests/test_project_finish.py::test_TC_5141_the_span_field_states_the_finish_and_the_chip_column_stays[118]
+    FAILED tests/test_project_finish.py::test_TC_5141_the_span_field_states_the_finish_and_the_chip_column_stays[80]
+    2 failed, 52 deselected in 0.53s
+
+LLR-5012.1 keep-due-chip: KILLED (exit 1) target -k TC_5141
+    FAILED tests/test_project_finish.py::test_TC_5141_the_span_field_states_the_finish_and_the_chip_column_stays[118]
+    FAILED tests/test_project_finish.py::test_TC_5141_the_span_field_states_the_finish_and_the_chip_column_stays[80]
+    2 failed, 52 deselected in 0.53s
+
+LLR-5012.2 ends-relative-form: KILLED (exit 1) target -k TC_5142
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5142_the_date_form_is_ends_mon_d
+    1 failed, 53 deselected in 0.50s
+
+LLR-5012.3 draw-ends-no-due: KILLED (exit 1) target -k TC_5143
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5143_no_finish_draws_no_ends_text_on_the_span_field
+    1 failed, 53 deselected in 0.53s
+
+LLR-5012.4 gap-finish-minus-due: KILLED (exit 1) target -k TC_5144
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5144_the_gap_clause_says_spare_over_or_on_the_due
+    1 failed, 53 deselected in 0.50s
+
+LLR-5012.5 no-committed-due-words: KILLED (exit 1) target -k TC_5145
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5145_no_committed_due_says_no_due
+    1 failed, 53 deselected in 0.52s
+
+LLR-5012.6 left-align-never-shed: KILLED (exit 1) target -k TC_5146
+    FAILED tests/test_project_finish.py::test_TC_5146_the_text_must_end_before_the_fields_last_cell[50]
+    FAILED tests/test_project_finish.py::test_TC_5146_place_finish_writes_one_glyph_per_cell_and_sheds
+    6 failed, 1 passed, 47 deselected in 0.66s
+
+LLR-5012.7 over-wide-field: KILLED (exit 1) target -k TC_5147
+    FAILED tests/test_project_finish.py::test_TC_5147_every_gantt_line_is_exactly_the_view_width[118]
+    FAILED tests/test_project_finish.py::test_TC_5147_every_gantt_line_is_exactly_the_view_width[80]
+    2 failed, 52 deselected in 0.54s
+
+HLR-5013 solid-span-to-finish: KILLED (exit 1) target -k TC_5151
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5151_the_cap_stands_at_the_plan_finish_cell
+    1 failed, 53 deselected in 0.53s
+
+LLR-5013.1 no-cap: KILLED (exit 1) target -k TC_5151
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5151_the_cap_stands_at_the_plan_finish_cell
+    1 failed, 53 deselected in 0.53s
+
+LLR-5013.2 dashed-run: KILLED (exit 1) target -k TC_5152
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5152_no_dashed_run_between_the_diamond_and_the_cap
+    1 failed, 53 deselected in 0.50s
+
+LLR-5013.3 diamond-to-finish: KILLED (exit 1) target -k TC_5153
+    FAILED tests/test_project_finish.py::test_TC_5153_the_committed_due_diamond_stays_and_is_distinct
+    FAILED tests/test_project_finish.py::test_TC_5153_the_committed_due_diamond_is_painted_at_the_committed_due_cell
+    2 failed, 52 deselected in 0.54s
+
+LLR-5013.4 cap-off-window: KILLED (exit 1) target -k TC_5154
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5154_no_cap_and_no_text_without_a_finish_or_off_window
+    1 failed, 53 deselected in 0.53s
+
+HLR-5014 no-kanban-ends: KILLED (exit 1) target -k TC_5161
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5161_the_kanban_band_states_the_finish_after_the_counts
+    1 failed, 1 passed, 52 deselected in 0.53s
+
+LLR-5014.1 no-kanban-ends: KILLED (exit 1) target -k TC_5161
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5161_the_kanban_band_states_the_finish_after_the_counts
+    1 failed, 1 passed, 52 deselected in 0.52s
+
+LLR-5014.2 no-chainmap-ends: KILLED (exit 1) target -k TC_5162
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5162_the_chainmap_band_states_the_finish_after_the_name
+    1 failed, 53 deselected in 0.52s
+
+LLR-5014.3 ends-after-shed: KILLED (exit 1) target -k TC_5163
+    FAILED tests/test_project_finish.py::test_TC_5163_every_band_line_is_the_view_width_and_the_fact_is_whole_at_118[118]
+    FAILED tests/test_project_finish.py::test_TC_5163_every_band_line_is_the_view_width_and_the_fact_is_whole_at_118[80]
+    2 failed, 52 deselected in 0.54s
+
+HLR-5015 project-over-instead: KILLED (exit 1) target -k TC_5171
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5171_plan_move_records_the_finish_before_and_after
+    1 failed, 53 deselected in 0.52s
+
+LLR-5015.1 after-rereads-board: KILLED (exit 1) target -k TC_5171
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5171_plan_move_records_the_finish_before_and_after
+    1 failed, 53 deselected in 0.51s
+
+LLR-5015.2 omit-ends-segment: KILLED (exit 1) target -k TC_5172
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5172_the_toast_states_ends_before_arrow_after
+    1 failed, 53 deselected in 0.62s
+
+LLR-5015.3 none-as-empty-string: KILLED (exit 1) target -k TC_5173
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5173_the_toast_renders_no_due_for_a_missing_finish
+    1 failed, 53 deselected in 0.64s
+
+LLR-5015.4 inbox-gets-ends: KILLED (exit 1) target -k TC_5174
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5174_the_inbox_move_states_no_ends
+    1 failed, 53 deselected in 0.63s
+
+LLR-5015.5 drop-final-fit: KILLED (exit 1) target -k TC_5175
+    FAILED tests/test_project_finish.py::test_TC_5175_the_toast_row_never_exceeds_its_width[size3]
+    FAILED tests/test_project_finish.py::test_TC_5175_the_toast_row_never_exceeds_its_width[size4]
+    2 failed, 3 passed, 49 deselected in 1.15s
+
+LLR-5015.6 always-emit-segment: KILLED (exit 1) target -k TC_5176
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5176_an_unchanged_finish_states_no_ends
+    1 failed, 53 deselected in 0.61s
+
+HLR-5016 no-cap-legend-entry: KILLED (exit 1) target -k TC_5181
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5181_the_legend_explains_the_cap
+    1 failed, 53 deselected in 0.54s
+
+LLR-5016.1 no-cap-legend-entry: KILLED (exit 1) target -k TC_5181
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5181_the_legend_explains_the_cap
+    1 failed, 53 deselected in 0.53s
+
+LLR-5016.3 always-cap-legend-entry: KILLED (exit 1) target -k TC_5183
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5183_no_legend_entry_names_a_mark_the_frame_does_not_draw
+    1 failed, 53 deselected in 0.53s
+
+LLR-5016.4 forecast-chip: KILLED (exit 1) target -k TC_5184
+    =========================== short test summary info ============================
+    FAILED tests/test_project_finish.py::test_TC_5184_no_forecast_or_predicted_in_the_new_text
+    1 failed, 53 deselected in 0.53s

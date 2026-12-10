@@ -2068,6 +2068,10 @@ class Plan:
     new_conflicts: list = field(default_factory=list)  # (waiter, pred, ADDED days)
     project_over: dict = field(default_factory=dict)   # project id -> days past due, after
     project_over_before: dict = field(default_factory=dict)
+    # the moved task's project's plan finish before and after the move (I-2),
+    # both via `project_end` — never `project_over`. `None` means no plan finish.
+    project_end_before: date | None = None
+    project_end_after: date | None = None
 
 
 def _cascade_dates(t: Task) -> tuple[date | None, date | None]:
@@ -2121,6 +2125,32 @@ def resolve_mode(board: Board, task_id: str, override: str | None = None) -> str
     pr = board.project_by_id(t.project_id) if t is not None else None
     v = pr.extra.get("date_links") if pr is not None else None
     return v if v in CASCADE_MODES else CASCADE_DEFAULT_MODE
+
+
+def project_end(board: Board, project_id: str | None,
+                moved: dict[str, tuple[date | None, date | None]] | None = None
+                ) -> date | None:
+    """A project's plan finish (HLR-5011, I-1): the latest readable due among its
+    open dated work, milestones included. Open = not in the board's last phase
+    and not archived (`is_open`); a start-only task contributes no due; an
+    unreadable stored due is undated and contributes no due (LLR-5011.1-.6).
+    `moved` maps task id -> (start, due) `date` objects overriding the stored
+    pair wholesale — the after-view of a plan — and a `None` due there makes the
+    task undated after (it contributes no due, LLR-5011.8). A `None` or unknown
+    project id returns `None`: the Inbox is never scanned (LLR-5011.7)."""
+    if project_id is None or board.project_by_id(project_id) is None:
+        return None
+    moved = moved or {}
+    latest: date | None = None
+    for t in board.tasks:
+        if t.project_id != project_id or not is_open(board, t):
+            continue
+        d = moved[t.id][1] if t.id in moved else parse_iso(t.due_date)
+        if d is None:
+            continue
+        if latest is None or d > latest:
+            latest = d
+    return latest
 
 
 def plan_move(board: Board, task_id: str, start_delta: int, due_delta: int, mode: str,
@@ -2215,6 +2245,8 @@ def plan_move(board: Board, task_id: str, start_delta: int, due_delta: int, mode
 
     plan.project_over = over(plan.moved, new)
     plan.project_over_before = over([x.id for x in board.tasks], old)
+    plan.project_end_before = project_end(board, t.project_id)
+    plan.project_end_after = project_end(board, t.project_id, plan.moved)
     return plan
 
 

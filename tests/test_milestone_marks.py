@@ -442,7 +442,10 @@ async def test_AT_2603_the_state_shows_in_text(home):
     an unclassified one `◆` in `mut` — the same three in the kanban band rule,
     the gantt cells and label, the presentation field row, the agenda row, the
     people view's rows and the two notices. Tone claims are asserted on the
-    styled-segment export, never on plain text."""
+    styled-segment export, never on plain text. R-E4-6: the kanban band rule now
+    also carries the plan-finish `ends <Mon> <D> · <gap>` fact (LLR-5014.1),
+    which clips the band's milestone segment at 118 cells; the band-rule arms
+    run at 160×30, where the segment holds the milestone title whole (R-E3-8)."""
     fx.build(home, last="client-a")
     # a person who is mentioned by a classed milestone, for the people view —
     # written before the app loads its directories
@@ -453,11 +456,12 @@ async def test_AT_2603_the_state_shows_in_text(home):
         {"id": "ana.ruiz", "name": "Ana Ruiz", "role": "PM", "note": ""}]}),
         encoding="utf-8")
     from taskboard.__main__ import open_app
+    # ---- the kanban band rule (4), at a width where the segment holds the
+    # milestone title whole (R-E4-6) ----
     app = open_app(None)
-    async with app.run_test(size=(118, 30)) as pilot:
+    async with app.run_test(size=(160, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")                  # the home
-        # ---- the kanban band rule (4) ----
         app.selected_task_id = "tc5"                 # an Eval harness card
         await pilot.press("4")
         await pilot.pause()
@@ -479,7 +483,11 @@ async def test_AT_2603_the_state_shows_in_text(home):
         i = text.rindex("△", 0, text.index("Catalog"))       # reached, classed delivery ▲
         assert rule[i] == ("△", HEX["cyan"])                 # the hollow twin in its colour
         assert rule[text.index("✓", i)][1] == REACHED
-        # ---- the gantt cells and label (3) ----
+    # ---- the gantt cells and label (3), and the rest, at 118×30 ----
+    app = open_app(None)
+    async with app.run_test(size=(118, 30)) as pilot:
+        await pilot.pause()
+        await pilot.press("escape")                  # the home
         app.selected_task_id = "tc6"
         await pilot.press("3")
         await pilot.pause()
@@ -669,9 +677,12 @@ async def test_AT_2606_hash_pay_filters_to_that_class(home):
     milestones, the bar reading `/ <shape> <Name>  milestones of this class
     only` with the tally; `/#zzz` keeps nothing and names nothing; `/pay`
     (no `#`) filters as text, unchanged. RED: the class rule falling through
-    to the text rules, or the bar omitting the class."""
+    to the text rules, or the bar omitting the class. R-E4-6: the band rule now
+    also carries the plan-finish `ends <Mon> <D> · <gap>` fact (LLR-5014.1),
+    which clips the band's milestone segment at 118 cells; the test runs at
+    160×30, where the Payment milestone titles show whole (R-E3-8)."""
     app = _open(home)
-    async with app.run_test(size=(118, 30)) as pilot:
+    async with app.run_test(size=(160, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")                  # the home
         await pilot.press("4")                       # the kanban

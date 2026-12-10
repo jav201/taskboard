@@ -1,0 +1,3 @@
+law guards on e4-incA2 tip (incA1 + incA2), conductor run, Linux / Python 3.14.10 / Textual 8.2.8:
+tests/test_cells.py tests/test_colour_budget_app.py tests/test_colour_budget.py tests/test_colour_palette.py tests/test_palette_ration.py tests/test_prism_laws.py tests/test_english.py tests/test_keymap.py tests/test_markup_census.py tests/test_markup_sites.py tests/test_readme.py tests/test_privacy_sweep.py tests/test_span_economy.py
+451 passed in 147.14s (0:02:27)

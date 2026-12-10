@@ -168,15 +168,26 @@ def test_TC_2203_no_label_is_the_base_frame(tmp_path):
         for w in (40, 80, 118, 160):
             text = views.render_view(mode, b, False, None, today=date(2026, 10, 20), width=w,
                                      height=40)
-            if mode == "gantt":
-                # Inc MR-a re-baseline: the gantt's frames changed on purpose
-                # (LLR-4601.1: a group's milestones share one row), so the
-                # 783397e capture no longer holds for this mode. The no-label
-                # claim is that render_view adds nothing to the gantt frame; it is
-                # checked against the shipped painter itself, not a stale capture.
-                # The head row, which MR-a does not touch, still equals the capture.
-                gantt = views.render_gantt(b, False, None, date(2026, 10, 20), w, 40)
-                assert text.plain == gantt.plain, (mode, w)
+            if mode in ("gantt", "kanban", "chainmap"):
+                # Inc MR-a and incA2 re-baselines: these three modes' frames
+                # changed on purpose after 783397e — MR-a makes a group's
+                # milestones share one row (the gantt), and incA2 (R-E5-6) adds
+                # the plan-finish fact (`┤` cap and `ends <date> · <gap>`) to
+                # the gantt project rows and the kanban and chain-map band
+                # bodies. The no-label claim is that render_view adds nothing to
+                # the frame; it is checked against the shipped painter itself,
+                # not a stale capture. The head row, which neither change
+                # touches, still equals the capture.
+                if mode == "gantt":
+                    painter = views.render_gantt(b, False, None, date(2026, 10, 20), w, 40)
+                elif mode == "kanban":
+                    painter = views.render_kanban(b, False, None, date(2026, 10, 20), w, 40,
+                                                  None, "grouped", sort="project",
+                                                  group="project", collapsed=False,
+                                                  focus=None)
+                else:
+                    painter = views.render_chainmap(b, False, None, date(2026, 10, 20), w, 40)
+                assert text.plain == painter.plain, (mode, w)
                 assert (text.plain.split(chr(10))[0]
                         == want[f"{mode}@{w}"]["plain"].split(chr(10))[0]), (mode, w)
             else:

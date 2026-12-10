@@ -227,8 +227,9 @@ def _big(n=20):
 
 async def test_AT_4606_link_mode_and_pages(home):
     """m3, `→`, `L` → the link frame: one row per drawn milestone (m1..m5),
-    byte-equal to base, waiter m4; `esc` → milestone rows back, m4 selected. A
-    paged group: `↑` onto its row → the page holding the row."""
+    byte-equal to the golden (re-baselined under R-E5-6 from the product), waiter
+    m4; `esc` → milestone rows back, m4 selected. A paged group: `↑` onto its
+    row → the page holding the row."""
     import json
     golden = json.loads(Path(__file__).with_name("milestone_row_link_golden.json")
                         .read_text(encoding="utf-8"))["frames"]["118x30"]

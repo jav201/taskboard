@@ -3869,6 +3869,17 @@ class TaskboardApp(App):
         over = plan.project_over.get(pr.id, 0) if pr else 0
         over_before = plan.project_over_before.get(pr.id, 0) if pr else 0
 
+        def dmd(v):
+            return _md(v) if v is not None else "no due"
+
+        # the project's plan finish before and after the move (LLR-5015.2-.6):
+        # omitted when unchanged (R-A2-3) and skipped for the Inbox (LLR-5015.4);
+        # no new ladder rung — the shipped `fit` keeps the row ≤ width (LLR-5015.5).
+        ends_seg = ""
+        if pr is not None and plan.project_end_before != plan.project_end_after:
+            ends_seg = (f"ends {dmd(plan.project_end_before)} → "
+                        f"{dmd(plan.project_end_after)}")
+
         def clause(names_w: int) -> str:
             if plan.mode == "flag":
                 if not plan.new_conflicts:
@@ -3918,6 +3929,8 @@ class TaskboardApp(App):
             if over > over_before:            # the project SLIPS FURTHER past its due
                 pn = pr.name if proj_full else next(iter(pr.name.split()), "")
                 segs.append(f"{pn} +{over}d past ◆")
+            if ends_seg:
+                segs.append(ends_seg)
             label = ("change for this move", "change", "")[keys]
             segs.append(" · ".join(f"{k} {v}" if v else k for k, v in
                                    [("u", "undo"), ("m", label)]))
