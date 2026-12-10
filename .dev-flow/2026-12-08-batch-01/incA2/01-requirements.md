@@ -1,6 +1,7 @@
 # Requirements — taskboard — incA2, plan finish as a fact (batch 2026-12-08-batch-01)
 
 E1 rulings: .dev-flow/2026-12-08-batch-01/00-e1-rulings.md
+E3 rulings: .dev-flow/2026-12-08-batch-01/00-e3-rulings.md
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a numeric pass
 > threshold and a negative control (*NC*). Ids: US-5001, HLR-5011..5016, LLR-5011.n..5016.n, AT-5011..5016,
@@ -14,8 +15,7 @@ E1 rulings: .dev-flow/2026-12-08-batch-01/00-e1-rulings.md
 > and no weekday word (date words are batch 2, A3).
 > **TC numbering:** LLR-5011.n → TC-(5130+n); LLR-5012.n → TC-(5140+n); LLR-5013.n → TC-(5150+n);
 > LLR-5014.n → TC-(5160+n); LLR-5015.n → TC-(5170+n); LLR-5016.n → TC-(5180+n).
-> **Reuse.** The plan-finish date forms reuse the shipped `gantt_due_chip` wording exactly (`views.py:2591-2605`):
-> `▲<Nd>d` past, `today`, `<Mon> <day>` future, `no due` undated. The `_md` form (`models.py:2332-2333`,
+> **Reuse.** The plan-finish date form is `<Mon> <D>` always (R-A2-6), also for a finish already past. The `_md` form (`models.py:2332-2333`,
 > `<Mon> <day>`, no leading zero) is reused for the toast. The committed-due `◆` on the span row is the shipped
 > `_gantt_span` mark (`views.py:3052-3053`) and stays put. No key, binding, renderer purity rule, or
 > date-movement seat changes; `plan_move`/`_apply_cascade` remain the only writers of moved dates.
@@ -84,7 +84,7 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
 - **Negative control:** draw the solid span (`FIELD_REACH`, `─`) to the finish instead of a cap: TC-5151 RED (Signals' overrun reads as an on-due span, the `◆` vs `┤` distinction is lost).
 
 ### HLR-5014 — the kanban and chain-map band text
-- **Traceability:** US-5001 · PLAN-A A2 ("kanban band rule (l.5876) and chain-map band (l.6668) carry `ends <date>`").
+- **Traceability:** US-5001 · PLAN-A A2 ("kanban band rule (l.5789) and chain-map band (l.6770) carry `ends <date>`").
 - **Statement:** The system shall state a project's plan finish on the kanban project band rule and on the chain-map band rule as `ends <date>` with its gap to the committed due.
 - **Validation:** `test` — layer 0 over `_band_facts` / `band_rule_facts` and `render_chainmap`.
 - **Numeric pass threshold:** all LLR-5014.n thresholds.
@@ -123,6 +123,10 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
   Threshold: dues `""`, `"not-a-date"`, `"2026-13-40"` each ignored, the finish read from the remaining readable dues; 3/3. *NC:* parse with `date.fromisoformat` unguarded → raises or misreads: RED. (TC-5135)
 - **LLR-5011.6 — Ubiquitous.** The system shall exclude a task that has a start but no due from the plan finish (latest due only).
   Threshold: F + a start-only task (start 2027-01-01, no due) in Portal → finish unchanged `2026-01-12`; 1/1. *NC:* fall back to `due or start` → Portal `2027-01-01`: RED. (TC-5136)
+- **LLR-5011.7 — Unwanted.** If `project_id` is `None` or names no project, then the system shall return `None` (never scanning the Inbox's tasks).
+  Threshold: F → `project_end(board, None)` and `project_end(board, "no-such-project")` both return `None`; 2/2. *NC:* scan `t.project_id == project_id` (matching the Inbox when the id is `None`) → a whole-Inbox finish: RED. (TC-5137)
+- **LLR-5011.8 — Unwanted.** If a `moved` entry's due is `None`, then the system shall count that task as undated after the move, contributing no due to the plan finish.
+  Threshold: F → `project_end(board, "Portal", moved={"t-ship": (date(2026, 1, 19), None)})` returns `2026-01-10` (t-ship contributes no due); 1/1. *NC:* fall back to the stored due when the override due is `None` → `2026-01-12`: RED. (TC-5138)
 
 ### 4.2 The gantt text (HLR-5012)
 
@@ -136,8 +140,8 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
   Threshold: F → Portal `ends Jan 12 · 3d spare`; Signals `ends Jan 11 · ▲3d over`; a finish equal to its due → ` · on the due`; 3/3. *NC:* gap computed as finish − due → Portal `ends Jan 12 · ▲3d over`: RED. (TC-5144)
 - **LLR-5012.5 — State.** While a project has no committed due, the system shall append the gap words ` · no due` to the field text.
   Threshold: F → Refresh `ends Jan 10 · no due`; 1/1. *NC:* append ` · no committed due` → RED (the exact words are ` · no due`). (TC-5145)
-- **LLR-5012.6 — Ubiquitous.** The system shall place the field text right-aligned so its last cell is the cell just before the `┤` cap, dropping the gap clause when it would not fit between the field's first cell and the cap or would cover the today-rule cell, and dropping all text when `ends <Mon> <D>` still would not fit there; otherwise left-aligned one cell after the cap when it fits before the field's end; otherwise no text (the cap stays).
-  Threshold: F at 118 and 80 → the field text is placed per the alignment rule, no line exceeds the field; 2/2. *NC:* always left-align at the field's first cell and never shed → the text covers the cap or spills past the cap: RED. (TC-5146)
+- **LLR-5012.6 — Ubiquitous.** The system shall place the field text `ends <Mon> <D>` plus its gap clause starting two cells right of the rightmost of the project's `┤` cap and `◆` cell, written one glyph per cell, dropping the gap clause when it would not end before the field's last cell or would cover the today-rule cell or any non-blank cell, and drawing no text when `ends <Mon> <D>` still would not fit (the cap stays) or when the plan-finish cell lies outside the drawn window.
+  Threshold: F at 118 and 80 → Portal text at cells 28..49 (cap 20, ◆ 26, today 12), Signals from cell 20 (cap 18, ◆ 12 = today), Refresh from cell 18 (cap 16); no line exceeds the field; 2/2. *NC:* left-align at the field's first cell and never shed → the text covers the today-rule cell or the cap/`◆`: RED. (TC-5146)
 - **LLR-5012.7 — Ubiquitous.** The system shall draw every gantt line exactly the view width, whatever the field text.
   Threshold: F at 118 and 80, `cell_len` of each line of `render_gantt(…).plain` == width; 2/2. *NC:* emit an unpadded over-wide field → a 119/81-cell line: RED. (TC-5147)
 
@@ -149,17 +153,17 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
   Threshold: F → Signals draws no dashed cells (the `◆` at 01-08 stands left of the `┤` at 01-11, nothing between); Portal (finish before due) also draws none; 2/2. *NC:* draw the dashed run from the `◆` to the `┤` → RED (an overrun line the ruling forbids). (TC-5152)
 - **LLR-5013.3 — Ubiquitous.** The system shall keep the committed-due `◆` at the committed-due cell, distinct from the `┤` cap.
   Threshold: F → `◆` at Portal's 01-15 and Signals' 01-08, `┤` at the finish cells; 2/2. *NC:* move the `◆` to the plan finish → RED (the committed due and the finish merge). (TC-5153)
-- **LLR-5013.4 — Ubiquitous.** The system shall draw no `┤` cap or dashed run for a project with no plan finish, and shall place no cap but the field text against the finish's field edge when the finish cell is outside the drawn window, before the shipped beyond-window mark, under the same shedding.
-  Threshold: F → P4 draws no cap or run; a finish off-screen right draws the text against the right field edge, before the shipped beyond-window mark, and no `┤`; 2/2. *NC:* draw `┤` at a negative or past-the-window cell → RED. (TC-5154)
+- **LLR-5013.4 — Ubiquitous.** The system shall draw no `┤` cap or dashed run for a project with no plan finish, and no `┤` cap or field text when the plan-finish cell is outside the drawn window.
+  Threshold: F → P4 draws no cap or run; a finish off-screen right draws no `┤` and no field text; 2/2. *NC:* draw `┤` at a negative or past-the-window cell → RED. (TC-5154)
 
 ### 4.4 The band text (HLR-5014)
 
-- **LLR-5014.1 — Ubiquitous.** The system shall state on the kanban project band's rule the text `ends <date>` with its gap, before the shipped `project due …` fact, in the exact forms and gap words.
+- **LLR-5014.1 — Ubiquitous.** The system shall state on the kanban project band's rule the text `ends <date>` with its gap, right after the band's count facts (`N open` / `N high ↑` / `at risk`) and before the shipped `project due …` fact, in the exact forms and gap words.
   Threshold: kanban grouped by project, F → Portal band contains `ends Jan 12 · 3d spare`; Signals `ends Jan 11 · ▲3d over`; Refresh `ends Jan 10 · no due`; P4 has no `ends` fact; 4/4. *NC:* keep only `_band_facts` as at base → no `ends` text: RED. (TC-5161)
-- **LLR-5014.2 — Ubiquitous.** The system shall state on the chain-map band's rule `ends <date>` with its gap, before the shipped `project due …` fact, in the exact forms and gap words.
+- **LLR-5014.2 — Ubiquitous.** The system shall state on the chain-map band's rule `ends <date>` with its gap, right after the band name and before the shipped `N linked` fact, in the exact forms and gap words.
   Threshold: chain map, F → Portal band contains `ends Jan 12 · 3d spare`; Refresh `ends Jan 10 · no due`; 2/2. *NC:* no finish fact added to `_chainmap_band_rule`'s facts → RED. (TC-5162)
-- **LLR-5014.3 — Ubiquitous.** The system shall clip each band rule at the view width, shedding facts from the right, so the `ends` fact is the last to be shed, and every band line is exactly the view width.
-  Threshold: F at 118 and 80, kanban and chain-map → each band-rule line `cell_len` == width; 2/2. *NC:* append the finish fact after the shed loop → a 119/81-cell line: RED. (TC-5163)
+- **LLR-5014.3 — Ubiquitous.** The system shall clip each band rule at the view width (facts shed from the right), so at 118 columns on fixture F every band shows its `ends` fact whole and every band line is exactly the view width.
+  Threshold: F at 118 and 80, kanban and chain-map → each band-rule line `cell_len` == width, and at 118 every band shows its `ends` fact whole with the kanban `carries a ◆` legend flag staying true; 2/2. *NC:* append the finish fact after the shed loop → a 119/81-cell line: RED. (TC-5163)
 
 ### 4.5 The toast (HLR-5015)
 
@@ -169,19 +173,18 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
   Threshold: move Portal's t-ship +7d → the toast contains `ends Jan 12 → Jan 19`; 1/1. *NC:* omit the segment → RED. (TC-5172)
 - **LLR-5015.3 — Ubiquitous.** The system shall render the before/after dates in the toast as `ends <Mon> <D>` (`_md`), or `no due` when there is none.
   Threshold: a project that gains a finish → `ends no due → Jan 12`; a move that removes the finish → `ends Jan 12 → no due`; 2/2. *NC:* render None as the empty string → `ends  → Jan 12`: RED. (TC-5173)
+- **LLR-5015.4 — Unwanted.** If the moved task has no project (the Inbox), then the system shall state no `ends` segment in the message.
+  Threshold: move an Inbox task → the toast contains no `ends`; 1/1. *NC:* state `ends …` for the Inbox → RED. (TC-5174)
+- **LLR-5015.5 — Ubiquitous.** The system shall keep the message within the view width via the shipped `fit` (the toast row is never wider than its width), the `ends` segment may be cut by `fit` with `…`, and no new ladder rung is added.
+  Threshold: the toast at a width that forces the ladder down → the returned row ≤ width; 1/1. *NC:* remove the final `fit` → a row wider than the width: RED. (TC-5175)
 - **LLR-5015.6 — Event.** When a date move leaves its project's plan finish unchanged (the same date before and after, or none before and after), the system shall state no `ends` segment in the move's message (R-A2-3).
   Threshold: a move of a task in a project with no dated open work and a move of a task that is not the project's latest due → the toast contains no `ends`; 2/2. *NC:* always emit the segment → `ends Jan 12 → Jan 12`: RED. (TC-5176)
 
-- **LLR-5015.4 — Unwanted.** If the moved task has no project (the Inbox), then the system shall state no `ends` segment in the message.
-  Threshold: move an Inbox task → the toast contains no `ends`; 1/1. *NC:* state `ends …` for the Inbox → RED. (TC-5174)
-- **LLR-5015.5 — Ubiquitous.** The system shall keep the message within the view width, shedding the `ends` segment like the other clauses when it would overflow.
-  Threshold: the toast at a width that forces the ladder down → the returned row ≤ width; 1/1. *NC:* append the segment unconditionally after the ladder → a row wider than the screen: RED. (TC-5175)
-
 ### 4.6 The legend and the name (HLR-5016)
 
-- **LLR-5016.1 — Ubiquitous.** The system shall add to the gantt legend — the `?` list (`legend_entries`, `views.py:9014`) and the one-line legend (`_gantt_legend`, `views.py:3502`) — an entry for the `┤` cap: swatch `┤` (in the project hue), meaning `the plan finish: where the open dated work ends`, drawn only when a cap is drawn.
+- **LLR-5016.1 — Ubiquitous.** The system shall add to the gantt legend — the `?` list (`legend_entries`, `views.py:9014`) and the one-line legend (`_gantt_legend`, `views.py:3502`) — an entry for the `┤` cap: swatch `┤` in `hue` (the legend's single project hue, like the shipped committed-due entry) in `legend_entries`, and in `mut` (like its `◆`) in `_gantt_legend`; meaning `the plan finish: where the open dated work ends`, drawn only when a cap is drawn.
   Threshold: F gantt, `?` → the `┤` entry present; 1/1. *NC:* no `┤` entry → RED. (TC-5181)
-- **LLR-5016.2 — Removed by R-A2-4:** no dashed overrun run is drawn, so no legend entry describes one. (TC-5182 retired.)
+- **LLR-5016.2 — withdrawn:** no dashed overrun run is drawn, so no legend entry describes one. (TC-5182 retired.)
 
 - **LLR-5016.3 — Ubiquitous.** The system shall state no legend entry whose mark the frame does not draw, for the new marks as for the shipped ones.
   Threshold: `test_no_entry_describes_a_mark_the_view_is_not_drawing` over F and a bare board; 2/2. *NC:* emit the `┤` entry when no project has a finish → RED. (TC-5183)
@@ -191,9 +194,9 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
 ## 5. Acceptance tests (black-box, through keys where the view has them)
 
 - **AT-5011** — the fact. Fixture F: `project_end` → Portal `2026-01-12` (milestone counted, done/archived excluded, start-only excluded), Signals `2026-01-11`, Refresh `2026-01-10`, P4 `None`; unreadable dues ignored. (LLR-5011.1–.6)
-- **AT-5012** — the gantt row. Fixture F, `1` at 118x30 and 80x24: Portal's span field `ends Jan 12 · 3d spare`, Signals' `ends Jan 11 · ▲3d over`, Refresh's `ends Jan 10 · no due`, P4's field with no `ends` text; `┤` at each finish, `◆` still at each committed due, no dashed run anywhere; every line exactly the width. (LLR-5012.1–.7; LLR-5013.1–.4)
-- **AT-5013** — the bands. `2` (kanban, grouped by project) and the chain-map view on F: Portal's band rule `ends Jan 12 · 3d spare`, Signals' `ends Jan 11 · ▲3d over`, Refresh's `ends Jan 10 · no due`, P4's no `ends` fact; every band line exactly the width. (LLR-5014.1–.3)
-- **AT-5014** — the toast. Move Portal's t-ship +7d: the Move toast holds `ends Jan 12 → Jan 19`; move an Inbox task: no `ends`; a move that gives a project its first finish: `ends no due → Jan 12`; a move that does not change the finish: no `ends` segment; at a narrow width the toast stays ≤ width. (LLR-5015.1–.5)
+- **AT-5012** — the gantt row. Fixture F, `1` at 118x30 and 80x24: Portal's span field `ends Jan 12 · 3d spare` at cells 28..49, Signals' `ends Jan 11 · ▲3d over` from cell 20, Refresh's `ends Jan 10 · no due` from cell 18, P4's field with no `ends` text; `┤` at each finish (Portal 20, Signals 18, Refresh 16), `◆` still at each committed due (Portal 26, Signals 12), no dashed run anywhere; a finish off the window draws no `┤` and no field text; every line exactly the width. (LLR-5012.1–.7; LLR-5013.1–.4)
+- **AT-5013** — the bands. `2` (kanban, grouped by project) and the chain-map view on F: Portal's band rule `ends Jan 12 · 3d spare`, Signals' `ends Jan 11 · ▲3d over`, Refresh's `ends Jan 10 · no due`, P4's no `ends` fact — on the kanban after the count facts, on the chain map after the band name; at 118 every band shows its `ends` fact whole with the kanban `carries a ◆` legend flag true; every band line exactly the width. (LLR-5014.1–.3)
+- **AT-5014** — the toast. Move Portal's t-ship +7d: the Move toast holds `ends Jan 12 → Jan 19`; move an Inbox task: no `ends`; a move that gives a project its first finish: `ends no due → Jan 12`; a move that does not change the finish: no `ends` segment; at a narrow width the toast stays ≤ width via the shipped `fit` (the `ends` segment may be cut with `…`). (LLR-5015.1–.6)
 - **AT-5015** — the legend. `?` on the gantt of F: the `┤` entry present; no dashed-run entry anywhere (the ruling draws no dashed run); no entry names an absent mark; the meanings address no reader. (LLR-5016.1–.3)
 - **AT-5016** — the name. Grep the changed surfaces and toasts for `forecast`/`predicted`: 0 hits (report disclaimers excluded). (LLR-5016.4)
 
@@ -201,29 +204,30 @@ increment is the A2 half; A1 is the same batch's performance floor and has its o
 
 | # | File | Unit | Change | Requirements |
 |---|---|---|---|---|
-| 1 | models.py | `project_end(board, project, moved=None)` | new, pure: latest readable due among the project's open (not done, not archived) tasks having a due, milestones included, a start-only task contributes no due, `None` when none; `moved` overrides a task's due for the after-view | LLR-5011.1–.6, LLR-5015.1 |
+| 1 | models.py | `project_end(board, project, moved=None)` | new, pure: latest readable due among the project's open (not done, not archived) tasks having a due, milestones included, a start-only task contributes no due, `None` when none; `moved` overrides a task's due for the after-view (a `None` due makes the task undated after); `project_id` None or unknown → `None` (never scans Inbox tasks) | LLR-5011.1–.8, LLR-5015.1 |
 | 2 | models.py | `Plan` (`models.py:2059-2070`) | changed: add `project_end_before: date \| None` and `project_end_after: date \| None` | LLR-5015.1 |
 | 3 | models.py | `plan_move` (`models.py:2126-2218`) | changed: set `project_end_before` from stored dates and `project_end_after` from `plan.moved`, both via `project_end` (never `project_over`) | LLR-5015.1 |
-| 4 | views.py | `plan_finish_field(end, due, today, width)` (new; reuses `gantt_due_chip`'s date forms, `views.py:2591-2605`) | new: `ends <Mon> <D>` plus the gap clause, right-aligned so its last cell is the cell just before the `┤` cap, shedding per the ruling; no text when the finish is outside the window | LLR-5012.1–.7, LLR-5014.1–.2 |
-| 5 | views.py | `_gantt_frame.span_row` (`views.py:3656-3668`) | changed: the project field text is `plan_finish_field(project_end(…), g.project.due_date, today, field_w)`; pass the finish into `_gantt_span`; mark `drawn` | LLR-5012.1, .3, .6 |
-| 6 | views.py | `_gantt_span` (`views.py:3037-3066`) | changed: draw the `┤` cap at the finish cell; no dashed run (the `◆` stands left of the `┤` when over) | LLR-5013.1–.4 |
-| 7 | views.py | `_band_facts` (`views.py:5789-5802`) | changed: prepend the `ends <date>` (+ gap) fact to the kanban project band, before the shipped `project due …` fact | LLR-5014.1, .3 |
-| 8 | views.py | `render_chainmap` band facts (`views.py:6770-6777`) | changed: prepend the `ends <date>` (+ gap) fact to the chain-map band rule, before the shipped `project due …` fact | LLR-5014.2, .3 |
-| 9 | views.py | `legend_entries` gantt branch (`views.py:9077-9127`) | changed: add the `┤` entry when a cap is drawn | LLR-5016.1–.3 |
-| 10 | views.py | `_gantt_legend` (`views.py:3502-3536`) | changed: add the terse `┤` entry | LLR-5016.1–.3 |
-| 11 | app.py | `_cascade_toast` (`app.py:3871-3945`) | changed: append `ends <before> → <after>` (from `plan.project_end_before/after`) inside the width ladder, omitted when before == after or both absent; skip for the Inbox | LLR-5015.2–.6 |
+| 4 | views.py | `plan_finish_text(end, due)` (new, pure, I-3) | new: the text contract — `''` when `end` is None, else `ends <Mon> <D>` plus the gap clause (R-A2-6); shared by the gantt field, the kanban band and the chain-map band | LLR-5012.2, .4, .5, LLR-5014.1, .2, LLR-5016.4 |
+| 5 | views.py | `_place_finish(cells, text, cap_c, diamond_c, tc, field_w)` (new, pure, I-5) | new: place `text` one glyph per cell starting two cells right of the rightmost of the `┤` cap and `◆` cell, shedding the gap clause then the text when it would not end before the field's last cell or would cover the today-rule cell or a non-blank cell; no text when the finish is outside the window (and no cap); never a `run:` tone writer | LLR-5012.6 |
+| 6 | views.py | `_gantt_frame.span_row` (`views.py:3656-3668`) | changed: the project field text is `plan_finish_text(project_end(…), parse_iso(g.project.due_date))` placed by `_place_finish(…)`; pass the finish into `_gantt_span`; mark `drawn` | LLR-5012.1, .3, .7 |
+| 7 | views.py | `_gantt_span` (`views.py:3037-3066`) | changed: gain `finish: date \| None = None` (only `span_row` passes it; the presentation seats and the direct test call keep today's output); draw the `┤` cap at the finish cell written before the shipped `◆` line (NOT edited), so a `◆` on the same cell overwrites the cap; no dashed run | LLR-5013.1–.4 |
+| 8 | views.py | `_band_facts` (`views.py:5789-5802`) | changed: insert the `ends <date>` (+ gap) fact after the count facts (`N open` / `N high ↑` / `at risk`) and before the shipped `project due …` fact | LLR-5014.1, .3 |
+| 9 | views.py | `render_chainmap` band facts (`views.py:6770-6777`) | changed: insert the `ends <date>` (+ gap) fact right after the band name, before `N linked` | LLR-5014.2, .3 |
+| 10 | views.py | `legend_entries` gantt branch (`views.py:9077-9127`) | changed: add the `┤` entry when a cap is drawn — swatch `┤` in `hue` (the legend's single project hue, like the shipped committed-due entry) | LLR-5016.1–.3 |
+| 11 | views.py | `_gantt_legend` (`views.py:3502-3536`) | changed: add the terse `┤` entry in `mut` (like its `◆`) | LLR-5016.1–.3 |
+| 12 | app.py | `_cascade_toast` (`app.py:3871-3945`) | changed: append `ends <before> → <after>` (from `plan.project_end_before/after`, `_md` form) inside the shipped width ladder, omitted when before == after or both absent; skip for the Inbox; no new ladder rung — the shipped `fit` may cut the segment with `…` | LLR-5015.2–.6 |
 
-**Count: 11 units in 3 source files** (models.py 3, views.py 7, app.py 1) — within the PLAN-A "Files (3)" budget.
+**Count: 12 units in 3 source files** (models.py 3, views.py 8, app.py 1) — within the PLAN-A "Files (3)" budget.
 `_apply_cascade` (`app.py:3947-3969`) is **unchanged**: it already snapshots, applies, pushes one undo entry, saves and notifies; the toast it calls now carries the `ends` segment. `keymap.py`, `parse_iso`, `is_open`, `date_base`, `gantt_due_chip`'s date forms, `_due_fact`'s non-band callers and the task/milestone chips are **unchanged on purpose**.
 
-**Tests.** New: `tests/test_project_finish.py` (the fact, the overrun wording, `ends A → B` on a move, no `forecast`/`predicted`). Changed: `tests/test_gantt_board.py` (30), `tests/test_legend.py` (29), `tests/test_chainmap.py` (11), `tests/test_cascade_app.py` (toast `ends` segment), and the 30 `no due` assertions across 14 files (verified by grep: `test_gantt_board.py` 6, `test_app.py` 5, `test_link_picker.py` 4, `test_cascade_app.py` 2, `test_gantt.py` 2, `test_gantt_link.py` 2, `test_gantt_milestones.py` 2, `test_links.py` 1, `test_milestone_row.py` 1, `test_milestone_row_at.py` 1, `test_present_milestone.py` 1, `test_present_milestone_row.py` 1, `test_present_rulers.py` 1,
+**Tests.** New: `tests/test_project_finish.py` (the fact, the overrun wording, `ends A → B` on a move, no `forecast`/`predicted`). Changed: `tests/test_gantt_board.py` (30), `tests/test_legend.py` (29), `tests/test_chainmap.py` (11), `tests/test_cascade_app.py` (toast `ends` segment), `tests/test_kanban_milestones.py` (the pinned segment text/room), `tests/test_milestone_marks.py` (the `◆` source census), `tests/test_kanban_readable.py` (the contiguous band text), and the 30 `no due` assertions across 14 files (verified by grep: `test_gantt_board.py` 6, `test_app.py` 5, `test_link_picker.py` 4, `test_cascade_app.py` 2, `test_gantt.py` 2, `test_gantt_link.py` 2, `test_gantt_milestones.py` 2, `test_links.py` 1, `test_milestone_row.py` 1, `test_milestone_row_at.py` 1, `test_present_milestone.py` 1, `test_present_milestone_row.py` 1, `test_present_rulers.py` 1,
 `test_present_views.py` 1). Only the project-span-field "no due"/date assertions in those files move to
 `ends <date>` (or to "no `ends` text" where the project has no finish); task-row and milestone-chip
 "no due" assertions are unaffected.
 
 ## 7. Counts
 
-US 1 · HLR 6 · LLR 30 (5011: 6, 5012: 7, 5013: 4, 5014: 3, 5015: 6, 5016: 4) · AT 6 · source units 11 in 3 files.
+US 1 · HLR 6 · LLR 31 (5011: 8, 5012: 7, 5013: 4, 5014: 3, 5015: 6, 5016: 3) · AT 6 · source units 12 in 3 files.
 
 ## 8. Rulings applied
 
