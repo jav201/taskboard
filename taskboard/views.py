@@ -30,8 +30,9 @@ from rich.style import Style
 from rich.table import Table
 from rich.text import Text
 
-from . import history
-from .dates import Calendar, last_workday_on_or_before, workdays_between
+from . import history, models
+from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar,
+                    last_workday_on_or_before, national_holidays, workdays_between)
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
                      board_calendar, critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
@@ -8692,7 +8693,7 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
     lines: list[Text] = []
     head = (Text.from_markup(board_chip(getattr(board, "label", None)), emoji=False)
             + Text.assemble(("SETUP", f"bold {HEX['bright']}"),
-                            (" · team · projects · roster", HEX["mut"])))
+                            (" · team · projects · roster · calendar", HEX["mut"])))
     head.truncate(w)
     lines.append(head)
     lines.append(Text("─" * w, style=HEX["dim"]))
@@ -8786,6 +8787,82 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
                                 ("██", hue))
         row(f"██ {mid}", control, "roster" if i == 0 else None,
             selected=(cursor_section == 2 and cursor_row == i))
+
+    section("calendar")
+    cal = state.get("calendar") or {}
+    cal_countries = list(cal.get("countries", []))
+    add_dates = sorted(cal.get("add", []))
+    drop_dates = sorted(cal.get("drop", []))
+    # today through the `models.date` seam, as `board_calendar` does (R-E3-4);
+    # the preview scans the next 366 days and the dropped-date tags read each
+    # date's own year, so the holiday window covers both.
+    today = models.date.today()
+    scan_end = today + timedelta(days=366)
+    years = {today.year, scan_end.year} | {d.year for d in drop_dates}
+    first_year, last_year = min(years), max(years)
+    on_codes = tuple(c for c in HOLIDAY_CODES if c in cal_countries)
+    holiday_sets = {code: national_holidays((code,), first_year, last_year)
+                    for code in on_codes}
+    on_holidays: set = set()
+    for hs in holiday_sets.values():
+        on_holidays |= hs
+
+    def dropped_tag(d: date) -> str:
+        """` (Mexico)` for a dropped date that is a national holiday of an on
+        country, naming the first such country in `HOLIDAY_CODES` order, else
+        nothing (LLR-5402.5)."""
+        for code in on_codes:
+            if d in holiday_sets[code]:
+                return f" ({COUNTRY_NAMES[code]})"
+        return ""
+
+    def cal_row(label: str, control: Text, selected: bool) -> None:
+        # the calendar section's rows carry the full label (a dropped-date tag
+        # like `(United States)` is longer than the 24-column label the other
+        # sections' `row()` fits), so they are drawn without that cap.
+        prefix = "> " if selected else "  "
+        label_text = Text.assemble((prefix, HEX["accent"] if selected else ""),
+                                   (label, f"bold {HEX['ink']}" if selected
+                                    else HEX["mut"]))
+        lines.append(Text.assemble(label_text, " ", control))
+
+    cal_row("working days",
+            Text.assemble(("Mon–Fri", HEX["ink"])),
+            cursor_section == 3 and cursor_row == 0)
+    for i, code in enumerate(HOLIDAY_CODES):
+        on = code in cal_countries
+        control = Text.assemble((f"{'on' if on else 'off'}",
+                                 f"bold {HEX['bright']}" if on else HEX["mut"]))
+        cal_row(COUNTRY_NAMES[code], control,
+                cursor_section == 3 and cursor_row == 1 + i)
+    cal_row("own days off", Text(""),
+            cursor_section == 3 and cursor_row == 6)
+    for i, d in enumerate(add_dates):
+        cal_row(f"{d:%b} {d.day} {d.year}", Text(""),
+                cursor_section == 3 and cursor_row == 7 + i)
+    not_row = 7 + len(add_dates)
+    cal_row("not a day off", Text(""),
+            cursor_section == 3 and cursor_row == not_row)
+    for i, d in enumerate(drop_dates):
+        cal_row(f"{d:%b} {d.day} {d.year}{dropped_tag(d)}", Text(""),
+                cursor_section == 3 and cursor_row == not_row + 1 + i)
+    cal_row("counters", Text.assemble(("calendar days", HEX["mut"])),
+            cursor_section == 3 and cursor_row == 8 + len(add_dates)
+            + len(drop_dates))
+
+    # the `next off:` preview (LLR-5407.1-.5, R-E1-22, R-E3-2): the next five
+    # non-weekend days off within the next 366 days, read from the staged state
+    # so a toggle or an add shows its effect before saving; `none` when none.
+    add_set, drop_set = set(add_dates), set(drop_dates)
+    preview_days: list[str] = []
+    d = today + timedelta(days=1)
+    while d <= scan_end and len(preview_days) < 5:
+        if d.weekday() not in (5, 6):
+            if (d in on_holidays or d in add_set) and d not in drop_set:
+                preview_days.append(f"{d:%b} {d.day}")
+        d += timedelta(days=1)
+    preview = " · ".join(preview_days) if preview_days else "none"
+    lines.append(Text(f"  next off: {preview}", style=HEX["dim"]))
 
     lines.append(Text())
     lines.append(Text("─" * w, style=HEX["dim"]))

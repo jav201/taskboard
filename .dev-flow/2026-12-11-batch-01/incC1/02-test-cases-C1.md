@@ -1,23 +1,25 @@
 # Test cases — incC1, the calendar section in Setup (batch 2026-12-11-batch-01)
 
 Requirements: `01-requirements.md` (US-5401 · HLR-5401..5408 · LLR-5401.1–5408.2 · AT-5401..5405).
-Tests: `tests/test_calendar_setup.py` (layer 0 over `taskboard.dates.COUNTRY_NAMES`,
-`models.calendar_setting`, `models.staged_calendar` and `views.render_setup`) and
-`tests/test_calendar_setup_app.py` (the keys, the date prompt, the save/exit path and the five ATs
-through Textual's pilot).
+Tests: `tests/test_setup_calendar.py` (every TC, both layers — layer 0 over
+`taskboard.dates.COUNTRY_NAMES`, `models.calendar_setting`, `models.staged_calendar` and
+`views.render_setup`, plus the key-driven TCs through Textual's pilot) and
+`tests/test_setup_calendar_app.py` (the five black-box ATs, real keys on `TaskboardApp`).
 Every expected date, holiday set and notice is read from `incC1/examples/examples.json` (produced
 by `examples/compute_examples.py`); none is retyped by hand. TODAY is the requirements' fixed Friday
 2026-12-11, a key of `examples.json`, unless a row names another.
 
 Layer split: `COUNTRY_NAMES`, `calendar_setting`, `staged_calendar` and the calendar part of
-`render_setup` (rows + preview) are tested at layer 0 in `tests/test_calendar_setup.py`; the keys
-(`tab`, `space`, `a`, `x`, `ctrl+s`, `esc`), the date prompt and its refusal, and the ATs are app
-behaviour tested in `tests/test_calendar_setup_app.py` through the pilot. The seams are reached
-LAZILY inside each test body (`importlib.import_module` + `getattr`), so both files collect on the
-base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`, `calendar_setting`,
-`staged_calendar`) SKIP there, and every test whose behaviour exists on base fails RED there —
-`render_setup` has no `calendar` section, the header lists three sections, `tab` cycles three, and
-`space`/`a`/`x`/`enter`/`ctrl+s` have no calendar branch.
+`render_setup` (rows + preview) are tested at layer 0; the keys (`tab`, `space`, `a`, `x`,
+`ctrl+s`, `esc`), the date prompt and its refusal are app behaviour driven through the pilot. Both
+layers of TCs live in `tests/test_setup_calendar.py`; the five ATs live in
+`tests/test_setup_calendar_app.py`. The seams are reached LAZILY inside each test body
+(`importlib.import_module` + `getattr`), so both files collect on the base tree: layer-0 tests of
+functions that do not exist on base (`COUNTRY_NAMES`, `calendar_setting`, `staged_calendar`) and
+the date-list mutation tests (`_on_setup_date_added`), plus TC-5518 (cancel/empty — base stages
+nothing, so the assertion would pass for the wrong reason) SKIP there; every test whose behaviour
+exists on base fails RED there — `render_setup` has no `calendar` section, the header lists three
+sections, `tab` cycles three, and `space`/`a`/`x`/`enter`/`ctrl+s` have no calendar branch.
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 

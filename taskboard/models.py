@@ -2235,6 +2235,51 @@ def board_calendar(board: Board) -> Calendar:
     return Calendar(holidays=_board_holidays(codes, add, drop, today.year))
 
 
+# --- the Setup calendar section's read and write (incC1; I-C1-2, I-C1-3) -----
+# `staged_calendar` is the lenient READ of `settings["calendar"]` into the
+# staged shape the Setup section edits; `calendar_setting` is the WRITE that
+# `ctrl+s` commits. Both re-order the kept codes by the `HOLIDAY_CODES` index,
+# so the on codes are in one canonical order whatever the file's order (R-E3-1).
+
+
+def staged_calendar(board: Board) -> tuple[tuple[str, ...], tuple[date, ...],
+                                           tuple[date, ...]]:
+    """`(countries, add, drop)` from `settings["calendar"]`, lenient (I-C1-2,
+    LLR-5406.2, LLR-5406.3): a missing or non-dict entry stages the default
+    (MX and US on, nothing added or dropped); a dict keeps only valid codes and
+    valid ISO dates, at most 366 dates each. The codes are returned in
+    `HOLIDAY_CODES` order whatever the file's order (R-E3-1)."""
+    setting = board.settings.get("calendar")
+    if not isinstance(setting, dict):
+        return (("MX", "US"), (), ())
+    codes = _calendar_codes(setting.get("countries"))
+    add = _calendar_dates(setting.get("add"))
+    drop = _calendar_dates(setting.get("drop"))
+    return (tuple(sorted(codes, key=HOLIDAY_CODES.index)),
+            tuple(sorted(add)), tuple(sorted(drop)))
+
+
+def calendar_setting(old, countries: tuple[str, ...], add: tuple[date, ...],
+                     drop: tuple[date, ...], *, counters=None) -> dict:
+    """The `settings["calendar"]` dict written on save (I-C1-3, LLR-5406.4,
+    LLR-5408.2): `weekend` `[5, 6]`; `countries` as the on codes in
+    `HOLIDAY_CODES` order whatever the staged order (R-E3-1); `add` and `drop`
+    as sorted unique ISO strings, `[]` when empty (R-E1-25). A non-dict `old`
+    is read as `{}` (R-E3-3) and every other key of it (including `counters`)
+    is kept; `counters=None` keeps `old`'s own `counters`, a value writes it
+    (incC2 passes one always, R-E1-25)."""
+    if not isinstance(old, dict):
+        old = {}
+    setting = dict(old)
+    setting["weekend"] = [5, 6]
+    setting["countries"] = [c for c in HOLIDAY_CODES if c in countries]
+    setting["add"] = sorted({d.isoformat() for d in add})
+    setting["drop"] = sorted({d.isoformat() for d in drop})
+    if counters is not None:
+        setting["counters"] = counters
+    return setting
+
+
 def task_calendar(board: Board, task: Task) -> Calendar:
     """The calendar that measures and moves `task` (R-E3-9). incB3: the board's.
     The per-step team calendar (incB6) will return the step's, else its

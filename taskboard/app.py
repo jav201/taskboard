@@ -31,13 +31,13 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, attach_images, dump_note, ent
                     undo_dump, with_note, without_note)
 from .suggest import bars, corpus, options, suggest
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
-                     Board, Project, Task,
-                     archive_refusal, board_calendar, chain_template, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
+                     _MAX_DATES, Board, Project, Task,
+                     archive_refusal, board_calendar, calendar_setting, chain_template, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
                      ready_messages, run_link_migration, run_milestone_offer,
-                     set_milestone, stash_clipboard_text, strip_controls, templates, waiting_ids,
+                     set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar)
 from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, LinkPicker, CommandPalette, ConfirmModal,
@@ -2983,6 +2983,7 @@ class TaskboardApp(App):
                 })
         roster = [{"id": r["id"], "name": r["name"], "hue": r["hue"]}
                   for r in clean_roster(cfg.get("roster", []))]
+        countries, add, drop = staged_calendar(self.board)
         return {
             "enabled": self.team_state is not None,
             "shared_dir": str(shared_dir) if shared_dir else "",
@@ -2990,6 +2991,12 @@ class TaskboardApp(App):
             "user_id": user_id,
             "projects": projects,
             "roster": roster,
+            # the staged calendar (I-C1-4): on codes, added dates, dropped dates
+            "calendar": {
+                "countries": list(countries),
+                "add": list(add),
+                "drop": list(drop),
+            },
             "cursor_section": 0,
             "cursor_row": 0,
         }
@@ -4349,6 +4356,15 @@ class TaskboardApp(App):
                 self.team_state.user_id = user_id
                 self._run_team_sync()
 
+        cal = state.get("calendar")
+        if cal is not None:
+            self.board.settings["calendar"] = calendar_setting(
+                self.board.settings.get("calendar"),
+                tuple(cal.get("countries", [])),
+                tuple(cal.get("add", [])),
+                tuple(cal.get("drop", [])),
+            )
+
         self.board.save()
         self._setup_state = None
         self.view_mode = self._pre_setup_view
@@ -4368,15 +4384,43 @@ class TaskboardApp(App):
             return ("equipo", row, equipo_max)
         if sec == 1:
             return ("proyectos", row, proj_max)
-        return ("roster", row, roster_max)
+        if sec == 2:
+            return ("roster", row, roster_max)
+        cal = self._setup_state.get("calendar") or {}
+        cal_max = 9 + len(cal.get("add", [])) + len(cal.get("drop", []))
+        return ("calendar", row, cal_max)
 
     def action_setup_section(self) -> None:
         """`tab` cycles the active section in setup."""
         if self._setup_state is None:
             return
-        self._setup_state["cursor_section"] = (self._setup_state.get("cursor_section", 0) + 1) % 3
+        self._setup_state["cursor_section"] = (self._setup_state.get("cursor_section", 0) + 1) % 4
         self._setup_state["cursor_row"] = 0
         self.refresh_view()
+
+    def _calendar_row(self, row: int) -> tuple[str, int]:
+        """Classify a calendar-section row (I-C1-4): `(kind, index)` where kind
+        is `working_days`, `country`, `group_add`, `add_date`, `group_drop`,
+        `drop_date`, `counters` or `none`. The section holds
+        `9 + len(add) + len(drop)` selectable rows; the preview is never one."""
+        cal = (self._setup_state or {}).get("calendar") or {}
+        n_add = len(cal.get("add", []))
+        n_drop = len(cal.get("drop", []))
+        if row == 0:
+            return ("working_days", 0)
+        if 1 <= row <= 5:
+            return ("country", row - 1)
+        if row == 6:
+            return ("group_add", 0)
+        if 6 < row <= 6 + n_add:
+            return ("add_date", row - 7)
+        if row == 7 + n_add:
+            return ("group_drop", 0)
+        if 7 + n_add < row <= 7 + n_add + n_drop:
+            return ("drop_date", row - 8 - n_add)
+        if row == 8 + n_add + n_drop:
+            return ("counters", 0)
+        return ("none", 0)
 
     def action_setup_edit(self) -> None:
         """`enter` edits the selected setup row."""
@@ -4403,6 +4447,15 @@ class TaskboardApp(App):
                 self.push_screen(TextPrompt("Member name", placeholder="name",
                                             initial=roster[row].get("name", "")),
                                  lambda name: self._on_setup_member_name_edited(row, name))
+        elif section == "calendar":
+            # `↵` acts as `space` on a country row, as `a` on a date-group row,
+            # and does nothing on `working days` or a date row (R-E1-24,
+            # LLR-5403.3; the counters row's `↵` is incC2's).
+            kind, _ = self._calendar_row(row)
+            if kind == "country":
+                self.action_setup_toggle()
+            elif kind in ("group_add", "group_drop"):
+                self.action_setup_add()
 
     def _on_setup_folder_edited(self, value: str | None) -> None:
         if value is None or self._setup_state is None:
@@ -4466,10 +4519,25 @@ class TaskboardApp(App):
             projects = self._setup_state.get("projects", [])
             if 0 <= row < len(projects):
                 projects[row]["shared"] = not projects[row].get("shared", False)
+        elif section == "calendar":
+            # `space` flips a country row and changes nothing on every other
+            # calendar row (LLR-5403.1, LLR-5403.2); all countries off is
+            # allowed, nothing else warns (R-E1-6, LLR-5408.1).
+            kind, index = self._calendar_row(row)
+            if kind == "country":
+                cal = self._setup_state.setdefault("calendar", {})
+                countries = cal.setdefault("countries", [])
+                code = dates.HOLIDAY_CODES[index]
+                if code in countries:
+                    countries.remove(code)
+                else:
+                    countries.append(code)
+                    countries.sort(key=dates.HOLIDAY_CODES.index)
         self.refresh_view()
 
     def action_setup_add(self) -> None:
-        """`a` adds a roster member or project in setup."""
+        """`a` adds a roster member or project in setup, or opens the date
+        prompt on a calendar date group."""
         if self._setup_state is None:
             return
         section, row, _ = self._setup_cursor_item()
@@ -4479,6 +4547,53 @@ class TaskboardApp(App):
         elif section == "proyectos":
             self.push_screen(TextPrompt("New project id", placeholder="id"),
                              self._on_setup_project_added)
+        elif section == "calendar":
+            kind, _ = self._calendar_row(row)
+            if kind in ("group_add", "group_drop"):
+                group = "add" if kind == "group_add" else "drop"
+                self.push_screen(
+                    TextPrompt("New date", placeholder="e.g. 2027-01-28"),
+                    lambda value, g=group: self._on_setup_date_added(value, group=g))
+
+    def _on_setup_date_added(self, value: str | None, group: str | None = None) -> None:
+        """The date-prompt handler (LLR-5404.2/.3/.5, LLR-5405.1-.3): reads the
+        word with `read_date_word`; an empty or cancelled prompt stages nothing;
+        a non-date shows `refusal_notice("date", text)`; a full list is refused
+        first (R-E3-5), a duplicate in the same list changes nothing, and a date
+        in the other list moves over — a date is never both added and dropped."""
+        if self._setup_state is None or value is None or not value.strip():
+            return
+        if group is None:    # the prompt is modal: the cursor still names the list
+            kind, _ = self._calendar_row(self._setup_state.get("cursor_row", 0))
+            group = {"group_add": "add", "add_date": "add",
+                     "group_drop": "drop", "drop_date": "drop"}.get(kind)
+            if group is None:
+                return
+        text = value.strip()
+        try:
+            day = dates.read_date_word(text, date.today())
+        except dates.DateWordError:
+            self.notify(dates.refusal_notice("date", text),
+                        severity="warning", markup=False)
+            return
+        if day is None:      # a blank word was screened above; never stage None
+            return
+        cal = self._setup_state.setdefault("calendar", {})
+        target = cal.setdefault(group, [])
+        other = cal.setdefault("drop" if group == "add" else "add", [])
+        if len(target) >= _MAX_DATES:
+            self.notify("Calendar: at most 366 dates in a list",
+                        title="Calendar", severity="warning", markup=False)
+            return
+        if day in target:
+            self.notify(f"Calendar: {day:%b} {day.day} {day.year} is already listed",
+                        title="Calendar", severity="warning", markup=False)
+            return
+        if day in other:
+            other.remove(day)
+        target.append(day)
+        target.sort()
+        self.refresh_view()
 
     def _on_setup_member_added(self, value: str | None) -> None:
         if not value or self._setup_state is None:
@@ -4526,6 +4641,22 @@ class TaskboardApp(App):
                 projects.pop(row)
                 self._setup_state["cursor_row"] = max(0, row - 1)
                 self.refresh_view()
+        elif section == "calendar":
+            # `x` removes the date under the cursor (LLR-5404.4).
+            kind, index = self._calendar_row(row)
+            cal = self._setup_state.get("calendar") or {}
+            if kind == "add_date":
+                dates_list = cal.get("add", [])
+                if 0 <= index < len(dates_list):
+                    dates_list.pop(index)
+                    self._setup_state["cursor_row"] = max(0, row - 1)
+                    self.refresh_view()
+            elif kind == "drop_date":
+                dates_list = cal.get("drop", [])
+                if 0 <= index < len(dates_list):
+                    dates_list.pop(index)
+                    self._setup_state["cursor_row"] = max(0, row - 1)
+                    self.refresh_view()
 
     def action_team_filter_cycle(self) -> None:
         """Cycle the team-view classification filter: todo → equipo → personal.

@@ -202,6 +202,17 @@ def first_workday_after(d: date, cal: Calendar) -> date:
 
 HOLIDAY_CODES = ("MX", "US", "DE", "IN", "CZ")
 
+# one table maps the offered codes to the names shown on screen (R-E1-1,
+# I-C1-1): the screen shows the name, the file keeps the code (R-E1-7).
+# Insertion order follows `HOLIDAY_CODES`.
+COUNTRY_NAMES: dict[str, str] = {
+    "MX": "Mexico",
+    "US": "United States",
+    "DE": "Germany",
+    "IN": "India",
+    "CZ": "Czech Republic",
+}
+
 HOLIDAYS_UNAVAILABLE: str | None = None
 """Why the `holidays` package could not be loaded, else None (LLR-5133.8).
 
