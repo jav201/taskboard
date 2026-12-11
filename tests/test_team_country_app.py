@@ -93,8 +93,13 @@ def _bg(text, row: int, x0: int, n: int) -> set[int]:
         starts.append(starts[-1] + len(ln) + 1)
     lo, hi = starts[row], starts[row + 1] - 1
     out = set()
+    from rich.style import Style
     for s in text.spans:
-        if WEEKEND_BG in str(s.style).lower() and lo <= s.start < hi:
+        # compare the painted BACKGROUND colour itself: `str(style)` spells it
+        # `rgb(26,29,34)`, never the hex, so a string match could never be true
+        st = s.style if isinstance(s.style, Style) else Style.parse(str(s.style))
+        bg = st.bgcolor.get_truecolor().hex.lower() if st.bgcolor else ""
+        if bg == WEEKEND_BG.lower() and lo <= s.start < hi:
             out |= {x - lo - x0 for x in range(s.start, s.end)}
     return {c for c in out if c < n}
 

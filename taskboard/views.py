@@ -3850,13 +3850,14 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
             title = title_markup(t, label_w - 4 - slot_w, t.id == selected_id)
             if board.is_done(t):           # reached: the label goes quiet too (M-1)
                 title = c(title, "reached")
-            label = prefix + " " + c(glyph, style) + " " + title + " "
+            label = " " + c(glyph, style) + " " + prefix + title + " "
             return row(label, mark, gantt_milestone_cells(t, board, ax, today),
                        gantt_milestone_chip(t, board, today, chip_w), wk)
-        label = prefix + "  " + title_markup(t, label_w - 3 - slot_w,
+        # the slot goes before the title, after the row's indent (P2-A: `   IN Build API`)
+        label = "  " + prefix + title_markup(t, label_w - 3 - slot_w,
                                              t.id == selected_id) + " "
         if board.is_done(t):       # done but not archived: a quiet row, kept
-            label = (prefix + "  " + c(title_markup(t, label_w - 3 - slot_w,
+            label = ("  " + prefix + c(title_markup(t, label_w - 3 - slot_w,
                                                     t.id == selected_id),
                                        "reached") + " ")
             return row(label, mark, _gantt_done_bar(t, board, ax),
