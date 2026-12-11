@@ -1,0 +1,6 @@
+R-E5-5 RED: the tree with taskboard/views.py from 29cf18e^ (before the fix) and the final tests
+taskboard.__file__ = /tmp/claude-1000/s/237172654234/scratchpad/red5/taskboard/__init__.py
+=========================== short test summary info ============================
+FAILED tests/test_setup_calendar.py::test_TC_5538_the_setup_view_follows_the_cursor_when_taller_than_the_screen
+FAILED tests/test_setup_calendar.py::test_AT_5406_the_counters_row_is_on_screen_at_194x29
+2 failed, 31 deselected in 2.19s

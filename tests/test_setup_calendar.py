@@ -737,11 +737,17 @@ def test_TC_5538_the_setup_view_follows_the_cursor_when_taller_than_the_screen(f
 async def test_AT_5406_the_counters_row_is_on_screen_at_194x29(frozen, tmp_path):
     """AT-5406 (LLR-5409.1): real keys at the owner's half-split size — `0`, three
     `tab`s, then `down` to the counters row: the row and its cursor are on screen."""
-    app = _app(_board(tmp_path))
+    # four own dates and two not-a-day-off dates: the calendar section is then taller
+    # than a 29-row screen, as on the board the capture found it on (with the bare
+    # default board the section happens to fit, and the test could not fail)
+    cal = {"weekend": [5, 6], "countries": ["MX", "US"],
+           "add": ["2027-01-28", "2027-02-11", "2027-03-04", "2027-04-08"],
+           "drop": ["2027-02-01", "2027-11-25"]}
+    app = _app(_board(tmp_path, calendar=cal))
     async with app.run_test(size=(194, 29)) as pilot:
         await pilot.pause()
         await _open_setup(pilot)
-        for k in ["tab", "tab", "tab"] + ["down"] * 8:
+        for k in ["tab", "tab", "tab"] + ["down"] * 14:
             await _press(pilot, k)
         section, row, mx = app._setup_cursor_item()
         assert (section, row) == ("calendar", mx - 1), (section, row, mx)   # the last row: counters
