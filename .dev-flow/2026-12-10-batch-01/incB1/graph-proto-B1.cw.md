@@ -4,7 +4,7 @@ Only the differences from `graph-baseline-B1.cw.md` (`cb239a1`). Four nodes chan
 Fixtures:
 - `multi_board_fixture` (TODAY 2026-10-20): Retail RAG, finish Nov 1 on its due Nov 1, milestone
   `Pilot sign-off` Nov 1.
-- `kg_board` (TODAY 2026-10-20): the chain-map bands.
+- `kg_board` (TODAY 2026-09-30, `kg_board.TODAY`; E5-B1-1): the chain-map bands.
 - Fixture F of incA2 (TODAY 2026-01-08): Portal, Signals, Refresh, P4.
 
 Examples are the requirement thresholds (TC ids), never invented.

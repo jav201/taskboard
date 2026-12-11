@@ -87,8 +87,10 @@ file and never retype a frame.
 
 These are threshold values that the committed fixtures do not reproduce; each is
 asserted exactly as the requirement writes it, so the GREEN run will surface
-them.  The RED transcript below proves each test fails on the base for the right
-reason (the base keeps `ends` first and repeats the due).
+them.  The RED transcript (`evidence/e4-incB1-red.txt`: 8 failed, 6 passed) shows the shed
+and due tests failing on the base for the right reason (the base keeps `ends` first
+and repeats the due); TC-5203, TC-5204 (x3), TC-5212 and TC-5214 are regression
+guards the base already satisfies, so they pass there (E5-B1-2).
 
 1. **kg_board TODAY**: the requirements and the conductor's card say
    `kg_board` TODAY is 2026-10-20; the committed fixture is

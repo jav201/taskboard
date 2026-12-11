@@ -39,7 +39,7 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
 - *Drawn whole:* the fact's full text appears on the line, unclipped.
 - *Fixture boards:*
   - fixture F of incA2 (TODAY 2026-01-08; Portal, Signals, Refresh, P4);
-  - `tests/kg_board.py` (TODAY 2026-10-20; the chain-map bands);
+  - `tests/kg_board.py` (TODAY 2026-09-30, `kg_board.TODAY`; the chain-map bands; E5-B1-1);
   - `tests/multi_board_fixture.py` (TODAY 2026-10-20; Retail RAG, finish on its due,
     milestone `Pilot sign-off`).
 
