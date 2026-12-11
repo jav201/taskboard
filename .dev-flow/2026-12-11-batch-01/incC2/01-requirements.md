@@ -137,7 +137,7 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
 - **Validation:** `test` — the counting helper against the linear reference, and the perf-floor
   suite with the setting on.
 - **Numeric pass threshold:** all LLR-5416.n thresholds.
-- **Acceptance test(s):** AT-5412.
+- **Acceptance test(s):** none — validated by TC-5591 and TC-5592 (layer 0 and the perf floor).
 - **Negative control:** a linear day walk per token: TC-5591, TC-5592 RED.
 
 ## 4. Low-level requirements
@@ -195,7 +195,8 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
   - *NC:* write on `esc` → the file changed: RED. (TC-5554)
 - **LLR-5412.5 — Event.** When `↵` is pressed with the counters row selected, the system shall
   act as `space` and cycle the staged unit to the next of `calendar` → `workdays` →
-  `workdays_holidays` → `calendar`.
+  `workdays_holidays` → `calendar` — the `↵` case lives in `action_setup_edit`'s calendar-section
+  branch (I-C1-4); `action_setup_toggle` stays `space`-only.
   - Threshold: `↵` on `calendar` → `workdays`; `↵` on `workdays` → `workdays_holidays`; `↵` on
     `workdays_holidays` → `calendar`; 3/3.
   - *NC:* `↵` on the counters row does nothing → the staged unit is unchanged: RED. (TC-5555)
@@ -319,27 +320,36 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
 | 1 | views.py | `reldue_token` (`536`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.1, 5414.4 |
 | 2 | views.py | `date_chip` (`613`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.1, 5414.4 |
 | 3 | views.py | `card_cell` (`381`, age at `460`) | changed: age count in the unit | LLR-5413.3, 5414.3 |
-| 4 | views.py | `_due_fact` (`5859`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.1 |
+| 4 | views.py | `_due_fact` (`5859`) | changed: gains `board` + `project_id`; count in the unit; `wd` | LLR-5413.2, 5414.1 |
 | 5 | views.py | `band_milestone_facts` (`5928`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.2 |
 | 6 | views.py | `_chainmap_tile` (`6728`), `_chainmap_open_tile` (`6777`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.2 |
-| 7 | views.py | `gantt_due_chip` (`2613`) | changed: gains `board`/`task`; `wd` | LLR-5413.2, 5414.2 |
+| 7 | views.py | `gantt_due_chip` (`2613`) | changed: gains `board`; `task=None, *, project_id=None`; `wd` | LLR-5413.2, 5414.2 |
 | 8 | views.py | `gantt_milestone_chip` (`2830`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.2 |
-| 9 | views.py | `_present_due` (`7230`) | changed: gains `board`/`task`; `wd` | LLR-5413.2, 5414.2 |
+| 9 | views.py | `_present_due` (`7230`) | changed: gains `board`; `task=None, *, project_id=None`; `wd` | LLR-5413.2, 5414.2 |
 | 10 | views.py | `_agenda_when` (`8232`) | changed: gains `board`/`task`; `wd` | LLR-5413.2, 5414.2 |
-| 11 | views.py | `_rail_cells` (`6014`) | changed: gains `board`; `wd` | LLR-5413.3, 5414.3 |
+| 11 | views.py | `_rail_cells` (`6014`) | changed: gains `board`; clamp ≥ 0, unknown stamp no token; `wd` | LLR-5413.3, 5414.3 |
 | 12 | views.py | `render_setup` (`8673`) | changed: the `counters` row (row 5 of the calendar section) | LLR-5412.1 |
 | 13 | models.py | `counter_mode(board) -> str` | new: the lenient setting reader | LLR-5411.1–.3 |
-| 14 | models.py | `counter_days(a, b, board, task) -> int` | new: the unit count (the gap rule) | LLR-5413.2, .3, 5415.1, .2, 5416.1 |
-| 15 | app.py | `action_setup_toggle` (`4448`) | changed: the counters row's `space`/`↵` cycle | LLR-5412.2, 5412.5 |
-| 16 | app.py | `action_setup_save` (`4294`) | changed: write `settings["calendar"]["counters"]` | LLR-5412.3 |
-| 17 | app.py | `_stage_setup_state` (`2947`) | changed: seed the staged `counters` from the setting | LLR-5412.1 |
+| 14 | models.py | `counter_days(a, b, board, task=None, *, project_id=None) -> int` | new: the unit count (the gap rule) | LLR-5413.2, .3, 5415.1, .2, 5416.1 |
+| 15 | app.py | `action_setup_toggle` (`4448`) | changed: the counters row's `space` cycle (space only) | LLR-5412.2 |
+| 16 | app.py | `action_setup_edit` (`4381`) | changed: the calendar-section branch (incC1, I-C1-4) gains the counters row's `↵` case | LLR-5412.5 |
+| 17 | app.py | `action_setup_save` (`4294`) | changed: write `settings["calendar"]["counters"]` | LLR-5412.3 |
+| 18 | app.py | `_stage_setup_state` (`2947`) | changed: seed the staged `counters` from the setting | LLR-5412.1 |
+| 19 | views.py | `_PresentGeo` (`7066`) | changed: gains a `board` field | LLR-5413.2, 5414.2 |
+| 20 | views.py | `_present_stack` (`7588`) | changed: threads `board` to `_present_heading` | LLR-5413.2, 5414.2 |
+| 21 | views.py | `_present_heading` (`7551`) | changed: threads `board` to `_present_due` | LLR-5413.2, 5414.2 |
+| 22 | views.py | `_present_brief` (`7708`) | changed: threads `p.board` to `_present_due` | LLR-5413.2, 5414.2 |
+| 23 | views.py | `_all_label` (`7913`) | changed: threads `g.board` + `project_id` to `_present_due` (the project header) | LLR-5413.2, 5414.2 |
+| 24 | views.py | `_person_when` (`9535`) | changed: threads `board`/`task` to `_agenda_when` | LLR-5413.2, 5414.2 |
 
-**Count:** 17 slice units in 3 source files (`views.py`, `models.py`, `app.py`) — within the
+**Count:** 24 slice units in 3 source files (`views.py`, `models.py`, `app.py`) — within the
 4-file budget; `dates.py` is not touched (the count lives in `models.py`, R-E1-13).
 
-The shared interface (`counter_mode` and `counter_days`, both pure over `board`/`task` plus the
-existing `Calendar`, `workdays_between` and `last_workday_on_or_before`) is pinned in
-`interfaces.md`.
+The shared interface (`counter_mode` and `counter_days(a, b, board, task=None, *, project_id=None)`,
+both pure over `board`/`task`/`project_id` plus the existing `Calendar`, `workdays_between`,
+`last_workday_on_or_before`, `task_calendar` and `project_calendar`) is pinned in `interfaces.md`
+(I-C2-1, I-C2-2). R-E3-6: every counter of a project's due passes `project_id` — `_due_fact`,
+the gantt span row's due chip, and the present view's project header.
 
 ## 7. Counts
 
@@ -349,6 +359,8 @@ existing `Calendar`, `workdays_between` and `last_workday_on_or_before`) is pinn
 
 R-E1-8, R-E1-9, R-E1-10, R-E1-11, R-E1-12, R-E1-13, R-E1-21, R-E1-24, R-E1-25, R-E1-30, R-E1-31
 (see `00-e1-rulings.md`); the Setup section and its row order are incC1's (R-E1-3).
+E3 rulings: R-E3-6 (every counter of a project's due passes `project_id`) and E3-C2-1, E3-C2-3,
+E3-C2-4, E3-C2-5, E3-C2-6 (see `00-e3-rulings.md`).
 
 ## 9. Open questions
 

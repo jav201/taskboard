@@ -22,13 +22,16 @@ set, the moves use the board calendar) fails RED there.
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 
+`full` = the named AT exercises every LLR of the HLR; `partial` = some LLRs are exercised
+only at layer 0, and the cell names their covering test(s).
+
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
 | HLR-5421/1 | AT-5421 | test_AT_5421_the_task_dialog_sets_and_clears_the_country | partial (the reader is layer 0: TC-5601..5604) |
-| HLR-5422/1 | AT-5423, AT-5424 | test_TC_5611_task_calendar_resolves_own_then_project_then_board | layer 0 (TC-5611..5614) |
-| HLR-5423/1 | AT-5421 | test_AT_5421_the_task_dialog_sets_and_clears_the_country | full |
+| HLR-5422/1 | AT-5423, AT-5424 | test_TC_5611_task_calendar_resolves_own_then_project_then_board | partial (the resolution is layer 0: TC-5611..5614) |
+| HLR-5423/1 | AT-5421 | test_AT_5421_the_task_dialog_sets_and_clears_the_country | partial (.2 via TC-5622) |
 | HLR-5424/1 | AT-5422 | test_AT_5422_the_project_dialog_sets_and_clears_the_country | full |
-| HLR-5425/1 | AT-5423 | test_AT_5423_the_gantt_shows_the_code_and_shades_its_row | full |
+| HLR-5425/1 | AT-5423 | test_AT_5423_the_gantt_shows_the_code_and_shades_its_row | partial (.2/.4/.5 via TC-5642/5644/5645) |
 | HLR-5426/1 | AT-5424 | test_AT_5424_the_moves_follow_each_steps_calendar | full |
 
 ## LLR rows — one per alternative of the requirement's threshold

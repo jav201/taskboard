@@ -42,8 +42,9 @@ retyped by hand.
 - *A step's country*: `task.extra["country"]` when its value is exactly one of the offered
   codes; otherwise none. *A project's default country*: `project.extra["country"]`, read the
   same way.
-- *Effective country of a task*: the task's own country, else its project's default country,
-  else none.
+- *Effective country of a task* (`effective_country(board, task) -> str | None`, R-E3-8): the
+  task's own country, else its project's default country, else none — never the board's on
+  codes. The gantt slot and the per-row shading read it.
 - *Board's on countries*: the board's calendar countries (incC1: `settings["calendar"]`
   `countries`, default `MX`, `US`), in `HOLIDAY_CODES` order.
 - *Country calendar*: the fixed weekend {Saturday, Sunday} plus that one country's national
@@ -53,7 +54,9 @@ retyped by hand.
   `add` dates, minus its `drop` dates, over the weekend.
 - *A drawn task row*: a body row of the gantt that represents one task (open, done, or
   milestone), excluding the project span rows, the ruler and the shared milestone lane row
-  (R-E1-29: the lane is not a step, and its member title shows only when selected).
+  (R-E1-29: the lane is not a step, and its member title shows only when selected). "Drawn"
+  spans every task row the frame builds before the window is cut to the screen, so scrolling
+  never toggles the slot (R-E3-10).
 
 ## 2. Source user story
 
@@ -198,9 +201,9 @@ retyped by hand.
   - *NC:* show the code → `(project default: IN)`: RED. (TC-5622)
 - **LLR-5423.3 — State.** While the task dialog is open for a task whose project holds no
   country or that has no project, the system shall show the hint
-  `(project default: Board — <names>)` after the `Team` select, `<names>` the board's on
-  country names joined by ` + ` in `HOLIDAY_CODES` order, or `no national holidays` when the
-  board has none on.
+  `(project default: Board — <names>)` after the `Team` select, `<names>` the shared helper
+  `calendar_names(board)` — the board's on country names joined by ` + ` in `HOLIDAY_CODES`
+  order, or `no national holidays` when the board has none on (R-E3-7).
   - Threshold: a board with MX and US on → `(project default: Board — Mexico + United
     States)`; a board with no country on → `(project default: Board — no national holidays)`;
     2/2.
@@ -236,8 +239,10 @@ retyped by hand.
     order; 1/1.
   - *NC:* first option reads `Default` → the list differs: RED. (TC-5631)
 - **LLR-5424.2 — State.** While the project dialog is open, the system shall show the hint
-  `(board: <names>)` after the `Team` select, `<names>` the board's on country names joined by
-  ` + ` in `HOLIDAY_CODES` order, or `no national holidays` when the board has none on.
+  `(board: <names>)` after the `Team` select, `<names>` the caller-computed
+  `calendar_names(board)` — the board's on country names joined by ` + ` in `HOLIDAY_CODES`
+  order, or `no national holidays` when the board has none on — passed to `ProjectModal` as
+  `board_hint` (R-E3-7).
   - Threshold: a board with MX and US on → `(board: Mexico + United States)`; a board with no
     country on → `(board: no national holidays)`; 2/2.
   - *NC:* reuse the task dialog's wording → `(board: Board — Mexico + United States)`: RED.
@@ -259,9 +264,14 @@ retyped by hand.
 
 ### 4.5 The gantt (HLR-5425)
 
-- **LLR-5425.1 — State.** While at least one drawn task row has an effective country, the
-  system shall draw a 3-cell slot at the start of every drawn task row's title: the task's
-  effective country's code then a space, or `·` then two spaces when the task has none.
+- **LLR-5425.1 — State.** While at least one drawn task row has an effective country
+  (`effective_country`, never the board's codes — R-E3-8; "drawn" spans every task row the
+  frame builds before the window is cut to the screen, so scrolling never toggles the slot —
+  R-E3-10), the system shall draw a 3-cell slot at the start of every drawn task row's title:
+  the task's effective country's code then a space, or `·` then two spaces when the task has
+  none. The slot is prepended and the title's `fit` width is reduced by 3 at each of
+  `task_row`'s three title sites (milestone, normal, done), so the label column stays `label_w`
+  and no column shifts (R-E3-4).
   - Threshold: a board with task A (IN) and task B (no country) → A's title slot is `IN `
     (code then a space, 3 cells) and B's is `·` then two spaces; 2/2.
   - *NC:* draw no slot → A's title starts with its own text: RED. (TC-5641)
@@ -350,25 +360,27 @@ would be lost. So `country` reaches `extra` in NO existing path; the app must po
 | # | group | file | function | change | requirements |
 |---|---|---|---|---|---|
 | 1 | G1 | models.py | `country_code(raw) -> str \| None` | new: the lenient reader — a code only when the value is exactly one of `HOLIDAY_CODES`, else `None`, never raising | LLR-5421.1–.3 |
-| 2 | G1 | models.py | `_country_calendar(code, year) -> Calendar` | new: weekend {5,6} + `national_holidays((code,), year-1, year+8)` | LLR-5422.3 |
-| 3 | G1 | models.py | `task_calendar` (`2238-2242`) | changed: the task's own country → `_country_calendar`, else its project's → `_country_calendar`, else `board_calendar` | LLR-5422.1, .4 |
-| 4 | G1 | models.py | `project_calendar` (`2245-2248`) | changed: the project's country → `_country_calendar`, else `board_calendar` | LLR-5422.2 |
-| 5 | G2 | modals.py | `TaskModal.compose` (`851-943`) + `_save` (`1376-1408`) | changed: the `Team` select (`Default` + the five names) and its hint Label; `_save` adds `country` (code or `None`) to the returned dict | LLR-5423.1–.6 |
-| 6 | G2 | modals.py | `ProjectModal.compose` (`1425-1470`) + `_save` (`1487-1501`) | changed: the `Team` select (`Board` + the five names) and its hint; `_save` adds `country` | LLR-5424.1–.5 |
-| 7 | G2 | modals.py | `ProjectPicker._on_edited` (`1593-1603`) | changed: route the `country` key to `proj.extra["country"]` (remove on `None`), like `date_links` | LLR-5424.3, .4 |
-| 8 | G2 | app.py | `_on_task_added` (`4704-4712`), `_on_task_edited` (`4733-4803`) | changed: pop `country`, write `task.extra["country"]` or remove it on `None`, before `Task(**data)` / `setattr` | LLR-5423.4, .5, LLR-5421.4 |
-| 9 | G2 | app.py | `_on_project_added` (`4957-4965`) | changed: pop `country`, write `proj.extra["country"]` or remove on `None` | LLR-5424.3, .4, LLR-5421.4 |
-| 10 | G3 | views.py | `_gantt_frame` (`3647-3901`) | changed: compute whether any drawn task has an effective country; add the 3-cell slot to each task row's title; pass a per-row `weekends` (`ax.weekends(task_calendar(board, t))`) for rows with a country | LLR-5425.1–.3 |
-| 11 | G3 | views.py | `_gantt_field` (`3228-3258`) / the `row` helper (`3689-3695`) | changed: accept a per-row weekend set so a country row shades its own non-working days | LLR-5425.3 |
+| 2 | G1 | models.py | `_country_calendar(code, year) -> Calendar` | new: weekend {5,6} + `national_holidays((code,), year-1, year+8)`; `year` is read once from the `models.date` seam and threaded by the resolver (R-E3-9) | LLR-5422.3 |
+| 3 | G1 | models.py | `task_calendar` (`2238-2242`) | changed: the task's own country → `_country_calendar`, else its project's → `_country_calendar`, else `board_calendar`; one `date.today()` read from the `models.date` seam, its year threaded (R-E3-9) | LLR-5422.1, .4 |
+| 4 | G1 | models.py | `project_calendar` (`2245-2248`) | changed: the project's country → `_country_calendar`, else `board_calendar`; the same single-year read (R-E3-9) | LLR-5422.2 |
+| 5 | G1 | models.py | `effective_country(board, task) -> str \| None` | new: the task's own country, else its project's, else `None` — never the board's codes (R-E3-8); the gantt slot and the per-row shading read it | LLR-5425.1, .3 |
+| 6 | G1 | models.py | `calendar_names(board) -> str` | new: the board's on country names joined by ` + `, or `no national holidays` (R-E3-7); both dialogs' hints use it | LLR-5423.3, LLR-5424.2 |
+| 7 | G2 | modals.py | `TaskModal.compose` (`851-943`) + `_save` (`1376-1408`) | changed: the `Team` select (`Default` + the five names) and its hint Label (the `Board — <names>` part from `calendar_names(self.board)`); `_save` adds `country` (code or `None`) to the returned dict | LLR-5423.1–.6 |
+| 8 | G2 | modals.py | `ProjectModal.__init__` (`1421`) + `compose` (`1425-1470`) + `_save` (`1487-1501`) | changed: `__init__` gains `board_hint: str`; `compose` shows `(board: <board_hint>)` (the caller-computed `calendar_names(board)`); `_save` adds `country` | LLR-5424.1, .2, .5 |
+| 9 | G2 | modals.py | `ProjectPicker.action_edit` (`1586-1591`) + `_on_edited` (`1593-1603`) | changed: `action_edit` computes `calendar_names(self.board)` and passes `board_hint` to `ProjectModal`; `_on_edited` routes the `country` key to `proj.extra["country"]` (remove on `None`), like `date_links` | LLR-5424.2, .3, .4 |
+| 10 | G2 | app.py | `_on_task_added` (`4704-4712`), `_on_task_edited` (`4733-4803`) | changed: pop `country`, write `task.extra["country"]` or remove it on `None`, before `Task(**data)` / `setattr` | LLR-5423.4, .5, LLR-5421.4 |
+| 11 | G2 | app.py | `action_add_project` (`4954-4955`) + `_on_project_added` (`4957-4965`) | changed: `action_add_project` computes `calendar_names(self.board)` and passes `board_hint` to `ProjectModal()`; `_on_project_added` pops `country`, writes `proj.extra["country"]` or removes on `None` | LLR-5424.2, .3, .4, LLR-5421.4 |
+| 12 | G3 | views.py | `_gantt_frame` (`3647-3901`) | changed: the slot condition reads every task row the frame builds before the window is cut to the screen (R-E3-10); prepend the 3-cell slot and reduce the title `fit` by 3 at `task_row`'s three title sites (R-E3-4); pass a per-row `weekends` (`ax.weekends(task_calendar(board, t))`) for rows with an `effective_country` | LLR-5425.1–.3 |
+| 13 | G3 | views.py | `_gantt_field` (`3228-3258`) / the `row` helper (`3689-3695`) | changed: accept a per-row weekend set so a country row shades its own non-working days | LLR-5425.3 |
 
-**Count:** 11 slice units in 4 source files, three groups by file ownership:
+**Count:** 13 slice units in 4 source files, three groups by file ownership:
 - G1: `models.py`.
 - G2: `modals.py`, `app.py`.
 - G3: `views.py`.
 
 The country-name table of R-E1-1 is a shared seam owned by incC1 (Setup shows names); incC3's
 dialogs and gantt import it. The interface G2/G3 depend on — `country_code`, `task_calendar`,
-`project_calendar` — is pinned in `interfaces.md`.
+`project_calendar`, `effective_country`, `calendar_names` — is pinned in `interfaces.md`.
 
 ## 7. Counts
 
@@ -379,7 +391,10 @@ dialogs and gantt import it. The interface G2/G3 depend on — `country_code`, `
 R-E1-14, R-E1-15, R-E1-16, R-E1-17, R-E1-18, R-E1-19, R-E1-20 and the open-questions
 rulings R-E1-27 (live hint), R-E1-28 (no country on, in a hint), R-E1-29 (the lane row),
 R-E1-31 (EARS form fixes) — see `00-e1-rulings.md`; R-E1-1 (names and codes); R-E3-9 of
-batch 2 (each dependent moves by its own calendar).
+batch 2 (each dependent moves by its own calendar). E3 rulings (see `00-e3-rulings.md`):
+R-E3-7 (`calendar_names` + `ProjectModal(board_hint)`, the hint from the caller),
+R-E3-8 (`effective_country`), R-E3-9 (the year from the `models.date` seam), R-E3-10 (the
+slot scope), and the accepted R-E3-4 (the slot arithmetic).
 
 ## 9. Open questions
 

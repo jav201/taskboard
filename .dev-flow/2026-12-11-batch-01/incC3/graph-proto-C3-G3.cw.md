@@ -10,7 +10,7 @@ _gantt_frame
 req: LLR-5425.1, LLR-5425.2, LLR-5425.3, LLR-5425.4, LLR-5425.5
 in: Board board; bool show_archived; str selected_id; date? today = None; int width = 68; int height = 0; dict? line_map = None; int tick = 0; str? focus = None; str? previous = None; str? pinned_id = None; bool done_rows = False
 out: tuple(list[str] lines, set[str] drawn, list groups, GanttAxis ax)
-func: CHANGED: when at least one drawn task row has an effective country, reserve a 3-cell slot at the start of every drawn task row's title (the effective country's code then a space, or `·` then two spaces); the shared milestone lane row draws no slot (R-E1-29). A row with a country passes its own `weekends` (`ax.weekends(task_calendar(board, t))`) to `_gantt_field`, the ruler and the country-less rows keep `ax.weekends(board_calendar(board))`. With no country anywhere the output is byte-identical to base
+func: CHANGED: the slot condition reads `effective_country(board, t)` (own → project → none, never the board's codes — R-E3-8) over every task row the frame builds before the window is cut to the screen, so scrolling never toggles the slot (R-E3-10). When at least one such row has an effective country, the 3-cell slot (`<code> ` or `·  `) is prepended and the title `fit` width is reduced by 3 at each of `task_row`'s three title sites (milestone, normal, done), keeping `label_w` and every column position unchanged (R-E3-4); the shared milestone lane row draws no slot (R-E1-29). A row with an effective country passes its own `weekends` (`ax.weekends(task_calendar(board, t))`) to `_gantt_field`; the ruler and the country-less rows keep `ax.weekends(board_calendar(board))`. With no country anywhere the output is byte-identical to base
 module: taskboard/views.py
 examples: (TC-5641) task A (IN) and task B (no country) → A's title slot reads `IN `, B's reads `·` then two spaces
 examples: (TC-5642) a board with no per-step or per-project country → no `·  ` slot, the gantt text equals the base rendering
@@ -22,11 +22,12 @@ _gantt_field
 req: LLR-5425.3
 in: list[tuple[str, str]] cells; GanttAxis ax; frozenset[int] guides; frozenset[int] weekends = frozenset()
 out: str markup
-func: CHANGED (callers only): the `weekends` set is now per-row — a country row passes its own non-working columns so a holiday shades only that row; the signature is unchanged
+func: CHANGED (callers only): the `weekends` set is now per-row — a country row passes its own non-working columns (from `effective_country(board, t)` → `task_calendar(board, t)`) so a holiday shades only that row; the signature is unchanged
 module: taskboard/views.py
 examples: (TC-5643) the IN row's field shades its own columns `5, 6, 8`, not the board's `0, 5, 6`
 
 ## Edges
 
 _gantt_frame ──▶ task_calendar
+_gantt_frame ──▶ effective_country
 _gantt_frame ──▶ _gantt_field

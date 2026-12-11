@@ -25,11 +25,14 @@ not exist on base, so TC-5551..5554 and AT-5411 fail there too (the negative con
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
 | HLR-5411/1 | AT-5414 | test_AT_5414_calendar_mode_is_byte_identical | partial |
-| HLR-5412/1 | AT-5411 | test_AT_5411_the_setup_counters_row_cycles_and_saves | full |
-| HLR-5413/1 | AT-5412 | test_AT_5412_workdays_changes_the_counts_on_screen | full |
-| HLR-5414/1 | AT-5412 | test_AT_5412_workdays_changes_the_counts_on_screen | full |
-| HLR-5415/1 | AT-5413 | test_AT_5413_workdays_holidays_skips_holidays | full |
-| HLR-5416/1 | AT-5412 | test_AT_5412_workdays_changes_the_counts_on_screen | partial |
+| HLR-5412/1 | AT-5411 | test_AT_5411_the_setup_counters_row_cycles_and_saves | partial |
+| HLR-5413/1 | AT-5412 | test_AT_5412_workdays_changes_the_counts_on_screen | partial |
+| HLR-5414/1 | AT-5412 | test_AT_5412_workdays_changes_the_counts_on_screen | partial |
+| HLR-5415/1 | AT-5413 | test_AT_5413_workdays_holidays_skips_holidays | partial |
+| HLR-5416/1 | TC-5591, TC-5592 | test_TC_5591_the_count_equals_the_day_by_day_reference_within_60_day_checks · test_TC_5592_the_perf_floor_holds_with_workdays_holidays | partial |
+
+Re-marked per E3-C2-6: an AT that covers only a subset of a HLR's LLRs marks that HLR `partial`;
+HLR-5416 is validated by TC-5591/TC-5592, so its false AT-5412 trace is dropped.
 
 ## LLR rows — one per alternative of the requirement's threshold
 
@@ -140,8 +143,8 @@ not exist on base, so TC-5551..5554 and AT-5411 fail there too (the negative con
   layout; the test reads the section the app reports rather than hard-coding a tab count where it
   can.
 - TC-5555 drives the same Setup path and presses `↵` on the `counters` row, asserting it cycles
-  the unit exactly as `space` does (LLR-5412.5); the `↵` dispatch is incC1's calendar-section
-  binding, and this test pins only the counters-row case.
+  the unit exactly as `space` does (LLR-5412.5); the `↵` dispatch is `action_setup_edit`'s
+  calendar-section branch (incC1's I-C1-4), and this test pins only the counters-row case.
 - TC-5575 reaches the exclusions through their own pure seats: `urgency` (`views.py:506`), `ago`
   (`views.py:8364`), `plan_finish_text` (`views.py:3103`) and `report._due_word` (`report.py:85`),
   asserting each stays calendar-day regardless of the unit.

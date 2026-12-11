@@ -11,7 +11,7 @@ TaskModal.compose
 req: LLR-5423.1, LLR-5423.2, LLR-5423.3, LLR-5423.6
 in: TaskModal self
 out: ComposeResult result
-func: CHANGED: adds the `Team` select (`#f-team`) after the project select — `Default` then the five names in `HOLIDAY_CODES` order — and a hint Label after it. The hint reads `(project default: <Name>)` for the project's country, else `(project default: Board — <names>)` (the board's on names joined by ` + `, or `no national holidays` when none on). The select preselects the task's stored country, `Default` when none or unknown
+func: CHANGED: adds the `Team` select (`#f-team`) after the project select — `Default` then the five names in `HOLIDAY_CODES` order — and a hint Label after it. The hint reads `(project default: <Name>)` for the project's country, else `(project default: Board — <names>)`, the `<names>` part from `calendar_names(self.board)` (the on names joined by ` + `, or `no national holidays` when none on). The select preselects the task's stored country, `Default` when none or unknown
 module: taskboard/modals.py
 examples: (TC-5621) the options are `Default, Mexico, United States, Germany, India, Czech Republic`, exactly, in order
 examples: (TC-5622) a task in a project with `extra["country"] == "IN"` → hint `(project default: India)`
@@ -35,11 +35,19 @@ func: NEW (R-E1-27): on every `#f-project` change, re-reads the new project's de
 module: taskboard/modals.py
 examples: (TC-5627) the hint reads `(project default: Board — Mexico + United States)`; change `#f-project` to a project with `extra["country"] == "IN"` → the hint reads `(project default: India)`
 
+ProjectModal.__init__
+req: LLR-5424.2
+in: Project project?; str board_hint
+out: ProjectModal modal
+func: CHANGED: gains `board_hint: str` — each caller (`ProjectPicker.action_edit`, the app's new-project path) computes it with `calendar_names(board)` (R-E3-7); `compose` shows it verbatim as the `(board: <names>)` hint
+module: taskboard/modals.py
+examples: (TC-5632) a board with MX and US on → the caller passes `Mexico + United States` and the hint reads `(board: Mexico + United States)`
+
 ProjectModal.compose
 req: LLR-5424.1, LLR-5424.2, LLR-5424.5
 in: ProjectModal self
 out: ComposeResult result
-func: CHANGED: adds the `Team` select (`#f-team`) — `Board` then the five names in `HOLIDAY_CODES` order — and the hint `(board: <names>)` (the board's on names joined by ` + `, or `no national holidays` when none on). Preselects the project's stored country, `Board` when none or unknown
+func: CHANGED: adds the `Team` select (`#f-team`) — `Board` then the five names in `HOLIDAY_CODES` order — and the hint `(board: <board_hint>)`, `board_hint` the caller-computed `calendar_names(board)` passed to the ctor (R-E3-7). Preselects the project's stored country, `Board` when none or unknown
 module: taskboard/modals.py
 examples: (TC-5631) the options are `Board, Mexico, United States, Germany, India, Czech Republic`, exactly, in order
 examples: (TC-5632) a board with MX and US on → `(board: Mexico + United States)`; a board with no country on → `(board: no national holidays)`
@@ -53,6 +61,14 @@ func: CHANGED: adds `country` to the returned dict — the chosen option's code,
 module: taskboard/modals.py
 examples: (TC-5633) choose Germany, save → `project.extra["country"] == "DE"`
 examples: (TC-5634) choose `Board`, save → the key `country` is absent from `project.extra`
+
+ProjectPicker.action_edit
+req: LLR-5424.2
+in: ProjectPicker self
+out: None
+func: CHANGED: computes `calendar_names(self.board)` and passes it as `board_hint` to `ProjectModal(proj, board_hint=...)` (R-E3-7)
+module: taskboard/modals.py
+examples: (TC-5632) edit a project on a board with MX and US on → the editor's hint reads `(board: Mexico + United States)`
 
 ProjectPicker._on_edited
 req: LLR-5424.3, LLR-5424.4
@@ -78,6 +94,14 @@ func: CHANGED: pops `country` before the `setattr` loop; writes `task.extra["cou
 module: taskboard/app.py
 examples: (TC-5604) save a task whose country is IN → the task's JSON holds `"country": "IN"`; reload → `extra["country"] == "IN"`
 
+TaskboardApp.action_add_project
+req: LLR-5424.2
+in: TaskboardApp self
+out: None
+func: CHANGED: computes `calendar_names(self.board)` and passes it as `board_hint` to `ProjectModal(board_hint=...)` (R-E3-7)
+module: taskboard/app.py
+examples: (AT-5422) `p` on a board with MX and US on → the new-project dialog's hint reads `(board: Mexico + United States)`
+
 TaskboardApp._on_project_added
 req: LLR-5424.3, LLR-5424.4, LLR-5421.4
 in: TaskboardApp self; dict? data
@@ -88,11 +112,15 @@ examples: (AT-5422) add a project, choose Germany → `project.extra["country"] 
 
 ## Entities
 
-[Interface: dialog country (I-C3-2)]
-desc: the dialogs return `country` (an offered code, or `None` to remove); the app pops it and writes `extra["country"]` itself (R-E1-14)
+[Interface: ProjectModal board_hint (I-C3-2)]
+desc: `ProjectModal(..., board_hint: str)` — each caller computes it with `calendar_names(board)` (R-E3-7); the dialogs still return `country` (an offered code, or `None` to remove) and the app pops it and writes `extra["country"]` itself (R-E1-14)
 
 ## Edges
 
 TaskModal.compose ──▶ country_code
+TaskModal.compose ──▶ calendar_names
 TaskModal.on_project_changed ──▶ country_code
+TaskModal.on_project_changed ──▶ calendar_names
 ProjectModal.compose ──▶ country_code
+ProjectPicker.action_edit ──▶ calendar_names
+TaskboardApp.action_add_project ──▶ calendar_names
