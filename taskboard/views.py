@@ -5891,8 +5891,8 @@ def _band_facts(band: KanbanBand, today: date, board: Board,
     the caller passes the `finish` it decided to draw (`""` for none), inserted
     at its base place — after `at risk`, before `project …` (LLR-5101.3). The
     ` · project <due fact>` is appended when the project has a readable due,
-    except when `finish` says ` · on the due` and the due is today or later
-    (LLR-5102.1, R-E1-2; a past due keeps its `late` fact, LLR-5102.2)."""
+    except when `finish` says ` · on the due` (LLR-5102.1, R-E1-2) — a past due
+    included (LLR-5102.2, the owner's verdict i2, R-OWN-3)."""
     facts = [("▐ ", band.color), (band.name, band.color, True),
              (f"  {band.n_open} open", "mut")]
     if band.n_high:
@@ -5904,7 +5904,7 @@ def _band_facts(band: KanbanBand, today: date, board: Board,
         if finish:
             facts.append((" · " + finish, "mut"))
         due = parse_iso(p.due_date)
-        if due is not None and not (finish.endswith(" · on the due") and due >= today):
+        if due is not None and not finish.endswith(" · on the due"):
             text, tone = _due_fact(due, today)
             facts.append((" · project " + text, tone))
     return facts
@@ -5986,9 +5986,8 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
     review K-1, the no-ghost law). Only the project grouping's bands have a project
     (D-607). A project band draws its `ends` fact only when the milestone run is
     unchanged by it and the whole rule fits `w` (LLR-5101.1, LLR-5101.4); the
-    finish is the first fact given up, whole (R-E1-1), and the `project due` fact
-    is dropped when the drawn finish says `on the due` and the due is not past
-    (LLR-5102.1)."""
+    finish is the first fact given up, whole (R-E1-1), and the `project …` due
+    fact is dropped when the drawn finish says `on the due` (LLR-5102.1/.2)."""
     facts = _band_facts(band, today, board)
     if band.project is None:
         return facts, False

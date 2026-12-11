@@ -10,22 +10,45 @@ toast, no `m`.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date, timedelta
 
+import pytest
 from textual.widgets import Button, Checkbox, Input, OptionList, Select
 
 import kg_board
+from taskboard import app as app_module, modals, models, views
 from taskboard.app import TaskboardApp
 from taskboard.dates import national_holidays, Calendar, add_workdays
 
 RENUMBER = "seen_view_renumber_2026_07"
 
+#: The day these thresholds were executed when incB3 and incB4 re-baselined them, a
+#: Thursday. The boards follow `date.today()` and a working-day cascade lands on other
+#: calendar offsets on other weekdays and near holidays: run on 2026-12-11, a Friday,
+#: four of these ATs failed. So the module pins today, as the milestone-row tests do
+#: (batch-end fix BE-6); the working-day law itself is proven on every weekday by
+#: `test_working_days.py`.
+PINNED_TODAY = date(2026, 12, 10)
+
+
+class _Today(date):
+    @classmethod
+    def today(cls):
+        return PINNED_TODAY
+
+
+@pytest.fixture(autouse=True)
+def _pin_today(monkeypatch):
+    for mod in (app_module, models, views, modals, kg_board, sys.modules[__name__]):
+        monkeypatch.setattr(mod, "date", _Today)
+
 # the product's default calendar (I-B4-1): Monday to Friday minus the national holidays
 # of Mexico and the United States in the window around today's year. Re-baselined under
 # HLR-5131 (incB4): a bare Calendar() missed holidays (US MLK Day 2027-01-18 in TC-637),
-# and these boards' dates follow the real today, so the oracle must carry the same set.
-_CAL = Calendar(holidays=national_holidays(("MX", "US"), date.today().year - 1,
-                                           date.today().year + 8))
+# and these boards' dates follow today (pinned above), so the oracle carries the same set.
+_CAL = Calendar(holidays=national_holidays(("MX", "US"), PINNED_TODAY.year - 1,
+                                           PINNED_TODAY.year + 8))
 
 
 def _wd(off: int, n: int = 1) -> str:

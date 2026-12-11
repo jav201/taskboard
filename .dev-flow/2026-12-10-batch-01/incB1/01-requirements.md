@@ -61,8 +61,9 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
 - **Negative control:** keep the base order (`ends` inserted first, facts shed from the right): TC-5201 and TC-5202 RED.
 
 ### HLR-5102 — the kanban band does not repeat the due
-- **Traceability:** US-5101 · COMMISSION incB1 · R-OWN-2 · R-E1-2.
-- **Statement:** The system shall not draw the kanban band's `project due …` fact when the band's drawn `ends` fact says `on the due` and the due is today or later.
+- **Traceability:** US-5101 · COMMISSION incB1 · R-OWN-2 · R-E1-2 · R-OWN-3 (the owner's verdict i2, batch end).
+- **Statement:** The system shall not draw the kanban band's `project …` due fact when the band's drawn `ends` fact says `on the due`.
+- **Amended at the batch end (R-OWN-3):** the base text kept a past due (`and the due is today or later`); the owner ruled "no, quítalo también", so a late due is no longer repeated either.
 - **Validation:** `test` — `band_rule_facts` on `multi_board_fixture` and fixture F.
 - **Numeric pass threshold:** all LLR-5102.n thresholds.
 - **Acceptance test(s):** AT-5101, AT-5102.
@@ -123,11 +124,14 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
     `project due`; a copy whose due is today → `on the due` and no `due today`; 2/2.
   - *NC:* keep the `project due` fact (base) → `project due +12d` present: RED. (TC-5211)
 - **LLR-5102.2 — State.** While a kanban band draws its `ends` fact with the gap words
-  `on the due` and the committed due is before today, the system shall draw the band's
+  `on the due` and the committed due is before today, the system shall omit the band's
   `project <N>d late` fact.
-  - Threshold: a copy of Retail RAG with TODAY 2026-11-04 → `ends Nov 1 · on the due`
-    and `project 3d late`; 1/1.
-  - *NC:* omit the due fact on every `on the due` → no `late`: RED. (TC-5212)
+  - Amended at the batch end by R-OWN-3 (the owner's verdict i2: "no, quítalo también");
+    the text it replaces said "shall draw the band's `project <N>d late` fact".
+  - Threshold: Retail RAG with TODAY 2026-11-04 → `ends Nov 1 · on the due` and no
+    `project 3d late`; the band's milestone fact still says `3d late`; 1/1.
+  - *NC:* keep the late fact when the due is past (the pre-verdict rule, `due >= today`)
+    → `project 3d late` present: RED. (TC-5212)
 - **LLR-5102.3 — Ubiquitous.** The system shall draw the kanban band's `project due …`
   fact whenever the band does not draw its `ends` fact.
   - Threshold: Retail RAG at 80 → `project due +12d` present and no `ends` text; 1/1.

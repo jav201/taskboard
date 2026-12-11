@@ -3764,10 +3764,27 @@ def test_focus_due_undo_actions_are_registered_and_guarded(tmp_path):
         assert callable(getattr(TaskboardApp, method)), method
 
 
+def _next_workday(board_path, d, step):
+    """The first working day after (`step` 1) or before (`step` -1) `d`, the
+    law of LLR-5122.1/.2 re-derived HERE (never the product's `add_workdays`):
+    walk one day at a time and stop on a day that is neither in the board's
+    weekend nor among its holidays. The weekend and holiday set are read from
+    the board as the app saved it — the app writes the board's calendar on
+    its first open (HLR-5123) — so the expected day holds on any TODAY: a
+    Friday, a weekend or the eve of a holiday (batch-end fix BE-6)."""
+    from datetime import timedelta
+    cal = models.board_calendar(Board.load(board_path))
+    cur = d + timedelta(days=step)
+    while cur.weekday() in cal.weekend or cur in cal.holidays:
+        cur += timedelta(days=step)
+    return cur
+
+
 async def test_due_bump_moves_dated_and_undated_tasks_forward(tmp_path):
-    """AT-014 (HLR-009): `+` on a task due in 5 days persists today+6
-    (reloaded JSON, C-12) and the due readout renders `+6d`; `+` on an
-    UNDATED task bases on today → today+1, readout `+1d`. The key is
+    """AT-014 (HLR-009, amended by HLR-5122): `+` on a task due in 5 days
+    persists the first working day after it (reloaded JSON, C-12) and the due
+    readout renders its calendar-day distance (`+6d` on a Tuesday); `+` on an
+    UNDATED task bases on today → the first working day after today. The key is
     pressed on the kanban (the shipped surface); the relative due token is
     read in the AGENDA view — the one surface that paints `reldue_token`
     (the kanban card has no due readout; flagged in increment-009 §6).
@@ -3793,11 +3810,11 @@ async def test_due_bump_moves_dated_and_undated_tasks_forward(tmp_path):
         await pilot.pause()
         await pilot.press(plus)
         await pilot.pause()
-        want = (today + timedelta(days=6)).isoformat()
-        assert Board.load(board.path).task_by_id(dated.id).due_date == want
+        day = _next_workday(board.path, today + timedelta(days=5), 1)
+        assert Board.load(board.path).task_by_id(dated.id).due_date == day.isoformat()
         await pilot.press("2")                          # agenda: the token
         await pilot.pause()
-        assert "+6d" in _card_row(app, "dated1")
+        assert f"+{(day - today).days}d" in _card_row(app, "dated1")
         await pilot.press("4")
         await pilot.pause()
 
@@ -3806,22 +3823,23 @@ async def test_due_bump_moves_dated_and_undated_tasks_forward(tmp_path):
         await pilot.pause()
         await pilot.press(plus)
         await pilot.pause()
-        want = (today + timedelta(days=1)).isoformat()
-        assert Board.load(board.path).task_by_id(plain.id).due_date == want
+        day = _next_workday(board.path, today, 1)
+        assert Board.load(board.path).task_by_id(plain.id).due_date == day.isoformat()
         await pilot.press("2")
         await pilot.pause()
-        assert "+1d" in _card_row(app, "plain1")
+        assert f"+{(day - today).days}d" in _card_row(app, "plain1")
 
 
 async def test_due_bump_minus_and_the_equals_alias(tmp_path):
-    """AT-015 (HLR-009, §6.5 AMD-06): `-` moves a dated task one day
-    EARLIER; `=` behaves EXACTLY as `+` — dated task +1 day, undated task
-    today+1 — the alias is BOUND, not just shown (the seat's ONE `"+,="`
+    """AT-015 (HLR-009, §6.5 AMD-06, amended by HLR-5122): `-` moves a dated
+    task to the last working day BEFORE its due; `=` behaves EXACTLY as `+` —
+    dated task to the next working day, undated task to the first working day
+    after today — the alias is BOUND, not just shown (the seat's ONE `"+,="`
     entry, pinned in the registration node). The today boundary: a task
     due TODAY bumped `-` crosses to yesterday and the painted token flips
     to the overdue `-1d` form — a clamp-at-today mutation reddens exactly
     that limb. RED counterfactual: `=` implementing the superseded
-    set-to-today → the +1 limbs red."""
+    set-to-today → the + limbs red."""
     from datetime import timedelta
 
     from taskboard.keymap import KEYMAP
@@ -3849,24 +3867,25 @@ async def test_due_bump_minus_and_the_equals_alias(tmp_path):
             await pilot.press(key)
             await pilot.pause()
 
+        five = today + timedelta(days=5)
         await bump(minus.id, minus_key)
-        want = (today + timedelta(days=4)).isoformat()
+        want = _next_workday(board.path, five, -1).isoformat()
         assert Board.load(board.path).task_by_id(minus.id).due_date == want
 
         await bump(alias.id, eq)                        # `=` IS `+`
-        want = (today + timedelta(days=6)).isoformat()
+        want = _next_workday(board.path, five, 1).isoformat()
         assert Board.load(board.path).task_by_id(alias.id).due_date == want
 
         await bump(loose.id, eq)                        # undated: base today
-        want = (today + timedelta(days=1)).isoformat()
+        want = _next_workday(board.path, today, 1).isoformat()
         assert Board.load(board.path).task_by_id(loose.id).due_date == want
 
         await bump(edge.id, minus_key)                  # across the boundary
-        want = (today - timedelta(days=1)).isoformat()
-        assert Board.load(board.path).task_by_id(edge.id).due_date == want
+        day = _next_workday(board.path, today, -1)
+        assert Board.load(board.path).task_by_id(edge.id).due_date == day.isoformat()
         await pilot.press("2")                          # agenda: the token
         await pilot.pause()
-        assert "-1d" in _card_row(app, "edgecase1"), \
+        assert f"-{(today - day).days}d" in _card_row(app, "edgecase1"), \
             "the token did not flip to the overdue form"
 
 

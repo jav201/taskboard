@@ -1,0 +1,10 @@
+E                                                                                             
+E           assert 'alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel' in '                                                                                \n     ╭─────────────────────────────...                                    \n                                                                                '
+
+tests/test_marks_manager.py:491: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_app.py::test_due_bump_moves_dated_and_undated_tasks_forward
+FAILED tests/test_app.py::test_due_bump_minus_and_the_equals_alias - Assertio...
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+4 failed, 1777 passed, 2 skipped in 369.13s (0:06:09)

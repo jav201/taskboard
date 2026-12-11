@@ -308,9 +308,12 @@ def test_TC_5211_the_kanban_band_does_not_repeat_the_due(tmp_path):
     assert not any("due today" in t for t in texts2), texts2
 
 
-def test_TC_5212_a_late_due_is_kept(tmp_path):
-    """LLR-5102.2: a copy of Retail RAG read on TODAY 2026-11-04 draws
-    `ends Nov 1 · on the due` AND `project 3d late`."""
+def test_TC_5212_a_late_due_is_not_repeated(tmp_path):
+    """LLR-5102.2 (amended by the owner's verdict i2, R-OWN-3): Retail RAG read
+    on TODAY 2026-11-04 draws `ends Nov 1 · on the due` and NO `project 3d late`
+    — the band does not repeat a due its finish already names, past or not.
+    Why that loses nothing: the band's own milestone still says `3d late`
+    (`◆ Nov 1 Pilot sign-off · 3d late`), so the lateness stays on the line."""
     v = _views()
     m = _models()
     mb = _main(tmp_path)
@@ -322,7 +325,9 @@ def test_TC_5212_a_late_due_is_kept(tmp_path):
     due = m.parse_iso(mb.project_by_id("pmr").due_date)    # Nov 1
     assert end == due
     assert tpf._law_text(end, due) in "".join(texts), (end, texts)
-    assert _law_due(due, today) in "".join(texts), (due, today, texts)
+    assert not any(" · project " in t for t in texts), (due, today, texts)
+    line = _find_band(_kanban_bands(mb, today, 196), "Retail RAG")
+    assert _law_due(due, today).removeprefix("project ") in line, line
 
 
 def test_TC_5213_the_due_is_drawn_when_the_ends_fact_is_shed(tmp_path):

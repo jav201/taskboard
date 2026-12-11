@@ -1,0 +1,25 @@
+# BE-6: the date-dependent ATs, old (HEAD ecdbd40) vs fixed, with date.today() pinned by evidence/pin_today_plugin.py
+# selection: tests/test_app.py tests/test_cascade_app.py tests/test_chainmap_app.py -k 'due_bump or cascade or AT_60 or TC_63 or AT_802' (18 tests); script: matrix_one.sh below
+# test_cascade_app pins its own today (2026-12-10) after the fix, so its rows hold by construction; AT-014/AT-015/AT-802 re-derive the working day and run on each pinned day
+2026-12-07 Mon | old tests: 8 failed, 10 passed, 175 deselected in 13.22s | fixed tests: 18 passed, 175 deselected in 16.30s
+2026-12-08 Tue | old tests: 9 failed, 9 passed, 175 deselected in 13.18s | fixed tests: 18 passed, 175 deselected in 16.39s
+2026-12-09 Wed | old tests: 6 failed, 12 passed, 175 deselected in 14.48s | fixed tests: 18 passed, 175 deselected in 16.13s
+2026-12-10 Thu | old tests: 18 passed, 175 deselected in 16.59s | fixed tests: 18 passed, 175 deselected in 16.22s
+2026-12-11 Fri | old tests: 6 failed, 12 passed, 175 deselected in 14.89s | fixed tests: 18 passed, 175 deselected in 16.23s
+2026-12-12 Sat | old tests: 9 failed, 9 passed, 175 deselected in 13.18s | fixed tests: 18 passed, 175 deselected in 16.38s
+2026-12-13 Sun | old tests: 10 failed, 8 passed, 175 deselected in 12.38s | fixed tests: 18 passed, 175 deselected in 16.34s
+2026-12-24 Thu | old tests: 2 failed, 16 passed, 175 deselected in 16.38s | fixed tests: 18 passed, 175 deselected in 16.35s
+2026-12-28 Mon | old tests: 11 failed, 7 passed, 175 deselected in 11.92s | fixed tests: 18 passed, 175 deselected in 16.43s
+2026-12-31 Thu | old tests: 2 failed, 16 passed, 175 deselected in 16.29s | fixed tests: 18 passed, 175 deselected in 16.33s
+2027-01-01 Fri | old tests: 6 failed, 12 passed, 175 deselected in 14.71s | fixed tests: 18 passed, 175 deselected in 16.47s
+2027-01-18 Mon | old tests: 8 failed, 10 passed, 175 deselected in 13.21s | fixed tests: 18 passed, 175 deselected in 16.56s
+
+# matrix_one.sh
+#!/bin/sh
+# one pinned day: the HEAD (old) tests and the fixed tests, each line one verdict
+d="$1"; cd /home/javierg/github/taskboard
+P=.dev-flow/2026-12-10-batch-01/evidence
+run() { TB_TODAY=$d PYTHONPATH=$P PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider -p pin_today_plugin "$@" 2>&1 | tail -1; }
+old=$(run tests/test_app_base_tmp.py tests/test_cascade_app_base_tmp.py tests/test_chainmap_app_base_tmp.py -k "due_bump or cascade or AT_60 or TC_63 or AT_802")
+new=$(run tests/test_app.py tests/test_cascade_app.py tests/test_chainmap_app.py -k "due_bump or cascade or AT_60 or TC_63 or AT_802")
+printf '%s %s | old tests: %s | fixed tests: %s\n' "$d" "$(date -d $d +%a)" "$old" "$new"

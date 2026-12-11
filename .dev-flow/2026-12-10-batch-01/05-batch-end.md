@@ -1,6 +1,6 @@
 # Batch end — 2026-12-10-batch-01 (variant A, batch 2: the calendar)
 
-**Status: closed, awaiting the owner's decision. Not pushed.** Branch `feat/ux-a-batch2`.
+**Status: the four increments approved by the owner; two corrective passes after the review (BE-5, BE-6). Push and merge not decided. Not pushed.** Branch `feat/ux-a-batch2`.
 
 ## Increments
 
@@ -54,22 +54,93 @@ No behaviour drift.
 - LLR-5126.1 and LLR-5126.2 are superseded by LLR-5135.1 and LLR-5135.2 within the batch.
 - The draft was by DeepSeek; the conductor corrected two statuses.
 
-## Owner review items (on `review.html`)
+## Owner decision
 
-- Interpretations to confirm:
-  - R-E1-1: "the finish last" read as shed priority, not position.
-  - R-E1-2: a late due is kept.
-  - R-E3-1: the engine's date grammar, so `dec 1` typed on Dec 9 is next year.
-  - R-E1-6: countdown chips and on-screen overlaps stay in calendar days, with R-E4-7's
-    consequence.
-- Recorded:
-  - R-E1-8: a typed Saturday is honoured.
-  - R-E4-10: the gantt emptiness bound goes from 29.5 to 29.6.
-  - R-E4-13: the notice names the countries in full.
-  - E5-B4-2: a missing `holidays` package means weekends only, plus a warning.
-- The prototype round for incB5 and incB6: P1 (where the calendar is chosen), P2 (a step
-  of another country on the gantt), P3 (a dependent moves by its own calendar).
-- Push and merge.
+`evidence/owner-verdict.json` holds the exported form verbatim and the owner's follow-up.
+
+- **incB1, incB2, incB3, incB4: approved.**
+- **i1, the finish last (R-E1-1):** left undecided, then "ve con tus recomendaciones". Kept:
+  `ends` is the first fact shed, at its approved place. At narrow widths both readings
+  behave the same; they differ only at 196/194, where moving `ends` after the milestones
+  would part it from the project facts it is compared with.
+- **i2, keep `project Nd late` (R-E1-2):** "no, quítalo también" → **R-OWN-3**, corrective
+  pass BE-5 below.
+- **i3, `dec 1` names the next Dec 1 (R-E3-1):** left undecided, then the recommendation.
+  Kept. The next batch adds a live echo of the resolved date beside the field, so the year
+  is seen before saving.
+- **i4, counters in calendar days (R-E1-6):** "sí, así". The owner's note adds a setting,
+  carried to the next batch: counters in calendar days by default, or in working days, or
+  in working days without holidays.
+- **P1:** B, a calendar section in Setup (`0`).
+- **P2:** A, the country code before the title and that country's holidays shaded on its own
+  gantt row.
+- **P3:** left undecided, then the recommendation: a dependent moves by its own calendar.
+  The owner's note: "idealmente se debería mover con el paso del que depende... y al menos si
+  es de otro país visualizar los días feriados" — the cascade already moves it with the step
+  it waits on, and P2-A shows its country's holidays on its row.
+- **Typed dates (the owner's note):** the guards stand (refusal in place, nothing saved,
+  printable ASCII only, no roll-over of a day the month lacks, a 20-year bound). The gap is
+  guidance before a mistake: the next batch adds the live echo and example hints in an empty
+  date field.
+- **Push and merge:** not decided.
+
+## Corrective passes after the owner's review
+
+- **BE-5 (R-OWN-3, the owner's i2).** HLR-5102 and LLR-5102.2 amended in
+  `incB1/01-requirements.md` and in the canon (with LLR-5014.1): the band no longer repeats a
+  past due its finish already names. Test first: TC-5212 amended and RED on `ecdbd40`
+  (`evidence/owner-i2/red.txt`), GREEN after the one-condition change in `_band_facts`
+  (`evidence/owner-i2/green.txt`). The negative control is the pre-verdict rule itself, which
+  the RED run is. The lateness stays visible: the band's milestone fact (`◆ Nov 1 Pilot
+  sign-off · 3d late`) and the cards' `-Nd` chips. Files: `taskboard/views.py`,
+  `tests/test_band_shed.py`.
+- **BE-6 (a batch defect the review run found): ATs that passed only on a Thursday.**
+  - What: after incB3 made `+`/`-` and the cascade move in working days (HLR-5122,
+    HLR-5124), some app-level ATs still held calendar-day expectations, or calendar offsets
+    executed on one day, over boards whose dates follow `date.today()`:
+    - AT-014 and AT-015 (`+`, `-`, `=` on a due, `tests/test_app.py`);
+    - AT-607, AT-608, AT-609, AT-610, TC-633 and TC-637 (`tests/test_cascade_app.py`);
+    - AT-802 (`tests/test_chainmap_app.py`).
+  - How it hid: the batch-end suite ran once, on 2026-12-10, a Thursday — the one day of
+    the week on which every limb's offsets are also working days. Of the 18 selected tests,
+    6 fail on 2026-12-11, a Friday, and 9 with today pinned to 2026-12-12, a Saturday
+    (the matrix below). incB3's tester re-baselined
+    these files on that same Thursday.
+  - Fix, tests only:
+    - AT-014, AT-015 and AT-802 re-derive the working day in the test from the board's
+      saved weekend and holidays, so they hold on any today;
+    - `test_cascade_app.py` pins today to 2026-12-10, the day its thresholds were executed,
+      as the milestone-row tests do. Its cascade offsets would need the push law re-derived
+      to float, and the working-day law itself is proven for every weekday by
+      `test_working_days.py`.
+  - Evidence: `evidence/BE-6-due-bump-any-day.txt`. Over 12 pinned days (a whole week, the
+    eve of Christmas, the Monday after it, New Year's Eve and Day, MLK Day) the old tests
+    pass on 1 day of 12, the fixed ones on 12 of 12 (18 tests each). The pinning plugin is
+    `evidence/pin_today_plugin.py`, and the per-day script is `evidence/BE-6-matrix_one.sh`.
+  - Not a defect: with today pinned, `test_report_cli` TC-4107 differs by one digit
+    because its CLI runs in a child process that the pin does not reach. It passes on the
+    real date.
+
+- **The full suite after BE-5 and BE-6: not complete.** It was started on five dates at once
+  (the real date and today pinned to 2026-12-12, 12-24, 12-28 and 2027-01-01). The system
+  stopped all five at about 60 % for low memory. Up to that point each run had the same three
+  failures, at the positions of TC-2409 and the two AT-2601 cases, which are pre-existing;
+  their names were not printed, because the runs never reached their summaries. The touched
+  files ran whole: `test_band_shed.py` 14 passed (`evidence/owner-i2/green.txt`), and the
+  18 date-dependent tests passed on 12 of 12 days. A sequential run on the real date is
+  owed before the push.
+- trace_check after the passes, with `--fixes` and `--canon`: 0 gaps
+  (`evidence/batch-end-trace-check-after-owner.txt`).
+
+## Carried to the next batch
+
+- incB5: the calendar section in Setup (P1-B): countries (MX and US by default; DE, IN and CZ
+  optional), added and dropped dates, and the counters setting (calendar days by default,
+  working days, working days without holidays).
+- incB6: a country per step (the project's default, then the board's), the code and its
+  holidays on its gantt row (P2-A), and the cascade by the dependent's own calendar (P3).
+- incB2 follow-up: a live echo of the resolved typed date beside the field, and example
+  hints in an empty date field.
 
 ## Backlog
 

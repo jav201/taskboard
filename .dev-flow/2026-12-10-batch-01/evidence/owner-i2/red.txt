@@ -1,0 +1,15 @@
+        facts, _ = v.band_rule_facts(mb, band, today, False, 196)
+        texts = [f[0] for f in facts]
+        end = _project_end(mb, "pmr")                          # Nov 1 (the milestone)
+        due = m.parse_iso(mb.project_by_id("pmr").due_date)    # Nov 1
+        assert end == due
+        assert tpf._law_text(end, due) in "".join(texts), (end, texts)
+>       assert not any(" · project " in t for t in texts), (due, today, texts)
+E       AssertionError: (datetime.date(2026, 11, 1), datetime.date(2026, 11, 4), ['▐ ', 'Retail RAG · pilot', '  4 open', ' · 2 high ↑', ' · ends Nov 1 · on the due', ' · project 3d late', ...])
+E       assert not True
+E        +  where True = any(<generator object test_TC_5212_a_late_due_is_not_repeated.<locals>.<genexpr> at 0x7f445e8ec1e0>)
+
+tests/test_band_shed.py:328: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_band_shed.py::test_TC_5212_a_late_due_is_not_repeated - Ass...
+1 failed, 13 deselected in 0.54s

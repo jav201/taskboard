@@ -19,7 +19,7 @@ text (the real renderers, the `band_rule_facts` seat, or the app through keys).
 | HLR-5101/4 | TC-5204 | test_TC_5204_every_band_line_is_exactly_the_view_width | full |
 | HLR-5101/5 | TC-5205 | test_TC_5205_the_196_frames_equal_the_base | full |
 | HLR-5102/1 | TC-5211 | test_TC_5211_the_kanban_band_does_not_repeat_the_due | full |
-| HLR-5102/2 | TC-5212 | test_TC_5212_a_late_due_is_kept | full |
+| HLR-5102/2 | TC-5212 | test_TC_5212_a_late_due_is_not_repeated | full |
 | HLR-5102/3 | TC-5213 | test_TC_5213_the_due_is_drawn_when_the_ends_fact_is_shed | full |
 | HLR-5102/4 | TC-5214 | test_TC_5214_spare_and_over_gaps_keep_the_due | full |
 | LLR-5101.1/1 | TC-5201 | test_TC_5201_the_kanban_band_sheds_ends_before_its_milestone_run (Retail RAG at 80) | full |
@@ -35,7 +35,7 @@ text (the real renderers, the `band_rule_facts` seat, or the app through keys).
 | LLR-5101.5/2 | TC-5205 | test_TC_5205_the_196_frames_equal_the_base (kg_board, both views) | full |
 | LLR-5102.1/1 | TC-5211 | test_TC_5211_the_kanban_band_does_not_repeat_the_due (Retail RAG at 196) | full |
 | LLR-5102.1/2 | TC-5211 | test_TC_5211_the_kanban_band_does_not_repeat_the_due (copy whose due is today) | full |
-| LLR-5102.2/1 | TC-5212 | test_TC_5212_a_late_due_is_kept (Retail RAG read on 2026-11-04) | full |
+| LLR-5102.2/1 | TC-5212 | test_TC_5212_a_late_due_is_not_repeated (Retail RAG read on 2026-11-04) | full |
 | LLR-5102.3/1 | TC-5213 | test_TC_5213_the_due_is_drawn_when_the_ends_fact_is_shed (Retail RAG at 80) | full |
 | LLR-5102.4/1 | TC-5214 | test_TC_5214_spare_and_over_gaps_keep_the_due (fixture F at 196) | full |
 | AT-5101/1 | AT-5101 | test_AT_5101_narrow_widths (multi_board key 4, Retail RAG) | full |
@@ -71,7 +71,8 @@ file and never retype a frame.
   due` and no `project due`; a copy whose due is today has `on the due` and no
   `due today`.
 - **TC-5212** — `band_rule_facts`: Retail RAG read on 2026-11-04 draws
-  `ends Nov 1 · on the due` AND `project 3d late` (a late due is kept).
+  `ends Nov 1 · on the due` and NO `project 3d late`; the rendered band line keeps
+  the milestone's `3d late` (amended at the batch end by R-OWN-3, the owner's verdict i2).
 - **TC-5213** — `render_kanban`: Retail RAG at 80 draws `project due +12d` and
   no `ends` (the due is never lost entirely).
 - **TC-5214** — `render_kanban`: fixture F at 196 — Portal (`3d spare`) and
