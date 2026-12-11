@@ -107,3 +107,15 @@ The owner exported the review form; the answers are in `evidence/owner-verdict.j
   it goes to batch 2's commission for design.
 - The owner notes that the capture pad revamp is not visible yet. That is
   expected: it is PLAN-A batch 3 (A7).
+
+## Remote CI after the merge
+
+- Run 48679483206 on `main` at the merge `cb239a1`: 4 failed, 4452 passed,
+  37 skipped (suite, Python 3.12).
+- Run 42336186737, the previous run on `main` at `2050ec4`, failed the same 4 tests;
+  no failure is new:
+  - `tests/test_boards_backlog_round.py::test_TC_2409_the_markers`
+  - `tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]`
+  - `tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]`
+  - `tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck`
+- The fifth local failure on Linux passes on CI.
