@@ -17,7 +17,7 @@ dialog arm; TC-5246 and TC-5247 are dialog-only (no pure function under `taskboa
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
-| HLR-5111/1 | AT-5111 | test_AT_5111_the_task_dialog_reads_words | full |
+| HLR-5111/1 | AT-5111 | test_AT_5111_the_task_dialog_reads_words | partial |
 | HLR-5111/2 | AT-5112 | test_AT_5112_the_project_dialog_reads_words | full |
 | HLR-5112/1 | AT-5113 | test_AT_5113_refusal_in_place | full |
 
@@ -77,7 +77,7 @@ dialog arm; TC-5246 and TC-5247 are dialog-only (no pure function under `taskboa
 | LLR-5112.8/2 | TC-5248 | test_TC_5248_beyond_the_20_year_bound_raises | full |
 | LLR-5112.8/3 | TC-5248 | test_TC_5248_beyond_the_20_year_bound_raises | full |
 | LLR-5112.8/4 | TC-5248 | test_TC_5248_beyond_the_20_year_bound_raises | full |
-| LLR-5112.8/5 | TC-5248 | test_TC_5248_beyond_the_20_year_bound_raises | full |
+| LLR-5112.8/5 | TC-5248 | test_TC_5248_plus999w_at_the_year_9999_raises_DateWordError_never_OverflowError | full |
 
 ## Dialog rows — the refusal behaviour as it shows in the dialogs
 
@@ -90,7 +90,7 @@ dialog arm; TC-5246 and TC-5247 are dialog-only (no pure function under `taskboa
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
-| AT-5111/1 | LLR-5111.2, LLR-5111.4 | test_AT_5111_the_task_dialog_reads_words | full |
+| AT-5111/1 | LLR-5111.2, LLR-5111.4 | test_AT_5111_the_task_dialog_reads_words | partial |
 | AT-5112/1 | LLR-5111.5, LLR-5111.6 | test_AT_5112_the_project_dialog_reads_words | full |
 | AT-5113/1 | LLR-5112.1, LLR-5112.2, LLR-5112.6 | test_AT_5113_refusal_in_place | full |
 
