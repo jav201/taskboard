@@ -177,3 +177,5 @@ only at layer 0, and the cell names their covering test(s).
 - The empty-board-hint case (open question 2) is now ruled by R-E1-28 and covered by TC-5623
   and TC-5632; the live hint (open question 1) by R-E1-27 and TC-5627/AT-5421; the lane row
   (open question 3) by R-E1-29 and TC-5645.
+
+| LLR-5423.8/1 | TC-5629 | test_TC_5629_below_96_columns_the_team_select_hides_and_keeps_the_country | full |

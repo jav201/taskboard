@@ -84,3 +84,15 @@ E5-C3-3.
     because every test read the widget's whole text rather than the painted screen.
   - Fixed test first: TC-5538 at render level and AT-5406 on the painted screen, both RED before
     and GREEN after. HLR-5409 and LLR-5409.1 are added to incC1.
+
+- **R-E5-6 (amends R-E5-3) — `Team` hides below 96 columns.**
+  - The full suite on `121fbac` showed that R-E5-3's title-row seat broke another shipped rule at
+    80x24: the title input fell to 13 cells, and TC-1605 requires 20. TC-4290 failed for the same
+    reason.
+  - At 80 columns there is no seat for a 20-cell select: the chip halves are full (77 of 78 cells
+    for "when"; "what" overflows with the class select), and a row of its own costs the notes one
+    of their 10 rows (HLR-001).
+  - So `Team` keeps its title-row seat at a fixed 20 cells from 96 columns on, and is not displayed
+    below. Tab skips it, and the task's country is kept on save.
+  - The owner's terminals are 196 and 194 columns wide, so `Team` always shows there.
+  - LLR-5423.8 is added; TC-5629 and the width-aware `TAB_ORDER` walk are RED before and GREEN after.

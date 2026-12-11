@@ -425,6 +425,10 @@ class DatePickerMixin:
 # Folded, the row needs 80 columns; below 80 the flags clip (80x24 is the
 # smallest size this editor supports).
 TASK_CHIPS_ONE_ROW = 137        # 122 + the milestone box (batch 2026-10-04-batch-02, p3_chip_threshold.py)
+# The task dialog's `Team` select (batch 2026-12-11-batch-01, R-E5-3/R-E5-6) sits in the
+# title row at a fixed 20 cells; below this width the title row cannot hold it and keep the
+# title's shipped 20 cells (TC-1605), so it is hidden — the country is kept on save.
+TEAM_SELECT_MIN_W = 96
 
 
 def notes_preview(text: str, people: dict | None = None) -> Text:
@@ -993,6 +997,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         (`#task-box` pads one cell each side)."""
         one_row = TASK_CHIPS_ONE_ROW + (MARK_SELECT_W if self.query("#f-mark") else 0)
         self.query_one("#task-chips").set_class(width < one_row, "-folded")
+        for team in self.query("#f-team"):       # LLR-5423.8 (R-E5-6)
+            team.display = width >= TEAM_SELECT_MIN_W
         keys = TASK_KEYS if self.query("#f-mark") else \
             [k for k in TASK_KEYS if k[0] != "alt+m"]
         self.query_one("#task-keys", Static).update(key_line(keys, width - 2))

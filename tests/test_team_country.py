@@ -467,10 +467,10 @@ async def test_TC_5628_the_team_select_sits_in_the_title_row_with_no_hint_label(
                                                                                tmp_path):
     """R-E5-3 (E5-C3-1): the `Team` select sits in the TITLE ROW, right after
     `Show in presentation` — never in the chip row, which the ruling keeps as it
-    was — is wholly on screen at 80x24, and the task dialog composes no
-    `#team-hint` label."""
+    was — is wholly on screen at 120x36 (R-E5-6: from 96 columns on), and the task
+    dialog composes no `#team-hint` label."""
     app = _app(tmp_path, [_project("P1", "P1")], [])
-    async with app.run_test(size=(80, 24), notifications=True) as pilot:
+    async with app.run_test(size=(120, 36), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
         for _ in range(3):
@@ -481,7 +481,35 @@ async def test_TC_5628_the_team_select_sits_in_the_title_row_with_no_hint_label(
         assert not scr.query_one("#task-chips").query("#f-team")
         assert not scr.query("#team-hint")
         assert _fully_visible(scr, scr.query_one("#f-team")), \
-            f"80x24: the Team select is clipped: {scr.query_one('#f-team').region}"
+            f"120x36: the Team select is clipped: {scr.query_one('#f-team').region}"
+
+
+
+async def test_TC_5629_below_96_columns_the_team_select_hides_and_keeps_the_country(frozen,
+                                                                                tmp_path):
+    """LLR-5423.8 (R-E5-6): at 80x24 the title row has no room for `Team` without
+    taking the title under its shipped 20 cells (TC-1605) — so the select is not
+    displayed (and tab skips it), the title keeps its room, and saving the task
+    keeps the country it had.  RED before R-E5-6: the select is displayed and the
+    title is 13 cells wide."""
+    from textual.widgets import Input
+    t = _task("Alpha", "P1", "A", extra={"country": "IN"})
+    app = _app(tmp_path, [_project("P1", "P1")], [t])
+    async with app.run_test(size=(80, 24), notifications=True) as pilot:
+        await pilot.pause()
+        app.selected_task_id = "A"
+        app.refresh_view()
+        await pilot.pause()
+        await pilot.press("e")
+        for _ in range(4):
+            await pilot.pause()
+        scr = app.screen
+        assert scr.query_one("#f-team").display is False
+        assert scr.query_one("#f-title", Input).region.width >= 20
+        await pilot.press("alt+s")
+        for _ in range(3):
+            await pilot.pause()
+        assert app.board.task_by_id("A").extra.get("country") == "IN"
 
 
 # =========================================================================== #

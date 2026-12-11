@@ -431,3 +431,13 @@ carrying a country on a lane member), **E5-C3-4** (TC-5615, the project-only hol
 3. **The shared milestone lane (R-E1-18)** — answered by **R-E1-29**: the lane row draws no
    code slot — the lane is not a step, and its member title shows only when selected
    (LLR-5425.5, and the `drawn task row` definition).
+
+### Added at E5 (R-E5-6)
+
+- **LLR-5423.8 — State.** While the task dialog is narrower than 96 columns, the system shall not
+  display the `Team` select and shall keep the task's country unchanged when the dialog saves.
+  - Threshold: at 80x24 the select is not displayed, the title input is at least 20 cells wide,
+    and saving a task whose country is IN keeps IN; at 120x36 the select is displayed in the title
+    row (TC-5628); 2/2.
+  - *NC:* keep the select displayed at 80 columns → the title is 13 cells and TC-1605 and TC-5629
+    are RED. (TC-5629)
