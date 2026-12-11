@@ -22,7 +22,7 @@ turns this RED, by file, line and source. HLR-401, LLR-401.1, LLR-401.2, LLR-401
 
 Out of its reach, declared: the board renderers in `views.py` (they import no
 Textual; their seat is Rich markup built with `escape`, BACKLOG `collapse_runs` S-2),
-reached from here only by the two board repaints, which EXEMPT names (D-405).
+reached from here only by the one board repaint, which EXEMPT names (D-405).
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ TEXT_BUILDERS = {"Text", "assemble"}
 PARSERS = {"_rich", "from_markup", "from_ansi"}
 
 # Sites whose markup is built ONLY from app constants, so no user or synced text can
-# reach them — and the two board repaints, whose seat is views.py's own (D-405). Keyed by (module, enclosing function, sink, the value's source text):
+# reach them — and the one board repaint, whose seat is views.py's own (D-405). Keyed by (module, enclosing function, sink, the value's source text):
 # a new value fed into one of these functions is a new key, and RED (S-7, Q-8).
 EXEMPT = {
     ("app.py", "MarksManager._paint", "update",
@@ -75,11 +75,8 @@ EXEMPT = {
         "the clocks: city names validated against CITY_TO_ZONE (Board._resolve_clock)",
     ("app.py", "HelpScreen.compose", "Static", "'\\n'.join(rows)"):
         "the full keymap: binding keys and descriptions (app constants)",
-    ('app.py', 'TaskboardApp._repaint_flow', 'update',
-     'render_view(self.view_mode, self.board, self.show_archived, self.selected_task_id, width=bw.size.width or 0, height=h, line_map=self._line_map, presentation=self.kanban_presentation, tick=self._tick_n, kanban_sort=self.kanban_sort, kanban_group=self.kanban_group, kanban_collapsed=self.kanban_collapsed, kanban_focus=self.focused_project_id, gantt_focus=self.focused_project_id, gantt_previous=self._gantt_previous, lanes_presentation=self.lanes_presentation, focus_presentation=self.focus_presentation, search_query=self.search_query, team_state=self.team_state, team_filter=self.team_filter)'):
-        "the board seat: views.render_view builds Rich markup with escape (D-405, out of this census)",
     ('app.py', 'TaskboardApp.refresh_view', 'update',
-     'content <- render_view(self.view_mode, self.board, self.show_archived, self.selected_task_id, width=w, height=h, line_map=self._line_map, presentation=self.kanban_presentation, tick=self._tick_n, kanban_sort=self.kanban_sort, kanban_group=self.kanban_group, kanban_collapsed=self.kanban_collapsed, kanban_focus=self.focused_project_id, gantt_focus=self.focused_project_id, gantt_previous=self._gantt_previous, lanes_presentation=self.lanes_presentation, focus_presentation=self.focus_presentation, search_query=self.search_query, team_state=self.team_state, team_filter=self.team_filter, setup_state=self._setup_state)'):
+     'content <- render_view(self.view_mode, self.board, self.show_archived, self.selected_task_id, width=w, height=h, line_map=self._line_map, presentation=self.kanban_presentation, tick=_RENDER_TICK, kanban_sort=self.kanban_sort, kanban_group=self.kanban_group, kanban_collapsed=self.kanban_collapsed, kanban_focus=self.focused_project_id, gantt_focus=self.focused_project_id, gantt_previous=self._gantt_previous, lanes_presentation=self.lanes_presentation, focus_presentation=self.focus_presentation, search_query=self.search_query, team_state=self.team_state, team_filter=self.team_filter, setup_state=self._setup_state)'):
         "the board seat: views.render_view builds Rich markup with escape (D-405, out of this census)",
     ("modals.py", "GanttLinkMode._paint", "update", "frame"):
         "the gantt link mode's frame: views.gantt_link_frame, the board seat's gantt with escape (D-405, LLR-502.3)",

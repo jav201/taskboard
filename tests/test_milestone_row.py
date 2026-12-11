@@ -871,8 +871,10 @@ def _golden(size):
 @pytest.mark.parametrize("size", [(118, 30), (80, 24)])
 async def test_TC_4851_LLR_4606_1_the_link_frame_keeps_one_row_per_milestone(home, size):
     """m4 selected, `L` → the link frame draws m1..m5 one row each, byte-equal to
-    base's frame (golden captured from base 154e260 by the tester, R-3). NC: the
-    shared row in the link frame. Passes on base by design."""
+    the golden (re-baselined under R-E5-6 from the product: the gantt link frame
+    is the gantt with a linking overlay, so its project rows carry the `┤` cap
+    and the `ends` field). NC: the shared row in the link frame. Passes on base
+    by design."""
     async with gantt(home, size=size, sel="tm4") as (app, pilot):
         await keys(pilot, "L")
         assert app.screen.waiter.id == "tm4"

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "gantt-196x62",
+    "size": "196x62",
+    "caption": "Gantt: la fila de cada proyecto dice «ends <fecha> · <holgura>» con el tope ┤ en el fin planificado; tarea de «Client A portal» seleccionada",
+    "svg": "gantt-196x62.svg",
+    "png": "gantt-196x62.png"
+  },
+  {
+    "id": "kanban-196x62",
+    "size": "196x62",
+    "caption": "Kanban agrupado por proyecto: la banda del proyecto lleva «ends <fecha> · <holgura>»",
+    "svg": "kanban-196x62.svg",
+    "png": "kanban-196x62.png"
+  },
+  {
+    "id": "chains-196x62",
+    "size": "196x62",
+    "caption": "Mapa de cadena: la banda del proyecto lleva «ends <fecha> · <holgura>»",
+    "svg": "chains-196x62.svg",
+    "png": "chains-196x62.png"
+  },
+  {
+    "id": "toast-196x62",
+    "size": "196x62",
+    "caption": "Toast de movimiento de fecha: «ends A → B» (fin planificado antes y después del cambio)",
+    "svg": "toast-196x62.svg",
+    "png": "toast-196x62.png"
+  },
+  {
+    "id": "legend-196x62",
+    "size": "196x62",
+    "caption": "Ayuda del gantt (?): la leyenda explica el tope ┤ como fin planificado",
+    "svg": "legend-196x62.svg",
+    "png": "legend-196x62.png"
+  },
+  {
+    "id": "gantt-118x30",
+    "size": "118x30",
+    "caption": "Gantt: la fila de cada proyecto dice «ends <fecha> · <holgura>» con el tope ┤ en el fin planificado; tarea de «Client A portal» seleccionada",
+    "svg": "gantt-118x30.svg",
+    "png": "gantt-118x30.png"
+  },
+  {
+    "id": "kanban-118x30",
+    "size": "118x30",
+    "caption": "Kanban agrupado por proyecto: la banda del proyecto lleva «ends <fecha> · <holgura>»",
+    "svg": "kanban-118x30.svg",
+    "png": "kanban-118x30.png"
+  },
+  {
+    "id": "chains-118x30",
+    "size": "118x30",
+    "caption": "Mapa de cadena: la banda del proyecto lleva «ends <fecha> · <holgura>»",
+    "svg": "chains-118x30.svg",
+    "png": "chains-118x30.png"
+  },
+  {
+    "id": "toast-118x30",
+    "size": "118x30",
+    "caption": "Toast de movimiento de fecha: «ends A → B» (fin planificado antes y después del cambio)",
+    "svg": "toast-118x30.svg",
+    "png": "toast-118x30.png"
+  },
+  {
+    "id": "legend-118x30",
+    "size": "118x30",
+    "caption": "Ayuda del gantt (?): la leyenda explica el tope ┤ como fin planificado",
+    "svg": "legend-118x30.svg",
+    "png": "legend-118x30.png"
+  },
+  {
+    "id": "gantt-194x29",
+    "size": "194x29",
+    "caption": "Gantt: la fila de cada proyecto dice «ends <fecha> · <holgura>» con el tope ┤ en el fin planificado; tarea de «Client A portal» seleccionada",
+    "svg": "gantt-194x29.svg",
+    "png": "gantt-194x29.png"
+  },
+  {
+    "id": "kanban-194x29",
+    "size": "194x29",
+    "caption": "Kanban agrupado por proyecto: la banda del proyecto lleva «ends <fecha> · <holgura>»",
+    "svg": "kanban-194x29.svg",
+    "png": "kanban-194x29.png"
+  },
+  {
+    "id": "chains-194x29",
+    "size": "194x29",
+    "caption": "Mapa de cadena: la banda del proyecto lleva «ends <fecha> · <holgura>»",
+    "svg": "chains-194x29.svg",
+    "png": "chains-194x29.png"
+  },
+  {
+    "id": "toast-194x29",
+    "size": "194x29",
+    "caption": "Toast de movimiento de fecha: «ends A → B» (fin planificado antes y después del cambio)",
+    "svg": "toast-194x29.svg",
+    "png": "toast-194x29.png"
+  },
+  {
+    "id": "legend-194x29",
+    "size": "194x29",
+    "caption": "Ayuda del gantt (?): la leyenda explica el tope ┤ como fin planificado",
+    "svg": "legend-194x29.svg",
+    "png": "legend-194x29.png"
+  }
+]

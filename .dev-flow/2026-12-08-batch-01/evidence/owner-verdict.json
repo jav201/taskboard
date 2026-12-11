@@ -1,0 +1,16 @@
+{
+  "batch": "2026-12-08-batch-01",
+  "incA1": "Aprobado",
+  "incA2": "Aprobado",
+  "fin_primero_en_ventanas_angostas": "no, el fin al final",
+  "kanban_quitar_due_repetido": "sí, quitarlo",
+  "lote2": {
+    "dias_habiles": "encendidos (lunes a viernes)",
+    "feriados": "solo lista por tablero",
+    "tecla_plan": "p = Plan, Nuevo proyecto en Q",
+    "tamanos_de_tareas_terminadas": "sí, directo",
+    "archivar_nota_captura": "alt+y dentro del bloc"
+  },
+  "push_y_merge": "sí",
+  "notas_generales": "Dias festivos -> Por tablero, mexico y US por defecto... agrega alemania, india y republica checa como opcionales... además de que hay fases que dependen  de equipos en paises específicos, hay que hacer algo al respecto.\nNo he visto revamp del block de notas aún..."
+}

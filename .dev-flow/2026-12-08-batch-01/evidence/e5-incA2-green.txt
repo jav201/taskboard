@@ -1,0 +1,41 @@
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+........................................................................ [ 32%]
+........................................................................ [ 41%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 65%]
+........................................................................ [ 73%]
+........................................................................ [ 82%]
+........................................................................ [ 90%]
+........................................................................ [ 98%]
+.............F                                                           [100%]
+=================================== FAILURES ===================================
+___________________ test_AT_4656_the_x_deck_is_the_base_deck ___________________
+
+home = PosixPath('/home/javierg/.hermes/cache/scratch/pytest-of-javierg/pytest-126/test_AT_4656_the_x_deck_is_the0/.taskboard')
+
+    async def test_AT_4656_the_x_deck_is_the_base_deck(home):
+        """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
+        the base oracle captured on 8ca174c through the same keys on the same fixture;
+        3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
+        (`test_present_milestone_row.py`), 3/3 RED."""
+        gold = mp.golden()["deck_app"]
+        async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
+            for v in (1, 2, 3):
+                await keys(pilot, str(v), "x")
+                name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
+                        f"present-pilot-rollout-{TODAY.isoformat()}.html")
+                path = home / "reports" / name
+>               assert mp.sha(path.read_bytes()) == gold[str(v)], v
+E               AssertionError: 1
+E               assert '16fc6e72ed37...332d0402aec76' == '0b941cb480b2...a83b5634f7cd6'
+E                 
+E                 - 0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6
+E                 + 16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76
+
+tests/test_present_milestone_row_at.py:291: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+1 failed, 877 passed in 237.58s (0:03:57)

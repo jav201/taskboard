@@ -1,0 +1,2 @@
+== incA1 e7b2b82 + E5 working tree: tests/test_english.py tests/test_markup_census.py tests/test_markup_sites.py tests/test_keymap.py tests/test_hygiene.py tests/test_span_economy.py tests/test_palette_ration.py tests/test_row_cost.py tests/test_occupancy.py tests/test_privacy_sweep.py tests/test_no_live_board.py tests/test_perf_floor.py tests/test_cells.py
+356 passed in 124.06s (0:02:04)

@@ -1,0 +1,1 @@
+trace_check: 1 US, 37 active requirements (1 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, 0 gap(s)

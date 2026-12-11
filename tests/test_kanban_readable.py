@@ -267,14 +267,15 @@ def test_TC_306_each_project_is_named_once_by_a_band_rule():
     """TC-306 (HLR-303). Unwindowed (h 0) the oracle board draws one band rule
     per project (5), each naming it once; no `▐` inside a card cell; the rules
     carry the facts; `┼` falls under every separator past the text. RED on
-    base: 18 `▐ project` header cells."""
+    base: 18 `▐ project` header cells. R-E4-6: the band rule gains the plan
+    finish `ends <Mon> <D> · <gap>` fact between `N high ↑` and `project due`."""
     b = kg_board.build()
     text, rows, lm = render(b, 118, 0)
     rules = [r for r in rows if is_rule(r)]
     assert [r.split("  ")[0][2:] for r in rules] == [p.name for p in b.projects]
     assert sum(r.count("▐") for r in rows) == 5
     web = next(r for r in rules if "Website" in r)
-    assert "Website Redesign  5 open · 2 high ↑ · project due +10d" in web
+    assert "Website Redesign  5 open · 2 high ↑ · ends Oct 14 · ▲4d over · project due +10d" in web
     assert "at risk" in next(r for r in rules if "API Platform" in r)
     seps = seps_of(rows)
     for r in rules:
