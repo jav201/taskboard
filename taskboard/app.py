@@ -32,7 +32,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, attach_images, dump_note, ent
 from .suggest import bars, corpus, options, suggest
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task,
-                     archive_refusal, board_calendar, calendar_setting, chain_template, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
+                     archive_refusal, board_calendar, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
@@ -2991,11 +2991,13 @@ class TaskboardApp(App):
             "user_id": user_id,
             "projects": projects,
             "roster": roster,
-            # the staged calendar (I-C1-4): on codes, added dates, dropped dates
+            # the staged calendar (I-C1-4): on codes, added dates, dropped dates,
+            # and the counter unit (incC2)
             "calendar": {
                 "countries": list(countries),
                 "add": list(add),
                 "drop": list(drop),
+                "counters": counter_mode(self.board),
             },
             "cursor_section": 0,
             "cursor_row": 0,
@@ -4363,6 +4365,7 @@ class TaskboardApp(App):
                 tuple(cal.get("countries", [])),
                 tuple(cal.get("add", [])),
                 tuple(cal.get("drop", [])),
+                counters=cal.get("counters"),
             )
 
         self.board.save()
@@ -4422,6 +4425,17 @@ class TaskboardApp(App):
             return ("counters", 0)
         return ("none", 0)
 
+    def _cycle_setup_counter(self) -> None:
+        """Cycle the staged counter unit `calendar` → `workdays` →
+        `workdays_holidays` → `calendar` (LLR-5412.2)."""
+        if self._setup_state is None:
+            return
+        cal = self._setup_state.setdefault("calendar", {})
+        order = ("calendar", "workdays", "workdays_holidays")
+        cur = cal.get("counters")
+        i = order.index(cur) if cur in order else 0
+        cal["counters"] = order[(i + 1) % len(order)]
+
     def action_setup_edit(self) -> None:
         """`enter` edits the selected setup row."""
         if self._setup_state is None:
@@ -4450,12 +4464,15 @@ class TaskboardApp(App):
         elif section == "calendar":
             # `↵` acts as `space` on a country row, as `a` on a date-group row,
             # and does nothing on `working days` or a date row (R-E1-24,
-            # LLR-5403.3; the counters row's `↵` is incC2's).
+            # LLR-5403.3); on the counters row it cycles exactly as `space`
+            # (LLR-5412.5).
             kind, _ = self._calendar_row(row)
             if kind == "country":
                 self.action_setup_toggle()
             elif kind in ("group_add", "group_drop"):
                 self.action_setup_add()
+            elif kind == "counters":
+                self._cycle_setup_counter()
 
     def _on_setup_folder_edited(self, value: str | None) -> None:
         if value is None or self._setup_state is None:
@@ -4522,7 +4539,9 @@ class TaskboardApp(App):
         elif section == "calendar":
             # `space` flips a country row and changes nothing on every other
             # calendar row (LLR-5403.1, LLR-5403.2); all countries off is
-            # allowed, nothing else warns (R-E1-6, LLR-5408.1).
+            # allowed, nothing else warns (R-E1-6, LLR-5408.1). On the
+            # counters row `space` cycles the unit (LLR-5412.2, space only —
+            # `↵` never reaches it).
             kind, index = self._calendar_row(row)
             if kind == "country":
                 cal = self._setup_state.setdefault("calendar", {})
@@ -4533,6 +4552,8 @@ class TaskboardApp(App):
                 else:
                     countries.append(code)
                     countries.sort(key=dates.HOLIDAY_CODES.index)
+            elif kind == "counters":
+                self._cycle_setup_counter()
         self.refresh_view()
 
     def action_setup_add(self) -> None:

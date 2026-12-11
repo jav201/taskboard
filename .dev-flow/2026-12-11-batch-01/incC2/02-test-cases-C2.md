@@ -14,11 +14,16 @@ Layer split: `counter_mode`, `counter_days` and the counter sites (`reldue_token
 `render_setup` are tested at layer 0 in `tests/test_counters.py`; the Setup keys (`space`,
 `↵`, `ctrl+s`, `esc`) and the four ATs are app behaviour and are tested in `tests/test_counters_app.py`
 through the pilot. The seams are reached LAZILY inside each test body (`importlib.import_module`
-+ `getattr`), so both files collect on the base tree and every node fails RED on its own:
-`counter_mode`/`counter_days` do not exist on base, so TC-5541..5543 and TC-5591 SKIP there; the
-counter sites DO exist on base but count `d`, so TC-5561..5564, TC-5571..5575 and TC-5581..5582
-run RED there (they read `+3d` where the requirement reads `+1wd`); the Setup `counters` row does
-not exist on base, so TC-5551..5554 and AT-5411 fail there too (the negative controls).
++ `getattr`), so both files collect on the base tree and each node fails RED on its own.  On the
+base tree (incC1 merged, incC2 not):
+- SKIP (the seat does not exist, an import error proves nothing): TC-5541..5543 (`counter_mode`),
+  TC-5591..5592 (`counter_days`).
+- RED (the seat exists but counts `d`, or the row is inert): TC-5551 (the `workdays` /
+  `workdays_holidays` labels), TC-5552..5555 and AT-5411 (the counters row is drawn inert by
+  incC1, R-E1-33), TC-5562, TC-5563, TC-5571..5574, TC-5581, TC-5582, AT-5412, AT-5413 — the
+  sites read `+3d` where the requirement reads `+1wd`.
+- GREEN (the behaviour already exists and is the default): TC-5561 (calendar mode), TC-5564
+  (unreadable dates), TC-5575 (the exclusions), AT-5414 (calendar mode).
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 
@@ -124,11 +129,13 @@ HLR-5416 is validated by TC-5591/TC-5592, so its false AT-5412 trace is dropped.
   `done_ago` strings per mode) or computed HERE from the requirement's definition (a local
   gap-rule oracle) — never retyped and never hand-counted.
 - The layer-0 tests reach `taskboard.models` and `taskboard.views` lazily. On base
-  `counter_mode`/`counter_days` do not exist, so TC-5541..5543 and TC-5591 SKIP there (an import
-  error proves nothing). The counter sites DO exist on base, so TC-5561..5564, TC-5571..5575 and
-  TC-5581..5582 run RED there — the sites count `d` (e.g. `+3d`), never `wd`. The tests call a
-  site with its new `board`/`task` arguments only when `models.counter_mode` exists, else with the
-  base's signature — that is what makes the base RED show `+3d` rather than a TypeError.
+  `counter_mode`/`counter_days` do not exist, so TC-5541..5543 and TC-5591..5592 SKIP there (an
+  import error proves nothing). The counter sites DO exist on base but count `d`, so TC-5562,
+  TC-5563, TC-5571..5574 and TC-5581..5582 run RED there — the sites read `+3d` where the
+  requirement reads `+1wd`. TC-5561 (calendar mode), TC-5564 (unreadable dates) and TC-5575 (the
+  exclusions) already hold on base and stay GREEN there. The tests call a site with its new
+  `board`/`task` arguments only when `models.counter_mode` exists, else with the base's
+  signature — that is what makes the base RED show `+3d` rather than a TypeError.
 - The counter sites resolve their calendar through `counter_days(a, b, board, task)`, which
   itself reads `counter_mode(board)` and, in `workdays_holidays`, `task_calendar(board, task)`.
   Layer-0 tests build a `Board` with the wanted `settings["calendar"]["counters"]` and freeze
@@ -138,10 +145,9 @@ HLR-5416 is validated by TC-5591/TC-5592, so its false AT-5412 trace is dropped.
   and models read to 2026-12-11, and keep boards under `tmp_path` only (the suite-wide `Path.home`
   seam in `conftest.py` plus tmp boards keep the operator's home and boards untouched).
 - AT-5411 drives the Setup through real keys: `0` opens Setup, `tab` reaches the calendar section
-  (incC1's four-section cycle), the cursor keys reach the `counters` row, `space` cycles, `ctrl+s`
-  saves and `esc` discards. The exact key sequence to reach row 5 depends on incC1's cursor
-  layout; the test reads the section the app reports rather than hard-coding a tab count where it
-  can.
+  (incC1's four-section cycle), `space` cycles, `ctrl+s` saves and `esc` discards. The `counters`
+  row is found by the app's own `_calendar_row` classifier (which names the `counters` row),
+  never a hand-counted index.
 - TC-5555 drives the same Setup path and presses `↵` on the `counters` row, asserting it cycles
   the unit exactly as `space` does (LLR-5412.5); the `↵` dispatch is `action_setup_edit`'s
   calendar-section branch (incC1's I-C1-4), and this test pins only the counters-row case.
@@ -159,11 +165,9 @@ HLR-5416 is validated by TC-5591/TC-5592, so its false AT-5412 trace is dropped.
 
 ## Open gaps
 
-- GREEN was not run here: this worktree is the base (`d8126ff`, no counters code); the slice lands
-  in other worktrees. The layer-0 tests were smoke-verified against a spec-conforming scratch stub
-  built from `compute_examples.py`'s rules, never against the real implementation.
-- AT-5411's key sequence to the `counters` row depends on incC1's Setup cursor (section count,
-  row order); it is left to the E4 tester to align once incC1's Setup is merged.
+- GREEN was not run here: this worktree is the base (incC1 merged, no counters code); the slice
+  lands in other worktrees. The layer-0 and app tests are verified RED/SKIP/GREEN on the base
+  tree only — never against the real implementation.
 - The golden frames that pin the calendar-mode tokens (`band_shed_*.json` and the perf-floor
   byte-identity) are the base's; the E4 implementer must re-baseline nothing — LLR-5413.1 requires
   them to stay byte-identical, not to change.

@@ -2293,6 +2293,77 @@ def project_calendar(board: Board, project_id: str | None) -> Calendar:
     return board_calendar(board)
 
 
+# --- the counter unit (incC2; I-C2-1, I-C2-2) --------------------------------
+# `counter_mode` reads the unit leniently; `counter_days` is the ONE counting
+# path every relative-day counter on screen takes (R-E1-9). The working-day
+# count is arithmetic — whole weeks plus the remainder, minus the holidays in
+# the range — so a far date costs a constant number of day checks (only
+# `last_workday_on_or_before` walks back, a weekend at most), never a per-day
+# walk (R-E1-13, LLR-5416.1). The excluded seats (axis/ruler labels, urgency,
+# the home age, plan-finish, the reports) never call it (R-E1-9).
+
+_COUNTER_MODES = ("calendar", "workdays", "workdays_holidays")
+
+
+def counter_mode(board: Board) -> str:
+    """The board's counter unit, lenient (I-C2-1, LLR-5411.1-.3): one of
+    `calendar` | `workdays` | `workdays_holidays`; a missing or non-mapping
+    `calendar`, or a missing, non-string or unknown `counters` value, reads
+    `calendar`."""
+    settings = getattr(board, "settings", None)    # no board: a pre-incC2 caller
+    setting = settings.get("calendar") if isinstance(settings, dict) else None
+    if not isinstance(setting, dict):
+        return "calendar"
+    value = setting.get("counters")
+    return value if value in _COUNTER_MODES else "calendar"
+
+
+def counter_days(a: date, b: date, board: Board, task: Task | None = None, *,
+                 project_id: str | None = None) -> int:
+    """The gap-rule count in the board's unit (I-C2-2, LLR-5413.2/.3,
+    LLR-5415.1/.2, R-E1-11): calendar days, or the working days between each
+    date first taken back to the last working day on or before it. `workdays`
+    counts with the fixed weekend only; `workdays_holidays` counts with the
+    task's calendar (`task_calendar`) or, with no task, the project's
+    (`project_calendar` — R-E1-32)."""
+    mode = counter_mode(board)
+    if mode == "calendar":
+        return (b - a).days
+    cal = (Calendar() if mode == "workdays"
+           else task_calendar(board, task) if task is not None
+           else project_calendar(board, project_id))
+    return _workdays_between(last_workday_on_or_before(a, cal),
+                             last_workday_on_or_before(b, cal), cal)
+
+
+def _weekdays_between(a: date, b: date) -> int:
+    """The Monday-to-Friday days strictly after `a` and not after `b` (`a <= b`):
+    whole weeks plus the remainder, no per-day walk (R-E1-13). The weekend is
+    fixed to {5, 6} (R-E1-7), so every 7-day block holds 5 working days."""
+    if b <= a:
+        return 0
+    days = (b - a).days
+    count = 5 * (days // 7)
+    for i in range(1, days % 7 + 1):
+        if (a + timedelta(days=i)).weekday() < 5:
+            count += 1
+    return count
+
+
+def _workdays_between(a: date, b: date, cal: Calendar) -> int:
+    """`workdays_between(a, b, cal)` without the per-day walk: the weekdays in
+    the range minus the calendar's holidays in it (a holiday on a weekend is
+    already outside the weekday count). Equals the day-by-day reference
+    (LLR-5416.1)."""
+    if b < a:
+        return -_workdays_between(b, a, cal)
+    count = _weekdays_between(a, b)
+    for h in cal.holidays:
+        if a < h <= b and h.weekday() not in cal.weekend:
+            count -= 1
+    return count
+
+
 def _push_amount(ws: date | None, wd: date | None, pdue: date | None,
                  cal: Calendar) -> int:
     """The push amount in working days a dependent owes a predecessor due

@@ -35,7 +35,7 @@ from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar,
                     last_workday_on_or_before, national_holidays, workdays_between)
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
-                     board_calendar, critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
+                     board_calendar, counter_days, counter_mode, critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
                      open_predecessors, parse_iso, present_order, project_calendar, project_end,
                      unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
@@ -379,6 +379,31 @@ def _link_tokens(task: Task, board: Board,
 CARD_TITLE_FLOOR = 6
 
 
+def _counter_unit(board: Board) -> str:
+    """`wd` in either working-day mode, `d` in calendar mode (R-E1-10). The
+    calendar mode stays byte-identical to today."""
+    return "d" if counter_mode(board) == "calendar" else "wd"
+
+
+def _age_count(task: Task, today: date, board: Board) -> int | None:
+    """The task's phase age in the board's counter unit, clamped to >= 0, or
+    None when the board never recorded the stamp — unknown is no token, never a
+    lying zero (E3-C2-5, R-E1-11)."""
+    stamp = parse_iso(task.phase_changed)
+    if stamp is None:
+        return None
+    return max(0, counter_days(stamp, today, board, task))
+
+
+# The Setup counters row's on-screen labels (LLR-5412.1): the staged unit maps
+# to exactly one of these three, the default `calendar days` when unknown.
+COUNTER_LABELS = {
+    "calendar": "calendar days",
+    "workdays": "working days (Mon–Fri)",
+    "workdays_holidays": "working days, holidays off",
+}
+
+
 def card_cell(task: Task, board: Board, wc: int, selected: bool, *,
               prefix: str = "", prefix_color: str = "mut",
               allow_priority: bool = True, today: date | None = None,
@@ -453,12 +478,12 @@ def card_cell(task: Task, board: Board, wc: int, selected: bool, *,
         tokens.append(("▤", "mut"))     # width-1 image indicator, distinct from ↗/!
     age_token = None
     if not board.is_done(task):
-        age = days_in_phase(task, today or date.today())
+        age = _age_count(task, today or date.today(), board)
         if age is not None:
             # Age is a FACT about sitting still, not a judgement on it — the
             # quiet dim house (the same house date distances wear), never a
             # severity hue and never a project colour.
-            age_token = (f"·{age}d", "dim")
+            age_token = (f"·{age}{_counter_unit(board)}", "dim")
             tokens.append(age_token)
     # the links (batch 2026-10-04-batch-01, HLR-501): ▸N = N open tasks wait on
     # this one, ◂N = it waits on N open tasks. Before the due token, so under
@@ -547,15 +572,16 @@ def reldue_token(task: Task, today: date, board: Board, *,
     d = parse_iso(task.due_date)
     if d is None or u == "none" or (u == "done" and not include_done):
         return "", "dim"
-    delta = (d - today).days
+    n = counter_days(today, d, board, task)
+    unit = _counter_unit(board)
     resting = u == "done"
-    if delta < 0:
-        return f"{delta}d", ("dim" if resting else "over")
-    if delta == 0:
+    if n < 0:
+        return f"{n}{unit}", ("dim" if resting else "over")
+    if n == 0:
         return "today", ("dim" if resting else "soon")
-    if delta <= 7:
-        return f"+{delta}d", ("dim" if resting else "soon")  # soon: amber, not focus
-    return f"+{delta}d", "dim"
+    if n <= 7:
+        return f"+{n}{unit}", ("dim" if resting else "soon")  # soon: amber, not focus
+    return f"+{n}{unit}", "dim"
 
 
 def sort_by_due(tasks: list[Task]) -> list[Task]:
@@ -619,12 +645,13 @@ def date_chip(task: Task, today: date, board: Board) -> tuple[str, str]:
     if d is None:
         return "—", "dim"
     label = d.strftime("%b %d").replace(" 0", " ")
-    delta = (d - today).days
-    if delta < 0:
-        return f"{label} {delta}d", "over"
-    if delta == 0:
+    n = counter_days(today, d, board, task)
+    unit = _counter_unit(board)
+    if n < 0:
+        return f"{label} {n}{unit}", "over"
+    if n == 0:
         return f"{label} today", "soon"
-    return f"{label} +{delta}d", _URG_COLOR[u]
+    return f"{label} +{n}{unit}", _URG_COLOR[u]
 
 
 # ---------------------------------------------------------------------------
@@ -2611,16 +2638,19 @@ def gantt_window(groups: list[GanttGroup], today: date
     return lo, hi, min(starts + [lo])
 
 
-def gantt_due_chip(due_iso: str | None, today: date, width: int) -> str:
+def gantt_due_chip(due_iso: str | None, today: date, width: int, board: Board | None = None,
+                   task: Task | None = None, *, project_id: str | None = None) -> str:
     """One right-aligned due chip, exactly `width` cells: `▲3d` past due,
-    `today`, `Oct 6`, or `no due`. Only open work is ever chipped."""
+    `today`, `Oct 6`, or `no due`. Only open work is ever chipped. The late
+    `▲Nd` counts in the board's unit; a project's due passes `project_id`
+    (R-E3-6), a task's passes the task."""
     if width <= 0:
         return ""
     d = parse_iso(due_iso)
     if d is None:
         lab, tone = "no due", "dim"
     elif d < today:
-        lab, tone = f"▲{(today - d).days}d", "over"
+        lab, tone = f"▲{-counter_days(today, d, board, task, project_id=project_id)}{_counter_unit(board)}", "over"
     elif d == today:
         lab, tone = "today", "soon"
     else:
@@ -2830,7 +2860,8 @@ def gantt_milestone_cells(task: Task, board: Board, ax: GanttAxis, today: date
 
 def gantt_milestone_chip(task: Task, board: Board, today: date, width: int) -> str:
     """A milestone's chip (LLR-602.2): how far it is, not a date — `in Nd`,
-    `today`, `▲Nd` late, `✓ done` reached, `no due`."""
+    `today`, `▲Nd` late, `✓ done` reached, `no due`. The `in Nd`/`▲Nd` count
+    in the board's unit, `today` when the count is 0 (R-E1-11)."""
     if width <= 0:
         return ""
     d = parse_iso(task.due_date)
@@ -2838,12 +2869,15 @@ def gantt_milestone_chip(task: Task, board: Board, today: date, width: int) -> s
         lab, tone = "✓ done", "reached"
     elif d is None:
         lab, tone = "no due", "dim"
-    elif d < today:
-        lab, tone = f"▲{(today - d).days}d", "over"
-    elif d == today:
-        lab, tone = "today", "soon"
     else:
-        lab, tone = f"in {(d - today).days}d", "mut"
+        n = counter_days(today, d, board, task)
+        unit = _counter_unit(board)
+        if n < 0:
+            lab, tone = f"▲{-n}{unit}", "over"
+        elif n == 0:
+            lab, tone = "today", "soon"
+        else:
+            lab, tone = f"in {n}{unit}", "mut"
     return c(fit(lab, width, "right"), tone)
 
 
@@ -3755,7 +3789,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
                 drawn.add("finish")
             if any(gl == PROGRESS_DOT or gl in PULSE_PHASES for gl, _ in cells):
                 drawn.add("progress")
-            chip = (gantt_due_chip(g.project.due_date, today, chip_w) if g.open
+            chip = (gantt_due_chip(g.project.due_date, today, chip_w, board,
+                                   project_id=g.project.id) if g.open
                     else " " * chip_w)
             due = parse_iso(g.project.due_date)
             cap_c = ax.cell(finish) if finish is not None and 0 <= ax.cell(finish) < ax.w else None
@@ -3810,7 +3845,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
         cells = _gantt_bar(t, board, ax, chain, tick)
         if any(tone == "crit" for _, tone in cells):
             drawn.add("crit")
-        return row(label, mark, cells, gantt_due_chip(t.due_date, today, chip_w))
+        return row(label, mark, cells, gantt_due_chip(t.due_date, today, chip_w,
+                                                     board, task=t))
 
     rows: list[tuple[str, str | None]] = []
     sel_g = next((i for i, g in enumerate(groups) if g.unfolded
@@ -5765,9 +5801,11 @@ def _card_meta(task, board, today, marks, tag) -> list[tuple[str, str]]:
     if task.images:
         toks.append(("▤", "mut"))
     if not board.is_done(task):
-        age = days_in_phase(task, today)
+        # the kanban card's age follows the counter unit too (R-E4-1: R-E1-9 named
+        # only `card_cell`; AT-5412 found this seat)
+        age = _age_count(task, today, board)
         if age is not None:
-            toks.append((f"·{age}d", "dim"))
+            toks.append((f"·{age}{_counter_unit(board)}", "dim"))
     # the link marks go before the project tag (shed first): the high band's
     # tag says whose card it is, an accepted mark (A2 R-1b) — amendment A-3
     toks.extend(_link_tokens(task, board, marks))
@@ -5857,13 +5895,15 @@ def _kanban_cell(cards, board, wc, selected_id, today, marks,
     return rows
 
 
-def _due_fact(d: date, today: date) -> tuple[str, str]:
-    n = (d - today).days
+def _due_fact(d: date, today: date, board: Board | None = None,
+              project_id: str | None = None) -> tuple[str, str]:
+    n = counter_days(today, d, board, project_id=project_id)
+    unit = _counter_unit(board)
     if n < 0:
-        return f"{-n}d late", "over"
+        return f"{-n}{unit} late", "over"
     if n == 0:
         return "due today", "soon"
-    return f"due +{n}d", "soon" if n <= 7 else "dim"
+    return f"due +{n}{unit}", "soon" if n <= 7 else "dim"
 
 
 def _band_rule(facts: list[tuple], seps: list[int], w: int) -> str:
@@ -5906,7 +5946,7 @@ def _band_facts(band: KanbanBand, today: date, board: Board,
             facts.append((" · " + finish, "mut"))
         due = parse_iso(p.due_date)
         if due is not None and not finish.endswith(" · on the due"):
-            text, tone = _due_fact(due, today)
+            text, tone = _due_fact(due, today, board, p.id)
             facts.append((" · project " + text, tone))
     return facts
 
@@ -5938,12 +5978,13 @@ def band_milestone_facts(items: list[tuple[str, Task]], room: int, color: str,
     milestones of every class, so they keep the plain diamond."""
     def piece(kind, t, tw):
         d = parse_iso(t.due_date)
-        n = (d - today).days
+        n = counter_days(today, d, board, t)
+        unit = _counter_unit(board)
         if kind == "late":
-            tone, dk, tk, rel, rk = "over", "over", "hd", f" · {-n}d late", "over"
+            tone, dk, tk, rel, rk = "over", "over", "hd", f" · {-n}{unit} late", "over"
         elif kind == "ahead":
             tone, dk, tk, rk = color, "ink", "hd", "soon" if n == 0 else "mut"
-            rel = " · today" if n == 0 else f" · in {n}d"
+            rel = " · today" if n == 0 else f" · in {n}{unit}"
         else:
             tone, dk, tk, rel, rk = "reached", "reached", "reached", " ✓", "reached"
         glyph, style, _chip = milestone_mark(t, board, today)
@@ -6012,21 +6053,24 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
     return bare, bool(bare_run)
 
 
-def _rail_cells(band: KanbanBand, plan: KanbanPlan, selected_id, today) -> list[str]:
+def _rail_cells(band: KanbanBand, plan: KanbanPlan, selected_id, today,
+                board: Board) -> list[str]:
     """The band's rail cells (LLR-304.1): done titles over `done Nd ago`, the
-    rest counted; or the count over the newest one's age."""
+    rest counted; or the count over the newest one's age. The age counts in the
+    board's unit, never negative, no token for an unknown stamp (E3-C2-5)."""
     rw, out = plan.rail_w, []
     if not band.done:
         return out
+    unit = _counter_unit(board)
     if not plan.rail_titles:
-        age = days_in_phase(band.done[0], today)
+        age = _age_count(band.done[0], today, board)
         return [c(fit(f"✓{len(band.done)}", rw), "done"),
-                c(fit(f"{age}d ago" if age is not None else "", rw), "dim")]
+                c(fit(f"{age}{unit} ago" if age is not None else "", rw), "dim")]
     for t in band.rail:
-        age = days_in_phase(t, today)
+        age = _age_count(t, today, board)
         out += [c("✓", "done") + " "
                 + c(_title_piece(t, fit(t.title, rw - 2), t.id == selected_id), "mut"),
-                c(fit(f"  done {age}d ago" if age is not None else "", rw), "dim")]
+                c(fit(f"  done {age}{unit} ago" if age is not None else "", rw), "dim")]
     if len(band.done) > len(band.rail):
         out.append(c(fit(f"  +{len(band.done) - len(band.rail)} more", rw), "mut"))
     return out
@@ -6104,7 +6148,7 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
     for band in plan.bands:
         cells = [_kanban_cell(band.cols[i], board, wc, selected_id, today, marks)
                  for i, wc in zip(shown, plan.widths)]
-        rail = _rail_cells(band, plan, selected_id, today)
+        rail = _rail_cells(band, plan, selected_id, today, board)
         facts, _ms = band_rule_facts(board, band, today, show_archived, w)
         rows = [(_band_rule(facts, seps, w), [])] + block(cells, rail)
         rail_ids = [t.id for t in band.rail]
@@ -6207,7 +6251,8 @@ def _fold_row(bands: list, keep: list[int], w: int, cut=None, late_ms: int = 0) 
     return c(_literal(fit(full, w)), "mut")
 
 
-def _kanban_band_geometry(plan: KanbanPlan, selected_id: str | None, today: date):
+def _kanban_band_geometry(plan: KanbanPlan, selected_id: str | None, today: date,
+                          board: Board):
     """(row-counts, ids) per band — the fold's inputs, derived from the plan
     alone so the renderer and the `?` legend agree on which bands are drawn
     (CL-7)."""
@@ -6215,7 +6260,7 @@ def _kanban_band_geometry(plan: KanbanPlan, selected_id: str | None, today: date
     rows, ids = [], []
     for band in plan.bands:
         cells = max([_cell_rows(len(band.cols[i])) for i in shown] or [0])
-        rail = len(_rail_cells(band, plan, selected_id, today))
+        rail = len(_rail_cells(band, plan, selected_id, today, board))
         rows.append(1 + max(cells, rail))
         ids.append({t.id for col in band.cols for t in col} | {t.id for t in band.rail})
     return rows, ids
@@ -6747,7 +6792,7 @@ def _chainmap_tile(cv: _ChainmapCanvas, board: Board, t: Task, rr: int, x: int,
         mk, mk_k = ("▷ ready" if wide else "▷"), "done"
     else:
         mk, mk_k = "○", "mut"
-    meta, meta_k = ("", "ash") if is_done else (f"▲{(today - d).days}d", "over") if late \
+    meta, meta_k = ("", "ash") if is_done else (f"▲{-counter_days(today, d, board, t)}{_counter_unit(board)}", "over") if late \
         else ((_md(d), "mut") if d else ("", "mut"))
     if rest and vis(rest) > inner - vis(mk) - vis(meta) - 2 and not late:
         meta = ""
@@ -6783,7 +6828,7 @@ def _chainmap_open_tile(cv: _ChainmapCanvas, board: Board, t: Task, rr: int, x: 
     inner = w - 2
     d = parse_iso(t.due_date)
     late = d and d < today
-    meta, meta_k = (f"▲{(today - d).days}d", "over") if late \
+    meta, meta_k = (f"▲{-counter_days(today, d, board, t)}{_counter_unit(board)}", "over") if late \
         else ((_md(d), "mut") if d else ("", "mut"))
     fg = HEX["bright"] if is_sel else (HEX["over"] if late else HEX["hd"])
     bg = f" on {HEX['frame']}"
@@ -7074,6 +7119,7 @@ class _PresentGeo(NamedTuple):
     today: date
     wide: bool
     hue: str
+    board: Board | None = None     # incC2: the counters' unit; None reads calendar days (R-E4-2)
 
 
 def present_project_id(board: Board, selected_id: str | None,
@@ -7228,15 +7274,17 @@ def _present_chip(start_iso: str | None, due_iso: str | None, today: date,
     return c(fit(present_span_label(s, d), width, "right"), tone)
 
 
-def _present_due(d: date | None, today: date) -> tuple[str, str]:
+def _present_due(d: date | None, today: date, board: Board,
+                 task: Task | None = None, *, project_id: str | None = None) -> tuple[str, str]:
     if d is None:
         return "no due", "dim"
-    n = (d - today).days
+    n = counter_days(today, d, board, task, project_id=project_id)
+    unit = _counter_unit(board)
     if n < 0:
-        return f"▲{-n}d", "over"
+        return f"▲{-n}{unit}", "over"
     if n == 0:
         return "today", "soon"
-    return f"in {n}d", "mut"
+    return f"in {n}{unit}", "mut"
 
 
 def _present_title(task: Task, width: int) -> str:
@@ -7550,11 +7598,11 @@ def present_alloc(ns: list[int], cur: int, room: int, floor_n: int = 2) -> list[
 
 
 def _present_heading(task: Task, w: int, on: bool, hue: str, today: date,
-                     empty: bool) -> str:
+                     empty: bool, board: Board) -> str:
     """A split-view block's first row: `▌ Title ··· Sep 24–28 ▲2d` — the
     accent bar and title are the cursor; a task with no notes says so here."""
     bar = c("▌ ", "accent") if on else c("▎ ", hue)
-    due, dtone = _present_due(parse_iso(task.due_date), today)
+    due, dtone = _present_due(parse_iso(task.due_date), today, board, task)
     right = c(escape(present_span_label(parse_iso(task.start_date), parse_iso(task.due_date))),
               "mut") + " " + c(due, dtone)
     if empty:
@@ -7587,7 +7635,8 @@ def _present_column(tasks: list[Task], cursor: Task | None, room: int, w: int,
 
 
 def _present_stack(col: _PresentColumn, room: int, w: int, hue: str, today: date,
-                   scroll: int, whole: bool, marks: tuple[str, ...] = ()) -> list[str]:
+                   scroll: int, whole: bool, board: Board,
+                   marks: tuple[str, ...] = ()) -> list[str]:
     """One column of the split view, exactly `room` rows of `w` cells: a block
     per task — its heading, then its note in the rows `present_alloc` gives it.
     `scroll` is a page: it pages the cursor's note (`note_scrolls`), or, with
@@ -7600,7 +7649,8 @@ def _present_stack(col: _PresentColumn, room: int, w: int, hue: str, today: date
     def blocks(sizes: list[int], note_scroll: int = 0) -> list[str]:
         out = []
         for i, t in enumerate(tasks):
-            out.append(_present_heading(t, w, i == cur, hue, today, not notes[i]))
+            out.append(_present_heading(t, w, i == cur, hue, today, not notes[i],
+                                        board))
             if i == cur and note_scroll and sizes[i] < len(notes[i]):
                 body = [_present_note_markup(r, w - 2, marks) for r in notes[i]]
                 seg = _present_scrolled(body, sizes[i], note_scroll, w - 2)
@@ -7708,7 +7758,7 @@ def _present_ruler(proj: Project, board: Board, p: _PresentGeo,
 
 def _present_brief(task: Task, p: _PresentGeo, cursor: bool, width: int) -> str:
     d = parse_iso(task.due_date)
-    due_label, due_tone = _present_due(d, p.today)
+    due_label, due_tone = _present_due(d, p.today, p.board, task)
     due_w = 11 if p.wide else 9
     due = c(fit(due_label, due_w, "right"), due_tone)
     max_title = width - 6 - due_w
@@ -7772,7 +7822,8 @@ def render_present(board: Board, project_id: str | None, cursor_id: str | None,
     label_w, chip_w, field_w = _present_cols(width, wide)
     ax = _present_axis(board, proj, open_t, field_w, today)
     chain = set(critical_chain(board)) if board.chain_shown() else set()
-    p = _PresentGeo(width, label_w, chip_w, field_w, ax, chain, today, wide, proj.color)
+    p = _PresentGeo(width, label_w, chip_w, field_w, ax, chain, today, wide, proj.color,
+                    board)
 
     stops = present_stop_order(open_t)
     lane = tuple(t for t in stops if t.milestone)
@@ -7804,7 +7855,8 @@ def render_present(board: Board, project_id: str | None, cursor_id: str | None,
                 for ts in (stops[:half], stops[half:])]
         whole = not any(col.note_scrolls() for col in cols)
         marks = mention_marks(board.people)
-        a, b = (_present_stack(col, room, cw, proj.color, today, scroll, whole, marks)
+        a, b = (_present_stack(col, room, cw, proj.color, today, scroll, whole,
+                               board, marks)
                 for col in cols)
         if wide:
             lines += [_pad(" " + a[y] + c(" │ ", "frame") + b[y], width) for y in range(room)]
@@ -7915,7 +7967,8 @@ def _all_label(p: Project, ts: list[Task], g: _PresentGeo, on: bool, caret: str)
     """`▾ ■ Name   5 open ▲2 in 18d` — the bits the label has room for, shed
     countdown first, then the open count; the late count is kept longest."""
     late = _all_late(ts, g.today)
-    due, dtone = _present_due(parse_iso(p.due_date), g.today)
+    due, dtone = _present_due(parse_iso(p.due_date), g.today, g.board,
+                              project_id=p.id)
     bits = [(f"{len(ts)} open" if g.wide else f"{len(ts)}", "mut", 1)]
     if late:
         bits.append((f"▲{late}", "over", 2))
@@ -8058,7 +8111,7 @@ def _all_timeline(board: Board, width: int, height: int, today: date, cur, folde
     ax = _all_axis(plan, field_w, today)
     g = _PresentGeo(width, label_w, chip_w, field_w, ax,
                     set(critical_chain(board)) if board.chain_shown() else set(), today,
-                    wide, "dim")
+                    wide, "dim", board)
     _, _, cur_proj = _all_resolve(board, cur)
     around = cur_proj.id if cur_proj else None
     open_, gap, stops, rows = _all_layout(plan, around, folded, height - 3)
@@ -8197,7 +8250,7 @@ class AgendaItem(NamedTuple):
     task: Task
     project: str
     due: date
-    board: object = None    # the lane's board: a milestone's mark reads it
+    board: Board | None = None    # the lane's board: a milestone's mark reads it
 
 
 def _week_end(today: date) -> date:
@@ -8230,9 +8283,10 @@ def all_agenda(lanes, today: date) -> list[AgendaItem]:
     return sorted(out, key=lambda x: (x.due, x.lane))     # stable: board order kept
 
 
-def _agenda_when(d: date, today: date) -> tuple[str, str]:
+def _agenda_when(d: date, today: date, board: Board, task: Task) -> tuple[str, str]:
     if d < today:
-        return f"▲{(today - d).days}d", HEX["over"]
+        n = -counter_days(today, d, board, task)
+        return f"▲{n}{_counter_unit(board)}", HEX["over"]
     if d == today:
         return "today", HEX["soon"]
     return f"{d:%a} {d.day}", HEX["hd"]
@@ -8268,7 +8322,7 @@ def _agenda_row(it: AgendaItem, on: bool, inner: int, today: date) -> Text:
     if pw:
         r.append(fit(it.project, pw), style=HEX["dim"])
         r.append(" ")
-    wl, wc = _agenda_when(it.due, today)
+    wl, wc = _agenda_when(it.due, today, it.board, it.task)
     tw = max(1, inner - 3 - bw - 1 - (pw + 1 if pw else 0) - 8)
     if it.task.milestone:
         glyph, style, _chip = milestone_mark(it.task, it.board, today)
@@ -8846,7 +8900,9 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
     for i, d in enumerate(drop_dates):
         cal_row(f"{d:%b} {d.day} {d.year}{dropped_tag(d)}", Text(""),
                 cursor_section == 3 and cursor_row == not_row + 1 + i)
-    cal_row("counters", Text.assemble(("calendar days", HEX["mut"])),
+    counters = cal.get("counters")
+    counters_label = COUNTER_LABELS.get(counters, COUNTER_LABELS["calendar"])
+    cal_row("counters", Text.assemble((counters_label, HEX["ink"])),
             cursor_section == 3 and cursor_row == 8 + len(add_dates)
             + len(drop_dates))
 
@@ -9418,7 +9474,7 @@ def legend_entries(mode: str, board: Board, today: date | None = None,
             kw = _clamp_width(width)
             plan = kanban_plan(board, show_archived, selected_id, today, kw, height,
                                group=kanban_group, focus=kanban_focus)
-            band_rows, ids = _kanban_band_geometry(plan, selected_id, today)
+            band_rows, ids = _kanban_band_geometry(plan, selected_id, today, board)
             room = (height - 3 - _kanban_high_rows(plan) - 1) if height else None
             drawn = _fold_keep(band_rows, ids, selected_id, room)
             if any(band_rule_facts(board, plan.bands[i], today, show_archived, kw)[1]
@@ -9561,7 +9617,7 @@ class PersonItem(NamedTuple):
     task: Task
     project: str
     due: date | None
-    board: object = None    # the lane's board: a milestone's mark reads it
+    board: Board | None = None    # the lane's board: a milestone's mark reads it
 
 
 PERSON_BANDS = ("late", "today", "week", "later", "nodate")
@@ -9609,8 +9665,8 @@ def _band_head(band: str, today: date) -> tuple[str, str]:
             "later": ("LATER", HEX["hd"]), "nodate": ("NO DATE", HEX["mut"])}[band]
 
 
-def _person_when(d: date | None, today: date) -> tuple[str, str]:
-    return ("—", HEX["dim"]) if d is None else _agenda_when(d, today)
+def _person_when(d: date | None, today: date, board: Board, task: Task) -> tuple[str, str]:
+    return ("—", HEX["dim"]) if d is None else _agenda_when(d, today, board, task)
 
 
 def _line(*parts, w: int) -> Text:
@@ -9673,7 +9729,7 @@ def _task_rows(items: list[PersonItem], sel: int | None, w: int, handle: str, pe
         on = sel == i
         if on:
             cur_row = len(rows)
-        when, wcol = _person_when(it.due, today)
+        when, wcol = _person_when(it.due, today, it.board, it.task)
         tw = max(1, w - 2 - chip_w - 1 - (pw + 1 if pw else 0) - 8)
         pieces: list = [("▶ " if on else "  ", HEX["accent"]),
                         (fit(f" {it.board_name}", chip_w),

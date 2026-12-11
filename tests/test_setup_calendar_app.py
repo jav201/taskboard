@@ -172,6 +172,8 @@ async def test_AT_5402_edit_and_save_writes_the_file(frozen, tmp_path):
         "countries": ["US", "DE"],
         "add": [JAN_28.isoformat()],
         "drop": [],
+        # incC2 on: the save writes the staged counter unit always (R-E1-25, LLR-5412.3)
+        "counters": "calendar",
     }
     assert raw["settings"]["calendar"] == expected
     assert "United States" not in json.dumps(raw["settings"]["calendar"])  # codes

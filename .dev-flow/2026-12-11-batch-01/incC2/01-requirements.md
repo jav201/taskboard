@@ -320,6 +320,7 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
 | 1 | views.py | `reldue_token` (`536`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.1, 5414.4 |
 | 2 | views.py | `date_chip` (`613`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.1, 5414.4 |
 | 3 | views.py | `card_cell` (`381`, age at `460`) | changed: age count in the unit | LLR-5413.3, 5414.3 |
+| 3b | views.py | `_card_meta` (the kanban card's row 2, age token) | changed: the age token through `_age_count`/`_counter_unit` (R-E4-1) | LLR-5413.3, 5414.3 |
 | 4 | views.py | `_due_fact` (`5859`) | changed: gains `board` + `project_id`; count in the unit; `wd` | LLR-5413.2, 5414.1 |
 | 5 | views.py | `band_milestone_facts` (`5928`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.2 |
 | 6 | views.py | `_chainmap_tile` (`6728`), `_chainmap_open_tile` (`6777`) | changed: count in the unit; `wd` | LLR-5413.2, 5414.2 |
