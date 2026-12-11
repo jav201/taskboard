@@ -24,15 +24,15 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
 | HLR-5401/1 | AT-5401 | test_AT_5401_the_section_cycle_rows_and_preview | full |
-| HLR-5402/1 | AT-5401 | test_AT_5401_the_section_cycle_rows_and_preview | full |
-| HLR-5403/1 | AT-5402 | test_AT_5402_edit_and_save_writes_the_file | full |
+| HLR-5402/1 | AT-5401 | test_AT_5401_the_section_cycle_rows_and_preview | partial |
+| HLR-5403/1 | AT-5402 | test_AT_5402_edit_and_save_writes_the_file | partial |
 | HLR-5404/1 | AT-5402 | test_AT_5402_edit_and_save_writes_the_file | partial |
 | HLR-5404/2 | AT-5403 | test_AT_5403_the_refusals | partial |
 | HLR-5405/1 | AT-5403 | test_AT_5403_the_refusals | partial |
-| HLR-5406/1 | AT-5402 | test_AT_5402_edit_and_save_writes_the_file | full |
-| HLR-5407/1 | AT-5404 | test_AT_5404_the_preview_follows_a_toggle | full |
+| HLR-5406/1 | AT-5402 | test_AT_5402_edit_and_save_writes_the_file | partial |
+| HLR-5407/1 | AT-5404 | test_AT_5404_the_preview_follows_a_toggle | partial |
 | HLR-5407/2 | AT-5405 | test_AT_5405_every_country_off_is_allowed | partial |
-| HLR-5408/1 | AT-5405 | test_AT_5405_every_country_off_is_allowed | full |
+| HLR-5408/1 | AT-5405 | test_AT_5405_every_country_off_is_allowed | partial |
 
 ## LLR rows — one per alternative of the requirement's threshold
 
@@ -87,6 +87,8 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 | LLR-5405.2/2 | TC-5522 | test_TC_5522_an_already_listed_date_notices_and_changes_nothing | full |
 | LLR-5405.3/1 | TC-5523 | test_TC_5523_adding_the_other_lists_date_moves_it | full |
 | LLR-5405.3/2 | TC-5523 | test_TC_5523_adding_the_other_lists_date_moves_it | full |
+| LLR-5405.3/3 | TC-5523 | test_TC_5523_adding_the_other_lists_date_moves_it | full |
+| LLR-5405.3/4 | TC-5523 | test_TC_5523_adding_the_other_lists_date_moves_it | full |
 | LLR-5406.1/1 | TC-5526 | test_TC_5526_edits_stage_until_save | full |
 | LLR-5406.1/2 | TC-5526 | test_TC_5526_edits_stage_until_save | full |
 | LLR-5406.2/1 | TC-5527 | test_TC_5527_no_calendar_stages_the_default | full |
@@ -96,6 +98,7 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 | LLR-5406.3/2 | TC-5528 | test_TC_5528_a_hostile_calendar_entry_stages_leniently | full |
 | LLR-5406.3/3 | TC-5528 | test_TC_5528_a_hostile_calendar_entry_stages_leniently | full |
 | LLR-5406.3/4 | TC-5528 | test_TC_5528_a_hostile_calendar_entry_stages_leniently | full |
+| LLR-5406.3/5 | TC-5528 | test_TC_5528_a_hostile_calendar_entry_stages_leniently | full |
 | LLR-5406.4/1 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
 | LLR-5406.4/2 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
 | LLR-5406.4/3 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
@@ -104,6 +107,8 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 | LLR-5406.4/6 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
 | LLR-5406.4/7 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
 | LLR-5406.4/8 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
+| LLR-5406.4/9 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
+| LLR-5406.4/10 | TC-5529 | test_TC_5529_save_writes_the_calendar_entry | full |
 | LLR-5406.5/1 | TC-5530 | test_TC_5530_esc_discards_and_writes_nothing | full |
 | LLR-5406.5/2 | TC-5530 | test_TC_5530_esc_discards_and_writes_nothing | full |
 | LLR-5407.1/1 | TC-5531 | test_TC_5531_the_preview_lists_the_next_five_non_weekend_days_off | full |
@@ -111,6 +116,7 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 | LLR-5407.3/1 | TC-5533 | test_TC_5533_the_empty_preview_reads_none | full |
 | LLR-5407.4/1 | TC-5534 | test_TC_5534_the_preview_is_not_selectable | full |
 | LLR-5407.4/2 | TC-5534 | test_TC_5534_the_preview_is_not_selectable | full |
+| LLR-5407.5/1 | TC-5535 | test_TC_5535_a_sparse_calendar_lists_fewer_than_five | full |
 | LLR-5408.1/1 | TC-5536 | test_TC_5536_all_countries_off_is_allowed | full |
 | LLR-5408.1/2 | TC-5536 | test_TC_5536_all_countries_off_is_allowed | full |
 | LLR-5408.2/1 | TC-5537 | test_TC_5537_names_on_screen_codes_in_the_file | full |
@@ -121,7 +127,7 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
 | AT-5401/1 | HLR-5401, HLR-5402, LLR-5406.2, LLR-5407.1 | test_AT_5401_the_section_cycle_rows_and_preview | full |
-| AT-5402/1 | HLR-5403, LLR-5404.1, LLR-5404.2, LLR-5404.4, LLR-5406.1, LLR-5406.4, LLR-5406.5, LLR-5408.2 | test_AT_5402_edit_and_save_writes_the_file | full |
+| AT-5402/1 | HLR-5403, LLR-5404.1, LLR-5404.2, LLR-5406.1, LLR-5406.4, LLR-5406.5, LLR-5408.2 | test_AT_5402_edit_and_save_writes_the_file | full |
 | AT-5403/1 | LLR-5404.5, LLR-5405.2 | test_AT_5403_the_refusals | full |
 | AT-5404/1 | LLR-5407.2 | test_AT_5404_the_preview_follows_a_toggle | full |
 | AT-5405/1 | LLR-5408.1, LLR-5407.3 | test_AT_5405_every_country_off_is_allowed | full |
@@ -129,9 +135,10 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 ## Notes on how the tests reach the behaviour
 
 - Every expected date, tag and notice is loaded from `examples.json` (`next_off_default`,
-  `next_off_mx`, `next_off_none`, `tag_2027-*`, `fmt_*`, `already_listed_notice`, `refusal_full`,
-  `refusal_short`, `save_example`, `save_example_empty`) — never retyped and never hand-counted. A
-  rendered position or width is asserted only on the text `render_setup`/the app actually produces.
+  `next_off_mx`, `next_off_none`, `next_off_fewer`, `tag_2027-*`, `fmt_*`, `already_listed_notice`,
+  `refusal_full`, `refusal_short`, `save_example`, `save_example_empty`) — never retyped and never
+  hand-counted. A rendered position or width is asserted only on the text `render_setup`/the app
+  actually produces.
 - The layer-0 tests reach `taskboard.dates`, `taskboard.models` and `taskboard.views` lazily. On
   base, `COUNTRY_NAMES`, `calendar_setting` and `staged_calendar` do not exist, so TC-5507 (the
   name table) and TC-5527..5529 SKIP there (an import error proves nothing); `render_setup` DOES
@@ -140,8 +147,11 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
 - The date-list mutation (full-list, already-listed, move-between — LLR-5405.1–.3) is a unit of the
   `a`-date handler. TC-5521 and TC-5523 drive it by calling the handler's seam directly with a
   pre-filled `app._setup_state` (a 366-entry list is built in the test, not by 366 keypresses);
-  TC-5522 additionally drives it through the pilot (AT-5403). The existing setup tests establish the
-  convention of setting `app._setup_state["cursor_section"]`/`["cursor_row"]` before pressing a key
+  TC-5522 additionally drives it through the pilot (AT-5403). The full-list check comes first
+  (R-E3-5): the move-into-a-full-list alternative of LLR-5405.3 is asserted with a 366-entry
+  `own days off` list, the notice `Calendar: at most 366 dates in a list`, and both lists unchanged.
+  The existing setup tests establish the convention of setting
+  `app._setup_state["cursor_section"]`/`["cursor_row"]` before pressing a key
   (`tests/test_setup_help.py`), which every calendar AT follows.
 - The app tests import only names that exist on base (`models`, `app`), freeze the `date` the app
   and views read to 2026-12-11 (the same `_Today` seam the suite's other tests use), and boards live
@@ -151,16 +161,23 @@ base tree: layer-0 tests of functions that do not exist on base (`COUNTRY_NAMES`
   string, and that no row is staged — the inherited incB2 path, not a new message.
 - TC-5529 (the save) is layer 0 over `calendar_setting`: it passes the old entry, the staged on
   codes and the staged date lists, and asserts the exact dict `save_example` plus the preservation
-  of an unknown key, the empty `add`/`drop` → `[]` (`save_example_empty`) and the preservation of a
-  `counters` key (R-E1-25). AT-5402 proves the same through the pilot and the board file.
+  of an unknown key, the empty `add`/`drop` → `[]` (`save_example_empty`), the preservation of a
+  `counters` key (R-E1-25), the reorder of on codes into `HOLIDAY_CODES` order from a
+  non-`HOLIDAY_CODES`-ordered staged input `("US","CZ","DE")` → `["US","DE","CZ"]` (R-E3-1), and a
+  non-dict old entry (`{"calendar": 7}`) read as `{}` and written as the default (R-E3-3). AT-5402
+  proves the same through the pilot and the board file.
 - TC-5513 (`↵`, R-E1-24) is an app test: with the cursor parked on the MX row, `enter` flips it;
   on the `own days off` group, `enter` opens the prompt; on `working days` or a date row, `enter`
   changes nothing. TC-5533 (`next off: none`, R-E1-22) is layer 0 over `render_setup` with an
   all-off staged state; TC-5534 (the non-selectable preview, R-E1-23) is an app test over
-  `_setup_cursor_item`'s row count (9 on the default board, the preview never among them).
+  `_setup_cursor_item`'s row count (9 on the default board, the preview never among them), and also
+  asserts the inert counters row text `counters   calendar days` (R-E1-33, E3-incC1-9).
 - TC-5531 asserts the preview text `next off: Dec 25 · Jan 1 · Jan 18 · Feb 1 · Feb 15` (MX + US,
   TODAY 2026-12-11) from `examples.json`, and the NC (a weekend-inclusive preview) is proven by the
   mutant battery, not by a second assertion here.
+- TC-5535 (fewer than five, R-E3-2) is layer 0 over `render_setup` with every country off and
+  `2027-03-04` added: the line reads `next off: Mar 4` from `examples.json` `next_off_fewer`, one
+  date and no padding to five.
 
 ## Open gaps
 

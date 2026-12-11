@@ -8,9 +8,9 @@ TaskboardApp._stage_setup_state
 req: HLR-5406, LLR-5406.2, LLR-5406.3
 in: TaskboardApp self
 out: dict state
-func: CHANGED: also stage the calendar via `staged_calendar(board)` into `state["calendar"]` (the on codes, the added dates, the dropped dates)
+func: CHANGED: also stage the calendar via `staged_calendar(board)`, converting the tuple to the I-C1-4 dict shape — `state["calendar"] = {"countries": list(on codes), "add": list(added dates), "drop": list(dropped dates)}` (R-E3-3)
 module: taskboard/app.py
-examples: (TC-5527) a board with no `calendar` → state["calendar"] countries `("MX","US")` add `()` drop `()`
+examples: (TC-5527) a board with no `calendar` → state["calendar"] == `{"countries": ["MX","US"], "add": [], "drop": []}`
 
 TaskboardApp._setup_cursor_item
 req: HLR-5401, HLR-5407, LLR-5407.4
@@ -50,7 +50,7 @@ TaskboardApp._on_setup_date_added
 req: HLR-5404, HLR-5405, LLR-5404.2, LLR-5404.3, LLR-5404.5, LLR-5405.1, LLR-5405.2, LLR-5405.3
 in: TaskboardApp self; str? value
 out: None
-func: NEW: the date-prompt handler — reads `value` with `read_date_word`; `None` or empty stages nothing; a non-date shows `refusal_notice("date", text)` and stages nothing; a full 366-date list refuses `Calendar: at most 366 dates in a list`; a date already in that list refuses `Calendar: <Mon D YYYY> is already listed`; a date in the other list moves it (a date is never both added and dropped)
+func: NEW: the date-prompt handler — reads `value` with `read_date_word`; `None` or empty stages nothing; a non-date shows `refusal_notice("date", text)` and stages nothing; the full-list check comes FIRST (R-E3-5): a full 366-date list refuses `Calendar: at most 366 dates in a list` even when the date is in the other list (both lists stay unchanged); a date already in that list refuses `Calendar: <Mon D YYYY> is already listed`; a date in the other list moves it (a date is never both added and dropped)
 module: taskboard/app.py
 examples: (TC-5517) value `2027-01-28` on `own days off` → staged `Jan 28 2027`
 examples: (TC-5518) value `None` or empty → no row
@@ -58,6 +58,7 @@ examples: (TC-5520) value `banana` → `Not a date: date "banana" — use fri, +
 examples: (TC-5521) a full 366 list + `2027-01-01` → `Calendar: at most 366 dates in a list`, the list stays 366
 examples: (TC-5522) `2027-01-28` already in `own days off` → `Calendar: Jan 28 2027 is already listed`
 examples: (TC-5523) `2027-02-01` dropped, `a` `2027-02-01` on `own days off` → moves to `own days off`, leaves `not a day off`
+examples: (TC-5523) `own days off` full (366) and `2027-02-01` dropped, `a` `2027-02-01` → `Calendar: at most 366 dates in a list`, both lists unchanged
 
 TaskboardApp.action_setup_remove
 req: HLR-5404, LLR-5404.4
@@ -85,10 +86,10 @@ module: taskboard/app.py
 examples: (TC-5513) `↵` on MX → flips `on`→`off`; `↵` on the `own days off` group → a prompt opens; `↵` on `working days` → nothing
 
 render_setup
-req: HLR-5401, HLR-5402, HLR-5407, LLR-5401.1, LLR-5401.2, LLR-5402.1, LLR-5402.2, LLR-5402.3, LLR-5402.4, LLR-5402.5, LLR-5407.1, LLR-5407.2, LLR-5407.3, LLR-5407.4
+req: HLR-5401, HLR-5402, HLR-5407, LLR-5401.1, LLR-5401.2, LLR-5402.1, LLR-5402.2, LLR-5402.3, LLR-5402.4, LLR-5402.5, LLR-5407.1, LLR-5407.2, LLR-5407.3, LLR-5407.4, LLR-5407.5
 in: dict? setup_state; board; int width = 68; int height = 0; TeamState? team_state = None
 out: Text screen
-func: CHANGED: the fourth `calendar` section after roster, its rows in order (working days `Mon–Fri`, the five country rows by name with `on`/`off`, the `own days off` and `not a day off` groups with their date rows, the `counters` place), and the `next off:` preview read from the staged state — populated or `next off: none`, drawn but not selectable
+func: CHANGED: the fourth `calendar` section after roster, its rows in order (working days `Mon–Fri`, the five country rows by name with `on`/`off`, the `own days off` and `not a day off` groups with their date rows, the `counters` place drawn inert as `counters   calendar days`, R-E1-33), and the `next off:` preview read from the staged state — up to five non-weekend dates within the next 366 days, fewer when there are fewer, or `next off: none` when there are none (R-E3-2), today read through the `models.date` seam `date.today()` as `board_calendar` does (R-E3-4), drawn but not selectable
 module: taskboard/views.py
 examples: (TC-5501) header holds `SETUP · team · projects · roster · calendar`
 examples: (TC-5502) a `roster` heading before a `calendar` heading
@@ -101,6 +102,7 @@ examples: (TC-5531) default board → `next off: Dec 25 · Jan 1 · Jan 18 · Fe
 examples: (TC-5532) US toggled off → `next off: Dec 25 · Jan 1 · Feb 1 · Mar 15 · Sep 16`
 examples: (TC-5533) all countries off, nothing added or dropped → `next off: none`
 examples: (TC-5534) the preview line is not a cursor row
+examples: (TC-5535) every country off + added `2027-03-04` → `next off: Mar 4` (fewer than five)
 
 ## Entities
 

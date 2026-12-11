@@ -32,9 +32,9 @@ _calendar_codes
 req: LLR-5406.3
 in: raw
 out: tuple[str, ...] codes
-func: the kept `countries`, lenient and bounded: not a list → `("MX", "US")`; a list → its first 10 entries that are exact strings among the five codes, de-duplicated in order
+func: the kept `countries`, lenient and bounded: not a list → `("MX", "US")`; a list → its first 10 entries that are exact strings among the five codes, de-duplicated in INPUT order (the two new functions re-sort by the `HOLIDAY_CODES` index after it, R-E3-1)
 module: taskboard/models.py
-examples: (TC-5528) raw `["XX","US","MX","US"]` → `("MX","US")` in order, de-duplicated
+examples: (TC-5528) raw `["XX","US","MX","US"]` → `("US","MX")` in input order, de-duplicated
 
 _calendar_dates
 req: LLR-5406.3

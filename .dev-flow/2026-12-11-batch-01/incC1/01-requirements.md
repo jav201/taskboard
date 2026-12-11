@@ -1,7 +1,7 @@
 # Requirements — taskboard — incC1, the calendar section in Setup (batch 2026-12-11-batch-01)
 
 E1 rulings: `.dev-flow/2026-12-11-batch-01/00-e1-rulings.md` (R-E1-1 … R-E1-7, R-E1-22 … R-E1-26,
-R-E1-31).
+R-E1-31, R-E1-33). E3 rulings: `.dev-flow/2026-12-11-batch-01/00-e3-rulings.md` (R-E3-1 … R-E3-5).
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
@@ -12,9 +12,11 @@ R-E1-31).
 >   LLR-5408.n → TC-553(5+n).
 >
 > Base: `d8126ff` (main `c58f5bc` + the batch-2 CI record). Commission: `COMMISSION.md` (incC1).
-> Rulings implemented here: R-E1-1 … R-E1-7 (R-E1-2 for the typed dates) and, from the
-> drafts' open questions, R-E1-22 … R-E1-26 and R-E1-31. The `counters` row is incC2's; this
-> file fixes only its place in the row order (R-E1-3 row 5), never its content or behaviour.
+> Rulings implemented here: R-E1-1 … R-E1-7 (R-E1-2 for the typed dates), from the
+> drafts' open questions R-E1-22 … R-E1-26 and R-E1-31, and the E3 rulings R-E3-1 … R-E3-5
+> (`00-e3-rulings.md`). The `counters` row is incC2's; this file fixes only its place in the row
+> order (R-E1-3 row 5) and its inert text `counters   calendar days` (R-E1-33), never its content
+> or behaviour.
 >
 > Every computed date and holiday in a threshold is read from `incC1/examples/examples.json`,
 > produced by `examples/compute_examples.py` (run with the project interpreter, `holidays` 0.110,
@@ -58,10 +60,11 @@ R-E1-31).
     `Not a date: date "<text>" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD` when the stripped
     text is ≤32 characters with no control character, else the short form
     `Not a date: date — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD`.
-- *Preview:* the `next off:` line lists, in ascending order, the next five dates strictly after
-  today that the staged calendar takes off and that are not weekend days, and reads
-  `next off: none` when the staged calendar takes off no such date in the next 366 days
-  (R-E1-22).
+- *Preview:* the `next off:` line lists, in ascending order, up to the next five dates strictly
+  after today that the staged calendar takes off and that are not weekend days, within the next
+  366 days; fewer when there are fewer, and `next off: none` when there are none (R-E1-22,
+  R-E3-2). The line reads today through the `models.date` seam (`date.today()`), as
+  `board_calendar` does (R-E3-4); the tests freeze it to 2026-12-11.
 
 TODAY for every threshold is Friday 2026-12-11. The country rows of a default board read, in
 order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Republic off`.
@@ -111,7 +114,7 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
 - **Negative control:** store the typed text unparsed: TC-5517 RED.
 
 ### HLR-5405 — a date list is bounded and a date is never in both lists
-- **Traceability:** US-5401 · R-E1-5.
+- **Traceability:** US-5401 · R-E1-5 · R-E3-5.
 - **Statement:** The system shall keep at most 366 dates in a list, refuse a full list and a
   duplicate in place, and move a date added to one list out of the other.
 - **Validation:** `test` — the staging mutation at layer 0 (the `a`-date handler); the
@@ -121,20 +124,22 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
 - **Negative control:** allow the 367th date: TC-5521 RED.
 
 ### HLR-5406 — edits stage, `ctrl+s` writes and `esc` discards
-- **Traceability:** US-5401 · R-E1-4.
+- **Traceability:** US-5401 · R-E1-4 · R-E3-1 · R-E3-3.
 - **Statement:** The system shall stage calendar edits in Setup, write `settings["calendar"]` only
-  on `ctrl+s` (weekend `[5, 6]`, on codes in order, sorted de-duplicated ISO dates, other keys
-  kept), stage the default on a board with no `calendar`, and discard on `esc`.
+  on `ctrl+s` (weekend `[5, 6]`, on codes in `HOLIDAY_CODES` order, sorted de-duplicated ISO dates,
+  other keys kept, a non-dict old entry read as `{}`), stage the default on a board with no
+  `calendar`, and discard on `esc`.
 - **Validation:** `test` — the setting writer at layer 0; the save/exit path through the pilot.
 - **Numeric pass threshold:** all LLR-5406.n thresholds.
 - **Acceptance test(s):** AT-5401, AT-5402, AT-5403.
 - **Negative control:** write the file on `esc`: TC-5530 RED.
 
 ### HLR-5407 — the `next off:` preview reads the staged calendar
-- **Traceability:** US-5401 · R-E1-3 (row 6) · R-E1-22 · R-E1-23.
-- **Statement:** The system shall show a `next off:` preview of the next five non-weekend days off
-  after today, read from the staged state so a toggle or an add shows its effect before saving,
-  and read `next off: none` when there is none; the line is drawn, not selectable.
+- **Traceability:** US-5401 · R-E1-3 (row 6) · R-E1-22 · R-E1-23 · R-E3-2 · R-E3-4.
+- **Statement:** The system shall show a `next off:` preview of up to the next five non-weekend
+  days off after today (within the next 366 days, fewer when there are fewer, R-E3-2), read from
+  the staged state so a toggle or an add shows its effect before saving, and read
+  `next off: none` when there is none; the line is drawn, not selectable.
 - **Validation:** `test` — `render_setup` at layer 0; the keys through the pilot.
 - **Numeric pass threshold:** all LLR-5407.n thresholds.
 - **Acceptance test(s):** AT-5401, AT-5404, AT-5405.
@@ -264,9 +269,13 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
     unchanged; 2/2.
   - *NC:* add the duplicate → the date appears twice: RED. (TC-5522)
 - **LLR-5405.3 — If a date added is already in the other list, then the system shall move it out of
-  the other list into this one, so a date is never both added and dropped.
+  the other list into this one, so a date is never both added and dropped; the full-list refusal
+  comes first (R-E3-5), so a date that would move into a full list is refused and both lists stay
+  unchanged.
   - Threshold: `2027-02-01` is dropped; `a` `2027-02-01` on the `own days off` group → it appears
-    under `own days off` and leaves the `not a day off` list; 2/2.
+    under `own days off` and leaves the `not a day off` list; the `own days off` list holds 366
+    dates and `2027-02-01` is dropped; `a` `2027-02-01` on the `own days off` group → the notice
+    `Calendar: at most 366 dates in a list` and both lists unchanged; 4/4.
   - *NC:* keep it in both lists → the date shows in both groups: RED. (TC-5523)
 
 ### 4.6 Staging and save (HLR-5406)
@@ -282,21 +291,26 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
   - *NC:* stage all countries off → the rows show MX `off`, US `off`: RED. (TC-5527)
 - **LLR-5406.3 — If the board's `calendar` entry is not a dict, or its `countries`/`add`/`drop`
   hold wrong-typed or unknown entries, then the system shall stage it leniently: a non-dict entry
-  reads as the default, and only valid codes and valid ISO dates are kept, at most 366 dates.
+  reads as the default, and only valid codes and valid ISO dates are kept, at most 366 dates, the
+  kept codes in `HOLIDAY_CODES` order whatever the file's order (R-E3-1).
   - Threshold: `{"calendar": 7}` → the default; `countries` not a list → the default;
-    `countries: ["XX","US","MX","US"]` → US and MX, de-duplicated in order; `add: ["banana",
-    "2027-01-28", 123]` → only `2027-01-28`; 4/4.
+    `countries: ["XX","US","MX","US"]` → MX and US, de-duplicated in `HOLIDAY_CODES` order;
+    `countries: ["US","MX"]` → `("MX","US")`; `add: ["banana","2027-01-28", 123]` → only
+    `2027-01-28`; 5/5.
   - *NC:* raise on a wrong type → Setup fails to open: RED. (TC-5528)
 - **LLR-5406.4 — Event.** When `ctrl+s` is pressed, the system shall write `settings["calendar"]`
-  with `weekend` as `[5, 6]`, `countries` as the on codes in `HOLIDAY_CODES` order, and `add` and
-  `drop` as sorted ISO strings without duplicates, each written as `[]` when empty, keeping every
-  other key of the existing entry (including `counters`) unchanged (R-E1-25).
+  with `weekend` as `[5, 6]`, `countries` as the on codes in `HOLIDAY_CODES` order whatever the
+  staged order (R-E3-1), and `add` and `drop` as sorted ISO strings without duplicates, each
+  written as `[]` when empty, keeping every other key of the existing entry (including `counters`)
+  unchanged, and reading a non-dict existing entry as `{}` (R-E1-25, R-E3-3).
   - Threshold: MX off, DE on, `2027-01-28` then `2027-01-27` added, `2027-02-01` dropped → the file
     holds `{"weekend": [5, 6], "countries": ["US", "DE"], "add": ["2027-01-27", "2027-01-28"],
-    "drop": ["2027-02-01"]}` (`examples.json` `save_example`); with nothing added or dropped, the
-    file holds `"add": []` and `"drop": []` (`save_example_empty`); an entry holding `{"weekend":
-    [5, 6], "countries": ["MX"], "note": "x"}` keeps `"note": "x"`; an entry holding a `"counters"`
-    key keeps it unchanged; 8/8.
+    "drop": ["2027-02-01"]}` (`examples.json` `save_example`); the on codes staged
+    `("US","CZ","DE")` (CZ then DE toggled on) → the file holds `"countries": ["US","DE","CZ"]`;
+    with nothing added or dropped, the file holds `"add": []` and `"drop": []`
+    (`save_example_empty`); an entry holding `{"weekend": [5, 6], "countries": ["MX"], "note":
+    "x"}` keeps `"note": "x"`; an entry holding a `"counters"` key keeps it unchanged; a non-dict
+    entry (`{"calendar": 7}`) is read as `{}` and written as the default; 10/10.
   - *NC:* keep the insertion order of `add` → `["2027-01-28", "2027-01-27"]`: RED. (TC-5529)
 - **LLR-5406.5 — Event.** When `esc` is pressed, the system shall discard the staged calendar edits
   and leave the board file byte-identical.
@@ -306,9 +320,10 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
 
 ### 4.7 The preview (HLR-5407)
 
-- **LLR-5407.1 — Ubiquitous.** The system shall show a preview line `next off: ` followed by the
-  next five dates after today that the staged calendar takes off and that are not weekend days,
-  each written `<Mon D>` and joined by ` · `.
+- **LLR-5407.1 — Ubiquitous.** The system shall show a preview line `next off: ` followed by up to
+  the next five dates after today that the staged calendar takes off and that are not weekend days,
+  within the next 366 days (fewer when there are fewer, R-E3-2), each written `<Mon D>` and joined
+  by ` · `.
   - Threshold: the default board (MX + US) from 2026-12-11 shows
     `next off: Dec 25 · Jan 1 · Jan 18 · Feb 1 · Feb 15` (`examples.json` `next_off_default`); 1/1.
   - *NC:* include weekend days → the preview starts `Dec 12 · Dec 13 …`: RED. (TC-5531)
@@ -330,6 +345,11 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
     cursor rows and the preview is not one of them; the cursor cycles over exactly those 9 rows and
     never selects the preview; 2/2.
   - *NC:* make the preview a cursor row → the cursor lands on it: RED. (TC-5534)
+- **LLR-5407.5 — State.** While the staged calendar takes off fewer than five non-weekend days in
+  the next 366 days, the system shall list exactly those dates, however few (R-E3-2).
+  - Threshold: every country off and `2027-03-04` added → the line reads `next off: Mar 4`
+    (`examples.json` `next_off_fewer`); 1/1.
+  - *NC:* pad to five → the line lists extra dates: RED. (TC-5535)
 
 ### 4.8 No country on; names vs codes (HLR-5408)
 
@@ -363,7 +383,7 @@ the existing setup tests do (`tests/test_setup_help.py`).
   - reopen Setup, repeat the edits, press `ctrl+s` → the file's `settings.calendar` equals
     `{"weekend": [5, 6], "countries": ["US", "DE"], "add": ["2027-01-28"], "drop": []}` and the
     saved countries are codes, not names (LLR-5408.2); the app returned to the previous view.
-  - Covers HLR-5403, LLR-5404.1/.2/.4, HLR-5406, LLR-5408.2.
+  - Covers HLR-5403, LLR-5404.1/.2, HLR-5406, LLR-5408.2.
 - **AT-5403** — the refusals. A board with no `calendar` setting:
   - on the `own days off` group press `a`, type `banana` → the full refusal notice and no row;
   - add `2027-01-28`, then `a` and type `2027-01-28` again → `Calendar: Jan 28 2027 is already
@@ -384,16 +404,16 @@ the existing setup tests do (`tests/test_setup_help.py`).
 | # | group | file | function | change | requirements |
 |---|---|---|---|---|---|
 | 1 | G1 | dates.py | `COUNTRY_NAMES` (new table, beside `HOLIDAY_CODES` `dates.py:203`) | new: the five code→name pairs of R-E1-1 | LLR-5402.2, LLR-5402.5, LLR-5408.2 |
-| 2 | G1 | models.py | `calendar_setting(old, countries, add, drop)` (new, near `_calendar_codes` `models.py:2177`) | new: the setting writer — weekend `[5, 6]`, on codes in `HOLIDAY_CODES` order, sorted de-duplicated ISO dates, every other key of `old` kept; reuses `_calendar_codes`/`_calendar_dates` (`models.py:2177`, `2197`) | LLR-5406.4 |
-| 3 | G1 | models.py | `staged_calendar(board)` (new) | new: the lenient read of `settings["calendar"]` into the staged shape (on codes, added dates, dropped dates), the default MX + US; reuses `_calendar_codes`/`_calendar_dates` | LLR-5406.2, LLR-5406.3 |
-| 4 | G2 | app.py | `_stage_setup_state` (`2947`) | changed: also stage the calendar via `staged_calendar` | LLR-5406.2, LLR-5406.3 |
+| 2 | G1 | models.py | `calendar_setting(old, countries, add, drop)` (new, near `_calendar_codes` `models.py:2177`) | new: the setting writer — weekend `[5, 6]`, on codes in `HOLIDAY_CODES` order whatever the staged order (R-E3-1), sorted de-duplicated ISO dates, every other key of `old` kept, a non-dict `old` read as `{}` (R-E3-3) | LLR-5406.4 |
+| 3 | G1 | models.py | `staged_calendar(board)` (new) | new: the lenient read of `settings["calendar"]` into the staged shape (on codes, added dates, dropped dates), the default MX + US; reuses `_calendar_codes`/`_calendar_dates`, then re-sorts the codes by the `HOLIDAY_CODES` index (R-E3-1) | LLR-5406.2, LLR-5406.3 |
+| 4 | G2 | app.py | `_stage_setup_state` (`2947`) | changed: also stage the calendar via `staged_calendar` into the I-C1-4 dict shape `state["calendar"]` (`countries`/`add`/`drop` lists, R-E3-3) | LLR-5406.2, LLR-5406.3 |
 | 5 | G2 | app.py | `_setup_cursor_item` (`4358`) | changed: a fourth `calendar` section whose row count is `9 + len(add) + len(drop)` | HLR-5401, LLR-5403.1/.2 |
 | 6 | G2 | app.py | `action_setup_section` (`4373`) | changed: cycle `% 4` | LLR-5401.3 |
 | 7 | G2 | app.py | `action_setup_toggle` (`4448`) | changed: `space` on a country row flips it; a no-op on every other calendar row | LLR-5403.1, LLR-5403.2 |
-| 8 | G2 | app.py | `action_setup_add` (`4471`) + new `_on_setup_date_added` (the prompt handler) | changed + new: `a` on a date group opens a date `TextPrompt`; the handler runs `read_date_word`, the limits and the refusal | LLR-5404.1–.3, LLR-5404.5, LLR-5405.1–.3 |
+| 8 | G2 | app.py | `action_setup_add` (`4471`) + new `_on_setup_date_added` (the prompt handler) | changed + new: `a` on a date group opens a date `TextPrompt`; the handler runs `read_date_word`, the limits (full-list first, R-E3-5) and the refusal | LLR-5404.1–.3, LLR-5404.5, LLR-5405.1–.3 |
 | 9 | G2 | app.py | `action_setup_remove` (`4509`) | changed: `x` on a date row removes it | LLR-5404.4 |
 | 10 | G2 | app.py | `action_setup_save` (`4294`) | changed: write `settings["calendar"]` via `calendar_setting` | LLR-5406.1, LLR-5406.4 |
-| 11 | G2 | views.py | `render_setup` (`8673`) | changed: the fourth section, its rows in order (with the `counters` place), and the `next off:` preview from the staged state (populated or `none`, drawn but not selectable) | HLR-5401, HLR-5402, HLR-5407 |
+| 11 | G2 | views.py | `render_setup` (`8673`) | changed: the fourth section, its rows in order (with the `counters` place drawn inert as `counters   calendar days`, R-E1-33), and the `next off:` preview from the staged state — up to five within the next 366 days, `next off: none` when none, today read through the `models.date` seam, drawn but not selectable (R-E3-2, R-E3-4) | HLR-5401, HLR-5402, HLR-5407 |
 | 12 | G2 | app.py | `action_setup_edit` (`4381`) | changed: in the `calendar` section, `↵` on a country row runs the toggle, on a date-group row opens the date prompt, and on the `working days`/date rows does nothing | LLR-5403.3 |
 
 **Count:** 12 slice units in 4 source files (`views.py`, `app.py`, `models.py`, `dates.py`), split
@@ -411,13 +431,14 @@ inside the existing actions, and the `↵` branch in `action_setup_edit` (R-E1-2
 
 ## 7. Counts
 
-8 HLR, 30 LLR, 5 AT, 30 TC (TC-5501..5503, 5506..5513, 5516..5523, 5526..5534, 5536..5537); 4
+8 HLR, 31 LLR, 5 AT, 31 TC (TC-5501..5503, 5506..5513, 5516..5523, 5526..5535, 5536..5537); 4
 source files.
 
 ## 8. Rulings applied
 
-R-E1-1, R-E1-2, R-E1-3, R-E1-4, R-E1-5, R-E1-6, R-E1-7, and from the drafts' open questions
-R-E1-22, R-E1-23, R-E1-24, R-E1-25, R-E1-26, R-E1-31 (see `00-e1-rulings.md`).
+R-E1-1, R-E1-2, R-E1-3, R-E1-4, R-E1-5, R-E1-6, R-E1-7, R-E1-22, R-E1-23, R-E1-24, R-E1-25,
+R-E1-26, R-E1-31, R-E1-33 (see `00-e1-rulings.md`), and the E3 rulings R-E3-1, R-E3-2, R-E3-3,
+R-E3-4, R-E3-5 (see `00-e3-rulings.md`).
 
 ## 9. Open questions — resolved by the rulings
 

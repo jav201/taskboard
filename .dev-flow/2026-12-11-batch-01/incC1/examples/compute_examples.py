@@ -45,10 +45,12 @@ def next_off(codes, n=5):
 def _next_off_with(codes, add, drop, n=5):
     hol = (national(codes) | set(add)) - set(drop)
     out, d = [], TODAY
-    while len(out) < n:
+    for _ in range(366):                       # bounded to the 366-day window (R-E3-2)
         d += timedelta(days=1)
         if is_off(d, hol):
             out.append(d)
+            if len(out) == n:
+                break
     return [mon_d(x) for x in out]
 
 
@@ -108,6 +110,11 @@ for iso, on in (("2027-10-03", ("MX", "US", "DE")),
 # date each move the preview
 o["next_off_add_2026_12_28"] = _next_off_with(("MX", "US"), {date(2026, 12, 28)}, set())
 o["next_off_drop_2026_12_25"] = _next_off_with(("MX", "US"), set(), {date(2026, 12, 25)})
+
+# the "fewer than five" preview (R-E3-2): every country off, one added weekday
+# date — exactly one non-weekend day is off in the next 366 days, so the line
+# lists that one date and nothing else
+o["next_off_fewer"] = _next_off_with((), {date(2027, 3, 4)}, set())
 
 # date-row / notice formats (LLR-5402.3/.4, LLR-5405.2)
 o["fmt_jan_28_2027"] = mon_d_yyyy(date(2027, 1, 28))
