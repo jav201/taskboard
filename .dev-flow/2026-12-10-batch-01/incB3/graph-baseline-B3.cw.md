@@ -12,7 +12,7 @@ func: pure; the moved task's dates shift by the deltas in calendar days (an unda
 module: taskboard/models.py
 examples: predecessor due 12-10 moved +1 → dependent 12-11..12-14 becomes 12-12..12-15 (a Saturday start)
 
-App.action_due_bump
+TaskboardApp.action_due_bump
 req: LLR-009.1, LLR-604.2
 in: TaskboardApp self; int delta
 out: None
@@ -20,7 +20,7 @@ func: `self._apply_cascade(task, 0, delta)` — one calendar day per press
 module: taskboard/app.py
 examples: due 12-11, `+` → 12-12
 
-App._cascade_toast
+TaskboardApp._cascade_toast
 req: LLR-604.2, LLR-5015.2
 in: TaskboardApp self; Task task; Plan plan; int sd = 0
 out: str toast
@@ -28,7 +28,7 @@ func: the move message on a width ladder; the past-due segment `<project> +<N>d 
 module: taskboard/app.py
 examples: project due 12-11, task due 12-11 `+` → `… +1d past ◆ …`
 
-App._open_board
+TaskboardApp._open_board
 req: LLR-2202.1, LLR-2702.1
 in: TaskboardApp self; bool at_mount = False
 out: bool started
@@ -46,6 +46,6 @@ examples: (TC-5144) end 2026-01-12, due 2026-01-15 → `ends Jan 12 · 3d spare`
 
 ## Edges
 
-App.action_due_bump ──▶ App._apply_cascade
-App._apply_cascade ──▶ plan_move
-App._apply_cascade ──▶ App._cascade_toast
+TaskboardApp.action_due_bump ──▶ TaskboardApp._apply_cascade
+TaskboardApp._apply_cascade ──▶ plan_move
+TaskboardApp._apply_cascade ──▶ TaskboardApp._cascade_toast

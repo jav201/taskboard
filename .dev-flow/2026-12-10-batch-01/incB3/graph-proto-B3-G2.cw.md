@@ -4,7 +4,7 @@ Only the differences from `graph-baseline-B3.cw.md`. Reads I-B3-1 and I-B3-2 fro
 
 ## Nodes
 
-App.action_due_bump
+TaskboardApp.action_due_bump
 req: LLR-5122.1, LLR-5122.2, LLR-5122.3, LLR-5122.4
 in: TaskboardApp self; int delta
 out: None
@@ -15,7 +15,7 @@ examples: (TC-5262) due 12-11, `-` → 12-10; 12-14 → 12-11; 12-13 → 12-11
 examples: (TC-5263) undated, `+` → 12-10; TODAY 12-12 → 12-14
 examples: (TC-5264) milestone 12-11, `+` → start and due 12-14
 
-App._cascade_toast
+TaskboardApp._cascade_toast
 req: LLR-5125.2, LLR-5125.3
 in: TaskboardApp self; Task task; Plan plan; int sd = 0
 out: str toast
@@ -24,7 +24,7 @@ module: taskboard/app.py
 examples: (TC-5292) project due 12-11, task due 12-11 `+` → the message holds `+1 wd past ◆`
 examples: (TC-5293) due 12-11 `+` with one dependent pushed → `(+1 wd)` and `+1 wd each`; (AT-5122) `+4 wd past ◆`
 
-App._announce_working_days
+TaskboardApp._announce_working_days
 req: LLR-5126.1, LLR-5126.2, LLR-5126.3
 in: TaskboardApp self
 out: None
@@ -34,7 +34,7 @@ examples: (TC-5301) a board with no `calendar` → one notice, exact text
 examples: (TC-5302) after open the setting is in memory, the file is byte-identical; after `+` the file holds it
 examples: (TC-5303) reopened → no notice
 
-App._open_board
+TaskboardApp._open_board
 req: LLR-5126.1
 in: TaskboardApp self; bool at_mount = False
 out: bool started
@@ -66,9 +66,9 @@ desc: `plan_finish_text(end, due, cal) -> str`, `cal` required
 
 ## Edges
 
-App.action_due_bump ──▶ add_workdays
-App.action_due_bump ──▶ task_calendar
-App._open_board ──▶ App._announce_working_days
+TaskboardApp.action_due_bump ──▶ add_workdays
+TaskboardApp.action_due_bump ──▶ task_calendar
+TaskboardApp._open_board ──▶ TaskboardApp._announce_working_days
 plan_finish_text ──▶ workdays_between
 plan_finish_callers ──▶ plan_finish_text
 plan_finish_callers ──▶ project_calendar

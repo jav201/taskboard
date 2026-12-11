@@ -22,21 +22,21 @@ examples: a gantt at 196 → the Saturday and Sunday cells
 
 gantt_day_row
 req: HLR-209
-in: GanttAxis ax; date today; object echo
-out: str row
+in: GanttAxis ax; date today; object echo; bool shade_weekends = True
+out: tuple[list[str], dict] rows_and_spans
 func: the day-figure row; reads `ax.weekends()` for the weekend background
 module: taskboard/views.py
 examples: the weekend figures on the weekend background
 
 _gantt_frame
 req: HLR-209, LLR-5012.1
-in: Board board; bool show_archived; str? selected_id; date? today = None; int width = 68; int height = 0
+in: Board board; bool show_archived; str? selected_id; date? today = None; int width = 68; int height = 0; dict? line_map = None; int? tick = None; str? focus = None; str? previous = None; str? pinned_id = None; bool done_rows = False
 out: Text frame
 func: the board gantt; reads `ax.weekends()` for the field's weekend background
 module: taskboard/views.py
 examples: Saturday and Sunday cells shaded
 
-App._announce_working_days
+TaskboardApp._announce_working_days
 req: LLR-5126.1, LLR-5126.2, LLR-5126.3
 in: TaskboardApp self
 out: None

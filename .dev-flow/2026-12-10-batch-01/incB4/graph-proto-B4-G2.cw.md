@@ -14,21 +14,21 @@ examples: (TC-5341) TODAY 2027-01-27, the board calendar (MX, US), 196 columns �
 
 gantt_day_row
 req: LLR-5134.1
-in: GanttAxis ax; date today; object echo; Calendar? cal = None
-out: str row
+in: GanttAxis ax; date today; object echo; bool shade_weekends = True; Calendar? cal = None
+out: tuple[list[str], dict] rows_and_spans
 func: CHANGED: passes `cal` to `ax.weekends(cal)`
 module: taskboard/views.py
 examples: (AT-5133) the 2027-02-01 day figure sits on the weekend background
 
 _gantt_frame
 req: LLR-5134.1
-in: Board board; bool show_archived; str? selected_id; date? today = None; int width = 68; int height = 0
+in: Board board; bool show_archived; str? selected_id; date? today = None; int width = 68; int height = 0; dict? line_map = None; int? tick = None; str? focus = None; str? previous = None; str? pinned_id = None; bool done_rows = False
 out: Text frame
 func: CHANGED: `cal = board_calendar(board)`; `ax.weekends(cal)` and `gantt_day_row(…, cal=cal)`
 module: taskboard/views.py
 examples: (AT-5133) key `1`, TODAY 2027-01-27, 196x62 → the 2027-02-01 column has the weekend background
 
-App._announce_working_days
+TaskboardApp._announce_working_days
 req: LLR-5135.1, LLR-5135.2
 in: TaskboardApp self
 out: None
