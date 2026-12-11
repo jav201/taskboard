@@ -34,7 +34,7 @@ from . import history
 from .dates import Calendar, last_workday_on_or_before, workdays_between
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
-                     critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
+                     board_calendar, critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
                      open_predecessors, parse_iso, present_order, project_calendar, project_end,
                      unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
@@ -2356,14 +2356,20 @@ class GanttAxis:
             d += timedelta(days=1)
         return out
 
-    def weekends(self) -> frozenset[int]:
-        """The field cells whose days are all Saturday or Sunday, while a cell
-        is at most a day (k <= 1); none at coarser scales, where a cell mixes
-        weekdays and weekend."""
+    def weekends(self, cal: Calendar | None = None) -> frozenset[int]:
+        """The field cells whose days are all non-working, while a cell is at
+        most a day (k <= 1); none at coarser scales, where a cell mixes working
+        and non-working days. With `cal`, a non-working day is any the calendar
+        names — a holiday shades like a weekend (LLR-5134.1); without it, only
+        Saturday and Sunday (the presentation seats keep today's output)."""
         if self.k > 1:
             return frozenset()
+
+        def off(d: date) -> bool:
+            return not cal.is_workday(d) if cal is not None else d.weekday() >= 5
+
         return frozenset(x for x in range(self.w)
-                         if all(d.weekday() >= 5 for d in self.days_in(x)))
+                         if all(off(d) for d in self.days_in(x)))
 
     def guides(self) -> frozenset[int]:
         """The calendar ruled through the ground: Mondays while a week is at
@@ -3335,13 +3341,16 @@ def _ruler_cell(ch: str, key: str, bold: bool = False, reverse: bool = False) ->
 
 
 def gantt_day_row(ax: GanttAxis, today: date, echo, *,
-                  shade_weekends: bool = True) -> tuple[list[str], dict]:
+                  shade_weekends: bool = True,
+                  cal: Calendar | None = None) -> tuple[list[str], dict]:
     """The day row's field cells (markup, one per cell) and what was placed.
 
     Layers, in order: the echo, then each tick where it and one blank either
     side are free (a tick ends on its own cell at the right edge), then the
     today rule where today's column is still blank — or today's tick, lit.
-    The presentation passes `shade_weekends=False`: its field shades none."""
+    The presentation passes `shade_weekends=False`: its field shades none.
+    `cal`, when given, shades the cells whose days are all non-working days of
+    the calendar (a holiday like a weekend, LLR-5134.1)."""
     w = ax.w
     glyph: list = [None] * w
     owner = [""] * w
@@ -3388,7 +3397,7 @@ def gantt_day_row(ax: GanttAxis, today: date, echo, *,
             for d, _x, p in meta["ticks"]:
                 if p is not None and p <= tc < p + len(str(d.day)):
                     write(p, str(d.day), "accent", "tick", True)
-    guides, weekends = ax.guides(), ax.weekends()
+    guides, weekends = ax.guides(), ax.weekends(cal)
     out = []
     for x in range(w):
         if glyph[x] is None:
@@ -3671,7 +3680,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
                         body_rows, focus, previous,
                         gantt_group_key(board, pinned_t) if pinned_t else None, done_rows)
     ax = gantt_axis(field_w, today, *gantt_window(groups, today))
-    guides, weekends = ax.guides(), ax.weekends()
+    cal = board_calendar(board)
+    guides, weekends = ax.guides(), ax.weekends(cal)
     chain = set(critical_chain(board)) if board.chain_shown() else set()
     sel = board.task_by_id(selected_id) if selected_id else None
     drawn: set[str] = set()
@@ -3719,7 +3729,7 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     if echo is not None:
         drawn.add("selected")
     mcells = gantt_month_row(ax, today, marks)
-    dcells, dmeta = gantt_day_row(ax, today, echo)
+    dcells, dmeta = gantt_day_row(ax, today, echo, cal=cal)
     if sel_p is not None:
         tag = "◆ dates · " if label_w >= 16 else "◆ "
         name = fit(sel_p.name, max(0, label_w - 1 - len(tag)))

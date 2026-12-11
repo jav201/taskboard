@@ -16,11 +16,16 @@ from textual.widgets import Button, Checkbox, Input, OptionList, Select
 
 import kg_board
 from taskboard.app import TaskboardApp
-from taskboard.dates import Calendar, add_workdays
+from taskboard.dates import national_holidays, Calendar, add_workdays
 
 RENUMBER = "seen_view_renumber_2026_07"
 
-_CAL = Calendar()
+# the product's default calendar (I-B4-1): Monday to Friday minus the national holidays
+# of Mexico and the United States in the window around today's year. Re-baselined under
+# HLR-5131 (incB4): a bare Calendar() missed holidays (US MLK Day 2027-01-18 in TC-637),
+# and these boards' dates follow the real today, so the oracle must carry the same set.
+_CAL = Calendar(holidays=national_holidays(("MX", "US"), date.today().year - 1,
+                                           date.today().year + 8))
 
 
 def _wd(off: int, n: int = 1) -> str:

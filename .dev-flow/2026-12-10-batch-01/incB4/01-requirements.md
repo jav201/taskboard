@@ -49,8 +49,9 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md` (R-E1-10..14)
 
 - *The board's holiday set:* the union of the national holidays of its countries, plus its
   `add` dates, minus its `drop` dates.
-- *Notice* (exact, replaces incB3's): `This board now counts working days (Mon–Fri, MX and US
-  holidays off)`.
+- *Notice* (exact, replaces incB3's): `This board now counts working days (Mon–Fri, Mexico
+  and United States holidays off)` (R-E4-13: the house law against second person reads the
+  literal `US` as "us", so the countries are named in full).
 
 TODAY is Wednesday 2026-12-09. Every expected date is in `incB4/examples/examples.json`,
 computed by `examples/compute_examples.py` with `holidays` 0.110.

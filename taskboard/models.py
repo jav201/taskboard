@@ -17,12 +17,14 @@ import tempfile
 import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from uuid import uuid4
 
 from . import history
 from .dates import (Calendar, add_workdays, first_workday_after,
-                    last_workday_on_or_before, workdays_between)
+                    last_workday_on_or_before, national_holidays,
+                    workdays_between)
 
 # --- enumerations (kept as plain strings; validated leniently at the edges) ---
 # THE COLOUR RATION. A project hue NAMES (which project); the app's reserved hues
@@ -2159,11 +2161,69 @@ def project_end(board: Board, project_id: str | None,
 
 
 # --- the per-board / per-task / per-project calendar seam (I-B3-2, R-E3-9) ---
+# incB4: `board_calendar` reads `settings["calendar"]` leniently (I-B4-1) and
+# fills `Calendar.holidays` with the board's holiday set — the national holidays
+# of its countries within the year window, plus its `add` dates, minus its
+# `drop` dates (LLR-5131.1-.4, LLR-5132.1-.3, LLR-5133.1-.6). Today is read
+# through the module's `date`, the house seam every test freezes (R-E3-15). The
+# result is cached by the normalized key (R-E3-19).
+
+HOLIDAY_CODES = ("MX", "US", "DE", "IN", "CZ")
+_MAX_COUNTRIES = 10
+_MAX_DATES = 366
+
+
+def _calendar_codes(raw) -> tuple[str, ...]:
+    """The kept `countries`, lenient and bounded (LLR-5132.1-.3, LLR-5133.2, .3,
+    .5): not a list -> ("MX", "US"); a list -> its first 10 entries that are
+    exact strings among the five codes, de-duplicated in order (`[]` -> none)."""
+    if not isinstance(raw, list):
+        return ("MX", "US")
+    kept: list[str] = []
+    for entry in raw[:_MAX_COUNTRIES]:
+        if isinstance(entry, str) and entry in HOLIDAY_CODES and entry not in kept:
+            kept.append(entry)
+    return tuple(kept)
+
+
+def _calendar_dates(raw) -> tuple[date, ...]:
+    """The kept `add`/`drop` dates, lenient and bounded (LLR-5133.4-.6): not a
+    list -> none; else the first 366 entries that are strings
+    `date.fromisoformat` reads, everything else skipped."""
+    if not isinstance(raw, list):
+        return ()
+    kept: list[date] = []
+    for entry in raw[:_MAX_DATES]:
+        if isinstance(entry, str):
+            try:
+                kept.append(date.fromisoformat(entry))
+            except ValueError:
+                pass
+    return tuple(kept)
+
+
+@lru_cache(maxsize=None)
+def _board_holidays(codes: tuple[str, ...], add: tuple[date, ...],
+                    drop: tuple[date, ...], year: int) -> frozenset[date]:
+    """The board's holiday set, cached by the NORMALIZED key (tuples of the kept
+    entries plus the year, never the raw JSON lists — R-E3-19)."""
+    return (national_holidays(codes, year - 1, year + 8) | set(add)) - set(drop)
+
+
 def board_calendar(board: Board) -> Calendar:
-    """The board's working-day calendar: Monday to Friday on every board in
-    incB3 (the stored `calendar` setting is not read yet, R-E1-7); incB4 fills
-    the holidays."""
-    return Calendar()
+    """The board's working-day calendar (I-B3-2): Monday to Friday, plus the
+    board's holiday set read leniently from `settings["calendar"]` (I-B4-1).
+    The weekend stays {5, 6} — incB5's dialog is the first reader of `weekend`
+    (R-E1-7)."""
+    setting = board.settings.get("calendar")
+    if not isinstance(setting, dict):
+        codes, add, drop = ("MX", "US"), (), ()   # the default (LLR-5133.1)
+    else:
+        codes = _calendar_codes(setting.get("countries"))
+        add = _calendar_dates(setting.get("add"))
+        drop = _calendar_dates(setting.get("drop"))
+    today = date.today()
+    return Calendar(holidays=_board_holidays(codes, add, drop, today.year))
 
 
 def task_calendar(board: Board, task: Task) -> Calendar:

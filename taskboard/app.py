@@ -2794,16 +2794,17 @@ class TaskboardApp(App):
         return True
 
     def _announce_working_days(self) -> None:
-        """Say ONCE that this board now counts Monday to Friday as working days
-        (LLR-5126.1-.3). A board whose settings hold no `calendar` entry gets the
-        notice, and the entry is set in memory — nothing is written now, so the
-        read-only open stays read-only (R-E1-7); the board's next save stores it.
-        Runs BEFORE the renumbering notice so that a renumber save on open also
-        stores the setting and the notice cannot recur (R-E3-13)."""
+        """Say ONCE that this board now counts working days, naming the default
+        holiday countries (LLR-5135.1-.2). A board whose settings hold no
+        `calendar` entry gets the notice, and the entry is set in memory —
+        nothing is written now, so the read-only open stays read-only (R-E1-7);
+        the board's next save stores it. Runs BEFORE the renumbering notice so
+        that a renumber save on open also stores the setting and the notice
+        cannot recur (R-E3-13)."""
         if "calendar" in self.board.settings:
             return
-        self.board.settings["calendar"] = {"weekend": [5, 6]}
-        self.notify("This board now counts working days (Mon–Fri)",
+        self.board.settings["calendar"] = {"weekend": [5, 6], "countries": ["MX", "US"]}
+        self.notify("This board now counts working days (Mon–Fri, Mexico and United States holidays off)",
                     title="Calendar", severity="information", markup=False)
 
     def _announce_renumbering(self) -> None:
