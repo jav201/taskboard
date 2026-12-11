@@ -210,6 +210,24 @@ async def test_TC_5293_the_shift_amounts_read_working_days(frozen, tmp_path):
         assert "(+3d)" not in said, said
 
 
+async def test_TC_5293_a_start_only_lead_reads_working_days(frozen, tmp_path):
+    """LLR-5125.3 (E5-B3-1, MAJOR, fixed): when only the start moves, the lead's amount
+    is the working-day move of the start — `(+1 wd)` for a start moved from Friday
+    12-11 to Monday 12-14 — never the calendar delta `(+3d)`. The plan comes from
+    `plan_move` under `flag` (the start-only path the `m` replay and a flagged
+    conflict reach); the toast is the app's own `_cascade_toast`."""
+    models = importlib.import_module("taskboard.models")
+    b = _board(tmp_path, [_task("P", "s", start="2026-12-11", due="2026-12-18")])
+    app = _app(b)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await pilot.pause()
+        task = app.board.task_by_id("s")
+        plan = models.plan_move(app.board, "s", 3, 0, "flag", date(2026, 12, 9))
+        said = app._cascade_toast(task, plan, 3)
+        assert "starts" in said and "(+1 wd)" in said, said
+        assert "(+3d)" not in said, said
+
+
 # =========================================================================== #
 # HLR-5126 — the one-time notice (LLR-5126.1–.3)
 # =========================================================================== #

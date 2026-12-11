@@ -3940,7 +3940,7 @@ class TaskboardApp(App):
             title = task.title if title_w is None else fit(task.title, title_w).rstrip()
             moved_due = nd is not None and plan.shift[task.id] != 0
             lead = (f"▌{title} due {_md(nd)} ({plan.lead_wd:+d} wd)" if moved_due
-                    else f"▌{title} starts {_md(plan.moved[task.id][0])} ({sd:+d}d)")
+                    else f"▌{title} starts {_md(plan.moved[task.id][0])} ({plan.lead_wd:+d} wd)")
             segs = [lead]
             mid = clause(names_w)
             if mid:

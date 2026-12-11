@@ -271,7 +271,7 @@ TODAY for every threshold is Wednesday 2026-12-09 unless stated. Every expected 
     `at_5122_chain`: over 3 before, 4 after; R-E3-8);
   - one `u` restores all three.
   - Covers LLR-5123.1, .4 and LLR-5125.1–.3.
-- **AT-5123** — the gap. Fixture F of incA2 at 196x62, keys `1`, `4` and `6`: every `ends`
+- **AT-5123** — the gap. Fixture F of incA2 at 196x62, keys `3`, `4` and `6` (E5-B3-4: `1` is the lanes view, which draws no `ends` fact): every `ends`
   text carries `wd`; Portal reads `ends Jan 12 · 3 wd spare` (Jan 12 Monday to Jan 15
   Thursday). Covers LLR-5124.1, .2.
 - **AT-5124** — the notice. A board without `calendar` opened:

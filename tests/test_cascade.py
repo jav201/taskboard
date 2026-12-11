@@ -51,7 +51,9 @@ def test_TC_618_push_delta_moves_the_added_overlap_never_the_strict_repair():
     """TC-618 (LLR-604.1): tm2 +3 pushes tm3 +1 wd and tm4 +1 wd (the added
     overlap in working days), tm5 untouched (7d of slack); strict push on the
     same move slips the project past its due — the contrast the verdict
-    rejected. RED on base: plan_move does not exist.
+    rejected. RED on the incB3 base: the calendar-day shift moves tm3 and tm4 by
+    3 days, not 1 working day (E5-B3-5; the original batch-zero RED was "plan_move
+    does not exist").
     Re-baselined under HLR-5123 (incB3): the dependents' push amount is in
     working days (R-E1-6); the moved task itself still moves by the calendar
     delta, and `plan.conflicts` stays in calendar days."""
