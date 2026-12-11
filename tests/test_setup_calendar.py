@@ -665,7 +665,10 @@ def test_TC_5535_a_sparse_calendar_lists_fewer_than_five(frozen):
     base: no preview."""
     ex = _examples()
     text = _render_setup(_state(countries=(), add=["2027-03-04"]))
-    assert _preview(ex, "next_off_fewer") in text
+    # the WHOLE preview line, so padding it with filler dates turns this RED (mutant NC-5407.5
+    # survived a substring check in the first battery)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip().startswith("next off:")]
+    assert lines == [_preview(ex, "next_off_fewer")], lines
 
 
 # =========================================================================== #

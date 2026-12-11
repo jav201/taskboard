@@ -96,3 +96,16 @@ suites for low memory.
 - incC3: HLR-5421.., AT-542n.
 - incC4: HLR-5431.., AT-543n.
 - Test cases: TC-55nn and TC-56nn.
+
+## Owner decisions during the batch
+
+- 2026-12-11, after the capture-pad page (asked again by AskUserQuestion, all four
+  calendar items "sin decidir" on the page): **"Con tus recomendaciones"**, so:
+  - incC4's echo is A, on the field's border, with examples in the empty field;
+  - the Setup section is as in the mock;
+  - Q1: working-day counters write `wd` (R-E1-10 confirmed);
+  - Q2: the reports stay in calendar days for now (R-E1-9 confirmed);
+  - Q3: the board's own dates apply to the board's team only (R-E1-15 confirmed);
+  - Q4: the task dialog's first `Team` option is `Default` (R-E1-16 confirmed).
+- The capture-pad round's three variants were all rejected (`prototypes/capture_pad/BRIEF.md`,
+  § Verdict). The pad is out of this batch's scope, as before.

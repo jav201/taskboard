@@ -1,0 +1,166 @@
+mutant-run: 31 mutants from the planned E1 negative controls (incC1, batch 2026-12-11-batch-01)
+
+NC-5401.1 [taskboard/views.py] TC_5501: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5501_the_header_names_four_sections
+    1 failed, 30 deselected in 0.53s
+
+NC-5401.2 [taskboard/views.py] TC_5502: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5502_the_calendar_section_follows_roster
+    1 failed, 30 deselected in 0.34s
+
+NC-5401.3 [taskboard/app.py] TC_5503: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5503_tab_cycles_four_sections - ...
+    1 failed, 30 deselected in 0.83s
+
+NC-5402.1 [taskboard/views.py] TC_5506: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5506_the_working_days_row_is_mon_fri
+    1 failed, 30 deselected in 0.38s
+
+NC-5402.2 [taskboard/views.py] TC_5507: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5507_country_rows_show_names_in_order
+    1 failed, 30 deselected in 0.33s
+
+NC-5402.3 [taskboard/views.py] TC_5508: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5508_own_days_off_rows_are_mon_d_yyyy
+    1 failed, 30 deselected in 0.34s
+
+NC-5402.4 [taskboard/views.py] TC_5509: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5509_not_a_day_off_rows_are_mon_d_yyyy
+    1 failed, 30 deselected in 0.32s
+
+NC-5402.5 [taskboard/views.py] TC_5510: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5510_the_dropped_row_tags_the_first_on_country
+    1 failed, 30 deselected in 0.34s
+
+NC-5403.1 [taskboard/app.py] TC_5511: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5511_space_flips_a_country - Ass...
+    1 failed, 30 deselected in 0.66s
+
+NC-5403.2 [taskboard/app.py] TC_5512: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5512_space_is_inert_off_a_country_row
+    1 failed, 30 deselected in 0.56s
+
+NC-5403.3 [taskboard/app.py] TC_5513: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5513_enter_aliases_space_and_add
+    1 failed, 30 deselected in 0.54s
+
+NC-5404.1 [taskboard/app.py] TC_5516: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5516_a_on_a_date_group_opens_a_prompt
+    1 failed, 30 deselected in 0.77s
+
+NC-5404.2 [taskboard/app.py] TC_5517: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5517_a_valid_date_word_stages_the_date
+    1 failed, 30 deselected in 3.43s
+
+NC-5404.3 [taskboard/app.py] TC_5518: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5518_cancel_or_empty_stages_nothing
+    1 failed, 30 deselected in 0.67s
+
+NC-5404.4 [taskboard/app.py] TC_5519: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5519_x_removes_a_date_row - asse...
+    1 failed, 30 deselected in 0.77s
+
+NC-5404.5 [taskboard/app.py] TC_5520: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5520_a_non_date_word_refuses_in_place
+    1 failed, 30 deselected in 3.40s
+
+NC-5405.1 [taskboard/app.py] TC_5521: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5521_a_full_list_refuses_the_notice
+    1 failed, 30 deselected in 0.43s
+
+NC-5405.2 [taskboard/app.py] TC_5522: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5522_an_already_listed_date_notices_and_changes_nothing
+    1 failed, 30 deselected in 1.00s
+
+NC-5405.3 [taskboard/app.py] TC_5523: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5523_adding_the_other_lists_date_moves_it
+    1 failed, 30 deselected in 0.40s
+
+NC-5406.1 [taskboard/app.py] TC_5526: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5526_edits_stage_until_save - As...
+    1 failed, 30 deselected in 0.79s
+
+NC-5406.2 [taskboard/models.py] TC_5527: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5527_no_calendar_stages_the_default
+    1 failed, 30 deselected in 0.26s
+
+NC-5406.3 [taskboard/models.py] TC_5528: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5528_a_hostile_calendar_entry_stages_leniently
+    1 failed, 30 deselected in 0.26s
+
+NC-5406.4 [taskboard/models.py] TC_5529: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5529_save_writes_the_calendar_entry
+    1 failed, 30 deselected in 0.23s
+
+NC-5406.5 [taskboard/app.py] TC_5530: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5530_esc_discards_and_writes_nothing
+    1 failed, 30 deselected in 0.91s
+
+NC-5407.1 [taskboard/views.py] TC_5531: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5531_the_preview_lists_the_next_five_non_weekend_days_off
+    1 failed, 30 deselected in 0.36s
+
+NC-5407.2 [taskboard/views.py] TC_5532: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5532_the_preview_reads_the_staged_state
+    1 failed, 30 deselected in 0.31s
+
+NC-5407.3 [taskboard/views.py] TC_5533: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5533_the_empty_preview_reads_none
+    1 failed, 30 deselected in 0.30s
+
+NC-5407.4 [taskboard/app.py] TC_5534: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5534_the_preview_is_not_selectable
+    1 failed, 30 deselected in 0.56s
+
+NC-5407.5 [taskboard/views.py] TC_5535: SURVIVED (exit 0)
+    .                                                                        [100%]
+    1 passed, 30 deselected in 0.31s
+
+NC-5408.1 [taskboard/app.py] TC_5536: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5536_all_countries_off_is_allowed
+    1 failed, 30 deselected in 0.73s
+
+NC-5408.2 [taskboard/models.py] TC_5537: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5537_names_on_screen_codes_in_the_file
+    1 failed, 30 deselected in 0.59s
+
+totals: KILLED=30 SURVIVED=1 TIMEOUT=0 ANCHOR-MISSING=0
+== ruled re-run (conductor, Opus 5.5): NC-5407.5 survived the first pass because TC-5535 checked a substring; TC-5535 now asserts the whole preview line. Same mutant, scratch copy of the integrated tree + the strengthened test:
+mutant-run: 1 mutants from the planned E1 negative controls (incC1, batch 2026-12-11-batch-01)
+
+NC-5407.5 [taskboard/views.py] TC_5535: KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_setup_calendar.py::test_TC_5535_a_sparse_calendar_lists_fewer_than_five
+    1 failed, 30 deselected in 0.51s
+
+totals: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0verdict after the ruling: KILLED. Battery: 31/31 killed.
