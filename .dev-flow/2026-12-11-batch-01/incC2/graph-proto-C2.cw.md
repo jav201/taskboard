@@ -116,6 +116,62 @@ func: CHANGED: gains `board`; `done Nd ago` / `Nd ago` → `done Nwd ago` / `Nwd
 module: taskboard/views.py
 examples: (TC-5573) stamp 2026-12-04, workdays → `done 5wd ago` and `5wd ago`
 
+milestone_mark
+req: LLR-5413.1, LLR-5413.2, LLR-5414.2
+in: Task task; Board board; date today
+out: tuple[str glyph, str style, str chip]
+func: CHANGED (R-E5-1): the late chip counts `counter_days(today, due, board, task)` and writes the unit — `▲Nwd` in a working-day mode, `▲Nd` byte-identical in calendar mode; the reached `✓` and the empty chip are unchanged. THE seat both painted sites read — `gantt_milestone_row` pass 3 (the gantt milestone lane) and `action_milestone_toggle`'s toast — so neither of them changes
+module: taskboard/views.py
+examples: (TC-5576) late 2026-12-04, workdays → `▲5wd`; (TC-5579) late 2026-12-04, calendar → `▲7d`
+
+gantt_milestone_row
+req: LLR-5413.1, LLR-5413.2, LLR-5414.2
+in: tuple[Task, ...] lane; str? selected_id; Board board; GanttAxis ax; date today
+out: list[tuple[str, str]] cells
+func: existing (Inc MR-a): the milestone lane's field; its pass 3 paints the lead's `milestone_mark` chip in `over` when it starts with `▲` — the painted site R-E5-1 names, unchanged because the seat it reads now counts in the unit
+module: taskboard/views.py
+examples: (TC-5576) a late milestone due 2026-12-04, workdays → the lane holds `▲5wd`; (TC-5579) calendar → `▲7d`
+
+TaskboardApp.action_milestone_toggle
+req: LLR-5413.1, LLR-5413.2, LLR-5414.2
+in: TaskboardApp self
+out: None
+func: existing: the `M` toast interpolates `milestone_mark(task, self.board, today)`'s chip as ` · {chip}` when it starts with `▲` — R-E5-1's second site, unchanged because the seat it reads now counts in the unit
+module: taskboard/app.py
+examples: (TC-5577) `M` on a task due 2026-12-04, workdays → the toast says `▲5wd`; (TC-5579) calendar → `▲7d`
+
+lane_facts
+req: LLR-5413.2, LLR-5414.2
+in: Board board; date today; str name; str hue; str status; str? due_date; list[Task] rows; * str? start_date = None
+out: LaneFacts lane
+func: CHANGED (R-E5-2): `LaneFacts` gains a `board` field (default `None`) and `lane_facts` sets it, so the swimlanes' counter seats reach the board's unit; the calendar-day `due_in`/`start_in`/`worst` fields are unchanged — they still drive the ranking, the field geometry and the sediment scale
+module: taskboard/views.py
+examples: (TC-5578) a lane of a workdays board → `lane.board` is that board, so `pressure_chip`, `_grid_c_hub` and `lead_band` count in `wd`; (R-E4-2) a `LaneFacts` built without a board → calendar days
+
+pressure_chip
+req: LLR-5413.1, LLR-5413.2, LLR-5414.2
+in: LaneFacts lane; date? today = None
+out: tuple[str text, str tone]
+func: CHANGED (R-E5-2): gains an optional `today`; the lane's own due and its worst late task count `counter_days(..., lane.board, task)` and write the unit — `▲Nwd` / `+Nwd` / `Nwd` — and a working-day count of 0 paints `today` (R-E1-11); `today=None` or a lane with no board keeps the calendar-day fields (R-E4-2), so calendar mode stays byte-identical
+module: taskboard/views.py
+examples: (TC-5578) worst late 2026-12-04, workdays → `▲5wd`; a lane due Saturday 2026-12-12, workdays → `today`; (TC-5579) worst late 2026-12-04, calendar → `▲7d`
+
+_grid_c_hub
+req: LLR-5413.1, LLR-5413.2, LLR-5414.2
+in: LaneFacts lane; date today
+out: tuple[str hub, int? days]
+func: CHANGED (R-E5-2): the hub's `▲Nd` counts `counter_days(today, due, lane.board, nxt)` and writes the unit; the returned offset stays calendar days (the sediment bar's scale)
+module: taskboard/views.py
+examples: (TC-5578) next due 2026-12-04, workdays → `Dec 4 ▲5wd ·1`; (TC-5579) calendar → `Dec 4 ▲7d ·1`
+
+lead_band
+req: LLR-5413.1, LLR-5413.2, LLR-5414.2
+in: LaneFacts lane; FieldGeo geo; date today; int inner; int prof; int phase = 0; Board? board = None
+out: list[Row] rows
+func: CHANGED (R-E5-2): the tail's `▲Nd` counts `counter_days(today, due, lane.board, worst)` and writes the unit, and `today` reaches `pressure_chip` for the head's chip
+module: taskboard/views.py
+examples: (TC-5578) worst late 2026-12-04, workdays → the tail reads `▲5wd`; (TC-5579) calendar → `▲7d`
+
 project_calendar
 req: LLR-5415.2
 in: Board board; str project_id
@@ -234,6 +290,13 @@ gantt_milestone_chip ──▶ counter_days
 _present_due ──▶ counter_days
 _agenda_when ──▶ counter_days
 _rail_cells ──▶ counter_days
+milestone_mark ──▶ counter_days
+gantt_milestone_row ──▶ milestone_mark
+TaskboardApp.action_milestone_toggle ──▶ milestone_mark
+pressure_chip ──▶ counter_days
+_grid_c_hub ──▶ counter_days
+lead_band ──▶ counter_days
+lead_band ──▶ pressure_chip
 counter_days ──▶ counter_mode
 counter_days ──▶ workdays_between
 counter_days ──▶ last_workday_on_or_before

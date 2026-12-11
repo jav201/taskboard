@@ -379,9 +379,10 @@ def _link_tokens(task: Task, board: Board,
 CARD_TITLE_FLOOR = 6
 
 
-def _counter_unit(board: Board) -> str:
+def _counter_unit(board: Board | None) -> str:
     """`wd` in either working-day mode, `d` in calendar mode (R-E1-10). The
-    calendar mode stays byte-identical to today."""
+    calendar mode stays byte-identical to today. A lane that carries no board
+    (an R-E4-2 old caller) reads `d`, like `counter_mode` reads no settings."""
     return "d" if counter_mode(board) == "calendar" else "wd"
 
 
@@ -962,6 +963,7 @@ class LaneFacts(NamedTuple):
     due_in: int | None
     start_in: int | None
     worst: int
+    board: Board | None = None
 
     @property
     def resting(self) -> bool:
@@ -997,7 +999,7 @@ def lane_facts(board: Board, today: date, name: str, hue: str, status: str,
         total=len(rows),
         today_n=sum(1 for t in open_ if parse_iso(t.due_date) == today),
         high=sum(1 for t in open_ if t.priority == "high"),
-        due_in=due_in, start_in=start_in, worst=worst)
+        due_in=due_in, start_in=start_in, worst=worst, board=board)
 
 
 def lane_pressure(lane: LaneFacts) -> tuple:
@@ -1069,7 +1071,9 @@ def _grid_list_order(lane: LaneFacts) -> list[Task]:
 
 
 def _grid_c_hub(lane: LaneFacts, today: date) -> tuple[str, int | None]:
-    """(hub markup, next-due offset or None) — shared by the whole family."""
+    """(hub markup, next-due offset or None) — shared by the whole family.  The
+    `▲Nd` chip counts in the lane's counter unit (R-E5-2); the returned offset
+    stays calendar days (the sediment bar's scale)."""
     dues = [(parse_iso(t.due_date) - today).days
             for t in lane.open if parse_iso(t.due_date)]
     if not dues:
@@ -1079,7 +1083,8 @@ def _grid_c_hub(lane: LaneFacts, today: date) -> tuple[str, int | None]:
               key=lambda t: parse_iso(t.due_date))
     d = parse_iso(nxt.due_date)
     chip = f"{GRID_MONTHS[d.month - 1]} {d.day}"
-    hub = (c(chip, "over") + c(f" ▲{-days}d", "over") if days < 0
+    n = counter_days(today, d, lane.board, nxt)
+    hub = (c(chip, "over") + c(f" ▲{-n}{_counter_unit(lane.board)}", "over") if days < 0
            else c(chip, "accent" if days == 0 else "mut"))
     return hub + c(f" ·{len(lane.open)}", "dim"), days
 
@@ -1373,20 +1378,41 @@ def lane_titles(lane: LaneFacts, limit: int) -> list[Task]:
     return (dated + undated + put_away)[:max(0, limit)]
 
 
-def pressure_chip(lane: LaneFacts) -> tuple[str, str]:
+def pressure_chip(lane: LaneFacts, today: date | None = None) -> tuple[str, str]:
     """SEVERITY'S ONE SEAT: the `▲Nd` chip, and it is worn by a DATE-DISTANCE.
     A cancelled or completed project is never judged — nothing is expected of
-    it, so nothing about it can be late."""
+    it, so nothing about it can be late.  The distance counts in the lane's
+    counter unit (R-E5-2): the lane's own due and its worst late task read
+    `counter_days` and the unit, and a count of 0 paints `today` as every
+    other due counter does (R-E1-11).  `today=None` — or a lane that carries
+    no board — keeps the calendar-day lane fields (the R-E4-2 default for an
+    old caller), so the calendar mode stays byte-identical."""
+    board = lane.board
+    unit = _counter_unit(board)
+    if board is not None and today is not None:
+        due_in = (counter_days(today, today + timedelta(days=lane.due_in), board)
+                  if lane.due_in is not None else None)
+        worst = max((-counter_days(today, parse_iso(t.due_date), board, t)
+                     for t in lane.late), default=0)
+        if due_in is not None and due_in < 0 and lane.open:
+            worst = max(worst, -due_in)
+    else:
+        due_in, worst = lane.due_in, lane.worst
+    # R-E1-11: a working-day count of 0 is `today` (a due on Saturday read on
+    # Friday); the calendar mode keeps its `+0d` byte for byte.
+    zero = unit == "wd" and due_in == 0
     if lane.closed:
-        return (f"{lane.due_in:+d}d" if lane.due_in is not None else "—"), "dim"
+        if due_in is None:
+            return "—", "dim"
+        return ("today" if zero else f"{due_in:+d}{unit}"), "dim"
     if lane.late:
-        return f"▲{lane.worst}d", "over"
-    if lane.due_in is not None and lane.due_in < 0 and lane.open:
-        return f"▲{-lane.due_in}d", "over"
-    if lane.today_n:
+        return f"▲{worst}{unit}", "over"
+    if due_in is not None and due_in < 0 and lane.open:
+        return f"▲{-due_in}{unit}", "over"
+    if lane.today_n or zero:
         return "today", "accent"
-    if lane.due_in is not None:
-        return f"+{lane.due_in}d", "mut"
+    if due_in is not None:
+        return f"+{due_in}{unit}", "mut"
     return "—", "dim"
 
 
@@ -1834,7 +1860,7 @@ def lead_band(lane: LaneFacts, geo: FieldGeo, today: date, inner: int,
     bank several rows tall, ending in `◆` — its own due date (a class mark when
     a milestone ends the bank, batch 2026-10-24-batch-01) — so the air left
     ABOVE the curve before that diamond is the work that cannot land in time."""
-    chip, chip_key = pressure_chip(lane)
+    chip, chip_key = pressure_chip(lane, today)
     # The head is width-exact by construction, and it sheds from the LEFT of the
     # right-hand block: momentum goes first (it is context), then the open count,
     # and the chip goes last because it is the only one that says anything is
@@ -1874,8 +1900,8 @@ def lead_band(lane: LaneFacts, geo: FieldGeo, today: date, inner: int,
     # otherwise it is the one row that breaks the today line
     if lane.late:
         worst = sorted(lane.late, key=lambda t: parse_iso(t.due_date))[0]
-        d = (today - parse_iso(worst.due_date)).days
-        tok, tid = f"▲{d}d", worst.id
+        n = counter_days(today, parse_iso(worst.due_date), lane.board, worst)
+        tok, tid = f"▲{-n}{_counter_unit(lane.board)}", worst.id
         label = escape(clip(worst.title, max(0, inner - vis(tok) - 4)))
         shown, tone = label, "mut"
     else:
@@ -2712,7 +2738,8 @@ def milestone_mark(task: Task, board: Board, today: date) -> tuple[str, str, str
         return HOLLOW.get(glyph, glyph), style, "✓"
     d = parse_iso(task.due_date)
     if d is not None and d < today:
-        return glyph, style, f"▲{(today - d).days}d"
+        n = counter_days(today, d, board, task)
+        return glyph, style, f"▲{-n}{_counter_unit(board)}"
     return glyph, style, ""
 
 

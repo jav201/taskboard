@@ -60,6 +60,10 @@ The counter sites, verified at file:line on the batch branch (base `d8126ff`):
 | 9 | `_present_due` | `views.py:7230` | `▲3d` / `in 4d` | yes |
 | 10 | `_agenda_when` (all-agenda) | `views.py:8232` | `▲3d` | yes |
 | 11 | `_rail_cells` (kanban rail) | `views.py:6014` (`:6023`, `:6028`) | `done 3d ago` / `3d ago` | yes |
+| 12 | `milestone_mark`'s late chip — the gantt milestone lane and the `M` toast (R-E5-1) | `views.py:2715` (painted `views.py:3052`, `app.py:3617`) | `▲3d` | yes |
+| 13 | `pressure_chip` (swimlanes lead band, R-E5-2) | `views.py:1376` (painted `views.py:1837`) | `▲3d` / `+3d` / `-3d` | yes |
+| 14 | `_grid_c_hub` (lanes grid hub, R-E5-2) | `views.py:1082` (painted `views.py:1092`, `:1171`) | `▲3d` | yes |
+| 15 | the lead band's late tail (R-E5-2) | `views.py:1878` | `▲3d` | yes |
 | — | axis scales, ruler labels | `views.py:2118-2122` | `-Nd` / `today` / `+Nd` | no |
 | — | `urgency` (classifies) | `views.py:506` | overdue/today/week/later | no |
 | — | home `opened Nd ago` | `views.py:8364` (caller `app.py:773`) | `opened 3d ago` | no |
@@ -207,8 +211,10 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
   listed counter as the signed calendar-day difference, byte-identical to today.
   - Threshold: due 2026-12-14 → `+3d`; due 2026-12-25 → `+14d`; age stamp 2026-12-04 → `·7d`;
     due 2026-12-04 → `▲7d` and `7d late`; and the committed golden frames stay byte-identical;
-    5/5.
-  - *NC:* write `wd` in calendar mode → `+3wd` appears: RED. (TC-5561)
+    5/5. E5 fix pass (R-E5-1/R-E5-2): the new seats — the gantt milestone lane's late chip, the
+    milestone-toggle toast, `pressure_chip`, `_grid_c_hub` and the lead tail — stay `▲7d` in
+    calendar mode, and a lane due today still reads its `+0d`; 6/6.
+  - *NC:* write `wd` in calendar mode → `+3wd` appears: RED. (TC-5561, TC-5579)
 - **LLR-5413.2 — State.** While the counter unit is a working-day mode, the system shall count a
   due counter as the working days between the last working day on or before today and the last
   working day on or before the due, and paint `today` when that count is 0.
@@ -237,10 +243,16 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
   - *NC:* keep the `d` unit → `+3d` found: RED. (TC-5571)
 - **LLR-5414.2 — State.** While the counter unit is a working-day mode, the system shall write
   `wd` in place of `d` on the late and ahead chips: the chain-map tiles (both), the gantt due and
-  milestone chips, the present due chip, the all-agenda due chip, and the band milestones.
+  milestone chips, `milestone_mark`'s late chip — on the gantt milestone lane and in the
+  milestone-toggle toast (R-E5-1) — the present due chip, the all-agenda due chip, the band
+  milestones, and the swimlanes' due counters — `pressure_chip`, `_grid_c_hub` and the lead tail
+  (R-E5-2).
   - Threshold (TODAY 2026-12-11, `workdays`): due 12-04 → `▲5wd`; due 12-14 → `in 1wd`; due
-    12-18 → `in 5wd`; milestone fact → ` · 5wd late`; 4/4.
-  - *NC:* keep `▲7d` and `in 3d` → RED. (TC-5572)
+    12-18 → `in 5wd`; milestone fact → ` · 5wd late`; 4/4. E5 fix pass (R-E5-1/R-E5-2): the
+    gantt milestone lane's late chip → `▲5wd`; the milestone-toggle toast → `▲5wd`; and
+    `pressure_chip`, `_grid_c_hub` and the lead tail → `▲5wd`; 5/5. A lane whose own due is
+    Saturday 12-12 reads `today`, never `+0wd` (R-E1-11's example); 1/1.
+  - *NC:* keep `▲7d` and `in 3d` → RED. (TC-5572, TC-5576, TC-5577, TC-5578)
 - **LLR-5414.3 — State.** While the counter unit is a working-day mode, the system shall write
   `wd` in place of `d` on the age tokens: the card age `·Nd` and the kanban rail ages.
   - Threshold (TODAY 2026-12-11, `workdays`): stamp 12-04 → `·5wd`, `done 5wd ago`, `5wd ago`;
@@ -342,9 +354,16 @@ TODAY is Friday 2026-12-11 (frozen). Every expected count and token is in
 | 22 | views.py | `_present_brief` (`7708`) | changed: threads `p.board` to `_present_due` | LLR-5413.2, 5414.2 |
 | 23 | views.py | `_all_label` (`7913`) | changed: threads `g.board` + `project_id` to `_present_due` (the project header) | LLR-5413.2, 5414.2 |
 | 24 | views.py | `_person_when` (`9535`) | changed: threads `board`/`task` to `_agenda_when` | LLR-5413.2, 5414.2 |
+| 25 | views.py | `milestone_mark` (`2700`) | changed: the late chip counts in the unit; `wd` (R-E5-1) — the gantt milestone lane (`3052`) and the milestone-toggle toast (`app.py:3617`) both read this seat, so neither changes | LLR-5413.2, 5414.2 |
+| 26 | views.py | `LaneFacts`/`lane_facts` (`949`/`975`) | changed: `LaneFacts` gains a `board` field (default `None`); `lane_facts` sets it (R-E5-2) | LLR-5413.2, 5414.2 |
+| 27 | views.py | `pressure_chip` (`1376`) | changed: gains an optional `today`; the lane's own due and its worst late task count in the unit, `wd`, and a working-day count of 0 paints `today` (R-E5-2, R-E1-11); `today=None` keeps the calendar-day fields (R-E4-2) | LLR-5413.2, 5414.2 |
+| 28 | views.py | `_grid_c_hub` (`1082`) | changed: the `▲Nd` hub counts in the unit; `wd`; the returned offset stays calendar days (R-E5-2) | LLR-5413.2, 5414.2 |
+| 29 | views.py | `lead_band` (`1878`) | changed: the lead tail `▲Nd` counts in the unit, `wd`, and `today` reaches `pressure_chip` (R-E5-2) | LLR-5413.2, 5414.2 |
 
-**Count:** 24 slice units in 3 source files (`views.py`, `models.py`, `app.py`) — within the
-4-file budget; `dates.py` is not touched (the count lives in `models.py`, R-E1-13).
+**Count:** 29 slice units in 3 source files (`views.py`, `models.py`, `app.py`) — within the
+4-file budget; `dates.py` is not touched (the count lives in `models.py`, R-E1-13). The E5 fix
+pass (R-E5-1, R-E5-2) adds rows 25–29: `milestone_mark`'s late chip and the three swimlanes
+seats were missed by R-E1-9's survey and stay in calendar days until now.
 
 The shared interface (`counter_mode` and `counter_days(a, b, board, task=None, *, project_id=None)`,
 both pure over `board`/`task`/`project_id` plus the existing `Calendar`, `workdays_between`,
@@ -362,6 +381,11 @@ R-E1-8, R-E1-9, R-E1-10, R-E1-11, R-E1-12, R-E1-13, R-E1-21, R-E1-24, R-E1-25, R
 (see `00-e1-rulings.md`); the Setup section and its row order are incC1's (R-E1-3).
 E3 rulings: R-E3-6 (every counter of a project's due passes `project_id`) and E3-C2-1, E3-C2-3,
 E3-C2-4, E3-C2-5, E3-C2-6 (see `00-e3-rulings.md`).
+E5 rulings (`00-e5-rulings.md`): **R-E5-1** — `milestone_mark`'s late chip follows the unit, on
+the gantt milestone lane and in the milestone-toggle toast; **R-E5-2** — the swimlanes' due
+counters (`pressure_chip`, `_grid_c_hub`, the lead tail) follow the unit, through `lane_facts`
+carrying the board. R-E4-2's house rule holds: every new parameter is optional and defaults to
+calendar days.
 
 ## 9. Open questions
 

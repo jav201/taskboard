@@ -4,11 +4,15 @@ Every test case of the increment: TC-5541..5543 (the lenient `counter_mode`
 reader), TC-5551 (the Setup counters row's unit label), TC-5561..5564
 (calendar mode and the working-day count), TC-5571..5575 (the `wd` unit and
 the exclusions), TC-5581..5582 (the calendar each mode counts with) and
-TC-5591..5592 (the cost floor).  Every expected token and count is read from
-`incC2/examples/examples.json` (computed by `examples/compute_examples.py`
-with `holidays` 0.110) — none is retyped by hand and no position/length/width
-is hand-counted (a rendered row is asserted only on the text the product
-itself produces).
+TC-5591..5592 (the cost floor).  The E5 fix pass adds TC-5576..5579, the seats
+R-E1-9's survey missed: `milestone_mark`'s late chip on the gantt milestone
+lane and in the milestone-toggle toast (R-E5-1), and the swimlanes'
+`pressure_chip`, `_grid_c_hub` and lead tail (R-E5-2).  Every expected token
+and count is read from `incC2/examples/examples.json` (computed by
+`examples/compute_examples.py` with `holidays` 0.110) or re-derived here by
+`_gap_law` — none is retyped by hand and no position/length/width is
+hand-counted (a rendered row is asserted only on the text the product itself
+produces).
 
 Layer split: `counter_mode`, `counter_days` and the counter sites
 (`reldue_token`, `date_chip`, `card_cell`, `_due_fact`, `band_milestone_facts`,
@@ -37,8 +41,9 @@ and `tests/test_holidays_app.py` do.
 from __future__ import annotations
 
 import importlib
+import inspect
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -218,6 +223,86 @@ def _render_setup(state, width=80) -> str:
     views = _views()
     return views.render_setup(state, SimpleNamespace(label=None),
                               width=width).plain
+
+
+def _lane(board, name="P"):
+    """The `LaneFacts` `lanes_of` builds for the named project."""
+    views = _views()
+    return next(ln for ln in views.lanes_of(board, False, TODAY)
+                if ln.name == name)
+
+
+def _pressure_chip(lane, today):
+    """`pressure_chip`'s text, adapting to the pre-fix (no `today`) signature."""
+    views = _views()
+    if "today" in inspect.signature(views.pressure_chip).parameters:
+        return views.pressure_chip(lane, today)[0]
+    return views.pressure_chip(lane)[0]
+
+
+def _grid_hub_plain(lane, today):
+    views = _views()
+    return _plain(views, views._grid_c_hub(lane, today)[0])
+
+
+def _lead_tail_plain(board, lane, today=TODAY):
+    """The lead band's last row (the late-task tail), markup stripped."""
+    views = _views()
+    _lanes, geo, _titles, prof, _wrows = views.swimlane_plan(
+        board, False, today, 80, 24)
+    inner = views._clamp_width(80)
+    rows = views.lead_band(lane, geo, today, inner, prof, 0, board)
+    return _plain(views, rows[-1][0])
+
+
+def _gap_law(a: date, b: date) -> int:
+    """R-E1-11 re-derived HERE, day by day — never the product's
+    `counter_days`: the working days between `back(a)` and `back(b)`, `back`
+    being the last Monday-to-Friday day on or before the date (the `workdays`
+    mode's calendar is the weekend alone, R-E1-12)."""
+    def back(d):
+        while d.weekday() in (5, 6):
+            d -= timedelta(days=1)
+        return d
+    x, y = back(a), back(b)
+    if y < x:
+        return -_gap_law(b, a)
+    return sum(1 for i in range(1, (y - x).days + 1)
+               if (x + timedelta(days=i)).weekday() not in (5, 6))
+
+
+def _milestone_lane_field(board, task, today=TODAY) -> str:
+    """The gantt's milestone lane as painted: `gantt_milestone_row`'s field
+    cells joined (its pass 3 writes the lead's late chip, R-E5-1's seat)."""
+    views = _views()
+    ax = views.GanttAxis(date(2026, 12, 1), 1, 40, today)
+    cells = views.gantt_milestone_row((task,), None, board, ax, today)
+    return "".join(g for g, _ in cells)
+
+
+async def _toggle_toast(tmp_path, mode) -> list[str]:
+    """Every message the `M` milestone-toggle toast says on a board of the given
+    counter unit (`action_milestone_toggle`, app.py's seat of R-E5-1)."""
+    models = _models()
+    app_module = importlib.import_module("taskboard.app")
+    if not hasattr(app_module, "TaskboardApp"):
+        pytest.skip("TaskboardApp is not on this tree")
+    b = models.Board([models.Project(name="P", color="amber", id="P")],
+                     [_task(due="2026-12-04", tid="t04")],
+                     tmp_path / f"toast-{mode}.json")
+    b.settings["migrations"] = {"links": 1}
+    b.settings[app_module.RENUMBER_NOTICE_KEY] = True
+    if mode != "calendar":
+        b.settings["calendar"] = {"counters": mode}
+    b.save()
+    app = getattr(app_module, "TaskboardApp")(board_path=str(b.path),
+                                              team_sync_interval=1e9)
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        app.selected_task_id = "t04"
+        await pilot.press("M")
+        await pilot.pause()
+        return [str(n.message) for n in app._notifications]
 
 
 # =========================================================================== #
@@ -559,3 +644,81 @@ def test_TC_5592_the_perf_floor_holds_with_workdays_holidays(frozen, monkeypatch
     n = ex["far_range"]["n_workdays_holidays_linear"]
     assert f"+{n}wd" in frame.plain
     assert calls["n"] <= 60, calls["n"]
+
+
+# =========================================================================== #
+# E5 fix pass — the missed seats (R-E5-1, R-E5-2)
+# =========================================================================== #
+def test_TC_5576_the_gantt_milestone_lane_late_chip_follows_the_unit(frozen):
+    """R-E5-1 · TC-5576 — `milestone_mark`'s late chip counts in the unit and
+    the gantt milestone lane paints it: `▲5wd` on a `workdays` board.  RED
+    before the fix: the seat and the lane paint `▲7d` whatever the unit."""
+    ex = _examples()
+    views = _views()
+    board = _with_counters(_board(), "workdays")
+    late = _task(due="2026-12-04", milestone=True, tid="m04")
+    board.tasks.append(late)
+    tok = ex["due"]["2026-12-04"]["late_chip"]["workdays"]          # ▲5wd
+    assert tok == f"▲{-_gap_law(TODAY, date(2026, 12, 4))}wd"      # re-derived here
+    assert views.milestone_mark(late, board, TODAY)[2] == tok
+    assert tok in _milestone_lane_field(board, late)
+
+
+async def test_TC_5577_the_milestone_toggle_toast_follows_the_unit(frozen, tmp_path):
+    """R-E5-1 · TC-5577 — the `M` milestone-toggle toast says `▲5wd` on a
+    `workdays` board (app.py's `action_milestone_toggle`, the second site the
+    seat feeds).  RED before the fix: the toast says `▲7d`."""
+    ex = _examples()
+    tok = ex["due"]["2026-12-04"]["late_chip"]["workdays"]          # ▲5wd
+    cal_tok = ex["due"]["2026-12-04"]["late_chip"]["calendar"]      # ▲7d
+    said = await _toggle_toast(tmp_path, "workdays")
+    assert any("is a milestone" in s and tok in s for s in said), said
+    assert not any(cal_tok in s for s in said), said
+
+
+def test_TC_5578_the_swimlane_due_counters_follow_the_unit(frozen):
+    """R-E5-2 · TC-5578 — the swimlanes' `pressure_chip`, `_grid_c_hub` and the
+    lead tail paint the unit on a `workdays` board: a lane whose worst late
+    task and own due are 2026-12-04 reads `▲5wd` at all three seats, and a lane
+    whose own due is Saturday 2026-12-12 reads `today` (R-E1-11's own example),
+    never `+0wd`.  RED before the fix: all three read `▲7d` / `+1d`."""
+    ex = _examples()
+    late = _task(due="2026-12-04", tid="t04")
+    board = _with_counters(_board([late]), "workdays")
+    board.projects[0].due_date = "2026-12-04"
+    lane = _lane(board)
+    tok = ex["due"]["2026-12-04"]["late_chip"]["workdays"]          # ▲5wd
+    assert tok == f"▲{-_gap_law(TODAY, date(2026, 12, 4))}wd"      # re-derived here
+    assert _pressure_chip(lane, TODAY) == tok
+    assert tok in _grid_hub_plain(lane, TODAY)
+    assert tok in _lead_tail_plain(board, lane)
+    # R-E1-11: a due on Saturday read on Friday counts 0 and paints `today`
+    sat = _task(due="2026-12-12", tid="t12")
+    board2 = _with_counters(_board([sat]), "workdays")
+    board2.projects[0].due_date = "2026-12-12"
+    assert _gap_law(TODAY, date(2026, 12, 12)) == 0
+    assert _pressure_chip(_lane(board2), TODAY) == \
+        ex["due"]["2026-12-12"]["due_token"]["workdays"]            # today
+
+
+async def test_TC_5579_the_new_seats_stay_byte_identical_in_calendar_mode(
+        frozen, tmp_path):
+    """R-E5-1/R-E5-2 · TC-5579 — in calendar mode every new seat keeps its
+    calendar-day token, byte-identical to today: the gantt milestone lane and
+    the `M` toast read `▲7d`, and so do `pressure_chip`, `_grid_c_hub` and the
+    lead tail.  GREEN before the fix (calendar mode is today's default)."""
+    ex = _examples()
+    views = _views()
+    tok = ex["due"]["2026-12-04"]["late_chip"]["calendar"]          # ▲7d
+    late = _task(due="2026-12-04", tid="t04")
+    m = _task(due="2026-12-04", milestone=True, tid="m04")
+    board = _board([late, m])
+    board.projects[0].due_date = "2026-12-04"
+    assert views.milestone_mark(m, board, TODAY)[2] == tok
+    assert tok in _milestone_lane_field(board, m)
+    lane = _lane(board)
+    assert _pressure_chip(lane, TODAY) == tok
+    assert tok in _grid_hub_plain(lane, TODAY)
+    assert tok in _lead_tail_plain(board, lane)
+    said = await _toggle_toast(tmp_path, "calendar")
+    assert any("is a milestone" in s and tok in s for s in said), said
