@@ -154,6 +154,16 @@ order, `Mexico on`, `United States on`, `Germany off`, `India off`, `Czech Repub
 - **Acceptance test(s):** AT-5405, AT-5402.
 - **Negative control:** write the names into `countries`: TC-5537 RED.
 
+
+### HLR-5409 — the Setup view follows its cursor when taller than the screen
+
+- **Traceability:** US-5401 · R-E5-5 (E5, the conductor's capture at the owner's half-split size).
+- **Statement:** The system shall keep the Setup cursor's row on screen when the Setup view is taller than the screen.
+- **Validation:** `test` — `render_setup` with a height, and real keys at 194x29.
+- **Numeric pass threshold:** all LLR-5409.n thresholds.
+- **Acceptance test(s):** AT-5406.
+- **Negative control:** draw every line (the incC1 E4 code) → at 194x29 the counters row is off screen: RED.
+
 ## 4. Low-level requirements
 
 ### 4.1 The section and its cycle (HLR-5401)
@@ -460,3 +470,14 @@ Each question the draft left open is now answered by its ruling id:
   (LLR-5401.2).
 
 Nothing remains open.
+
+### 4.9 The view follows the cursor (HLR-5409, added at E5)
+
+- **LLR-5409.1 — State.** While the Setup view has more lines than the screen's height, the system
+  shall draw the header, the key line and a window of rows that holds the cursor's row, with a
+  `↑ more` / `↓ more` marker on each cut side.
+  - Threshold: the calendar section with one added and one dropped date and the cursor on the counters row,
+    drawn at width 194 and height 20, gives at most 20 lines, the header first, the key line last, the
+    `> counters` row, and a `more` marker in the first body rows; at 194x29 with real keys the
+    counters row and the `next off:` preview are painted on screen; 2/2.
+  - *NC:* draw every line → 25+ lines and, at 194x29, the counters row is not painted: RED. (TC-5538, AT-5406)

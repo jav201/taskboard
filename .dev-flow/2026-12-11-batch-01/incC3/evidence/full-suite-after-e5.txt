@@ -1,0 +1,2 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+121fbac dev-flow(batch-03 E5 incC3): merge the fix — Team in the title row (R-E5-3), slot reads every task (R-E5-4), TC-5645/5615/5642 strengthened

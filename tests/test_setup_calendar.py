@@ -707,3 +707,49 @@ async def test_TC_5537_names_on_screen_codes_in_the_file(frozen, tmp_path):
     assert saved["countries"] == ["MX", "US"]                   # codes in the file
     assert "Mexico" not in json.dumps(saved)
     assert set(saved["countries"]) <= set(ex["country_names"])  # every code is a code
+
+
+# =========================================================================== #
+# LLR-5409.1 (E5, the conductor's finding at the owner's half-split size): the
+# Setup view follows its cursor when it is taller than the screen
+# =========================================================================== #
+def test_TC_5538_the_setup_view_follows_the_cursor_when_taller_than_the_screen(frozen):
+    """LLR-5409.1 · TC-5538 — at the owner's half split (194x29) the calendar
+    section's lower rows fell below the screen: the counters row and the preview
+    were unreachable to the eye.  With a height, the view keeps the header and the
+    key line and shows a window of rows that holds the cursor's row.  RED before
+    the fix: every line is drawn, so the frame is taller than the height."""
+    height = 20
+    state = _state(add=["2027-01-28"], drop=["2027-02-01"], cursor_section=3,
+                   cursor_row=10)                       # the counters row (I-C1-4)
+    views = importlib.import_module("taskboard.views")
+    lines = views.render_setup(state, SimpleNamespace(label=None), width=194,
+                               height=height).plain.split("\n")
+    assert len(lines) <= height, len(lines)
+    assert lines[0].startswith("SETUP"), lines[0]
+    assert "ctrl+s" in lines[-1], lines[-1]
+    cursor = [ln for ln in lines if ln.startswith("> ")]
+    assert len(cursor) == 1 and "counters" in cursor[0], cursor
+    # the top of the screen still shows where the view is: a "more" marker above
+    assert any("more" in ln for ln in lines[3:6]), lines[3:6]
+
+
+async def test_AT_5406_the_counters_row_is_on_screen_at_194x29(frozen, tmp_path):
+    """AT-5406 (LLR-5409.1): real keys at the owner's half-split size — `0`, three
+    `tab`s, then `down` to the counters row: the row and its cursor are on screen."""
+    app = _app(_board(tmp_path))
+    async with app.run_test(size=(194, 29)) as pilot:
+        await pilot.pause()
+        await _open_setup(pilot)
+        for k in ["tab", "tab", "tab"] + ["down"] * 8:
+            await _press(pilot, k)
+        section, row, mx = app._setup_cursor_item()
+        assert (section, row) == ("calendar", mx - 1), (section, row, mx)   # the last row: counters
+        # what the TERMINAL paints (the exported screen), not the widget's whole
+        # text: `#board`'s render holds every line whether or not it fits
+        import html, re
+        painted = html.unescape(" ".join(re.findall(r">([^<]*)</text>",
+                                                    app.export_screenshot())))
+        painted = painted.replace("\xa0", " ")      # the SVG writes spaces as NBSP
+        assert "counters" in painted, painted[-600:]
+        assert "next off" in painted, painted[-600:]

@@ -73,3 +73,14 @@ E5-C3-3.
 - **E5-C3-7 (MINOR) → already accepted** at E4 (`board_hint` optional, for `test_modal_keys`).
   I-C3-2 is annotated.
 - **E5-C3-8, E5-C3-9 (MINOR) → accepted.** These are documentation fixes in `02-test-cases-C3.md`.
+
+## The conductor's own E5 finding (from the captures)
+
+- **R-E5-5 (MAJOR) — the Setup view follows its cursor.**
+  - At 194x29, the owner's half split, the calendar section's lower rows were drawn below the
+    screen. With the cursor on the counters row, neither that row nor the `next off:` preview was
+    painted. `render_setup` drew every line and ignored the height it is given.
+  - Found by `evidence/capture_batch3.py`'s Setup capture and a 194x29 probe. No reviewer caught it,
+    because every test read the widget's whole text rather than the painted screen.
+  - Fixed test first: TC-5538 at render level and AT-5406 on the painted screen, both RED before
+    and GREEN after. HLR-5409 and LLR-5409.1 are added to incC1.

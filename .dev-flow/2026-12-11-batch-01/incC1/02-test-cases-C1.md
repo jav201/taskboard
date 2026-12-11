@@ -195,3 +195,9 @@ sections, `tab` cycles three, and `space`/`a`/`x`/`enter`/`ctrl+s` have no calen
 - `tests/test_view_survival.py:42` exempts `setup` from the rectangle-width law (only overflow is
   guarded); the calendar section's variable row count (date lists) keeps Setup exempt, and no width
   law is added here.
+
+## Added at E5 (R-E5-5)
+
+| HLR-5409/1 | AT-5406 | test_AT_5406_the_counters_row_is_on_screen_at_194x29 | full |
+| LLR-5409.1/1 | TC-5538 | test_TC_5538_the_setup_view_follows_the_cursor_when_taller_than_the_screen | full |
+| LLR-5409.1/2 | AT-5406 | test_AT_5406_the_counters_row_is_on_screen_at_194x29 | full |

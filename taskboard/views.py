@@ -8982,6 +8982,21 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
         ("esc", KEY), (" cancel", HEX["mut"]),
     ))
 
+    # LLR-5409.1: taller than the screen (the owner's half split, 194x29, cut off the
+    # calendar section's lower rows), the view keeps its header and key line and shows
+    # a window of rows that holds the cursor's row, with a `more` marker on a cut side.
+    head, foot = lines[:3], lines[-3:]
+    body = lines[3:-3]
+    room = height - len(head) - len(foot)
+    if height > 0 and len(lines) > height and room >= 3:
+        at = next((i for i, ln in enumerate(body) if ln.plain.startswith("> ")), 0)
+        start = max(0, min(at - room // 2, len(body) - room))
+        window = body[start:start + room]
+        if start > 0 and at != start:
+            window[0] = Text("  ↑ more", style=HEX["dim"])
+        if start + room < len(body) and at != start + room - 1:
+            window[-1] = Text("  ↓ more", style=HEX["dim"])
+        lines = head + window + foot
     return Text("\n").join(lines)
 
 
