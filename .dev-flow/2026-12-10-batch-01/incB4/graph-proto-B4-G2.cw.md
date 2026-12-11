@@ -22,7 +22,7 @@ examples: (AT-5133) the 2027-02-01 day figure sits on the weekend background
 
 _gantt_frame
 req: LLR-5134.1
-in: Board board; bool show_archived; str? selected_id; date? today = None; int width = 68; int height = 0; dict? line_map = None; int? tick = None; str? focus = None; str? previous = None; str? pinned_id = None; bool done_rows = False
+in: Board board; bool show_archived; str? selected_id; date? today = None; int width = 68; int height = 0; dict? line_map = None; int tick = 0; str? focus = None; str? previous = None; str? pinned_id = None; bool done_rows = False
 out: Text frame
 func: CHANGED: `cal = board_calendar(board)`; `ax.weekends(cal)` and `gantt_day_row(…, cal=cal)`
 module: taskboard/views.py
