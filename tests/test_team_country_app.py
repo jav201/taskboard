@@ -35,12 +35,26 @@ _REPO = Path(__file__).resolve().parents[1]
 _EXAMPLES = json.loads((_REPO / ".dev-flow" / "2026-12-11-batch-01" / "incC3"
                         / "examples" / "examples.json").read_text(encoding="utf-8"))
 
-BOARD_HINT = "(project default: Board — Mexico + United States)"
-INDIA_HINT = "(project default: India)"
+# the project dialog's exact hint string (R-E1-17, R-E1-28)
 PROJECT_HINT = "(board: Mexico + United States)"
 
-TASK_OPTIONS = ["Default", "Mexico", "United States", "Germany", "India", "Czech Republic"]
+# R-E5-3: the task dialog's hint is gone; the first option names what `Default`
+# resolves to.
+DEFAULT_BOARD = "Default (board)"
+DEFAULT_INDIA = "Default (India)"
+TASK_NAMES = ["Mexico", "United States", "Germany", "India", "Czech Republic"]
+TASK_OPTIONS = [DEFAULT_BOARD] + TASK_NAMES
 PROJECT_OPTIONS = ["Board", "Mexico", "United States", "Germany", "India", "Czech Republic"]
+
+
+def _first_option(sel: Select) -> str:
+    """The first option's label, as the dialog composed it."""
+    return str(sel._options[0][0])
+
+
+def _default_value(sel: Select):
+    """The value of the first option — the one `Default` saves."""
+    return sel._options[0][1]
 
 
 def _freeze(monkeypatch, today: date) -> None:
@@ -108,8 +122,9 @@ def _bg(text, row: int, x0: int, n: int) -> set[int]:
 # AT-5421 — the task dialog (HLR-5423; LLR-5423.1, .3, .4, .5, .6, .7, LLR-5421.4)
 # =========================================================================== #
 async def test_AT_5421_the_task_dialog_sets_and_clears_the_country(frozen, tmp_path):
-    """AT-5421: `a` lists `Default` + the five names with the board hint; changing
-    `#f-project` to P2 updates the hint at once; India saves `extra["country"] == "IN"`;
+    """AT-5421 (R-E5-3): `a` lists the `Default (board)` option + the five names
+    and composes no hint label; changing `#f-project` to P2 rewrites the first
+    option at once to `Default (India)`; India saves `extra["country"] == "IN"`;
     `e` preselects India; `Default` clears it. RED on base: no `#f-team`."""
     app = _app(tmp_path,
                [_project("P1", "P1"), _project("P2", "P2", extra={"country": "IN"})], [])
@@ -119,10 +134,11 @@ async def test_AT_5421_the_task_dialog_sets_and_clears_the_country(frozen, tmp_p
         await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         assert [str(p) for p, _ in sel._options] == TASK_OPTIONS
-        assert BOARD_HINT in _screen_text(app.screen)
+        assert _first_option(sel) == DEFAULT_BOARD
+        assert not app.screen.query("#team-hint")
         app.screen.query_one("#f-project", Select).value = "P2"
         await pilot.pause()
-        assert INDIA_HINT in _screen_text(app.screen)
+        assert _first_option(sel) == DEFAULT_INDIA
         sel.value = _option_value(sel, "India")
         await pilot.press("alt+s")
         await pilot.pause()
@@ -133,7 +149,7 @@ async def test_AT_5421_the_task_dialog_sets_and_clears_the_country(frozen, tmp_p
             await pilot.pause()
         sel2 = app.screen.query_one("#f-team", Select)
         assert sel2.value == "IN"
-        sel2.value = _option_value(sel2, "Default")
+        sel2.value = _default_value(sel2)
         await pilot.press("alt+s")
         await pilot.pause()
         assert "country" not in app.board.task_by_id(task.id).extra

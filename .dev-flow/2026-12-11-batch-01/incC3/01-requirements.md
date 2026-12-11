@@ -55,8 +55,9 @@ retyped by hand.
 - *A drawn task row*: a body row of the gantt that represents one task (open, done, or
   milestone), excluding the project span rows, the ruler and the shared milestone lane row
   (R-E1-29: the lane is not a step, and its member title shows only when selected). "Drawn"
-  spans every task row the frame builds before the window is cut to the screen, so scrolling
-  never toggles the slot (R-E3-10).
+  spans every task row the gantt lists BEFORE folding and before the window is cut to the
+  screen, so neither scrolling nor the fold, the selection or the terminal height ever
+  toggles the slot (R-E3-10, R-E5-4).
 
 ## 2. Source user story
 
@@ -91,8 +92,8 @@ retyped by hand.
 ### HLR-5423 — the task dialog carries the `Team` select
 - **Traceability:** US-5403 · R-E1-16 · `MOCK_B6_DIALOG`.
 - **Statement:** The system shall offer a task's country in the task dialog's `Team` select,
-  with the exact hint naming what `Default` resolves to, and store the saved choice in
-  `extra["country"]`.
+  with the exact option label naming what `Default` resolves to (R-E5-3), and store the saved
+  choice in `extra["country"]`.
 - **Validation:** `test` — the dialog through the pilot.
 - **Numeric pass threshold:** all LLR-5423.n thresholds.
 - **Acceptance test(s):** AT-5421.
@@ -166,6 +167,11 @@ retyped by hand.
   - Threshold: is 2027-01-26 (Republic Day) a holiday for — a task IN in a project without a
     country: yes; a task without a country in a project DE: no; a task without a country in a
     project without a country on a board (MX+US): no; 3/3.
+  - Threshold (E5-C3-4): a task with NO own country in a project that holds one — on the
+    project-country holiday that is neither a weekend nor a board (MX+US) holiday, computed
+    by `examples/compute_examples.py` (`project_only_holiday`: IN 2027-01-26, CZ 2026-12-24)
+    → the task's calendar reads it off, the board's calendar works it, and
+    `effective_country` is the project's code; 2/2 codes. (TC-5615)
   - *NC:* always the board calendar (base) → the IN task treats 01-26 as working: RED.
     (TC-5611)
 - **LLR-5422.2 — Ubiquitous.** The system shall resolve a project's calendar as its own
@@ -191,23 +197,25 @@ retyped by hand.
 - **LLR-5423.1 — Ubiquitous.** The system shall list the task dialog's `Team` select as
   `Default` first, then the five country names in `HOLIDAY_CODES` order.
   - Threshold: `Default, Mexico, United States, Germany, India, Czech Republic`, exactly, in
-    order; 1/1.
+    order; 1/1. R-E5-3: the `Default` option's LABEL carries what it resolves to
+    (`Default (board)` / `Default (<Name>)` — LLR-5423.2, .3), the order and the five names
+    are unchanged.
   - *NC:* show a code or reorder the names → the option list differs: RED. (TC-5621)
 - **LLR-5423.2 — State.** While the task dialog is open for a task whose project holds a
-  country, the system shall show the hint `(project default: <Name>)` after the `Team` select,
-  `<Name>` that country's name.
-  - Threshold: a task in a project with `extra["country"] == "IN"` → `(project default:
-    India)`; 1/1.
-  - *NC:* show the code → `(project default: IN)`: RED. (TC-5622)
+  country, the system shall read the `Team` select's first option as `Default (<Name>)`,
+  `<Name>` that country's name — the option carries what `Default` resolves to, and the task
+  dialog composes no hint label (R-E5-3; the ruling amends the hint of the approved mock).
+  - Threshold: a task in a project with `extra["country"] == "IN"` → `Default (India)`,
+    and no `#team-hint` label in the dialog; 1/1.
+  - *NC:* show the code → `Default (IN)`: RED. (TC-5622)
 - **LLR-5423.3 — State.** While the task dialog is open for a task whose project holds no
-  country or that has no project, the system shall show the hint
-  `(project default: Board — <names>)` after the `Team` select, `<names>` the shared helper
-  `calendar_names(board)` — the board's on country names joined by ` + ` in `HOLIDAY_CODES`
-  order, or `no national holidays` when the board has none on (R-E3-7).
-  - Threshold: a board with MX and US on → `(project default: Board — Mexico + United
-    States)`; a board with no country on → `(project default: Board — no national holidays)`;
-    2/2.
-  - *NC:* drop the names → `(project default: Board)`: RED. (TC-5623)
+  country or that has no project, the system shall read the `Team` select's first option as
+  `Default (board)` (R-E5-3; the board's on-country names, once shown by the hint, are no
+  longer in the task dialog — the project dialog keeps its `(board: …)` hint).
+  - Threshold: a board with MX and US on → `Default (board)`, no `#team-hint`; a board with
+    no country on → `Default (board)`, no `#team-hint`; 2/2.
+  - *NC:* the option carries the board's names → `Default (Board — Mexico + United States)`:
+    RED. (TC-5623)
 - **LLR-5423.4 — Event.** When the task dialog saves with a country chosen, the system shall
   store that country's code in the task's `extra["country"]`.
   - Threshold: choose India, save → `task.extra["country"] == "IN"`; 1/1.
@@ -223,13 +231,13 @@ retyped by hand.
     `Default` selected; 2/2.
   - *NC:* crash on an unknown stored code → the dialog fails to open: RED. (TC-5626)
 - **LLR-5423.7 — Event.** When the user changes the task dialog's `#f-project` select, the
-  system shall update the `(project default: …)` hint at once to the new project's default
-  (its country's name, else the board's on-country names, else `no national holidays`).
-  - Threshold: a task dialog whose hint reads `(project default: Board — Mexico + United
-    States)`; change `#f-project` to a project with `extra["country"] == "IN"` → the hint
-    reads `(project default: India)`; 1/1.
-  - *NC:* keep the hint fixed at open → after changing `#f-project` the hint still reads
-    `(project default: Board — Mexico + United States)`: RED. (TC-5627)
+  system shall rewrite the `Team` select's first option at once to the new project's default
+  (its country's name, else `board`), keeping the country the user chose (R-E1-27, R-E5-3).
+  - Threshold: a task dialog whose first option reads `Default (board)`; change `#f-project`
+    to a project with `extra["country"] == "IN"` → the option reads `Default (India)` at
+    once, before any save; 1/1.
+  - *NC:* keep the option fixed at open → after changing `#f-project` it still reads
+    `Default (board)`: RED. (TC-5627)
 
 ### 4.4 The project dialog (HLR-5424)
 
@@ -266,19 +274,24 @@ retyped by hand.
 
 - **LLR-5425.1 — State.** While at least one drawn task row has an effective country
   (`effective_country`, never the board's codes — R-E3-8; "drawn" spans every task row the
-  frame builds before the window is cut to the screen, so scrolling never toggles the slot —
-  R-E3-10), the system shall draw a 3-cell slot at the start of every drawn task row's title:
+  gantt lists before folding and before the window is cut to the screen, so scrolling, the
+  fold, the selection and the terminal height never toggle the slot — R-E3-10, R-E5-4), the
+  system shall draw a 3-cell slot at the start of every drawn task row's title:
   the task's effective country's code then a space, or `·` then two spaces when the task has
   none. The slot is prepended and the title's `fit` width is reduced by 3 at each of
   `task_row`'s three title sites (milestone, normal, done), so the label column stays `label_w`
   and no column shifts (R-E3-4).
   - Threshold: a board with task A (IN) and task B (no country) → A's title slot is `IN `
     (code then a space, 3 cells) and B's is `·` then two spaces; 2/2.
+  - Threshold (R-E5-4): a 5-project board whose only country task sits in the last project →
+    every drawn task row carries its slot at height 10 and 40, with the selection in the
+    country task's group and elsewhere (the country task's group folded); 4/4 configurations.
   - *NC:* draw no slot → A's title starts with its own text: RED. (TC-5641)
 - **LLR-5425.2 — State.** While no drawn task row has an effective country, the system shall
   draw the gantt exactly as before the feature, with no 3-cell slot.
   - Threshold: a board with no per-step or per-project country → the gantt text equals the
-    base rendering, no `·  ` slot; 1/1.
+    base rendering, no `·  ` slot; 1/1. E5-C3-5: TC-5642 asserts that equality as a digest
+    of the plain text, every style span and the line map, recorded from tree `bb3a9e5`.
   - *NC:* always draw the slot → a plain board shows `·`: RED. (TC-5642)
 - **LLR-5425.3 — State.** While a drawn task row has an effective country, the system shall
   shade that country's non-working days on that row and keep the board's shading on the ruler
@@ -296,8 +309,9 @@ retyped by hand.
   - *NC:* paint the code on a kanban card → `IN` appears there: RED. (TC-5644)
 - **LLR-5425.5 — Ubiquitous.** The system shall draw no 3-cell country slot on the shared
   milestone lane row, whose member title shows only when a member is selected.
-  - Threshold: a board whose one task A (IN) and one milestone lane has a selected member →
-    A's title slot reads `IN ` and the lane row's title draws no `IN ` slot; 2/2.
+  - Threshold: a board whose one task A (IN) and one milestone lane has a selected member,
+    the lane member itself carrying a country → A's title slot reads `IN ` and the lane row's
+    label column is the one the same board draws with no country anywhere; 2/2. (E5-C3-3)
   - *NC:* draw the slot on the lane row → the lane label starts with `IN `: RED. (TC-5645)
 
 ### 4.6 The moves (HLR-5426)
@@ -317,9 +331,9 @@ retyped by hand.
 
 - **AT-5421** — the task dialog. A board with MX and US on, a project P1 (no country) and a
   project P2 (`extra["country"] == "IN"`):
-  - `a`, the `Team` select lists `Default, Mexico, United States, Germany, India, Czech
-    Republic` and the hint reads `(project default: Board — Mexico + United States)`;
-  - change `#f-project` to P2 → the hint updates at once to `(project default: India)`;
+  - `a`, the `Team` select lists `Default (board), Mexico, United States, Germany, India,
+    Czech Republic` and the dialog composes no hint label (R-E5-3);
+  - change `#f-project` to P2 → the first option reads `Default (India)` at once;
   - choose India, `alt+s` → the saved task's `extra["country"] == "IN"`;
   - `e` again → India is selected; choose `Default`, `alt+s` → the key `country` is gone.
   - Covers LLR-5423.1, .3, .4, .5, .6, .7 and LLR-5421.4.
@@ -365,12 +379,12 @@ would be lost. So `country` reaches `extra` in NO existing path; the app must po
 | 4 | G1 | models.py | `project_calendar` (`2245-2248`) | changed: the project's country → `_country_calendar`, else `board_calendar`; the same single-year read (R-E3-9) | LLR-5422.2 |
 | 5 | G1 | models.py | `effective_country(board, task) -> str \| None` | new: the task's own country, else its project's, else `None` — never the board's codes (R-E3-8); the gantt slot and the per-row shading read it | LLR-5425.1, .3 |
 | 6 | G1 | models.py | `calendar_names(board) -> str` | new: the board's on country names joined by ` + `, or `no national holidays` (R-E3-7); both dialogs' hints use it | LLR-5423.3, LLR-5424.2 |
-| 7 | G2 | modals.py | `TaskModal.compose` (`851-943`) + `_save` (`1376-1408`) | changed: the `Team` select (`Default` + the five names) and its hint Label (the `Board — <names>` part from `calendar_names(self.board)`); `_save` adds `country` (code or `None`) to the returned dict | LLR-5423.1–.6 |
+| 7 | G2 | modals.py | `TaskModal.compose` (`851-943`) + `_save` (`1376-1408`) | changed: the `Team` select (`#f-team`) sits in the TITLE ROW after `#f-present` — its first option reads `Default (<Name>)` / `Default (board)` and the separate hint Label is dropped (R-E5-3) — `_save` adds `country` (code or `None`) to the returned dict | LLR-5423.1–.6 |
 | 8 | G2 | modals.py | `ProjectModal.__init__` (`1421`) + `compose` (`1425-1470`) + `_save` (`1487-1501`) | changed: `__init__` gains `board_hint: str`; `compose` shows `(board: <board_hint>)` (the caller-computed `calendar_names(board)`); `_save` adds `country` | LLR-5424.1, .2, .5 |
 | 9 | G2 | modals.py | `ProjectPicker.action_edit` (`1586-1591`) + `_on_edited` (`1593-1603`) | changed: `action_edit` computes `calendar_names(self.board)` and passes `board_hint` to `ProjectModal`; `_on_edited` routes the `country` key to `proj.extra["country"]` (remove on `None`), like `date_links` | LLR-5424.2, .3, .4 |
 | 10 | G2 | app.py | `_on_task_added` (`4704-4712`), `_on_task_edited` (`4733-4803`) | changed: pop `country`, write `task.extra["country"]` or remove it on `None`, before `Task(**data)` / `setattr` | LLR-5423.4, .5, LLR-5421.4 |
 | 11 | G2 | app.py | `action_add_project` (`4954-4955`) + `_on_project_added` (`4957-4965`) | changed: `action_add_project` computes `calendar_names(self.board)` and passes `board_hint` to `ProjectModal()`; `_on_project_added` pops `country`, writes `proj.extra["country"]` or removes on `None` | LLR-5424.2, .3, .4, LLR-5421.4 |
-| 12 | G3 | views.py | `_gantt_frame` (`3647-3901`) | changed: the slot condition reads every task row the frame builds before the window is cut to the screen (R-E3-10); prepend the 3-cell slot and reduce the title `fit` by 3 at `task_row`'s three title sites (R-E3-4); pass a per-row `weekends` (`ax.weekends(task_calendar(board, t))`) for rows with an `effective_country` | LLR-5425.1–.3 |
+| 12 | G3 | views.py | `_gantt_frame` (`3647-3901`) | changed: the slot condition reads every task row the gantt lists BEFORE folding and before the window is cut to the screen (R-E3-10, R-E5-4 — the lane stops are read board-wide too); prepend the 3-cell slot and reduce the title `fit` by 3 at `task_row`'s three title sites (R-E3-4); pass a per-row `weekends` (`ax.weekends(task_calendar(board, t))`) for rows with an `effective_country` | LLR-5425.1–.3 |
 | 13 | G3 | views.py | `_gantt_field` (`3228-3258`) / the `row` helper (`3689-3695`) | changed: accept a per-row weekend set so a country row shades its own non-working days | LLR-5425.3 |
 
 **Count:** 13 slice units in 4 source files, three groups by file ownership:
@@ -394,15 +408,26 @@ R-E1-31 (EARS form fixes) — see `00-e1-rulings.md`; R-E1-1 (names and codes); 
 batch 2 (each dependent moves by its own calendar). E3 rulings (see `00-e3-rulings.md`):
 R-E3-7 (`calendar_names` + `ProjectModal(board_hint)`, the hint from the caller),
 R-E3-8 (`effective_country`), R-E3-9 (the year from the `models.date` seam), R-E3-10 (the
-slot scope), and the accepted R-E3-4 (the slot arithmetic).
+slot scope), and the accepted R-E3-4 (the slot arithmetic). E5 rulings (see
+`00-e5-rulings.md`): **R-E5-3** (E5-C3-1, BLOCKER — the `Team` select in the title row, the
+hint folded into the first option, `TAB_ORDER` after `f-present`; this deviates from the
+approved mock and the owner sees it at the batch end), **R-E5-4** (E5-C3-2, MAJOR — the slot
+decision reads the gantt's task list before folding and windowing), and the accepted
+**E5-C3-3** (TC-5645 asserts the lane label equals the no-country lane label, its fixture
+carrying a country on a lane member), **E5-C3-4** (TC-5615, the project-only holiday of
+`examples.json` `project_only_holiday`) and **E5-C3-5** (TC-5642's byte-identity digest).
 
 ## 9. Open questions
 
 1. **Live hint (R-E1-16)** — answered by **R-E1-27**: the `(project default: …)` hint updates
-   at once when the user changes `#f-project` in the task dialog (LLR-5423.7).
+   at once when the user changes `#f-project` in the task dialog (LLR-5423.7). **R-E5-3**
+   then folds that hint into the `Team` select's first option and drops the label: the option
+   is rewritten at once, and the country the user chose is kept.
 2. **No country on (R-E1-6, R-E1-16/17)** — answered by **R-E1-28**: when the board has no
    country on, the names part reads `no national holidays` (`(project default: Board — no
-   national holidays)` / `(board: no national holidays)`; LLR-5423.3, LLR-5424.2).
+   national holidays)` / `(board: no national holidays)`; LLR-5423.3, LLR-5424.2). **R-E5-3**
+   leaves the project dialog's `(board: no national holidays)` as it is; the task dialog's
+   first option reads `Default (board)` whatever the board's on countries.
 3. **The shared milestone lane (R-E1-18)** — answered by **R-E1-29**: the lane row draws no
    code slot — the lane is not a step, and its member title shows only when selected
    (LLR-5425.5, and the `drawn task row` definition).

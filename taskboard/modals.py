@@ -850,24 +850,30 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         self.pen = None
         self._pen_at = None
 
-    def _project_hint(self, proj_value: str) -> Text:
-        """The `(project default: …)` hint for the current project select value
-        (LLR-5423.2, .3, .7, R-E1-27): the project's country name, else the
-        board's on-country names joined by ` + `, else `no national holidays`
-        (R-E1-28)."""
+    def _team_default_label(self, proj_value: str) -> Text:
+        """What the `Team` select's `Default` resolves to for the current project
+        select value (LLR-5423.2, .3, .7, R-E5-3, R-E1-27): the project's country
+        name, else the board — a Text piece, never markup."""
         if proj_value and proj_value != NONE_VALUE:
             proj = self.board.project_by_id(proj_value)
             code = country_code(proj.extra.get("country")) if proj else None
             if code:
-                return Text(f"(project default: {COUNTRY_NAMES[code]})")
-        return Text(f"(project default: Board — {calendar_names(self.board)})")
+                return Text(f"Default ({COUNTRY_NAMES[code]})")
+        return Text("Default (board)")
 
     def on_select_changed(self, event: Select.Changed) -> None:
-        """R-E1-27 (LLR-5423.7): a `#f-project` change rewrites the
-        `(project default: …)` hint at once to the new project's default."""
+        """R-E1-27 / R-E5-3 (LLR-5423.7): a `#f-project` change rewrites the
+        `Default` option at once to the new project's default; the operator's
+        own choice of country is kept."""
         if event.select.id != "f-project":
             return
-        self.query_one("#team-hint", Label).update(self._project_hint(str(event.value)))
+        sel = self.query_one("#f-team", Select)
+        keep = sel.value
+        # the options are rebuilt here, in place: every Text piece is visible at
+        # the sink the markup census reads (LLR-401.1)
+        sel.set_options([(self._team_default_label(str(event.value)), NONE_VALUE)] + [
+            (Text(name), code) for code, name in COUNTRY_NAMES.items()])
+        sel.value = keep
 
     def compose(self) -> ComposeResult:
         # Full screen (owner verdict 2026-09-30, variant C of the edit round):
@@ -880,7 +886,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
             (Text(p.name), p.id) for p in self.board.projects
         ]
         proj_value = t.project_id if (t and t.project_id) else NONE_VALUE
-        team_options = [(Text("Default"), NONE_VALUE)] + [
+        # what `Default` resolves to first, then the five names (LLR-5423.1)
+        team_options = [(self._team_default_label(proj_value), NONE_VALUE)] + [
             (Text(name), code) for code, name in COUNTRY_NAMES.items()
         ]
         team_value = (country_code(t.extra.get("country")) if t else None) or NONE_VALUE
@@ -897,15 +904,19 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                 # chip row's folded form already needs all 80 columns
                 yield Checkbox("Show in presentation",
                                value=t.show_in_present if t else True, id="f-present")
+                # the step's country (incC3, R-E5-3): in the title row, right after
+                # the flag, for the same reason — a row of its own would cost the
+                # notes a line (HLR-001's 10 rows at 80x24) and its hint overflowed
+                # the chip row at every width. Its first option names what
+                # `Default` resolves to, so no hint label is composed.
+                yield Select(team_options, value=team_value, allow_blank=False,
+                             id="f-team")
             # two halves so the row can fold in two below TASK_CHIPS_ONE_ROW
             # (on_resize) instead of clipping the flags off the right edge
             with Horizontal(id="task-chips"):
                 with Horizontal(id="task-chips-what"):
                     yield Select(proj_options, value=proj_value, allow_blank=False,
                                  id="f-project")
-                    yield Select(team_options, value=team_value, allow_blank=False,
-                                 id="f-team")
-                    yield Label(self._project_hint(proj_value), id="team-hint")
                     yield Select([(Text(p), p) for p in phases],
                                  value=(t.phase if (t and t.phase in phases) else phases[0]),
                                  allow_blank=False, id="f-phase")

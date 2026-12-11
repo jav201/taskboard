@@ -120,7 +120,25 @@ o["own_add"] = {
     "india_work_2027_01_28": work(D("2027-01-28"), ind),
 }
 
-# 6. per-row gantt shading over the fixed window (daily, 12 cells from 01-18)
+# 6. E5-C3-4 — the date that tells the PROJECT fallback from the BOARD one: a
+#    project-country holiday that is neither a weekend nor a board (MX + US)
+#    holiday. A task with no own country inside a project that HAS one must read
+#    it off; the board calendar must read the same date as a working day.
+o["project_only_holiday"] = {}
+for code, hset in (("DE", de), ("IN", ind), ("CZ", cz)):
+    cand = [d for d in sorted(hset)
+            if WINDOW[0] <= d <= WINDOW[1] and work(d, mxus)]
+    if cand:
+        d = cand[0]
+        o["project_only_holiday"][code] = {
+            "date": d.isoformat(),
+            "weekday": d.strftime("%A"),
+            "name": holidays.country_holidays(code, years=YEARS).get(d),
+            "country_off": not work(d, hset),
+            "board_workday": work(d, mxus),
+        }
+
+# 7. per-row gantt shading over the fixed window (daily, 12 cells from 01-18)
 o["gantt_window"] = {"start": GSTART.isoformat(), "cells": GCELLS,
                     "last": (GSTART + timedelta(days=GCELLS - 1)).isoformat()}
 o["gantt_shading"] = {

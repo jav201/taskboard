@@ -3835,13 +3835,15 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
         if g.lane and g.unfolded and g.rows:
             lane_by_stop[g.rows[0].id] = g.lane
 
-    # incC3 (LLR-5425.1, R-E3-8, R-E3-10): the 3-cell country slot appears only
-    # when some DRAWN task row has an effective country — every task row the frame
-    # builds before the window is cut to the screen, so scrolling never toggles it.
-    # A lane stop draws the lane row, which takes no slot (R-E1-29).
-    slot_on = any(lane_by_stop.get(t.id) is None and effective_country(board, t)
-                  for g in groups if g.unfolded
-                  for t in g.rows)
+    # incC3 (LLR-5425.1, R-E3-8, R-E3-10, R-E5-4): the 3-cell country slot appears
+    # only when some DRAWN task row has an effective country — and the gantt's
+    # task list is read BEFORE folding and windowing, so the selection, the fold
+    # and the terminal height never toggle the slot. A lane stop draws the lane
+    # row, which takes no slot (R-E1-29); its stops are read board-wide too, for
+    # the same reason.
+    lane_stops = {g.rows[0].id for g in groups if g.lane and g.rows}
+    slot_on = any(t.id not in lane_stops and effective_country(board, t)
+                  for g in groups for t in g.rows)
 
     def slot(code: str | None) -> str:
         # the 3-cell slot: `<code> ` for a country, `·  ` (dot + two spaces) for none.
