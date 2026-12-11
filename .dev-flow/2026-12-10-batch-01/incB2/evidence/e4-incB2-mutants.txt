@@ -1,0 +1,97 @@
+mutant-run: 17 mutants from the planned E1 negative controls
+
+LLR-5111.1 store-iso-unread: KILLED (exit 1) target -k test_TC_5221
+    FAILED tests/test_date_words.py::test_TC_5221_iso_dates_read_as_themselves[2026-01-31]
+    FAILED tests/test_date_words.py::test_TC_5221_iso_dates_read_as_themselves[2028-02-29]
+    2 failed, 50 deselected in 0.43s
+
+LLR-5111.2 count-from-today-inclusive: KILLED (exit 1) target -k test_TC_5222
+    =========================== short test summary info ============================
+    FAILED tests/test_date_words.py::test_TC_5222_weekday_words_read_the_next_weekday[wed]
+    1 failed, 3 passed, 48 deselected in 0.21s
+
+LLR-5111.3 plus-d-adds-weeks: KILLED (exit 1) target -k test_TC_5223
+    FAILED tests/test_date_words.py::test_TC_5223_plus_N_d_reads_N_days_after[+3d]
+    FAILED tests/test_date_words.py::test_TC_5223_plus_N_d_reads_N_days_after[+1000d]
+    2 failed, 50 deselected in 0.22s
+
+LLR-5111.4 plus-w-adds-days: KILLED (exit 1) target -k test_TC_5224
+    FAILED tests/test_date_words.py::test_TC_5224_plus_N_w_reads_seven_N_days_after[+1W]
+    FAILED tests/test_date_words.py::test_TC_5224_plus_N_w_reads_seven_N_days_after[+999w]
+    3 failed, 49 deselected in 0.22s
+
+LLR-5111.5 month-day-takes-this-year: KILLED (exit 1) target -k test_TC_5225
+    FAILED tests/test_date_words.py::test_TC_5225_month_day_reads_next_on_or_after[2026-12-09-dec 1]
+    FAILED tests/test_date_words.py::test_TC_5225_month_day_reads_next_on_or_after[2027-12-01-feb 29]
+    6 failed, 1 passed, 45 deselected in 0.24s
+
+LLR-5111.6 eom-returns-next-month-first: KILLED (exit 1) target -k test_TC_5226
+    FAILED tests/test_date_words.py::test_TC_5226_eom_reads_the_last_day_of_the_month[2026-12-09-eom]
+    FAILED tests/test_date_words.py::test_TC_5226_eom_reads_the_last_day_of_the_month[2027-02-10-eom]
+    2 failed, 50 deselected in 0.21s
+
+LLR-5111.7 refuse-empty: KILLED (exit 1) target -k test_TC_5227
+    FAILED tests/test_date_words.py::test_TC_5227_empty_and_spaces_read_None[] - ...
+    FAILED tests/test_date_words.py::test_TC_5227_empty_and_spaces_read_None[   ]
+    2 failed, 50 deselected in 0.21s
+
+LLR-5111.8 match-case-sensitively: KILLED (exit 1) target -k test_TC_5228
+    FAILED tests/test_date_words.py::test_TC_5228_case_and_spaces_are_normalised[Eom]
+    FAILED tests/test_date_words.py::test_TC_5228_case_and_spaces_are_normalised[Jan  11]
+    3 failed, 49 deselected in 0.22s
+
+LLR-5111.9 drop-today-tomorrow: KILLED (exit 1) target -k test_TC_5229
+    FAILED tests/test_date_words.py::test_TC_5229_today_and_tomorrow_read_today_and_after[today]
+    FAILED tests/test_date_words.py::test_TC_5229_today_and_tomorrow_read_today_and_after[tomorrow]
+    2 failed, 50 deselected in 0.21s
+
+LLR-5112.1 store-as-typed: KILLED (exit 1) target -k test_TC_5241
+    =========================== short test summary info ============================
+    FAILED tests/test_date_words_dialogs.py::test_TC_5241_a_refused_due_keeps_the_dialog_and_the_board_file
+    1 failed, 6 deselected in 1.09s
+
+LLR-5112.2 generic-invalid-input: KILLED (exit 1) target -k test_TC_5242
+    =========================== short test summary info ============================
+    FAILED tests/test_date_words.py::test_TC_5242_refusal_notice_holds_field_and_text
+    1 failed, 51 deselected in 0.20s
+
+LLR-5112.3 always-echo-text: KILLED (exit 1) target -k test_TC_5243
+    =========================== short test summary info ============================
+    FAILED tests/test_date_words.py::test_TC_5243_long_or_control_text_gets_the_short_notice
+    1 failed, 51 deselected in 0.20s
+
+LLR-5112.4 roll-feb29-to-next-leap: KILLED (exit 1) target -k test_TC_5244
+    FAILED tests/test_date_words.py::test_TC_5244_nonexistent_calendar_days_raise[2026-12-09-feb 29]
+    FAILED tests/test_date_words.py::test_TC_5244_nonexistent_calendar_days_raise[2027-02-10-feb 29]
+    2 failed, 5 passed, 45 deselected in 0.21s
+
+LLR-5112.5 read-unicode-digits: KILLED (exit 1) target -k test_TC_5245
+    =========================== short test summary info ============================
+    FAILED tests/test_date_words.py::test_TC_5245_non_printable_ascii_raises[+\uff13d]
+    1 failed, 2 passed, 49 deselected in 0.20s
+
+LLR-5112.6 leave-focus: SURVIVED (exit 0) target -k test_TC_5246
+    .                                                                        [100%]
+    1 passed, 6 deselected in 1.01s
+
+LLR-5112.7 check-due-first: KILLED (exit 1) target -k test_TC_5247
+    =========================== short test summary info ============================
+    FAILED tests/test_date_words_dialogs.py::test_TC_5247_both_refused_reports_and_focuses_start
+    1 failed, 6 deselected in 1.08s
+
+LLR-5112.8 no-bound: KILLED (exit 1) target -k test_TC_5248
+    FAILED tests/test_date_words.py::test_TC_5248_beyond_the_20_year_bound_raises[2050-01-01]
+    FAILED tests/test_date_words.py::test_TC_5248_beyond_the_20_year_bound_raises[2000-01-01]
+    4 failed, 1 passed, 47 deselected in 0.22s
+
+== ruled re-run (conductor): LLR-5112.6 leave-focus after the TC-5246 fix (focus moved to #f-title before the save)
+tree: 1f6b023 + tests/test_date_words_dialogs.py (fixed), mutant applied to taskboard/modals.py in a scratch copy
+1 passed, 6 deselected in 1.29s
+exit 0
+NOTE: the ruled re-run block just above is VOID — the mutant was never applied (a stray shell prefix made the edit command fail), so it ran the unmutated product. The valid re-run follows.
+
+== ruled re-run (conductor), valid: LLR-5112.6 leave-focus after the TC-5246 fix
+tree: 1f6b023 + tests/test_date_words_dialogs.py (fixed); mutant applied to taskboard/modals.py in a scratch copy (the refusal's .focus() call removed)
+1 failed, 6 deselected in 1.18s
+exit 1
+verdict: KILLED

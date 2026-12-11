@@ -144,12 +144,18 @@ async def test_TC_5242_the_refusal_notice_is_plain_text_not_markup(today, tmp_pa
 # TC-5246 / TC-5247 — focus after refusal
 # --------------------------------------------------------------------------- #
 async def test_TC_5246_refusal_moves_the_focus_to_the_field(today, tmp_path):
-    """LLR-5112.6: a refused due keeps the dialog and moves the focus to `#f-due`."""
+    """LLR-5112.6: a refused due keeps the dialog and moves the focus to `#f-due`.
+    The focus is put on the title before the save, so only the refusal can bring it
+    back to `#f-due` (the E4 mutant `leave-focus` survived the first version, which
+    saved with the focus already on the field)."""
     board = _board(tmp_path)
     app = _app(board)
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await _open_task(pilot, app)
         await _fill(pilot, app, "f-due", "junk")
+        app.screen.query_one("#f-title", Input).focus()
+        await pilot.pause()
+        assert app.focused is not None and app.focused.id == "f-title"
         await pilot.press("alt+s")
         await pilot.pause()
         assert isinstance(app.screen, TaskModal)
