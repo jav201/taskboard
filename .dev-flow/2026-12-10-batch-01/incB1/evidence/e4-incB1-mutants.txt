@@ -1,0 +1,46 @@
+mutant-run: 9 mutants from the planned E1 negative controls
+
+LLR-5101.1 keep-ends-unconditionally: KILLED (exit 1) target -k test_TC_5201
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5201_the_kanban_band_sheds_ends_before_its_milestone_run
+    1 failed, 13 deselected in 0.54s
+
+LLR-5101.2 insert-finish-at-index-0: KILLED (exit 1) target -k test_TC_5202
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5202_the_chainmap_band_sheds_ends_before_its_other_facts
+    1 failed, 13 deselected in 0.32s
+
+LLR-5101.3 append-ends-at-end: KILLED (exit 1) target -k test_TC_5203
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5203_the_ends_fact_keeps_its_base_place
+    1 failed, 13 deselected in 0.31s
+
+LLR-5101.4 skip-the-clip-when-ends-omitted: KILLED (exit 1) target -k test_TC_5204
+    FAILED tests/test_band_shed.py::test_TC_5204_every_band_line_is_exactly_the_view_width[118]
+    FAILED tests/test_band_shed.py::test_TC_5204_every_band_line_is_exactly_the_view_width[196]
+    3 failed, 11 deselected in 0.33s
+
+LLR-5101.5 omit-ends-on-milestone-run: KILLED (exit 1) target -k test_TC_5205
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5205_the_196_frames_equal_the_base - ...
+    1 failed, 13 deselected in 0.31s
+
+LLR-5102.1 keep-project-due: KILLED (exit 1) target -k test_TC_5211
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5211_the_kanban_band_does_not_repeat_the_due
+    1 failed, 13 deselected in 0.32s
+
+LLR-5102.2 omit-due-on-every-on-the-due: KILLED (exit 1) target -k test_TC_5212
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5212_a_late_due_is_kept - AssertionEr...
+    1 failed, 13 deselected in 0.30s
+
+LLR-5102.3 decide-from-finish-alone: KILLED (exit 1) target -k test_TC_5213
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5213_the_due_is_drawn_when_the_ends_fact_is_shed
+    1 failed, 13 deselected in 0.31s
+
+LLR-5102.4 omit-due-on-drawn-ends: KILLED (exit 1) target -k test_TC_5214
+    =========================== short test summary info ============================
+    FAILED tests/test_band_shed.py::test_TC_5214_spare_and_over_gaps_keep_the_due
+    1 failed, 13 deselected in 0.31s
