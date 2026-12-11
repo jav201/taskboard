@@ -145,3 +145,46 @@ Setup, keeping its row content.
 ## incC4 — the typed-date echo (US-5404)
 
 Waits for the owner's verdict on its mock. Not ruled here.
+
+## Rulings on the drafts' open questions (conductor, after reading the three drafts)
+
+- **R-E1-21 — R-E1-9 corrected.** `date_chip` counts the due only. The focus `start …` text
+  is a literal date, not a counter, and stays as it is.
+- **R-E1-22 — the empty preview.** When the staged calendar takes off no non-weekend day in
+  the next 366 days, the preview reads `next off: none`.
+- **R-E1-23 — the preview takes no cursor.** The preview line is drawn, not selectable.
+- **R-E1-24 — `↵` in the calendar section.** The Setup footer keeps `↵ edit`.
+  - On a country row, and on the counters row (incC2), `↵` acts as `space`.
+  - On the `own days off` and `not a day off` group rows it acts as `a`.
+  - On a date row or the `working days` row it does nothing.
+- **R-E1-25 — the save writes every key it owns.** `add` and `drop` are written as `[]`
+  when empty.
+  - incC1's save keeps an existing `counters` key unchanged.
+  - From incC2 on, the save writes `counters` always, `calendar` included.
+- **R-E1-26 — both headers.** The Setup header line gains `· calendar`, and the section has
+  its own `calendar` heading. Both are kept.
+- **R-E1-27 — the dialog hint is live.** In the task dialog, changing `#f-project` updates
+  the `(project default: …)` hint at once, to the new project's default.
+- **R-E1-28 — no country on, in a hint.** When the board has no country on, the names part
+  reads `no national holidays`:
+  - `(project default: Board — no national holidays)`;
+  - `(board: no national holidays)`.
+- **R-E1-29 — the lane row.** The shared milestone lane row draws no code slot. The lane is
+  not a step, and its member title shows only when selected.
+- **R-E1-30 — the cost is observable, not prescribed.** LLR-5416.1 states the observable
+  equality: the working-day count equals a day-by-day count for every example pair. Its
+  test also bounds the work, white-box: counting 2026-12-11 → 2028-12-11 calls the
+  calendar's day check at most 60 times. The arithmetic or memoised form is the graph's
+  choice (R-E1-13).
+- **R-E1-31 — EARS form fixes.** A requirement about a lasting condition starts with
+  `While`, and one about an input defect is labelled Unwanted and starts with `If`. Applies
+  to incC1 LLR-5407.2, incC2 LLR-5413.1, and incC3 LLR-5421.2/.3 and LLR-5425.1/.2.
+- **R-E1-32 — a project-level counter counts in the project's calendar.** `_due_fact` (the
+  band's `project due …`) has a project, not a task. The shared counter takes either a task
+  or a project: `counter_days(a, b, board, task=None, *, project_id=None)`.
+  - In `workdays_holidays` it counts with `task_calendar(board, task)` when a task is given,
+    else with `project_calendar(board, project_id)`.
+  - In `workdays` it counts with the weekend-only calendar, as before.
+- **R-E1-33 — incC1 draws the counters row inert.** incC1 draws row 5 as
+  `counters   calendar days`. The cursor can land on it, and `space`/`↵` there do nothing.
+  incC2 makes the row live. So no intermediate tree has a cursor row that is not drawn.
