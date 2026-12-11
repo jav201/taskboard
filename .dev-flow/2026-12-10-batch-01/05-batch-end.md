@@ -1,6 +1,6 @@
 # Batch end — 2026-12-10-batch-01 (variant A, batch 2: the calendar)
 
-**Status: the four increments approved by the owner; two corrective passes after the review (BE-5, BE-6). Push and merge not decided. Not pushed.** Branch `feat/ux-a-batch2`.
+**Status: the four increments approved by the owner; two corrective passes after the review (BE-5, BE-6); push and merge approved by the owner on a clean full suite, which it was.** Branch `feat/ux-a-batch2`.
 
 ## Increments
 
@@ -82,7 +82,9 @@ No behaviour drift.
   printable ASCII only, no roll-over of a day the month lacks, a 20-year bound). The gap is
   guidance before a mistake: the next batch adds the live echo and example hints in an empty
   date field.
-- **Push and merge:** not decided.
+- **Push and merge:** not decided on the form. After BE-5 and BE-6 the owner approved them
+  ("ok") on the condition that one full suite on the real date shows only the five
+  pre-existing failures. It did (below).
 
 ## Corrective passes after the owner's review
 
@@ -127,8 +129,10 @@ No behaviour drift.
   failures, at the positions of TC-2409 and the two AT-2601 cases, which are pre-existing;
   their names were not printed, because the runs never reached their summaries. The touched
   files ran whole: `test_band_shed.py` 14 passed (`evidence/owner-i2/green.txt`), and the
-  18 date-dependent tests passed on 12 of 12 days. A sequential run on the real date is
-  owed before the push.
+  18 date-dependent tests passed on 12 of 12 days.
+- **The full suite after BE-5 and BE-6, one run on the real date, 2026-12-11:**
+  `evidence/batch-end-full-suite-after-owner.txt` — **4573 passed, 5 failed, 39 skipped**.
+  The five are the pre-existing ones listed under Full suite.
 - trace_check after the passes, with `--fixes` and `--canon`: 0 gaps
   (`evidence/batch-end-trace-check-after-owner.txt`).
 

@@ -1,0 +1,274 @@
+........................................................................ [  1%]
+........................................................................ [  3%]
+.......s.......s........................................................ [  4%]
+........................................................................ [  6%]
+...............................................................F........ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 12%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+.....................s.................................................. [ 45%]
+........................................................................ [ 46%]
+...................s.................................................... [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+.............s.......................................................... [ 59%]
+.................................FF..................................... [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+.................................................................F...... [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+...............F........................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+.....................................s......................ssssss...... [ 84%]
+..........ssssssssssssss.sssssssssss.................................... [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+........................................................................ [ 99%]
+.......ss                                                                [100%]
+=================================== FAILURES ===================================
+___________________________ test_TC_2409_the_markers ___________________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-850/test_TC_2409_the_markers0/.taskboard')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f37aa58a510>
+
+    def test_TC_2409_the_markers(home, monkeypatch):
+        """TC-2409: two announces are two files; another window's fresh marker counts,
+        one 121 s old (or 121 s in the future) is removed, 119 s counts; a marker of the
+        wrong shape counts with no time; a directory and a foreign name are left alone;
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+        spellings of one file share one pattern."""
+        p = home / "b" / "board.json"
+        a, b = boards.announce(p, NOW), boards.announce(p, NOW)
+        assert a and b and a != b and a.parent == home / "open"
+        assert json.loads(a.read_text(encoding="utf-8"))["since"] == "2026-10-20T09:30"
+        assert boards.open_elsewhere(p, a) == [NOW]
+        rel = Path(os.path.relpath(p, Path.cwd())) if p.drive == Path.cwd().drive else p
+>       assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+E       assert [] == [datetime.dat...0, 20, 9, 30)]
+E         
+E         Right contains one more item: datetime.datetime(2026, 10, 20, 9, 30)
+E         Use -v to get more diff
+
+tests/test_boards_backlog_round.py:179: AssertionError
+_____________ test_AT_2601_a_class_is_created_and_survives[size0] ______________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-850/test_AT_2601_a_class_is_create0/.taskboard')
+size = (118, 30)
+
+    @pytest.mark.parametrize("size", [(118, 30), (80, 24)])
+    async def test_AT_2601_a_class_is_created_and_survives(home, size):
+        """AT-2601 (HLR-2601/2605/2606): `#` → the manager lists every class with
+        its shape and colour; `n` → the form with the name focused, the shape row
+        and the colour row and a live preview; a name, `alt+h`, `right`, `alt+c`,
+        `left`, `alt+s` → the class in `marks.json` with the chosen shape and
+        colour; `alt+m` in the editor carries it to a milestone; a restart keeps
+        it and the gantt draws its glyph in its colour (the styled-segment export,
+        never plain text). RED: `_commit` updating memory only (restart loses the
+        class), or the seat returning `◆` always."""
+        app = _open(home)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await pilot.pause()
+            await pilot.press("escape")
+            await _press(pilot, "number_sign")
+            assert isinstance(app.screen, MarksManager)
+            painted = "\n".join(_text(_painted(app)))
+            for _cid, n, s, _hh, _k in fx.CLASSES:
+                assert n in painted and s in painted
+            assert "↑↓ move   ␣ hide/show   n new   e edit   esc close" in painted
+            # n → the form: the name focused, the rows, the preview, the key line
+            await _press(pilot, "n")
+            assert isinstance(app.screen, modals.MarkForm)
+            assert app.focused is not None and app.focused.id == "mf-name"
+            form = app.screen
+            assert form.query_one("#mf-shape") is not None
+            assert form.query_one("#mf-colour") is not None
+            painted = "\n".join(_text(_painted(app)))
+            assert "preview" in painted and "open" in painted
+            assert "late" in painted and "reached" in painted
+>           assert ("alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel"
+                    in painted), painted
+E           AssertionError:                                                                                                                       
+E                                                                                                                                   
+E                                                                                                                                   
+E                                                                                                                                   
+E                                     ╭────────────────────────────────────────────────────────────────────╮                        
+E                                     │ New class  · every board                                           │                        
+E                                     │                                                                    │                        
+E                                     │ ▊▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▎ │                        
+E                                     │ ▊  class name, e.g. Legal                                        ▎ │                        
+E                                     │ ▊▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▎ │                        
+E                                     │                                                                    │                        
+E                                     │ shape   ▲  ■  ⬢  ★ [⬟] ▼  ✦  ⚑                                     │                        
+E                                     │                                                                    │                        
+E                                     │ colour  █  █  █  █  █ [█] █  █   orange                            │                        
+E                                     │                                                                    │                        
+E                                     │ preview  ⬟ …                                                       │                        
+E                                     │   open     ··┆····⬟ Nov 7 ···┆··                                   │                        
+E                                     │   late     ··┆····⬟ Oct 18 ···┆··                                  │                        
+E                                     │   reached  ··┆····⬠✓ Oct 5 ···┆·▌                                                           
+E                                     │                                 ▌ Calendar                                                  
+E                                     │                                 ▌ This board now counts working days (Mon–Fri, Mexico and   
+E                                     │ ▔▔▔▔▔▔▔▔ ▔▔▔▔▔▔▔▔               ▌ United States holidays off)                               
+E                                     │   Save    Cancel                ▌                                                           
+E                                     │ ▁▁▁▁▁▁▁▁ ▁▁▁▁▁▁▁▁                                                  │                        
+E                                     │ alt+n name   alt+c colour   alt+▌                                                           
+E                                     ╰─────────────────────────────────▌ Archived old work                                         
+E                                                                       ▌ 2 task(s) finished more than 20 days ago were archived.   
+E                                                                       ▌ Press 'v' to see archived items, 'x' to bring one back.   
+E                                                                       ▌                                                           
+E                                                                                                                                   
+E           assert 'alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel' in '                                                                                                                     ...                                                                                                                      '
+
+tests/test_marks_manager.py:491: AssertionError
+_____________ test_AT_2601_a_class_is_created_and_survives[size1] ______________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-850/test_AT_2601_a_class_is_create1/.taskboard')
+size = (80, 24)
+
+    @pytest.mark.parametrize("size", [(118, 30), (80, 24)])
+    async def test_AT_2601_a_class_is_created_and_survives(home, size):
+        """AT-2601 (HLR-2601/2605/2606): `#` → the manager lists every class with
+        its shape and colour; `n` → the form with the name focused, the shape row
+        and the colour row and a live preview; a name, `alt+h`, `right`, `alt+c`,
+        `left`, `alt+s` → the class in `marks.json` with the chosen shape and
+        colour; `alt+m` in the editor carries it to a milestone; a restart keeps
+        it and the gantt draws its glyph in its colour (the styled-segment export,
+        never plain text). RED: `_commit` updating memory only (restart loses the
+        class), or the seat returning `◆` always."""
+        app = _open(home)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await pilot.pause()
+            await pilot.press("escape")
+            await _press(pilot, "number_sign")
+            assert isinstance(app.screen, MarksManager)
+            painted = "\n".join(_text(_painted(app)))
+            for _cid, n, s, _hh, _k in fx.CLASSES:
+                assert n in painted and s in painted
+            assert "↑↓ move   ␣ hide/show   n new   e edit   esc close" in painted
+            # n → the form: the name focused, the rows, the preview, the key line
+            await _press(pilot, "n")
+            assert isinstance(app.screen, modals.MarkForm)
+            assert app.focused is not None and app.focused.id == "mf-name"
+            form = app.screen
+            assert form.query_one("#mf-shape") is not None
+            assert form.query_one("#mf-colour") is not None
+            painted = "\n".join(_text(_painted(app)))
+            assert "preview" in painted and "open" in painted
+            assert "late" in painted and "reached" in painted
+>           assert ("alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel"
+                    in painted), painted
+E           AssertionError:                                                                                 
+E                  ╭────────────────────────────────────────────────────────────────────╮     
+E                  │ New class  · every board                                           │     
+E                  │                                                                    │     
+E                  │ ▊▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▎ │     
+E                  │ ▊  class name, e.g. Legal                                        ▎ │     
+E                  │ ▊▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▎ │     
+E                  │                                                                    │     
+E                  │ shape   ▲  ■  ⬢  ★ [⬟] ▼  ✦  ⚑                                     │     
+E                  │                                 ▌                                        
+E                  │ colour  █  █  █  █  █ [█] █  █  ▌ Calendar                               
+E                  │                                 ▌ This board now counts working days     
+E                  │ preview  ⬟ …                    ▌ (Mon–Fri, Mexico and United States     
+E                  │   open     ··┆····⬟ Nov 7 ···┆··▌ holidays off)                          
+E                  │   late     ··┆····⬟ Oct 18 ···┆·▌                                        
+E                  │   reached  ··┆····⬠✓ Oct 5 ···┆··                                  │     
+E                  │                                 ▌                                        
+E                  │                                 ▌ Archived old work                      
+E                  │ ▔▔▔▔▔▔▔▔ ▔▔▔▔▔▔▔▔               ▌ 2 task(s) finished more than 20 days   
+E                  │   Save    Cancel                ▌ ago were archived. Press 'v' to see    
+E                  │ ▁▁▁▁▁▁▁▁ ▁▁▁▁▁▁▁▁               ▌ archived items, 'x' to bring one       
+E                  │ alt+n name   alt+c colour   alt+▌ back.                                  
+E                  ╰─────────────────────────────────▌                                        
+E                                                                                             
+E           assert 'alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel' in '                                                                                \n     ╭─────────────────────────────...                                    \n                                                                                '
+
+tests/test_marks_manager.py:491: AssertionError
+____________ test_the_hook_wired_in_this_repo_points_at_the_script _____________
+
+    def test_the_hook_wired_in_this_repo_points_at_the_script():
+        """The logic being correct is worthless if nothing calls it. `core.hooksPath`
+        is repo config, so this asserts the wiring a fresh clone must repeat."""
+        hook = ROOT / ".githooks" / "pre-commit"
+        assert hook.is_file(), "the hook file is missing"
+        assert "precommit_privacy.py" in hook.read_text(encoding="utf-8")
+        got = subprocess.run(["git", "config", "core.hooksPath"], cwd=ROOT,
+                             capture_output=True, text=True).stdout.strip()
+>       assert got == ".githooks", (
+            f"core.hooksPath is {got!r}; run: git config core.hooksPath .githooks")
+E       AssertionError: core.hooksPath is ''; run: git config core.hooksPath .githooks
+E       assert '' == '.githooks'
+E         
+E         - .githooks
+
+tests/test_precommit_gate.py:141: AssertionError
+___________________ test_AT_4656_the_x_deck_is_the_base_deck ___________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-850/test_AT_4656_the_x_deck_is_the0/.taskboard')
+
+    async def test_AT_4656_the_x_deck_is_the_base_deck(home):
+        """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
+        the base oracle captured on 8ca174c through the same keys on the same fixture;
+        3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
+        (`test_present_milestone_row.py`), 3/3 RED."""
+        gold = mp.golden()["deck_app"]
+        async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
+            for v in (1, 2, 3):
+                await keys(pilot, str(v), "x")
+                name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
+                        f"present-pilot-rollout-{TODAY.isoformat()}.html")
+                path = home / "reports" / name
+>               assert mp.sha(path.read_bytes()) == gold[str(v)], v
+E               AssertionError: 1
+E               assert '16fc6e72ed37...332d0402aec76' == '0b941cb480b2...a83b5634f7cd6'
+E                 
+E                 - 0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6
+E                 + 16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76
+
+tests/test_present_milestone_row_at.py:291: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+5 failed, 4573 passed, 39 skipped in 1399.40s (0:23:19)
+exit 1
