@@ -22,6 +22,7 @@ from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
 from . import history, report_html, report_deck
+from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
 from .marks import MARKS_NAME, Directory as MarksDirectory
@@ -38,7 +39,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, stash_clipboard_text, strip_controls, templates, waiting_ids,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
-                     snapshot, stamp)
+                     snapshot, stamp, task_calendar)
 from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, LinkPicker, CommandPalette, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
@@ -2618,6 +2619,7 @@ class TaskboardApp(App):
         # user left it (LLR-505.3) — the renumber notice and the sweep both save.
         if not self._migrate_links(at_switch=not at_mount):
             return False           # LLR-2702.4: the record stays pending; a later path retries
+        self._announce_working_days()
         self._announce_renumbering()
         self._sweep_old_done()
         self._mount_board(at_mount)
@@ -2790,6 +2792,19 @@ class TaskboardApp(App):
                         title="Dependencies", severity="information", timeout=30,
                         markup=False)
         return True
+
+    def _announce_working_days(self) -> None:
+        """Say ONCE that this board now counts Monday to Friday as working days
+        (LLR-5126.1-.3). A board whose settings hold no `calendar` entry gets the
+        notice, and the entry is set in memory — nothing is written now, so the
+        read-only open stays read-only (R-E1-7); the board's next save stores it.
+        Runs BEFORE the renumbering notice so that a renumber save on open also
+        stores the setting and the notice cannot recur (R-E3-13)."""
+        if "calendar" in self.board.settings:
+            return
+        self.board.settings["calendar"] = {"weekend": [5, 6]}
+        self.notify("This board now counts working days (Mon–Fri)",
+                    title="Calendar", severity="information", markup=False)
 
     def _announce_renumbering(self) -> None:
         """Say ONCE that the keys moved. Muscle memory is a real thing a user
@@ -3828,16 +3843,20 @@ class TaskboardApp(App):
 
     def action_due_bump(self, delta: int) -> None:
         """`+` / `=` (delta +1 — ONE aliased seat entry, §6.5 AMD-06) and `-`
-        (delta −1): move the selected task's due date one day — from its own
-        date, or from today when undated (LLR-009.1, the base lives in the
-        engine's today rule, `plan_move`). Not view-scoped: it acts on the selection, like the
+        (delta −1): move the selected task's due date one WORKING day — the first
+        working day after (or the last before) its own due, or from today when
+        undated (LLR-5122.1-.3; the base lives in the engine's today rule,
+        `plan_move`). Not view-scoped: it acts on the selection, like the
         other quick keys. The move ROUTES THROUGH THE CASCADE (LLR-604.2,
         batch 2026-10-06-batch-01): the chain follows by the project's rule,
         the toast names what moved, and one `u` takes the whole move back."""
         task = self.selected_task
         if task is None:
             return
-        self._apply_cascade(task, 0, delta)
+        cal = task_calendar(self.board, task)
+        base = parse_iso(task.due_date) or date.today()
+        target = add_workdays(base, delta, cal)
+        self._apply_cascade(task, 0, (target - base).days)
 
     # ---- moving linked dates (batch 2026-10-06-batch-01) --------------------
     CASCADE_VERB = {"flag": "flagged", "push_delta": "pushed", "together": "moved",
@@ -3907,20 +3926,20 @@ class TaskboardApp(App):
             if names_w and len(shifts) == 1:
                 names = ", ".join(self._short_title(
                     self.board.task_by_id(t).title, names_w) for t in deps)
-                return f"{verb} {names} {next(iter(shifts)):+d}d each"
+                return f"{verb} {names} {next(iter(shifts)):+d} wd each"
             if names_w:
                 names = ", ".join(f"{self._short_title(self.board.task_by_id(t).title, names_w)} "
-                                  f"{plan.shift[t]:+d}d" for t in deps)
+                                  f"{plan.shift[t]:+d} wd" for t in deps)
                 return f"{verb} {len(deps)} dependents ({names})"
             if len(shifts) == 1:
-                return f"{verb} {len(deps)} {next(iter(shifts)):+d}d each"
-            return f"{verb} {len(deps)} (" + "/".join(f"{plan.shift[t]:+d}d"
+                return f"{verb} {len(deps)} {next(iter(shifts)):+d} wd each"
+            return f"{verb} {len(deps)} (" + "/".join(f"{plan.shift[t]:+d} wd"
                                                       for t in deps) + ")"
 
         def toast(title_w, names_w, proj_full, keys):
             title = task.title if title_w is None else fit(task.title, title_w).rstrip()
             moved_due = nd is not None and plan.shift[task.id] != 0
-            lead = (f"▌{title} due {_md(nd)} ({plan.shift[task.id]:+d}d)" if moved_due
+            lead = (f"▌{title} due {_md(nd)} ({plan.lead_wd:+d} wd)" if moved_due
                     else f"▌{title} starts {_md(plan.moved[task.id][0])} ({sd:+d}d)")
             segs = [lead]
             mid = clause(names_w)
@@ -3928,7 +3947,7 @@ class TaskboardApp(App):
                 segs.append(mid)
             if over > over_before:            # the project SLIPS FURTHER past its due
                 pn = pr.name if proj_full else next(iter(pr.name.split()), "")
-                segs.append(f"{pn} +{over}d past ◆")
+                segs.append(f"{pn} +{over} wd past ◆")
             if ends_seg:
                 segs.append(ends_seg)
             label = ("change for this move", "change", "")[keys]

@@ -31,10 +31,11 @@ from rich.table import Table
 from rich.text import Text
 
 from . import history
+from .dates import Calendar, last_workday_on_or_before, workdays_between
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
                      critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
-                     open_predecessors, parse_iso, present_order, project_end,
+                     open_predecessors, parse_iso, present_order, project_calendar, project_end,
                      unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
 from .wave import DOT_ROWS, Bitmap, load_curve
@@ -3093,23 +3094,25 @@ def _gantt_span(project, ax: GanttAxis, progress: float, tick: int,
     return cells
 
 
-def plan_finish_text(end: date | None, due: date | None) -> str:
+def plan_finish_text(end: date | None, due: date | None, cal: Calendar) -> str:
     """The plan-finish words (I-3, R-A2-6): `ends <Mon> <D>` (`_md`, no leading
-    zero) plus the gap clause — ` · <N>d spare` when the finish is before the
-    committed due, ` · ▲<N>d over` when after it, ` · on the due` when equal,
-    ` · no due` when there is none — in calendar days. `''` when there is no
-    finish. The words `forecast` and `predicted` never appear. Shared by the
+    zero) plus the gap clause — ` · <N> wd spare` when the finish is before the
+    committed due, ` · ▲<N> wd over` when after it, ` · on the due` when equal,
+    ` · no due` when there is none — in working days, each date first taken back
+    to the last working day on or before it (LLR-5124.1, R-E1-9). `''` when there
+    is no finish. The words `forecast` and `predicted` never appear. Shared by the
     gantt field, the kanban band and the chain-map band."""
     if end is None:
         return ""
     text = f"ends {_md(end)}"
     if due is None:
         return text + " · no due"
-    n = (due - end).days
+    n = workdays_between(last_workday_on_or_before(end, cal),
+                         last_workday_on_or_before(due, cal), cal)
     if n > 0:
-        return f"{text} · {n}d spare"
+        return f"{text} · {n} wd spare"
     if n < 0:
-        return f"{text} · ▲{-n}d over"
+        return f"{text} · ▲{-n} wd over"
     return text + " · on the due"
 
 
@@ -3746,7 +3749,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
             due = parse_iso(g.project.due_date)
             cap_c = ax.cell(finish) if finish is not None and 0 <= ax.cell(finish) < ax.w else None
             diamond_c = ax.cell(due) if due is not None and 0 <= ax.cell(due) < ax.w else None
-            cells = _place_finish(cells, plan_finish_text(finish, due),
+            cells = _place_finish(cells, plan_finish_text(finish, due,
+                                                          project_calendar(board, g.project.id)),
                                   cap_c, diamond_c, ax.tc, ax.w)
         else:
             cells, chip = [(" ", "dim")] * ax.w, " " * chip_w
@@ -5979,7 +5983,8 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
     if band.project is None:
         return facts, False
     p = band.project
-    finish = plan_finish_text(project_end(board, p.id), parse_iso(p.due_date))
+    finish = plan_finish_text(project_end(board, p.id), parse_iso(p.due_date),
+                              project_calendar(board, p.id))
     items = band_milestones(board, p, today, show_archived)
 
     def run_for(candidate: list[tuple]) -> list[tuple]:
@@ -6894,7 +6899,8 @@ def render_chainmap(board, show_archived, selected_id, today=None,
             + ([c(f"{n_un} open not linked", "dim")] if n_un else [])
         if any(t.id in chain for t in ts):
             facts.insert(1, _chainmap_st("━", HEX["bright"], None, True) + c(" critical chain", "hd"))
-        finish_text = plan_finish_text(project_end(board, pr.id), parse_iso(pr.due_date))
+        finish_text = plan_finish_text(project_end(board, pr.id), parse_iso(pr.due_date),
+                                       project_calendar(board, pr.id))
         mode = _chainmap_mode(pr)
         body.append(_chainmap_band_rule(pr, facts, _chainmap_switch(mode, wide,
                                                                     mode != CASCADE_DEFAULT_MODE), w,

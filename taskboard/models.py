@@ -21,6 +21,8 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import history
+from .dates import (Calendar, add_workdays, first_workday_after,
+                    last_workday_on_or_before, workdays_between)
 
 # --- enumerations (kept as plain strings; validated leniently at the edges) ---
 # THE COLOUR RATION. A project hue NAMES (which project); the app's reserved hues
@@ -2068,6 +2070,9 @@ class Plan:
     new_conflicts: list = field(default_factory=list)  # (waiter, pred, ADDED days)
     project_over: dict = field(default_factory=dict)   # project id -> days past due, after
     project_over_before: dict = field(default_factory=dict)
+    # the moved task's own move in working days: its old->new due, or its
+    # old->new start when only the start moved, in its own calendar (R-E3-7).
+    lead_wd: int = 0
     # the moved task's project's plan finish before and after the move (I-2),
     # both via `project_end` — never `project_over`. `None` means no plan finish.
     project_end_before: date | None = None
@@ -2153,6 +2158,50 @@ def project_end(board: Board, project_id: str | None,
     return latest
 
 
+# --- the per-board / per-task / per-project calendar seam (I-B3-2, R-E3-9) ---
+def board_calendar(board: Board) -> Calendar:
+    """The board's working-day calendar: Monday to Friday on every board in
+    incB3 (the stored `calendar` setting is not read yet, R-E1-7); incB4 fills
+    the holidays."""
+    return Calendar()
+
+
+def task_calendar(board: Board, task: Task) -> Calendar:
+    """The calendar that measures and moves `task` (R-E3-9). incB3: the board's.
+    The per-step team calendar (incB6) will return the step's, else its
+    project's, else the board's."""
+    return board_calendar(board)
+
+
+def project_calendar(board: Board, project_id: str | None) -> Calendar:
+    """The calendar for a project's measures (the plan-finish gap). incB3: the
+    board's; incB6 narrows it to the project's own."""
+    return board_calendar(board)
+
+
+def _push_amount(ws: date | None, wd: date | None, pdue: date | None,
+                 cal: Calendar) -> int:
+    """The push amount in working days a dependent owes a predecessor due
+    `pdue` (LLR-5121, LLR-5123.1-.2, R-E3-11).
+
+    Start arm: the working days from the start to the first working day after
+    the due, when the start is on or before the due. No-start arm: the working
+    days from the due to the first working day on or after the predecessor's
+    due, when the dependent's due is earlier than it (an equal weekend due is
+    not pushed). No predecessor due means nothing is owed.
+    """
+    if pdue is None:
+        return 0
+    if ws is not None:
+        if ws <= pdue:
+            return workdays_between(ws, first_workday_after(pdue, cal), cal)
+        return 0
+    if wd is not None and wd < pdue:
+        target = pdue if cal.is_workday(pdue) else first_workday_after(pdue, cal)
+        return workdays_between(wd, target, cal)
+    return 0
+
+
 def plan_move(board: Board, task_id: str, start_delta: int, due_delta: int, mode: str,
               today: date) -> Plan:
     """Plan the cascade of one date move — pure, writes nothing.
@@ -2161,7 +2210,7 @@ def plan_move(board: Board, task_id: str, start_delta: int, due_delta: int, mode
     the flag); `push_delta` (DEFAULT) pushes a dependent later by only the overlap
     the move ADDED — slack absorbs, a pre-existing overlap is tolerated, a zero or
     earlier move pulls nothing; `together` shifts the whole open downstream by the
-    due delta, both directions (all gaps kept); `push` (strict finish-to-start) is
+    moved task's due move in working days (R-E3-12); `push` (strict finish-to-start) is
     accepted under its name and offered nowhere. Done/archived never move and stop
     the chain. A milestone ignores `start_delta` and moves whole. An undated moved
     task bases its dates on `today` (the bump's own rule) before the cascade is
@@ -2176,36 +2225,52 @@ def plan_move(board: Board, task_id: str, start_delta: int, due_delta: int, mode
     if d is None and due_delta:
         d = date_base(t.due_date, today)
     plan = Plan(mode)
-    plan.moved[task_id] = (s + timedelta(days=start_delta) if s else None,
-                           d + timedelta(days=due_delta) if d else None)
+    ns, nd = (s + timedelta(days=start_delta) if s else None,
+              d + timedelta(days=due_delta) if d else None)
+    plan.moved[task_id] = (ns, nd)
     plan.shift[task_id] = due_delta
+    # the moved task's own working-day move, in its own calendar (R-E3-7): its
+    # old->new due, or its old->new start when only the start moved.
+    cal = task_calendar(board, t)
+    if nd is not None and nd != d:
+        plan.lead_wd = workdays_between(d, nd, cal)
+    elif ns is not None and ns != s:
+        plan.lead_wd = workdays_between(s, ns, cal)
     down = _cascade_downstream(board, task_id)
 
     def new(x: Task):
         return plan.moved.get(x.id, _cascade_dates(x))
 
     def put(w: Task, k: int):
+        # a dependent moves by k working days in its OWN calendar (R-E3-9)
+        wcal = task_calendar(board, w)
         ws, wd = _cascade_dates(w)
-        kk = timedelta(days=k)
-        plan.moved[w.id] = (ws + kk if ws else None, wd + kk if wd else None)
+        plan.moved[w.id] = (add_workdays(ws, k, wcal) if ws else None,
+                            add_workdays(wd, k, wcal) if wd else None)
         plan.shift[w.id] = k
 
-    if mode == "together" and due_delta:
-        for wid in down:
-            put(board.task_by_id(wid), due_delta)
+    if mode == "together":
+        # the moved task's due move in working days, in its own calendar; a zero
+        # or no-due move pulls nothing (R-E3-12).
+        n = workdays_between(d, nd, cal) if (d is not None and nd is not None) else 0
+        if n:
+            for wid in down:
+                put(board.task_by_id(wid), n)
     elif mode in ("push", "push_delta"):
         todo = [task_id]
         while todo:
             for w in _cascade_dependents(board, todo.pop(0)):
+                wcal = task_calendar(board, w)
+                ws, wd = _cascade_dates(w)
                 k = 0
                 for p in w.depends_on:
                     pt = board.task_by_id(p)
                     if pt is None or not _cascade_open(board, pt):
                         continue
-                    ov_new = _cascade_overlap(*_cascade_dates(w), new(pt)[1])
-                    ov_old = (_cascade_overlap(*_cascade_dates(w), _cascade_dates(pt)[1])
-                              if mode == "push_delta" else 0)
-                    k = max(k, ov_new - ov_old)
+                    new_amt = _push_amount(ws, wd, new(pt)[1], wcal)
+                    old_amt = (_push_amount(ws, wd, _cascade_dates(pt)[1], wcal)
+                               if mode == "push_delta" else 0)
+                    k = max(k, new_amt - old_amt)
                 if k > plan.shift.get(w.id, 0):
                     put(w, k)
                     todo.append(w.id)
@@ -2240,7 +2305,10 @@ def plan_move(board: Board, task_id: str, start_delta: int, due_delta: int, mode
             pdue = parse_iso(pr.due_date) if pr else None
             nd = dates(x)[1]
             if pdue and nd and nd > pdue:
-                out[pr.id] = max(out.get(pr.id, 0), (nd - pdue).days)
+                pcal = project_calendar(board, pr.id)
+                amt = workdays_between(last_workday_on_or_before(pdue, pcal),
+                                       last_workday_on_or_before(nd, pcal), pcal)
+                out[pr.id] = max(out.get(pr.id, 0), amt)
         return out
 
     plan.project_over = over(plan.moved, new)

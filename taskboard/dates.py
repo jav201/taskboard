@@ -1,10 +1,11 @@
-"""Date words and the refusal notice (batch 2026-12-10-batch-01, incB2).
+"""Date words and the refusal notice (incB2) and the working day (incB3).
 
 A date field reads the verdicted prototype engine's date words (R-E3-1) and
 nothing else: `today`, `tomorrow`, `eom`, `+<N>d` / `+<N>w` (1 to 4 digits),
 an ISO `YYYY-MM-DD`, a weekday (full or 3-letter), and a month and day in
 either order. Calendar arithmetic only, no working-day input and no calendar
-(R-E3-2): incB3 and incB4 add their functions beside these, unchanged.
+(R-E3-2): the working-day functions below sit beside these, unchanged, and
+take a `Calendar` argument.
 
 Anything else is refused in place: `read_date_word` raises `DateWordError`,
 and `refusal_notice` builds the exact notice the dialogs toast as plain text.
@@ -14,7 +15,8 @@ construction ever nears year 9999 and the pure contract holds for every
 
 Pure and stdlib only.
 
-Requirements: HLR-5111, HLR-5112, LLR-5111.1-.9, LLR-5112.1-.5, LLR-5112.8.
+Requirements: HLR-5111, HLR-5112, LLR-5111.1-.9, LLR-5112.1-.5, LLR-5112.8;
+HLR-5121, LLR-5121.1-.3.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from __future__ import annotations
 import calendar
 import re
 import unicodedata
+from dataclasses import dataclass
 from datetime import date, timedelta
 
 # the 20-year bound, 366 days × 20 (LLR-5112.8, R-E3-5): a date word naming a
@@ -120,3 +123,69 @@ def refusal_notice(field: str, text: str) -> str:
     if len(text) <= 32 and not any(unicodedata.category(ch) == "Cc" for ch in text):
         return f'Not a date: {field} "{text}" — {_NOTICE_TAIL}'
     return f"Not a date: {field} — {_NOTICE_TAIL}"
+
+
+# --- the working day (batch 2026-12-10-batch-01, incB3; I-B3-1) ---------------
+# Monday to Friday are working days on every board (HLR-5121, R-E1-7): the
+# weekend is fixed to {5, 6} and no holidays exist yet — incB4 fills
+# `Calendar.holidays`. These are pure and take the calendar as an argument
+# (R-E3-2), so the incB2 date-word reader above stays calendar arithmetic only.
+
+
+@dataclass(frozen=True)
+class Calendar:
+    """Which days count as working days (LLR-5121.1).
+
+    `weekend` holds weekday numbers (Monday = 0) that are non-working;
+    `holidays` holds non-working dates (incB4 fills it). A calendar whose
+    weekend covers all seven days cannot be built — a board never builds one
+    (R-E1-7, I-B3-1).
+    """
+
+    weekend: frozenset[int] = frozenset({5, 6})
+    holidays: frozenset[date] = frozenset()
+
+    def __post_init__(self) -> None:
+        if {0, 1, 2, 3, 4, 5, 6} <= self.weekend:
+            raise ValueError("the weekend cannot cover every day")
+
+    def is_workday(self, d: date) -> bool:
+        return d.weekday() not in self.weekend and d not in self.holidays
+
+
+def add_workdays(d: date, n: int, cal: Calendar) -> date:
+    """`d` moved by `n` working days (LLR-5121.2): step one day at a time in
+    `n`'s direction, counting a step only when it lands on a working day, until
+    `|n|` are counted. `n == 0` returns `d` itself, even when `d` is not a
+    working day — a zero move pulls nothing (R-E3-10, I-B3-1)."""
+    if n == 0:
+        return d
+    step = 1 if n > 0 else -1
+    cur = d
+    while n:
+        cur += timedelta(days=step)
+        if cal.is_workday(cur):
+            n -= step
+    return cur
+
+
+def workdays_between(a: date, b: date, cal: Calendar) -> int:
+    """The working days strictly after `a` and not after `b`, negated when
+    `b < a` (LLR-5121.3, I-B3-1)."""
+    if b < a:
+        return -workdays_between(b, a, cal)
+    return sum(1 for i in range(1, (b - a).days + 1)
+               if cal.is_workday(a + timedelta(days=i)))
+
+
+def last_workday_on_or_before(d: date, cal: Calendar) -> date:
+    """`d` when `d` is a working day, else the latest working day before it."""
+    cur = d
+    while not cal.is_workday(cur):
+        cur -= timedelta(days=1)
+    return cur
+
+
+def first_workday_after(d: date, cal: Calendar) -> date:
+    """The earliest working day strictly later than `d`."""
+    return add_workdays(d, 1, cal)

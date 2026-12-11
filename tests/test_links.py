@@ -385,7 +385,9 @@ async def test_AT_501_the_board_says_who_waits_and_b_is_an_outside_block(tmp_pat
     title floor (D-529, D-533); never `⛓`; every mark painted in the muted tone.
     `b` opens nothing and keeps the links; `]` twice on `Audit dependencies` → one
     ready toast and `Add push notifications` loses its `◂`. RED on base: `⛓1` on
-    the predecessor, nothing on the waiter (P-2); `b` opens the picker (P-1)."""
+    the predecessor, nothing on the waiter (P-2); `b` opens the picker (P-1).
+    Re-baselined under HLR-5126 (incB3): the working-day notice toasts on open and
+    would cover the bottom card, so it is cleared before the badges are counted."""
     path = tmp_path / "board.json"
     b = kg_board.shifted(path)
     want = link_marks(b)
@@ -394,6 +396,8 @@ async def test_AT_501_the_board_says_who_waits_and_b_is_an_outside_block(tmp_pat
     app = TaskboardApp(board_path=str(path))
     async with app.run_test(size=(118, 40), notifications=True) as pilot:
         await pilot.press("4")
+        await pilot.pause()
+        app.clear_notifications()                      # the working-day notice
         await pilot.pause()
         text = "\n".join(_painted(app)[:-2])
         assert sum(text.count(x) for x in ("!! ", "== ", "++ ")) == n_open
