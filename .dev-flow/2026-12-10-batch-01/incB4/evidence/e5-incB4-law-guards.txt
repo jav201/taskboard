@@ -1,0 +1,3 @@
+== E5 incB4: law guards + the incB4 and incB3 suites on the e5-incB4-fix tree (after the three MAJOR fixes)
+taskboard.__file__ = /home/javierg/github/taskboard-wt/incB4-fix/taskboard/__init__.py
+656 passed in 184.36s (0:03:04)

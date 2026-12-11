@@ -11,6 +11,7 @@ from __future__ import annotations
 import errno
 import json
 import os
+import re
 import shutil
 import stat
 import tempfile
@@ -2186,15 +2187,23 @@ def _calendar_codes(raw) -> tuple[str, ...]:
     return tuple(kept)
 
 
+# exactly the ten ASCII characters `YYYY-MM-DD` (LLR-5133.7): a `fullmatch`
+# refuses any longer or differently-shaped string before `date.fromisoformat`
+# is ever asked to read it, so a multi-megabyte `add`/`drop` entry costs the
+# regex's constant scan, not fromisoformat's linear one.
+_ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+
+
 def _calendar_dates(raw) -> tuple[date, ...]:
-    """The kept `add`/`drop` dates, lenient and bounded (LLR-5133.4-.6): not a
-    list -> none; else the first 366 entries that are strings
+    """The kept `add`/`drop` dates, lenient and bounded (LLR-5133.4-.7): not a
+    list -> none; else the first 366 entries that are strings of exactly the
+    ten ASCII characters `YYYY-MM-DD` (LLR-5133.7) and that
     `date.fromisoformat` reads, everything else skipped."""
     if not isinstance(raw, list):
         return ()
     kept: list[date] = []
     for entry in raw[:_MAX_DATES]:
-        if isinstance(entry, str):
+        if isinstance(entry, str) and _ISO_DATE.fullmatch(entry):
             try:
                 kept.append(date.fromisoformat(entry))
             except ValueError:

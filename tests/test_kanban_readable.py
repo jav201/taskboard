@@ -650,6 +650,12 @@ def frozen_today(monkeypatch):
         monkeypatch.setattr(mod, "date", _Today)
 
 
+@pytest.fixture(autouse=True)
+def _pin_models_date(monkeypatch):
+    """R-E3-15 (E5-B4-3): the holiday year window follows the fixture's today, never the wall clock."""
+    monkeypatch.setattr(models, "date", _Today)
+
+
 async def _kanban_app(tmp_path, size, sel="tw3", board=None):
     b = board or kg_board.build(tmp_path / "board.json")
     b.path = tmp_path / "board.json"
