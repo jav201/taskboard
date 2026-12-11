@@ -54,7 +54,7 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md` (R-E1-6..9)
 - *Push amount of a dependent for a predecessor due P:* the working days between the
   dependent's start S and the first working day after P, when S ≤ P; 0 when S > P. For a
   dependent with no start, it is the working days between its due and the first working day
-  on or after P, when its due is earlier than that day.
+  on or after P, when its due is earlier than P; 0 otherwise (R-E3-11).
 - *Notice* (exact): `This board now counts working days (Mon–Fri)`.
 
 TODAY for every threshold is Wednesday 2026-12-09 unless stated. Every expected date is in
@@ -181,8 +181,9 @@ TODAY for every threshold is Wednesday 2026-12-09 unless stated. Every expected 
     - its predecessor's due typed as 12-12, a Saturday → due 12-14 (base: 12-12);
     - 2/2.
   - *NC:* calendar overlap (base) → 12-12: RED. (TC-5272)
-- **LLR-5123.3 — Event.** When a move under `together` moves a task's due by N working days,
-  the system shall move each open downstream task's start and due by N working days.
+- **LLR-5123.3 — Event.** When a move under `together` moves a task's due by N working days
+  and N is not 0, the system shall move each open downstream task's start and due by N
+  working days (R-E3-12).
   - Threshold: due 12-11 `+` → 12-14 (N = 1); downstream 12-14..12-15 → 12-15..12-16; a
     downstream due 12-18 → 12-21; 2/2.
   - *NC:* shift by the calendar delta (base, 3) → 12-17..12-18: RED. (TC-5273)
@@ -229,6 +230,13 @@ TODAY for every threshold is Wednesday 2026-12-09 unless stated. Every expected 
   - Threshold: the `+` move above → the message holds `+1 wd past ◆`; 1/1.
   - *NC:* keep `+<N>d past ◆` → RED. (TC-5292)
 
+- **LLR-5125.3 — Event.** When the move message states how far the moved task or its
+  dependents moved, the system shall write each amount in working days as `+<N> wd`
+  (R-E3-7); an overlap amount in `flag` mode stays `+<N>d` (R-E1-6).
+  - Threshold: due 12-11 `+` with one dependent pushed → `(+1 wd)` and `+1 wd each`, no
+    `(+3d)`; 2/2.
+  - *NC:* keep `(+<N>d)` from the calendar delta → `(+3d)`: RED. (TC-5293)
+
 ### 4.6 The notice (HLR-5126)
 
 - **LLR-5126.1 — Event.** When a board whose settings hold no `calendar` entry is opened, the
@@ -259,9 +267,10 @@ TODAY for every threshold is Wednesday 2026-12-09 unless stated. Every expected 
   - select A and press `+`;
   - A is due 12-11, B is 12-14..12-15, C is 12-16..12-17;
   - every moved date is a weekday;
-  - the message holds `+1 wd past ◆`;
+  - the message holds `(+1 wd)`, `+1 wd each` and `+4 wd past ◆` (`examples.json`
+    `at_5122_chain`: over 3 before, 4 after; R-E3-8);
   - one `u` restores all three.
-  - Covers LLR-5123.1, .4 and LLR-5125.1, .2.
+  - Covers LLR-5123.1, .4 and LLR-5125.1–.3.
 - **AT-5123** — the gap. Fixture F of incA2 at 196x62, keys `1`, `4` and `6`: every `ends`
   text carries `wd`; Portal reads `ends Jan 12 · 3 wd spare` (Jan 12 Monday to Jan 15
   Thursday). Covers LLR-5124.1, .2.
@@ -295,8 +304,8 @@ The shared interface (`Calendar`, the four functions and `board_calendar`) is pi
 
 ## 7. Counts
 
-6 HLR, 16 LLR, 4 AT; 4 source files.
+6 HLR, 20 LLR, 4 AT; 4 source files.
 
 ## 8. Rulings applied
 
-R-E1-6, R-E1-7, R-E1-8, R-E1-9 (see `00-e1-rulings.md`).
+R-E1-6, R-E1-7, R-E1-8, R-E1-9 (see `00-e1-rulings.md`); R-E3-7..14 (see `00-e3-rulings.md`).

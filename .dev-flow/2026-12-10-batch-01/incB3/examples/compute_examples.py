@@ -80,4 +80,19 @@ k = wd_between(wdue, P) if wdue < P else 0
 o.update({"push_due_only_saturday_pred": {"k_wd": k, "waiter_due_after": add_wd(wdue, k).isoformat()},
                   "fixture_F_portal": gap(D("2026-01-12"), D("2026-01-15")),
                   "fixture_F_signals": gap(D("2026-01-11"), D("2026-01-08"))})
+# AT-5122: project due 12-11; chain A (due 12-10) -> B (12-11..12-14) -> C (12-15..12-16); `+` on A
+pd = D("2026-12-11")
+A_old, A_new = D("2026-12-10"), add_wd(D("2026-12-10"), 1)
+B = (D("2026-12-11"), D("2026-12-14")); C = (D("2026-12-15"), D("2026-12-16"))
+kB = ov(B[0], A_new) - ov(B[0], A_old)
+B2 = (add_wd(B[0], kB), add_wd(B[1], kB))
+kC = ov(C[0], B2[1]) - ov(C[0], B[1])
+C2 = (add_wd(C[0], kC), add_wd(C[1], kC))
+def over(dues):
+    return max([wd_between(back(pd), back(x)) for x in dues if x > pd] or [0])
+o["at_5122_chain"] = {"A": A_new.isoformat(), "B": [d.isoformat() for d in B2], "C": [d.isoformat() for d in C2],
+                      "shift_B_wd": kB, "shift_C_wd": kC, "lead_wd": wd_between(A_old, A_new),
+                      "over_before": over([A_old, B[1], C[1]]), "over_after": over([A_new, B2[1], C2[1]])}
+# E3-B3-5: no-start dependent due Sat 12-12 equal to its predecessor's due Sat 12-12 -> not earlier -> 0
+o["no_start_equal_weekend_due"] = 0 if not D("2026-12-12") < D("2026-12-12") else None
 print(json.dumps(o, indent=1, ensure_ascii=False))

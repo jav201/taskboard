@@ -61,5 +61,22 @@
   "waiter_due_after": "2026-12-14"
  },
  "fixture_F_portal": "3 wd spare",
- "fixture_F_signals": "▲1 wd over"
+ "fixture_F_signals": "▲1 wd over",
+ "at_5122_chain": {
+  "A": "2026-12-11",
+  "B": [
+   "2026-12-14",
+   "2026-12-15"
+  ],
+  "C": [
+   "2026-12-16",
+   "2026-12-17"
+  ],
+  "shift_B_wd": 1,
+  "shift_C_wd": 1,
+  "lead_wd": 1,
+  "over_before": 3,
+  "over_after": 4
+ },
+ "no_start_equal_weekend_due": 0
 }

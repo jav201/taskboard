@@ -43,3 +43,33 @@ every finding.
     `DateWordError`, so the pure contract holds for every `today`.
 - **R-E3-6 — E3-B2-6 (MINOR): plain text is a requirement.** LLR-5112.2 and .3 now say "as
   plain text, never as markup". TC-5242 adds a `[red]x[/red]` case.
+
+## incB3 (review: DeepSeek v4 Pro via Hermes, one round, `incB3/e3-review.md`)
+
+The verdict was 0 BLOCKER, 3 MAJOR and 5 MINOR. The conductor ruled on every finding.
+
+- **R-E3-7 — E3-B3-1 (MAJOR): the move message speaks working days for moves.**
+  - The lead's amount reads `(+<N> wd)`, from a new `plan.lead_wd`. Each dependent's amount
+    reads `+<N> wd`.
+  - A `flag` overlap amount stays `+<N>d`, like every on-screen overlap (R-E1-6).
+  - New: LLR-5125.3.
+- **R-E3-8 — E3-B3-2 (MAJOR): AT-5122's expected message is computed.** It reads `+4 wd past
+  ◆` (over 3 before, 4 after: `examples.json` `at_5122_chain`), plus `(+1 wd)` and `+1 wd
+  each`.
+- **R-E3-9 — E3-B3-3 (MAJOR): the per-task calendar seam is pinned now.**
+  - `task_calendar(board, task)` and `project_calendar(board, project_id)` both return
+    `board_calendar(board)` in incB3.
+  - A dependent is measured and moved by its own calendar. A key move uses the moved
+    task's calendar. The plan-finish gap uses the project's calendar.
+  - incB6 changes only the bodies of the two functions.
+- **R-E3-10 — E3-B3-4 (MINOR): `add_workdays(d, 0)` = `d` is kept, and its divergence from the
+  engine is written in `interfaces.md`.**
+- **R-E3-11 — E3-B3-5 (MINOR): a no-start dependent is pushed only when its due is earlier
+  than the predecessor's due.** Its target is the first working day on or after that due.
+  An equal weekend due is not pushed, as on the base.
+- **R-E3-12 — E3-B3-6 (MINOR): `together` moves nothing when the due moved 0 working days.**
+  LLR-5123.3 says so, and the graph guards `n != 0`.
+- **R-E3-13 — E3-B3-7 (MINOR): the working-day notice runs before the renumbering notice.**
+  A renumber save on open then also stores the setting, so the notice cannot recur.
+- **R-E3-14 — E3-B3-8 (MINOR): the setting's shape is pinned as I-B3-4.** It is `{"weekend": [5,
+  6]}`. incB4 adds keys beside it.

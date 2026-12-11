@@ -28,14 +28,38 @@ def first_workday_after(d: date, cal: Calendar) -> date: ...
 
 - All are pure.
 - `add_workdays` with `n == 0` returns `d` unchanged, even when `d` is not a working day.
+  This deliberately differs from the prototype engine's `add_workdays(d, 0)`, which returns
+  the first working day on or after `d` (R-E3-10). A zero move pulls nothing (`put(w, 0)`,
+  LLR-5121.2). A port of the engine in PLAN-A A9 keeps this rule.
 - A calendar whose weekend covers all seven days cannot be built: `Calendar.__post_init__`
   raises `ValueError`. A board never builds one (R-E1-7).
 
 ## I-B3-2 — `taskboard/models.py` (incB3 G1 provides; G2 reads)
 
 ```python
-def board_calendar(board: Board) -> Calendar: ...   # incB3: Calendar() for every board; incB4 adds holidays
+def board_calendar(board: Board) -> Calendar: ...                     # incB3: Calendar(); incB4 adds holidays
+def task_calendar(board: Board, task: Task) -> Calendar: ...          # incB3: board_calendar(board)
+def project_calendar(board: Board, project_id: str | None) -> Calendar: ...  # incB3: board_calendar(board)
 ```
+
+- Every working-day measure of a task uses `task_calendar` (R-E3-9).
+  - A key move uses the moved task's calendar.
+  - A dependent's push amount and its move use the dependent's own calendar.
+- The plan-finish gap uses `project_calendar`.
+- The per-step team calendar (incB6) changes only the bodies of `task_calendar` and
+  `project_calendar`: step, else project, else board.
+
+## I-B3-4 — the board setting `settings["calendar"]` (R-E3-14)
+
+```json
+{"weekend": [5, 6]}
+```
+
+- incB3 writes exactly this shape (LLR-5126.2) and reads only whether the key exists
+  (R-E1-7).
+- incB4 adds its holiday keys beside `weekend`, without changing it.
+- incB5's dialog is the first reader of `weekend`.
+- Readers stay lenient: an unreadable value means the default, never an error.
 
 ## I-B3-3 — `taskboard/views.py` (incB3 G2)
 
@@ -43,4 +67,4 @@ def board_calendar(board: Board) -> Calendar: ...   # incB3: Calendar() for ever
 def plan_finish_text(end: date | None, due: date | None, cal: Calendar) -> str: ...
 ```
 
-`cal` is required. All three callers pass `board_calendar(board)`.
+`cal` is required. All three callers pass `project_calendar(board, project_id)`.

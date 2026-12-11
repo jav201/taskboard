@@ -31,7 +31,9 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
 **Definitions.**
 - *The `ends` fact:* the text `plan_finish_text(...)` on a band (` · ends <Mon> <D> · <gap>`
   on kanban, `ends <Mon> <D> · <gap>` on the chain map).
-- *A band's other facts:* every fact the same band draws when it has no `ends` fact:
+- *A band's other facts:* every fact the band draws beside its `ends` fact. The kanban
+  `project due …` fact is not one of them when LLR-5102.1 omits it (R-E4-1). Otherwise they
+  are every fact the same band draws when it has no `ends` fact:
   - kanban: name, counts, `at risk`, `project due …`, the ` ── ` milestone run;
   - chain map: `N linked`, `critical chain`, `N open not linked`, the mode switch.
 - *Drawn whole:* the fact's full text appears on the line, unclipped.
@@ -73,21 +75,24 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
 - **LLR-5101.1 — Unwanted.** If a kanban band rule cannot draw its `ends` fact and all
   of its other facts whole within the view width, then the system shall draw the rule
   without the `ends` fact.
-  - Threshold: on `multi_board_fixture`, Retail RAG at 80 and 118 shows
-    `◆ Nov 1 Pilot sign-off` and no `ends` text; on fixture F at 196, every project
-    band shows its `ends` fact; 3/3.
+  - Threshold:
+    - on `multi_board_fixture`, Retail RAG at 80 shows the `◆ Nov 1` milestone run and no
+      `ends` text;
+    - at 118 it shows `ends Nov 1 · on the due` and the same run as without it (R-E4-1);
+    - on fixture F at 196, every project band shows its `ends` fact;
+    - 3/3.
   - *NC:* keep the `ends` fact unconditionally (base behaviour) → the milestone fact is
     gone at 80: RED. (TC-5201)
 - **LLR-5101.2 — Unwanted.** If a chain-map band rule cannot draw its `ends` fact and all
   of its other facts within the view width, then the system shall draw the rule without
   the `ends` fact.
   - Threshold: on `kg_board`:
-    - at 118, Mobile App and Data Warehouse show `N open not linked` and no `ends`
-      text;
-    - at 80, Website Redesign and API Platform show `N open not linked` and no `ends`
-      text;
+    - at 118 and at 80, every band keeps every fact it draws without its `ends` fact;
+    - at 118, Mobile App sheds `ends` and keeps `1 open not linked`;
+    - at 80, Website Redesign and API Platform shed `ends` and keep their `open not linked`
+      count;
     - at 196, every band shows its `ends` fact;
-    - 3/3.
+    - 4/4 (R-E4-2).
   - *NC:* keep inserting the finish at index 0 and popping from the right (base) → the
     open-not-linked count is gone at 118: RED. (TC-5202)
 - **LLR-5101.3 — Ubiquitous.** The system shall draw a band's `ends` fact, when it draws
@@ -138,8 +143,8 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
 ## 5. Acceptance tests (black-box, through keys)
 
 - **AT-5101** — narrow widths. `multi_board_fixture` at 80x24 and 118x30:
-  - key `4` (kanban): Retail RAG's band shows `◆ Nov 1 Pilot sign-off`, shows
-    `project due +12d`, and shows no `ends`;
+  - key `4` (kanban) at 80: Retail RAG's band shows the `◆ Nov 1` run and `project due
+    +12d`, and no `ends`;
   - `kg_board` with key `6` (chain map): the bands named in LLR-5101.2 show their
     `open not linked` count;
   - every line is exactly the width.
@@ -169,4 +174,4 @@ with no change (law K-1).
 
 ## 8. Rulings applied
 
-R-E1-1, R-E1-2 (see `00-e1-rulings.md`).
+R-E1-1, R-E1-2 (see `00-e1-rulings.md`); R-E4-1, R-E4-2 (see `incB1/e4-deviations.md`).

@@ -28,6 +28,14 @@ func: NEW (I-B3-1), pure: working days d with a < d ≤ b; when b < a, minus the
 module: taskboard/dates.py
 examples: (TC-5253) (12-11, 12-14) → 1; (12-14, 12-11) → −1; (12-09, 12-16) → 5; (12-12, 12-13) → 0
 
+task_calendar
+req: LLR-5121.1
+in: Board board; Task task
+out: Calendar cal
+func: NEW (I-B3-2, R-E3-9): the calendar that measures and moves this task. incB3: `board_calendar(board)`. The per-step team calendar later returns the step's, else its project's, else the board's. `project_calendar(board, project_id)` beside it returns `board_calendar(board)` in incB3
+module: taskboard/models.py
+examples: any task → the board calendar
+
 board_calendar
 req: LLR-5121.1
 in: Board board
@@ -40,13 +48,15 @@ plan_move
 req: LLR-5123.1, LLR-5123.2, LLR-5123.3, LLR-5123.4, LLR-5123.5, LLR-5125.1
 in: Board board; str task_id; int start_delta; int due_delta; str mode; date today
 out: Plan plan
-func: CHANGED. `cal = board_calendar(board)`. The moved task's own dates still shift by the deltas in CALENDAR days (the editor's typed dates and the app's computed targets arrive as calendar deltas, R-E1-8). `put(w, k)` shifts each dependent date by `add_workdays(x, k, cal)`. `push`/`push_delta`: the push amount `_push_amount(ws, wd, pdue, cal)` = `workdays_between(ws, first_workday_after(pdue))` when ws ≤ pdue, else 0; with no start, `workdays_between(wd, first workday on or after pdue)` when wd is earlier, else 0; `k = max(new − old)` as on base (`push` counts old as 0). `together`: `n = workdays_between(old due, new due)` of the moved task, then `put(w, n)` for the open downstream. `over`: `workdays_between(last_workday_on_or_before(pdue), last_workday_on_or_before(nd))` when nd > pdue. `plan.conflicts` and `new_conflicts` keep the calendar `_cascade_overlap` (shown amounts stay calendar days, R-E1-6). `plan.shift` holds working days for dependents
+func: CHANGED. Each task's calendar is `task_calendar(board, task)` (R-E3-9): the moved task's for its own working-day measures, each dependent's own for its push amount and its move. The moved task's own dates still shift by the deltas in CALENDAR days (the editor's typed dates and the app's computed targets arrive as calendar deltas, R-E1-8). `put(w, k)` shifts each dependent date by `add_workdays(x, k, cal)`. `push`/`push_delta`: the push amount `_push_amount(ws, wd, pdue, cal)` = `workdays_between(ws, first_workday_after(pdue))` when ws ≤ pdue, else 0; with no start, `workdays_between(wd, first workday on or after pdue)` when wd < pdue, else 0 (R-E3-11); `k = max(new − old)` as on base (`push` counts old as 0). `together`: `n = workdays_between(old due, new due)` of the moved task; when n != 0, `put(w, n)` for the open downstream (R-E3-12). `over`: `workdays_between(last_workday_on_or_before(pdue), last_workday_on_or_before(nd))` when nd > pdue. `plan.conflicts` and `new_conflicts` keep the calendar `_cascade_overlap` (shown amounts stay calendar days, R-E1-6). `plan.shift` holds working days for dependents; `plan.lead_wd` (new Plan field) is `workdays_between` of the moved task's old and new due, or of its start when only the start moved, in the moved task's calendar (R-E3-7)
 module: taskboard/models.py
 examples: (TC-5271) predecessor due 12-10, due_delta +1 → 12-11; dependent 12-11..12-14 → 12-14..12-15; predecessor 12-11 → 12-14 (delta 3) → dependent 12-14..12-16 → 12-15..12-17
 examples: (TC-5272) no-start dependent due 12-11: predecessor due → 12-14 gives 12-14; predecessor due → 12-12 gives 12-14
 examples: (TC-5273) together: due 12-11 → 12-14 (delta 3, 1 working day): downstream 12-14..12-15 → 12-15..12-16; due 12-18 → 12-21
 examples: (TC-5275) moved task due 12-10 with due_delta +2 → its due 12-12 (calendar, as typed); dependent starting 12-11 → 12-14
-examples: (TC-5291) project due 12-11, task due 12-11 moved to 12-14 → `project_over` 1
+examples: (TC-5291) project due 12-11, task due 12-11 moved to 12-14 → `project_over` 1, `lead_wd` 1
+examples: (AT-5122) chain A→B→C, `+` on A → B 12-14..12-15, C 12-16..12-17, shifts 1 and 1, `project_over` 4 (before 3)
+examples: (R-E3-11) no-start dependent due 12-12 (Saturday), predecessor due 12-12 → not moved
 
 ## Entities
 
@@ -58,7 +68,8 @@ desc: `board_calendar(board) -> Calendar`
 
 ## Edges
 
-plan_move ──▶ board_calendar
+plan_move ──▶ task_calendar
+task_calendar ──▶ board_calendar
 plan_move ──▶ add_workdays
 plan_move ──▶ workdays_between
 board_calendar ──▶ Calendar
