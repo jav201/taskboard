@@ -78,3 +78,32 @@ These are on the review page, `review.html`:
 ```
 trace_check: 1 US, 59 active requirements (1 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, CANON, 0 gap(s)
 ```
+
+## Owner decision
+
+The owner exported the review form; the answers are in `evidence/owner-verdict.json`.
+
+- incA1: approved. incA2: approved.
+- Push and merge to `main`: approved.
+- Two rulings change shipped behaviour. They are carried to the next batch, which
+  opens with them; the reviewed code is merged as it was reviewed.
+  - **R-OWN-1 (shed order):** at narrow widths the planned finish goes last. The
+    `ends …` fact is the first to be shed, so the chain-map band keeps
+    `N open not linked` and the kanban band keeps its milestone. This reverses
+    the shed points of HLR-801 (R-E5-8).
+  - **R-OWN-2 (kanban due):** when the finish falls on the due, the kanban band
+    drops the repeated `project due +Nd`.
+- Answers for batch 2:
+  - Working days: on (Monday to Friday) for existing boards.
+  - Holidays: a list per board. The general note adds Mexico and the US as
+    defaults, with Germany, India and the Czech Republic as options. The form's
+    radio said "list per board only", so the note is taken as the more specific
+    answer; this is an interpretation to confirm in batch 2's E1.
+  - Plan key: `p` = Plan; New project moves to `Q`.
+  - Sizes from finished tasks: yes, applied directly.
+  - Filing a capture note: `alt+y` inside the pad.
+- New scope from the general note: some phases depend on teams in specific
+  countries, so a phase needs its own holiday calendar. This is not in PLAN-A;
+  it goes to batch 2's commission for design.
+- The owner notes that the capture pad revamp is not visible yet. That is
+  expected: it is PLAN-A batch 3 (A7).
