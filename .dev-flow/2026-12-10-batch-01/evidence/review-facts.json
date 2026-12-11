@@ -1,0 +1,18 @@
+{
+ "suite": "4573 pasan, 5 fallan, 39 se omiten",
+ "preexisting": "test_marks_manager AT-2601 ×2, test_boards_backlog_round TC-2409, test_precommit_gate, test_present_milestone_row_at AT-4656",
+ "mutants": "62 de 62 muertos (9 + 17 + 20 + 16)",
+ "trace": "0 huecos en 80 requisitos",
+ "canon": "80 filas nuevas, 13 enmendadas, 2 reemplazadas dentro del lote",
+ "backlog": [
+  "Sincronización de equipo: las fechas de proyecto importadas de team.json no se validan (se leen leniente, como al cargar).",
+  "Selector de calendario: puede ir más allá de 20 años y luego el guardado rechaza la fecha.",
+  "Aviso de fecha rechazada: los caracteres invisibles de formato (U+202E, U+200B) se repiten en el aviso largo; el texto ya se rechaza.",
+  "Mapa de cadenas: escapar el texto del fin en la banda (defensa; hoy solo lleva fechas).",
+  "Leyenda «?» del kanban con bandas plegadas: puede no explicar un ◆ (ya existía).",
+  "Días hábiles con fechas extremas editadas a mano (año 1 y 9999): ~3 s en una tecla; termina.",
+  "Modo «together» con una dependiente sin fechas: deja una entrada vacía en el plan (escritura atómica y deshacer sin efecto).",
+  "Cachés de feriados sin límite entre tableros (un conjunto pequeño por ajuste y año).",
+  "Prueba faltante para más de 10 países en el ajuste; un control de TC-5336 mal descrito."
+ ]
+}
