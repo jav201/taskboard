@@ -139,3 +139,16 @@ NC-5426.2 [TC-5652] taskboard/models.py: KILLED (exit 1) -k test_TC_5652_the_cas
     1 failed, 26 deselected in 0.70s
 
 TOTALS: KILLED=26 SURVIVED=1 TIMEOUT=0 ANCHOR-MISSING=0
+== ruled re-run (conductor, Opus 5.5): NC-5425.5 survived the first pass (E5-C3-3: TC-5645 could not see a slot on the lane row); after the E5 fix TC-5645 puts a country on a lane member and compares the lane label with the no-country one. Same mutant, scratch copy of 29cf18e:
+mutant-run: 1 mutants from the planned E1 negative controls (incC3)
+
+BASELINE (pristine scratch tree, both country files): exit 0
+    ..................................                                       [100%]
+    34 passed in 12.21s
+
+NC-5425.5 [TC-5645] taskboard/views.py: KILLED (exit 1) -k test_TC_5645_the_lane_row_draws_no_code_slot
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5645_the_lane_row_draws_no_code_slot
+    1 failed, 29 deselected in 0.34s
+
+TOTALS: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0verdict after the ruling: KILLED. Battery: 27/27.
