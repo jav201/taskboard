@@ -10,3 +10,5 @@ E4 incC2 (build) | DeepSeek v4 Pro implementer + tester (Hermes), Opus 5.5 integ
 E4 incC2 (mutants) | DeepSeek v4 Pro mutant worker (Hermes) | 21/21 killed
 E5 incC1 | DeepSeek v4 Pro reviewer (Hermes), Opus 5.5 rulings (00-e5-rulings.md) | 0 BLOCKER 0 MAJOR 4 MINOR (TC-5520 re-marked partial; 3 to backlog)
 E5 incC2 | DeepSeek v4 Pro reviewer (Hermes), Opus 5.5 rulings | 0 BLOCKER 2 MAJOR (R-E5-1 milestone_mark chip + toast, R-E5-2 swimlanes counters: R-E1-9 site gaps) 1 MINOR (a false claim in the conductor's R-E4-1 note, corrected); fix pass test-first launched
+E5 incC2 fix | DeepSeek v4 Pro then MiniMax-M4 (DeepSeek ran out of credit mid-pass), Opus 5.5 merge | RED 3 on the pre-fix code, GREEN 1309 (1 pre-existing); merged 31333dc
+E4 incC3 (mutants) + E5 incC3 | MiniMax-M4 (Hermes) | mutants 26/27 (NC-5425.5 survived = E5-C3-3); review 1 BLOCKER (Team select broke the task dialog: 18 tests that pass on bb3a9e5, missed by the conductor's integration selection) 3 MAJOR 5 MINOR; rulings R-E5-3/4; test-first fix launched
