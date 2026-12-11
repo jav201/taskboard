@@ -408,4 +408,8 @@ async def test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_comin
         await pilot.press("4")
         await pilot.pause()
         web = next(r for r in _text(_painted(app)) if r.startswith("▐ Website Redesign"))
-        assert f"◆ {_md(today + timedelta(days=10))} · in 10d" in web
+        # re-baselined under R-E4-4 (R-OWN-1): at 108 the band now omits its `ends`
+        # fact first, so the milestone may keep its title; the band still says what
+        # is coming — the date and `in 10d`
+        assert re.search(rf"◆ {_md(today + timedelta(days=10))}( Launch new homepage)? · in 10d",
+                         web), web

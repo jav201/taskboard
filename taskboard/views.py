@@ -5871,7 +5871,14 @@ def _band_rule(facts: list[tuple], seps: list[int], w: int) -> str:
     return "".join(out)
 
 
-def _band_facts(band: KanbanBand, today: date, board: Board) -> list[tuple]:
+def _band_facts(band: KanbanBand, today: date, board: Board,
+                finish: str = "") -> list[tuple]:
+    """The band's facts left to right. The plan-finish text is NOT built here:
+    the caller passes the `finish` it decided to draw (`""` for none), inserted
+    at its base place — after `at risk`, before `project …` (LLR-5101.3). The
+    ` · project <due fact>` is appended when the project has a readable due,
+    except when `finish` says ` · on the due` and the due is today or later
+    (LLR-5102.1, R-E1-2; a past due keeps its `late` fact, LLR-5102.2)."""
     facts = [("▐ ", band.color), (band.name, band.color, True),
              (f"  {band.n_open} open", "mut")]
     if band.n_high:
@@ -5880,11 +5887,10 @@ def _band_facts(band: KanbanBand, today: date, board: Board) -> list[tuple]:
     if p is not None:
         if p.status == "at_risk":
             facts.append((" · at risk", "over"))
-        end = project_end(board, p.id)
-        if end is not None:
-            facts.append((" · " + plan_finish_text(end, parse_iso(p.due_date)), "mut"))
+        if finish:
+            facts.append((" · " + finish, "mut"))
         due = parse_iso(p.due_date)
-        if due is not None:
+        if due is not None and not (finish.endswith(" · on the due") and due >= today):
             text, tone = _due_fact(due, today)
             facts.append((" · project " + text, tone))
     return facts
@@ -5964,16 +5970,31 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
     """(facts, carries a ◆) for one band rule — THE seat both the renderer and the
     `?` legend read, so the legend names `◆` exactly when a rule draws one (code
     review K-1, the no-ghost law). Only the project grouping's bands have a project
-    (D-607)."""
+    (D-607). A project band draws its `ends` fact only when the milestone run is
+    unchanged by it and the whole rule fits `w` (LLR-5101.1, LLR-5101.4); the
+    finish is the first fact given up, whole (R-E1-1), and the `project due` fact
+    is dropped when the drawn finish says `on the due` and the due is not past
+    (LLR-5102.1)."""
     facts = _band_facts(band, today, board)
     if band.project is None:
         return facts, False
-    items = band_milestones(board, band.project, today, show_archived)
-    room = w - sum(vis(f[0]) for f in facts) - 4 - 2
-    more = band_milestone_facts(items, room, band.color, today, board) if items else []
-    if not more:
-        return facts, False
-    return facts + [(" ── ", "frame")] + more, True
+    p = band.project
+    finish = plan_finish_text(project_end(board, p.id), parse_iso(p.due_date))
+    items = band_milestones(board, p, today, show_archived)
+
+    def run_for(candidate: list[tuple]) -> list[tuple]:
+        room = w - sum(vis(f[0]) for f in candidate) - 4 - 2
+        return band_milestone_facts(items, room, band.color, today, board) if items else []
+
+    bare_run = run_for(facts)
+    bare = facts + ([(" ── ", "frame")] + bare_run if bare_run else [])
+    if finish:
+        fin_facts = _band_facts(band, today, board, finish)
+        fin_run = run_for(fin_facts)
+        fin = fin_facts + ([(" ── ", "frame")] + fin_run if fin_run else [])
+        if fin_run == bare_run and sum(vis(f[0]) for f in fin) <= w:
+            return fin, bool(fin_run)
+    return bare, bool(bare_run)
 
 
 def _rail_cells(band: KanbanBand, plan: KanbanPlan, selected_id, today) -> list[str]:
@@ -6576,14 +6597,26 @@ def _chainmap_switch(mode: str, wide: bool, custom: bool) -> str:
     return lead + ("  " if wide else " ").join(parts)
 
 
-def _chainmap_band_rule(pr, facts: list[str], switch: str, width: int) -> str:
+def _chainmap_band_rule(pr, facts: list[str], switch: str, width: int,
+                        finish: str = "") -> str:
     """`─▌Name  facts ─────── switch ─` (exactly `width` cells); the rule wears
     the project's hue shaded 50%, the name the project hue; facts shed from the
-    right while the row is too wide."""
+    right while the row is too wide. The `ends` fact (`finish`) is drawn right
+    after the name, whole, only when it and every other fact fit (LLR-5101.2,
+    LLR-5101.3); otherwise it is omitted whole and the other facts shed from the
+    right as on base (R-E1-1)."""
     rc = _shade_hex(HEX[pr.color], 0.5)
     head = _chainmap_st("─", rc) + c("▌", pr.color) + c(escape(pr.name), pr.color, bold=True)
     sw_w = vis(_strip(switch))
     facts = list(facts)
+    if finish:
+        whole = [c(finish, "mut")] + facts
+        f = c("  ", "dim") + c(" · ", "dim").join(whole)
+        used = vis(_strip(head + f)) + 1 + (1 + sw_w + 1 if switch else 0) + 1
+        if used + 2 <= width:
+            fill = width - used
+            return head + f + " " + _chainmap_st("─" * max(1, fill), rc) \
+                + ((" " + switch + " ") if switch else "") + _chainmap_st("─", rc)
     while True:
         f = (c("  ", "dim") + c(" · ", "dim").join(facts)) if facts else ""
         used = vis(_strip(head + f)) + 1 + (1 + sw_w + 1 if switch else 0) + 1
@@ -6862,11 +6895,10 @@ def render_chainmap(board, show_archived, selected_id, today=None,
         if any(t.id in chain for t in ts):
             facts.insert(1, _chainmap_st("━", HEX["bright"], None, True) + c(" critical chain", "hd"))
         finish_text = plan_finish_text(project_end(board, pr.id), parse_iso(pr.due_date))
-        if finish_text:
-            facts.insert(0, c(finish_text, "mut"))
         mode = _chainmap_mode(pr)
         body.append(_chainmap_band_rule(pr, facts, _chainmap_switch(mode, wide,
-                                                                    mode != CASCADE_DEFAULT_MODE), w))
+                                                                    mode != CASCADE_DEFAULT_MODE), w,
+                                        finish=finish_text))
         body += [" " * w] * pad[0]
         cv = _ChainmapCanvas(w, tiles_h)
         wires = _ChainmapWires()

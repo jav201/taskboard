@@ -5,7 +5,7 @@
                                                           ╰─────────────────────────────╯                             
  ○ Fix checkout 500 error ▲2d                                                                                         
  ○ SEO redirects map Oct 14                                                                                           
-─▌Mobile App  ends Nov 4 · on the due · 4 linked · ━ critical chain ────────────── dates  ○ stay  ● push  ○ together ─
+─▌Mobile App  4 linked · ━ critical chain · 1 open not linked ──────────────────── dates  ○ stay  ● push  ○ together ─
  ┃Audit dependencies      ━━━━▸┃Add push notifications  ━━━━▸┃Offline sync            ━━━━▸┃Beta release to testers   
  ┃○                 Oct 2      ┃◂1               Oct 12      ┃◂1               Oct 28      ┃◂1                Nov 4   
  ○ Crash reporting Oct 1                                                                                              
@@ -17,7 +17,7 @@
   ○                 Oct 4       ◂1                  ▲1d                                                               
  ○ Write API reference ▲5d                                                                                            
  ○ Plan Q4 roadmap                                                                                                    
-─▌Data Warehouse  ends Nov 29 · on the due · 3 linked ────────────────── set here  dates  ○ stay  ○ push  ● together ─
+─▌Data Warehouse  3 linked · 2 open not linked ───────────────────────── set here  dates  ○ stay  ○ push  ● together ─
   Migrate user table      ────▸ Daily revenue model     ────▸ BI dashboard cut-over                                   
   ✓                             ▷ ready          Oct 18       ◂1               Nov 29                                 
  ○ Compress database backups Oct 9                                                                                    
