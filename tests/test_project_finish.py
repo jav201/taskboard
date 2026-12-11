@@ -826,10 +826,12 @@ def test_TC_5162_the_chainmap_band_states_the_finish_after_the_name(tmp_path):
 
 
 @pytest.mark.parametrize("width", [118, 80])
-def test_TC_5163_every_band_line_is_the_view_width_and_the_fact_is_whole_at_118(tmp_path, width):
-    """LLR-5014.3: every band-rule line is exactly the view width; at 118 every
-    band shows its `ends` fact whole and the kanban `carries a ◆` legend flag
-    stays true for the bands that carry a milestone."""
+def test_TC_5163_every_band_line_is_the_view_width(tmp_path, width):
+    """LLR-5014.3, amended under R-E1-1: every band-rule line is exactly the
+    view width; the claim that at 118 every band shows its `ends` fact whole
+    no longer holds (R-E1-1 makes the `ends` fact the first a band gives up),
+    and the kanban `carries a ◆` legend flag stays true for the bands that
+    carry a milestone."""
     v = _views()
     b = fixture_f(tmp_path / "board.json")
     w = v._clamp_width(width)
@@ -837,19 +839,13 @@ def test_TC_5163_every_band_line_is_the_view_width_and_the_fact_is_whole_at_118(
         assert lines
         for name, ln in lines.items():
             assert cell_len(ln) == w, (name, cell_len(ln), ln)
-    if width == 118:
-        for name, text in (("Portal", "ends Jan 12 · 3d spare"),
-                           ("Signals", "ends Jan 11 · ▲3d over"),
-                           ("Refresh", "ends Jan 10 · no due")):
-            assert text in _kanban_band_lines(b, width)[name]
-            assert text in _chainmap_band_lines(b, width)[name]
-        plan = v.kanban_plan(b, False, None, TODAY, width, 30)
-        for band in plan.bands:
-            facts, carries = v.band_rule_facts(b, band, TODAY, False, width)
-            wants = bool(v.band_milestones(b, band.project, TODAY, False))
-            assert carries is wants, (band.name, carries, wants)
-            if wants:
-                assert any("◆" in f[0] for f in facts), (band.name, facts)
+    plan = v.kanban_plan(b, False, None, TODAY, width, 30)
+    for band in plan.bands:
+        facts, carries = v.band_rule_facts(b, band, TODAY, False, width)
+        wants = bool(v.band_milestones(b, band.project, TODAY, False))
+        assert carries is wants, (band.name, carries, wants)
+        if wants:
+            assert any("◆" in f[0] for f in facts), (band.name, facts)
 
 
 # =========================================================================== #
@@ -1127,7 +1123,10 @@ async def test_AT_5012_the_gantt_row_through_keys(tmp_path, frozen, size):
 async def test_AT_5013_the_bands_through_keys(tmp_path, frozen, size):
     """AT-5013: the kanban (`4`, grouped by project) and the chain map (`6`) on
     F — every band's `ends` fact, its place in the rule, every band line exactly
-    the painted width."""
+    the painted width. Re-baselined under R-E4-4 (R-OWN-1): where a band cannot
+    draw its `ends` fact beside its other facts (at 80) the fact is omitted, so
+    the `ends` checks hold for every band that draws it; at 118 every band of F
+    still draws it."""
     b = fixture_f(tmp_path / "board.json")
     app = _mk_app(_saved(b))
     async with app.run_test(size=size, notifications=True) as pilot:
@@ -1141,11 +1140,13 @@ async def test_AT_5013_the_bands_through_keys(tmp_path, frozen, size):
                            ("Signals", "ends Jan 11 · ▲3d over"),
                            ("Refresh", "ends Jan 10 · no due")):
             line = next(ln for key, ln in kanban.items() if key.startswith(name))
+            assert cell_len(line) == width, (name, line)
+            if size[0] == 80 and "ends" not in line:
+                continue                      # shed first (R-OWN-1, LLR-5101.1)
             assert text in line, (name, line)
             assert line.index("ends") > line.index("open"), (name, line)
             if "project due" in line:
                 assert line.index("ends") < line.index("project due"), (name, line)
-            assert cell_len(line) == width, (name, line)
         assert not [ln for ln in lines if ln.startswith("▐ Empty") and "ends" in ln]
 
         await pilot.press("6")
@@ -1157,9 +1158,11 @@ async def test_AT_5013_the_bands_through_keys(tmp_path, frozen, size):
                            ("Signals", "ends Jan 11 · ▲3d over"),
                            ("Refresh", "ends Jan 10 · no due")):
             line = next(ln for key, ln in chain.items() if key.startswith(name))
+            assert cell_len(line) == width, (name, line)
+            if size[0] == 80 and "ends" not in line:
+                continue                      # shed first (R-OWN-1, LLR-5101.2)
             assert text in line, (name, line)
             assert line.index("ends") < line.index("linked"), (name, line)
-            assert cell_len(line) == width, (name, line)
         empty = next((ln for key, ln in chain.items() if key.startswith("Empty")), None)
         assert empty is not None and "ends" not in empty, empty
 

@@ -1,0 +1,31 @@
+{
+  "fixture_f": {
+    "kanban": {
+      "Portal": "▐ Portal  4 open · ends Jan 12 · 3d spare · project due +7d ── ◆ Jan 12 · in 4d ─────────┼─────────────────────────────────────────────────────────────────────────────────────────┼────────────────",
+      "Signals": "▐ Signals  2 open · ends Jan 11 · ▲3d over · project due today ── ◆ Jan 11 · in 3d ──────┼─────────────────────────────────────────────────────────────────────────────────────────┼────────────────",
+      "Refresh": "▐ Refresh  1 open · ends Jan 10 · no due ────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────┼────────────────"
+    },
+    "chainmap": {
+      "Portal": "─▌Portal  ends Jan 12 · 3d spare · 0 linked · 5 open not linked ──────────────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "Signals": "─▌Signals  ends Jan 11 · ▲3d over · 0 linked · 3 open not linked ─────────────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "Refresh": "─▌Refresh  ends Jan 10 · no due · 0 linked · 1 open not linked ───────────────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "Empty": "─▌Empty  0 open · no links ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
+    }
+  },
+  "kg_board": {
+    "kanban": {
+      "Website Redesign": "▐ Website Redesign  5 open · 2 high ↑ · ends Oct 14 · ▲4d over · project due +10d ──────────┼──────────────────────────────────────────┼───────────────────────────────────────────┼────────────────",
+      "Mobile App": "▐ Mobile App  5 open · 1 high ↑ · ends Nov 4 · on the due · project due +35d ───────────────┼──────────────────────────────────────────┼───────────────────────────────────────────┼────────────────",
+      "API Platform": "▐ API Platform  6 open · 3 high ↑ · at risk · ends Oct 7 · 14d spare · project due +21d ────┼──────────────────────────────────────────┼───────────────────────────────────────────┼────────────────",
+      "Data Warehouse": "▐ Data Warehouse  4 open · ends Nov 29 · on the due · project due +60d ─────────────────────┼──────────────────────────────────────────┼───────────────────────────────────────────┼────────────────",
+      "Ops & Security": "▐ Ops & Security  5 open · 3 high ↑ · ends Oct 20 · ▲15d over · project due +5d ────────────┼──────────────────────────────────────────┼───────────────────────────────────────────┼────────────────"
+    },
+    "chainmap": {
+      "Website Redesign": "─▌Website Redesign  ends Oct 14 · ▲4d over · 4 linked · 2 open not linked ────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "Mobile App": "─▌Mobile App  ends Nov 4 · on the due · 4 linked · ━ critical chain · 1 open not linked ──────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "API Platform": "─▌API Platform  ends Oct 7 · 14d spare · 4 linked · 2 open not linked ────────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "Data Warehouse": "─▌Data Warehouse  ends Nov 29 · on the due · 3 linked · 2 open not linked ────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─",
+      "Ops & Security": "─▌Ops & Security  ends Oct 20 · ▲15d over · 0 linked · 5 open not linked ─────────────────────────────────────────────────────────────────────────────────────── dates  ○ stay  ● push  ○ together ─"
+    }
+  }
+}
