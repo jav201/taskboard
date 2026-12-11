@@ -48,15 +48,58 @@ _REPO = Path(__file__).resolve().parents[1]
 _EXAMPLES = json.loads((_REPO / ".dev-flow" / "2026-12-11-batch-01" / "incC3"
                         / "examples" / "examples.json").read_text(encoding="utf-8"))
 
-# the requirement's exact hint strings (R-E1-16, R-E1-17, R-E1-28)
-BOARD_HINT = "(project default: Board — Mexico + United States)"
-BOARD_HINT_NONE = "(project default: Board — no national holidays)"
-INDIA_HINT = "(project default: India)"
+# the project dialog's exact hint strings (R-E1-17, R-E1-28)
 PROJECT_HINT = "(board: Mexico + United States)"
 PROJECT_HINT_NONE = "(board: no national holidays)"
 
-TASK_OPTIONS = ["Default", "Mexico", "United States", "Germany", "India", "Czech Republic"]
+# R-E5-3: the task dialog carries NO hint label — the first option says what
+# `Default` resolves to (`Default (India)` for a project with a country,
+# `Default (board)` otherwise), then the five names in HOLIDAY_CODES order.
+DEFAULT_BOARD = "Default (board)"
+DEFAULT_INDIA = "Default (India)"
+TASK_NAMES = ["Mexico", "United States", "Germany", "India", "Czech Republic"]
+TASK_OPTIONS = [DEFAULT_BOARD] + TASK_NAMES
 PROJECT_OPTIONS = ["Board", "Mexico", "United States", "Germany", "India", "Czech Republic"]
+
+# TC-5642's base frame, recorded from tree `bb3a9e5` (before the country slot
+# existed) with the same fixture, width 40, height 30 and frozen today
+# 2027-01-27: the sha256 of the plain text, every style span and the line map
+# (`{'A': 5, 'B': 4}`), as `_frame_digest` computes it.
+BASE_FRAME_DIGEST = "0e81db8e78e7e4e09d6cb8bb9f86e739d9606c99854f4bba2e5d2c07d0333e6d"
+
+
+def _fully_visible(screen, widget) -> bool:
+    """The widget's whole region is on screen and unclipped (the compositor's
+    own bookkeeping — no public API in textual 8.2.8, as `test_edit_window`
+    says)."""
+    vis = screen._compositor.visible_widgets
+    if widget not in vis:
+        return False
+    region, clip = vis[widget]
+    return region.area > 0 and region.intersection(clip) == region
+
+
+def _first_option(sel: Select) -> str:
+    """The first option's label, as the dialog composed it."""
+    return str(sel._options[0][0])
+
+
+def _default_value(sel: Select):
+    """The value of the first option — the one `Default` saves."""
+    return sel._options[0][1]
+
+
+def _frame_digest(text, line_map: dict) -> str:
+    """A digest of the whole frame: the plain text AND every style span AND the
+    line map — what LLR-5425.2's threshold calls `the base rendering`."""
+    import hashlib
+    h = hashlib.sha256()
+    h.update(text.plain.encode("utf-8"))
+    for s in text.spans:
+        h.update(f"|{s.start},{s.end},{s.style}".encode("utf-8"))
+    for tid in sorted(line_map):
+        h.update(f"|{tid}={line_map[tid]}".encode("utf-8"))
+    return h.hexdigest()
 
 
 def _freeze(monkeypatch, today: date) -> None:
@@ -254,13 +297,42 @@ def test_TC_5614_the_boards_own_dates_stay_board_only(frozen):
         == ex["own_add"]["india_work_2027_01_28"]
 
 
+def test_TC_5615_a_project_country_holiday_tells_the_project_from_the_board(frozen):
+    """E5-C3-4 (LLR-5422.1's second alternative, I-C3-1): a task with NO own
+    country inside a project that HAS one. The date is a project-country holiday
+    that is neither a weekend nor a board (MX + US) holiday — computed by
+    `examples/compute_examples.py`, never typed — so the project fallback and
+    the board fallback read it differently: off in `task_calendar`, a working
+    day in `board_calendar`, and `effective_country` is the project's code."""
+    models = _models()
+    task_calendar = getattr(models, "task_calendar", None)
+    board_calendar = getattr(models, "board_calendar", None)
+    effective_country = getattr(models, "effective_country", None)
+    if task_calendar is None or board_calendar is None or effective_country is None:
+        pytest.skip("the calendar seats are not on this tree")
+    seen = 0
+    for code, entry in _EXAMPLES["project_only_holiday"].items():
+        d = date.fromisoformat(entry["date"])
+        b = _board([_project("P", "P", extra={"country": code})], [_task("t", "P", "t")])
+        t = b.task_by_id("t")
+        # the examples' own reading of the date: a country holiday the board works
+        assert entry["country_off"] and entry["board_workday"], entry
+        assert board_calendar(b).is_workday(d) is True, f"{code} {d}: the board works it"
+        assert task_calendar(b, t).is_workday(d) is False, \
+            f"{code} {d}: the project's branch was not read"
+        assert effective_country(b, t) == code, \
+            f"{code}: the effective country is not the project's"
+        seen += 1
+    assert seen >= 1, "no project-only holiday was computed"
+
+
 # =========================================================================== #
 # HLR-5423 — the task dialog (LLR-5423.1–.7)
 # =========================================================================== #
 async def test_TC_5621_the_task_team_select_lists_default_then_the_five_names(frozen,
                                                                              tmp_path):
-    """LLR-5423.1: `Default` then the five names, exactly, in order. RED on base: no
-    `#f-team`."""
+    """LLR-5423.1 (R-E5-3): what `Default` resolves to first, then the five
+    names, exactly, in order. RED on base: no `#f-team`."""
     app = _app(tmp_path, [_project("P1", "P1")], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
@@ -270,9 +342,10 @@ async def test_TC_5621_the_task_team_select_lists_default_then_the_five_names(fr
         assert [str(p) for p, _ in sel._options] == TASK_OPTIONS
 
 
-async def test_TC_5622_the_task_hint_names_the_projects_country(frozen, tmp_path):
-    """LLR-5423.2: a task in a project with `extra["country"] == "IN"` shows
-    `(project default: India)`. RED on base: no hint."""
+async def test_TC_5622_the_task_option_names_the_projects_country(frozen, tmp_path):
+    """LLR-5423.2 (R-E5-3): a task in a project with `extra["country"] == "IN"`
+    reads `Default (India)` in the first option — and the dialog carries no
+    separate hint label. RED on base: no `#f-team`."""
     app = _app(tmp_path, [_project("P2", "P2", extra={"country": "IN"})],
                [_task("t", "P2", "t")])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
@@ -282,25 +355,29 @@ async def test_TC_5622_the_task_hint_names_the_projects_country(frozen, tmp_path
         await pilot.press("e")
         for _ in range(3):
             await pilot.pause()
-        assert INDIA_HINT in _screen_text(app.screen)
+        assert _first_option(app.screen.query_one("#f-team", Select)) == DEFAULT_INDIA
+        assert not app.screen.query("#team-hint")
 
 
-async def test_TC_5623_the_task_hint_names_the_boards_on_countries(frozen, tmp_path):
-    """LLR-5423.3: no project -> the board's on names; none on -> `no national
-    holidays`. RED on base: no hint."""
+async def test_TC_5623_the_task_option_names_the_board(frozen, tmp_path):
+    """LLR-5423.3 (R-E5-3): no project country → the first option reads
+    `Default (board)`, whatever the board's on countries, and no hint label is
+    composed. RED on base: no `#f-team`."""
     app = _app(tmp_path, [_project("P1", "P1")], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
-        assert BOARD_HINT in _screen_text(app.screen)
+        assert _first_option(app.screen.query_one("#f-team", Select)) == DEFAULT_BOARD
+        assert not app.screen.query("#team-hint")
     app2 = _app(tmp_path / "b", [_project("P1", "P1")], [],
                 calendar={"countries": []})
     async with app2.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
-        assert BOARD_HINT_NONE in _screen_text(app2.screen)
+        assert _first_option(app2.screen.query_one("#f-team", Select)) == DEFAULT_BOARD
+        assert not app2.screen.query("#team-hint")
 
 
 async def test_TC_5624_saving_a_country_stores_the_code(frozen, tmp_path):
@@ -331,7 +408,7 @@ async def test_TC_5625_saving_default_removes_the_country(frozen, tmp_path):
         for _ in range(3):
             await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
-        sel.value = _option_value(sel, "Default")
+        sel.value = _default_value(sel)
         await pilot.press("alt+s")
         await pilot.pause()
         assert "country" not in app.board.task_by_id("t").extra
@@ -359,22 +436,52 @@ async def test_TC_5626_the_dialog_selects_the_stored_country_or_default(frozen, 
         for _ in range(3):
             await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
-        assert sel.value == _option_value(sel, "Default")
+        assert sel.value == _default_value(sel)
 
 
-async def test_TC_5627_the_task_hint_updates_when_the_project_changes(frozen, tmp_path):
-    """LLR-5423.7: changing `#f-project` updates the hint at once. RED on base: no
-    hint."""
+async def test_TC_5627_the_task_option_updates_when_the_project_changes(frozen, tmp_path):
+    """LLR-5423.7 (R-E1-27, R-E5-3): changing `#f-project` rewrites the first
+    option at once — before any save — and keeps the operator's own choice. RED
+    on base: no `#f-team`."""
     app = _app(tmp_path,
                [_project("P1", "P1"), _project("P2", "P2", extra={"country": "IN"})], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
-        assert BOARD_HINT in _screen_text(app.screen)
+        sel = app.screen.query_one("#f-team", Select)
+        assert _first_option(sel) == DEFAULT_BOARD
+        # the operator's own choice survives the rewrite
+        sel.value = _option_value(sel, "Germany")
         app.screen.query_one("#f-project", Select).value = "P2"
         await pilot.pause()
-        assert INDIA_HINT in _screen_text(app.screen)
+        assert _first_option(sel) == DEFAULT_INDIA
+        assert sel.value == "DE"
+        app.screen.query_one("#f-project", Select).value = "P1"
+        await pilot.pause()
+        assert _first_option(sel) == DEFAULT_BOARD
+        assert sel.value == "DE"
+
+
+async def test_TC_5628_the_team_select_sits_in_the_title_row_with_no_hint_label(frozen,
+                                                                               tmp_path):
+    """R-E5-3 (E5-C3-1): the `Team` select sits in the TITLE ROW, right after
+    `Show in presentation` — never in the chip row, which the ruling keeps as it
+    was — is wholly on screen at 80x24, and the task dialog composes no
+    `#team-hint` label."""
+    app = _app(tmp_path, [_project("P1", "P1")], [])
+    async with app.run_test(size=(80, 24), notifications=True) as pilot:
+        await pilot.pause()
+        await pilot.press("a")
+        for _ in range(3):
+            await pilot.pause()
+        scr = app.screen
+        head = [w.id for w in scr.query_one("#task-head").children if w.id]
+        assert head.index("f-team") == head.index("f-present") + 1, head
+        assert not scr.query_one("#task-chips").query("#f-team")
+        assert not scr.query("#team-hint")
+        assert _fully_visible(scr, scr.query_one("#f-team")), \
+            f"80x24: the Team select is clipped: {scr.query_one('#f-team').region}"
 
 
 # =========================================================================== #
@@ -488,8 +595,11 @@ def test_TC_5641_a_country_row_gets_the_code_slot(frozen):
 
 
 def test_TC_5642_no_slot_when_no_task_has_a_country(frozen):
-    """LLR-5425.2: with no country anywhere, no 3-cell slot. GREEN on base (no slot),
-    and a regression guard against always drawing the slot."""
+    """LLR-5425.2 (E5-C3-5): with no country anywhere the frame is the BASE
+    rendering, byte for byte — the digest covers the plain text, every style
+    span and the line map of the frame tree `bb3a9e5` draws for this fixture
+    (recorded, not typed by hand). GREEN on base, and a regression guard against
+    always drawing the slot or narrowing the title's `fit`."""
     frozen(GANTT_TODAY)
     b = _board([_project("P", "P")],
                [_task("Alpha", "P", "A", due="2027-01-27"),
@@ -501,6 +611,8 @@ def test_TC_5642_no_slot_when_no_task_has_a_country(frozen):
         row = lines[lm[tid]]
         assert title in row
         assert f"·  {title}" not in row
+    assert _frame_digest(text, lm) == BASE_FRAME_DIGEST, \
+        "the no-country frame is not the base rendering"
 
 
 def test_TC_5643_a_country_row_shades_its_own_non_working_days(frozen):
@@ -544,17 +656,59 @@ def test_TC_5644_no_other_view_shows_the_country(frozen):
 
 
 def test_TC_5645_the_lane_row_draws_no_code_slot(frozen):
-    """LLR-5425.5: A's own row still slots `IN `, the shared milestone lane row draws no
-    slot. RED on base: A's row has no slot."""
+    """LLR-5425.5 (E5-C3-3): A's own row still slots `IN `; the shared milestone
+    lane row draws no slot AT ALL — its label column is the one the same board
+    draws with no country anywhere, and the fixture puts a country on a lane
+    member. RED on base: A's row has no slot."""
     frozen(GANTT_TODAY)
-    b = _board([_project("P", "P")],
-               [_task("Alpha", "P", "A", due="2027-01-27", extra={"country": "IN"}),
-                _task("Milestone", "P", "M", due="2027-01-20", milestone=True)])
+    label_w, _chip, _field_w = gantt_columns(40)
+    with_country = _board(
+        [_project("P", "P")],
+        [_task("Alpha", "P", "A", due="2027-01-27", extra={"country": "IN"}),
+         _task("Milestone", "P", "M", due="2027-01-20", milestone=True,
+               extra={"country": "IN"})])
+    no_country = _board(
+        [_project("P", "P")],
+        [_task("Alpha", "P", "A", due="2027-01-27"),
+         _task("Milestone", "P", "M", due="2027-01-20", milestone=True)])
     lm: dict = {}
-    text = views.render_gantt(b, False, "M", width=40, height=30, line_map=lm)
+    lm0: dict = {}
+    text = views.render_gantt(with_country, False, "M", width=40, height=30, line_map=lm)
+    base = views.render_gantt(no_country, False, "M", width=40, height=30, line_map=lm0)
     lines = text.plain.split("\n")
+    base_lines = base.plain.split("\n")
     assert "IN Alpha" in lines[lm["A"]]
-    assert "IN Milestone" not in lines[lm["M"]]
+    lane, lane_base = lines[lm["M"]], base_lines[lm0["M"]]
+    assert lane[:label_w] == lane_base[:label_w], \
+        f"the lane row drew a slot: {lane[:label_w]!r} vs {lane_base[:label_w]!r}"
+    assert not lane[:label_w].lstrip().startswith("IN ")
+
+
+def test_TC_5646_the_slot_ignores_the_fold_the_selection_and_the_height(frozen):
+    """R-E5-4 (E5-C3-2): the slot decision reads the gantt's task list BEFORE
+    folding and windowing — fold the country task's group, select elsewhere and
+    shrink the terminal, and every drawn task row still carries its 3-cell slot.
+    RED on base: the slot is absent whenever the country task's group folds."""
+    frozen(GANTT_TODAY)
+    projects = [_project(f"P{i}", f"P{i}") for i in range(1, 6)]
+    tasks = []
+    for i in range(1, 6):
+        for j in range(3):
+            tid = f"t{i}{j}"
+            tasks.append(_task(f"Task {tid}", f"P{i}", tid, due=f"2027-01-2{j}",
+                               extra={"country": "IN"} if tid == "t50" else None))
+    b = _board(projects, tasks)
+    ids = {t.id for t in tasks}
+    for height, selected in ((10, "t10"), (10, "t50"), (40, "t10"), (40, "t50")):
+        lm: dict = {}
+        text = views.render_gantt(b, False, selected, width=68, height=height, line_map=lm)
+        lines = text.plain.split("\n")
+        drawn = {tid: lines[line] for tid, line in lm.items() if tid in ids}
+        assert drawn, f"height={height} selected={selected}: no task row drawn"
+        for tid, row in drawn.items():
+            slot = "IN " if tid == "t50" else "·  "
+            assert f"{slot}Task {tid}" in row, \
+                f"height={height} selected={selected}: {tid} has no slot: {row!r}"
 
 
 # =========================================================================== #

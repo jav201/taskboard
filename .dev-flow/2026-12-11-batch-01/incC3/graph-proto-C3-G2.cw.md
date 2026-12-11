@@ -11,12 +11,13 @@ TaskModal.compose
 req: LLR-5423.1, LLR-5423.2, LLR-5423.3, LLR-5423.6
 in: TaskModal self
 out: ComposeResult result
-func: CHANGED: adds the `Team` select (`#f-team`) after the project select — `Default` then the five names in `HOLIDAY_CODES` order — and a hint Label after it. The hint reads `(project default: <Name>)` for the project's country, else `(project default: Board — <names>)`, the `<names>` part from `calendar_names(self.board)` (the on names joined by ` + `, or `no national holidays` when none on). The select preselects the task's stored country, `Default` when none or unknown
+func: CHANGED (R-E5-3): the `Team` select (`#f-team`) sits in the TITLE ROW, after `Show in presentation` (`#f-present`) — not in the chip row — and the separate hint Label is dropped: its first option reads `Default (<Name>)` for the project's country, else `Default (board)`, then the five names in `HOLIDAY_CODES` order. The select preselects the task's stored country, `Default` when none or unknown
 module: taskboard/modals.py
-examples: (TC-5621) the options are `Default, Mexico, United States, Germany, India, Czech Republic`, exactly, in order
-examples: (TC-5622) a task in a project with `extra["country"] == "IN"` → hint `(project default: India)`
-examples: (TC-5623) a board with MX and US on → `(project default: Board — Mexico + United States)`; a board with no country on → `(project default: Board — no national holidays)`
+examples: (TC-5621) the options are `Default (board), Mexico, United States, Germany, India, Czech Republic`, exactly, in order
+examples: (TC-5622) a task in a project with `extra["country"] == "IN"` → first option `Default (India)`, and no `#team-hint` label in the dialog
+examples: (TC-5623) a board with MX and US on → `Default (board)`; a board with no country on → `Default (board)`
 examples: (TC-5626) a task with `extra["country"] == "JP"` → `Default` selected, the dialog still opens
+examples: (TC-5628) at 80x24 `#f-team` is `#task-head`'s child right after `#f-present`, wholly on screen, and `#task-chips` holds no `f-team`
 
 TaskModal._save
 req: LLR-5423.4, LLR-5423.5
@@ -27,13 +28,13 @@ module: taskboard/modals.py
 examples: (TC-5624) choose India, save → `task.extra["country"] == "IN"`
 examples: (TC-5625) choose `Default`, save → the key `country` is absent from `task.extra`
 
-TaskModal.on_project_changed
+TaskModal.on_select_changed
 req: LLR-5423.7
 in: TaskModal self
 out: None
-func: NEW (R-E1-27): on every `#f-project` change, re-reads the new project's default and rewrites the `(project default: …)` hint at once
+func: CHANGED (R-E1-27, R-E5-3): on every `#f-project` change, rewrites the `Team` select's first option at once to the new project's default and keeps the country the user chose
 module: taskboard/modals.py
-examples: (TC-5627) the hint reads `(project default: Board — Mexico + United States)`; change `#f-project` to a project with `extra["country"] == "IN"` → the hint reads `(project default: India)`
+examples: (TC-5627) the first option reads `Default (board)`; change `#f-project` to a project with `extra["country"] == "IN"` → it reads `Default (India)` at once, with the chosen country kept
 
 ProjectModal.__init__
 req: LLR-5424.2
@@ -118,9 +119,7 @@ desc: `ProjectModal(..., board_hint: str)` — each caller computes it with `cal
 ## Edges
 
 TaskModal.compose ──▶ country_code
-TaskModal.compose ──▶ calendar_names
-TaskModal.on_project_changed ──▶ country_code
-TaskModal.on_project_changed ──▶ calendar_names
+TaskModal.on_select_changed ──▶ country_code
 ProjectModal.compose ──▶ country_code
 ProjectPicker.action_edit ──▶ calendar_names
 TaskboardApp.action_add_project ──▶ calendar_names

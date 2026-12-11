@@ -103,6 +103,22 @@
   "board_off_2027_01_28": true,
   "india_work_2027_01_28": true
  },
+ "project_only_holiday": {
+  "IN": {
+   "date": "2027-01-26",
+   "weekday": "Tuesday",
+   "name": "Republic Day",
+   "country_off": true,
+   "board_workday": true
+  },
+  "CZ": {
+   "date": "2026-12-24",
+   "weekday": "Thursday",
+   "name": "Christmas Eve",
+   "country_off": true,
+   "board_workday": true
+  }
+ },
  "gantt_window": {
   "start": "2027-01-18",
   "cells": 12,
