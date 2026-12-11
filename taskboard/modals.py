@@ -46,6 +46,7 @@ from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITI
                      stash_clipboard_text,
                      resolve_city, save_pil_image, templates)
 from .boards import clean_name, move_plan, move_project, peek_board, slug
+from .dates import DateWordError, read_date_word, refusal_notice
 from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
 from .keymap import KEY_STYLE, PRESENT_KEYS, key_line, palette_commands
@@ -392,6 +393,28 @@ class DatePickerMixin:
     def _on_date_picked(self, field_id: str, result: str | None) -> None:
         if result:
             self.query_one(f"#{field_id}", Input).value = result
+
+    def _read_dates(self) -> tuple[str | None, str | None] | None:
+        """Read `#f-start` then `#f-due` as date words (LLR-5112.1, .6, .7).
+
+        On the first refusal it toasts the notice (plain text, never markup),
+        focuses that input and returns None so the dialog stays open and saves
+        nothing; otherwise it returns the two ISO strings, each None when its
+        field is empty.
+        """
+        today = date.today()
+        read: list[str | None] = []
+        for field_id, name in (("f-start", "start"), ("f-due", "due")):
+            value = self.query_one(f"#{field_id}", Input).value
+            try:
+                day = read_date_word(value, today)
+            except DateWordError:
+                self.notify(refusal_notice(name, value),
+                            severity="warning", markup=False)
+                self.query_one(f"#{field_id}", Input).focus()
+                return None
+            read.append(day.isoformat() if day else None)
+        return (read[0], read[1])
 
 
 # The narrowest screen on which the editor's chip row fits on ONE row; below
@@ -1352,6 +1375,10 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
 
     def _save(self) -> None:
         self._lift_pen()   # an empty pen span is removed before the text is read (LLR-4203.11)
+        dates = self._read_dates()
+        if dates is None:      # a refused date: the dialog stays open, nothing saved
+            return
+        start_date, due_date = dates
         title = self._val("f-title") or "Untitled"
         proj = self._val("f-project")
         urls = [v for v in (valid_url(ln) for ln in self._lines("f-urls")) if v]
@@ -1366,8 +1393,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
             "milestone": bool(self.query_one("#f-milestone", Checkbox).value),
             "show_in_present": bool(self.query_one("#f-present", Checkbox).value),
             "priority": self._val("f-priority"),
-            "start_date": self._val("f-start") or None,
-            "due_date": self._val("f-due") or None,
+            "start_date": start_date,
+            "due_date": due_date,
             "notes": self.query_one("#f-notes", TextArea).text.strip(),
             "urls": urls,
             "images": self._lines("f-images"),   # local paths valid at entry (no filter)
@@ -1458,13 +1485,17 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
         return str(self.query_one(f"#{wid}").value).strip()
 
     def _save(self) -> None:
+        dates = self._read_dates()
+        if dates is None:      # a refused date: the dialog stays open, nothing saved
+            return
+        start_date, due_date = dates
         data = {
             "name": self._val("f-name") or "Untitled",
             "color": self._val("f-color"),
             "status": self._val("f-status"),
             "pinned": bool(self.query_one("#f-pinned", Checkbox).value),
-            "start_date": self._val("f-start") or None,
-            "due_date": self._val("f-due") or None,
+            "start_date": start_date,
+            "due_date": due_date,
             "date_links": self._val("f-date-links"),
         }
         self.dismiss(data)
