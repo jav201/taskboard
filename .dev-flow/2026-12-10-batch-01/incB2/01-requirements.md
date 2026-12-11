@@ -52,7 +52,7 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md`
 ## 3. High-level requirements
 
 ### HLR-5111 — a date field reads date words
-- **Traceability:** US-5111 · COMMISSION incB2 · PLAN-A A3 · VERDICT P3 · R-E1-3.
+- **Traceability:** US-5111 · COMMISSION incB2 · PLAN-A A3 · VERDICT P3 · R-E1-3. Amends LLR-001.3 (R-E1-5).
 - **Statement:** The system shall store a date field's date word as the date it names, in the form `YYYY-MM-DD`.
 - **Validation:** `test` — `read_date_word` (layer 0) and the two dialogs' save (pilot).
 - **Numeric pass threshold:** all LLR-5111.n thresholds.
@@ -191,4 +191,4 @@ and incB4, so E3 runs (the dev-flow rule: an interface a later increment uses).
 
 ## 8. Rulings applied
 
-R-E1-3, R-E1-4 (see `00-e1-rulings.md`).
+R-E1-3, R-E1-4, R-E1-5 (see `00-e1-rulings.md`).

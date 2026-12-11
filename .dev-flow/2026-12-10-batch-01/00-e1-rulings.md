@@ -47,3 +47,9 @@
   - The forms are taught by the refusal notice itself.
   - A junk date already on disk still loads leniently. It is refused only when that
     dialog is saved.
+- **R-E1-5 — LLR-001.3 is amended, not broken.**
+  - LLR-001.3 pins the task dialog's `_save` "payload keys and values".
+  - incB2 keeps every key. It changes the date values from the typed text to the date
+    it names, and refuses a date that is not readable.
+  - The canon fold amends LLR-001.3 to say the date values are read per HLR-5111 and
+    HLR-5112.

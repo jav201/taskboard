@@ -1,2 +1,3 @@
 E0 | Opus 5.5 (conductor) | commission drafted from PLAN-A batch 2 and the batch-1 verdict; owner approved incB1-incB4, the holidays package, per-step country with project default, national holidays only
 E1 incB1+incB2 | Opus 5.5 (designer) | incB1 2 HLR 9 LLR 2 AT (R-E1-1 shed priority, R-E1-2 late due kept); incB2 2 HLR 15 LLR 3 AT (R-E1-3 grammar, R-E1-4 no chrome change), examples computed by script; trace_check US/SLICE 0, TEST/CASE/EVID pending E4
+E2 incB1+incB2 | Opus 5.5 (designer) | baseline + proto graphs, lint not read=0 (B1 4 nodes, B2 6 nodes 2 interfaces); every LLR has a node; R-E1-5 (LLR-001.3 amended); E3 skipped for incB1 (no interface used later, no outside I/O)
