@@ -60,6 +60,11 @@ notice text and setting, the weekend-only gantt) fails RED there.
 | LLR-5133.4/1 | TC-5334 | test_TC_5334_unreadable_add_and_drop_entries_are_ignored | full |
 | LLR-5133.5/1 | TC-5335 | test_TC_5335_add_is_bounded_to_366_entries | full |
 | LLR-5133.6/1 | TC-5336 | test_TC_5336_a_non_list_add_or_drop_is_empty | full |
+| LLR-5133.7/1 | TC-5337 | test_TC_5337_only_an_exact_iso_date_is_read | full |
+| LLR-5133.7/2 | TC-5337 | test_TC_5337_only_an_exact_iso_date_is_read | full |
+| LLR-5133.8/1 | TC-5338 | test_TC_5338_missing_holidays_counts_weekends_only | full |
+| LLR-5133.8/2 | TC-5338 | test_TC_5338_empty_countries_never_imports_holidays | full |
+| LLR-5133.9/1 | TC-5339 | test_TC_5339_the_app_warns_once_when_holidays_are_missing | full |
 | LLR-5134.1/1 | TC-5341 | test_TC_5341_the_gantt_shades_a_holiday_like_a_weekend | full |
 | LLR-5134.1/2 | TC-5341 | test_TC_5341_the_gantt_shades_a_holiday_like_a_weekend | full |
 | LLR-5135.1/1 | TC-5351 | test_TC_5351_the_notice_names_the_default_countries | full |

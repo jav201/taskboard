@@ -54,10 +54,9 @@ hand-back).
 
 ## trace_check
 
-Run with the other three increments' requirements, since all four are merged into one tree.
+Run with the other three increments' requirements, since all four are merged into one tree. The
+E5 fixes' cases were added to `02-test-cases-B4.md` (LLR-5133.7..9).
 
 ```
-CASE   LLR-5133.8 has no test case LLR-5133.8/<n>
-CASE   LLR-5133.9 has no test case LLR-5133.9/<n>
-trace_check: 4 US, 80 active requirements (0 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, 3 gap(s)
+trace_check: 4 US, 80 active requirements (0 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, 0 gap(s)
 ```
