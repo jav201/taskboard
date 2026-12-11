@@ -77,10 +77,10 @@ sections, `tab` cycles three, and `space`/`a`/`x`/`enter`/`ctrl+s` have no calen
 | LLR-5404.3/2 | TC-5518 | test_TC_5518_cancel_or_empty_stages_nothing | full |
 | LLR-5404.4/1 | TC-5519 | test_TC_5519_x_removes_a_date_row | full |
 | LLR-5404.4/2 | TC-5519 | test_TC_5519_x_removes_a_date_row | full |
-| LLR-5404.5/1 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | full |
-| LLR-5404.5/2 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | full |
-| LLR-5404.5/3 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | full |
-| LLR-5404.5/4 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | full |
+| LLR-5404.5/1 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | partial |
+| LLR-5404.5/2 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | partial |
+| LLR-5404.5/3 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | partial |
+| LLR-5404.5/4 | TC-5520 | test_TC_5520_a_non_date_word_refuses_in_place | partial |
 | LLR-5405.1/1 | TC-5521 | test_TC_5521_a_full_list_refuses_the_notice | full |
 | LLR-5405.1/2 | TC-5521 | test_TC_5521_a_full_list_refuses_the_notice | full |
 | LLR-5405.1/3 | TC-5521 | test_TC_5521_a_full_list_refuses_the_notice | full |

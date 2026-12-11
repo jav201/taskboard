@@ -1,0 +1,108 @@
+mutant-run: 21 mutants from the planned E1 negative controls (incC2)
+
+NC-5411.1 [TC-5541] taskboard/models.py: KILLED (exit 1) -k test_TC_5541_the_three_counter_units_are_recognised
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5541_the_three_counter_units_are_recognised
+    1 failed, 16 deselected in 0.56s
+
+NC-5411.2 [TC-5542] taskboard/models.py: KILLED (exit 1) -k test_TC_5542_a_board_without_a_calendar_dict_counts_calendar_days
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5542_a_board_without_a_calendar_dict_counts_calendar_days
+    1 failed, 16 deselected in 0.27s
+
+NC-5411.3 [TC-5543] taskboard/models.py: KILLED (exit 1) -k test_TC_5543_an_unreadable_counters_value_counts_calendar_days
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5543_an_unreadable_counters_value_counts_calendar_days
+    1 failed, 16 deselected in 0.26s
+
+NC-5412.1 [TC-5551] taskboard/views.py: KILLED (exit 1) -k test_TC_5551_the_setup_counters_row_reads_the_unit_label
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5551_the_setup_counters_row_reads_the_unit_label
+    1 failed, 16 deselected in 0.39s
+
+NC-5412.2 [TC-5552] taskboard/app.py: KILLED (exit 1) -k test_TC_5552_space_cycles_the_counters_row
+    =========================== short test summary info ============================
+    FAILED tests/test_counters_app.py::test_TC_5552_space_cycles_the_counters_row
+    1 failed, 7 deselected in 0.51s
+
+NC-5412.3 [TC-5553] taskboard/app.py: KILLED (exit 1) -k test_TC_5553_save_writes_the_counters_setting
+    =========================== short test summary info ============================
+    FAILED tests/test_counters_app.py::test_TC_5553_save_writes_the_counters_setting
+    1 failed, 7 deselected in 0.77s
+
+NC-5412.4 [TC-5554] taskboard/app.py: KILLED (exit 1) -k test_TC_5554_esc_discards_the_counters_change
+    =========================== short test summary info ============================
+    FAILED tests/test_counters_app.py::test_TC_5554_esc_discards_the_counters_change
+    1 failed, 7 deselected in 0.50s
+
+NC-5412.5 [TC-5555] taskboard/app.py: KILLED (exit 1) -k test_TC_5555_enter_on_the_counters_row_acts_as_space
+    =========================== short test summary info ============================
+    FAILED tests/test_counters_app.py::test_TC_5555_enter_on_the_counters_row_acts_as_space
+    1 failed, 7 deselected in 0.51s
+
+NC-5413.1 [TC-5561] taskboard/views.py: KILLED (exit 1) -k test_TC_5561_calendar_mode_stays_byte_identical
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5561_calendar_mode_stays_byte_identical
+    1 failed, 16 deselected in 0.34s
+
+NC-5413.2 [TC-5562] taskboard/models.py: KILLED (exit 1) -k test_TC_5562_a_due_counts_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5562_a_due_counts_working_days - Asser...
+    1 failed, 16 deselected in 0.25s
+
+NC-5413.3 [TC-5563] taskboard/views.py: KILLED (exit 1) -k test_TC_5563_an_age_counts_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5563_an_age_counts_working_days - Asse...
+    1 failed, 16 deselected in 0.34s
+
+NC-5413.4 [TC-5564] taskboard/views.py: KILLED (exit 1) -k test_TC_5564_an_unreadable_date_keeps_its_existing_form
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5564_an_unreadable_date_keeps_its_existing_form
+    1 failed, 16 deselected in 0.33s
+
+NC-5414.1 [TC-5571] taskboard/views.py: KILLED (exit 1) -k test_TC_5571_the_signed_due_tokens_write_wd
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5571_the_signed_due_tokens_write_wd - ...
+    1 failed, 16 deselected in 0.34s
+
+NC-5414.2 [TC-5572] taskboard/views.py: KILLED (exit 1) -k test_TC_5572_the_late_and_ahead_chips_write_wd
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5572_the_late_and_ahead_chips_write_wd
+    1 failed, 16 deselected in 0.23s
+
+NC-5414.3 [TC-5573] taskboard/views.py: KILLED (exit 1) -k test_TC_5573_the_age_tokens_write_wd
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5573_the_age_tokens_write_wd - Asserti...
+    1 failed, 16 deselected in 0.35s
+
+NC-5414.4 [TC-5574] taskboard/views.py: KILLED (exit 1) -k test_TC_5574_today_stays_today_in_every_unit
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5574_today_stays_today_in_every_unit
+    1 failed, 16 deselected in 0.35s
+
+NC-5414.5 [TC-5575] taskboard/views.py: KILLED (exit 1) -k test_TC_5575_the_excluded_counts_stay_in_calendar_days
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5575_the_excluded_counts_stay_in_calendar_days
+    1 failed, 16 deselected in 0.36s
+
+NC-5415.1 [TC-5581] taskboard/models.py: KILLED (exit 1) -k test_TC_5581_workdays_counts_weekends_only
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5581_workdays_counts_weekends_only - A...
+    1 failed, 16 deselected in 0.28s
+
+NC-5415.2 [TC-5582] taskboard/models.py: KILLED (exit 1) -k test_TC_5582_workdays_holidays_counts_the_step_calendar
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5582_workdays_holidays_counts_the_step_calendar
+    1 failed, 16 deselected in 0.25s
+
+NC-5416.1 [TC-5591] taskboard/models.py: KILLED (exit 1) -k test_TC_5591_the_count_equals_the_day_by_day_reference_within_60_day_checks
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5591_the_count_equals_the_day_by_day_reference_within_60_day_checks
+    1 failed, 16 deselected in 0.27s
+
+NC-5416.2 [TC-5592] taskboard/models.py: KILLED (exit 1) -k test_TC_5592_the_perf_floor_holds_with_workdays_holidays
+    =========================== short test summary info ============================
+    FAILED tests/test_counters.py::test_TC_5592_the_perf_floor_holds_with_workdays_holidays
+    1 failed, 16 deselected in 0.27s
+
+TOTALS: KILLED=21 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0

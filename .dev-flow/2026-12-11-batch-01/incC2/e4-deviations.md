@@ -21,9 +21,9 @@ The implementer and tester are DeepSeek v4 Pro (Hermes), each in its own worktre
   `·Nd` in calendar days. AT-5412 found it: a `workdays` board showed `·7d` on the kanban.
   - Fixed in `_card_meta` (`views.py`, in the slice's file) through the same `_age_count` and
     `_counter_unit` as `card_cell`.
-  - One effect in calendar mode: a phase stamp in the future (clock skew) used to paint `·-2d`
-    on the kanban card and now paints `·0d`. This is the no-negative-age rule E3-C2-5 set for the
-    other age seats.
+  - Calendar mode on the kanban card is byte-identical before and after. `days_in_phase` already
+    gave no negative age. (Corrected by E5-C2-3: the first version of this note claimed a
+    `·-2d` → `·0d` change that cannot happen.)
   - The requirement text of LLR-5414.3 is unchanged ("the card age"). Its slice row now names
     `_card_meta` beside `card_cell`.
 - **R-E4-2 — the new counter parameters are optional.** `gantt_due_chip(…, board=None, task=None,
