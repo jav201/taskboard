@@ -10,6 +10,9 @@ tzdata==2026.3
 # skip would hide a broken install of a feature that is supposed to work.
 pillow==12.2.0
 textual-image==0.13.2
+# holidays is a RUNTIME dep (pyproject declares it): the board's national
+# holiday set (incB4, R-E1-10). Its one dependency is python-dateutil.
+holidays>=0.110
 pytest==9.1.1
 pytest-asyncio==1.4.0
 # pyyaml parses .github/workflows/ci.yml in tests/test_precommit_gate.py. A CI

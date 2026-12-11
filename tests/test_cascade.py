@@ -17,7 +17,7 @@ import json
 from datetime import date, timedelta
 
 import kg_board
-from taskboard.dates import Calendar, add_workdays, workdays_between
+from taskboard.dates import Calendar, add_workdays, national_holidays, workdays_between
 from taskboard.models import (Board, Task, apply_plan, link_overlap, plan_move, parse_iso,
                               restore, resolve_mode, snapshot)
 
@@ -58,7 +58,10 @@ def test_TC_618_push_delta_moves_the_added_overlap_never_the_strict_repair():
     working days (R-E1-6); the moved task itself still moves by the calendar
     delta, and `plan.conflicts` stays in calendar days."""
     b = _b()
-    cal = Calendar()
+    # re-baselined under HLR-5131 (incB4): the board skips the default national holidays
+    # (US Columbus Day 2026-10-12 lands in this push), so the oracle carries them too
+    cal = Calendar(holidays=national_holidays(("MX", "US"), date.today().year - 1,
+                                              date.today().year + 8))
     p = plan_move(b, "tm2", 3, 3, "push_delta", KT)
     assert {k: p.shift[k] for k in p.moved} == {"tm2": 3, "tm3": 1, "tm4": 1}
     assert p.moved["tm3"] == (add_workdays(_d(1), 1, cal), add_workdays(_d(12), 1, cal))
@@ -68,8 +71,13 @@ def test_TC_618_push_delta_moves_the_added_overlap_never_the_strict_repair():
     # leaves a 2-calendar-day ADDED overlap (2d -> 4d) the screen would flag.
     assert p.new_conflicts == [("tm3", "tm2", 2)]
     strict = plan_move(b, "tm2", 3, 3, "push", KT)
-    assert "tm5" in strict.moved
-    assert strict.project_over.get("pmob", 0) > p.project_over.get("pmob", 0)
+    # re-baselined under HLR-5131 (incB4): with the default holidays (US Columbus Day
+    # 2026-10-12 inside the push) the strict repair no longer reaches tm5, so the
+    # contrast is asserted where it lives — strict pushes each dependent further than
+    # push_delta (it also repairs the pre-existing overlap) and leaves no new overlap
+    for tid in ("tm3", "tm4"):
+        assert strict.shift[tid] > p.shift[tid], (tid, strict.shift[tid], p.shift[tid])
+    assert strict.new_conflicts == []
 
 
 def test_TC_619_zero_and_earlier_moves_pull_nothing_together_pulls_back_and_keeps_gaps():
@@ -79,7 +87,8 @@ def test_TC_619_zero_and_earlier_moves_pull_nothing_together_pulls_back_and_keep
     and due by the SAME working-day count (LLR-5123.3, R-E3-12) — the working-day
     shift, not the calendar duration, is the kept invariant."""
     b = _b()
-    cal = Calendar()
+    cal = Calendar(holidays=national_holidays(("MX", "US"), date.today().year - 1,
+                                              date.today().year + 8))   # HLR-5131 (incB4)
     z = plan_move(b, "tm2", 0, 0, "push_delta", KT)
     assert set(z.moved) == {"tm2"}
     e = plan_move(b, "tm2", -1, -1, "push_delta", KT)

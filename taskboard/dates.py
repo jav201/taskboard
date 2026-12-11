@@ -26,6 +26,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 from datetime import date, timedelta
+from functools import lru_cache
 
 # the 20-year bound, 366 days × 20 (LLR-5112.8, R-E3-5): a date word naming a
 # day outside it is refused, so every result stays far from 9999-12-31.
@@ -189,3 +190,30 @@ def last_workday_on_or_before(d: date, cal: Calendar) -> date:
 def first_workday_after(d: date, cal: Calendar) -> date:
     """The earliest working day strictly later than `d`."""
     return add_workdays(d, 1, cal)
+
+
+# --- national holidays (incB4; I-B4-2) ---------------------------------------
+# The board's holiday set comes from the `holidays` package at national level,
+# observed days included (R-E1-10). This is the ONE seat that imports it, and it
+# does so lazily on the first call (R-E3-17), so an app that computes no
+# calendar pays nothing. The result is cached (functools.lru_cache); only the
+# five country codes are passed to the package, any other code is ignored
+# (R-E1-14, I-B4-2).
+
+HOLIDAY_CODES = ("MX", "US", "DE", "IN", "CZ")
+
+
+@lru_cache(maxsize=None)
+def national_holidays(codes: tuple[str, ...], first_year: int,
+                      last_year: int) -> frozenset[date]:
+    """The national holidays of `codes` over `first_year..last_year`, as a
+    `frozenset[date]` (I-B4-2). A code outside the five country codes is
+    ignored, never passed to the package (R-E1-14). The `holidays` import is
+    lazy and the result is cached (R-E3-17)."""
+    import holidays
+    days: set[date] = set()
+    for code in codes:
+        if code in HOLIDAY_CODES:
+            days.update(holidays.country_holidays(
+                code, years=range(first_year, last_year + 1)).keys())
+    return frozenset(days)

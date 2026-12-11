@@ -32,7 +32,7 @@ App._announce_working_days
 req: LLR-5135.1, LLR-5135.2
 in: TaskboardApp self
 out: None
-func: CHANGED: the notice reads `This board now counts working days (Mon–Fri, MX and US holidays off)`; the in-memory setting is `{"weekend": [5, 6], "countries": ["MX", "US"]}`
+func: CHANGED: the notice reads `This board now counts working days (Mon–Fri, Mexico and United States holidays off)`; the in-memory setting is `{"weekend": [5, 6], "countries": ["MX", "US"]}`
 module: taskboard/app.py
 examples: (TC-5351) a board with no setting → that exact notice
 examples: (TC-5352) after opening → the setting equals `{"weekend": [5, 6], "countries": ["MX", "US"]}`; the file is unchanged until the next save

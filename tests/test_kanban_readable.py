@@ -275,8 +275,9 @@ def test_TC_306_each_project_is_named_once_by_a_band_rule():
     assert [r.split("  ")[0][2:] for r in rules] == [p.name for p in b.projects]
     assert sum(r.count("▐") for r in rows) == 5
     web = next(r for r in rules if "Website" in r)
-    # re-baselined under HLR-5124 (incB3): the gap counts working days, unit `wd`
-    assert "Website Redesign  5 open · 2 high ↑ · ends Oct 14 · ▲3 wd over · project due +10d" in web
+    # re-baselined under HLR-5124 (incB3): the gap counts working days, unit `wd`; and
+    # under HLR-5131 (incB4): US Columbus Day 2026-10-12 is not a working day, so ▲2
+    assert "Website Redesign  5 open · 2 high ↑ · ends Oct 14 · ▲2 wd over · project due +10d" in web
     assert "at risk" in next(r for r in rules if "API Platform" in r)
     seps = seps_of(rows)
     for r in rules:

@@ -31,8 +31,8 @@ from taskboard.models import Board, Project, Task
 import test_project_finish as tpf
 
 TODAY = date(2026, 12, 9)          # the requirements' fixed TODAY (Wednesday)
-NOTICE_TEXT = "This board now counts working days (Mon–Fri)"
-CALENDAR_SETTING = {"weekend": [5, 6]}
+NOTICE_TEXT = "This board now counts working days (Mon–Fri, Mexico and United States holidays off)"
+CALENDAR_SETTING = {"weekend": [5, 6], "countries": ["MX", "US"]}
 
 _REPO = Path(__file__).resolve().parents[1]
 _EXAMPLES_PATH = (_REPO / ".dev-flow" / "2026-12-10-batch-01" / "incB3"
@@ -233,7 +233,8 @@ async def test_TC_5293_a_start_only_lead_reads_working_days(frozen, tmp_path):
 # =========================================================================== #
 async def test_TC_5301_a_board_without_calendar_shows_the_notice_once(frozen, tmp_path):
     """LLR-5126.1: opening a board whose settings hold no `calendar` shows ONE
-    notice with the exact text, plain text, as information. RED on base: none."""
+    notice with the exact text, plain text, as information. RED on base: none.
+    Re-baselined under HLR-5135 (incB4)."""
     _require_notice()
     b = _board(tmp_path, [_task("P", "t", due="2026-12-11")])
     app = _app(b)
@@ -249,9 +250,10 @@ async def test_TC_5301_a_board_without_calendar_shows_the_notice_once(frozen, tm
 
 async def test_TC_5302_the_notice_sets_the_setting_in_memory_only(frozen, tmp_path):
     """LLR-5126.2: after open the `calendar` setting is in memory
-    ({"weekend": [5, 6]}) but the file is byte-identical; after one `+` the file
-    holds the entry. RED on base: the file is unchanged but the setting is never
-    set."""
+    ({"weekend": [5, 6], "countries": ["MX", "US"]}) but the file is
+    byte-identical; after one `+` the file holds the entry. RED on base: the
+    file is unchanged but the setting is never set.
+    Re-baselined under HLR-5135 (incB4)."""
     _require_notice()
     b = _board(tmp_path, [_task("P", "t", due="2026-12-11")])
     before = b.path.read_bytes()
@@ -268,7 +270,8 @@ async def test_TC_5302_the_notice_sets_the_setting_in_memory_only(frozen, tmp_pa
 async def test_TC_5303_a_reopened_board_shows_no_notice(frozen, tmp_path):
     """LLR-5126.3: a board whose settings hold `calendar` shows no notice on
     open. RED on base: not applicable (base never notifies), asserted here so
-    the GREEN never regresses to notify-every-open."""
+    the GREEN never regresses to notify-every-open.
+    Re-baselined under HLR-5135 (incB4)."""
     _require_notice()
     b = _board(tmp_path, [_task("P", "t", due="2026-12-11")],
                calendar=CALENDAR_SETTING)
@@ -364,7 +367,7 @@ async def test_AT_5123_the_gap_reads_working_days(frozen, tmp_path):
 async def test_AT_5124_the_notice_shows_once_and_saves(frozen, tmp_path):
     """AT-5124 (HLR-5126, LLR-5126.1–.3): a board without `calendar` opened — the
     notice shows once, `+` saves the setting, and the reopened board shows no
-    notice."""
+    notice. Re-baselined under HLR-5135 (incB4)."""
     _require_notice()
     b = _board(tmp_path, [_task("P", "t", due="2026-12-11")])
     before = b.path.read_bytes()
