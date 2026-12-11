@@ -275,7 +275,9 @@ def test_TC_306_each_project_is_named_once_by_a_band_rule():
     assert [r.split("  ")[0][2:] for r in rules] == [p.name for p in b.projects]
     assert sum(r.count("▐") for r in rows) == 5
     web = next(r for r in rules if "Website" in r)
-    assert "Website Redesign  5 open · 2 high ↑ · ends Oct 14 · ▲4d over · project due +10d" in web
+    # re-baselined under HLR-5124 (incB3): the gap counts working days, unit `wd`; and
+    # under HLR-5131 (incB4): US Columbus Day 2026-10-12 is not a working day, so ▲2
+    assert "Website Redesign  5 open · 2 high ↑ · ends Oct 14 · ▲2 wd over · project due +10d" in web
     assert "at risk" in next(r for r in rules if "API Platform" in r)
     seps = seps_of(rows)
     for r in rules:
@@ -646,6 +648,12 @@ class _Today(kg_board.date):
 def frozen_today(monkeypatch):
     for mod in (views, app_mod, models):
         monkeypatch.setattr(mod, "date", _Today)
+
+
+@pytest.fixture(autouse=True)
+def _pin_models_date(monkeypatch):
+    """R-E3-15 (E5-B4-3): the holiday year window follows the fixture's today, never the wall clock."""
+    monkeypatch.setattr(models, "date", _Today)
 
 
 async def _kanban_app(tmp_path, size, sel="tw3", board=None):

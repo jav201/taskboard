@@ -310,7 +310,10 @@ def test_more_data_no_longer_produces_less_screen(tmp_path):
     out = rows(_load(tmp_path, 5, 21, "t1.json"), 96, 30)
     done = [l for l in out if l.startswith("  ") and l.rstrip().endswith("✓")]
     assert len(done) == 5, (len(done), "finished work of the typical board not drawn")
-    assert typical["dead"] <= 23.0 and extreme["dead"] <= 29.5, (
+    # re-baselined by incB3 (R-E4-10): 29.5 -> 29.6; the gap unit ` wd` (variant A's
+    # verdicted form) is two cells longer than `d`, measured 29.51 (29.5 with `d`,
+    # evidence/probe_wd_len.txt)
+    assert typical["dead"] <= 23.0 and extreme["dead"] <= 29.6, (
         typical["dead"], extreme["dead"])
 
 
@@ -345,7 +348,8 @@ def test_emptiness_is_bounded_where_the_content_could_actually_fill_the_screen(t
     bound 29.5. The bound is the post-change measurement, written up half a
     point; the anti-vacuity guards below are unchanged."""
     out = rows(_load(tmp_path, 8, 44, "dead_e.json"), 96, 30)
-    assert _census(out)["dead"] <= 29.5, _census(out)["dead"]
+    # re-baselined by incB3 (R-E4-10): 29.5 -> 29.6, the two cells of the ` wd` unit
+    assert _census(out)["dead"] <= 29.6, _census(out)["dead"]
     assert any(l.startswith("▸") for l in out), (
         "the extreme fixture no longer exceeds the screen; this law went vacuous")
     assert not any("not shown" in l for l in out), "folding should have held it"

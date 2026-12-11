@@ -49,8 +49,19 @@ def _start(b, tid: str) -> str:
     return b.task_by_id(tid).start_date
 
 
-def _plus(iso: str, n: int) -> str:
-    return (date.fromisoformat(iso) + timedelta(days=n)).isoformat()
+def _next_wd(board, iso: str) -> str:
+    """The first working day after `iso`: where a one-working-day move lands
+    (LLR-5122.1 for the bumped task; R-E3-9/R-E3-12 for a dependent moved one
+    working day in its own calendar). Re-derived HERE from the board's saved
+    weekend and holidays — never the product's `add_workdays` — so AT-802 holds
+    on any today (batch-end fix BE-6: a calendar `+1` failed with today pinned
+    to 2026-12-12, where td4's next day was New Year's Day)."""
+    from taskboard.models import board_calendar
+    cal = board_calendar(board)
+    d = date.fromisoformat(iso) + timedelta(days=1)
+    while d.weekday() in cal.weekend or d in cal.holidays:
+        d += timedelta(days=1)
+    return d.isoformat()
 
 
 def _band(rows: list[str], name: str) -> str:
@@ -186,15 +197,16 @@ async def test_AT_802_the_rule_switch_cycles_and_bumps_follow_it(tmp_path):
         assert "Move the whole chain" in _joined(app)
         assert "a move shifts every later task by the same days" in _joined(app)
 
-        # under together: td4, td0 AND td5 move +1d keeping their gaps
+        # under together: td4, td0 AND td5 move one working day keeping their gaps
         d4, d0s, d0d, d5 = _due(app.board, "td4"), _start(app.board, "td0"), \
             _due(app.board, "td0"), _due(app.board, "td5")
         await pilot.press("+")
         await pilot.pause()
-        assert _due(app.board, "td4") == _plus(d4, 1)
-        assert _start(app.board, "td0") == _plus(d0s, 1)
-        assert _due(app.board, "td0") == _plus(d0d, 1)
-        assert _due(app.board, "td5") == _plus(d5, 1)
+        b = app.board
+        assert _due(b, "td4") == _next_wd(b, d4)
+        assert _start(b, "td0") == _next_wd(b, d0s)
+        assert _due(b, "td0") == _next_wd(b, d0d)
+        assert _due(b, "td5") == _next_wd(b, d5)
 
         # m -> stay; the same bump moves nothing else
         await pilot.press("m")
@@ -205,7 +217,7 @@ async def test_AT_802_the_rule_switch_cycles_and_bumps_follow_it(tmp_path):
             _due(app.board, "td0"), _due(app.board, "td5")
         await pilot.press("+")
         await pilot.pause()
-        assert _due(app.board, "td4") == _plus(d4, 1)
+        assert _due(app.board, "td4") == _next_wd(app.board, d4)
         assert _start(app.board, "td0") == d0s and _due(app.board, "td0") == d0d
         assert _due(app.board, "td5") == d5
 
@@ -239,8 +251,8 @@ async def test_AT_802_the_rule_switch_cycles_and_bumps_follow_it(tmp_path):
             _due(app3.board, "td5")
         await pilot.press("+")
         await pilot.pause()
-        assert _due(app3.board, "td4") == _plus(d4, 1)
-        assert _due(app3.board, "td0") == _plus(d0d, 1), "junk behaves as push_delta"
+        assert _due(app3.board, "td4") == _next_wd(app3.board, d4)
+        assert _due(app3.board, "td0") == _next_wd(app3.board, d0d), "junk behaves as push_delta"
         assert _due(app3.board, "td5") == d5
         assert app3.board.project_by_id("pdwh").extra["date_links"] == 5
 

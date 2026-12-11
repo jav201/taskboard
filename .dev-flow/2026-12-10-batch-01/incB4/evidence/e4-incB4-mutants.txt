@@ -1,0 +1,81 @@
+mutant-run: 16 mutants from the planned E1 negative controls
+
+LLR-5131.1: KILLED (exit 1) target -k test_TC_5311_the_default_holiday_set_is_non_working
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5311_the_default_holiday_set_is_non_working
+    1 failed, 14 deselected in 0.41s
+
+LLR-5131.2: KILLED (exit 1) target -k test_TC_5312_moves_and_counts_skip_holidays
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5312_moves_and_counts_skip_holidays - ...
+    1 failed, 14 deselected in 0.32s
+
+LLR-5131.3: KILLED (exit 1) target -k test_TC_5313_add_and_drop_shape_the_holiday_set
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5313_add_and_drop_shape_the_holiday_set
+    1 failed, 14 deselected in 0.33s
+
+LLR-5131.4: KILLED (exit 1) target -k test_TC_5314_only_add_reaches_outside_the_year_window
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5314_only_add_reaches_outside_the_year_window
+    1 failed, 14 deselected in 0.22s
+
+LLR-5132.1: KILLED (exit 1) target -k test_TC_5321_no_countries_means_mx_and_us
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5321_no_countries_means_mx_and_us - As...
+    1 failed, 14 deselected in 0.33s
+
+LLR-5132.2: KILLED (exit 1) target -k test_TC_5322_the_countries_are_the_boards_choice
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5322_the_countries_are_the_boards_choice
+    1 failed, 14 deselected in 0.22s
+
+LLR-5132.3: KILLED (exit 1) target -k test_TC_5323_an_empty_countries_list_means_no_holidays
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5323_an_empty_countries_list_means_no_holidays
+    1 failed, 14 deselected in 0.33s
+
+LLR-5133.1: KILLED (exit 1) target -k test_TC_5331_a_non_mapping_calendar_is_the_default
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5331_a_non_mapping_calendar_is_the_default
+    1 failed, 14 deselected in 0.23s
+
+LLR-5133.2: KILLED (exit 1) target -k test_TC_5332_a_non_list_countries_is_mx_us
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5332_a_non_list_countries_is_mx_us - A...
+    1 failed, 14 deselected in 0.33s
+
+LLR-5133.3: KILLED (exit 1) target -k test_TC_5333_unknown_country_codes_are_ignored
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5333_unknown_country_codes_are_ignored
+    1 failed, 14 deselected in 0.27s
+
+LLR-5133.4: KILLED (exit 1) target -k test_TC_5334_unreadable_add_and_drop_entries_are_ignored
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5334_unreadable_add_and_drop_entries_are_ignored
+    1 failed, 14 deselected in 0.36s
+
+LLR-5133.5: KILLED (exit 1) target -k test_TC_5335_add_is_bounded_to_366_entries
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5335_add_is_bounded_to_366_entries - a...
+    1 failed, 14 deselected in 0.21s
+
+LLR-5133.6: KILLED (exit 1) target -k test_TC_5336_a_non_list_add_or_drop_is_empty
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5336_a_non_list_add_or_drop_is_empty
+    1 failed, 14 deselected in 0.36s
+
+LLR-5134.1: KILLED (exit 1) target -k test_TC_5341_the_gantt_shades_a_holiday_like_a_weekend
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays.py::test_TC_5341_the_gantt_shades_a_holiday_like_a_weekend
+    1 failed, 14 deselected in 0.31s
+
+LLR-5135.1: KILLED (exit 1) target -k test_TC_5351_the_notice_names_the_default_countries
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays_app.py::test_TC_5351_the_notice_names_the_default_countries
+    1 failed, 4 deselected in 0.43s
+
+LLR-5135.2: KILLED (exit 1) target -k test_TC_5352_the_setting_stores_the_countries
+    =========================== short test summary info ============================
+    FAILED tests/test_holidays_app.py::test_TC_5352_the_setting_stores_the_countries
+    1 failed, 4 deselected in 0.42s

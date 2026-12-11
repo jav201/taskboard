@@ -1,0 +1,5 @@
+== incB1 GREEN: e4-incB1 working tree, the 45 test files that draw views (grep render_kanban|render_chainmap|band_rule_facts|press 4|press 6|render_view)
+taskboard.__file__ = /home/javierg/github/taskboard-wt/incB1-impl/taskboard/__init__.py
+........................................................................ [ 99%]
+...............                                                          [100%]
+1596 passed, 3 skipped in 260.10s (0:04:20)

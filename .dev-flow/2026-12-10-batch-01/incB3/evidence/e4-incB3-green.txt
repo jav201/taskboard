@@ -1,0 +1,25 @@
+== incB3 GREEN: integrated worktree (G1 + G2 + tests + integration fixes), the FULL suite (the open notice reaches every app test)
+taskboard.__file__ = /home/javierg/github/taskboard-wt/incB3-g1/taskboard/__init__.py
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_chainmap.py::test_TC_801_the_exact_c2b_frame_at_118x30 - As...
+FAILED tests/test_gantt.py::test_more_data_no_longer_produces_less_screen - A...
+FAILED tests/test_gantt.py::test_emptiness_is_bounded_where_the_content_could_actually_fill_the_screen
+FAILED tests/test_kanban_readable.py::test_TC_306_each_project_is_named_once_by_a_band_rule
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_milestone_row.py::test_TC_4851_LLR_4606_1_the_link_frame_keeps_one_row_per_milestone[size0]
+FAILED tests/test_milestone_row_at.py::test_AT_4606_link_mode_and_pages - Ass...
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_hide.py::test_AT_1602_space_hides_and_it_is_remembered_a_shows_all
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+12 failed, 4541 passed, 37 skipped in 1256.34s (0:20:56)
+
+== re-run after the integration fixes R-E4-10..12 (tests only, plus the regenerated golden and C-2b frames), the files of the 12 failures and the touched suites
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+5 failed, 534 passed in 119.55s (0:01:59)

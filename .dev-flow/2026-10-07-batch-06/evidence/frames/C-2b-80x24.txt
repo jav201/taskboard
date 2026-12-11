@@ -1,15 +1,15 @@
 ◆ CHAIN MAP · who waits on whom           15 linked tasks · ▲2 late · ━ chain 4 
-─▌Website Redesign  ends Oct 14 · ▲4d over · 4 linked ── ○stay ●push ○together ─
+─▌Website Redesign  4 linked · 2 open not linked ─────── ○stay ●push ○together ─
   Design homepage ──▸ Build component ─┬▸ Optimize image  ─┬▸ Launch new        
   ✓ mockups           ▷ library   ▲3d  │  ◂1 assets Oct 6  │  ◂2 homepage       
                                        ╰───────────────────╯                    
  ○ Fix checkout 500 error ▲2d                                                   
  ○ SEO redirects map Oct 14                                                     
-─▌Mobile App  ends Nov 4 · on the due · 4 linked ─────── ○stay ●push ○together ─
+─▌Mobile App  4 linked · ━ critical chain ────────────── ○stay ●push ○together ─
  ┃Audit           ━━▸┃Add push        ━━▸┃Offline sync    ━━▸┃Beta release to   
  ┃○ dependencies     ┃◂1 notificati…     ┃◂1       Oct 28    ┃◂1 testers        
  ○ Crash reporting Oct 1                                                        
-─▌API Platform  ends Oct 7 · 14d spare · 4 linked ────── ○stay ●push ○together ─
+─▌API Platform  4 linked · 2 open not linked ─────────── ○stay ●push ○together ─
   Partner notice  ──▸ Deprecate v1                                              
   ○ emails  Oct 3     ◂1 endpoints                                              
                                                                                 

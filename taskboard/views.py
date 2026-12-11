@@ -31,10 +31,11 @@ from rich.table import Table
 from rich.text import Text
 
 from . import history
+from .dates import Calendar, last_workday_on_or_before, workdays_between
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
-                     critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
-                     open_predecessors, parse_iso, present_order, project_end,
+                     board_calendar, critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
+                     open_predecessors, parse_iso, present_order, project_calendar, project_end,
                      unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
 from .wave import DOT_ROWS, Bitmap, load_curve
@@ -2355,14 +2356,20 @@ class GanttAxis:
             d += timedelta(days=1)
         return out
 
-    def weekends(self) -> frozenset[int]:
-        """The field cells whose days are all Saturday or Sunday, while a cell
-        is at most a day (k <= 1); none at coarser scales, where a cell mixes
-        weekdays and weekend."""
+    def weekends(self, cal: Calendar | None = None) -> frozenset[int]:
+        """The field cells whose days are all non-working, while a cell is at
+        most a day (k <= 1); none at coarser scales, where a cell mixes working
+        and non-working days. With `cal`, a non-working day is any the calendar
+        names — a holiday shades like a weekend (LLR-5134.1); without it, only
+        Saturday and Sunday (the presentation seats keep today's output)."""
         if self.k > 1:
             return frozenset()
+
+        def off(d: date) -> bool:
+            return not cal.is_workday(d) if cal is not None else d.weekday() >= 5
+
         return frozenset(x for x in range(self.w)
-                         if all(d.weekday() >= 5 for d in self.days_in(x)))
+                         if all(off(d) for d in self.days_in(x)))
 
     def guides(self) -> frozenset[int]:
         """The calendar ruled through the ground: Mondays while a week is at
@@ -3093,23 +3100,25 @@ def _gantt_span(project, ax: GanttAxis, progress: float, tick: int,
     return cells
 
 
-def plan_finish_text(end: date | None, due: date | None) -> str:
+def plan_finish_text(end: date | None, due: date | None, cal: Calendar) -> str:
     """The plan-finish words (I-3, R-A2-6): `ends <Mon> <D>` (`_md`, no leading
-    zero) plus the gap clause — ` · <N>d spare` when the finish is before the
-    committed due, ` · ▲<N>d over` when after it, ` · on the due` when equal,
-    ` · no due` when there is none — in calendar days. `''` when there is no
-    finish. The words `forecast` and `predicted` never appear. Shared by the
+    zero) plus the gap clause — ` · <N> wd spare` when the finish is before the
+    committed due, ` · ▲<N> wd over` when after it, ` · on the due` when equal,
+    ` · no due` when there is none — in working days, each date first taken back
+    to the last working day on or before it (LLR-5124.1, R-E1-9). `''` when there
+    is no finish. The words `forecast` and `predicted` never appear. Shared by the
     gantt field, the kanban band and the chain-map band."""
     if end is None:
         return ""
     text = f"ends {_md(end)}"
     if due is None:
         return text + " · no due"
-    n = (due - end).days
+    n = workdays_between(last_workday_on_or_before(end, cal),
+                         last_workday_on_or_before(due, cal), cal)
     if n > 0:
-        return f"{text} · {n}d spare"
+        return f"{text} · {n} wd spare"
     if n < 0:
-        return f"{text} · ▲{-n}d over"
+        return f"{text} · ▲{-n} wd over"
     return text + " · on the due"
 
 
@@ -3332,13 +3341,16 @@ def _ruler_cell(ch: str, key: str, bold: bool = False, reverse: bool = False) ->
 
 
 def gantt_day_row(ax: GanttAxis, today: date, echo, *,
-                  shade_weekends: bool = True) -> tuple[list[str], dict]:
+                  shade_weekends: bool = True,
+                  cal: Calendar | None = None) -> tuple[list[str], dict]:
     """The day row's field cells (markup, one per cell) and what was placed.
 
     Layers, in order: the echo, then each tick where it and one blank either
     side are free (a tick ends on its own cell at the right edge), then the
     today rule where today's column is still blank — or today's tick, lit.
-    The presentation passes `shade_weekends=False`: its field shades none."""
+    The presentation passes `shade_weekends=False`: its field shades none.
+    `cal`, when given, shades the cells whose days are all non-working days of
+    the calendar (a holiday like a weekend, LLR-5134.1)."""
     w = ax.w
     glyph: list = [None] * w
     owner = [""] * w
@@ -3385,7 +3397,7 @@ def gantt_day_row(ax: GanttAxis, today: date, echo, *,
             for d, _x, p in meta["ticks"]:
                 if p is not None and p <= tc < p + len(str(d.day)):
                     write(p, str(d.day), "accent", "tick", True)
-    guides, weekends = ax.guides(), ax.weekends()
+    guides, weekends = ax.guides(), ax.weekends(cal)
     out = []
     for x in range(w):
         if glyph[x] is None:
@@ -3668,7 +3680,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
                         body_rows, focus, previous,
                         gantt_group_key(board, pinned_t) if pinned_t else None, done_rows)
     ax = gantt_axis(field_w, today, *gantt_window(groups, today))
-    guides, weekends = ax.guides(), ax.weekends()
+    cal = board_calendar(board)
+    guides, weekends = ax.guides(), ax.weekends(cal)
     chain = set(critical_chain(board)) if board.chain_shown() else set()
     sel = board.task_by_id(selected_id) if selected_id else None
     drawn: set[str] = set()
@@ -3716,7 +3729,7 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     if echo is not None:
         drawn.add("selected")
     mcells = gantt_month_row(ax, today, marks)
-    dcells, dmeta = gantt_day_row(ax, today, echo)
+    dcells, dmeta = gantt_day_row(ax, today, echo, cal=cal)
     if sel_p is not None:
         tag = "◆ dates · " if label_w >= 16 else "◆ "
         name = fit(sel_p.name, max(0, label_w - 1 - len(tag)))
@@ -3746,7 +3759,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
             due = parse_iso(g.project.due_date)
             cap_c = ax.cell(finish) if finish is not None and 0 <= ax.cell(finish) < ax.w else None
             diamond_c = ax.cell(due) if due is not None and 0 <= ax.cell(due) < ax.w else None
-            cells = _place_finish(cells, plan_finish_text(finish, due),
+            cells = _place_finish(cells, plan_finish_text(finish, due,
+                                                          project_calendar(board, g.project.id)),
                                   cap_c, diamond_c, ax.tc, ax.w)
         else:
             cells, chip = [(" ", "dim")] * ax.w, " " * chip_w
@@ -5871,7 +5885,14 @@ def _band_rule(facts: list[tuple], seps: list[int], w: int) -> str:
     return "".join(out)
 
 
-def _band_facts(band: KanbanBand, today: date, board: Board) -> list[tuple]:
+def _band_facts(band: KanbanBand, today: date, board: Board,
+                finish: str = "") -> list[tuple]:
+    """The band's facts left to right. The plan-finish text is NOT built here:
+    the caller passes the `finish` it decided to draw (`""` for none), inserted
+    at its base place — after `at risk`, before `project …` (LLR-5101.3). The
+    ` · project <due fact>` is appended when the project has a readable due,
+    except when `finish` says ` · on the due` (LLR-5102.1, R-E1-2) — a past due
+    included (LLR-5102.2, the owner's verdict i2, R-OWN-3)."""
     facts = [("▐ ", band.color), (band.name, band.color, True),
              (f"  {band.n_open} open", "mut")]
     if band.n_high:
@@ -5880,11 +5901,10 @@ def _band_facts(band: KanbanBand, today: date, board: Board) -> list[tuple]:
     if p is not None:
         if p.status == "at_risk":
             facts.append((" · at risk", "over"))
-        end = project_end(board, p.id)
-        if end is not None:
-            facts.append((" · " + plan_finish_text(end, parse_iso(p.due_date)), "mut"))
+        if finish:
+            facts.append((" · " + finish, "mut"))
         due = parse_iso(p.due_date)
-        if due is not None:
+        if due is not None and not finish.endswith(" · on the due"):
             text, tone = _due_fact(due, today)
             facts.append((" · project " + text, tone))
     return facts
@@ -5964,16 +5984,31 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
     """(facts, carries a ◆) for one band rule — THE seat both the renderer and the
     `?` legend read, so the legend names `◆` exactly when a rule draws one (code
     review K-1, the no-ghost law). Only the project grouping's bands have a project
-    (D-607)."""
+    (D-607). A project band draws its `ends` fact only when the milestone run is
+    unchanged by it and the whole rule fits `w` (LLR-5101.1, LLR-5101.4); the
+    finish is the first fact given up, whole (R-E1-1), and the `project …` due
+    fact is dropped when the drawn finish says `on the due` (LLR-5102.1/.2)."""
     facts = _band_facts(band, today, board)
     if band.project is None:
         return facts, False
-    items = band_milestones(board, band.project, today, show_archived)
-    room = w - sum(vis(f[0]) for f in facts) - 4 - 2
-    more = band_milestone_facts(items, room, band.color, today, board) if items else []
-    if not more:
-        return facts, False
-    return facts + [(" ── ", "frame")] + more, True
+    p = band.project
+    finish = plan_finish_text(project_end(board, p.id), parse_iso(p.due_date),
+                              project_calendar(board, p.id))
+    items = band_milestones(board, p, today, show_archived)
+
+    def run_for(candidate: list[tuple]) -> list[tuple]:
+        room = w - sum(vis(f[0]) for f in candidate) - 4 - 2
+        return band_milestone_facts(items, room, band.color, today, board) if items else []
+
+    bare_run = run_for(facts)
+    bare = facts + ([(" ── ", "frame")] + bare_run if bare_run else [])
+    if finish:
+        fin_facts = _band_facts(band, today, board, finish)
+        fin_run = run_for(fin_facts)
+        fin = fin_facts + ([(" ── ", "frame")] + fin_run if fin_run else [])
+        if fin_run == bare_run and sum(vis(f[0]) for f in fin) <= w:
+            return fin, bool(fin_run)
+    return bare, bool(bare_run)
 
 
 def _rail_cells(band: KanbanBand, plan: KanbanPlan, selected_id, today) -> list[str]:
@@ -6576,14 +6611,26 @@ def _chainmap_switch(mode: str, wide: bool, custom: bool) -> str:
     return lead + ("  " if wide else " ").join(parts)
 
 
-def _chainmap_band_rule(pr, facts: list[str], switch: str, width: int) -> str:
+def _chainmap_band_rule(pr, facts: list[str], switch: str, width: int,
+                        finish: str = "") -> str:
     """`─▌Name  facts ─────── switch ─` (exactly `width` cells); the rule wears
     the project's hue shaded 50%, the name the project hue; facts shed from the
-    right while the row is too wide."""
+    right while the row is too wide. The `ends` fact (`finish`) is drawn right
+    after the name, whole, only when it and every other fact fit (LLR-5101.2,
+    LLR-5101.3); otherwise it is omitted whole and the other facts shed from the
+    right as on base (R-E1-1)."""
     rc = _shade_hex(HEX[pr.color], 0.5)
     head = _chainmap_st("─", rc) + c("▌", pr.color) + c(escape(pr.name), pr.color, bold=True)
     sw_w = vis(_strip(switch))
     facts = list(facts)
+    if finish:
+        whole = [c(finish, "mut")] + facts
+        f = c("  ", "dim") + c(" · ", "dim").join(whole)
+        used = vis(_strip(head + f)) + 1 + (1 + sw_w + 1 if switch else 0) + 1
+        if used + 2 <= width:
+            fill = width - used
+            return head + f + " " + _chainmap_st("─" * max(1, fill), rc) \
+                + ((" " + switch + " ") if switch else "") + _chainmap_st("─", rc)
     while True:
         f = (c("  ", "dim") + c(" · ", "dim").join(facts)) if facts else ""
         used = vis(_strip(head + f)) + 1 + (1 + sw_w + 1 if switch else 0) + 1
@@ -6861,12 +6908,12 @@ def render_chainmap(board, show_archived, selected_id, today=None,
             + ([c(f"{n_un} open not linked", "dim")] if n_un else [])
         if any(t.id in chain for t in ts):
             facts.insert(1, _chainmap_st("━", HEX["bright"], None, True) + c(" critical chain", "hd"))
-        finish_text = plan_finish_text(project_end(board, pr.id), parse_iso(pr.due_date))
-        if finish_text:
-            facts.insert(0, c(finish_text, "mut"))
+        finish_text = plan_finish_text(project_end(board, pr.id), parse_iso(pr.due_date),
+                                       project_calendar(board, pr.id))
         mode = _chainmap_mode(pr)
         body.append(_chainmap_band_rule(pr, facts, _chainmap_switch(mode, wide,
-                                                                    mode != CASCADE_DEFAULT_MODE), w))
+                                                                    mode != CASCADE_DEFAULT_MODE), w,
+                                        finish=finish_text))
         body += [" " * w] * pad[0]
         cv = _ChainmapCanvas(w, tiles_h)
         wires = _ChainmapWires()

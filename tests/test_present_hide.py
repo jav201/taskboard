@@ -48,7 +48,12 @@ def _saved(path):
     unrelated to the flag), so the byte laws start from a board that already
     round-trips."""
     pb.build(path).save()
-    Board.load(path).save()
+    b = Board.load(path)
+    # integration fix (incB3, LLR-5126.2): a board opened without a `calendar` setting
+    # gets one in memory and stores it with its next save; the byte laws start from a
+    # board that already carries it, so the first save does not change the file's shape
+    b.settings.setdefault("calendar", {"weekend": [5, 6]})
+    b.save()
     return path
 
 

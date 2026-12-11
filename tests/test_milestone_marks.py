@@ -188,7 +188,7 @@ EXCLUSION_LINES = {
     'tag = "◆ dates · "': 1,
     'c("◆", sel_p.color)': 1,                          # the mlabel's due
     'marks[ax.cell(pd)] = ("◆", proj.color)': 2,      # the presentation rulers' dues
-    'segs.append(f"{pn} +{over}d past ◆")': 1,        # app: the slip notice
+    'segs.append(f"{pn} +{over} wd past ◆")': 1,      # app: the slip notice
     'cells[x] = ("◆", tone)': 1,                       # a one-date TASK, not a milestone
     'cells[x] = ("◆", "reached")': 1,                  # a one-date DONE task (2026-10-26)
     'if any(gl == "◆"': 1,                             # the span row's drawn-set probe
@@ -276,7 +276,9 @@ def test_TC_2604_the_sites_enumeration_every_milestone_mark_routes_through_the_s
     and every literal `◆` left in views.py/app.py is one of the declared
     exclusions, count tails, seat internals or `?`/legend help text. A NEW
     milestone site that draws outside the seat, or an exclusion edited to call
-    the seat, fails this census. RED: a site edited back to `c("◆", …)`."""
+    the seat, fails this census. RED: a site edited back to `c("◆", …)`.
+    Re-baselined under HLR-5125 (incB3): the slip-notice exclusion now reads
+    `+{over} wd past ◆`."""
     src = VIEWS_SRC.read_text(encoding="utf-8")
     app_src = APP_SRC.read_text(encoding="utf-8")
     for refs, fn in SEAT_SITES:

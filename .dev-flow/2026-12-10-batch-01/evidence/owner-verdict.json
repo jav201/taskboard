@@ -1,0 +1,27 @@
+{
+  "exported": {
+    "batch": "2026-12-10-batch-01",
+    "b1": "Aprobado",
+    "b2": "Aprobado",
+    "b3": "Aprobado",
+    "b4": "Aprobado",
+    "i1": "sin decidir",
+    "i2": "no, quítalo también",
+    "i3": "sin decidir",
+    "i4": "sí, así",
+    "p1": "B · sección en Setup",
+    "p2": "A · código + sus feriados en su fila",
+    "p3": "sin decidir",
+    "push": "sin decidir",
+    "notas": "LAs fechas escritas solo asegurate que tenga guardas para no quebrar la lógica de la aplicación... y haya suficien te guia para ponerlas correctamente (hints al usuario o similar)... o tal vez me preocupo demasiado... que dices tu?\nLo del final al final me tiene indeciso...\nTengamos días calendario por default en los contadores, en \"settings\" tengamos la opción de usar días hábiles y días hábiles junto con dias feriados.\nPara P3... idealmente se debería mover con el paso del que depende... y al menos si es de otro país visualizar los días feriados..."
+  },
+  "followup": {
+    "owner_message": "Ve con tus recomendaciones, sobre lo que no pude decidir... sigo igual.",
+    "conductor_recommendations_adopted": {
+      "i1": "keep: `ends` is the first fact shed, at its approved place (R-E1-1 confirmed)",
+      "i3": "keep: a month-and-day word names the next such day; a live echo of the resolved date is added in the next batch",
+      "p3": "a dependent moves by its own calendar"
+    },
+    "push": "not decided: asked again after the corrective passes"
+  }
+}

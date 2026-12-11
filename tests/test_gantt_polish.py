@@ -21,6 +21,7 @@ from rich.color import Color, ColorSystem
 
 import kg_board
 from kg_board import TODAY
+from taskboard.dates import national_holidays
 from taskboard import app as app_mod
 from taskboard import models, views
 from taskboard.app import TaskboardApp
@@ -101,6 +102,12 @@ class _Today(date):
 def frozen(monkeypatch):
     for mod in (views, app_mod, models):
         monkeypatch.setattr(mod, "date", _Today)
+
+
+@pytest.fixture(autouse=True)
+def _pin_models_date(monkeypatch):
+    """R-E3-15 (E5-B4-3): the holiday year window follows the fixture's today, never the wall clock."""
+    monkeypatch.setattr(models, "date", _Today)
 
 
 def _app(tmp_path, b=None):
@@ -221,13 +228,18 @@ def bg_columns(text, row: int, x0: int) -> set[int]:
     return out
 
 
-def weekend_cells(ax: GanttAxis) -> set[int]:
+def weekend_cells(ax: GanttAxis, holidays: bool = True) -> set[int]:
     """Recomputed independently of the renderer: cells whose days are all a
-    Saturday or a Sunday, at k <= 1."""
+    Saturday or a Sunday, at k <= 1. Re-baselined under HLR-5134 (incB4): the board
+    gantt shades every non-working day, so by default the cells whose days are all
+    non-working under the default calendar (Monday to Friday minus the national
+    holidays of Mexico and the United States, I-B4-1) count too; `holidays=False`
+    gives the weekend cells alone."""
     if ax.k > 1:
         return set()
+    off = (national_holidays(("MX", "US"), 2020, 2040) if holidays else frozenset())
     return {x for x in range(ax.w)
-            if all((ax.start + timedelta(days=d)).weekday() >= 5
+            if all((day := ax.start + timedelta(days=d)).weekday() >= 5 or day in off
                    for d in range(int(x * ax.k), max(int((x + 1) * ax.k), int(x * ax.k) + 1)))}
 
 
@@ -243,7 +255,7 @@ def test_TC_211_weekend_columns_are_shaded_at_one_day_per_cell():
         gantt_plan(kg_board.build(), False, "tw3", TODAY, 27), TODAY))
     assert ax.k == 1 and ax.start == date(2026, 9, 14)
     expect = weekend_cells(ax)
-    assert len(expect) == 22
+    assert len(weekend_cells(ax, holidays=False)) == 22      # the weekends alone, as before
     spans = [r for r, ln in enumerate(lines) if ln.startswith(("▾", "▸"))]
     body = sorted(spans + list(lm.values()))
     assert len(spans) == 5 and len(body) >= 20

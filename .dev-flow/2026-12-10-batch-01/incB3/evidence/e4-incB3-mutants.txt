@@ -1,0 +1,101 @@
+mutant-run: 20 mutants from the planned E4 negative controls
+
+LLR-5121.1: KILLED (exit 1) target -k test_TC_5251_saturday_and_sunday_are_not_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5251_saturday_and_sunday_are_not_working_days
+    1 failed, 10 deselected in 0.53s
+
+LLR-5121.2: KILLED (exit 1) target -k test_TC_5252_add_workdays_moves_by_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5252_add_workdays_moves_by_working_days
+    1 failed, 10 deselected in 0.21s
+
+LLR-5121.3: KILLED (exit 1) target -k test_TC_5253_workdays_between_counts_working_days_and_last_workday
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5253_workdays_between_counts_working_days_and_last_workday
+    1 failed, 10 deselected in 0.19s
+
+LLR-5122.1: KILLED (exit 1) target -k test_TC_5261_plus_moves_to_the_first_working_day_after
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5261_plus_moves_to_the_first_working_day_after
+    1 failed, 12 deselected in 0.52s
+
+LLR-5122.2: KILLED (exit 1) target -k test_TC_5262_minus_moves_to_the_last_working_day_before
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5262_minus_moves_to_the_last_working_day_before
+    1 failed, 12 deselected in 0.72s
+
+LLR-5122.3: KILLED (exit 1) target -k test_TC_5263_an_undated_task_bumps_from_today
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5263_an_undated_task_bumps_from_today
+    1 failed, 12 deselected in 0.76s
+
+LLR-5122.4: KILLED (exit 1) target -k test_TC_5264_a_milestone_moves_whole
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5264_a_milestone_moves_whole
+    1 failed, 12 deselected in 0.52s
+
+LLR-5123.1: KILLED (exit 1) target -k test_TC_5271_push_moves_the_dependent_by_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5271_push_moves_the_dependent_by_working_days
+    1 failed, 10 deselected in 0.21s
+
+LLR-5123.2: KILLED (exit 1) target -k test_TC_5272_a_no_start_dependent_moves_by_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5272_a_no_start_dependent_moves_by_working_days
+    1 failed, 10 deselected in 0.19s
+
+LLR-5123.3: KILLED (exit 1) target -k test_TC_5273_together_moves_the_downstream_by_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5273_together_moves_the_downstream_by_working_days
+    1 failed, 10 deselected in 0.21s
+
+LLR-5123.4: KILLED (exit 1) target -k test_TC_5274_every_cascaded_date_is_a_weekday
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5274_every_cascaded_date_is_a_weekday
+    1 failed, 10 deselected in 0.21s
+
+LLR-5123.5: KILLED (exit 1) target -k test_TC_5275_the_dialog_stores_typed_dates_and_moves_dependents
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5275_the_dialog_stores_typed_dates_and_moves_dependents
+    1 failed, 10 deselected in 0.21s
+
+LLR-5124.1: KILLED (exit 1) target -k test_TC_5281_the_gap_counts_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5281_the_gap_counts_working_days
+    1 failed, 10 deselected in 0.29s
+
+LLR-5124.2: KILLED (exit 1) target -k test_TC_5282_the_three_surfaces_write_wd_never_d
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5282_the_three_surfaces_write_wd_never_d
+    1 failed, 10 deselected in 0.31s
+
+LLR-5125.1: KILLED (exit 1) target -k test_TC_5291_the_past_due_amount_counts_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days.py::test_TC_5291_the_past_due_amount_counts_working_days
+    1 failed, 10 deselected in 0.30s
+
+LLR-5125.2: KILLED (exit 1) target -k test_TC_5292_the_message_writes_N_wd_past_diamond
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5292_the_message_writes_N_wd_past_diamond
+    1 failed, 12 deselected in 0.52s
+
+LLR-5125.3: KILLED (exit 1) target -k test_TC_5293_the_shift_amounts_read_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5293_the_shift_amounts_read_working_days
+    1 failed, 12 deselected in 0.50s
+
+LLR-5126.1: KILLED (exit 1) target -k test_TC_5301_a_board_without_calendar_shows_the_notice_once
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5301_a_board_without_calendar_shows_the_notice_once
+    1 failed, 12 deselected in 0.33s
+
+LLR-5126.2: KILLED (exit 1) target -k test_TC_5302_the_notice_sets_the_setting_in_memory_only
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5302_the_notice_sets_the_setting_in_memory_only
+    1 failed, 12 deselected in 0.33s
+
+LLR-5126.3: KILLED (exit 1) target -k test_TC_5303_a_reopened_board_shows_no_notice
+    =========================== short test summary info ============================
+    FAILED tests/test_working_days_app.py::test_TC_5303_a_reopened_board_shows_no_notice
+    1 failed, 12 deselected in 0.33s

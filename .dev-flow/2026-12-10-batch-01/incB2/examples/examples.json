@@ -1,0 +1,61 @@
+{
+ "2026-12-09": {
+  "2026-01-31": "2026-01-31",
+  "2028-02-29": "2028-02-29",
+  "today": "2026-12-09",
+  "tomorrow": "2026-12-10",
+  "fri": "2026-12-11",
+  "friday": "2026-12-11",
+  "wed": "2026-12-16",
+  "MON": "2026-12-14",
+  "+3d": "2026-12-12",
+  "+1000d": "2029-09-04",
+  "+9999d": "REFUSED",
+  "+999w": "2046-01-31",
+  "+1046w": "REFUSED",
+  "+2w": "2026-12-23",
+  "+1W": "2026-12-16",
+  "jan 11": "2027-01-11",
+  "11 jan": "2027-01-11",
+  "January 11": "2027-01-11",
+  "Jan  11": "2027-01-11",
+  "dec 9": "2026-12-09",
+  "dec 1": "2027-12-01",
+  "feb 29": "REFUSED",
+  "eom": "2026-12-31",
+  "": null,
+  "   ": null,
+  "  FRI ": "2026-12-11",
+  "Eom": "2026-12-31",
+  "junk": "REFUSED",
+  "+3": "REFUSED",
+  "-3d": "REFUSED",
+  "2026-1-31": "REFUSED",
+  "jan": "REFUSED",
+  "+10000d": "REFUSED",
+  "next fri": "REFUSED",
+  "sept 3": "REFUSED",
+  "2026-02-30": "REFUSED",
+  "feb 30": "REFUSED",
+  "apr 31": "REFUSED",
+  "jan 0": "REFUSED",
+  "2026-13-01": "REFUSED",
+  "2050-01-01": "REFUSED",
+  "2000-01-01": "REFUSED",
+  "+３d": "REFUSED",
+  "ｆri": "REFUSED",
+  "fri​": "REFUSED"
+ },
+ "2027-02-10": {
+  "eom": "2027-02-28",
+  "feb 29": "REFUSED"
+ },
+ "2027-12-01": {
+  "feb 29": "2028-02-29"
+ },
+ "limit_days": 7320,
+ "engine_check": {
+  "engine": "prototypes/ux_revamp/engine.py::_read_date",
+  "disagreements": []
+ }
+}

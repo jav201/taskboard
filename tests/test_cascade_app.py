@@ -10,14 +10,50 @@ toast, no `m`.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date, timedelta
 
+import pytest
 from textual.widgets import Button, Checkbox, Input, OptionList, Select
 
 import kg_board
+from taskboard import app as app_module, modals, models, views
 from taskboard.app import TaskboardApp
+from taskboard.dates import national_holidays, Calendar, add_workdays
 
 RENUMBER = "seen_view_renumber_2026_07"
+
+#: The day these thresholds were executed when incB3 and incB4 re-baselined them, a
+#: Thursday. The boards follow `date.today()` and a working-day cascade lands on other
+#: calendar offsets on other weekdays and near holidays: run on 2026-12-11, a Friday,
+#: four of these ATs failed. So the module pins today, as the milestone-row tests do
+#: (batch-end fix BE-6); the working-day law itself is proven on every weekday by
+#: `test_working_days.py`.
+PINNED_TODAY = date(2026, 12, 10)
+
+
+class _Today(date):
+    @classmethod
+    def today(cls):
+        return PINNED_TODAY
+
+
+@pytest.fixture(autouse=True)
+def _pin_today(monkeypatch):
+    for mod in (app_module, models, views, modals, kg_board, sys.modules[__name__]):
+        monkeypatch.setattr(mod, "date", _Today)
+
+# the product's default calendar (I-B4-1): Monday to Friday minus the national holidays
+# of Mexico and the United States in the window around today's year. Re-baselined under
+# HLR-5131 (incB4): a bare Calendar() missed holidays (US MLK Day 2027-01-18 in TC-637),
+# and these boards' dates follow today (pinned above), so the oracle carries the same set.
+_CAL = Calendar(holidays=national_holidays(("MX", "US"), PINNED_TODAY.year - 1,
+                                           PINNED_TODAY.year + 8))
+
+
+def _wd(off: int, n: int = 1) -> str:
+    """`today + off` calendar days, moved `n` working days (the incB3 key rule)."""
+    return add_workdays(date.today() + timedelta(days=off), n, _CAL).isoformat()
 
 
 def _board(tmp_path):
@@ -40,9 +76,11 @@ def _due(b, tid):
 # AT-607 — the bump moves the chain and says who moved; one `u` takes it back
 # --------------------------------------------------------------------------- #
 async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
-    """AT-607 (US-604): `+` on tm2 moves tm3 AND tm4 +1d (tm5's slack absorbs),
-    the toast at 118 names them (`pushed Add push, Offline sync +1d each`), at 80
-    it counts (`pushed 2 +1d each`), and ONE `u` restores all three dates."""
+    """AT-607 (US-604): `+` on tm2 moves tm3 AND tm4 +1 wd (tm5's slack absorbs),
+    the toast at 118 names them (`pushed Add push, Offline sync +1 wd each`), at 80
+    it counts (`pushed 2 +1 wd each`), and ONE `u` restores all three dates.
+    Re-baselined under HLR-5122 (incB3): the bump lands tm2 on the first working
+    day after its due, and the toast speaks working days (LLR-5125.3)."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -56,10 +94,10 @@ async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
         await pilot.press("+")
         await pilot.pause()
         b = app.board
-        assert _due(b, "tm2") == iso(3) and _due(b, "tm3") == iso(13)
+        assert _due(b, "tm2") == _wd(2) and _due(b, "tm3") == iso(13)
         assert _due(b, "tm4") == iso(29) and _due(b, "tm5") == due0["tm5"]
         said = "\n".join(_toasts(app))
-        assert "pushed Add push, Offline sync +1d each" in said, said
+        assert "pushed Add push, Offline sync +1 wd each" in said, said
         assert "m change for this move" in said, said
         await pilot.press("u")
         await pilot.pause()
@@ -74,7 +112,7 @@ async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
         await pilot.press("+")
         await pilot.pause()
         said = "\n".join(_toasts(app2))
-        assert "pushed 2 +1d each" in said, said
+        assert "pushed 2 +1 wd each" in said, said
         assert "Offline sync" not in said, said          # names do not fit at 80
 
 
@@ -82,11 +120,13 @@ async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
 # AT-608 — `m` re-applies the last move under the next mode; the refusal
 # --------------------------------------------------------------------------- #
 async def test_AT_608_m_reapplies_the_last_move_under_the_next_mode(tmp_path):
-    """AT-608 (US-604): after `+` on tm2 (push_delta: tm3/tm4 +1d), `m` re-applies
-    under together — tm3, tm4 AND the milestone tm5 +1d, the toast holding `moved`
-    and `Mobile +1d past ◆`; `m` again re-applies under flag — tm3/tm4/tm5 back,
-    tm2 +1d alone, the toast holding `flagged Add push +1d`; `m` with no move on
-    top toasts the refusal and writes nothing."""
+    """AT-608 (US-604): after `+` on tm2 (push_delta: tm3/tm4 +1 wd), `m` re-applies
+    under together — tm3, tm4 AND the milestone tm5 +1 wd, the toast holding `moved`
+    and `Mobile +1 wd past ◆`; `m` again re-applies under flag — tm3/tm4/tm5 back,
+    tm2 +1 wd alone, the toast holding `flagged Add push +2d`; `m` with no move on
+    top toasts the refusal and writes nothing.
+    Re-baselined under HLR-5122 (incB3): the move speaks working days; the flag
+    clause stays `+Nd` calendar days (R-E1-6)."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -106,16 +146,16 @@ async def test_AT_608_m_reapplies_the_last_move_under_the_next_mode(tmp_path):
         t5 = b.task_by_id("tm5")
         assert t5.start_date == t5.due_date == iso(36), "the milestone moves whole"
         said = "\n".join(_toasts(app))
-        assert "moved" in said and "Mobile +1d past ◆" in said, said
+        assert "moved" in said and "Mobile +1 wd past ◆" in said, said
         await pilot.press("m")                            # together -> flag
         await pilot.pause()
         b = app.board
         assert _due(b, "tm3") == due0["tm3"] and _due(b, "tm4") == due0["tm4"]
         t5 = b.task_by_id("tm5")
         assert (t5.start_date, t5.due_date) == (due0["tm5"], due0["tm5"])
-        assert _due(b, "tm2") == iso(3), "tm2 keeps its move under flag"
+        assert _due(b, "tm2") == _wd(2), "tm2 keeps its move under flag"
         said = "\n".join(_toasts(app))
-        assert "flagged Add push +1d" in said, said
+        assert "flagged Add push +2d" in said, said
         # the refusal: a fresh board, nothing moved yet
     app2 = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
     async with app2.run_test(size=(118, 30), notifications=True) as pilot:
@@ -164,9 +204,11 @@ async def test_TC_631_an_undated_dependent_under_together_toasts_never_crashes(t
 async def test_AT_609_the_editor_date_save_routes_through_the_cascade(tmp_path):
     """AT-609 (US-604): `e` on tm2, change ONLY the due to today+5 (tm2's due is
     today+2; +3 like the executed probe), save — tm2 due today+5, tm3 due
-    today+15 AND tm4 due today+31 (both +3d); the toast holds `pushed`; ONE `u`
-    restores tm2/tm3/tm4. Second arm: a title-only save writes no undo entry and
-    no toast."""
+    +2 wd and tm4 due +2 wd (the added overlap in working days); the toast holds
+    `pushed`; ONE `u` restores tm2/tm3/tm4. Second arm: a title-only save writes
+    no undo entry and no toast.
+    Re-baselined under HLR-5123 (incB3): the editor stores the typed date, and
+    the dependents move by working days (R-E1-8)."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -188,8 +230,8 @@ async def test_AT_609_the_editor_date_save_routes_through_the_cascade(tmp_path):
             await pilot.pause()
         b = app.board
         assert _due(b, "tm2") == iso(5)
-        assert _due(b, "tm3") == iso(15)
-        assert _due(b, "tm4") == iso(31)
+        assert _due(b, "tm3") == _wd(12, 2)
+        assert _due(b, "tm4") == _wd(28, 2)
         said = "\n".join(_toasts(app))
         assert "pushed" in said, said
         await pilot.press("u")
@@ -221,11 +263,13 @@ async def test_AT_609_the_editor_date_save_routes_through_the_cascade(tmp_path):
 async def test_AT_610_the_project_date_links_setting_decides_the_cascade(tmp_path):
     """AT-610 (US-604): set Data Warehouse to `together` (P -> e -> f-date-links),
     edit td4 start AND due +2d in the TASK editor — the milestone td0 (start==due,
-    today+20) and td5 (today+32) move +2d, the toast holds `moved` and
-    `Data +2d past ◆`; set `flag`, the same edit moves nothing else, the toast
+    today+20) and td5 (today+32) move +2 wd, the toast holds `moved` and
+    `Data +2 wd past ◆`; set `flag`, the same edit moves nothing else, the toast
     holds `flagged Revenue +2d`. Third arm: a board hand-edited to
     `"date_links": 5` loads, behaves as push_delta on a bump, and the junk value
-    survives a save untouched."""
+    survives a save untouched.
+    Re-baselined under HLR-5123 (incB3): `together` shifts by working days; the
+    flag clause stays `+Nd` calendar days (R-E1-6)."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -263,9 +307,9 @@ async def test_AT_610_the_project_date_links_setting_decides_the_cascade(tmp_pat
         b = app.board
         t0 = b.task_by_id("td0")
         assert (t0.start_date, t0.due_date) == (iso(20), iso(20)), "the milestone moves whole"
-        assert b.task_by_id("td5").start_date == iso(32)
+        assert b.task_by_id("td5").start_date == _wd(30, 2)
         said = "\n".join(_toasts(app))
-        assert "moved" in said and "Data +2d past ◆" in said, said
+        assert "moved" in said and "Data +2 wd past ◆" in said, said
         # set the rule to `flag`, repeat the same edit: nothing else moves
         app.clear_notifications()
         await pilot.press("P")
@@ -293,7 +337,7 @@ async def test_AT_610_the_project_date_links_setting_decides_the_cascade(tmp_pat
         b = app.board
         t0 = b.task_by_id("td0")
         assert (t0.start_date, t0.due_date) == (iso(20), iso(20)), "flag moves nothing else"
-        assert b.task_by_id("td5").start_date == iso(32)
+        assert b.task_by_id("td5").start_date == _wd(30, 2)
         said = "\n".join(_toasts(app))
         assert "flagged Revenue +2d" in said, said
     # third arm: a hand-edited junk `date_links` reads as push_delta, never repaired
@@ -329,7 +373,10 @@ async def test_AT_610_the_project_date_links_setting_decides_the_cascade(tmp_pat
 async def test_AT_611_chain_honesty_through_the_app(tmp_path):
     """AT-611 (US-604): a done dependent stops the chain; a milestone moves whole;
     an earlier move pulls nothing; a cross-project link follows the MOVED task's
-    project rule."""
+    project rule.
+    Re-baselined under HLR-5122 (incB3): the `+` bump lands the moved task on the
+    first working day after its due, and `together` shifts the waiter by working
+    days."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -345,7 +392,7 @@ async def test_AT_611_chain_honesty_through_the_app(tmp_path):
         app.refresh_view()
         await pilot.press("+")
         await pilot.pause()
-        assert _due(app.board, "tm2") == iso(3)
+        assert _due(app.board, "tm2") == _wd(2)
         assert _due(app.board, "tm4") == due0["tm4"], "the chain stops at the done task"
         await pilot.press("u")
         await pilot.pause()
@@ -365,7 +412,7 @@ async def test_AT_611_chain_honesty_through_the_app(tmp_path):
         app.refresh_view()
         await pilot.press("+")
         await pilot.pause()
-        assert _due(app.board, "td2") == (today + timedelta(days=10)).isoformat(), \
+        assert _due(app.board, "td2") == _wd(9), \
             "api's together moves the dwh waiter"
         await pilot.press("u")
         await pilot.pause()
@@ -390,7 +437,9 @@ async def test_TC_632_the_toast_survives_an_empty_title_and_the_editor_stays_sil
     """TC-632: an empty task title does not kill the bump toast (DS-1: _short_title
     used to raise IndexError while the move persisted); a solo editor date change
     that moves nobody stays SILENT (LLR-604.3/D-629, code review J — the toast
-    seat's start-arm for a None planned due remains as defense-in-depth)."""
+    seat's start-arm for a None planned due remains as defense-in-depth).
+    Re-baselined under HLR-5122 (incB3): the bump lands the task on the first
+    working day after its due."""
     from taskboard.models import Task as _Task
     path, _b = _board(tmp_path)
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
@@ -406,7 +455,7 @@ async def test_TC_632_the_toast_survives_an_empty_title_and_the_editor_stays_sil
         app.refresh_view()
         await pilot.press("+")
         await pilot.pause()
-        assert app.board.task_by_id("tx").due_date == (date.today() + timedelta(days=9)).isoformat()
+        assert app.board.task_by_id("tx").due_date == _wd(8)
         said = "\n".join(_toasts(app))
         assert "due" in said, said                     # the toast lived
         # DS-1 live path: an EMPTY-TITLED DEPENDENT named by the cascade clause
@@ -448,7 +497,9 @@ async def test_TC_632_the_toast_survives_an_empty_title_and_the_editor_stays_sil
 async def test_TC_633_undo_restores_a_freshly_dated_field_to_untouched(tmp_path):
     """TC-633 (increment 003's own report flag): when one date field gains its
     FIRST date (None -> date, delta 0 — the cascade does not move it) while the
-    other field moves, `u` must still restore the untouched field to None."""
+    other field moves, `u` must still restore the untouched field to None.
+    Re-baselined under HLR-5123 (incB3): the added overlap pushes the waiter by
+    working days."""
     from taskboard.models import Task as _Task
     path, _b = _board(tmp_path)
     today = date.today()
@@ -474,7 +525,7 @@ async def test_TC_633_undo_restores_a_freshly_dated_field_to_untouched(tmp_path)
             await pilot.pause()
         b = app.board
         assert b.task_by_id("tw4").start_date == iso(4)
-        assert b.task_by_id("w9").start_date == iso(10), "the added overlap pushed the waiter"
+        assert b.task_by_id("w9").start_date == _wd(8), "the added overlap pushed the waiter"
         await pilot.press("u")
         await pilot.pause()
         b = app.board
@@ -487,7 +538,9 @@ async def test_TC_634_the_milestone_box_and_a_start_edit_in_one_save(tmp_path):
     """TC-634 (code review K): ticking the milestone box while editing the START
     of a task that has no due must not lose the edit nor ship a milestone with
     start != due: set_milestone canonicalizes (start == the typed date), the
-    zero-due-delta cascade is skipped, and the normal save persists it."""
+    zero-due-delta cascade is skipped, and the normal save persists it.
+    Re-baselined under HLR-5126 (incB3): the working-day notice is a `Calendar`
+    toast, so the silence check counts only `Move` toasts."""
     from taskboard.models import Task as _Task
     path, _b = _board(tmp_path)
     today = date.today()
@@ -514,14 +567,16 @@ async def test_TC_634_the_milestone_box_and_a_start_edit_in_one_save(tmp_path):
         assert t7.milestone is True
         assert t7.start_date == t7.due_date == iso(4), \
             "the box canonicalizes to the typed date; the edit survives"
-        assert _toasts(app) == [], _toasts(app)   # no date MOVED: the editor stays silent
+        assert not any(t.startswith("Move") for t in _toasts(app)), _toasts(app)  # no date MOVED
 
 
 async def test_TC_635_a_milestone_due_edit_that_moves_nobody_stays_silent(tmp_path):
     """TC-635 (code review J, residual): an editor due edit on a milestone whose
     cascade moves nobody (slack absorbs its waiter) still applies and pushes its
     undo entry — but toasts nothing: the editor's silence clause (D-629) covers
-    the milestone path too."""
+    the milestone path too.
+    Re-baselined under HLR-5126 (incB3): the silence check counts only `Move`
+    toasts (the working-day notice is a `Calendar` toast)."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -544,7 +599,7 @@ async def test_TC_635_a_milestone_due_edit_that_moves_nobody_stays_silent(tmp_pa
         t0 = app.board.task_by_id("td0")
         assert t0.start_date == t0.due_date == iso(19), "the whole move applied"
         assert _due(app.board, "td5") == iso(60), "slack absorbed the waiter"
-        assert _toasts(app) == [], _toasts(app)     # D-629: nobody moved -> silent
+        assert not any(t.startswith("Move") for t in _toasts(app)), _toasts(app)  # D-629: silent
         assert len(app._undo_stack) == stack_before + 1, "the undo entry is there"
         await pilot.press("u")
         await pilot.pause()
@@ -581,7 +636,9 @@ async def test_TC_636_a_multi_task_move_saves_atomically_apply_and_undo(tmp_path
 async def test_TC_637_m_works_after_an_editor_save_and_refuses_after_an_action(tmp_path):
     """TC-637 (P4 ARCH4-5/6): `m` re-applies an EDITOR save's move under the next
     mode (LLR-604.4 names both surfaces); after an intervening non-cascade
-    action the refusal is verbatim and writes nothing."""
+    action the refusal is verbatim and writes nothing.
+    Re-baselined under HLR-5123 (incB3): `together` shifts the milestone by
+    working days, and the toast speaks `+N wd past ◆`."""
     path, b0 = _board(tmp_path)
     today = date.today()
     iso = lambda off: (today + timedelta(days=off)).isoformat()
@@ -604,9 +661,9 @@ async def test_TC_637_m_works_after_an_editor_save_and_refuses_after_an_action(t
         await pilot.press("m")                       # the editor's move, together
         await pilot.pause()
         t5 = app.board.task_by_id("tm5")
-        assert t5.start_date == t5.due_date == iso(38), "m re-applies the editor's +3 under together"
+        assert t5.start_date == t5.due_date == _wd(35, 2), "m re-applies the editor's +3 under together"
         said = "\n".join(_toasts(app))
-        assert "moved" in said and "Mobile +3d past ◆" in said, said
+        assert "moved" in said and "Mobile +2 wd past ◆" in said, said
         await pilot.press("m")                       # flag: the chain comes back
         await pilot.pause()
         assert _due(app.board, "tm2") == iso(5) and _due(app.board, "tm4") == due0["tm4"]
