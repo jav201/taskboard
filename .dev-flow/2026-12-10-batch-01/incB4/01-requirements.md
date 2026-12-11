@@ -38,6 +38,9 @@ E1 rulings: `.dev-flow/2026-12-10-batch-01/00-e1-rulings.md` (R-E1-10..14)
   `country_holidays(<code>, years=…)`, with no subdivision and observed days included.
 - *The year window:* today's year − 1 to today's year + 8 (R-E1-11). Outside it only
   weekends are non-working.
+- *Today* is the local date the `models` module reads. Every test freezes it
+  (`models.date`, the house seam) at the TODAY its threshold names, so the window follows
+  that TODAY and never the wall clock (R-E3-15).
 - *The board's calendar setting:* `settings["calendar"]`, shape I-B3-4 extended by I-B4-1:
 
   ```json
@@ -176,8 +179,8 @@ computed by `examples/compute_examples.py` with `holidays` 0.110.
     - `["DE", "FR", 7, "mx", "US"]` → DE and US only (codes are upper-case, exact);
     - `["XX"]` → no national holidays;
     - 2/2.
-  - *NC:* pass unknown codes to the package → an exception for `FR`… or `XX`: RED.
-    (TC-5333)
+  - *NC:* pass every code to the package → `FR` adds 2027-07-14 (Bastille Day, a working
+    Wednesday by default) and `XX` raises: RED. (TC-5333; R-E3-16)
 - **LLR-5133.4 — Unwanted.** If an entry of `add` or `drop` is not an ISO date string naming a
   real day, then the system shall ignore that entry.
   - Threshold: `add` `["2027-02-30", "fri", 5, "2027-01-28"]` → only 2027-01-28 added; 1/1.

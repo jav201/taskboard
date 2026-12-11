@@ -9,3 +9,4 @@ E1 incB4 | Opus 5.5 (designer) | 5 HLR 16 LLR 3 AT; holidays 0.110 installed in 
 E4 incB1 | DeepSeek v4 Pro implementer + tester + mutant worker (Hermes), Opus 5.5 integrator | R-E4-1..4 (thresholds to the measured product, app-painted base frames, 4 batch-1 pins re-baselined); RED base 8 failed/6 passed; GREEN 1596 passed 3 skipped (45 view files); mutants 9/9 killed
 E2 incB4 | Opus 5.5 (designer) | baseline 5 nodes; G1 (dates, models, deps) 3 nodes 1 interface; G2 (views, app) 4 nodes; lint not read=0; every LLR has a node
 E5 incB1 | DeepSeek v4 Pro (reviewer, via Hermes) + Opus 5.5 | 0 BLOCKER 0 MAJOR 4 MINOR (2 doc fixes, 2 backlog); law guards + new tests 429 passed; captures 118/196; 04-validation written
+E3 incB4 | DeepSeek v4 Pro (reviewer, via Hermes) + Opus 5.5 (rulings) | 0 BLOCKER 1 MAJOR 4 MINOR; R-E3-15 today via the models.date seam, frozen per threshold; R-E3-16..19 minors (control text, lazy import, observed days kept, normalized cache key)

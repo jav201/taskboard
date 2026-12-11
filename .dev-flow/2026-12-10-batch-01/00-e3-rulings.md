@@ -73,3 +73,30 @@ The verdict was 0 BLOCKER, 3 MAJOR and 5 MINOR. The conductor ruled on every fin
   A renumber save on open then also stores the setting, so the notice cannot recur.
 - **R-E3-14 — E3-B3-8 (MINOR): the setting's shape is pinned as I-B3-4.** It is `{"weekend": [5,
   6]}`. incB4 adds keys beside it.
+
+## incB4 (review: DeepSeek v4 Pro via Hermes, one round, `incB4/e3-review.md`)
+
+The verdict was 0 BLOCKER, 1 MAJOR and 4 MINOR.
+
+- **R-E3-15 — E3-B4-1 (MAJOR): today has one seam, the module's `date`, and every threshold
+  freezes it.**
+  - `board_calendar` keeps I-B3-2's signature. It reads today through `models.date`, the
+    house seam: tests monkeypatch module `date`, as `tests/test_tick_label.py` does.
+  - The requirements now say each test freezes today at the TODAY it names, so the year
+    window follows that TODAY. A 2027 threshold therefore holds in any calendar year
+    of CI.
+  - Threading a `today` argument through `board_calendar`, `task_calendar` and every
+    caller was rejected: it widens a pinned interface for a test seam the house already
+    has.
+- **R-E3-16 — E3-B4-2 (MINOR): LLR-5133.3's control corrected.** `FR` is a real package
+  country. The control is "pass every code": `FR` adds Bastille Day and `XX` raises.
+- **R-E3-17 — E3-B4-3 (MINOR): a lazy import.** `import holidays` costs about 34 ms, so
+  `national_holidays` imports it on its first call.
+- **R-E3-18 — E3-B4-4 (MINOR): both the holiday and its observed day stay, by design.**
+  - A Saturday holiday plus its observed Friday mark two days, and only the Friday matters
+    because Saturday is already off.
+  - No count or move changes. It is recorded, not changed.
+- **R-E3-19 — E3-B4-5 (MINOR): the cache key is normalized.**
+  - The key is tuples of the kept entries plus the year, never the raw JSON lists. Raw
+    lists are unhashable, and repeats would split the cache.
+  - The year in the key bounds growth to one entry per setting per year.

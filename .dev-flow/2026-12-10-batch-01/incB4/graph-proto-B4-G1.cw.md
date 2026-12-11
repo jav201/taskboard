@@ -8,7 +8,7 @@ national_holidays
 req: LLR-5131.1, LLR-5132.2
 in: tuple[str, ...] codes; int first_year; int last_year
 out: frozenset[date] days
-func: NEW (I-B4-2), the only importer of `holidays` (R-E1-14); `functools.lru_cache`d; the union over the codes that are among MX, US, DE, IN, CZ of `holidays.country_holidays(code, years=range(first_year, last_year + 1)).keys()` (no subdivision, observed days kept); other codes are skipped, never passed to the package
+func: NEW (I-B4-2), the only importer of `holidays` (R-E1-14), imported lazily inside the function so an app start that computes no calendar pays nothing (R-E3-17); `functools.lru_cache`d; the union over the codes that are among MX, US, DE, IN, CZ of `holidays.country_holidays(code, years=range(first_year, last_year + 1)).keys()` (no subdivision, observed days kept); other codes are skipped, never passed to the package
 module: taskboard/dates.py
 examples: (TC-5311) (("MX", "US"), 2025, 2034) holds 2027-02-01 and 2027-11-25, not 2027-10-04 nor 2027-03-29
 examples: (TC-5322) (("DE",), …) holds 2027-03-29; (("IN",), …) holds 2027-10-29 and not 2027-11-25; (("CZ",), …) holds 2027-07-06
@@ -18,7 +18,7 @@ board_calendar
 req: LLR-5131.1, LLR-5131.2, LLR-5131.3, LLR-5131.4, LLR-5132.1, LLR-5132.2, LLR-5132.3, LLR-5133.1, LLR-5133.2, LLR-5133.3, LLR-5133.4, LLR-5133.5, LLR-5133.6
 in: Board board
 out: Calendar cal
-func: CHANGED. Reads `board.settings.get("calendar")` leniently. Not a dict → the default. `countries`: absent or not a list → ("MX", "US"); a list → its first 10 entries kept when they are exact strings among the five codes, de-duplicated in order (`[]` → none). `add` and `drop`: not a list → empty; else their first 366 entries kept when each is a `str` that `date.fromisoformat` reads (anything else skipped). holidays = `national_holidays(codes, today.year - 1, today.year + 8)` ∪ add − drop, where today is `date.today()`. The result is cached by (codes, add, drop, today.year) so a render builds it once. Weekend stays {5, 6} (incB5 reads `weekend`)
+func: CHANGED. Reads `board.settings.get("calendar")` leniently. Not a dict → the default. `countries`: absent or not a list → ("MX", "US"); a list → its first 10 entries kept when they are exact strings among the five codes, de-duplicated in order (`[]` → none). `add` and `drop`: not a list → empty; else their first 366 entries kept when each is a `str` that `date.fromisoformat` reads (anything else skipped). holidays = `national_holidays(codes, today.year - 1, today.year + 8)` ∪ add − drop, where today is `date.today()`. The result is cached by the NORMALIZED key `(codes tuple, add tuple, drop tuple, today.year)` — tuples of the kept entries in their order, never the raw JSON lists — so equal settings share one entry and a render builds it once (R-E3-19). Weekend stays {5, 6} (incB5 reads `weekend`)
 module: taskboard/models.py
 examples: (TC-5311) no setting → 2027-02-01 and 2027-11-25 non-working
 examples: (TC-5312) default: `add_workdays(2027-01-29, 1)` → 2027-02-02; from 2027-11-24 → 2027-11-26; `workdays_between(2027-01-29, 2027-02-03)` → 2
