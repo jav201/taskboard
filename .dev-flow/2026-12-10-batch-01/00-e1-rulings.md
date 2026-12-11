@@ -1,0 +1,49 @@
+# E1 rulings — batch 2026-12-10-batch-01
+
+## incB1
+
+- **R-E1-1 — R-OWN-1 is read as shed priority, not as a new position.**
+  - The form asked only about 118 and 80 columns: «¿está bien que el fin vaya primero
+    aunque se recorte el resto de la banda?».
+  - The owner approved incA2's wide layout, where `ends` sits right after the counts.
+    So the `ends` fact keeps its place whenever it is drawn, and it is the first fact
+    omitted when the band does not fit.
+  - At 196 and 194 nothing changes (LLR-5101.5).
+  - Moving the fact to the end of the band was rejected: it would change the wide
+    frames the owner approved.
+  - The fact is omitted whole, with no step that sheds its gap clause first. One step is
+    simpler, and the gantt field keeps its own two-step rule (LLR-5012.6).
+  - Amends: LLR-5014.3 ("at 118 every band shows its `ends` fact whole" no longer
+    holds) and the HLR-801 / LLR-801.1 shed points recorded under R-E5-8.
+- **R-E1-2 — R-OWN-2 keeps a late due.**
+  - The owner's reason is repetition: `on the due` already says the finish falls on the
+    due. A future due (`due +Nd`, `due today`) adds nothing the finish date does not
+    show, so it is dropped (LLR-5102.1).
+  - A past due (`project <N>d late`, in the `over` tone) says the due has already
+    passed. `on the due` does not say that, so the late fact stays (LLR-5102.2).
+  - This is an interpretation of the ruling, to be reported to the owner at the batch
+    end.
+  - When the `ends` fact is not drawn (narrow), the due fact is always drawn
+    (LLR-5102.3), so the band never loses the due entirely.
+
+## incB2
+
+- **R-E1-3 — the date-word grammar is PLAN-A's five forms, plus ISO, and nothing else.**
+  - Weekday words take the first matching day after today, never today itself. Typing
+    a weekday means "the coming one".
+  - `<mon> <D>` takes the nearest existing date, ties going to the later one. So
+    `jan 11` typed in December is next January, and `dec 1` typed on Dec 9 stays this
+    year. Always taking the future would push a recent past date a year ahead without
+    saying so.
+  - `+<N>` takes at most 3 digits. That bounds every result far below 9999-12-31, so
+    no overflow path exists.
+  - Not added:
+    - Full weekday names, Spanish words, `today` (the picker's `t` already gives
+      today, and `+0d` reads as today).
+    - Negative offsets and explicit years in the month form (ISO covers a year).
+- **R-E1-4 — no visible chrome change.**
+  - Labels and placeholders stay as on base, so no golden frame moves (PLAN-A A3's
+    success line) and no prototype round is needed.
+  - The forms are taught by the refusal notice itself.
+  - A junk date already on disk still loads leniently. It is refused only when that
+    dialog is saved.
