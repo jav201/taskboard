@@ -1,0 +1,5 @@
+== incB2 GREEN: e4-incB2-impl working tree + tests; the 44 files that open the task/project dialogs or scan all source (grep _save|f-due|f-start|TaskModal|ProjectModal, plus the law guards)
+taskboard.__file__ = /home/javierg/github/taskboard-wt/incB2-impl/taskboard/__init__.py
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+2 failed, 1987 passed, 5 skipped in 803.23s (0:13:23)

@@ -1,0 +1,10 @@
+== incB2 RED on base: tree f3d2c0c + the incB2 tests (layer-0 tests skip: taskboard.dates absent on base)
+taskboard.__file__ = /home/javierg/github/taskboard-wt/incB2-test/taskboard/__init__.py
+FAILED tests/test_date_words_dialogs.py::test_TC_5241_a_refused_due_keeps_the_dialog_and_the_board_file
+FAILED tests/test_date_words_dialogs.py::test_TC_5242_the_refusal_notice_is_plain_text_not_markup
+FAILED tests/test_date_words_dialogs.py::test_TC_5246_refusal_moves_the_focus_to_the_field
+FAILED tests/test_date_words_dialogs.py::test_TC_5247_both_refused_reports_and_focuses_start
+FAILED tests/test_date_words_dialogs.py::test_AT_5111_the_task_dialog_reads_words
+FAILED tests/test_date_words_dialogs.py::test_AT_5112_the_project_dialog_reads_words
+FAILED tests/test_date_words_dialogs.py::test_AT_5113_refusal_in_place - Asse...
+7 failed, 52 skipped in 7.40s
