@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -59,6 +60,22 @@ def frozen(monkeypatch):
         _freeze(monkeypatch, today)
     _set(TODAY)
     return _set
+
+
+@pytest.fixture
+def holidays_absent(monkeypatch):
+    """Force the `holidays` package missing (LLR-5133.9) and clear the holiday
+    caches plus the unavailability flag around the test."""
+    monkeypatch.setitem(sys.modules, "holidays", None)
+    d_mod = importlib.import_module("taskboard.dates")
+    m = importlib.import_module("taskboard.models")
+    setattr(d_mod, "HOLIDAYS_UNAVAILABLE", None)
+    d_mod.national_holidays.cache_clear()
+    m._board_holidays.cache_clear()
+    yield
+    m._board_holidays.cache_clear()
+    d_mod.national_holidays.cache_clear()
+    setattr(d_mod, "HOLIDAYS_UNAVAILABLE", None)
 
 
 def _task(pid: str, tid: str, *, start=None, due=None, deps=None,
@@ -235,3 +252,30 @@ async def test_AT_5133_the_shading(frozen, tmp_path):
         assert ax.k <= 1 and 0 <= ax.cell(feb_1) < ax.w and 0 <= ax.cell(feb_2) < ax.w
         assert ax.cell(feb_1) in shaded, (sorted(shaded), ax.cell(feb_1))
         assert ax.cell(feb_2) not in shaded
+
+
+# =========================================================================== #
+# HLR-5133 — the `holidays` package cannot be loaded (LLR-5133.9)
+# =========================================================================== #
+async def test_TC_5339_the_app_warns_once_when_holidays_are_missing(holidays_absent,
+                                                                   frozen, tmp_path):
+    """LLR-5133.9: with the `holidays` package forced missing, opening a default
+    board shows exactly ONE plain-text warning — `Holidays are off: the holidays
+    package could not be loaded` (title Calendar, severity warning) — and the
+    gantt (key 3) still renders. RED on the current code: the first gantt render
+    raises ImportError and no notice is shown."""
+    b = _board(tmp_path, [_task("P", "t", due="2027-01-29")])
+    app = _app(b)
+    msg = "Holidays are off: the holidays package could not be loaded"
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await pilot.pause()
+        notices = [n for n in app._notifications if str(n.message) == msg]
+        assert len(notices) == 1, [str(n.message) for n in app._notifications]
+        n = notices[0]
+        assert str(n.title) == "Calendar"
+        assert n.severity == "warning"
+        assert n.markup is False
+        await pilot.press("3")
+        await pilot.pause()
+        assert app.query_one("#board").render().plain
+        assert len([x for x in app._notifications if str(x.message) == msg]) == 1

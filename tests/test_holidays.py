@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -81,6 +82,22 @@ def frozen(monkeypatch):
         _freeze(monkeypatch, today)
     _set(TODAY)
     return _set
+
+
+@pytest.fixture
+def holidays_absent(monkeypatch):
+    """Force the `holidays` package missing (LLR-5133.8/.9): `import holidays`
+    raises, and both holiday caches plus the unavailability flag are cleared
+    before and after so no earlier or later test's result leaks through."""
+    monkeypatch.setitem(sys.modules, "holidays", None)
+    d_mod, m = _dates(), _models()
+    setattr(d_mod, "HOLIDAYS_UNAVAILABLE", None)
+    d_mod.national_holidays.cache_clear()
+    m._board_holidays.cache_clear()
+    yield
+    m._board_holidays.cache_clear()
+    d_mod.national_holidays.cache_clear()
+    setattr(d_mod, "HOLIDAYS_UNAVAILABLE", None)
 
 
 def _board(calendar=_ABSENT) -> object:
@@ -334,6 +351,59 @@ def test_TC_5336_a_non_list_add_or_drop_is_empty(frozen):
     board_calendar = _seam(m, "board_calendar")
     cal = board_calendar(_board({"add": "2027-01-28"}))
     assert cal.is_workday(date(2027, 1, 28)) is True
+
+
+def test_TC_5337_only_an_exact_iso_date_is_read(frozen):
+    """LLR-5133.7: an `add`/`drop` entry is read only when it is a string that
+    is exactly the ten characters `YYYY-MM-DD` naming a real day. (a)
+    `["20270128", "2027-01-28T00:00", "2027-01-28 "]` adds nothing, so
+    2027-01-28 stays a working day even though `date.fromisoformat` reads
+    `"20270128"`; (b) 366 one-megabyte `"2027-01-28" + spaces` strings add
+    nothing and `board_calendar` returns within 1.0 s. RED on the current code:
+    `date.fromisoformat` reads `"20270128"`, so the first arm adds it."""
+    import time
+    m = _models()
+    board_calendar = _seam(m, "board_calendar")
+
+    cal = board_calendar(_board({"add": ["20270128", "2027-01-28T00:00",
+                                         "2027-01-28 "]}))
+    assert cal.is_workday(date(2027, 1, 28)) is True
+
+    huge = ["2027-01-28" + " " * 1_000_000 for _ in range(366)]
+    t0 = time.perf_counter()
+    cal = board_calendar(_board({"add": huge}))
+    dt = time.perf_counter() - t0
+    assert cal.is_workday(date(2027, 1, 28)) is True
+    assert dt < 1.0, dt
+
+
+# =========================================================================== #
+# HLR-5133 — the `holidays` package cannot be loaded (LLR-5133.8)
+# =========================================================================== #
+def test_TC_5338_empty_countries_never_imports_holidays(holidays_absent):
+    """LLR-5133.8: with no kept country code the `holidays` package is never
+    imported — `national_holidays((), …)` returns the empty set without touching
+    `sys.modules["holidays"]` (which is None), and `HOLIDAYS_UNAVAILABLE` stays
+    None. RED on the current code: `import holidays` runs first and raises
+    ImportError."""
+    d_mod = _dates()
+    assert d_mod.national_holidays((), 2020, 2020) == frozenset()
+    assert getattr(d_mod, "HOLIDAYS_UNAVAILABLE", None) is None
+    cal = _seam(_models(), "board_calendar")(_board({"countries": []}))
+    assert cal.is_workday(date(2027, 2, 1)) is True
+    assert getattr(d_mod, "HOLIDAYS_UNAVAILABLE", None) is None
+
+
+def test_TC_5338_missing_holidays_counts_weekends_only(holidays_absent, frozen):
+    """LLR-5133.8: with the default countries (MX, US) and `holidays` forced
+    missing, `board_calendar` returns a calendar with no holidays — 2027-02-01
+    (a Mexico holiday) is a working day — and `HOLIDAYS_UNAVAILABLE` is set.
+    RED on the current code: the unguarded `import holidays` raises ImportError
+    on the first render."""
+    d_mod = _dates()
+    cal = _seam(_models(), "board_calendar")(_board())
+    assert cal.is_workday(date(2027, 2, 1)) is True
+    assert getattr(d_mod, "HOLIDAYS_UNAVAILABLE", None) is not None
 
 
 # =========================================================================== #

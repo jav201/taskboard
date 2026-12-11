@@ -21,7 +21,7 @@ from textual.keys import format_key
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
-from . import history, report_html, report_deck
+from . import dates, history, report_html, report_deck
 from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
@@ -32,7 +32,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, attach_images, dump_note, ent
 from .suggest import bars, corpus, options, suggest
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      Board, Project, Task,
-                     archive_refusal, chain_template, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
+                     archive_refusal, board_calendar, chain_template, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
@@ -2340,6 +2340,7 @@ class TaskboardApp(App):
         self.inbox = Inbox.load(self.registry.path.parent / INBOX_NAME)
         self._inbox_said = False    # the load notice of LLR-4407.8, once per app
         self._divider_said = False  # the divider notice, once per session
+        self._holidays_unavailable_said = False  # the holidays-off notice, once per session
         self._team_timer = None
         self.view_mode = "swimlanes"
         self.kanban_presentation = "grouped"
@@ -2620,6 +2621,7 @@ class TaskboardApp(App):
         if not self._migrate_links(at_switch=not at_mount):
             return False           # LLR-2702.4: the record stays pending; a later path retries
         self._announce_working_days()
+        self._announce_holidays_unavailable()
         self._announce_renumbering()
         self._sweep_old_done()
         self._mount_board(at_mount)
@@ -2806,6 +2808,19 @@ class TaskboardApp(App):
         self.board.settings["calendar"] = {"weekend": [5, 6], "countries": ["MX", "US"]}
         self.notify("This board now counts working days (Mon–Fri, Mexico and United States holidays off)",
                     title="Calendar", severity="information", markup=False)
+
+    def _announce_holidays_unavailable(self) -> None:
+        """Say ONCE that the `holidays` package could not be loaded, so this
+        board counts weekends only (LLR-5133.8-.9). `board_calendar` here
+        triggers the lazy import; when `taskboard.dates.HOLIDAYS_UNAVAILABLE`
+        is set and this app session has not said so yet, the plain-text warning
+        is shown once per session. Runs right after `_announce_working_days` so
+        the board's calendar setting is already in place (R-E3-13)."""
+        board_calendar(self.board)
+        if dates.HOLIDAYS_UNAVAILABLE is not None and not self._holidays_unavailable_said:
+            self._holidays_unavailable_said = True
+            self.notify("Holidays are off: the holidays package could not be loaded",
+                        title="Calendar", severity="warning", markup=False)
 
     def _announce_renumbering(self) -> None:
         """Say ONCE that the keys moved. Muscle memory is a real thing a user

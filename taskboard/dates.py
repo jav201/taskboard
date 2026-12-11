@@ -202,6 +202,14 @@ def first_workday_after(d: date, cal: Calendar) -> date:
 
 HOLIDAY_CODES = ("MX", "US", "DE", "IN", "CZ")
 
+HOLIDAYS_UNAVAILABLE: str | None = None
+"""Why the `holidays` package could not be loaded, else None (LLR-5133.8).
+
+Set by `national_holidays` when the import fails; the app reads it to say once
+per session that weekends-only counting is in force. A short reason, never a
+traceback. The tests reset it and clear the caches around the seams.
+"""
+
 
 @lru_cache(maxsize=None)
 def national_holidays(codes: tuple[str, ...], first_year: int,
@@ -209,11 +217,21 @@ def national_holidays(codes: tuple[str, ...], first_year: int,
     """The national holidays of `codes` over `first_year..last_year`, as a
     `frozenset[date]` (I-B4-2). A code outside the five country codes is
     ignored, never passed to the package (R-E1-14). The `holidays` import is
-    lazy and the result is cached (R-E3-17)."""
-    import holidays
+    lazy and the result is cached (R-E3-17). With no kept code the package is
+    never imported (LLR-5133.8); when it cannot be loaded the reason is
+    recorded in `HOLIDAYS_UNAVAILABLE` and the empty set is returned, so the
+    board counts weekends only (LLR-5133.8)."""
+    kept = tuple(code for code in codes if code in HOLIDAY_CODES)
+    if not kept:
+        return frozenset()
+    global HOLIDAYS_UNAVAILABLE
+    try:
+        import holidays
+    except Exception as exc:   # ImportError, or a broken wheel raising at import
+        HOLIDAYS_UNAVAILABLE = str(exc) or type(exc).__name__
+        return frozenset()
     days: set[date] = set()
-    for code in codes:
-        if code in HOLIDAY_CODES:
-            days.update(holidays.country_holidays(
-                code, years=range(first_year, last_year + 1)).keys())
+    for code in kept:
+        days.update(holidays.country_holidays(
+            code, years=range(first_year, last_year + 1)).keys())
     return frozenset(days)

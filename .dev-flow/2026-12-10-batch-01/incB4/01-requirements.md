@@ -194,6 +194,9 @@ computed by `examples/compute_examples.py` with `holidays` 0.110.
   as empty.
   - Threshold: `"add": "2027-01-28"` → 2027-01-28 working; 1/1.
   - *NC:* iterate a string → RED. (TC-5336)
+- **LLR-5133.7 — Unwanted.** If an entry of `add` or `drop` is a string that is not exactly the ten characters `YYYY-MM-DD`, then the system shall ignore that entry without reading it as a date. Threshold: "20270128", "2027-01-28T00:00", "2027-01-28 " and 366 one-megabyte strings → nothing added, board_calendar under 1.0 s; 2/2. *NC:* read any string with date.fromisoformat → "20270128" added: RED. (TC-5337)
+- **LLR-5133.8 — Unwanted.** If the `holidays` package cannot be loaded, then the system shall count weekends only as non-working days. Threshold: the package forced missing → 2027-02-01 working, no error; and countries [] never loads it; 2/2. *NC:* import unguarded → ImportError on the first render: RED. (TC-5338)
+- **LLR-5133.9 — Unwanted.** If the `holidays` package cannot be loaded, then the system shall show once per session, as plain text, the notice `Holidays are off: the holidays package could not be loaded`. Threshold: the app opened on a default board with the package forced missing → the warning once; 1/1. *NC:* no notice → RED. (TC-5339)
 
 ### 4.4 The gantt (HLR-5134)
 
