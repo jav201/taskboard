@@ -183,19 +183,55 @@ def _md(d: date) -> str:
     return f"{d:%b} {d.day}"
 
 
+def _last_workday(d: date) -> date:
+    """The last working day on or before `d` (the R-E1-9 rule, Mon-Fri)."""
+    while d.weekday() >= 5:
+        d -= timedelta(days=1)
+    return d
+
+
+def _wd_between(a: date, b: date) -> int:
+    """Working days in (a, b], negated when b < a — the HLR-5124 definition."""
+    sign = 1 if b >= a else -1
+    lo, hi = (a, b) if b >= a else (b, a)
+    n = 0
+    x = lo
+    while x < hi:
+        x += timedelta(days=1)
+        if x.weekday() < 5:
+            n += 1
+    return sign * n
+
+
 def _law_text(end: date | None, due: date | None) -> str:
-    """`ends <Mon> <D>` + the gap clause (LLR-5012.2/.4/.5, R-A2-6) — the oracle."""
+    """`ends <Mon> <D>` + the gap clause — the oracle.
+
+    Re-baselined under HLR-5124 (incB3): each date is taken back to the last
+    working day on or before it (R-E1-9), the gap is working days, and the unit
+    is `wd` (` · <N> wd spare`, ` · ▲<N> wd over`, ` · on the due`, ` · no due`).
+    """
     if end is None:
         return ""
     head = f"ends {_md(end)}"
     if due is None:
         return f"{head} · no due"
-    gap = (due - end).days
-    if gap > 0:
-        return f"{head} · {gap}d spare"
-    if gap < 0:
-        return f"{head} · ▲{-gap}d over"
+    n = _wd_between(_last_workday(end), _last_workday(due))
+    if n > 0:
+        return f"{head} · {n} wd spare"
+    if n < 0:
+        return f"{head} · ▲{-n} wd over"
     return f"{head} · on the due"
+
+
+def _plan_finish_text(end: date | None, due: date | None) -> str:
+    """The product's plan-finish words, reached lazily: three arguments with a
+    calendar on the working-day tree (I-B3-3), the base's two otherwise."""
+    v = _views()
+    fn = getattr(v, "plan_finish_text")
+    Calendar = getattr(_models(), "Calendar", None)
+    if Calendar is not None:
+        return fn(end, due, Calendar())
+    return fn(end, due)
 
 
 def _expected_finish(b, pid: str) -> date | None:
@@ -468,11 +504,9 @@ def test_TC_5141_the_span_field_states_the_finish_and_the_chip_column_stays(tmp_
 def test_TC_5142_the_date_form_is_ends_mon_d(tmp_path):
     """LLR-5012.2: finish 2026-01-03 → `ends Jan 3`, 2026-01-08 → `ends Jan 8`,
     2026-01-12 → `ends Jan 12` — also for a finish already past (R-E3-11)."""
-    v = _views()
-    plan_finish_text = getattr(v, "plan_finish_text")
-    assert plan_finish_text(date(2026, 1, 3), None) == "ends Jan 3 · no due"
-    assert plan_finish_text(date(2026, 1, 8), None) == "ends Jan 8 · no due"
-    assert plan_finish_text(date(2026, 1, 12), None) == "ends Jan 12 · no due"
+    assert _plan_finish_text(date(2026, 1, 3), None) == "ends Jan 3 · no due"
+    assert _plan_finish_text(date(2026, 1, 8), None) == "ends Jan 8 · no due"
+    assert _plan_finish_text(date(2026, 1, 12), None) == "ends Jan 12 · no due"
     # on the painted field: a past finish keeps the date form, never `ends ▲5d`
     b = board_past(tmp_path / "past.json")
     field = _field_of(_span_line(_gantt_lines(b, 118), "Past", 118), 118)
@@ -489,17 +523,17 @@ def test_TC_5143_no_finish_draws_no_ends_text_on_the_span_field(tmp_path):
 
 
 def test_TC_5144_the_gap_clause_says_spare_over_or_on_the_due(tmp_path):
-    """LLR-5012.4: Portal `ends Jan 12 · 3d spare`, Signals `ends Jan 11 ·
-    ▲3d over`, a finish equal to its due ` · on the due`."""
+    """LLR-5012.4: Portal `ends Jan 12 · 3 wd spare`, Signals `ends Jan 11 ·
+    ▲1 wd over`, a finish equal to its due ` · on the due`.
+    Re-baselined under HLR-5124 (incB3)."""
     v = _views()
-    plan_finish_text = getattr(v, "plan_finish_text")
-    assert plan_finish_text(date(2026, 1, 12), date(2026, 1, 15)) == "ends Jan 12 · 3d spare"
-    assert plan_finish_text(date(2026, 1, 11), date(2026, 1, 8)) == "ends Jan 11 · ▲3d over"
-    assert plan_finish_text(date(2026, 1, 12), date(2026, 1, 12)) == "ends Jan 12 · on the due"
+    assert _plan_finish_text(date(2026, 1, 12), date(2026, 1, 15)) == "ends Jan 12 · 3 wd spare"
+    assert _plan_finish_text(date(2026, 1, 11), date(2026, 1, 8)) == "ends Jan 11 · ▲1 wd over"
+    assert _plan_finish_text(date(2026, 1, 12), date(2026, 1, 12)) == "ends Jan 12 · on the due"
     b = fixture_f(tmp_path / "board.json")
     lines = _gantt_lines(b, 118)
-    assert "ends Jan 12 · 3d spare" in _field_of(_span_line(lines, "Portal", 118), 118)
-    assert "ends Jan 11 · ▲3d over" in _field_of(_span_line(lines, "Signals", 118), 118)
+    assert "ends Jan 12 · 3 wd spare" in _field_of(_span_line(lines, "Portal", 118), 118)
+    assert "ends Jan 11 · ▲1 wd over" in _field_of(_span_line(lines, "Signals", 118), 118)
     # the on-the-due arm, painted: the ◆ stays, no ┤ is drawn over it (R-E2-5)
     o = board_on_due(tmp_path / "ondue.json")
     field_w, ax, end, due, cap_c, diamond_c, start, text, head = _placement(o, 118, "OnDue")
@@ -585,7 +619,7 @@ def test_TC_5146_place_finish_writes_one_glyph_per_cell_and_sheds(tmp_path):
     never a `run:` tone writer (SEC-9)."""
     v = _views()
     place = getattr(v, "_place_finish")
-    text = "ends Jan 12 · 3d spare"
+    text = "ends Jan 12 · 3 wd spare"
     head = "ends Jan 12"
 
     def blank(n):
@@ -768,14 +802,14 @@ def _band_facts(b, width: int, name: str):
 
 def test_TC_5161_the_kanban_band_states_the_finish_after_the_counts(tmp_path):
     """LLR-5014.1: kanban grouped by project, F → Portal's band carries
-    `ends Jan 12 · 3d spare`, Signals `ends Jan 11 · ▲3d over`, Refresh
+    `ends Jan 12 · 3 wd spare`, Signals `ends Jan 11 · ▲1 wd over`, Refresh
     `ends Jan 10 · no due`, right after the count facts and before the shipped
-    `project due …` fact."""
+    `project due …` fact. Re-baselined under HLR-5124 (incB3)."""
     v = _views()
     b = fixture_f(tmp_path / "board.json")
     bands = _kanban_band_lines(b, 118)
-    for name, text in (("Portal", "ends Jan 12 · 3d spare"),
-                       ("Signals", "ends Jan 11 · ▲3d over"),
+    for name, text in (("Portal", "ends Jan 12 · 3 wd spare"),
+                       ("Signals", "ends Jan 11 · ▲1 wd over"),
                        ("Refresh", "ends Jan 10 · no due")):
         assert name in bands, (name, sorted(bands))
         line = bands[name]
@@ -809,12 +843,13 @@ def test_TC_5161_a_band_without_a_finish_states_no_ends_fact(tmp_path):
 
 
 def test_TC_5162_the_chainmap_band_states_the_finish_after_the_name(tmp_path):
-    """LLR-5014.2: chain map, F → Portal's band carries `ends Jan 12 · 3d spare`
+    """LLR-5014.2: chain map, F → Portal's band carries `ends Jan 12 · 3 wd spare`
     and Refresh's `ends Jan 10 · no due`, right after the band name and before
-    the shipped `N linked` fact; P4 states no `ends` fact."""
+    the shipped `N linked` fact; P4 states no `ends` fact.
+    Re-baselined under HLR-5124 (incB3)."""
     b = fixture_f(tmp_path / "board.json")
     bands = _chainmap_band_lines(b, 118)
-    for name, text in (("Portal", "ends Jan 12 · 3d spare"),
+    for name, text in (("Portal", "ends Jan 12 · 3 wd spare"),
                        ("Refresh", "ends Jan 10 · no due")):
         assert name in bands, (name, sorted(bands))
         line = bands[name]
@@ -906,11 +941,10 @@ async def test_TC_5184_no_forecast_or_predicted_in_the_new_text(tmp_path, frozen
     report disclaimers are out of scope and are negations)."""
     v = _views()
     m = _models()
-    plan_finish_text = getattr(v, "plan_finish_text")
     banned = re.compile(r"forecast|predicted", re.I)
-    texts = [plan_finish_text(date(2026, 1, 12), date(2026, 1, 15)),
-             plan_finish_text(date(2026, 1, 11), date(2026, 1, 8)),
-             plan_finish_text(date(2026, 1, 12), None),
+    texts = [_plan_finish_text(date(2026, 1, 12), date(2026, 1, 15)),
+             _plan_finish_text(date(2026, 1, 11), date(2026, 1, 8)),
+             _plan_finish_text(date(2026, 1, 12), None),
              FINISH_MEANING]
     b = fixture_f(tmp_path / "board.json")
     for width in (118, 80):
@@ -1064,7 +1098,9 @@ def test_AT_5011_the_fact_over_fixture_F(tmp_path):
 async def test_AT_5012_the_gantt_row_through_keys(tmp_path, frozen, size):
     """AT-5012: the gantt (`3`) at 118x30 and 80x24 — every span field, cap and
     `◆` of fixture F, no dashed run, an off-window finish silent, every line
-    exactly the painted width."""
+    exactly the painted width. Re-baselined under HLR-5124 (incB3). At 80 the
+    gap clause sheds first (LLR-5012.6), so a field that cannot draw the full
+    `ends …` text draws its head alone."""
     v = _views()
     m = _models()
     b = fixture_f(tmp_path / "board.json")
@@ -1078,14 +1114,15 @@ async def test_AT_5012_the_gantt_row_through_keys(tmp_path, frozen, size):
         assert all(cell_len(ln) == width for ln in lines), \
             [(i, cell_len(ln)) for i, ln in enumerate(lines) if cell_len(ln) != width]
         ground, marks = _ground_and_marks()
-        for name, text in (("Portal", "ends Jan 12 · 3d spare"),
-                           ("Signals", "ends Jan 11 · ▲3d over"),
+        for name, text in (("Portal", "ends Jan 12 · 3 wd spare"),
+                           ("Signals", "ends Jan 11 · ▲1 wd over"),
                            ("Refresh", "ends Jan 10 · no due")):
             field_w, ax, end, due, cap_c, diamond_c, start, law, head = \
                 _placement(app.board, width, name)
             field = _field_of(_span_line(lines, name, width), width)
-            assert field.count(text) == 1, (name, field)
-            assert field.find(text) == start, (name, start, field)
+            want = text if text in field else head      # the gap clause sheds first
+            assert field.count(want) == 1, (name, field)
+            assert field.find(want) == start, (name, start, field)
             assert field[cap_c] == "┤", (name, cap_c, field)
             if diamond_c is not None:
                 # R-E4-5: on a cell shared by the committed-due `◆` and the
@@ -1097,9 +1134,9 @@ async def test_AT_5012_the_gantt_row_through_keys(tmp_path, frozen, size):
                     assert all(ch in ground for ch in field[diamond_c + 1:cap_c]), \
                         (name, field)
             allowed = ground | marks | set(text)
-            at = field.find(text)
+            at = field.find(want)
             for i, ch in enumerate(field):
-                if at <= i < at + len(text):
+                if at <= i < at + len(want):
                     continue
                 assert ch in allowed, (name, i, ch, field)
         empty = _field_of(_span_line(lines, "Empty", width), width)
@@ -1126,7 +1163,7 @@ async def test_AT_5013_the_bands_through_keys(tmp_path, frozen, size):
     the painted width. Re-baselined under R-E4-4 (R-OWN-1): where a band cannot
     draw its `ends` fact beside its other facts (at 80) the fact is omitted, so
     the `ends` checks hold for every band that draws it; at 118 every band of F
-    still draws it."""
+    still draws it. Re-baselined under HLR-5124 (incB3)."""
     b = fixture_f(tmp_path / "board.json")
     app = _mk_app(_saved(b))
     async with app.run_test(size=size, notifications=True) as pilot:
@@ -1136,8 +1173,8 @@ async def test_AT_5013_the_bands_through_keys(tmp_path, frozen, size):
         lines = _painted(app)
         width = cell_len(lines[0])
         kanban = {ln[2:].split("  ")[0]: ln for ln in lines if ln.startswith("▐ ")}
-        for name, text in (("Portal", "ends Jan 12 · 3d spare"),
-                           ("Signals", "ends Jan 11 · ▲3d over"),
+        for name, text in (("Portal", "ends Jan 12 · 3 wd spare"),
+                           ("Signals", "ends Jan 11 · ▲1 wd over"),
                            ("Refresh", "ends Jan 10 · no due")):
             line = next(ln for key, ln in kanban.items() if key.startswith(name))
             assert cell_len(line) == width, (name, line)
@@ -1154,8 +1191,8 @@ async def test_AT_5013_the_bands_through_keys(tmp_path, frozen, size):
         lines = _painted(app)
         width = cell_len(lines[0])
         chain = {ln[2:].split("  ")[0]: ln for ln in lines if ln.startswith("─▌")}
-        for name, text in (("Portal", "ends Jan 12 · 3d spare"),
-                           ("Signals", "ends Jan 11 · ▲3d over"),
+        for name, text in (("Portal", "ends Jan 12 · 3 wd spare"),
+                           ("Signals", "ends Jan 11 · ▲1 wd over"),
                            ("Refresh", "ends Jan 10 · no due")):
             line = next(ln for key, ln in chain.items() if key.startswith(name))
             assert cell_len(line) == width, (name, line)
@@ -1258,12 +1295,11 @@ async def test_AT_5016_the_name_is_plan_finish(tmp_path, frozen):
     R-E5-9) included (the report disclaimers are excluded)."""
     v = _views()
     m = _models()
-    plan_finish_text = getattr(v, "plan_finish_text")
     project_end = getattr(m, "project_end")
     banned = re.compile(r"forecast|predicted", re.I)
     b = fixture_f(tmp_path / "board.json")
     assert project_end(b, "Portal") == date(2026, 1, 12)
-    surfaces = [plan_finish_text(date(2026, 1, 12), date(2026, 1, 15))]
+    surfaces = [_plan_finish_text(date(2026, 1, 12), date(2026, 1, 15))]
     for width in (118, 80):
         surfaces += _gantt_lines(b, width)
         surfaces += list(_kanban_band_lines(b, width).values())

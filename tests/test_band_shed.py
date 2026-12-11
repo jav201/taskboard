@@ -128,6 +128,18 @@ def _after_r_own_2(bands: dict[str, str]) -> dict[str, str]:
             for n, ln in bands.items()}
 
 
+_GAP = re.compile(r" · ▲?\d+ ?(?:wd|d) (?:spare|over)")
+#: a run of rule fill: its length follows the text beside it, so it is compared as one mark
+_FILL = re.compile(r"[─┼]{2,}")
+
+
+def _masked(bands: dict[str, str]) -> dict[str, str]:
+    """Text parts with the plan-finish gap amount masked: incB3 (HLR-5124) rewrites the
+    amount and its unit on purpose (`3d spare` -> `3 wd spare`), and its own tests
+    judge that amount; everything else on the band must still equal the base."""
+    return {n: _FILL.sub("─…", _GAP.sub(" · <gap>", _text_part(ln))) for n, ln in bands.items()}
+
+
 _CHAIN_FACTS = re.compile(r"\d+ linked|\d+ open not linked|critical chain")
 
 
@@ -256,15 +268,18 @@ def test_TC_5204_every_band_line_is_exactly_the_view_width(tmp_path, width):
 def test_TC_5205_the_196_frames_equal_the_base(tmp_path):
     """LLR-5101.5: fixture F and `kg_board` at 196, both views — every band line
     equals the `cb239a1` frame (the committed base frames), except the `project due …`
-    fact R-OWN-2 removes from a band whose finish is on a future due (LLR-5102.1)."""
+    fact R-OWN-2 removes from a band whose finish is on a future due (LLR-5102.1).
+    Re-baselined under HLR-5124 (incB3): the gap amount and unit are masked on both
+    sides (incB3 changes them on purpose and judges them itself); the committed base
+    frames stay the `cb239a1` frames."""
     f = _fixture_f(tmp_path)
     kg = _kg(tmp_path)
     base = _base_frames()
-    assert _kanban_bands(f, tpf.TODAY, 196) == base["fixture_f"]["kanban"]
-    assert _chainmap_bands(f, tpf.TODAY, 196) == base["fixture_f"]["chainmap"]
-    got = {n: _text_part(ln) for n, ln in _kanban_bands(kg, kg_board.TODAY, 196).items()}
-    assert got == _after_r_own_2(base["kg_board"]["kanban"])
-    assert _chainmap_bands(kg, kg_board.TODAY, 196) == base["kg_board"]["chainmap"]
+    assert _masked(_kanban_bands(f, tpf.TODAY, 196)) == _masked(base["fixture_f"]["kanban"])
+    assert _masked(_chainmap_bands(f, tpf.TODAY, 196)) == _masked(base["fixture_f"]["chainmap"])
+    assert _masked(_kanban_bands(kg, kg_board.TODAY, 196)) == \
+        _masked(_after_r_own_2(base["kg_board"]["kanban"]))
+    assert _masked(_chainmap_bands(kg, kg_board.TODAY, 196)) == _masked(base["kg_board"]["chainmap"])
 
 
 # =========================================================================== #
@@ -321,8 +336,9 @@ def test_TC_5213_the_due_is_drawn_when_the_ends_fact_is_shed(tmp_path):
 
 
 def test_TC_5214_spare_and_over_gaps_keep_the_due(tmp_path):
-    """LLR-5102.4: fixture F at 196 — Portal's `3d spare` and Signals'
-    `▲3d over` bands keep their `project due …` fact."""
+    """LLR-5102.4: fixture F at 196 — Portal's `3 wd spare` and Signals'
+    `▲1 wd over` bands keep their `project due …` fact.
+    Re-baselined under HLR-5124 (incB3)."""
     m = _models()
     f = _fixture_f(tmp_path)
     bands = _kanban_bands(f, tpf.TODAY, 196)
@@ -417,7 +433,9 @@ async def test_AT_5102_the_owners_width(tmp_path, monkeypatch):
     """AT-5102: both boards at 196x62, keys 4 and 6 — every band carries its
     `ends` fact at its base place; Retail RAG reads `ends Nov 1 · on the due`
     with no `project due`; fixture F and `kg_board` bands equal the frames the app
-    painted on the base (`band_shed_app_frames.json`), but for R-OWN-2's due."""
+    painted on the base (`band_shed_app_frames.json`), but for R-OWN-2's due.
+    Re-baselined under HLR-5124 (incB3): the gap amount and unit are masked on both
+    sides; the committed app frames stay the base frames."""
     m = _models()
     base = json.loads(APP_FRAMES_PATH.read_text(encoding="utf-8"))
     size = (196, 62)
@@ -441,10 +459,10 @@ async def test_AT_5102_the_owners_width(tmp_path, monkeypatch):
     async with app_f.run_test(size=size, notifications=True) as pilot:
         await pilot.press("4")
         await pilot.pause()
-        assert _band_lines(_painted(app_f), "▐ ") == base["fixture_f"]["kanban"]
+        assert _masked(_band_lines(_painted(app_f), "▐ ")) == _masked(base["fixture_f"]["kanban"])
         await pilot.press("6")
         await pilot.pause()
-        assert _band_lines(_painted(app_f), "─▌") == base["fixture_f"]["chainmap"]
+        assert _masked(_band_lines(_painted(app_f), "─▌")) == _masked(base["fixture_f"]["chainmap"])
 
     kg = _kg(tmp_path)
     _freeze(monkeypatch, kg_board.TODAY)
@@ -452,8 +470,8 @@ async def test_AT_5102_the_owners_width(tmp_path, monkeypatch):
     async with app_kg.run_test(size=size, notifications=True) as pilot:
         await pilot.press("4")
         await pilot.pause()
-        got = {n: _text_part(ln) for n, ln in _band_lines(_painted(app_kg), "▐ ").items()}
-        assert got == _after_r_own_2(base["kg_board"]["kanban"])
+        assert _masked(_band_lines(_painted(app_kg), "▐ ")) == \
+            _masked(_after_r_own_2(base["kg_board"]["kanban"]))
         await pilot.press("6")
         await pilot.pause()
-        assert _band_lines(_painted(app_kg), "─▌") == base["kg_board"]["chainmap"]
+        assert _masked(_band_lines(_painted(app_kg), "─▌")) == _masked(base["kg_board"]["chainmap"])

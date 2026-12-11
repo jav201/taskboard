@@ -1,5 +1,5 @@
 ◆ CHAIN MAP · who waits on whom                                                 15 linked tasks · ▲2 late · ━ chain 4 
-─▌Website Redesign  ends Oct 14 · ▲4d over · 4 linked · 2 open not linked ──────── dates  ○ stay  ● push  ○ together ─
+─▌Website Redesign  ends Oct 14 · ▲3 wd over · 4 linked · 2 open not linked ────── dates  ○ stay  ● push  ○ together ─
   Design homepage mockups ────▸ Build component library ──┬─▸ Optimize image assets   ──┬─▸ Launch new homepage       
   ✓                             ▷ ready             ▲3d   │   ◂1                Oct 6   │   ◂2               Oct 10   
                                                           ╰─────────────────────────────╯                             
@@ -9,7 +9,7 @@
  ┃Audit dependencies      ━━━━▸┃Add push notifications  ━━━━▸┃Offline sync            ━━━━▸┃Beta release to testers   
  ┃○                 Oct 2      ┃◂1               Oct 12      ┃◂1               Oct 28      ┃◂1                Nov 4   
  ○ Crash reporting Oct 1                                                                                              
-─▌API Platform  ends Oct 7 · 14d spare · 4 linked · 2 open not linked ──────────── dates  ○ stay  ● push  ○ together ─
+─▌API Platform  ends Oct 7 · 10 wd spare · 4 linked · 2 open not linked ────────── dates  ○ stay  ● push  ○ together ─
   Partner notice emails   ────▸ Deprecate v1 endpoints                                                                
   ○                 Oct 3       ◂1                Oct 7                                                               
                                                                                                                       
