@@ -1,0 +1,65 @@
+{
+ "today": "2026-12-09 (Wednesday)",
+ "is_workday": {
+  "2026-12-11": true,
+  "2026-12-12": false,
+  "2026-12-13": false,
+  "2026-12-14": true
+ },
+ "plus": {
+  "2026-12-11": "2026-12-14",
+  "2026-12-09": "2026-12-10",
+  "2026-12-12": "2026-12-14"
+ },
+ "minus": {
+  "2026-12-11": "2026-12-10",
+  "2026-12-14": "2026-12-11",
+  "2026-12-13": "2026-12-11"
+ },
+ "plus_undated_today_sat": "2026-12-14",
+ "gap": {
+  "2026-12-11 vs 2026-12-14": "1 wd spare",
+  "2026-12-14 vs 2026-12-11": "▲1 wd over",
+  "2026-12-11 vs 2026-12-13": "on the due",
+  "2026-12-09 vs 2026-12-16": "5 wd spare",
+  "2026-12-12 vs 2026-12-11": "on the due"
+ },
+ "push_weekend": {
+  "pred_due_new": "2026-12-11",
+  "k_wd": 1,
+  "waiter_after": [
+   "2026-12-14",
+   "2026-12-15"
+  ],
+  "calendar_days_would_give": [
+   "2026-12-12",
+   "2026-12-15"
+  ]
+ },
+ "push_plain": {
+  "k_wd": 1,
+  "waiter_after": [
+   "2026-12-15",
+   "2026-12-17"
+  ]
+ },
+ "push_due_only": {
+  "k_wd": 1,
+  "waiter_due_after": "2026-12-14"
+ },
+ "together": {
+  "n_wd": 1,
+  "down1": [
+   "2026-12-15",
+   "2026-12-16"
+  ],
+  "down2_due": "2026-12-21"
+ },
+ "past_due": 1,
+ "push_due_only_saturday_pred": {
+  "k_wd": 1,
+  "waiter_due_after": "2026-12-14"
+ },
+ "fixture_F_portal": "3 wd spare",
+ "fixture_F_signals": "▲1 wd over"
+}

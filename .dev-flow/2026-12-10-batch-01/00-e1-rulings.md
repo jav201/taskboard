@@ -53,3 +53,37 @@
     it names, and refuses a date that is not readable.
   - The canon fold amends LLR-001.3 to say the date values are read per HLR-5111 and
     HLR-5112.
+
+## incB3
+
+- **R-E1-6 — what counts working days.**
+  - The verdict's D2 bullets and variant A name three things: the moves («+ y - mueven
+    días hábiles», «Ningún movimiento deja trabajo en sábado»), the plan finish («5 wd
+    spare») and sizes. Sizes are PLAN-A batch 4.
+  - incB3 converts the moves (the keys and the cascade), the plan-finish gap and the move
+    message's past-due amount. That amount sits on the same line as `ends A → B`.
+  - Countdown and age chips (`due +12d`, `3d late`, `done 4d ago`) tell elapsed time and
+    stay in calendar days.
+  - Link-overlap amounts on screen stay in calendar days. The cascade's push amount is
+    computed in working days for the move only.
+  - This keeps the re-baseline to the plan-finish surfaces and the move message. The
+    survey found 55 count sites in all (`incB3/survey.md`).
+  - To report to the owner at the batch end, as an interpretation.
+- **R-E1-7 — the weekend is fixed; the notice persists on the next save.**
+  - The weekend is fixed to Saturday and Sunday on every board. No reader of a stored
+    weekend exists until a dialog can set one (incB5).
+  - The notice is shown when a board with no `calendar` setting opens. The setting is set
+    in memory, and the board's next ordinary save stores it.
+  - Nothing is written on open, so the read-only paths stay read-only.
+- **R-E1-8 — typed dates are honoured.**
+  - The task dialog stores a typed Saturday as typed. The owner typed it.
+  - Only computed moves (the keys and the cascade) are held to working days.
+  - The editor's existing calendar-day deltas stay calendar deltas for the edited task.
+    Its dependents move by working days.
+- **R-E1-9 — the gap compares working days after taking each date back to a working day.**
+  - The finish and the due are each taken back to the last working day on or before them.
+    This is the engine's rule for a non-working deadline: "counts a non-working deadline
+    as the working day before it".
+  - So a Friday finish against a Sunday due is `on the due`, not `0 wd spare`.
+  - The unit is written `<N> wd`, with a space, as in variant A.
+  - The move message's past-due amount uses the same measure.
