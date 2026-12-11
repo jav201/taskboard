@@ -87,3 +87,36 @@
   - So a Friday finish against a Sunday due is `on the due`, not `0 wd spare`.
   - The unit is written `<N> wd`, with a space, as in variant A.
   - The move message's past-due amount uses the same measure.
+
+## incB4
+
+- **R-E1-10 — the holiday source is the `holidays` package, national level, observed days
+  included.**
+  - The owner chose the package and national holidays only.
+  - `country_holidays(code, years=…)` with no subdivision. Observed days are kept: an
+    observed day is the day the office closes, such as US Juneteenth observed on Friday
+    2027-06-18.
+  - Measured with 0.110: the 2027 counts are MX 7, US 15, DE 9, IN 18 and CZ 13.
+  - The floor `holidays>=0.110` goes into `pyproject.toml` and `requirements.txt`. Its one
+    dependency is `python-dateutil`.
+  - The package works offline; it computes the dates and reads nothing.
+- **R-E1-11 — a fixed year window.**
+  - Holidays are computed for today's year − 1 to today's year + 8 and cached. Five
+    countries over 8 years measure about 10 ms, and a render calls `board_calendar` per
+    band.
+  - Dates outside the window are weekends only, unless the board adds them.
+  - Rejected: auto-expanding package objects inside the frozen `Calendar`. That would be a
+    mutable member and breaks I-B3-1's `frozenset`.
+- **R-E1-12 — the setting is extended, read leniently, and bounded.**
+  - Keys beside `weekend` (I-B3-4): `countries` (codes), `add` and `drop` (ISO dates).
+  - An absent `countries` means MX and US, the owner's default. An empty list means none.
+  - Codes are exact and upper-case, limited to the five. Anything unreadable is ignored.
+  - At most 10 codes and 366 dates each are read. A hand-edited file is the input until
+    incB5.
+- **R-E1-13 — the notice names the default countries, and the stored setting carries
+  them.**
+  - Storing `countries` explicitly keeps the board's holidays fixed if the default ever
+    changes.
+  - The incB3 text is replaced within the same batch, so the owner never sees it.
+- **R-E1-14 — one import seat.** Only `dates.national_holidays` imports `holidays`. Every
+  other module reads `Calendar.holidays`.

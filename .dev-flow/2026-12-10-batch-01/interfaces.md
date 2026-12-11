@@ -68,3 +68,24 @@ def plan_finish_text(end: date | None, due: date | None, cal: Calendar) -> str: 
 ```
 
 `cal` is required. All three callers pass `project_calendar(board, project_id)`.
+
+## I-B4-1 — the calendar setting, incB4 keys (extends I-B3-4)
+
+```json
+{"weekend": [5, 6], "countries": ["MX", "US"], "add": ["2027-01-28"], "drop": ["2027-02-01"]}
+```
+
+- `countries`: codes among `MX`, `US`, `DE`, `IN`, `CZ`. Absent means MX and US; `[]`
+  means none.
+- `add` and `drop`: ISO dates.
+- Lenient and bounded (R-E1-12).
+- incB5's dialog writes these keys. incB6 adds per-step and per-project countries in task
+  and project `extra`, not here.
+
+## I-B4-2 — `taskboard/dates.py`
+
+```python
+def national_holidays(codes: tuple[str, ...], first_year: int, last_year: int) -> frozenset[date]: ...
+```
+
+The only importer of `holidays` (R-E1-14). Cached; unknown codes are ignored.
