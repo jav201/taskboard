@@ -39,14 +39,16 @@ from textual.widgets.option_list import Option
 from textual.widgets.text_area import TextAreaTheme
 
 from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITIES,
-                     Board, Project, Task, _new_id, city_names, dependents_chain,
+                     Board, Project, Task, _new_id, calendar_names, city_names,
+                     country_code, dependents_chain,
                      is_open, link_candidates, link_conflicts, loopers_of,
                      open_dependents, project_archive_refusal,
                      grab_clipboard_image, grab_clipboard_text, parse_iso,
                      stash_clipboard_text,
                      resolve_city, save_pil_image, templates)
 from .boards import clean_name, move_plan, move_project, peek_board, slug
-from .dates import DateWordError, read_date_word, refusal_notice
+from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, DateWordError, read_date_word,
+                    refusal_notice)
 from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
 from .keymap import KEY_STYLE, PRESENT_KEYS, key_line, palette_commands
@@ -848,6 +850,25 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         self.pen = None
         self._pen_at = None
 
+    def _project_hint(self, proj_value: str) -> Text:
+        """The `(project default: …)` hint for the current project select value
+        (LLR-5423.2, .3, .7, R-E1-27): the project's country name, else the
+        board's on-country names joined by ` + `, else `no national holidays`
+        (R-E1-28)."""
+        if proj_value and proj_value != NONE_VALUE:
+            proj = self.board.project_by_id(proj_value)
+            code = country_code(proj.extra.get("country")) if proj else None
+            if code:
+                return Text(f"(project default: {COUNTRY_NAMES[code]})")
+        return Text(f"(project default: Board — {calendar_names(self.board)})")
+
+    def on_select_changed(self, event: Select.Changed) -> None:
+        """R-E1-27 (LLR-5423.7): a `#f-project` change rewrites the
+        `(project default: …)` hint at once to the new project's default."""
+        if event.select.id != "f-project":
+            return
+        self.query_one("#team-hint", Label).update(self._project_hint(str(event.value)))
+
     def compose(self) -> ComposeResult:
         # Full screen (owner verdict 2026-09-30, variant C of the edit round):
         # the notes are the work, so they get the screen; every other control
@@ -859,6 +880,10 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
             (Text(p.name), p.id) for p in self.board.projects
         ]
         proj_value = t.project_id if (t and t.project_id) else NONE_VALUE
+        team_options = [(Text("Default"), NONE_VALUE)] + [
+            (Text(name), code) for code, name in COUNTRY_NAMES.items()
+        ]
+        team_value = (country_code(t.extra.get("country")) if t else None) or NONE_VALUE
         phases = self.board.phases
         with Vertical(id="task-box"):
             with Horizontal(id="task-head"):
@@ -878,6 +903,9 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                 with Horizontal(id="task-chips-what"):
                     yield Select(proj_options, value=proj_value, allow_blank=False,
                                  id="f-project")
+                    yield Select(team_options, value=team_value, allow_blank=False,
+                                 id="f-team")
+                    yield Label(self._project_hint(proj_value), id="team-hint")
                     yield Select([(Text(p), p) for p in phases],
                                  value=(t.phase if (t and t.phase in phases) else phases[0]),
                                  allow_blank=False, id="f-phase")
@@ -1398,6 +1426,7 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
             "notes": self.query_one("#f-notes", TextArea).text.strip(),
             "urls": urls,
             "images": self._lines("f-images"),   # local paths valid at entry (no filter)
+            "country": country_code(self._val("f-team")),   # the code, or None for Default
         }
         # the class (batch 2026-10-24-batch-01): written only when the operator
         # CHANGED the Select — an untouched edit keeps the task's mark (an id
@@ -1418,12 +1447,19 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                 Binding("ctrl+e", "pick_emoji", "Emoji", priority=True),
                 *FORM_KEYS, *DATE_KEYS]
 
-    def __init__(self, project: Project | None = None):
+    def __init__(self, project: Project | None = None, board_hint: str | None = None):
         super().__init__()
         self.project = project
+        # the caller-computed `calendar_names(board)` (R-E3-7, I-C3-2): the
+        # `(board: …)` hint's names part, or `no national holidays` when none on.
+        self.board_hint = board_hint or ""
 
     def compose(self) -> ComposeResult:
         p = self.project
+        team_options = [(Text("Board"), NONE_VALUE)] + [
+            (Text(name), code) for code, name in COUNTRY_NAMES.items()
+        ]
+        team_value = (country_code(p.extra.get("country")) if p else None) or NONE_VALUE
         with VerticalScroll(id="modal-box", classes="modal"):
             yield Label(("[b]Edit project[/b]" if p else "[b]New project[/b]")
                         + "  [dim]· ctrl+e emoji[/dim]", classes="modal-title")
@@ -1451,6 +1487,13 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                     yield Input(value=(p.due_date or "" if p else ""), placeholder="optional",
                                 id="f-due", classes="date-input")
                     yield Button("📅", id="cal-f-due", classes="cal-btn")
+            # the team's default country (incC3, R-E1-17): `Board` + the five
+            # names, and the caller-computed `(board: …)` hint (R-E3-7).
+            with Horizontal():
+                yield Label("Team")
+                yield Select(team_options, value=team_value, allow_blank=False,
+                             id="f-team")
+            yield Label(Text(f"(board: {self.board_hint})"), id="board-hint")
             # the linked-dates rule lives OUTSIDE the pinned `.modal-grid` so the
             # grid's cell geometry (test_details_grid TC-411) is untouched.
             stored = p.extra.get("date_links") if p else None
@@ -1497,6 +1540,7 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
             "start_date": start_date,
             "due_date": due_date,
             "date_links": self._val("f-date-links"),
+            "country": country_code(self._val("f-team")),   # the code, or None for Board
         }
         self.dismiss(data)
 
@@ -1587,7 +1631,7 @@ class ProjectPicker(ModalScreen[None]):
         proj = self._current()
         if proj is None:
             return
-        self.app.push_screen(ProjectModal(proj),
+        self.app.push_screen(ProjectModal(proj, board_hint=calendar_names(self.board)),
                              lambda data, p=proj: self._on_edited(p, data))
 
     def _on_edited(self, proj: Project, data: dict | None) -> None:
@@ -1596,6 +1640,12 @@ class ProjectPicker(ModalScreen[None]):
         for k, v in data.items():
             if k == "date_links":
                 proj.extra["date_links"] = v
+                continue
+            if k == "country":           # the code, or None for Board (R-E1-14)
+                if v is not None:
+                    proj.extra["country"] = v
+                else:
+                    proj.extra.pop("country", None)
                 continue
             setattr(proj, k, v)
         self.board.save()

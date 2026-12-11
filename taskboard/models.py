@@ -23,7 +23,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import history
-from .dates import (Calendar, add_workdays, first_workday_after,
+from .dates import (COUNTRY_NAMES, Calendar, add_workdays, first_workday_after,
                     last_workday_on_or_before, national_holidays,
                     workdays_between)
 
@@ -2280,16 +2280,80 @@ def calendar_setting(old, countries: tuple[str, ...], add: tuple[date, ...],
     return setting
 
 
+def country_code(raw) -> str | None:
+    """The lenient country reader (I-C3-1, LLR-5421.1-.3): `raw` only when it is
+    exactly one of `HOLIDAY_CODES` (`MX`, `US`, `DE`, `IN`, `CZ`), else `None`,
+    never raising. A non-string, a string of another case, a control character,
+    the empty string or any length all read `None`."""
+    return raw if raw in HOLIDAY_CODES else None
+
+
+@lru_cache(maxsize=None)
+def _country_calendar(code: str, year: int) -> Calendar:
+    """One country's own working-day calendar (I-C3-1, LLR-5422.3/.4): the fixed
+    weekend {5, 6} plus that ONE country's national holidays, observed days
+    included, over the year window `year - 1 .. year + 8` (the same window
+    `board_calendar` uses). The board's own `add`/`drop` dates never enter it
+    (R-E1-15). `year` is threaded by the resolvers from one `models.date` read
+    (R-E3-9)."""
+    return Calendar(holidays=national_holidays((code,), year - 1, year + 8))
+
+
+def effective_country(board: Board, task: Task) -> str | None:
+    """The task's effective country (I-C3-1, R-E3-8): its own code, else its
+    project's default, else `None` — never the board's on codes. The gantt slot
+    and the per-row shading read it (LLR-5425.1, .3)."""
+    code = country_code(task.extra.get("country"))
+    if code is not None:
+        return code
+    proj = board.project_by_id(task.project_id)
+    return country_code(proj.extra.get("country")) if proj is not None else None
+
+
+def calendar_names(board: Board) -> str:
+    """The board's on country names, joined by ` + ` in `HOLIDAY_CODES` order, or
+    `no national holidays` when none is on (I-C3-2, R-E3-7). The dialogs' hints
+    read it (LLR-5423.3, LLR-5424.2)."""
+    settings = getattr(board, "settings", None)
+    setting = settings.get("calendar") if isinstance(settings, dict) else None
+    codes = _calendar_codes(setting.get("countries")) if isinstance(setting, dict) else ("MX", "US")
+    on = [c for c in HOLIDAY_CODES if c in codes]
+    if not on:
+        return "no national holidays"
+    return " + ".join(COUNTRY_NAMES[c] for c in on)
+
+
 def task_calendar(board: Board, task: Task) -> Calendar:
-    """The calendar that measures and moves `task` (R-E3-9). incB3: the board's.
-    The per-step team calendar (incB6) will return the step's, else its
-    project's, else the board's."""
+    """The calendar that measures and moves `task` (I-C3-1, LLR-5422.1/.4,
+    LLR-5426.1/.2). incC3: the task's own country -> that country's calendar,
+    else its project's -> that country's, else the board's. Today is read once
+    through the module's `date` seam and its year threaded to
+    `_country_calendar` (R-E3-9); the moves (`action_due_bump`, `plan_move`)
+    already read this seam (R-E1-20), so they follow the country with no further
+    change."""
+    year = date.today().year
+    code = country_code(task.extra.get("country"))
+    if code is not None:
+        return _country_calendar(code, year)
+    proj = board.project_by_id(task.project_id)
+    if proj is not None:
+        pcode = country_code(proj.extra.get("country"))
+        if pcode is not None:
+            return _country_calendar(pcode, year)
     return board_calendar(board)
 
 
 def project_calendar(board: Board, project_id: str | None) -> Calendar:
-    """The calendar for a project's measures (the plan-finish gap). incB3: the
-    board's; incB6 narrows it to the project's own."""
+    """The calendar for a project's measures (I-C3-1, LLR-5422.2). incC3: the
+    project's own country -> that country's calendar, else the board's; the
+    same single-year `models.date` read threaded to `_country_calendar`
+    (R-E3-9)."""
+    year = date.today().year
+    proj = board.project_by_id(project_id)
+    if proj is not None:
+        code = country_code(proj.extra.get("country"))
+        if code is not None:
+            return _country_calendar(code, year)
     return board_calendar(board)
 
 

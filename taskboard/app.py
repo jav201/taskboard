@@ -32,7 +32,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, attach_images, dump_note, ent
 from .suggest import bars, corpus, options, suggest
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task,
-                     archive_refusal, board_calendar, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
+                     archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
@@ -4857,7 +4857,10 @@ class TaskboardApp(App):
         if not data:
             return
         want = data.pop("milestone", False)
+        country = data.pop("country", None)   # the code, or None for Default (R-E1-14)
         task = Task(**data)
+        if country is not None:
+            task.extra["country"] = country
         self._apply_editor_milestone(task, want)
         self.board.add_task(task)
         self.selected_task_id = task.id
@@ -4888,6 +4891,11 @@ class TaskboardApp(App):
         waiting = waiting_ids(self.board)
         archive = data.pop("archived", None)
         want = data.pop("milestone", None)
+        country = data.pop("country", None)   # the code, or None for Default (R-E1-14)
+        if country is not None:
+            task.extra["country"] = country
+        else:
+            task.extra.pop("country", None)
         prior_start, was_milestone = task.start_date, task.milestone
         old_start, old_due = task.start_date, task.due_date
         new_start = data.pop("start_date", old_start)
@@ -5104,15 +5112,19 @@ class TaskboardApp(App):
 
     # ---- project -----------------------------------------------------------
     def action_add_project(self) -> None:
-        self.push_screen(ProjectModal(), self._on_project_added)
+        self.push_screen(ProjectModal(board_hint=calendar_names(self.board)),
+                         self._on_project_added)
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:
             return
         date_links = data.pop("date_links", None)
+        country = data.pop("country", None)   # the code, or None for Board (R-E1-14)
         proj = Project(**data)
         if date_links:
             proj.extra["date_links"] = date_links
+        if country is not None:
+            proj.extra["country"] = country
         self.board.add_project(proj)
         self.refresh_view()
 

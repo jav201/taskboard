@@ -35,9 +35,9 @@ from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar,
                     last_workday_on_or_before, national_holidays, workdays_between)
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
-                     board_calendar, counter_days, counter_mode, critical_chain, days_in_phase, is_open, link_conflicts, link_marks,
+                     board_calendar, counter_days, counter_mode, critical_chain, days_in_phase, effective_country, is_open, link_conflicts, link_marks,
                      open_predecessors, parse_iso, present_order, project_calendar, project_end,
-                     unblocks_count, _md)
+                     task_calendar, unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
 from .wave import DOT_ROWS, Bitmap, load_curve
 
@@ -3721,7 +3721,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     sel = board.task_by_id(selected_id) if selected_id else None
     drawn: set[str] = set()
 
-    def row(label: str, gut: str, cells: list[tuple[str, str]], chip: str) -> str:
+    def row(label: str, gut: str, cells: list[tuple[str, str]], chip: str,
+            weekends: frozenset[int] = weekends) -> str:
         if any(g in (OFF_LEFT, OFF_RIGHT) for g, _ in cells):
             drawn.add("beyond")
         out = _pad(label, label_w) + gut + _gantt_field(cells, ax, guides, weekends)
@@ -3807,6 +3808,18 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
         if g.lane and g.unfolded and g.rows:
             lane_by_stop[g.rows[0].id] = g.lane
 
+    # incC3 (LLR-5425.1, R-E3-8, R-E3-10): the 3-cell country slot appears only
+    # when some DRAWN task row has an effective country — every task row the frame
+    # builds before the window is cut to the screen, so scrolling never toggles it.
+    # A lane stop draws the lane row, which takes no slot (R-E1-29).
+    slot_on = any(lane_by_stop.get(t.id) is None and effective_country(board, t)
+                  for g in groups if g.unfolded
+                  for t in g.rows)
+
+    def slot(code: str | None) -> str:
+        # the 3-cell slot: `<code> ` for a country, `·  ` (dot + two spaces) for none.
+        return c(code, "mut") + " " if code else c("·", "dim") + "  "
+
     def task_row(t: Task) -> str:
         lane = lane_by_stop.get(t.id)
         if lane is not None:
@@ -3824,29 +3837,35 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
             return row(gantt_lane_label(lane, selected_id, board, ax, today, label_w),
                        " ", gantt_milestone_row(lane, selected_id, board, ax, today),
                        chip)
+        code = effective_country(board, t)   # own -> project -> none (R-E3-8)
+        wk = ax.weekends(task_calendar(board, t)) if code else weekends
+        prefix = slot(code) if slot_on else ""
+        slot_w = 3 if slot_on else 0         # the title sheds 3 cells for the slot
         mark = gantt_dep_mark(t, board, chain)
         if "↳" in mark:
             drawn.add("early" if HEX["over"] in mark else "waits")
         if t.milestone:            # one date, no bar (M-1, LLR-602.2)
             glyph, style, _chip = milestone_mark(t, board, today)
             drawn.add("reached" if board.is_done(t) else "milestone")
-            title = title_markup(t, label_w - 4, t.id == selected_id)
+            title = title_markup(t, label_w - 4 - slot_w, t.id == selected_id)
             if board.is_done(t):           # reached: the label goes quiet too (M-1)
                 title = c(title, "reached")
-            label = " " + c(glyph, style) + " " + title + " "
+            label = prefix + " " + c(glyph, style) + " " + title + " "
             return row(label, mark, gantt_milestone_cells(t, board, ax, today),
-                       gantt_milestone_chip(t, board, today, chip_w))
-        label = "  " + title_markup(t, label_w - 3, t.id == selected_id) + " "
+                       gantt_milestone_chip(t, board, today, chip_w), wk)
+        label = prefix + "  " + title_markup(t, label_w - 3 - slot_w,
+                                             t.id == selected_id) + " "
         if board.is_done(t):       # done but not archived: a quiet row, kept
-            label = ("  " + c(title_markup(t, label_w - 3, t.id == selected_id),
-                              "reached") + " ")
+            label = (prefix + "  " + c(title_markup(t, label_w - 3 - slot_w,
+                                                    t.id == selected_id),
+                                       "reached") + " ")
             return row(label, mark, _gantt_done_bar(t, board, ax),
-                       c(fit("✓", chip_w, "right"), "reached") if chip_w else "")
+                       c(fit("✓", chip_w, "right"), "reached") if chip_w else "", wk)
         cells = _gantt_bar(t, board, ax, chain, tick)
         if any(tone == "crit" for _, tone in cells):
             drawn.add("crit")
         return row(label, mark, cells, gantt_due_chip(t.due_date, today, chip_w,
-                                                     board, task=t))
+                                                     board, task=t), wk)
 
     rows: list[tuple[str, str | None]] = []
     sel_g = next((i for i, g in enumerate(groups) if g.unfolded
