@@ -27,13 +27,18 @@ URLs or waits calls these, never a copy.
 - `undo_append(entry, live, folder) -> UndoOutcome`.
 - A kept record is the shipped eight keys plus, read leniently (R-E3-3), the optional keys:
   - `kind`: `"dump"` | `"append"`, default `"dump"`;
-  - `appended`: `{"block": non-empty str, "urls": [...], "images": [...]}`;
+  - `appended`: `{"block": non-empty str, "urls": [...], "images": [...], "sources": [...]}`
+    (R-E5-2: `images` the destination names under `images/<task id>/`, `sources` the pad names
+    they came from, paired by position; a record without `sources` is an older append and reads
+    each source as its image name);
   - `blocked_before`: bool (R-E3-4);
   - `urls`: a list.
 - An append record's `title` is the task's, and its `project` is the project's name or
   `no project`.
 - Tasks are scored in their own corpus (R-E3-8). A task id outside `[A-Za-z0-9_-]{1,64}` is never
-  a target (R-E3-6).
+  a target (R-E3-6). The pattern is written twice on purpose: `inbox.ID_RE` owns the record's rule
+  and `suggest.ID_RE` repeats its text because `suggest` imports no taskboard module (E5-D2-8);
+  the two texts are kept equal, and the pad offers no task the append would refuse.
 - Users:
   - incD3, a waiting note filed by append sets `blocked` on the existing task, and the record
     stores that (R-E1-34);
@@ -41,7 +46,8 @@ URLs or waits calls these, never a copy.
 
 ## I-D2-2 — the option identity (`taskboard/app.py`, incD2)
 - `CaptureView._key(opt)` gives one key per option.
-- A task option is the hit with `task_id` set; a project option has `task_id` `None`.
+- A task option is the hit with `task_id` set; a project option's `task_id` is falsy (`""`), as
+  `suggest.Doc` writes it (E5-D2-6; `_key` tests truthiness).
 - Users: incD3 (the `then →` line), incD4 (the counts by chosen destination, R-E1-43).
 
 ## I-D3-1 — `wait_of(text) -> tuple[str, str] | None` and `wait_target(line) -> str | None` (`taskboard/inbox.py`, incD3)

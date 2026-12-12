@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from pathlib import Path
@@ -701,8 +702,12 @@ def test_TC_5751_images_go_to_the_task(tmp_path):
     (folder / EX["existing_folder"]["first"]).write_bytes(
         EX["existing_folder"]["old_bytes"].encode("utf-8"))
     out1 = do_append(s2, tid, EX["append_images"]["note"])
+    assert out1.ok, out1.notice
+    # R-E5-2 removes the pad copy once the filing succeeds; a second filing
+    # starts from its own copy of the image
+    png(s2["pad"] / name, data)
     out2 = do_append(s2, tid, EX["append_images"]["note"])
-    assert out1.ok and out2.ok, (out1.notice, out2.notice)
+    assert out2.ok, out2.notice
     names = [Path(p).name for p in reload_board(s2).task_by_id(tid).images]
     # the pre-existing api.png is the board's own file, not one of the task's two copies
     assert names == [EX["existing_folder"]["second"], EX["existing_folder"]["third"]]
@@ -801,10 +806,9 @@ async def test_TC_5755_the_toast_text(home):
         await pilot.pause(0.2)
         assert fx.notified(app, EX["portal_append"]["toast"]), fx.messages(app)
 
-    # the case's counts (1 line, 1 link) need a note that scores a task: the
-    # example's note names none, so the task's own title and a URL-only line
-    # build the same 1/1 block against `Reindexado`.
-    single = EX["append_urls"]["task"] + "\n" + EX["append_urls"]["urls"][0]
+    # the case's counts (1 line, 1 link): the example's note hits `Reindexado`
+    # (its title plus a URL-only line, E5-D2-4)
+    single = EX["single_counts"]["note"]
     async with capture(home, pad=single, boards=two) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
@@ -949,7 +953,7 @@ def test_TC_5765_the_failure_notices(tmp_path, monkeypatch):
     assert out.notice == EX["notices"]["outer_os_error"], out.notice
     assert before_of(s) == was
 
-    # /1b a save failure on the OPEN board restores the task in memory
+    # /1b a save failure on the OPEN board (its atomic save) restores the task in memory
     s = s_boards(tmp_path / "open")
     open_title = EX["append"]["target_title"]
     open_tid = task_spec(open_title)["id"]
@@ -958,7 +962,7 @@ def test_TC_5765_the_failure_notices(tmp_path, monkeypatch):
     with monkeypatch.context() as m:
         def no_save(self):
             raise OSError("disk full")
-        m.setattr(Board, "save", no_save)
+        m.setattr(Board, "save_atomic", no_save)
         out = do_append(s, open_tid, note, "Trabajo", live=True)
     assert out.ok is False, out
     assert out.notice == EX["notices"]["save_failed"].replace("Casa", "Trabajo")
@@ -1324,4 +1328,222 @@ def test_TC_5769_a_hostile_task_id_is_no_target():
                if t.title not in EX["hostile_id"]["task_titles"])
     for name in EX["hostile_id"]["skipped_ids"]:
         assert name not in "\n".join(row_of(h) for h in got)
+
+
+# --------------------------------------------------------------------------- #
+# E5 fixes — the review's rulings, test first (R-E5-2, R-E5-3, R-E5-4, the
+# MINORs that change behaviour)
+# --------------------------------------------------------------------------- #
+def test_TC_5771_a_colliding_image_is_filed_under_its_new_name(tmp_path):
+    """TC-5771 (R-E5-2, E5-D2-1): the task folder already holds `api.png`, so the
+    filing copies the note's image as `api (2).png` — the block keeps no `img:`
+    line for it (it moved), the pad's `api.png` is gone after the filing, the
+    record's `appended.images` holds the destination name and `appended.sources`
+    the note's, and the undo brings the file back under the pad's `api.png` once.
+    NC: keep the destination name where the source name belongs."""
+    title = EX["append"]["target_title"]
+    tid = task_spec(title)["id"]
+    note = EX["append_images"]["note"]
+    name = EX["append_images"]["image_names"][0]
+    data = EX["append_images"]["file_bytes"].encode("latin-1")
+    old = EX["existing_folder"]["old_bytes"].encode("utf-8")
+    s = s_boards(tmp_path / "collision")
+    png(s["pad"] / name, data)
+    folder = s["paths"]["Trabajo"].parent / "images" / tid
+    folder.mkdir(parents=True)
+    (folder / EX["existing_folder"]["first"]).write_bytes(old)
+
+    out = do_append(s, tid, note)
+    assert out.ok, out.notice
+    # the moved image leaves no `img:` line in the appended block
+    assert "img:" not in out.block, out.block
+    assert out.block == "\n".join([EX["separator"], "Pipeline nocturno"])
+    assert not (s["pad"] / name).exists(), "the pad copy was not removed"
+
+    task = reload_board(s).task_by_id(tid)
+    assert [Path(p).name for p in task.images] == [EX["existing_folder"]["second"]]
+    assert (folder / EX["existing_folder"]["first"]).read_bytes() == old
+    assert (folder / EX["existing_folder"]["second"]).read_bytes() == data
+
+    record = entry_of(out, note, s)
+    assert record["appended"]["images"] == [EX["existing_folder"]["second"]]
+    assert record["appended"]["sources"] == [name]
+
+    und = do_undo(record, s)
+    assert und.state == "undone", und
+    assert und.note_text == note
+    assert sorted(p.name for p in s["pad"].iterdir()) == [name]
+    assert (s["pad"] / name).read_bytes() == data
+    assert not (folder / EX["existing_folder"]["second"]).exists()
+    assert reload_board(s).task_by_id(tid).images == []
+    # the old board file is the task's own; the filing never touched it
+    assert (folder / EX["existing_folder"]["first"]).read_bytes() == old
+    assert EX["existing_folder"]["nothing_overwritten"] is True
+
+
+def test_TC_5772_a_linked_images_folder_refuses(tmp_path):
+    """TC-5772 (R-E5-3, E5-D2-2): a symlinked `images/<task id>/` and a symlinked
+    `images/` each refuse the filing before any write, with the link notice
+    ending `— nothing filed.`; nothing is created or copied anywhere, the pad
+    copy stays and the board file is byte-identical. NC: follow the link."""
+    tid = task_spec(EX["append"]["target_title"])["id"]
+    note = EX["append_images"]["note"]
+    name = EX["append_images"]["image_names"][0]
+    data = EX["append_images"]["file_bytes"].encode("latin-1")
+
+    def link_or_skip(src: Path, dst: Path):
+        try:
+            os.symlink(src, dst, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:      # Windows without the right
+            pytest.skip(f"cannot create a symlink here: {exc}")
+
+    # a symlinked images/<task id>/
+    s = s_boards(tmp_path / "task-link")
+    outside = tmp_path / "task-link" / "outside"
+    outside.mkdir(parents=True)
+    png(s["pad"] / name, data)
+    images = s["paths"]["Trabajo"].parent / "images"
+    images.mkdir()
+    link_or_skip(outside, images / tid)
+    before = s["paths"]["Trabajo"].read_bytes()
+    out = do_append(s, tid, note)
+    assert out.ok is False, out
+    assert out.notice == EX["notices"]["link_refused"], out.notice
+    assert out.notice.endswith("— nothing filed."), out.notice
+    assert list(outside.iterdir()) == [], "the append wrote through the link"
+    assert (images / tid).is_symlink()
+    assert (s["pad"] / name).exists(), "nothing filed, yet the pad copy moved"
+    assert s["paths"]["Trabajo"].read_bytes() == before
+
+    # a symlinked images/
+    s2 = s_boards(tmp_path / "root-link")
+    outside2 = tmp_path / "root-link" / "outside"
+    outside2.mkdir(parents=True)
+    png(s2["pad"] / name, data)
+    images2 = s2["paths"]["Trabajo"].parent / "images"
+    link_or_skip(outside2, images2)
+    before2 = s2["paths"]["Trabajo"].read_bytes()
+    out2 = do_append(s2, tid, note)
+    assert out2.ok is False, out2
+    assert out2.notice == EX["notices"]["link_refused"], out2.notice
+    assert list(outside2.iterdir()) == [], "the append wrote through the link"
+    assert images2.is_symlink()
+    assert (s2["pad"] / name).exists()
+    assert s2["paths"]["Trabajo"].read_bytes() == before2
+
+    # the open board's path obeys the same rule
+    s3 = s_boards(tmp_path / "open-link")
+    outside3 = tmp_path / "open-link" / "outside"
+    outside3.mkdir(parents=True)
+    png(s3["pad"] / name, data)
+    images3 = s3["paths"]["Trabajo"].parent / "images"
+    images3.mkdir()
+    link_or_skip(outside3, images3 / tid)
+    before3 = s3["paths"]["Trabajo"].read_bytes()
+    out3 = do_append(s3, tid, note, "Trabajo", live=True)
+    assert out3.ok is False, out3
+    assert out3.notice == EX["notices"]["link_refused"], out3.notice
+    assert list(outside3.iterdir()) == [], "the open append wrote through the link"
+    assert (s3["pad"] / name).exists()
+    assert s3["paths"]["Trabajo"].read_bytes() == before3
+
+
+async def test_TC_5773_the_open_board_saves_atomically(home, monkeypatch):
+    """TC-5773 (R-E5-4, E5-D2-9): the open board's append saves through
+    `Board.save_atomic`; a save that fails leaves the in-memory task as it was,
+    writes no record, removes the copied image, keeps the board file's bytes and
+    shows the shipped write-failure notice. NC: the open board's `Board.save`
+    (the truncating write)."""
+    note = EX["append_images"]["note"]
+    name = EX["append_images"]["image_names"][0]
+    data = EX["append_images"]["file_bytes"].encode("latin-1")
+    tid = task_spec(EX["append"]["target_title"])["id"]
+    calls = {"save": 0, "atomic": 0}
+
+    async with capture(home, pad=note) as (app, pilot, p):
+        png(home / "inbox-images" / name, data)
+        before = p["paths"]["Trabajo"].read_bytes()
+        before_notes = app.board.task_by_id(tid).notes
+        before_images = list(app.board.task_by_id(tid).images)
+
+        def half_save(self):
+            calls["save"] += 1
+            raise OSError("disk full")
+
+        def fail_atomic(self):
+            calls["atomic"] += 1
+            raise OSError("disk full")
+
+        monkeypatch.setattr(Board, "save", half_save)
+        monkeypatch.setattr(Board, "save_atomic", fail_atomic)
+        await fx.press(pilot, "alt+d")
+        await pilot.pause(0.3)
+        assert calls["atomic"] == 1, f"the append did not use save_atomic: {calls}"
+        assert calls["save"] == 0, f"the append used the non-atomic save: {calls}"
+        assert fx.notified(app, EX["notices"]["save_failed"].replace("Casa", "Trabajo")), \
+            fx.messages(app)
+        task = app.board.task_by_id(tid)
+        assert task.notes == before_notes
+        assert task.images == before_images
+        assert p["paths"]["Trabajo"].read_bytes() == before, "the board file was truncated"
+        assert not (p["paths"]["Trabajo"].parent / "images" / tid / name).exists(), \
+            "a copied image was left behind"
+        assert note in fx.pad_of(app).text, "the note left the pad on a failed filing"
+        assert module("inbox").Inbox.load(home / "inbox.json").dumped == [], \
+            "a record was written for a failed filing"
+
+
+def test_TC_5774_undo_removes_the_exact_image_path(tmp_path):
+    """TC-5774 (MINOR E5-D2-3): the undo removes the image entry the filing
+    added, by its full path — a pre-existing entry in another folder with the
+    same basename stays. NC: match by basename (both entries go)."""
+    tid = task_spec(EX["append"]["target_title"])["id"]
+    note = EX["append_images"]["note"]
+    name = EX["append_images"]["image_names"][0]
+    data = EX["append_images"]["file_bytes"].encode("latin-1")
+    elsewhere = "/somewhere/else/api.png"
+    s = s_boards(tmp_path / "full-path")
+    png(s["pad"] / name, data)
+    board = reload_board(s)
+    board.task_by_id(tid).images = [elsewhere]
+    board.save()
+
+    out = do_append(s, tid, note)
+    assert out.ok, out.notice
+    assert sorted(Path(p).name for p in reload_board(s).task_by_id(tid).images) == \
+        sorted([Path(elsewhere).name, name])
+    und = do_undo(entry_of(out, note, s), s)
+    assert und.state == "undone", und
+    assert reload_board(s).task_by_id(tid).images == [elsewhere], \
+        "the undo removed a same-named entry in another folder"
+
+
+def test_TC_5775_a_lone_surrogate_title_is_dropped():
+    """TC-5775 (MINOR E5-D2-7): a lone surrogate in a task's title (and in its
+    project's name) is dropped where the document is built, so the hit's row
+    carries none and the paint's own UTF-8 encode never raises. NC: keep the
+    surrogate (the Rich paint raises `UnicodeEncodeError`)."""
+    raw_title = "Bad \ud800 title"
+    raw_project = "Pro\ud800ject"
+    board = mk_board(
+        [{"name": raw_project, "colour": "blue", "id": "p-sur"}],
+        [{"title": raw_title, "project": "p-sur", "phase": "Doing",
+          "notes": "los bordes", "id": "t-sur"}],
+        "boards/surrogate/board.json")
+    corpus = corpus_of([("Inbox", "sky", board)])
+    docs = list(docs_of(corpus))
+    assert docs
+    assert all("\ud800" not in (getattr(d, "task_title", "") or "") for d in docs)
+    assert all("\ud800" not in (getattr(d, "project_name", "") or "") for d in docs)
+    task_docs = [d for d in docs if getattr(d, "kind", None) == "task"]
+    assert task_docs and task_docs[0].task_title == "Bad  title", \
+        task_docs[0].task_title if task_docs else None
+
+    got = hits_in("bad title", corpus)
+    assert got, "the cleaned title no longer scores"
+    row = row_of(got[0])
+    assert "\ud800" not in row, repr(row)
+    row.encode("utf-8")            # the paint's own encode; a surrogate raises here
+    assert "Bad  title" in row, row
+
 

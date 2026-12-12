@@ -69,6 +69,18 @@ def fold(s: str) -> str:
                    if not unicodedata.combining(ch)).lower()
 
 
+def _doc_text(value: object) -> str:
+    """A document string with control characters and lone surrogates dropped
+    (E5-D2-7). The rule lives here because this module imports no taskboard
+    module: it mirrors `models.strip_controls` and also drops D800..DFFF, which
+    would make the Rich paint's own UTF-8 encode raise."""
+    if not isinstance(value, str):
+        return ""
+    return "".join(c for c in value
+                   if c in "\t\n" or 0x20 <= ord(c) < 0x7f
+                   or (ord(c) >= 0xa0 and not 0xd800 <= ord(c) <= 0xdfff))
+
+
 def stem(w: str) -> str:
     """Stem one word (LLR-4403.2): handles stay whole; a final ``ies`` becomes
     ``y`` when the word is longer than 4; a final ``s`` that is not ``ss`` is
@@ -171,28 +183,29 @@ def corpus(lanes: list[tuple[str, str, object | None, str]],
                 continue
             tf: Counter = Counter()
             left = DOC_CHARS                   # the per-document text budget (P-T-5)
-            piece = p.name[:left]
+            name = _doc_text(p.name)           # E5-D2-7: no lone surrogate is painted
+            piece = name[:left]
             left -= len(piece)
             for s, _w in words(piece):
                 tf[s] += W_NAME
             for t in board.tasks:
                 if t.project_id != p.id or t.archived:
                     continue
-                piece = t.title[:left]
+                piece = _doc_text(t.title)[:left]
                 left -= len(piece)
                 for s, _w in words(piece):
                     tf[s] += W_TITLE
-                piece = t.notes[:left]
+                piece = _doc_text(t.notes)[:left]
                 left -= len(piece)
                 for s, _w in words(piece):
                     tf[s] += W_PEOPLE if s.startswith("@") else W_NOTES
                 if t.milestone is True and t.mark and t.mark in marks:
-                    piece = marks[t.mark].name[:left]
+                    piece = _doc_text(marks[t.mark].name)[:left]
                     left -= len(piece)
                     for s, _w in words(piece):
                         tf[s] += W_MARK
             project_rows.append(("project", li, board_name, board_colour, board.path,
-                                 p.id, p.name, p.color, pi, "", "", tf))
+                                 p.id, name, p.color, pi, "", "", tf))
         for ti, t in enumerate(board.tasks):
             if t.archived or (board.phases and t.phase == board.phases[-1]):
                 continue                       # an open task only (R-E1-7)
@@ -201,17 +214,18 @@ def corpus(lanes: list[tuple[str, str, object | None, str]],
             p = next((x for x in board.projects if x.id == t.project_id), None)
             tf = Counter()
             left = DOC_CHARS
-            piece = t.title[:left]
+            title = _doc_text(t.title)         # E5-D2-7: no lone surrogate is painted
+            piece = title[:left]
             left -= len(piece)
             for s, _w in words(piece):
                 tf[s] += W_TITLE
-            piece = t.notes[:left]
+            piece = _doc_text(t.notes)[:left]
             left -= len(piece)
             for s, _w in words(piece):
                 tf[s] += W_PEOPLE if s.startswith("@") else W_NOTES
             task_rows.append(("task", li, board_name, board_colour, board.path,
-                              p.id if p else "", p.name if p else "",
-                              p.color if p else "", ti, t.id, t.title, tf))
+                              p.id if p else "", _doc_text(p.name) if p else "",
+                              p.color if p else "", ti, t.id, title, tf))
     docs, idf = _built(project_rows)
     task_docs, task_idf = _built(task_rows)
     return Corpus(docs, idf, task_docs, task_idf)

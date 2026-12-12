@@ -70,6 +70,7 @@ with an assertion where the base behaves differently.
 | LLR-5511.6/1 | hostile_id.task_titles | test_TC_5769_a_hostile_task_id_is_no_target | full |
 | LLR-5511.6/2 | hostile_id.offered | test_TC_5769_a_hostile_task_id_is_no_target | full |
 | LLR-5511.6/3 | hostile_id.id_ok_escaped | test_TC_5769_a_hostile_task_id_is_no_target | full |
+| LLR-5511.7/1 | — | test_TC_5775_a_lone_surrogate_title_is_dropped | full |
 | LLR-5512.1/1 | task_beats_project.destination_row | test_TC_5746_a_task_hit_reads_add_to | full |
 | LLR-5512.1/2 | task_beats_project.or_row | test_TC_5746_a_task_hit_reads_add_to | full |
 | LLR-5512.1/3 | standalone_case.rows[0] | test_TC_5746_a_task_hit_reads_add_to | full |
@@ -116,6 +117,17 @@ with an assertion where the base behaves differently.
 | LLR-5513.12/1 | missing_image.block | test_TC_5770_a_missing_image_is_reported | full |
 | LLR-5513.12/2 | missing_image.images_after | test_TC_5770_a_missing_image_is_reported | full |
 | LLR-5513.12/3 | missing_image.notice | test_TC_5770_a_missing_image_is_reported | full |
+| LLR-5513.13/1 | existing_folder.second | test_TC_5771_a_colliding_image_is_filed_under_its_new_name | full |
+| LLR-5513.13/2 | — (the block) | test_TC_5771_a_colliding_image_is_filed_under_its_new_name | full |
+| LLR-5513.13/3 | — (the pad copy) | test_TC_5771_a_colliding_image_is_filed_under_its_new_name | full |
+| LLR-5513.13/4 | — (appended.sources) | test_TC_5771_a_colliding_image_is_filed_under_its_new_name | full |
+| LLR-5513.14/1 | notices.link_refused | test_TC_5772_a_linked_images_folder_refuses | full |
+| LLR-5513.14/2 | notices.link_refused | test_TC_5772_a_linked_images_folder_refuses | full |
+| LLR-5513.15/1 | notices.save_failed | test_TC_5773_the_open_board_saves_atomically | full |
+| LLR-5513.15/2 | — (the in-memory task) | test_TC_5773_the_open_board_saves_atomically | full |
+| LLR-5513.15/3 | — (the board file) | test_TC_5773_the_open_board_saves_atomically | full |
+| LLR-5513.15/4 | — (the copied image) | test_TC_5773_the_open_board_saves_atomically | full |
+| LLR-5513.15/5 | — (the record) | test_TC_5773_the_open_board_saves_atomically | full |
 | LLR-5514.1/1 | undo.notes_after_undo | test_TC_5758_undo_removes_the_block | full |
 | LLR-5514.1/2 | undo.intact_ends_with_block | test_TC_5758_undo_removes_the_block | full |
 | LLR-5514.1/3 | tail_case.notes_after_undo | test_TC_5758_undo_removes_the_block | full |
@@ -130,22 +142,24 @@ with an assertion where the base behaves differently.
 | LLR-5514.5/2 | undo.edited_ends_with_block | test_TC_5762_an_edited_task_refuses | full |
 | LLR-5514.5/3 | notices.changed | test_TC_5762_an_edited_task_refuses | full |
 | LLR-5514.6/1 | notices.nothing_to_undo | test_TC_5763_a_malformed_record_undoes_nothing | full |
-| LLR-5514.6/2 | notices.nothing_to_undo | test_TC_5763_a_malformed_record_undoes_nothing | full |
+| LLR-5514.6/2 | notices.nothing_to_undo | test_TC_5763_a_malformed_record_undoes_nothing | partial |
 | LLR-5514.6/3 | record.empty_block_rejected | test_TC_5763_a_malformed_record_undoes_nothing | full |
 | LLR-5514.6/4 | record.old_eight_key_accepted_by_lenient | test_TC_5763_a_malformed_record_undoes_nothing | full |
-| LLR-5514.7/1 | undo_images.renames | test_TC_5767_undo_moves_the_images_back | full |
+| LLR-5514.7/1 | undo_images.renames | test_TC_5767_undo_moves_the_images_back | partial |
 | LLR-5514.7/2 | undo_images.pad_copy_present | test_TC_5767_undo_moves_the_images_back | full |
 | LLR-5514.7/3 | undo_images.board_copy_present | test_TC_5767_undo_moves_the_images_back | full |
 | LLR-5514.8/1 | notices.undo_gone | test_TC_5768_undo_when_the_task_is_gone | full |
 | LLR-5514.8/2 | append.note | test_TC_5768_undo_when_the_task_is_gone | full |
 | LLR-5514.8/3 | — | test_TC_5768_undo_when_the_task_is_gone | full |
-| LLR-5515.1/1 | notices.gone | test_TC_5764_a_gone_target_refuses | full |
-| LLR-5515.1/2 | notices.gone | test_TC_5764_a_gone_target_refuses | full |
+| LLR-5514.9/1 | — (the exact path) | test_TC_5774_undo_removes_the_exact_image_path | full |
+| LLR-5514.9/2 | existing_folder.second | test_TC_5771_a_colliding_image_is_filed_under_its_new_name | full |
+| LLR-5515.1/1 | notices.gone | test_TC_5764_a_gone_target_refuses | partial |
+| LLR-5515.1/2 | notices.gone | test_TC_5764_a_gone_target_refuses | partial |
 | LLR-5515.1/3 | — | test_TC_5764_a_gone_target_refuses | full |
 | LLR-5515.1/4 | — | test_TC_5764_a_gone_target_refuses | full |
-| LLR-5515.1/5 | other_board.done_notice | test_TC_5764_a_gone_target_refuses | full |
+| LLR-5515.1/5 | other_board.done_notice | test_TC_5764_a_gone_target_refuses | partial |
 | LLR-5515.1/6 | — | test_TC_5764_a_gone_target_refuses | full |
-| LLR-5515.1/7 | hostile_id.refused_notice | test_TC_5764_a_gone_target_refuses | full |
+| LLR-5515.1/7 | hostile_id.refused_notice | test_TC_5764_a_gone_target_refuses | partial |
 | LLR-5515.1/8 | hostile_id.would_escape_images | test_TC_5764_a_gone_target_refuses | full |
 
 ## AT rows — what each black-box acceptance test drives
@@ -183,12 +197,15 @@ with an assertion where the base behaves differently.
 - **The appended text (TC-5749, TC-5756, AT-5511)** is asserted as the task's `notes` read back
   from the board file after the call. `append_empty` is the empty-notes case (the block alone) and
   `tail_case` the notes' tail, which the append never strips and the undo puts back.
-- **The images (TC-5751, TC-5759, TC-5767)** are asserted by name and by parent folder relative to
-  the board's own folder, never by an absolute path: the entry's path relative to the board's
-  parent is `append_images.image_after_suffix` (`images/t-pipeline-nocturno/api.png`), the file
-  holds the pad copy's bytes, and a folder already holding `api.png` gives `api (2).png` then
-  `api (3).png` with the old file's bytes untouched (R-E3-7). The pad's file is written by the
-  test into the pad's images folder before the append.
+- **The images (TC-5751, TC-5759, TC-5767, TC-5771, TC-5772)** are asserted by name and by parent
+  folder relative to the board's own folder, never by an absolute path: the entry's path relative
+  to the board's parent is `append_images.image_after_suffix` (`images/t-pipeline-nocturne/api.png`),
+  the file holds the pad copy's bytes, and a folder already holding `api.png` gives `api (2).png`
+  then `api (3).png` with the old file's bytes untouched (R-E3-7). The pad's file is written by the
+  test into the pad's images folder before the append. R-E5-2 removes the pad copy once the filing
+  succeeds, so TC-5751 writes the second filing's copy again; TC-5771 asserts the collision's block
+  (no `img:` line), the pad copy's removal, the record's `images`/`sources` pairing and the undo's
+  `api.png` restore; TC-5772 asserts both link arms refuse before any write.
 - **The URL cap (TC-5753)** builds the 51-line note from the example's own block lines and its
   `fifty_first` URL (the other 50 are the same URL with the number substituted), then asserts
   `note_urls`' 51, the task's 50, the 51st absent and its line still in the block.
@@ -216,8 +233,14 @@ with an assertion where the base behaves differently.
   is the shipped `Dumped <k> of <n> checked`.
 - **The singular counters (TC-5755)** are app-side (the toast is `_append`'s): the append (3
   lines, 0 links), the URL note (2, 2), the URL-only third line (2, 1), a 1/1 block and a
-  standalone target (`no project`). The 1/1 block is built from the task's own title and one URL —
-  the example's `single_counts` note names no task, so it would open the name field instead.
+  standalone target (`no project`). The 1/1 block is `single_counts.note` (`Reindexado` plus one
+  URL-only line), which hits `Reindexado` (E5-D2-4); the example is no longer substituted.
+- **The E5 rows (TC-5771 … TC-5775)** were added test-first: TC-5771 (the collision's block,
+  pad copy, record pairing and undo), TC-5772 (both link arms), TC-5773 (the open board's atomic
+  save), TC-5774 (the undo's full-path removal) and TC-5775 (the lone surrogate). Each was RED at
+  `f993f0f` and GREEN after the fix; TC-5751's second filing re-writes its pad copy because
+  R-E5-2 removes it after a success. E5-D2-5 re-marks `LLR-5514.6/2`, `LLR-5514.7/1` and
+  `LLR-5515.1/1,/2,/5,/7` `partial`: their tests do not assert every example the row names.
 - **The ATs' clock** is frozen at both modules an append reads — `inbox.datetime` (the
   separator's `<Mon D>`) and `app.datetime` (the record's `at`) — so the separator is `Dec 11`
   (`examples.json` `separator`).

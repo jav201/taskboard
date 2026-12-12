@@ -922,6 +922,7 @@
   "outer_os_error": "disk full",
   "save_failed": "Casa could not be saved: disk full — nothing filed.",
   "image_failed": "An image could not be moved: disk full — nothing filed.",
+  "link_refused": "An image could not be moved: a linked images folder — nothing filed.",
   "unreadable": "Casa's file cannot be read — nothing filed.",
   "undo_gone": "Pipeline nocturno is gone — the note is back in the pad."
  },
@@ -1002,11 +1003,11 @@
   }
  },
  "single_counts": {
-  "note": "Revisar el DNS\nhttps://dns.example.com",
+  "note": "Reindexado\nhttps://dns.example.com",
   "lines": 1,
   "links": 1,
   "lines_kept": [
-   "Revisar el DNS"
+   "Reindexado"
   ],
   "toast": "Added to Reindexado · Ingest de datos — 1 line, 1 link · alt+u undo",
   "portal_lines": 2,

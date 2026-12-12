@@ -971,7 +971,7 @@ def main() -> dict:
     }
 
     # -- 13. the singular counters (R-E1-26 b): one line, one link -----------
-    snote = "Revisar el DNS\nhttps://dns.example.com"
+    snote = "Reindexado\nhttps://dns.example.com"   # E5-D2-4: this note hits Reindexado
     o["single_counts"] = {
         "note": snote,
         "lines": len(note_lines(snote)),
@@ -1005,7 +1005,7 @@ def main() -> dict:
         ubase2 / "images" / target.id, ufolder2, ["gone.png"], True)
 
     # -- 15. the record shape: the ten keys, read leniently (R-E3-3) ---------
-    from taskboard.inbox import Inbox                          # noqa: E402
+    from taskboard.inbox import Inbox, LINK_REFUSAL           # noqa: E402
     old_eight = {"at": "2026-12-11T10:00:00", "text": "x", "task": "t-1",
                  "title": "T", "board": "/b/board.json", "project": "p-1",
                  "new_project": False, "images": []}
@@ -1035,6 +1035,7 @@ def main() -> dict:
     name, exc = "Casa", OSError("disk full")
     o["notices"]["save_failed"] = f"{name} could not be saved: {exc} — nothing filed."
     o["notices"]["image_failed"] = f"An image could not be moved: {exc} — nothing filed."
+    o["notices"]["link_refused"] = LINK_REFUSAL
     o["notices"]["unreadable"] = f"{name}'s file cannot be read — nothing filed."
     o["other_board"]["done_notice"] = f"{o['other_board']['hits'][0]['title']} is " \
                                       "no longer open — nothing filed."
