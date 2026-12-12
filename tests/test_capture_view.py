@@ -1514,16 +1514,19 @@ async def test_TC_4530_the_cursors_note_on_a_divider_is_the_one_above(home):
 
 
 def test_TC_4531_the_other_fields_stay_at_the_task_defaults(tmp_path, monkeypatch):
-    """TC-4531 (LLR-4404.31): a note holding a URL → priority normal, no dates, not archived, no
-    URLs, no links (5/5; milestone off, no mark). NC: the note's first URL copied into `urls`."""
+    """TC-4531 (LLR-4404.31, re-baselined by incD1's E3-incD1-4): a note holding a URL inside a
+    sentence → priority normal, no dates, not archived, no depends/milestone/mark, and the links
+    are exactly the sentence's URL (5/5). incD1 fills `urls` from the note's tokens; the shipped
+    "no links at all" reading is the NC."""
+    url = "https://example.com/spec"
     p, ids = s_dump(tmp_path, monkeypatch)
-    out = dump(target(p), "Vendor portal\nsee https://example.com/spec", p["F"], project_id="pm")
+    out = dump(target(p), f"Vendor portal\nsee {url}", p["F"], project_id="pm")
     assert out.ok
     t = out.task
     assert (t.priority, t.start_date, t.due_date, t.archived) == ("normal", None, None, False)
-    assert (t.urls, t.depends_on, t.milestone, t.mark) == ([], [], False, None)
+    assert (t.urls, t.depends_on, t.milestone, t.mark) == ([url], [], False, None)
     rec = fx.tasks_of(p["C"])[-1]
-    assert rec.get("urls") == [] and rec.get("depends_on") == []
+    assert rec.get("urls") == [url] and rec.get("depends_on") == []
 
 
 def test_TC_4532_a_dump_writes_one_birth_record(tmp_path, monkeypatch):
