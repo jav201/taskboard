@@ -26,9 +26,10 @@ from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
 from .marks import MARKS_NAME, Directory as MarksDirectory
-from .inbox import (INBOX_NAME, DumpTarget, Inbox, attach_images, dump_note, entry_for,
+from .inbox import (INBOX_NAME, DumpTarget, Inbox, append_entry_for,
+                    append_note, attach_images, dump_note, entry_for,
                     is_divider, note_at, note_count, note_parts, note_task, prune_dumped,
-                    undo_dump, with_note, without_note)
+                    undo_append, undo_dump, with_note, without_note)
 from .suggest import bars, corpus, options, suggest
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task,
@@ -1376,17 +1377,31 @@ class ReviewRow(NamedTuple):
 
 
 def hit_text(hit, width=None) -> Text:
-    """A project option as Rich `Text` pieces — never markup (Inc K,
-    LLR-4403.16, LLR-4409.4): the project name in its hue, the board name in
-    the board's hue, then the confidence cue. `None` is `+ new project`."""
+    """A choice's text as Rich `Text` pieces — never markup (Inc K,
+    LLR-4403.16, LLR-4409.4; incD2 R-E1-26, R-E1-27): `None` is
+    `+ new project`; a project is the project name in its hue, ` · `, the board
+    name in the board's hue, then the confidence cue; a task is `add to: ` in
+    the cue's hue, the task's title, ` · `, its project's name in the project's
+    hue (`no project` when it belongs to none), then the cue. A task row draws
+    no board chip. Truncated to `width`."""
     t = Text(no_wrap=True)
     if hit is None:
         t.append("+ new project", f"b {HEX['amber']}")
     else:
-        t.append(hit.doc.project_name, f"b {HEX.get(hit.doc.project_colour, HEX['sky'])}")
-        t.append(" · ", HEX["dim"])
-        t.append(hit.doc.board_name, board_hex(hit.doc.board_colour))
-        t.append(" " + bars(hit.score), HEX["accent"] if hit.score >= 0.16 else HEX["amber"])
+        doc = hit.doc
+        cue = HEX["accent"] if hit.score >= 0.16 else HEX["amber"]
+        if getattr(doc, "kind", "project") == "task":
+            t.append("add to: ", cue)
+            t.append(doc.task_title, HEX["ink"])
+            t.append(" · ", HEX["dim"])
+            t.append(doc.project_name or "no project",
+                     f"b {HEX.get(doc.project_colour, HEX['sky'])}")
+            t.append(" " + bars(hit.score), cue)
+        else:
+            t.append(doc.project_name, f"b {HEX.get(doc.project_colour, HEX['sky'])}")
+            t.append(" · ", HEX["dim"])
+            t.append(doc.board_name, board_hex(doc.board_colour))
+            t.append(" " + bars(hit.score), cue)
     if width is not None:
         t.truncate(width, overflow="ellipsis")
     return t
@@ -1725,11 +1740,16 @@ class CaptureView(Screen[None]):
         self._hits = {}
 
     def _key(self, opt):
-        """An option's identity (Inc K, ARCH-2): (board path, project id), or
-        the new-project sentinel for None — never an index."""
+        """An option's identity (Inc K, ARCH-2; incD2 R-E1-7): `(board path,
+        project id, task id)` for a task hit, `(board path, project id)` for a
+        project hit, or the new-project sentinel for None — never an index. The
+        task id is what lets two hits of one project be chosen one at a time."""
         if opt is None:
             return NEW_KEY
-        return (str(opt.doc.board_path), opt.doc.project_id)
+        doc = opt.doc
+        if getattr(doc, "task_id", ""):
+            return (str(doc.board_path), doc.project_id, doc.task_id)
+        return (str(doc.board_path), doc.project_id)
 
     def options_for(self, text):
         """A note's options, its hits computed at most once per distinct text
@@ -1948,7 +1968,9 @@ class CaptureView(Screen[None]):
 
     def dump_part(self, part, quiet=False, target=None, rebuild=True) -> bool:
         """The one dump path of `alt+d` and the review list's `d` (Inc K,
-        LLR-4404.29, LLR-4406.17): `target` is the review list's fixed option."""
+        LLR-4404.29, LLR-4406.17; incD2 R-E1-8, R-E1-32): `target` is the review
+        list's fixed option. A task option appends to that task (`_append`); a
+        project option or `+ new project` keeps the shipped path."""
         if note_task(part.text).title == "":
             self.notify("This note has no text line for a title.", title="Capture",
                         severity="warning", timeout=10, markup=False)
@@ -1959,8 +1981,80 @@ class CaptureView(Screen[None]):
                 return False
             self._open_field(part)
             return False
+        if getattr(ch.doc, "task_id", ""):
+            return self._append(part, ch, quiet, rebuild)
         return self._dump(part, ch.doc.board_path, ch.doc.board_name, ch.doc.project_id,
                           None, quiet, ch.doc.project_name, rebuild)
+
+    def _append(self, part, hit, quiet, rebuild=True) -> bool:
+        """The app-side append (incD2, I-D2-1, R-E1-8, HLR-5513).
+
+        Calls `append_note` with the hit's board and task id; a refusal shows its
+        notice verbatim, the not-open arm worded here from the hit's title (the
+        task may be gone, so the hit is the only place its title survives,
+        E3-incD2-3). On success the note leaves the pad, the append's record goes
+        to the store, the toast counts the block's lines minus the separator and
+        the URLs added, and a missing pad image shows the dump's notice. The
+        `rebuild` flag is forwarded, so the review list rebuilds once
+        (E3-incD2-17)."""
+        app = self.app
+        doc = hit.doc
+        board_path = Path(doc.board_path)
+        target = DumpTarget(board_path, doc.board_name,
+                            live=(app.board if board_path.resolve()
+                                  == Path(app.board.path).resolve() else None))
+        if self._timer is not None:
+            self._timer.stop()
+            self._timer = None
+        out = append_note(target, doc.task_id, part.text, app.inbox.images_dir)
+        if not out.ok:
+            notice = out.notice
+            if notice is None:
+                notice = f"{doc.task_title} is no longer open — nothing filed."
+            self.notify(notice, title="Capture", severity="warning", timeout=15,
+                        markup=False)
+            return False
+        pad = self._pad()
+        new, row = without_note(pad.text, part)
+        entry = append_entry_for(out, part.text, doc.board_path, datetime.now())
+        wrote_store = True
+        try:
+            res = app.inbox.write_pad(strip_controls(new), record=entry)
+        except OSError as e:
+            wrote_store = False
+            self._replace_pad(pad, new, row=row, col=0)
+            if self._timer is not None:
+                self._timer.stop()
+            self._timer = self.set_timer(1.0, self._idle)
+            self.notify(f"{out.title} · {doc.board_name} got the note, but inbox.json "
+                        f"could not be saved: {e} — it is retried at the next save.",
+                        title="Capture", severity="warning", timeout=30, markup=False)
+        else:
+            self._saved = res.pad
+            if res.pad != pad.text:
+                self._replace_pad(pad, res.pad, row=row, col=0)
+            if res.union:
+                self.notify("inbox.json changed in another window: its notes were merged "
+                            "into the pad.", title="Capture", severity="warning",
+                            timeout=15, markup=False)
+        if not quiet and wrote_store:
+            lines = len(out.block.split("\n")) - 1
+            links = len(out.urls)
+            line_word = "line" if lines == 1 else "lines"
+            link_word = "link" if links == 1 else "links"
+            self.notify(f"Added to {out.title} · {out.project_name} — {lines} "
+                        f"{line_word}, {links} {link_word} · alt+u undo",
+                        title="Capture", severity="information", timeout=10,
+                        markup=False)
+        if out.missing:
+            self.notify(f"{len(out.missing)} image(s) not found: {', '.join(out.missing)}",
+                        title="Capture", severity="warning", timeout=15, markup=False)
+        if target.live is not None:
+            app.refresh_view()
+        if rebuild:
+            self._rebuild_docs()
+        self._paint()
+        return True
 
     def _dump(self, part, path, board, project_id, new_name, quiet, project_name="",
               rebuild=True) -> bool:
@@ -2152,6 +2246,9 @@ class CaptureView(Screen[None]):
                         title="Capture", severity="warning", timeout=15, markup=False)
             return
         live = self.app.board if lane[2] is self.app.board else None
+        if entry.get("kind") == "append":
+            self._undo_append_entry(entry, live)
+            return
         out = undo_dump(entry, live, self.app.inbox.images_dir)
         board = self._where(entry["board"], entry["project"])[1]
         if out.state == "changed":
@@ -2186,14 +2283,68 @@ class CaptureView(Screen[None]):
                             "into the pad.", title="Capture", severity="warning",
                             timeout=15, markup=False)
         if out.state == "gone":
-            self.notify(f"{entry['title']} is no longer on {board}: the note is back in "
-                        f"the pad.", title="Capture", severity="warning", timeout=15,
+            self.notify(f"{entry['title']} is gone — the note is back in the pad.",
+                        title="Capture", severity="warning", timeout=15,
                         markup=False)
         else:
             self.notify(f"Undone: {entry['title']} left {board}; the note is back in the pad.",
                         title="Capture", severity="information", timeout=10, markup=False)
         if live is not None:
             self.app.refresh_view()
+        self._rebuild_docs()
+        self._paint()
+
+    def _undo_append_entry(self, entry, live) -> None:
+        """`alt+u` over an append record (incD2, R-E1-9, R-E1-25, R-E1-31,
+        E3-incD2-21): `undo_append` removes exactly what the filing added.
+
+        `changed` shows the refusal and puts the note back only; `gone` puts the
+        note back and says so; a record `Inbox._entry` rejected shows
+        `Nothing to undo.`; a failed board write shows the dump's notice. Every
+        arm that puts the note back drops the record from the store."""
+        app = self.app
+        board = self._where(entry["board"], entry["project"])[1]
+        out = undo_append(entry, live, app.inbox.images_dir)
+        if out.state == "failed":
+            if out.notice is None:
+                self.notify("Nothing to undo.", title="Capture", severity="warning",
+                            timeout=10, markup=False)
+            else:
+                self.notify(f"{board} could not be changed: {out.notice} "
+                            "— nothing undone.", title="Capture", severity="warning",
+                            timeout=15, markup=False)
+            return
+        if out.state == "changed":
+            self.notify("The task changed since — nothing undone.", title="Capture",
+                        severity="warning", timeout=15, markup=False)
+        pad = self._pad()
+        new = with_note(pad.text, out.note_text)
+        saved = False
+        try:
+            res = app.inbox.write_pad(strip_controls(new),
+                                      drop=dict(entry, text=out.note_text))
+            saved = True
+        except OSError as e:
+            self._replace_pad(pad, new)
+            self.notify(f"inbox.json could not be saved: {e}", title="Capture",
+                        severity="warning", timeout=15, markup=False)
+        if saved:
+            self._saved = res.pad
+            if res.pad != pad.text:
+                self._replace_pad(pad, res.pad)
+            if res.union:
+                self.notify("inbox.json changed in another window: its notes were merged "
+                            "into the pad.", title="Capture", severity="warning",
+                            timeout=15, markup=False)
+        if out.state == "gone":
+            self.notify(f"{entry['title']} is gone — the note is back in the pad.",
+                        title="Capture", severity="warning", timeout=15, markup=False)
+        elif out.state == "undone":
+            self.notify(f"Undone: {entry['title']} was appended to {board}; the note "
+                        "is back in the pad.", title="Capture", severity="information",
+                        timeout=10, markup=False)
+        if live is not None:
+            app.refresh_view()
         self._rebuild_docs()
         self._paint()
 
