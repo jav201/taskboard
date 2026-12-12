@@ -613,10 +613,17 @@ class InkArea(TextArea):
     """`#f-notes` with its own registered theme and a private highlight map, so
     the live ink never leaks into any other TextArea (LLR-4204.6)."""
 
-    def __init__(self, text: str = "", id: str | None = None):
+    def __init__(self, text: str = "", id: str | None = None,
+                 extra_styles: dict[str, Style] | None = None):
+        """`extra_styles` lets one subclass register its own styles beside the
+        six `pen.<tone>` styles and `pen.mark` (incD4, LLR-5536.1–.3), so
+        `PadArea` adds `pad.*` without a second tokeniser or a copied pen table;
+        every other caller passes none."""
         super().__init__(text, id=id)
         styles = {f"pen.{tone}": Style(color=HEX[tone]) for _c, tone, _n in PEN_CODES}
         styles["pen.mark"] = Style(color=HEX["dim"])
+        if extra_styles:
+            styles = {**styles, **extra_styles}
         self.register_theme(TextAreaTheme(name="taskboard-ink", syntax_styles=styles))
         self.theme = "taskboard-ink"
 
