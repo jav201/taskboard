@@ -548,11 +548,11 @@ LLR-5507.4) and R-E1-24 (an empty answer falls through; LLR-5501.3, LLR-5501.6) 
 
 Round 3 (E3) applied:
 
-- **R-E3-1** — `url_spans(line)` is the one line seam and `note_urls` is built on it with **no
+- Ruling R-E3-1 — `url_spans(line)` is the one line seam and `note_urls` is built on it with **no
   cap**; the 50 is what a filing writes (LLR-5504.1–.4, LLR-5506.2; the new LLR-5504.4/TC-5732).
   Closes E3-incD1-1 and E3-incD1-11 (incD4's underline marks exactly `url_spans`, per
   `interfaces.md`).
-- **R-E3-3** — the kept record's optional `urls` is read leniently, and a shipped eight-key record
+- Ruling R-E3-3 — the kept record's optional `urls` is read leniently, and a shipped eight-key record
   still undoes, the links recomputed from its `text` (LLR-5506.3; slice units 11, 13, 14). Closes
   E3-incD1-3.
 - **E3-incD1-2** — G2's `note_task` example prints the shipped notes (`s2_notes_shipped`), and the
