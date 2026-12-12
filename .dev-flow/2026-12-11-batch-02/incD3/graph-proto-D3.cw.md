@@ -2,13 +2,15 @@
 
 Only the differences from `graph-baseline-D3.cw.md`. TODAY Friday 2026-12-11; every computed value
 (day counts, `<Mon D>`, rail rows, header, `then →` rows) is in `incD3/examples/examples.json`,
-produced by `examples/compute_examples.py` (the `then →` rows from Fixture F's own suggestions,
-E3-incD3-2). The rulings applied are R-E1-11 … R-E1-15, R-E1-31, R-E1-33 … R-E1-39, and the E3
-rulings R-E3-3 (the record is read leniently), R-E3-4 (`blocked_before`) and R-E3-5 (the undo
-notices are incD2's).
+produced by `examples/compute_examples.py` (the `then →` rows from Fixture F's own suggestions, on
+the pad's MIXED project+task list through `suggest_all`, E3-incD3-2 and R-E5-5). The rulings applied
+are R-E1-11 … R-E1-15, R-E1-31, R-E1-33 … R-E1-39, the E3 rulings R-E3-3 (the record is read
+leniently), R-E3-4 (`blocked_before`) and R-E3-5 (the undo notices are incD2's), and the E5 rulings
+R-E5-5 (the `then →` rows as the pad draws them) and E5-D3-2/.5/.8 (the date forms, the record's
+keys, the read-side cap).
 
 > `CaptureView.action_other` (`app.py:2022`) is unchanged: it already moves the choice and repaints,
-> so a waiting note's `alt+o` shows in the `then →` row (LLR-5523.7, the two `rail_rows` examples
+> so a waiting note's `alt+o` shows in the `then →` row (LLR-5523.7, the `rail_rows` examples
 > below). `note_task` / `_task_fields` are unchanged too: the shipped title rule already keeps a
 > first-line wait line out of the notes (R-E1-36).
 > `CaptureView.action_undo` is incD2's node and is not in this map (R-E3-5): every undo path and
@@ -81,11 +83,12 @@ Inbox._parse
 req: HLR-5524, LLR-5524.5, LLR-5524.6, LLR-5524.7, LLR-5524.8
 in: bytes data
 out: dict? state
-func: CHANGED: also reads `wait_seen` leniently — absent or not an object reads `{}`; an entry whose value is not a `str` in `YYYY-MM-DD` form is dropped (`isinstance(value, str)` before `date.fromisoformat`, E3-incD3-7), the others kept; more than 1,000 entries reads `{}`
+func: CHANGED: also reads `wait_seen` leniently — absent or not an object reads `{}`; an entry whose value is not a `str` the date parser reads is dropped (`isinstance(value, str)` before `date.fromisoformat`, E3-incD3-7; the parser's basic `20261128` and ISO-week `2026-W48-6` forms are kept as written, E5-D3-2), the others kept; more than 1,000 entries reads `{}` (the cap is the reader's, E5-D3-8)
 module: taskboard/inbox.py
 examples: (TC-5801) data `{"pad": "a"}` → wait_seen `{}`
 examples: (TC-5802) `"wait_seen": 7`, `[]` and `"x"` → wait_seen `{}`
 examples: (TC-5803) `{"k": "9 Dec", "j": "2026-11-28"}` → wait_seen keeps `j` at `2026-11-28` and drops `k`
+examples: (examples.json `date_forms`) `"20261128"` and `"2026-W48-6"` → kept as written, read as `2026-11-28`, the rail `since Nov 28 (13 days)`
 
 Inbox._shape
 req: HLR-5524, LLR-5524.9
@@ -100,7 +103,7 @@ Inbox.write_pad
 req: HLR-5524, LLR-5524.2, LLR-5524.4, LLR-5524.9
 in: Inbox self; str pad; dict? record = None; dict? drop = None
 out: WriteResult result
-func: CHANGED: against the pad the write leaves (the union included), records today for each waiting note's new key and drops every entry whose key no waiting note holds
+func: CHANGED: against the pad the write leaves (the union included), records today for each waiting note's new key and drops every entry whose key no waiting note holds; the count and the key are uncapped — the 1,000-entry cap is the reader's (E5-D3-8, backlog)
 module: taskboard/inbox.py
 examples: (TC-5797) a fresh store, pad `Confirmar el presupuesto\nwait @maria` → the file's wait_seen holds that key at `2026-12-11`
 examples: (TC-5797) the same pad written again → the key keeps `2026-12-11`
@@ -145,10 +148,10 @@ entry_for
 req: HLR-5526, LLR-5526.1
 in: DumpOutcome outcome; str note; Path board_path; datetime now
 out: dict entry
-func: CHANGED: the record also keeps the filed task's pre-filing `blocked` state as `blocked_before`, as the last field after `images` (R-E3-4; the eight shipped keys stay required, I-D2-1)
+func: CHANGED: the record also keeps the filed task's pre-filing `blocked` state as `blocked_before` — only when the note waits (`wait_of(note)` is not None), in `DUMPED`'s written order after `images`/`urls`, so a plain dump's record stays the nine keys (E5-D3-5, R-E3-3, R-E3-4)
 module: taskboard/inbox.py
-examples: (TC-5813) a waiting note's filing, the task the filing created → the entry holds `"blocked_before"` `False`, ninth after `images`
-examples: (TC-4583) the same entry → nine keys, `[str,str,str,str,str,str,bool,list,bool]`
+examples: (TC-5813) a waiting note's filing, the task the filing created → the entry holds `"blocked_before"` `False`, the tenth key: ten keys, `[str,str,str,str,str,str,str,bool,list,bool]` (examples.json `undo_entry`)
+examples: (TC-4583) a plain dump's entry → the nine keys `at, kind, text, task, title, board, project, new_project, images`, `[str,str,str,str,str,str,str,bool,list]` (re-baselined by incD2 at `c7ecc56`)
 
 Inbox._entry
 req: HLR-5526, LLR-5526.1
@@ -213,8 +216,9 @@ func: CHANGED: a waiting note draws `⧗ waiting on <who> · since <Mon D> (<N> 
 module: taskboard/app.py
 examples: (TC-5791) waiting on `@maria` since `2026-12-09`, width `48`, cursor on another note → row `   ⧗ waiting on @maria · since Dec 9 (2 days)`
 examples: (TC-5795) who `the signed quote from the vendor, with the taxes already included` → row `   ⧗ waiting on the signed quote from the vendo…`
-examples: (TC-5810) fixture F's `N1` + `\nwait @maria`, destination `Eval harness` of board `Client A` → row `   then → Eval harness · Client A ▰▰▰`
-examples: (TC-5811) after `alt+o` the destination is `Pilot rollout` → row `   then → Pilot rollout · Client A ▰▰▱`
+examples: (TC-5810) fixture F's `N1` + `\nwait @maria`, the pad's mixed list (R-E5-5): the chosen open task `Question bank` → row `   then → add to: Question bank · Eval harness …` (48 cells, the destination cut)
+examples: (TC-5810) the cursor on that note → row `▌  then → add to: Question bank · Eval harness …`
+examples: (TC-5811) after one `alt+o` the destination is the project `Eval harness` of board `Client A` → row `   then → Eval harness · Client A ▰▰▰`; after a second, the open task `Pilot rollout` → row `   then → add to: Steering committee · Pilot ro…`; the third wraps back to the first option
 
 CaptureView._paint
 req: HLR-5523, HLR-5524, LLR-5523.4, LLR-5524.1, LLR-5524.3, LLR-5524.10
@@ -229,7 +233,7 @@ examples: (TC-5812) an entry `2026-12-20` → the row `since Dec 11 (0 days)`
 
 [Data: Inbox.wait_seen]
 in: dict[str, str]
-desc: each wait key (the title line, a newline, the wait line) to the ISO date it was first seen; absent when it holds nothing, read at most 1,000 entries
+desc: each wait key (the title line, a newline, the wait line) to the ISO date it was first seen; absent when it holds nothing, read at most 1,000 entries (the cap is the reader's; the writer is uncapped, E5-D3-8)
 sequence:
   padWrite: Inbox._parse → Inbox.write_pad wins → Inbox._shape
 

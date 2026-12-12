@@ -50,18 +50,33 @@ URLs or waits calls these, never a copy.
   `suggest.Doc` writes it (E5-D2-6; `_key` tests truthiness).
 - Users: incD3 (the `then →` line), incD4 (the counts by chosen destination, R-E1-43).
 
-## I-D3-1 — `wait_of(text) -> tuple[str, str] | None` and `wait_target(line) -> str | None` (`taskboard/inbox.py`, incD3)
-- `wait_target(line)` gives what a wait line waits on, or `None`. Leading spaces are ignored, and
-  `wait` is followed by a space or a colon, case ignored (R-E1-11, R-E1-35).
-- `wait_of(text)` gives the note's first wait line and its who.
+## I-D3-1 — the wait reading (`taskboard/inbox.py`, incD3; amended by E5-D3-6)
+- `wait_target(line) -> str | None` gives what a wait line waits on, or `None`. Leading spaces are
+  ignored, and `wait` is followed by a space or a colon, case ignored (R-E1-11, R-E1-35).
+- `wait_of(text) -> tuple[str, str] | None` gives the note's first wait line and its who. The line
+  it returns is the **cleaned** one — with its control characters removed and its leading spaces
+  stripped, as the pad holds a line (`models.strip_controls`) — and it is the line the `<wait key>`
+  and the rail both carry. `<who>` is the first `@handle` of the rest, else the rest itself
+  (R-E1-11).
+- `wait_key(text) -> str | None` is the one builder of `<wait key>`: the note's title line, a
+  newline, then `wait_of`'s cleaned line, or `None` when the note does not wait. `CaptureView._paint`
+  looks the store entry up with it and `Inbox.write_pad` records an entry with it (E3-incD3-6); two
+  notes with the same title line and wait line share one key (E3-incD3-10, accepted).
+- `wait_since_label(first_seen, today) -> str` is the pure `since <Mon D> (<N> day|days)` label:
+  `<Mon D>` from `views.GRID_MONTHS`, `<N>` the whole days, a `first_seen` after `today` read as
+  `today` (R-E1-38, E3-incD3-3, E3-incD3-8). `_paint` calls it and hands the label to the rail.
 - Users:
   - incD3: the rail, `alt+w` and the blocked filing;
   - incD4: the header's `waiting` count and the amber line, which highlights exactly the lines
     `wait_target` reads.
 
-## I-D3-2 — the first-seen store (incD3)
-- The inbox store keeps a `"waiting"` mapping: key (title line + `\n` + wait line) → ISO date.
-- At most 1,000 entries. Read leniently (R-E1-14).
+## I-D3-2 — the first-seen store (incD3; amended by E5-D3-8)
+- The inbox store keeps a `"wait_seen"` object: key (title line + `\n` + wait line) → ISO date.
+- The reader takes at most 1,000 entries; more reads as none (LLR-5524.8). Read leniently (R-E1-14).
+- The cap is the reader's only: `Inbox.write_pad` records one entry per waiting note and bounds
+  neither the count nor the stored key, so a pad of over 1,000 waiting notes writes a map the next
+  load reads as empty and a waiting note's text is stored twice (E5-D3-8). Backlog: cap the writer
+  at `WAIT_SEEN_MAX` and bound the key (a hash, or the wait line cut to the rail's width).
 
 ## I-D4-1 — `head_counts(rail_notes) -> (notes, to_file, waiting, loose)` (`taskboard/app.py`, incD4)
 - A + W + L = N, by the chosen destination (R-E1-43).

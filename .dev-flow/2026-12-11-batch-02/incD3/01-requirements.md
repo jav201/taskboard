@@ -11,13 +11,13 @@ batch). Commission: `COMMISSION.md` (incD3).
 > - Base: `770eb64` (the commission's base). Slice line numbers verified on this tree.
 > - Every computed date, day count, rail label, `then →` row and cut row is read from
 >   `incD3/examples/examples.json`, produced by `examples/compute_examples.py` (run with
->   `/home/javierg/github/taskboard/.venv/bin/python` from this folder; the script imports the
->   shipped `suggest.WORD_RE`, `suggest.corpus`/`suggest`/`options`, `models.strip_controls`,
->   `inbox.note_task`, `inbox.entry_for`, `views.GRID_MONTHS`, `app.capture_head` and
->   `app.hit_text`, and Fixture F from `tests/capture_fixture.py`, and mirrors the ruling's
->   wait-line reading, the rail's `Text.truncate(…, overflow="ellipsis")` and the header's waiting
->   token). None is typed by hand. TODAY for every threshold is Friday 2026-12-11 unless a row
->   names another.
+>   `/home/javierg/github/taskboard/.venv/bin/python` from the repository root; the script imports
+>   the shipped `suggest.WORD_RE`, `suggest.corpus`/`suggest_all`/`options` (the pad's mixed list,
+>   I-D2-1, R-E5-5), `models.strip_controls`, `inbox.note_task`, `inbox.entry_for`,
+>   `views.GRID_MONTHS`, `app.capture_head` and `app.hit_text`, and Fixture F from
+>   `tests/capture_fixture.py`, and mirrors the ruling's wait-line reading, the rail's
+>   `Text.truncate(…, overflow="ellipsis")` and the header's waiting token). None is typed by
+>   hand. TODAY for every threshold is Friday 2026-12-11 unless a row names another.
 
 ## 1. Scope
 
@@ -272,10 +272,11 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     `#fbbf24`; the cursor marker keeps the accent `#2dd4bf`; 2/2.
   - *NC:* draw the line in the `mut` hue (`#8b98a5`) → the spans' hex differs: RED. (TC-5792)
 - **LLR-5523.3 — State.** While a note waits, the system shall not draw its destination line.
-  - Threshold: fixture F's `N1` + `\nwait @maria` — a waiting note that scores the projects
-    `Eval harness` and `Pilot rollout` (`examples.json` `scores.n1_wait`) — shows the waiting
-    line and no `→ ` line; fixture F's `N2` (it scores `Module 4 · Volumes` and does not wait)
-    still shows its `→ ` line (`scores.plain`); 2/2.
+  - Threshold: fixture F's `N1` + `\nwait @maria` — a waiting note the pad offers three options
+    for (the open task `Question bank` in the project `Eval harness`, the project `Eval harness`
+    of board `Client A`, the open task `Pilot rollout` in `Steering committee`; `examples.json`
+    `scores.n1_wait`) — shows the waiting line and no `→ ` line; fixture F's `N2` (it scores
+    `Module 4 · Volumes` and does not wait) still shows its `→ ` line (`scores.plain`); 2/2.
   - *NC:* draw both lines → the rail holds a `→ ` line for the waiting note: RED. (TC-5793)
 - **LLR-5523.4 — State.** While the pad holds at least one waiting note, the system shall show
   ` · <W> waiting` in the capture header directly after the note count, `<W>` the number of
@@ -296,23 +297,27 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   - *NC:* draw the whole line → the row is 105 cells and ends with `)`: RED. (TC-5795)
 - **LLR-5523.6 — State.** While the rail shows a waiting note, the system shall draw under its
   waiting line, where its `why` line would be, the cursor marker, two spaces, `then → `, then the
-  note's destination as `hit_text` draws it, every cell of the line in the `<dim>` tone
-  `#5b6675`, and shall draw no `why` line for that note (R-E1-37).
-  - Threshold: fixture F's `N1` + `\nwait @maria` — the waiting note whose chosen option is the
-    top hit, the project `Eval harness` of the board `Client A` — → the row reads
-    `   then → Eval harness · Client A ▰▰▰` (`examples.json` `then_row.hit`); with the cursor on
-    it, `then_row.cursor`; a waiting note that scores no project, `Confirmar el presupuesto\nwait
+  note's destination as `hit_text` draws it, cut to the rail's width, every cell of the line in
+  the `<dim>` tone `#5b6675`, and shall draw no `why` line for that note (R-E1-37).
+  - Threshold: fixture F's `N1` + `\nwait @maria` — the waiting note the pad offers three options
+    for (LLR-5523.7), its chosen (top) one the open task `Question bank` in the project
+    `Eval harness` (I-D2-1's mixed list, R-E5-5) — → the row reads
+    `   then → add to: Question bank · Eval harness …` (`examples.json` `then_row.hit`, 48 cells:
+    the rail's width cuts the destination, `…` its last cell); with the cursor on it,
+    `then_row.cursor`; a waiting note that scores no project, `Confirmar el presupuesto\nwait
     @maria`, → `then_row.new`; 3/3.
   - *NC:* keep the destination's `why` line → the row reads `    why …` and no `then →` line is
     drawn: RED. (TC-5810)
 - **LLR-5523.7 — Event.** When `alt+o` is pressed while the cursor's note waits, the system shall
   move that note's chosen option to the next one and draw the `then →` line for the new
   destination (R-E1-39).
-  - Threshold: fixture F's `N1` + `\nwait @maria`, whose options are `Eval harness` (chosen) then
-    `Pilot rollout` (`examples.json` `then_row.options`), `alt+o` → the pad's text is
-    byte-identical and the `then →` row reads
-    `   then → Pilot rollout · Client A ▰▰▱` (`then_row.other`); a second `alt+o` wraps back to
-    `then_row.hit`; 2/2.
+  - Threshold: fixture F's `N1` + `\nwait @maria`, whose options are three (R-E5-5, `examples.json`
+    `then_row.options`): the open task `Question bank` (`hit`, chosen), the project `Eval harness`
+    of board `Client A` (`other`), then the open task `Pilot rollout` (`next`); `alt+o` → the
+    pad's text is byte-identical and the `then →` row reads
+    `   then → Eval harness · Client A ▰▰▰` (`then_row.other`); pressing once per option passes
+    through `   then → add to: Steering committee · Pilot ro…` (`then_row.next`) and wraps back to
+    `then_row.hit` (`then_row.wrap`); 2/2.
   - *NC:* return early from `alt+o` on a waiting note → the row still names `Eval harness`: RED.
     (TC-5811)
 
@@ -360,20 +365,27 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   - Threshold: `"wait_seen": 7`, `"wait_seen": []`, `"wait_seen": "x"` → the pad loads and its
     waiting note reads `since Dec 11 (0 days)`; 3/3.
   - *NC:* iterate a non-object as a mapping → `Inbox.load` raises: RED. (TC-5802)
-- **LLR-5524.7 — If a `wait_seen` entry's value is not a string in `YYYY-MM-DD` form, then the
+- **LLR-5524.7 — If a `wait_seen` entry's value is not a string that reads as a date, then the
   system shall read that entry as seen today.** The read tests `isinstance(value, str)` first and
   only then `date.fromisoformat`: `date.fromisoformat(12)` raises `TypeError`, which
   `Inbox._parse`'s `except ValueError` does not catch, and a JSON number survives
-  `clean_strings` as a number (E3-incD3-7).
+  `clean_strings` as a number (E3-incD3-7). The parser accepts more than the `YYYY-MM-DD`
+  spelling — the basic `20261128` and the ISO-week `2026-W48-6` both parse on Python 3.14 — so
+  those entries are kept as written and the rail labels the date they name (E5-D3-2:
+  `examples.json` `date_forms`).
   - Threshold: `"2026-13-40"`, `"9 Dec"`, `12` (a JSON number), `"2026-12-11T09:00"` → each reads
-    `since Dec 11 (0 days)` (`examples.json` `wait_since["2026-12-11"]`); a well-formed
-    `"2026-11-28"` beside them still reads `since Nov 28 (13 days)`; 5/5.
+    `since Dec 11 (0 days)` (`examples.json` `wait_since["2026-12-11"]`), 4/4; a well-formed
+    `"2026-11-28"` beside them still reads `since Nov 28 (13 days)`, and so do its basic and
+    ISO-week spellings (`date_forms`), 3/3.
   - *NC:* drop the whole map on one bad value → the good entry reads today: RED. (TC-5803)
 - **LLR-5524.8 — If `wait_seen` holds more than 1,000 entries, then the system shall read it as
   holding no entry.**
   - Threshold: 1,001 entries, the note's key among them with `2026-12-09` → the note reads
     `since Dec 11 (0 days)`; the same map with 1,000 entries → `since Dec 9 (2 days)`; 2/2
     (`examples.json` `wait_seen_max` = 1000).
+  - The cap is the reader's: `write_pad` records one entry per waiting note and caps nothing
+    (E5-D3-8), so a pad of over 1,000 waiting notes writes a map the next load reads as empty.
+    The writer's bounds are backlog (§9); this LLR requires only the read.
   - *NC:* accept the 1,001st → the note reads `(2 days)`: RED. (TC-5804)
 - **LLR-5524.9 — Event.** When the system writes the store's `wait_seen`, it shall keep the
   store's `version`, `pad`, `dumped` and `divider_notice` as they were.
@@ -464,16 +476,18 @@ clock is frozen to 2026-12-11T12:00 by replacing `datetime` in `taskboard.app` a
 `taskboard.inbox` (the two modules that read `now()`), the way the suite freezes `date` elsewhere.
 
 - **AT-5521** — the waiting note in the rail and the header. Fixture F on disk; a store whose pad
-  holds fixture F's `N1` + `\nwait @maria` (a note that scores `Eval harness` and `Pilot
-  rollout`) and `Reindexar el ingest\npreguntar a @daniel` (it does not wait), and whose
+  holds fixture F's `N1` + `\nwait @maria` (a note the pad offers three options for: the open task
+  `Question bank`, the project `Eval harness` of board `Client A`, the open task `Pilot rollout`)
+  and `Reindexar el ingest\npreguntar a @daniel` (it does not wait), and whose
   `wait_seen` maps the first note's key (`examples.json` `wait_keys`) to `2026-12-09`; press `n`:
   - note 1's rail block reads `   ⧗ waiting on @maria · since Dec 9 (2 days)` in `#fbbf24`, then
-    `   then → Eval harness · Client A ▰▰▰` (`then_row.hit`) in `#5b6675`, and has no `→ ` line
-    and no `why` line;
+    `   then → add to: Question bank · Eval harness …` (`then_row.hit`) in `#5b6675`, and has no
+    `→ ` line and no `why` line;
   - the header reads `CAPTURE  2 notes · 1 waiting · suggestions read every board`
     (`examples.json` `head.two_one`);
   - `alt+o` on note 1 leaves the pad's text byte-identical and the `then →` row reads
-    `   then → Pilot rollout · Client A ▰▰▱` (`then_row.other`).
+    `   then → Eval harness · Client A ▰▰▰` (`then_row.other`, the project; the third option
+    `then_row.next` and the wrap after the last are TC-5811's — I-D2-1's mixed list, R-E5-5).
   - Covers HLR-5523, LLR-5523.1, LLR-5523.2, LLR-5523.3, LLR-5523.4, LLR-5523.6, LLR-5523.7.
 - **AT-5522** — `alt+w`. A pad with `Pintar las paredes\nantes del viernes`, the cursor in the
   note; `alt+w` → the pad reads `Pintar las paredes\nantes del viernes\nwait ` with the cursor at
@@ -486,10 +500,11 @@ clock is frozen to 2026-12-11T12:00 by replacing `datetime` in `taskboard.app` a
   - `alt+d` files it → the note leaves the pad and the store holds no `wait_seen` entry.
   - Covers HLR-5524, LLR-5524.2, LLR-5524.4.
 - **AT-5524** — filing creates the task blocked. A pad with `Confirmar el presupuesto\nwait
-  @maria`; `alt+d` to the suggested project → the board file's new task has `"blocked": true`, its
-  `notes` holds `wait @maria`, and no project was added; with `wait @maria\nmañana` in the pad,
-  the new task's `title` reads `wait @maria` and its `notes` `mañana`, once (`examples.json`
-  `filing[2]`).
+  @maria`; `alt+d` to the suggested project → the board file's new task has `"blocked": true` and
+  its `notes` holds `wait @maria`; with `wait @maria\nmañana` in the pad, the new task's `title`
+  reads `wait @maria` and its `notes` `mañana`, once (`examples.json` `filing[2]`). All three
+  `filing` notes score `+ new project`, so the pad opens its name field and the AT names the
+  project (`file_current`); the AT therefore does not assert "no project was added" (E5-D3-3).
   - Covers HLR-5525, LLR-5525.1.
 - **AT-5525** — a hostile store reads leniently. A raw `inbox.json` whose pad holds `Confirmar el
   presupuesto\nwait @maria`, with `wait_seen` as `7`, then `{"<key>": "nope"}`, then 1,001
@@ -526,7 +541,7 @@ clock is frozen to 2026-12-11T12:00 by replacing `datetime` in `taskboard.app` a
 | 11 | inbox.py | `_dump_open` (`867`) | `bool waits` in its signature; `Task(..., blocked=waits)` | LLR-5525.1, LLR-5525.3 |
 | 12 | inbox.py | `_dump_other` (`915`) | `bool waits` in its signature; `Task(..., blocked=waits)` | LLR-5525.1, LLR-5525.3 |
 | 13 | inbox.py | incD2's append branch in `dump_note` (not on the base; incD2 lands first) | set the target task `blocked` when the note waits, and the append record keeps its prior state as `blocked_before` | LLR-5525.2 |
-| 14 | inbox.py | `entry_for` (`348`) | the record keeps the filed task's pre-filing `blocked` state as `"blocked_before": bool`, after `images` (R-E3-4) | LLR-5526.1 |
+| 14 | inbox.py | `entry_for` (`348`) | the record keeps the filed task's pre-filing `blocked` state as `"blocked_before": bool` only when `wait_of(note)` is not None — a plain dump's record is the nine keys (E5-D3-5) — in `DUMPED`'s written order, after `images`/`urls` (R-E3-4) | LLR-5526.1 |
 | 15 | inbox.py | `DUMPED` (`60`) + `Inbox._entry` (`406`) | read the optional `blocked_before` (I-D2-1; `kind`, `appended` and `urls` are incD2's): absent reads off, a value that is not a boolean makes the entry not well formed (R-E3-3) | LLR-5526.1 |
 | 16 | inbox.py | `_unchanged` (`983`) | build the expected task with `blocked=entry.get("blocked_before") is False and wait_of(entry["text"]) is not None` (R-E3-4, R-E3-3) | LLR-5526.1 |
 | 17 | app.py | `CaptureView.BINDINGS` (`1582`) | add `Binding("alt+w", "wait", "", priority=True)` | LLR-5522.1–.4 |
@@ -574,7 +589,8 @@ gone task's wording, LLR-5526.2). R-E1-1 (the layout stays) and R-E1-2 (Windows 
 Textual key on every platform, and the ATs post it the way a terminal delivers it) hold throughout.
 
 The E3 corrections: **R-E3-3** (the record is read leniently — the eight required keys, then the
-optional `blocked_before`; LLR-5526.1, units 14–16, test_TC_4583's re-baseline), **R-E3-4** (the
+batch's optional keys in `DUMPED`'s order, `urls`, `appended`, `blocked_before`; and incD2's
+`kind`, written by both kinds; LLR-5526.1, units 14–16, test_TC_4583's re-baseline), **R-E3-4** (the
 pre-filing `blocked` state is recorded and restored — LLR-5525.2/.4, LLR-5526.1, the append's
 undo) and **R-E3-5** (the undo notices are incD2's; incD3 references them, LLR-5526.2, §6's
 note). Of the review's own findings: E3-incD3-2 (the `then →` rows now come from Fixture F, LLR-5523.6/.7,
@@ -586,8 +602,20 @@ and named, LLR-5524.2) and E3-incD3-11 (`bool waits` in both dump signatures). E
 E3-incD3-5 land through R-E3-5 and R-E3-3; E3-incD3-12 (`head_counts`' count) is the interface's
 and incD4's, and is returned to the conductor (§9).
 
-`inbox.wait_key` and `inbox.wait_since_label` extend I-D3-1's seat in `inbox.py`; their signatures
-are proposal to the conductor for `interfaces.md` (this increment changes no pinned signature).
+`inbox.wait_key` and `inbox.wait_since_label` extend I-D3-1's seat in `inbox.py`; I-D3-1 now pins
+them (`wait_of`'s returned line is the cleaned one, `wait_key(text) -> str | None` the one builder,
+`wait_since_label(first_seen, today) -> str`), as E5-D3-6 required (this increment changes no pinned
+signature).
+
+The E5 corrections (`.dev-flow/2026-12-11-batch-02/00-e5-rulings.md`, incD3): **R-E5-5** — the
+`then →` rows are written back as the pad draws them, on incD2's mixed list (LLR-5523.3/.6/.7,
+AT-5521, `then_row`, `scores.n1_wait`; the examples script now scores through `suggest_all`), and
+the accepted MINORs E5-D3-2 (LLR-5524.7's rule is `isinstance` + `date.fromisoformat`, basic and
+ISO-week forms included, `date_forms`), E5-D3-3 (AT-5524's "no project was added" clause dropped),
+E5-D3-4 (four AT rows re-marked `partial`, `02-test-cases-D3.md`), E5-D3-5 (§6 unit 14 is the
+conditional; the TC-4583 re-baseline and the record's written order are corrected there), E5-D3-6
+(I-D3-1), E5-D3-7 (`examples.json` regenerated, `undo_entry` with incD2's `kind`) and E5-D3-8 (the
+`wait_seen` cap is read-side only; the writer's bounds are backlog, §9).
 
 ## 9. Open questions
 
@@ -613,7 +641,7 @@ All seven questions this draft raised are closed by the rulings; none stands ope
 - **`alt+o` and the hidden suggestion** → **R-E1-39**: `alt+o` still cycles the destination and
   the `then →` line shows the change (LLR-5523.7); `action_other` needs no change.
 
-Three points recorded here rather than asked:
+Five points recorded here rather than asked:
 
 - **The gone-task wording (E3-incD3-1 → R-E3-5).** R-E1-31's text is the batch's one wording for
   every undo path, and it is incD2's: the notice lives in `CaptureView.action_undo`
@@ -630,3 +658,18 @@ Three points recorded here rather than asked:
   `interfaces.md`, the fix is incD4's, and this increment changes no pinned signature. Returned to
   the conductor: either `head_counts(rail_notes, total)` or "the note being started counts as the
   loose `L`".
+- **The `wait_seen` writer's bounds (E5-D3-8) — backlog.** `Inbox._parse` reads a map of more than
+  1,000 entries as `{}` (LLR-5524.8), but `write_pad` writes one entry per waiting note and caps
+  nothing: a pad of 1,001 waiting notes writes 1,001 entries and the next load reads none, so every
+  first-seen date resets to today. The key is the title line + the wait line, so a waiting note's
+  text is stored twice — a 4.3 MB waiting pad needs 8,600,116 bytes and every write is refused
+  (`inbox.json` over the 8,388,608-byte limit), while the same pad without a wait line writes
+  4,300,061. Neither is a security hole (the store is the user's own, the pad stays in memory, the
+  app notifies), so this pass states the read-side cap in LLR-5524.8 and I-D3-2 and leaves the
+  writer to the backlog: cap it at `WAIT_SEEN_MAX` and bound the stored key (a hash, or the wait
+  line cut to the rail's width).
+- **The other date spellings `date.fromisoformat` takes (E5-D3-2) — residual.** `20261128` and
+  `2026-W48-6` are kept as written and read as the date they name (LLR-5524.7, `date_forms`), as
+  the code has it; if the rule is to be `YYYY-MM-DD` only, the fix is `date.fromisoformat(value)
+  .isoformat() == value` (or a `\d{4}-\d{2}-\d{2}` match first), and TC-5803 should carry both
+  forms. This pass documents the code and asserts neither.

@@ -30,6 +30,23 @@
   "2026-12-12": "since Dec 11 (0 days)",
   "2026-12-20": "since Dec 11 (0 days)"
  },
+ "date_forms": {
+  "2026-11-28": {
+   "date": "2026-11-28",
+   "days": 13,
+   "label": "since Nov 28 (13 days)"
+  },
+  "20261128": {
+   "date": "2026-11-28",
+   "days": 13,
+   "label": "since Nov 28 (13 days)"
+  },
+  "2026-W48-6": {
+   "date": "2026-11-28",
+   "days": 13,
+   "label": "since Nov 28 (13 days)"
+  }
+ },
  "wait_label": {
   "@maria|2026-12-09": "⧗ waiting on @maria · since Dec 9 (2 days)",
   "@maria|2026-12-10": "⧗ waiting on @maria · since Dec 10 (1 day)",
@@ -143,25 +160,37 @@
  },
  "then_row": {
   "note": "Golden set: 12 questions still have no answer key\nask @username_subject which stores count\nwait @maria",
-  "options": [
-   "Eval harness",
-   "Pilot rollout"
+  "count": 3,
+  "kinds": [
+   "task",
+   "project",
+   "task"
   ],
-  "hit": "   then → Eval harness · Client A ▰▰▰",
-  "cursor": "▌  then → Eval harness · Client A ▰▰▰",
-  "other": "   then → Pilot rollout · Client A ▰▰▱",
+  "options": [
+   "add to: Question bank · Eval harness ▰▰▰",
+   "Eval harness · Client A ▰▰▰",
+   "add to: Steering committee · Pilot rollout ▰▰▱"
+  ],
+  "hit": "   then → add to: Question bank · Eval harness …",
+  "cursor": "▌  then → add to: Question bank · Eval harness …",
+  "other": "   then → Eval harness · Client A ▰▰▰",
+  "next": "   then → add to: Steering committee · Pilot ro…",
+  "wrap": "   then → add to: Question bank · Eval harness …",
   "new": "   then → + new project"
  },
  "scores": {
   "n1_wait": [
-   "Eval harness",
-   "Pilot rollout"
+   "add to: Question bank · Eval harness ▰▰▰",
+   "Eval harness · Client A ▰▰▰",
+   "add to: Steering committee · Pilot rollout ▰▰▱"
   ],
   "plain": [
-   "Module 4 · Volumes"
+   "add to: Volume oracle script · Module 4 · Volumes ▰▰▰",
+   "Module 4 · Volumes · Course ▰▰▰",
+   "add to: Bind vs named volumes page · Module 4 · Volumes ▰▰▰"
   ],
   "confirmar_wait": [
-   null
+   "+ new project"
   ]
  },
  "append": {
@@ -192,6 +221,7 @@
  ],
  "undo_entry": {
   "at": "2026-12-11T12:00:00",
+  "kind": "dump",
   "text": "Confirmar el presupuesto\nwait @maria",
   "task": "t0000001",
   "title": "Confirmar el presupuesto",

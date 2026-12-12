@@ -42,10 +42,12 @@ incD3's RED here).
 
 The `then →` rows in TC-5810, TC-5811, AT-5521 and AT-5526 are computed in the test from fixture
 F's own options through `suggest_all` (the pad's mixed project+task list, I-D2-1) and the shipped
-`hit_text`, then cut the way `rail_rows` cuts them. `examples.json` `then_row` was produced with the
-project-only `suggest`; on the mixed list N1 + `\nwait @maria` chooses the open task `Question bank`
-first, so the example's project rows are superseded by the computed ones. `then_row.new` (the
-`+ new project` row) still matches the example and is asserted from it.
+`hit_text`, then cut the way `rail_rows` cuts them. `examples.json` `then_row` is now regenerated
+from the same mixed list (R-E5-5): N1 + `\nwait @maria` offers three rows — the open task
+`Question bank`, the project `Eval harness` of board `Client A`, then the open task `Pilot rollout`
+— so `then_row.hit`/`.cursor`/`.other`/`.next`/`.wrap` and `scores.n1_wait` name the rows the pad
+draws, cut to the rail's 48 cells (`…` as the last cell of the two task rows). `then_row.new` (the
+`+ new project` row) is unchanged.
 
 `rail_lines` keeps a row's leading spaces and strips its trailing ones; the round-2 shots add one
 cell of pane padding, so the expected row is `examples.json` `wait_row.plain` — three spaces before
@@ -57,7 +59,7 @@ cell of pane padding, so the expected row is `examples.json` `wait_row.plain` �
 |---|---|---|---|
 | HLR-5521/1 | AT-5522 | test_AT_5522_alt_w_writes_the_wait_line | partial |
 | HLR-5522/1 | AT-5522 | test_AT_5522_alt_w_writes_the_wait_line | partial |
-| HLR-5523/1 | AT-5521 | test_AT_5521_the_waiting_note_in_the_rail_and_the_header | full |
+| HLR-5523/1 | AT-5521 | test_AT_5521_the_waiting_note_in_the_rail_and_the_header | partial |
 | HLR-5524/1 | AT-5523 | test_AT_5523_the_first_date_and_the_drop | partial |
 | HLR-5524/2 | AT-5525 | test_AT_5525_a_hostile_store_reads_leniently | partial |
 | HLR-5525/1 | AT-5524 | test_AT_5524_filing_creates_the_task_blocked | partial |
@@ -65,6 +67,9 @@ cell of pane padding, so the expected row is `examples.json` `wait_row.plain` �
 | HLR-5526/1 | AT-5527 | test_AT_5527_the_undo_of_a_waiting_filing | full |
 
 ## LLR rows — one per alternative of the requirement's threshold
+
+LLR-5524.7/6–.7 name the two other date spellings `date.fromisoformat` accepts (E5-D3-2); they are
+recorded from `examples.json` `date_forms` and no test drives them.
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
@@ -129,6 +134,8 @@ cell of pane padding, so the expected row is `examples.json` `wait_row.plain` �
 | LLR-5524.7/3 | TC-5803 | test_TC_5803_a_bad_date_reads_today | full |
 | LLR-5524.7/4 | TC-5803 | test_TC_5803_a_bad_date_reads_today | full |
 | LLR-5524.7/5 | TC-5803 | test_TC_5803_a_bad_date_reads_today | full |
+| LLR-5524.7/6 | `date_forms` | — (no test; recorded only, E5-D3-2) | partial |
+| LLR-5524.7/7 | `date_forms` | — (no test; recorded only, E5-D3-2) | partial |
 | LLR-5524.8/1 | TC-5804 | test_TC_5804_over_the_cap_holds_no_entry | full |
 | LLR-5524.8/2 | TC-5804 | test_TC_5804_over_the_cap_holds_no_entry | full |
 | LLR-5524.9/1 | TC-5805 | test_TC_5805_the_store_keeps_its_other_keys | full |
@@ -152,13 +159,26 @@ cell of pane padding, so the expected row is `examples.json` `wait_row.plain` �
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
-| AT-5521/1 | HLR-5523, LLR-5523.1–.4, LLR-5523.6, LLR-5523.7 | test_AT_5521_the_waiting_note_in_the_rail_and_the_header | full |
-| AT-5522/1 | HLR-5521, HLR-5522, LLR-5521.1, LLR-5522.1, LLR-5522.2, LLR-5524.3 | test_AT_5522_alt_w_writes_the_wait_line | full |
-| AT-5523/1 | HLR-5524, LLR-5524.2, LLR-5524.4 | test_AT_5523_the_first_date_and_the_drop | full |
-| AT-5524/1 | HLR-5525, LLR-5525.1 | test_AT_5524_filing_creates_the_task_blocked | full |
-| AT-5525/1 | LLR-5524.6, LLR-5524.7, LLR-5524.8 | test_AT_5525_a_hostile_store_reads_leniently | full |
+| AT-5521/1 | HLR-5523, LLR-5523.1–.4, LLR-5523.6, LLR-5523.7 | test_AT_5521_the_waiting_note_in_the_rail_and_the_header | partial |
+| AT-5522/1 | HLR-5521, HLR-5522, LLR-5521.1, LLR-5522.1, LLR-5522.2, LLR-5524.3 | test_AT_5522_alt_w_writes_the_wait_line | partial |
+| AT-5523/1 | HLR-5524, LLR-5524.2, LLR-5524.4 | test_AT_5523_the_first_date_and_the_drop | partial |
+| AT-5524/1 | HLR-5525, LLR-5525.1 | test_AT_5524_filing_creates_the_task_blocked | partial |
+| AT-5525/1 | LLR-5524.6, LLR-5524.7, LLR-5524.8 | test_AT_5525_a_hostile_store_reads_leniently | partial |
 | AT-5526/1 | HLR-5525, LLR-5525.2 | test_AT_5526_filing_to_an_existing_task_blocks_it | full |
 | AT-5527/1 | HLR-5526, LLR-5526.1, LLR-5526.2 | test_AT_5527_the_undo_of_a_waiting_filing | full |
+
+The five `partial` rows are the E5-D3-4 / E5-D3-3 re-marks: the alternative named is the one the AT
+does not drive, and the TC that owns it is in the LLR table.
+
+- AT-5521/1 presses `alt+o` once; the wrap after the last option is TC-5811's.
+- AT-5522/1 never reads the key row (TC-5790) and does not drive the colon or mixed-case forms
+  (`Wait: …`, `WAIT: …`; TC-5781/5782).
+- AT-5523/1 asserts the record and the drop, not the lenient read (AT-5525) or a future date
+  (TC-5812).
+- AT-5524/1 files a note that scores `+ new project`, so "no project was added" is not asserted and
+  the clause is dropped from the AT (E5-D3-3).
+- AT-5525/1 runs `wait_seen` as `7`, one `"nope"` value and 1,001 entries; `[]` and `"x"` are
+  TC-5802's, and the four bad date forms — including the number `12` — are TC-5803's.
 
 ## Notes on how the tests reach the behaviour
 
@@ -249,26 +269,33 @@ cell of pane padding, so the expected row is `examples.json` `wait_row.plain` �
   worktree. The layer-0 expectations were checked against `examples/compute_examples.py`'s run and
   the tests' own computed rows, not against an implementation. Three tests are GREEN on the base by
   design (see the layer-split note): TC-5790, TC-5808 and TC-5814[delete].
-- `examples.json` `then_row` was produced with the project-only `suggest`; the pad's suggestions come
-  from `suggest_all` (I-D2-1), so the `then →` rows are computed in the tests from fixture F's own
-  options. `then_row.new` still matches; `then_row.hit`/`.cursor`/`.other` do not, and are not
-  asserted. This is the conductor's example bug, reported for the next correction pass.
+- `examples.json` `then_row` is now computed with the pad's mixed list (`suggest_all`, I-D2-1,
+  R-E5-5): three rows for N1 + `\nwait @maria`, its `options`, `kinds`, `hit`, `cursor`, `other`,
+  `next` and `wrap` the rows the pad draws and `scores.n1_wait` the same three destinations. TC-5810,
+  TC-5811, AT-5521 and AT-5526 still build every `then →` row from fixture F's own options, so they
+  do not depend on the example file.
 - AT-5523, AT-5524 and AT-5527 use notes that score no project (`filing[0..2]` and the Course note's
   alternatives are `+ new project`), so the shipped `alt+d` opens the project-name field; the ATs
-  type a name and `enter` to complete the dump (`file_current`). AT-5524 therefore does not assert
-  "no project was added" — the note's chosen option is `+ new project`. AT-5527 files a waiting note
-  that scores Course's `Module 4 · Volumes` directly.
+  type a name and `enter` to complete the dump (`file_current`). AT-5524 therefore makes no
+  "no project was added" claim (E5-D3-3: the clause is dropped from the AT). AT-5527 files a
+  waiting note that scores Course's `Module 4 · Volumes` directly.
 - The **archived** arm of LLR-5526.2 is RED on the base and is not in §6's slice list: the base's
   `_undo_open`/`_undo_other` treat only a missing task as `gone`, while `_unchanged` sees an
   archived task as `changed`. The test asserts the requirement; the implementation must add the
   `archived` check to the undo path (or the requirement needs a ruling).
-- One shipped store test is re-baselined by this increment (E3-incD3-5 → R-E3-3):
-  `tests/test_inbox_store.py:783-793` (`test_TC_4583`) pins a dump record to its eight keys; the
-  record now carries `blocked_before` as its ninth after `images` (`[str,str,str,str,str,str,bool,
-  list,bool]`, `examples.json` `undo_entry`), and the test is re-baselined to "the eight keys, plus
-  the optional ones when present" (R-E3-3). The final key order is agreed with incD2 in one place:
-  the eight, then `kind`, `appended`, `blocked_before`, `urls`, each only when present; incD2 lands
-  first and widens the same record.
+- `test_TC_4583` (`tests/test_inbox_store.py:783-793`) was re-baselined by **incD2** at `c7ecc56`,
+  before this increment's base (it is an ancestor of `f993f0f`), for the record's `kind`: its nine
+  keys are `at, kind, text, task, title, board, project, new_project, images`
+  (`[str,str,str,str,str,str,str,bool,list]`, the function name left as `…eight_fields…`). incD3's
+  diff has no store test, and a plain dump's `entry_for` returns exactly those nine:
+  `blocked_before` is written only when `wait_of(note)` is not None (E5-D3-5, R-E3-3), so a waiting
+  note's record is the ten keys of `examples.json` `undo_entry`. `DUMPED`'s written order is the
+  shipped eight with `kind` second, then the batch's optional `urls`, `appended` and
+  `blocked_before`, each only when present.
+- `examples.json` `undo_entry` now reproduces (`E5-D3-7`): incD2's `entry_for` writes `"kind":
+  "dump"`, and the file had predated it, so the regenerated example carries the ten keys shown
+  above. TC-5813 asserts the record's `blocked_before` and the undo outcome, not `kind`; the file
+  is evidence for the record's shape, not a pin on it.
 - The existing capture tests pin two outputs incD3 touches: `tests/test_capture_view.py:687-697`
   (`RAIL_123`, the rail's rows for three non-waiting notes) and `:325-348` (TC-4409's header,
   TC-4410's key row). LLR-5523.1/.4 leave both unchanged for a pad with no waiting note (`RAIL_123`
@@ -285,5 +312,13 @@ cell of pane padding, so the expected row is `examples.json` `wait_row.plain` �
   conductor for incD4 (§9 of the requirements).
 - `tests/test_capture_view.py:655-669` (TC-4447) scans every `BINDINGS` entry for `alt+enter`; the
   new `alt+w` binding does not collide and needs no change there.
+- TC-5803 carries the four bad date values (`"2026-13-40"`, `"9 Dec"`, `12`, `"2026-12-11T09:00"`);
+  the two other spellings `date.fromisoformat` accepts on Python 3.14 — `20261128` and
+  `2026-W48-6`, both 2026-11-28 — are recorded in `examples.json` `date_forms` and in LLR-5524.7,
+  and no test drives them (E5-D3-2: this now describes the code; the strict form is backlog).
+- The `wait_seen` cap is the reader's: `Inbox._parse` reads more than 1,000 entries as `{}`
+  (TC-5804), while `write_pad` caps nothing — a pad of 1,001 waiting notes writes a map the next
+  load reads empty, and a waiting pad's stored key doubles its text (E5-D3-8, backlog in the
+  requirements' §9). No test drives the writer's size.
 - The Windows check (R-E1-2) is a manual item for the batch end: `alt+w` is a plain Textual key,
   delivered by Windows Terminal as `Key("alt+w", "w")`; the ATs post that same event.

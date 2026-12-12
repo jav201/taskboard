@@ -21,7 +21,13 @@ Mirrors rulings R-E1-11 … R-E1-15 and the later rulings that touch incD3
   the same Rich `Text.truncate(width, overflow="ellipsis")` `rail_rows` uses);
 * the `then → <destination>` row (R-E1-37), built with the shipped `hit_text`
   from Fixture F's own suggestions (E3-incD3-2: `tests/capture_fixture.py`'s
-  board, scored through the shipped `corpus`/`suggest`/`options`);
+  board) — the pad's MIXED project+task list, scored through the shipped
+  `corpus`/`suggest_all`/`options` (I-D2-1, R-E5-5), so N1 + its wait line
+  offers three rows and the chosen (top) one is the open task `Question bank`;
+* the two further date forms `date.fromisoformat` accepts on Python 3.14 beside
+  `YYYY-MM-DD` — `20261128` (basic) and `2026-W48-6` (ISO week) — which
+  `Inbox._parse` keeps as written (E5-D3-2: the rule is `isinstance(value, str)`
+  then `date.fromisoformat`, and the label uses the date they parse to);
 * the capture header with its ` · <W> waiting` token (R-E1-33), built from the
   shipped `capture_head` by inserting the token right after the note count;
 * the undo record's `blocked_before` field (R-E3-4) and the equality the
@@ -31,9 +37,10 @@ TODAY is the frozen 2026-12-11 (a Friday). Every date, day count, rail label,
 cut row and header here is computed, never typed. The title, the handle
 tokeniser and the control rule come from the shipped modules — nothing under
 `taskboard/` is edited.
-Run from `.dev-flow/2026-12-11-batch-02/incD3` with the project interpreter:
-`/home/javierg/github/taskboard/.venv/bin/python examples/compute_examples.py`.
-HOME is forced to a throwaway folder before any `taskboard` import.
+Run from the repository root with the project interpreter:
+`/home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-11-batch-02/incD3/examples/compute_examples.py`
+(the paths are resolved from this file). HOME is forced to a throwaway folder before any
+`taskboard` import.
 """
 import json
 import os
@@ -57,7 +64,7 @@ from taskboard import inbox as inbox_module                  # noqa: E402
 from taskboard import views                                  # noqa: E402
 from taskboard.inbox import DumpOutcome, note_task           # noqa: E402
 from taskboard.models import Task, strip_controls            # noqa: E402
-from taskboard.suggest import WORD_RE, corpus, options, suggest  # noqa: E402
+from taskboard.suggest import WORD_RE, corpus, options, suggest_all  # noqa: E402
 
 TODAY = date(2026, 12, 11)                 # a Friday (the requirements' frozen TODAY)
 RAIL_WIDTH = 48                            # `rail_rows(..., 48 if wide else ...)`, app.py:1779
@@ -167,10 +174,11 @@ def then_row(hit, cursor: bool = False) -> str:
 
 def f_options(note: str) -> list:
     """A note's options in Fixture F, as `CaptureView.options_for` builds them:
-    the shipped `note_task` split, then `suggest` over the shipped `corpus` of
-    the fixture's two boards (E3-incD3-2 — the fixture the tests drive)."""
+    the shipped `note_task` split, then the shipped `suggest_all` over the
+    `corpus` of the fixture's two boards — the pad's mixed project+task list
+    (I-D2-1, E3-incD3-2, R-E5-5), never the project-only `suggest`."""
     nt = note_task(note)
-    return options(suggest(nt.title + "\n" + nt.notes, F_DOCS))
+    return options(suggest_all(nt.title + "\n" + nt.notes, F_DOCS))
 
 
 LONG_WHO = "the signed quote from the vendor, with the taxes already included"
@@ -194,6 +202,16 @@ seen_dates = ("2026-12-09", "2026-12-10", "2026-12-11", "2026-11-28", "2026-12-0
 o["mon_d"] = {iso: mon_d(seen(date.fromisoformat(iso))) for iso in seen_dates}
 o["days_since"] = {iso: days_since(date.fromisoformat(iso)) for iso in seen_dates}
 o["wait_since"] = {iso: wait_since_label(date.fromisoformat(iso), TODAY) for iso in seen_dates}
+
+# the other forms `date.fromisoformat` accepts (E5-D3-2): `Inbox._parse` keeps a
+# str the parser takes, so `20261128` and `2026-W48-6` survive as written and the
+# rail labels the date they parse to — both 2026-11-28 here
+o["date_forms"] = {
+    form: {"date": (parsed := date.fromisoformat(form)).isoformat(),
+           "days": days_since(parsed),
+           "label": wait_since_label(parsed, TODAY)}
+    for form in ("2026-11-28", "20261128", "2026-W48-6")
+}
 
 # the rail label (R-E1-13, R-E1-38) for the subjects the requirements use
 o["wait_label"] = {
@@ -258,23 +276,36 @@ o["head"] = {
 }
 
 # the `then →` row (R-E1-37) and the change `alt+o` shows (R-E1-39), on Fixture F's
-# own options: N1 + its wait line scores two projects, `Confirmar el presupuesto`
-# scores none (E3-incD3-2)
+# own MIXED options (the pad's list, I-D2-1, R-E5-5): N1 + its wait line offers three
+# rows — the open task `Question bank` (in `Eval harness`), the project `Eval harness`
+# of board `Client A`, and the open task `Pilot rollout` (in `Steering committee`) —
+# and `Confirmar el presupuesto` scores none (`+ new project`, E3-incD3-2)
 F_OPTS = f_options(N1_WAIT)
-assert [opt.doc.project_name for opt in F_OPTS] == ["Eval harness", "Pilot rollout"], F_OPTS
+assert [app_module.hit_text(opt).plain for opt in F_OPTS] == [
+    "add to: Question bank · Eval harness ▰▰▰",
+    "Eval harness · Client A ▰▰▰",
+    "add to: Steering committee · Pilot rollout ▰▰▱",
+], [app_module.hit_text(opt).plain for opt in F_OPTS]
 o["then_row"] = {
     "note": N1_WAIT,
-    "options": [opt.doc.project_name for opt in F_OPTS],
+    "count": len(F_OPTS),
+    "kinds": ["task" if getattr(opt.doc, "task_id", "") else "project" for opt in F_OPTS],
+    "options": [app_module.hit_text(opt).plain for opt in F_OPTS],
     "hit": then_row(F_OPTS[0]),
     "cursor": then_row(F_OPTS[0], True),
     "other": then_row(F_OPTS[1]),
+    "next": then_row(F_OPTS[2]),
+    "wrap": then_row(F_OPTS[0]),
     "new": then_row(f_options("Confirmar el presupuesto\nwait @maria")[0]),
 }
 assert o["then_row"]["new"] == "   then → + new project", o["then_row"]["new"]
 
-# the note that would otherwise score a project (LLR-5523.3) and one that does not
+# the note that would otherwise score a project (LLR-5523.3) and one that does not,
+# as the `hit_text` text of every option the pad offers (mixed list, R-E5-5)
+
+
 def opt_names(note: str) -> list:
-    return [None if opt is None else opt.doc.project_name for opt in f_options(note)]
+    return [app_module.hit_text(opt).plain for opt in f_options(note)]
 
 
 o["scores"] = {
