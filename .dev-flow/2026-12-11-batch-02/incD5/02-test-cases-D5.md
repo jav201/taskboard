@@ -1,28 +1,29 @@
 # Test cases — incD5, the typed-date echo (batch 2026-12-11-batch-02)
 
 Requirements: `01-requirements.md` (US-5505 · HLR-5541..5546 · LLR-5541.1–5546.3 · AT-5541..5544).
-Tests: `tests/test_date_echo.py` (every TC — layer 0 over `taskboard.modals.date_echo`, the echo's
-one builder, plus every dialog arm through Textual's pilot) and `tests/test_date_echo_app.py` (the
-four black-box ATs, real keys on `TaskboardApp`). Every expected date, echo line, tone, notice and
+Tests: `tests/test_date_echo.py` (TC-5861..TC-5884) and `tests/test_date_echo_app.py` (the four
+black-box ATs, real keys on `TaskboardApp`). Every expected date, echo line, tone, notice and
 placeholder is read from `incD5/examples/examples.json` (produced by `examples/compute_examples.py`);
-none is retyped by hand. TODAY is the requirements' fixed Friday 2026-12-11, a key of
-`examples.json`, unless a row names another.
+none is retyped by hand. TODAY is the requirements' fixed Friday 2026-12-11, taken from
+`examples.json` `today`.
 
-Layer split. `modals.date_echo` is pure text and is tested at layer 0 with the shipped
-`read_date_word` and the shipped `board_calendar`/`project_calendar`/`_country_calendar`; everything
-the user sees — which dialog line carries the echo, when it is rewritten, the painted tones, the
-examples, the placeholders, the save — is dialog behaviour driven through the pilot. The seams are
-reached LAZILY inside each test body (`importlib.import_module` + `getattr`), so the file collects on
-the base tree: the layer-0 cases of `date_echo` SKIP there (the name does not exist on base, and an
-import error proves nothing), and every pilot arm that asserts the echo is RED on base — the shipped
+Layer split. Every case is driven through Textual's pilot (TCs: `app.run_test` over a board file
+under `tmp_path`; ATs: the same, pressing the shipped keys) and the echo is read off the PAINTED
+screen (`app.screen._compositor.render_strips`), on the dialog's own key-line row — `#task-keys` in
+the task dialog, `.modal-keys` in the project dialog — never off the widget's attribute, so a line
+that is set but not painted fails. No test imports `modals.date_echo`/`echo_line` or any other new
+name: the file collects on the base tree, and every echo arm fails RED on its own there (the shipped
 dialogs write no echo into their key lines, the project dialog's date fields still carry `optional`,
-and the task dialog's key line never stops showing its keys. The save arms (TC-5876..TC-5878 and
-AT-5543's save step) are regression PINS, not RED-on-base: the incB2 save already reads the resolved
-date and already refuses an unreadable one, so they pass on base by design and go RED only if the
-echo is wired into the save. The echo's row is always read off the PAINTED screen
-(`app.screen._compositor.render_strips(app.screen.size)`), on the key line's own row —
-`#task-keys` in the task dialog, `.modal-keys` in the project dialog — never off the widget's
-attribute, so a line that is set but not painted fails.
+and the task dialog's key line never stops showing its keys). The save arms (TC-5876, TC-5878 and
+TC-5877's refusal step) are regression PINS, not RED-on-base: the incB2 save already reads the
+resolved date and already refuses an unreadable one, so they pass on base by design and go RED only
+if the echo is wired into the save; TC-5877 is still RED as a whole because its last arm asserts the
+echo on the line. A board whose settings carry no `calendar` (the default board) toasts the incB4
+landing notice at start; its overlay would cover the right end of the 44-cell examples line, so the
+tests clear the notifications after mount (`app.clear_notifications()`), as `tests/test_links.py`
+does. The clipboard is never read or written for real: the hostile-paste arms stub
+`taskboard.modals.grab_clipboard_text`, the one seam the requirements name.
+
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 
@@ -59,7 +60,7 @@ attribute, so a line that is set but not painted fails.
 | LLR-5541.4/1 | TC-5864 · `line.start.fri.board` | test_TC_5864_the_line_names_the_focused_field | full |
 | LLR-5541.4/2 | TC-5864 · `line.due.banana.board` | test_TC_5864_the_line_names_the_focused_field | full |
 | LLR-5541.4/3 | TC-5864 · `line.start.fri.board` (back to start) | test_TC_5864_the_line_names_the_focused_field | full |
-| LLR-5541.4/4 | TC-5864 · `line.due.fri.board` (with `#f-name` focused) | test_TC_5864_the_line_names_the_focused_field | full |
+| LLR-5541.4/4 | TC-5864 · `line.due.fri.board` (keys back under `#f-name`; the echo back on `#f-due`) | test_TC_5864_the_line_names_the_focused_field | full |
 | LLR-5541.5/1 | TC-5879 · `mut_tone`, `line.start.fri.board` | test_TC_5879_the_echo_is_in_the_mut_tone | full |
 | LLR-5541.5/2 | TC-5879 · `mut_tone` (the `start → ` prefix) | test_TC_5879_the_echo_is_in_the_mut_tone | full |
 | LLR-5541.5/3 | TC-5879 · `over_tone`, `line.start.banana.board` | test_TC_5879_the_echo_is_in_the_mut_tone | full |
@@ -138,16 +139,15 @@ attribute, so a line that is set but not painted fails.
 
 ## Notes on how the tests reach the behaviour
 
-- One dialog per arm: the project dialog with `P` (the projects picker), the first row
-  (`#proj-list.highlighted = 0`), `e`, or with `p` for a new project; the task dialog with `a` (a new
-  task) or `e` on the selected task. A date field is focused and typed into as the shipped
+- One dialog per arm: the task dialog with `a` (a new task) or `e` on the selected task; the
+  project dialog with `p` (a new project). A date field is focused and typed into as the shipped
   date-word tests do (`tests/test_date_words_dialogs.py` `_fill`); the board lives under `tmp_path`
   and `tests/conftest.py` already points `Path.home()` at a temporary folder. The `date` the app,
   the views and the dialogs read is frozen to 2026-12-11 through the same `_Today` seam, patched on
   `taskboard.app`, `taskboard.models`, `taskboard.views` and `taskboard.modals` — the echo reads
   `modals.date.today()` (like `_read_dates`) and the calendars read `models.date.today()`'s year, so
-  both must be frozen together, and `_country_calendar` is `lru_cache`d: the tests clear it between
-  arms (`models._country_calendar.cache_clear()`).
+  both must be frozen together, and `_country_calendar`/`_board_holidays` are `lru_cache`d: the
+  `frozen` fixture clears both around each test.
 - The echo's row: `strips = app.screen._compositor.render_strips(app.screen.size)`, then
   `strips[<key line>.region.y].text`, with `<key line>` = `#task-keys` (a `Static`) in the task
   dialog and `.modal-keys` (a `Label`) in the project dialog. Both are one row and already painted
@@ -170,9 +170,11 @@ attribute, so a line that is set but not painted fails.
   reaches `ClipboardPasteMixin.action_paste_text`, and the test stubs the clipboard at
   `taskboard.modals.grab_clipboard_text`. The 4,000-character text and `"\x07banana"` cannot be
   typed.
-- The layer-0 arms call `date_echo(text, TODAY, board_calendar(board))` (and the project's and the
-  country's seats) with boards built in memory (no save); on base the name is absent and those arms
-  SKIP.
+- No arm calls `date_echo`, `echo_line`, `echo_field` or any other new name: the painted key
+  line, the fields' own values and placeholders, the board file's bytes and the saved dates are
+  the only oracles. The date words and the hostile texts are pasted/typed into the fields, and
+  the expected line for each is looked up in `examples.json` `line`, so the test never builds
+  the echo itself.
 - The save arms (TC-5876..TC-5878, AT-5543) compare `board.path.read_bytes()` and then read the
   saved project's `start_date`/`due_date` (or the task's) back from `app.board`, so a write that
   happens anywhere else in the dialog is caught too.
@@ -185,15 +187,25 @@ attribute, so a line that is set but not painted fails.
 
 ## Open gaps
 
-- GREEN was not run here: this worktree is the base (`770eb64`); the slice lands in a worktree of
-  its own (`taskboard/modals.py` only). The draft's earlier smoke check belonged to the
-  border-subtitle design and does not carry over; what was measured for this design, on this tree
-  with the real `TaskboardApp` at 140x40, is only the SURFACES the requirements name — the two key
-  lines, their rows, their widths, the four date fields' regions (13x1 in the task dialog, 28x3 in
-  the project dialog), the task dialog's `start`/`due` placeholders, the project dialog's shipped
-  `optional`, and that neither key line moves when a date field takes focus or receives text. No
-  implementation of `date_echo`, `echo_line` or the focus handlers was run, so no arm here claims a
-  painted echo.
+- **GAP 1 — LLR-5541.4's fourth arm contradicts LLR-5541.6 and AT-5541.** The requirement's text
+  says "`#f-due` holding `fri` in the project dialog, focus `#f-name` and type `x` → the row still
+  reads `due → Fri Dec 18`", while LLR-5541.6 (and R-E1-48/R-E3-11) say the keys come back the
+  moment no date field has the focus — and AT-5541's own task-dialog arm checks exactly that on
+  `#f-title`. Both cannot hold. TC-5864's fourth arm follows LLR-5541.6: with `#f-name` focused
+  and `x` typed, the key line holds the dialog's keys and not the echo, and `due → Fri Dec 18`
+  comes back when `#f-due` is focused again. The conductor should either rule the arm 4 wording
+  superseded by R-E3-11 or restate the expectation; the test is a one-line change either way.
+- **GAP 2 — RED was measured on the base tree; GREEN was not run here.** This worktree holds the
+  base (`770eb64`), where the echo does not exist, so all 22 echo TCs and the four ATs run RED on
+  their first painted assertion and the two save pins (TC-5876, TC-5878) pass. To prove the tests
+  are satisfiable, a scratch copy of this tree (in the session's cache, never this repo) with the
+  fifteen slice units written from `graph-proto-D5.cw.md` was run: 28/28 passed. That is a
+  plausibility check of the tests, not evidence about the increment's implementation.
+- **GAP 3 — the default board's landing notice overlays the key line's right end.** A board whose
+  settings carry no `calendar` toasts the incB4 notice at start; the toast is painted over the
+  bottom-right of the screen and covers the tail of the 44-cell examples line (measured at
+  140x40). Every test clears the notifications after mount; without that, the examples arm would
+  fail for a reason that has nothing to do with the echo. No product change is asked for.
 - The task dialog's date fields are NOT given a border subtitle: R-E1-48 moved the echo to the key
   line for both dialogs, so their 13x1, borderless shape is untouched (measured; `01-requirements.md`
   §9 question 1).
