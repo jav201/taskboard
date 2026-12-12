@@ -58,6 +58,8 @@ ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 #: the longest token that still counts as a URL (R-E1-6, LLR-5504.2).
 URL_MAX_CHARS = 2000
+# the kept record's optional keys, written after the eight when present (R-E3-3)
+OPTIONAL_KEYS = ("urls",)
 
 #: the dumped entry's keys in their written order (LLR-4407.3).
 DUMPED = (
@@ -497,8 +499,8 @@ class Inbox:
             return None
         if not all(isinstance(n, str) and _image_ok(n) for n in out["images"]):
             return None
-        if "urls" in item and type(item["urls"]) is not list:
-            return None
+        if "urls" in item and not _urls_ok(item["urls"]):
+            return None       # R-E5-1: a wrong-typed optional key drops the record (R-E3-3)
         entry = {k: out[k] for k, _ in DUMPED}
         if "urls" in item:
             entry["urls"] = list(item["urls"])
@@ -622,11 +624,15 @@ class Inbox:
     @staticmethod
     def _shape(state: dict) -> str:
         """The store text: `version`, `pad`, `dumped` (each entry in DUMPED key
-        order), then `divider_notice` only when true (no `flagged` key, ARCH-4)."""
+        order, then the optional keys it holds, R-E3-3/R-E5-1 — writing only the
+        eight once lost a filing's `urls` on disk), then `divider_notice` only when
+        true (no `flagged` key, ARCH-4)."""
         data = {
             "version": 1,
             "pad": state["pad"],
-            "dumped": [{k: e[k] for k, _ in DUMPED} for e in state["dumped"]],
+            "dumped": [{**{k: e[k] for k, _ in DUMPED},
+                        **{k: e[k] for k in OPTIONAL_KEYS if k in e}}
+                       for e in state["dumped"]],
         }
         if state["divider_notice"]:
             data["divider_notice"] = True
@@ -1054,15 +1060,27 @@ def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | N
 
 # ---- undo ------------------------------------------------------------------
 
+def _urls_ok(raw: object) -> bool:
+    """A kept record's optional `urls` (R-E5-1): a list of URL strings, each a
+    `valid_url` token within `URL_MAX_CHARS` and free of control characters —
+    anything else and the record is not read (E5-D1-1: an unhashable element
+    once crashed the undo)."""
+    from .views import valid_url
+    return (type(raw) is list and len(raw) <= 10_000
+            and all(isinstance(u, str) and len(u) <= URL_MAX_CHARS
+                    and not any(ord(c) < 0x20 or 0x7f <= ord(c) < 0xa0 for c in u)
+                    and valid_url(u) == u for u in raw))
+
+
 def _unchanged(board: Board, task: Task, entry: dict, title: str, notes: str) -> bool:
     """Whether `task` is the whole record its dump wrote (SEC-3): every field at
     its default except title, project, phase, notes, urls, images, id and
-    created. The links are the record's optional `urls` when it holds a list,
-    else `note_urls(entry["text"])[:50]`, so a shipped eight-key record still
-    recognises the task it filed (R-E3-3, LLR-5506.3)."""
+    created. The links are the record's optional `urls`; an eight-key record
+    wrote none — a pre-incD1 dump, or a filing with no URL — so it expects no
+    links (R-E5-1, R-E3-3, LLR-5506.3)."""
     urls = entry.get("urls")
     if not isinstance(urls, list):
-        urls = note_urls(entry["text"])[:50]
+        urls = []
     expected = Task(
         title=title,
         project_id=entry["project"],
@@ -1089,8 +1107,7 @@ def undo_dump(entry: dict, live: Board | None, folder: Path) -> UndoOutcome:
     if entry is None:
         return UndoOutcome("failed", "", "not a valid dump record")
     urls = entry.get("urls")
-    written = (tuple(urls) if isinstance(urls, list)
-               else tuple(note_urls(entry["text"])[:50]))
+    written = tuple(urls) if isinstance(urls, list) else ()   # R-E5-1: none written
     title, notes = _task_fields(entry["text"], set(entry["images"]), written)
     if live is not None:
         outcome, board = _undo_open(entry, live, title, notes)

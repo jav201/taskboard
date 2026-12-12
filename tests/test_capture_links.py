@@ -744,17 +744,44 @@ async def test_TC_5727_undo_still_undoes_a_note_with_links(home, tmp_path,
         assert pad_text(app).endswith(EX["s1_note"])
         assert [m for m in fx.messages(app) if m.startswith("Undone: ")], fx.messages(app)
 
-    # the shipped eight-key record: no optional `urls`, recomputed from text
+    # R-E5-1 (E5-D1-2): a record written BEFORE incD1 — eight keys, no `urls`; its task
+    # has no links and its notes keep the URL lines, as the pre-incD1 dump wrote them.
+    # Undo after the upgrade recognises it (an eight-key record wrote no URLs).
+    import json as _json
     p2, ids = s_boards(tmp_path, monkeypatch)
     out = _dump(_target(p2), EX["s1_note"], p2["F"], project_id="pm")
     assert out.ok, out.notice
     entry = fx.need("inbox", "entry_for")(out, EX["s1_note"], p2["C"],
                                           datetime.combine(TODAY, datetime.min.time()))
     entry.pop("urls", None)
+    raw = _json.loads(p2["C"].read_text(encoding="utf-8"))
+    for rec in raw["tasks"]:
+        if rec.get("id") == entry["task"]:
+            rec["urls"] = []                                    # the pre-incD1 task: no links
+            rec["notes"] = EX["s1_note"].split("\n", 1)[1]     # its notes kept every line
+    p2["C"].write_text(_json.dumps(raw), encoding="utf-8")
     undone = fx.need("inbox", "undo_dump")(entry, None, p2["F"])
     assert undone.state == "undone", undone.notice
     assert undone.note_text == EX["s1_note"]
     assert EX["s1_title"] not in [t["title"] for t in fx.tasks_of(p2["C"])]
+
+
+def test_TC_5733_a_hostile_urls_key_drops_the_record_and_never_raises():
+    """R-E5-1 (E5-D1-1): a kept record whose optional `urls` holds anything but
+    URL strings (a dict, a number, a control character, an over-long token) is
+    dropped by the lenient reader, so `undo_dump` reports an invalid record
+    instead of raising (before the fix: TypeError from `set(written)`)."""
+    entry_fn = fx.need("inbox", "Inbox")._entry
+    base = {"at": "2026-12-11T10:00:00", "text": "Title\nhttps://a.example/x", "task": "t1",
+            "title": "Title", "board": "/tmp/b.json", "project": "pm",
+            "new_project": False, "images": []}
+    for bad in ([{"x": 2}], [7], ["https://ok.example/\x00"], ["https://" + "a" * 2001],
+                "https://a.example/x"):
+        rec = dict(base, urls=bad)
+        assert entry_fn(rec) is None, bad
+        out = fx.need("inbox", "undo_dump")(rec, None, Path("/tmp/none"))
+        assert out.state == "failed", (bad, out)
+    assert entry_fn(dict(base, urls=["https://a.example/x"])) is not None
 
 
 # --------------------------------------------------------------------------- #

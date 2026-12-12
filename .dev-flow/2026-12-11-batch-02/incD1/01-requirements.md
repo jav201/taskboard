@@ -367,7 +367,7 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
     `s1_rail_images` = `6 Documentar la API del portal  ↗ 2 links  ▣ 1`; a note with one URL gives
     `one_url_rail` = `1 Reindex the nightly ingest  ↗ 1 link`; 4/4.
   - *NC:* count the note's lines instead of its URLs → `↗ 3 links`: RED; write `↗ 1 links` for one
-    URL → RED. (TC-5722)
+    URL → RED. (TC-5722, AT-5501)
 - **LLR-5505.2 — Ubiquitous.** The system shall show no link count for a note that holds no URL.
   - Threshold: (`examples.json`) `s7_note` → `s7_rail` = `1 No link here`, with no `↗` in the rail
     text; 1/1.
