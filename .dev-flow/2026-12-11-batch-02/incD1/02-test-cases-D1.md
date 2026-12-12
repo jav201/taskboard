@@ -1,10 +1,11 @@
 # Test cases — incD1, images and URLs (batch 2026-12-11-batch-02)
 
 Requirements: `01-requirements.md` (US-5501 · HLR-5501..5507 · LLR-5501.1–5507.4 · AT-5501..5505).
-Tests: `tests/test_capture_clipboard.py` (TC-5701..5718, the clipboard and the image — layer 0 over
-`taskboard.models` and `taskboard.inbox`, plus the keys through Textual's pilot),
-`tests/test_capture_links.py` (TC-5719..5732, the URL rule, the rail and the filing) and
-`tests/test_capture_links_app.py` (the five black-box ATs, real keys on `TaskboardApp`).
+Tests: `tests/test_capture_links.py` (TC-5701..TC-5732 — the platform's clipboard readers and
+writers, the image, the URL rule, the rail and the filing; layer 0 over `taskboard.models`,
+`taskboard.inbox` and `taskboard.app.rail_rows`, plus the keys `ctrl+v`, `ctrl+c`, `alt+i` and
+`alt+d` through Textual's pilot) and `tests/test_capture_links_app.py` (the five black-box ATs,
+real keys on `TaskboardApp`).
 
 Every expected URL list, count, notes text, rail row and notice is read from
 `incD1/examples/examples.json` (produced by `examples/compute_examples.py`); none is retyped and
@@ -183,10 +184,11 @@ the cap, not the readers' order), and the rest of each HLR lives at layer 0 or i
   `PIL.Image.new("RGB", (2, 2))` for the bitmap answer, a list of two freshly written PNGs in
   `tmp_path` for the file answer, `None` and an exception for the refusals. TC-5716 asserts the
   source paths still exist (the copy, never a move) and the names in the pad's image folder.
-- **The rail.** `capture_fixture.rail_lines(app)` (`plain(...)`) gives the rows; the assertion is
-  `examples.json`'s `s1_rail` / `s1_rail_cur` / `s1_rail_images` / `s7_rail` / `s4_rail` /
-  `s99_rail` membership in that list, so a row position is never hand-counted. TC-5722 also asserts
-  the count sits before the `▣` suffix by comparing the whole row, not two substrings.
+- **The rail.** `capture_fixture.rail_lines(app)` (`plain(...)`) gives the rows; each row is
+  compared whole against `examples.json`'s `s1_rail` / `s1_rail_cur` / `one_url_rail` / `s7_rail` /
+  `s4_rail` / `s99_rail` (a membership check for `s1_rail_images`, whose number the row itself
+  carries), so a row position is never hand-counted. TC-5722 also asserts the count sits before the
+  `▣` suffix by comparing the whole row, not two substrings.
 - **The URL rule** (TC-5719..5721) is reached twice: layer 0 through `inbox.note_urls` and
   `inbox.note_task(...).urls`, and once through the rail (TC-5722/5723) so the count is provable
   end to end. The 52-URL, 100-URL and 99-URL notes are read from `examples.json`'s `s3_note` /
