@@ -1705,7 +1705,7 @@ def _undo_append_other(entry: dict, folder: Path, block: str,
 def _undo_open(entry: dict, live: Board, title: str, notes: str) -> tuple[UndoOutcome, Board]:
     """The undo on the open board (the app's save path, LLR-4405.2)."""
     task = live.task_by_id(entry["task"])
-    if task is None:
+    if task is None or task.archived:      # archived counts as gone (R-E1-31, R-E3-5)
         return UndoOutcome("gone", entry["text"], None), live
     if not _unchanged(live, task, entry, title, notes):
         return UndoOutcome("changed", entry["text"], None), live
@@ -1752,7 +1752,7 @@ def _undo_other(entry: dict, title: str, notes: str) -> tuple[UndoOutcome, Board
             if s1 != s0:
                 return UndoOutcome("failed", "", "it changed while it was read"), None
             task = fresh.task_by_id(entry["task"])
-            if task is None:
+            if task is None or task.archived:      # archived counts as gone (R-E1-31, R-E3-5)
                 return UndoOutcome("gone", entry["text"], None), None
             if not _unchanged(fresh, task, entry, title, notes):
                 return UndoOutcome("changed", entry["text"], None), None
