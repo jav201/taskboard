@@ -6,22 +6,30 @@ Tests: `tests/test_capture_recent.py` (every TC — layer 0 over `pad_highlights
 and `tests/test_capture_recent_app.py` (the six black-box ATs, real keys on `TaskboardApp`).
 Every expected age, row text, rule, header line and highlight row is read from
 `incD4/examples/examples.json` (produced by `examples/compute_examples.py`); none is retyped by
-hand. The example clock is the frozen now `2026-12-11T09:30:00` (`examples.json` `now`); the
-pilot tests run on the real clock and build their stamps from `recent.records[*].offset_s`
-through `tests/capture_fixture.py:293` (`ago`), so every age comes out as the example says.
+hand. The example clock is the frozen now `2026-12-11T09:30:00` (`examples.json` `now`); the tests
+freeze today to 2026-12-11 through the `date` seam in `models`/`views`/`app`/`inbox` and now to
+`examples.json`'s `now` through the `datetime` seam in `app`/`inbox`, and build every store stamp as
+`now − recent.records[*].offset_s` (and `ages.*.offset_s`), so every age comes out exactly as the
+example says and the 604 800 s keep-window's kept half is exact (no clock drift).
 
-Layer split: `pad_highlights`, `age_label`, `recent_rows` and `head_counts` are layer 0; the
-rail's block and the pad's painted tones, the keys (`alt+r`, `alt+l`, typing), the Added list's
-cursor and the header's painted cells are app behaviour driven through the pilot. Both layers of
-TCs live in `tests/test_capture_recent.py`; the six ATs live in
+Layer split: `pad_highlights`, `age_label`, `head_counts`, `capture_head`'s text and `recent_rows`' cut
+title are layer 0; the rail's block, the pad's painted tones, the keys (`alt+r`, `alt+l`, typing), the
+Added list's cursor and the header's painted cells are app behaviour driven through the pilot. The
+recent-block cases are asserted on the rail the product paints (that is the case's expected result);
+the `projects` mapping `recent_rows` takes is not pinned by `interfaces.md`, so the tests never build
+it — the one layer-0 call passes `{}` (no readable project), where the record's own project text stands
+in and the row's `title` is read. All the TCs live in `tests/test_capture_recent.py`; the six ATs live in
 `tests/test_capture_recent_app.py`. The seams are reached LAZILY inside each test body
-(`importlib.import_module` + `getattr`), so both files collect on the base tree. On base,
-`pad_highlights`, `age_label`, `recent_rows` and `head_counts` do not exist: their layer-0 TCs
-SKIP there (an import error proves nothing) — TC-5826..5830, TC-5832..5836, TC-5838, TC-5849 and
-TC-5859's first alternative. Every pilot TC fails RED there: the base rail has no block and ends
-`✓ dumped <n>  ·  alt+u undo  ·  kept 7 days`, the base head reads
-`CAPTURE  <n> notes · suggestions read every board`, `alt+r` is bound nowhere, the base pad has
-no `pad.*` styles, and `AddedList` opens on its first row.
+(`importlib.import_module` + `getattr`, through `capture_fixture.need`), so both files collect on the
+base tree. On base, `pad_highlights`, `age_label`, `recent_rows` and `head_counts` do not exist and
+`capture_head` keeps its three-argument signature: those layer-0 TCs FAIL there with
+`taskboard.app.<name> missing (not built yet)` (a missing function is the feature absent — the modules
+import fine, so this is not an import error). Every pilot TC fails RED there: the base rail has no block
+and ends `✓ dumped <n>  ·  alt+u undo  ·  kept 7 days`, the base head reads
+`CAPTURE  <n> notes · suggestions read every board`, `alt+r` is bound nowhere, the base pad has no
+`pad.*` styles, and `AddedList` opens on its first row. Four guard halves are GREEN on base by design
+(the behaviour they protect exists there): TC-5823's 99-cell half, TC-5837, the 8-day half of TC-5838 and
+TC-5854 (incD3's `⧗`/`then →` drawing, kept unchanged by this increment).
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 
@@ -176,30 +184,32 @@ no `pad.*` styles, and `AddedList` opens on its first row.
   `recent_heading`) — never retyped and never hand-counted. A rendered position or width is
   asserted only on the text the widget actually produces.
 - The layer-0 tests reach `taskboard.app` lazily (`importlib.import_module` + `getattr` inside the
-  test body). On base, `pad_highlights`, `age_label`, `recent_rows` and `head_counts` do not
-  exist, so the layer-0 TCs SKIP there (an import error proves nothing): TC-5826..5830,
-  TC-5832..5836, TC-5838, TC-5849 and TC-5859's first alternative. Every pilot TC runs RED there:
+  test body). On base, `pad_highlights`, `age_label`, `recent_rows` and `head_counts` do not exist
+  and `capture_head` still takes three arguments, so those TCs FAIL there with
+  `taskboard.app.<name> missing (not built yet)` (TC-5832..5836, TC-5849, TC-5850, TC-5859 and
+  the layer-0 halves of 5843..5848, 5855, 5856 and 5858). Every pilot TC runs RED there:
   the base rail ends `✓ dumped <n>  ·  alt+u undo  ·  kept 7 days`, the base head reads
   `CAPTURE  <n> notes · suggestions read every board`, `alt+r` is bound nowhere and the base pad
   has no `pad.*` styles.
 - The ages are tested twice: at layer 0 over `age_label(at, now)` with the example `at` and the
   frozen `now`, which is what pins the boundaries (90 s, 150 s, 3 570 s, 5 400 s, 1 day); through
-  the pilot with `fx.ago(seconds=offset)` stamps, where the offsets are far from a rounding
-  boundary (30, 180, 3 600, 86 400), so the elapsed test time never flips a bucket. The keep
-  window's kept half (TC-5830, TC-5838) is layer 0 only: it uses `examples.json`'s `now` and `at`;
-  a pilot stamp is 604 799 s, because a stamp at 604 800 s is already past the window by the time
-  the block paints (E3-incD4-16).
-- The block's fixture: a board `Client A`-like with the five example projects (ids `p-portal`,
+  the pilot on the rail's rows, whose stamps are built `now − offset_s` from the same file, so the
+  elapsed test time never moves a bucket. The keep window's kept half (TC-5830, TC-5838) needs no
+  fudge: the clock is frozen at the example's `now`, so a record at exactly 604 800 s is kept and
+  read as `7 days` both at layer 0 and through the pilot.
+- The block's fixture: `Casa`, a board carrying the five example projects (ids `p-portal`,
   `p-ingest`, `p-huerta`, `p-coche`, `p-reforma`, colours as the round-2 design gives them,
-  `prototypes/capture_pad/common.py:116-148`), tasks `t-0` … `t-6` with the example titles, and
-  the store written with `fx.write_store(home, pad=…, dumped=[fx.entry(…, at=fx.ago(seconds=o),
-  task=…, board=…) for …])` in the example's record order (oldest first, `inbox.py:629`). At
-  layer 0 the same rows are asserted over `recent_rows(entries, projects, now)`.
+  `prototypes/capture_pad/common.py:116-148`), tasks `t-0` … `t-6` with the example titles (plus
+  the `Old one` / `Newer` pair TC-5839's cursor needs), and the store written with
+  `fx.write_store(home, pad=…, dumped=[fx.entry(…, at=at_of(offset_s), task=…, board=…) for …])`
+  in the example's record order (oldest first, `inbox.py:629`). The rows are asserted on the rail
+  the product paints; the `projects` mapping `recent_rows` takes is not pinned by
+  `interfaces.md`, so only the hostile-title call goes to layer 0, with `{}`.
 - The `AddedList` cursor (TC-5839, TC-5841, TC-5842) is driven by the real key: `n` opens the
   capture view, `alt+r` pushes the list. TC-5842's two alternatives seed the filing's task as
   archived (so `added_order` hides it, `views.py:10043`) and deleted (a `task` id no board holds).
   The tests drive the key and never the constructor, so on base they are RED at the key press,
-  not SKIP at an import.
+  not at an import.
 - The pad's TCs read the painted result — foreground from `fx.painted` (as TC-4631 does,
   `tests/test_capture_view.py:1988`) and bold/underline from the pad's rendered line's segment
   styles (a local `_segments` helper, the shape `tests/test_colour_pens.py:946-948` reads) — and
@@ -211,20 +221,28 @@ no `pad.*` styles, and `AddedList` opens on its first row.
   row is bright. TC-5844's third, TC-5845's fifth and TC-5848's sixth read the non-ASCII pad
   (R-E3-2: every highlight threshold has one); TC-5848's fourth and fifth read `pad.pen_url` and
   `pad.pen_wait` (R-E3-9: a pen's cells survive beside a URL and the wait tone).
-- The append rows (TC-5828's fourth and fifth alternatives) are layer 0 over `recent_rows` with a
-  record whose `text` is deliberately not its `title` (I-D2-1, E3-incD4-8), so a build that reads
-  the note's title fails them.
-- The hostile store (TC-5827's eighth alternative) seeds a title of 2 MB with newlines; the test
-  asserts the block holds one row, its title is 48 cells and carries no newline (E3-incD4-11).
+- The append rows (TC-5828's fourth and fifth alternatives) are asserted on the rail with a record
+  whose `text` is deliberately not its `title` (I-D2-1, E3-incD4-8), so a build that reads the
+  note's title fails them.
+- The hostile store (TC-5827's eighth alternative) seeds a title of 2 MB with newlines; the case is
+  read at layer 0 through `recent_rows([record], {}, now)` (no readable project, so the record's own
+  text stands in), whose `title` must be `recent.hostile.row_title` — `recent.hostile.row_title_len`
+  cells, no newline — and through the pilot, where the block holds `recent.hostile.rows` row(s) and
+  no newline (E3-incD4-11).
 - The started note (TC-5855's fourth and TC-5859's third alternatives) is layer 0 over
   `head_counts` with the rail notes `_paint` builds plus the started note's (no title, no chosen
   option), so `N` is `note_count` and `L` gains one (R-E3-10).
-- The divider's "out of the highlight map" (TC-5846, the second alternative) is the shipped rule
-  LLR-4402.18: `pad._highlights.get(2)` is empty, as `tests/test_capture_view.py:678` asserts for
-  row 1 today. The pad's new spans must not add one.
-- The header's tones (TC-5856) are read from the head row's painted cells, sliced by the position
-  of each count phrase in `header.eleven` (e.g. from `text.index("6 to file")`), so no cell
-  position is typed.
+- The divider's "out of the highlight map" (TC-5846) is the shipped rule LLR-4402.18:
+  `pad._highlights` has no entry for any row whose line is a `____` divider (the pad's own lines are
+  scanned for them, no position is typed), as `tests/test_capture_view.py:678` asserts for row 1
+  today. The pad's new spans must not add one.
+- The header's tones (TC-5856) are read at layer 0 from `capture_head(*counts, unread, width)`'s own
+  spans at each count phrase's position (`head.plain.index("6 to file")`), and through the pilot from
+  the painted head row with each phrase's span found by `re.search(r"(\d+) to file", head)`, so no
+  cell position is typed.
+- TC-5849's third alternative measures the repaint at 99x30 (the narrow layout): the pad's 2 000-line
+  highlight pass is what the measurement is about, and the wide layout's 1 000 rail-note rows would
+  dominate it. The median of three single-character insertions must be under 250 ms.
 - TC-5839's fixture: a board whose task `Old one` carries `created="2026-01-01T09:00:00"` and
   whose task `Newer` carries `created="2026-02-01T09:00:00"`; the store's newest kept filing
   names `Old one`. The list, opened newest-added-first, puts `Newer` on its first row, so the
@@ -240,28 +258,35 @@ no `pad.*` styles, and `AddedList` opens on its first row.
 
 ## Open gaps
 
-- GREEN was not run here: this tree is the base (`770eb64`), and the slice lands in another
-  worktree. The layer-0 TCs were checked against the rules in `compute_examples.py` only, never
-  against the real implementation.
+- GREEN was not run here: this tree is the base tree, and the slice lands in another worktree. The
+  layer-0 TCs were checked against the rules in `compute_examples.py`, and the whole pad layer
+  (TC-5843..5850, AT-5534) was checked against a throwaway, deleted shim (`pad_highlights` + the four
+  `pad.*` styles) that is NOT in this tree — every one of them passed against it. The recent block,
+  the header and `alt+r` were not exercised against any build; they are RED on base and await the
+  implementer's GREEN.
 - Five shipped tests pin the superseded text and must be re-baselined (never weakened) by the
   implementer, in this increment (R-E1-46):
-  - `tests/test_capture_view.py:320-322` (TC-4409, LLR-4401.9's head) and `:2045`, `:2053`
-    (AT-4401) — the new head is LLR-5538.1's, and the suffix ` · <U> board not read` stays
-    (`:804-819`, TC-4480, still green);
-  - `tests/test_capture_view.py:346-348` (TC-4410's literal key row at 80x24) and `:343`'s word
-    list — `CAPTURE_KEYS` gains `alt+r recent`;
-  - `tests/test_capture_view.py:1758` (TC-4553, LLR-4405.13's `✓ dumped 2` line) — superseded by
-    LLR-5531.4.
-- incD3's AT-5521 and TC-5794, and every `fx.head` assertion in incD3's files, are re-baselined by
-  this increment too (E3-incD4-7): their head is LLR-5538.1's four counts, and `capture_head`'s
-  signature is re-ordered from incD3's `(count, unread, width, waiting=0)`, so a keyword call in
-  those tests is updated, never weakened.
-- `tests/test_capture_view.py:1981-1992` (TC-4631) needs NO re-baselining: its pen sits on a
-  note's first line, and R-E1-47 keeps that pen's hue there with the line bold (LLR-5536.1,
-  LLR-5536.6), so the blue cell it asserts stays blue. The new `pad.title_pen` alternatives draw
-  the same case beside it, with no bright cell.
+  - `tests/test_capture_view.py:330-331` (`test_TC_4409_the_head_row_counts_the_notes`,
+    LLR-4401.9's head) and `:2060`, `:2068` (`test_AT_4401_type_divide_and_close_a_pad`) — the new
+    head is LLR-5538.1's; the suffix ` · <U> board not read` stays (`test_TC_4480...`,
+    `tests/test_capture_view.py:816`, still green);
+  - `tests/test_capture_view.py:356` (`test_TC_4410_the_key_row_names_every_pad_key`'s literal key
+    row at 80x24) — `CAPTURE_KEYS` gains `alt+r recent` (LLR-5535.2), so the literal row and its
+    word list move;
+  - `tests/test_capture_view.py:1764-1775` (`test_TC_4553_the_wide_rail_counts_the_kept_dumps`,
+    LLR-4405.13's `✓ dumped 2` line) — superseded by LLR-5531.4.
+- incD3's head assertions are re-baselined by this increment too (E3-incD4-7), never weakened:
+  `tests/test_capture_wait.py:409-421` (`test_TC_5794_the_header_counts_waiting`, the `head.one` /
+  `head.two` / `head.none` values), `tests/test_capture_wait_app.py:203` (AT-5521) and `:290`
+  (AT-5525) — their head is LLR-5538.1's four counts, and `capture_head`'s signature is re-ordered
+  from incD3's `(count, unread, width, waiting=0)` to `(notes, to_file, waiting, loose, unread,
+  width)`, so a keyword call in those tests is updated.
+- `tests/test_capture_view.py:1996-2007` (`test_TC_4631_the_pad_colours_spans_live`) needs NO
+  re-baselining: its pen sits on a note's first line, and R-E1-47 keeps that pen's hue there with
+  the line bold (LLR-5536.1, LLR-5536.6), so the blue cell it asserts stays blue. The new
+  `pad.title_pen` alternatives draw the same case beside it, with no bright cell.
 - The rail's `why` words change from `mut` to `dim` (LLR-5537.2). No shipped test asserts that
-  hue (`grep` over `tests/test_capture_view.py` finds `#8b98a5` nowhere), so nothing else moves.
+  hue (`grep` over the capture tests finds `#8b98a5` nowhere), so nothing else moves.
 - `tests/test_view_survival.py` and the colour-budget tests do not read the pad's highlight names;
   the new `pad.*` styles are registered in the pad's own theme, so the global colour budget
   (`test_colour_budget*.py`) is untouched. If a law guard scans theme names, the implementer must
