@@ -175,11 +175,6 @@ PadArea:focus {
     width: 1fr;
     text-style: bold;
 }
-/* the Team select (batch 2026-12-11-batch-01, R-E5-3/R-E5-6): a fixed 20 cells, so the
-   title keeps the rest; hidden below TEAM_SELECT_MIN_W by TaskModal._fit_width */
-#task-head #f-team {
-    width: 20;
-}
 #task-chips {
     height: 1;
     margin-top: 1;

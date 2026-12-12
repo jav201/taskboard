@@ -998,6 +998,7 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         one_row = TASK_CHIPS_ONE_ROW + (MARK_SELECT_W if self.query("#f-mark") else 0)
         self.query_one("#task-chips").set_class(width < one_row, "-folded")
         for team in self.query("#f-team"):       # LLR-5423.8 (R-E5-6)
+            team.styles.width = 20               # fixed, so the title keeps the rest
             team.display = width >= TEAM_SELECT_MIN_W
         keys = TASK_KEYS if self.query("#f-mark") else \
             [k for k in TASK_KEYS if k[0] != "alt+m"]
