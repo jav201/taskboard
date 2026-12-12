@@ -49,3 +49,24 @@ security lens).
   - I-D2-2 now reads "`task_id` falsy (`""`) for a project option", as the code has it;
   - a lone surrogate in a task title is dropped like a control character;
   - the twin `ID_RE` is kept on purpose (`suggest` imports no taskboard module) and documented.
+
+## incD3 (`incD3/e5-review.md`: 0 BLOCKER, 1 MAJOR, 7 MINOR); mutants all killed
+
+- **E5-D3-1 (MAJOR, a documentation gap) → R-E5-5: the `then →` rows are written back as the pad
+  draws them.**
+  - With incD2's mixed list, fixture F's waiting note chooses the task first:
+    `then → add to: Question bank · Eval harness ▰▰▰`. After `alt+o` it shows the project
+    `Eval harness · Client A ▰▰▰`.
+  - The requirements, the examples script (now through `suggest_all`) and AT-5521's rows are
+    corrected to that. No code changes, and the tests already assert the built rows.
+- **MINOR → accepted as the reviewer proposed:**
+  - the `YYYY-MM-DD` wording;
+  - AT-5524's "no project added" claim;
+  - four AT rows re-marked `partial`;
+  - the `blocked_before`/TC-4583 notes;
+  - I-D3-1 amended for `wait_key`/`wait_since_label`;
+  - `examples.json` reproducing `kind`.
+
+  These are documentation. **Backlog:** the first-seen store's writer does not cap at 1,000 keys,
+  nor bound a huge waiting pad (`wait_seen`); the reader already reads an over-cap store as empty,
+  leniently.
