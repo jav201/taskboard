@@ -1611,16 +1611,22 @@ def rail_rows(notes, cur, width, wide, recent) -> Text:
         r = Text(no_wrap=True)
         r.append(p, HEX["accent"] if is_cur else None)
         r.append(f"{k} ", f"b {HEX['accent']}" if is_cur else HEX["dim"])
-        r.append(note.title, f"b {HEX['ink']}" if is_cur else HEX["hd"])
+        title = Text(note.title, f"b {HEX['ink']}" if is_cur else HEX["hd"], no_wrap=True)
+        counts = Text(no_wrap=True)
         if note.links:
             if note.links == 1:
-                r.append("  ↗ 1 link", HEX["amber"])
+                counts.append("  ↗ 1 link", HEX["amber"])
             elif note.links <= 99:
-                r.append(f"  ↗ {note.links} links", HEX["amber"])
+                counts.append(f"  ↗ {note.links} links", HEX["amber"])
             else:
-                r.append("  ↗ 99+ links", HEX["amber"])
+                counts.append("  ↗ 99+ links", HEX["amber"])
         if note.images:
-            r.append(f"  ▣ {note.images}", HEX["amber"])
+            counts.append(f"  ▣ {note.images}", HEX["amber"])
+        room = width - r.cell_len - counts.cell_len
+        if counts and title.cell_len > room >= 4:   # R-BE-5: the counts stay whole
+            title.truncate(room, overflow="ellipsis")
+        r.append_text(title)
+        r.append_text(counts)
         r.truncate(width, overflow="ellipsis")
         out.append_text(r)
         out.append("\n")

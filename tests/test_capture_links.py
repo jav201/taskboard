@@ -685,6 +685,25 @@ def test_TC_5724_above_99_reads_99_plus():
 # --------------------------------------------------------------------------- #
 # HLR-5506 — filing writes the note's URLs into the task's links
 # --------------------------------------------------------------------------- #
+def test_TC_5734_a_long_title_keeps_its_counts_whole():
+    """R-BE-5 (found on the batch-end captures): a note whose title is wider than
+    the rail used to lose `↗ N links` and `▣ N` to the row's cut, so the owner
+    could not see that a long note carries links. The title is cut instead, with
+    `…`, and the counts stay whole at the row's end; the row keeps the rail's
+    width. A long title without counts is cut as before."""
+    from rich.cells import cell_len
+    title = "Read before the review https://arxiv.org/abs/2406.01234 and more"
+    rows = rail_lines([rail_note(title, images=3, links=2)], None, 48)
+    assert rows[0].endswith("…  ↗ 2 links  ▣ 3"), rows[0]
+    assert rows[0].startswith(" 1 Read before the review"), rows[0]
+    assert cell_len(rows[0]) == 48, (cell_len(rows[0]), rows[0])
+    one = rail_lines([rail_note(title, links=1)], None, 48)
+    assert one[0].endswith("…  ↗ 1 link"), one[0]
+    plain = rail_lines([rail_note(title)], None, 48)
+    assert plain[0].endswith("…") and "↗" not in plain[0], plain[0]
+    assert cell_len(plain[0]) == 48, plain[0]
+
+
 def test_TC_5725_filing_writes_the_urls_into_the_links(tmp_path, monkeypatch):
     """TC-5725 (LLR-5506.1/1../5): `s1_note` filed into a project → the saved
     task's `urls` is `s1_urls`, its title `s1_title`, its notes `s1_notes`, its
