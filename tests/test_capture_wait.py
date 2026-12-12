@@ -407,18 +407,20 @@ async def test_TC_5793_no_destination_line_when_waiting(home, tmp_path):
 
 
 async def test_TC_5794_the_header_counts_waiting(home):
-    """LLR-5523.4: ` · <W> waiting` directly after the note count, only when
-    W > 0 — one waiting note → `head.one`, two → `head.two`, none → `head.none`
-    (no `waiting` token); 3/3.  All from `examples.json` `head`."""
+    """LLR-5523.4 re-baselined by incD4's LLR-5538.1 (R-E1-18, E3-incD4-7): the
+    full four-count head carries ` · <W> waiting` — one waiting note, two, and
+    none (0 waiting), 3/3."""
     one = EX["wait_keys"][0]["note"]
     two = EX["wait_keys"][1]["note"]
     async with capture(home, pad=one) as (app, _pilot, _p):
-        assert fx.head(app) == EX["head"]["one"]
+        # LLR-5538.1 (R-E1-18): `CAPTURE  <N> notes · <A> to file · <W> waiting · <L> loose`
+        assert fx.head(app) == "CAPTURE  1 note · 0 to file · 1 waiting · 0 loose"
     async with capture(home, pad=one + "\n____\n" + two) as (app, _pilot, _p):
-        assert fx.head(app) == EX["head"]["two"]
+        assert fx.head(app) == "CAPTURE  2 notes · 0 to file · 2 waiting · 0 loose"
     async with capture(home, pad="Comprar un regalo\npara mi sobrina") as (app, _pilot, _p):
-        assert fx.head(app) == EX["head"]["none"]
-        assert "waiting" not in fx.head(app)
+        # incD4's LLR-5538.1 always draws the four counts (incD3's "only when
+        # W > 0" is superseded), so `0 waiting` stays in the head
+        assert fx.head(app) == "CAPTURE  1 note · 0 to file · 0 waiting · 1 loose"
 
 
 async def test_TC_5795_a_wide_waiting_line_is_cut(home):

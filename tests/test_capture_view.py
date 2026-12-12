@@ -56,7 +56,8 @@ WEAK3 = "store rubric"                             # [+ new project, Pilot rollo
 GHOST = ["first line → the task's title", "next lines → its notes", "─" * 24,
          "____ ↵ starts the next note"]
 HINT = "____ ↵ new note · alt+l divider · ctrl+v paste · ctrl+c copy"
-CAPTURE_KEYS = [("alt+d", "dump"), ("alt+o", "other"), ("alt+n", "new project"),
+CAPTURE_KEYS = [("alt+d", "dump"), ("alt+o", "other"), ("alt+r", "recent"),
+                ("alt+n", "new project"),
                 ("alt+a", "review"), ("alt+i", "image"), ("alt+u", "undo"),
                 ("ctrl+v", "paste"), ("ctrl+c", "copy"), ("esc", "close")]
 DIVIDER_NOTICE = ("That ____ line divides notes: the text above and below it dump as two tasks. "
@@ -327,11 +328,13 @@ async def test_TC_4408b_a_narrow_rail_row_never_wraps_below_80_columns(home):
 
 
 @pytest.mark.parametrize("pad, expected", [
-    (f"{N1}\n____\n{N2}\n____\n{N3}", "CAPTURE  3 notes · suggestions read every board"),
-    (N1, "CAPTURE  1 note · suggestions read every board"),
+    # LLR-5538.1 (R-E1-18, R-E1-46): the four-count head supersedes LLR-4401.9
+    (f"{N1}\n____\n{N2}\n____\n{N3}", "CAPTURE  3 notes · 2 to file · 0 waiting · 1 loose"),
+    (N1, "CAPTURE  1 note · 1 to file · 0 waiting · 0 loose"),
 ])
 async def test_TC_4409_the_head_row_counts_the_notes(home, pad, expected):
-    """TC-4409 (LLR-4401.9): 3 notes → `CAPTURE  3 notes · …`; 1 note → `1 note` (2/2).
+    """TC-4409 (LLR-4401.9, re-baselined by incD4's LLR-5538.1): 3 notes → `CAPTURE  3
+    notes · 2 to file · 0 waiting · 1 loose`; 1 note → `1 note · 1 to file …` (2/2).
     NC: a fixed `notes`."""
     async with capture(home, pad=pad) as (app, pilot, p):
         assert fx.head(app) == expected
@@ -339,21 +342,25 @@ async def test_TC_4409_the_head_row_counts_the_notes(home, pad, expected):
 
 @pytest.mark.parametrize("size", [W80, W118])
 async def test_TC_4410_the_key_row_names_every_pad_key(home, size):
-    """TC-4410 (LLR-4401.10): the key row is `keymap.key_line(CAPTURE_KEYS, w − 2)` (words go
-    first, keys never): at 80x24 all 9 key glyphs, at 118x30 every word but the last (2/2,
-    P-V-6). NC: no `alt+u`. Updated hotfix 2026-11-05: the pad gained the ctrl+v / ctrl+c
-    clipboard pair — the key row names them like every other pad key."""
+    """TC-4410 (LLR-4401.10, incD4's LLR-5535.2): the key row is `keymap.key_line(CAPTURE_KEYS,
+    w − 2)` (words go first, keys never): at 80x24 all 10 key glyphs, at 118x30 every word that
+    still fits (2/2, P-V-6). NC: no `alt+u`. Updated hotfix 2026-11-05: the pad gained the ctrl+v /
+    ctrl+c clipboard pair — the key row names them like every other pad key. incD4 adds
+    `alt+r recent` between `alt+o other` and `alt+n new project`."""
     async with capture(home, size=size) as (app, pilot, p):
         row = fx.keys_row(app)
         assert row == keymap.key_line(CAPTURE_KEYS, size[0] - 2).plain
         for key, word in CAPTURE_KEYS:
             assert key in row           # a key never drops before its word
         if size == W118:
-            for full in ("alt+d dump", "alt+o other", "alt+n new project", "alt+a review",
-                         "alt+i image", "alt+u undo", "ctrl+v paste"):
+            # incD4's `alt+r recent` costs room: at 118x30 the words after
+            # `alt+a review` no longer fit (LLR-5535.2's five pairs need 196x62,
+            # TC-5840); every key glyph still shows (the loop above)
+            for full in ("alt+d dump", "alt+o other", "alt+r recent", "alt+n new project",
+                         "alt+a review"):
                 assert full in row
         if size == W80:
-            assert row == ("alt+d dump   alt+o   alt+n   alt+a   alt+i   alt+u   ctrl+v   "
+            assert row == ("alt+d   alt+o   alt+r   alt+n   alt+a   alt+i   alt+u   ctrl+v   "
                            "ctrl+c   esc")
 
 
@@ -702,15 +709,16 @@ RAIL_123 = [" 1 Golden set: 12 questions still have no answe…",
             "     why script · oracle · volume",
             "",
             "▌3 Quote for the new client: contracts Q&A",
-            "▌  → + new project",
-            "▌    no project shares a word"]
+            # incD4 R-E1-18 / LLR-5537.3: a loose note reads `· loose — stays here`
+            # in place of its `→` line and its `why` line
+            "▌  · loose — stays here"]
 PAD_123 = f"{N1}\n____\n{N2}\n____\n{N3}"
 
 
 async def test_TC_4475_the_rail_shows_each_note_its_option_and_why(home):
-    """TC-4475 (LLR-4403.15): pad N1|N2|N3 with the cursor in N3, 118x30 → the rail's plain lines
-    equal graph-proto-V's rail_rows example (9 lines + spacers; scores = G-T's executed values).
-    NC: reason words joined by `, `."""
+    """TC-4475 (LLR-4403.15, incD4 R-E1-18): pad N1|N2|N3 with the cursor in N3, 118x30 → the
+    rail's plain lines equal graph-proto-V's rail_rows example (10 lines + spacers; scores = G-T's
+    executed values; the loose note reads `· loose — stays here`). NC: reason words joined by `, `."""
     async with capture(home, pad=PAD_123) as (app, pilot, p):
         assert trimmed(fx.rail_lines(app)) == RAIL_123, fx.rail_lines(app)
 
@@ -791,22 +799,21 @@ async def test_TC_4477_only_the_cursors_note_shows_its_other_options(home):
 
 
 async def test_TC_4478_a_note_no_project_shares_a_word_with(home):
-    """TC-4478 (LLR-4403.18): N3 (no hit) with the cursor elsewhere → its reason row reads exactly
-    `     no project shares a word`. NC: a blank reason."""
+    """TC-4478 (LLR-4403.18, incD4 R-E1-18): N3 (no hit) with the cursor elsewhere → its entry
+    is `· loose — stays here` and no reason row follows (2/2). NC: a blank reason."""
     async with capture(home, pad=PAD_123, cursor=(0, 0)) as (app, pilot, p):
         lines = fx.rail_lines(app)
         i = lines.index(" 3 Quote for the new client: contracts Q&A")
-        assert lines[i + 1:i + 3] == ["   → + new project", "     no project shares a word"]
+        assert lines[i + 1:i + 3] == ["   · loose — stays here", ""]
 
 
 async def test_TC_4479_a_weak_note_names_its_weak_words(home):
-    """TC-4479 (LLR-4403.19): N5 `Answer the region chair` (Pilot rollout 0.1488 < MID) → `▌  → +
-    new project`, `▌    weak: chair · region (Pilot rollout)`, `▌    or Pilot rollout · Client A
-    ▰▱▱`. NC: `no project shares a word` for a note with hits."""
+    """TC-4479 (LLR-4403.19, incD4 R-E1-18): N5 `Answer the region chair` (Pilot rollout 0.1488 <
+    MID) → `▌  · loose — stays here` in place of its `→` and `weak:` lines, then its `or` line;
+    NC: `no project shares a word` for a note with hits."""
     async with capture(home, pad=N5) as (app, pilot, p):
         assert trimmed(fx.rail_lines(app)) == ["▌1 Answer the region chair",
-                                               "▌  → + new project",
-                                               "▌    weak: chair · region (Pilot rollout)",
+                                               "▌  · loose — stays here",
                                                "▌    or Pilot rollout · Client A ▰▱▱  ·  add to…"]
 
 
@@ -872,7 +879,8 @@ async def test_TC_4484b_a_dump_rebuilds_the_suggestions(home):
     pad = "rotation\n____\nRotation plan\neval harness"
     async with capture(home, pad=pad, cursor=(0, 0)) as (app, pilot, p):
         first = fx.rail_text(app).split("\n 2 ")[0]
-        assert "no project shares a word" in first and "Eval harness" not in first, first
+        # incD4 R-E1-18 / LLR-5537.3: a loose note reads `· loose — stays here`
+        assert "· loose — stays here" in first and "Eval harness" not in first, first
         await dump_at(pilot, app, 2, 0)
         assert task_rec(p["A"], "Rotation plan") is not None, fx.messages(app)
         await fx.cursor_to(pilot, app, 0, 0)
@@ -882,9 +890,9 @@ async def test_TC_4484b_a_dump_rebuilds_the_suggestions(home):
 
 
 async def test_TC_4485b_no_project_anywhere_offers_a_new_project(home):
-    """TC-4485b (LLR-4403.25, rail): one readable board with 0 projects, note `rotation plan` →
-    `▌1 rotation plan`, `▌  → + new project`, `▌    no project shares a word`; 0 exceptions
-    (2/2). NC: index the empty document list."""
+    """TC-4485b (LLR-4403.25, incD4 R-E1-18, rail): one readable board with 0 projects, note
+    `rotation plan` → `▌1 rotation plan`, `▌  · loose — stays here`; 0 exceptions (2/2).
+    NC: index the empty document list."""
     p = fx.build_f(home, course=False)
     Board([], [], p["A"], fx.settings(), ["Backlog", "Doing", "Done"]).save()
     fx.write_store(home, pad="rotation plan")
@@ -894,8 +902,7 @@ async def test_TC_4485b_no_project_anywhere_offers_a_new_project(home):
         if type(app.screen).__name__ == "BoardsHome":
             await fx.press(pilot, "escape")
         await fx.open_capture(pilot, app)
-        assert trimmed(fx.rail_lines(app)) == ["▌1 rotation plan", "▌  → + new project",
-                                               "▌    no project shares a word"]
+        assert trimmed(fx.rail_lines(app)) == ["▌1 rotation plan", "▌  · loose — stays here"]
         assert app.is_running
 
 
@@ -1762,17 +1769,22 @@ async def test_TC_4551b_a_busy_board_undoes_nothing(home, monkeypatch):
 
 @pytest.mark.parametrize("n", [2, 0])
 async def test_TC_4553_the_wide_rail_counts_the_kept_dumps(home, n):
-    """TC-4553 (LLR-4405.13): 2 kept entries → the wide rail ends `✓ dumped 2  ·  alt+u undo  ·
-    kept 7 days`; 0 → no such line (2/2). NC: the line missing."""
+    """TC-4553 (LLR-4405.13, re-baselined by incD4's LLR-5531.4/LLR-5532.1): 2 kept entries →
+    the wide rail ends with the `recent` block — its rule, `recent`, then the rows newest first —
+    and no `✓ dumped` line; 0 → no block (2/2). NC: the shipped `✓ dumped 2` line."""
     pp = fx.f_paths(home)
     dumped = [fx.entry(f"kept {i}", f"tk{i}", f"Kept {i}", pp["C"], "pv", at=fx.ago(days=1))
               for i in range(n)]
     async with capture(home, pad=N3, dumped=dumped) as (app, pilot, p):
         lines = trimmed(fx.rail_lines(app))
+        assert not any(x.startswith("✓ dumped") for x in lines), lines
         if n:
-            assert lines[-1] == "✓ dumped 2  ·  alt+u undo  ·  kept 7 days", lines
+            # R-E1-16/R-E1-46: the block takes the shipped line's place
+            assert lines[-4:] == ["─" * 40, "recent",
+                                  "✓ Kept 1 · Module 4 · Volumes · 1 day",
+                                  "✓ Kept 0 · Module 4 · Volumes · 1 day"], lines[-4:]
         else:
-            assert not any(x.startswith("✓ dumped") for x in lines), lines
+            assert not any(x.strip() == "recent" for x in lines), lines
 
 
 async def test_TC_4554_a_dump_and_its_undo_leave_the_boards_undo_stack_alone(home):
@@ -2057,7 +2069,8 @@ async def test_AT_4401_type_divide_and_close_a_pad(home, size):
         hint = fx.by_id(app, "cap-hint")
         assert fx.hint(app) == HINT
         assert hint.region.y == pad.region.y + pad.region.height, (hint.region, pad.region)
-        assert fx.head(app) == "CAPTURE  0 notes · suggestions read every board"
+        # LLR-5538.1 (R-E1-18, R-E1-46): the four-count head supersedes LLR-4401.9
+        assert fx.head(app) == "CAPTURE  0 notes · 0 to file · 0 waiting · 0 loose"
         assert trimmed(fx.rail_lines(app)) == ["no notes yet"]
         await fx.type_text(pilot, "Golden set answer key\n____\n")
         await pilot.pause(0.3)
@@ -2065,7 +2078,8 @@ async def test_AT_4401_type_divide_and_close_a_pad(home, size):
         assert rule == "─" * pad.content_region.width, repr(rule)
         one(app, DIVIDER_NOTICE)
         assert fx.read_store(home).get("divider_notice") is True
-        assert fx.head(app) == "CAPTURE  2 notes · suggestions read every board"
+        # R-E3-10: the started note counts and is loose
+        assert fx.head(app) == "CAPTURE  2 notes · 0 to file · 0 waiting · 2 loose"
         await fx.type_text(pilot, "Pilot stores")
         await fx.press(pilot, "alt+l")
         assert pad.text == "Golden set answer key\n____\nPilot stores\n____\n"
@@ -2118,11 +2132,17 @@ async def test_AT_4403_a_weak_note_goes_to_a_new_project_on_another_board(home, 
     its notice."""
     async with capture(home, pad="rollout") as (app, pilot, p):
         lines = trimmed(fx.rail_lines(app))
-        assert lines[1:3] == ["▌  → + new project", "▌    weak: rollout (Pilot rollout)"]
+        # incD4 R-E1-18 / LLR-5537.3: the weak note is loose, so its `→` and
+        # `weak:` lines give way to `· loose — stays here`; its `or` line stays
+        assert lines[1:3] == ["▌  · loose — stays here",
+                              "▌    or Pilot rollout · Client A ▰▱▱"]
         await fx.press(pilot, "alt+o")
         assert arrow_rows(fx.rail_lines(app))[0] == "▌  → Pilot rollout · Client A ▰▱▱"
         await fx.press(pilot, "alt+o")
-        assert arrow_rows(fx.rail_lines(app))[0] == "▌  → + new project"
+        # incD4 R-E1-18: back on `+ new project` the note is loose again — it
+        # draws `· loose — stays here` and no `→` line
+        assert trimmed(fx.rail_lines(app))[1] == "▌  · loose — stays here"
+        assert arrow_rows(fx.rail_lines(app)) == []
         await fx.press(pilot, "alt+n")
         assert border_title(field(app)) == "New project for note 1"
         assert fx.keys_row(app) == "↵ create on Client A + dump   ⇥ board   esc back"

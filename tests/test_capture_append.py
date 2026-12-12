@@ -405,8 +405,8 @@ def test_TC_5741_only_open_tasks_are_offered():
     row; the `standalone_case` task (no project) is offered as
     `add to: … · no project`; the `orphan_case` task whose `project_id` names no
     project is a standalone document too, beside the truly standalone one; with
-    every task archived the rail is `+ new project` / `no project shares a word`.
-    NC: include an archived task in the documents."""
+    every task archived the rail is `· loose — stays here` and nothing else
+    (incD4 R-E1-18). NC: include an archived task in the documents."""
     got = hits_in(EX["open_only"]["note"], corpus_of([("Clientes", "sky", open_only_board())]))
     assert [field(h.doc, "kind") for h in got] == [h["kind"] for h in EX["open_only"]["hits"]], \
         [(field(h.doc, "kind"), title_of(h)) for h in got]
@@ -435,8 +435,10 @@ def test_TC_5741_only_open_tasks_are_offered():
                    corpus_of([("Clientes", "sky", none_open_board())]))
     assert dead == []
     loose = rail_plain([rail_note(EX["open_only"]["note"], [None], None, [])])
-    assert loose[1] == painted(EX["open_only"]["none_open_rail"][0])
-    assert loose[2] == painted(EX["open_only"]["none_open_rail"][1])
+    # incD4 R-E1-18 / LLR-5537.3 supersede incD2's `→ + new project` and its
+    # reason line: a loose note reads `· loose — stays here` and nothing else
+    assert loose[1] == painted("  · loose — stays here")
+    assert len(loose) == 2, loose
 
 
 def test_TC_5742_the_weights_title_notes_people():
@@ -539,7 +541,9 @@ def test_TC_5745_an_unreadable_board_is_left_out():
     assert any(field(h.doc, "kind") == "task" for h in got), \
         "the readable board's open task is not offered"
     unread = sum(1 for lane in lanes if lane[2] is None)
-    head = app_module.capture_head(1, unread, 120).plain
+    # incD4's capture_head signature (LLR-5538.1, E3-incD4-7): notes, to file,
+    # waiting, loose, unread, width
+    head = app_module.capture_head(1, 0, 0, 0, unread, 120).plain
     assert head.startswith("CAPTURE"), head
     assert head.endswith(f"{unread} board not read"), head
 
