@@ -317,5 +317,35 @@
  "s10_notes": "https://cap.example/page-50 https://cap.example/page-51\nhttps://cap.example/page-52",
  "s10_rail": "1 At the cap  ↗ 52 links",
  "s10_line_50": "https://cap.example/page-50 https://cap.example/page-51",
- "s10_line_51": "https://cap.example/page-52"
+ "s10_line_51": "https://cap.example/page-52",
+ "s1_line2_spans": [
+  [
+   24,
+   60
+  ]
+ ],
+ "s1_line3_spans": [
+  [
+   0,
+   35
+  ]
+ ],
+ "s9_line2_spans": [
+  [
+   0,
+   19
+  ],
+  [
+   20,
+   39
+  ]
+ ],
+ "s5_over_line2_spans": [],
+ "s2_notes_shipped": "see (https://vendor.example.com/q1) for the numbers\nhttps://vendor.example.com/q1\nhttps://vendor.example.com/q1\nhttp://short.example/x",
+ "at1_note": "Reindex the nightly ingest\nhttps://pipeline.example.com/status\nhttps://pipeline.example.com/runs/42",
+ "at1_urls": [
+  "https://pipeline.example.com/status",
+  "https://pipeline.example.com/runs/42"
+ ],
+ "at1_rail": "1 Reindex the nightly ingest  ↗ 2 links"
 }

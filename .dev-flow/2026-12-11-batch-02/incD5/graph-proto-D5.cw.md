@@ -11,7 +11,7 @@ DATE_EXAMPLES
 req: HLR-5545, LLR-5545.1
 in: (none)
 out: str examples
-func: NEW: the one spelling of the examples line's tail, beside `DATE_KEYS` (`modals.py:452`) — `fri · +3d · jan 11 · eom · YYYY-MM-DD`; `echo_line` puts `<field>: ` in front of it
+func: NEW: the one spelling of the examples line's tail, beside `DATE_KEYS` (`modals.py:452`) — `fri · +3d · jan 11 · eom · YYYY-MM-DD`; `echo_line` puts `<field>: ` in front of it. Beside it the fixed `DAY3`/`MON3` tables (`dates._WEEKDAYS`/`_MONTHS` shortened, never `strftime`), so the English names do not follow `LC_TIME`
 module: taskboard/modals.py
 examples: (TC-5874) none → examples `fri · +3d · jan 11 · eom · YYYY-MM-DD`
 
@@ -19,7 +19,7 @@ date_echo
 req: HLR-5541, HLR-5542, HLR-5543, HLR-5544, LLR-5541.3, LLR-5541.5, LLR-5542.1, LLR-5542.2, LLR-5542.7, LLR-5543.1, LLR-5543.2, LLR-5543.3, LLR-5544.1
 in: str text; date today; Calendar cal
 out: Text? echo
-func: NEW: the one echo builder, beside `DatePickerMixin` (`modals.py:385`) — `None` for an empty or spaces-only text; on `DateWordError` a `Text("not a date")` in `HEX["over"]`; else `Text("<Day Mon D>")` in `HEX["mut"]`, plus `" · off"` in `HEX["soon"]` when `not cal.is_workday(day)`; never a markup string, never a piece of the typed text
+func: NEW: the one echo builder, beside `DatePickerMixin` (`modals.py:385`) — `None` for an empty or spaces-only text; on `DateWordError` a `Text("not a date")` in `HEX["over"]`; else `Text("<Day Mon D>")` in `HEX["mut"]` (the names from the fixed `DAY3`/`MON3` tables beside `DATE_EXAMPLES`, never `strftime`), plus `" · off"` in `HEX["soon"]` when `not cal.is_workday(day)`; never a markup string, never a piece of the typed text
 module: taskboard/modals.py
 examples: (TC-5863) text `fri` today `2026-12-11` cal the default board's → echo `Fri Dec 18`, its span in `#8b98a5`
 examples: (TC-5866) text `+3d` today `2026-12-11` cal the default board's → echo `Mon Dec 14`, no ` · off`
@@ -72,10 +72,10 @@ examples: (TC-5867) `#f-team` Board on the default board → `jan 18` is not a w
 examples: (TC-5881) `#f-team` MX → `jan 18` is a workday, `jan 1` is not
 
 DatePickerMixin.echo_line
-req: HLR-5541, HLR-5543, HLR-5544, HLR-5545, LLR-5541.1, LLR-5541.3, LLR-5541.4, LLR-5543.4, LLR-5545.1, LLR-5545.2
+req: HLR-5541, HLR-5543, HLR-5544, HLR-5545, LLR-5541.1, LLR-5541.3, LLR-5541.4, LLR-5541.5, LLR-5543.4, LLR-5545.1, LLR-5545.2
 in: DatePickerMixin self; str field_id; int width
 out: Text line
-func: NEW: the key line's text for one date field — `<field> → ` then `date_echo`'s pieces; `<field>: ` + `DATE_EXAMPLES` for an empty field; assembled from `Text` pieces (never a markup string) and fitted to `width` (`truncate`)
+func: NEW: the key line's text for one date field — `<field> → ` in `HEX["mut"]` then `date_echo`'s pieces; `<field>: ` + `DATE_EXAMPLES` for an empty field (that whole line also `HEX["mut"]`); `today` is `date.today()` (the patched `modals.date` seam) and `width` is the key widget's own content width (`#task-keys` = `self.app.size.width - 2`, `.modal-keys` = `MODAL_KEYS_W`); assembled from `Text` pieces (never a markup string) and fitted to `width` (`truncate`)
 module: taskboard/modals.py
 examples: (TC-5861) field `f-start` `fri` width `138` → line `start → Fri Dec 18`
 examples: (TC-5863) field `f-start` `2026-12-28` width `54` → line `start → Mon Dec 28`
@@ -91,40 +91,39 @@ DatePickerMixin.show_echo
 req: HLR-5541, HLR-5542, LLR-5541.1, LLR-5541.2, LLR-5541.4, LLR-5542.6, LLR-5546.1
 in: DatePickerMixin self
 out: None
-func: NEW: remembers the key line's own content (`self._keys_under_echo = keys.content`), then writes `echo_line` for `date_field()` into `.date-keys`; nothing else in the dialog is touched — no board write, no field text
+func: NEW: remembers the key line's own content (`self._keys_under_echo = keys.content`) only when nothing is remembered (`_keys_under_echo is None`), then writes `echo_line` for `date_field()` into `.date-keys` on every call; `today` is `date.today()`, `width` the key widget's content width; nothing else in the dialog is touched — no board write, no field text (R-E3-11)
 module: taskboard/modals.py
 modify: [Interface: key line] (replace)
 examples: (AT-5541, root on_descendant_focus) `#f-start` taking the focus and `fri` typed → the key line `start → Fri Dec 18`
 examples: (AT-5542, root on_input_changed) `jan 18` with `#f-team` on Board → the key line `start → Mon Jan 18 · off`
 examples: (TC-5862) `#f-start` focused, text `f` → the key line reads `start → not a date`
 examples: (TC-5862) `#f-start` `fri` → the key line reads `start → Fri Dec 18`
-examples: (TC-5882) `#f-start` `jan 26`, `#f-team` set to MX, no keystroke → the key line reads `start → Tue Jan 26`
+examples: (TC-5882) `#f-start` `jan 26`, `#f-team` set to MX, `#f-start` focused again, no keystroke → the key line reads `start → Tue Jan 26`
 examples: (TC-5876) `#f-start` `fri` then `banana` in `#f-due` → the board file's bytes unchanged, `#f-start.value` `fri`
 
 DatePickerMixin.hide_echo
 req: LLR-5541.6
 in: DatePickerMixin self
 out: None
-func: NEW: puts the remembered key text back into `.date-keys` and forgets it; an echo never started (no remembered text) leaves the line alone
+func: NEW: puts the remembered key text back into `.date-keys`, forgets it, and re-fits the task dialog's keys (`_fit_width(self.app.size.width)`) for the width they return to; an echo never started (no remembered text) leaves the line alone (R-E3-11)
 module: taskboard/modals.py
 modify: [Interface: key line] (replace)
 examples: (TC-5880) `#f-name` taking the focus from `#f-start` → the key line reads `alt+s save   alt+t start` and no `start →`
 
 DatePickerMixin.on_input_changed
-req: HLR-5541, LLR-5541.2, LLR-5541.4, LLR-5542.6
+req: HLR-5541, LLR-5541.2, LLR-5541.4
 in: DatePickerMixin self; Input.Changed event
 out: None
-func: NEW: `#f-start`/`#f-due` → `show_echo`; `#f-team`/`#f-project` → `show_echo` when `date_field()` is not None; every other `Input.Changed` (`#f-name`, `#f-title`, `#md-name`, `#md-role`) returns at once
+func: NEW: `#f-start`/`#f-due` → `show_echo`; every other `Input.Changed` (`#f-name`, `#f-title`, `#f-team`, `#f-project`, `#md-name`, `#md-role`) returns at once — a `Select` posts `Select.Changed`, never `Input.Changed` (R-E3-12)
 module: taskboard/modals.py
 examples: (TC-5862) an event from `#f-start` → the key line is rewritten from the whole text (`start → Fri Dec 18` after `fri`)
 examples: (TC-5861) an event from `#f-name` → the key line keeps its keys
-examples: (TC-5882) an event from `#f-team` while `#f-start` has the focus → the key line's suffix follows the new calendar
 
 DatePickerMixin.on_descendant_focus
-req: HLR-5545, LLR-5541.1, LLR-5545.1
+req: HLR-5542, HLR-5545, LLR-5541.1, LLR-5542.6, LLR-5545.1
 in: DatePickerMixin self; DescendantFocus event
 out: None
-func: NEW: a date field taking the focus → `show_echo`; any other focus move returns at once
+func: NEW: a date field taking the focus → `show_echo`; any other focus move returns at once. Textual's dispatcher walks the classes and runs this handler by itself, so no dialog handler calls `super()` (R-E3-11); the echo `show_echo` writes reads the selects as they stand now, so a `Team`/`Project` change shows on the next focus (R-E3-12)
 module: taskboard/modals.py
 examples: (TC-5874) the empty `#f-start` taking the focus → the key line reads `start: fri · +3d · jan 11 · eom · YYYY-MM-DD`
 examples: (TC-5861) `#f-name` taking the focus → the key line is unchanged
@@ -137,15 +136,6 @@ func: NEW: when no date field has the focus any more (`date_field()` is None) �
 module: taskboard/modals.py
 examples: (TC-5880) the focus leaving `#f-due` for `#f-name` → the keys are back on the key line
 examples: (TC-5864) the focus moving from `#f-start` to `#f-due` → the line reads `due → …`, the keys do not return
-
-TaskModal.on_descendant_focus
-req: HLR-5541, LLR-5541.1
-in: TaskModal self; DescendantFocus event
-out: None
-func: CHANGED: calls `super().on_descendant_focus(event)` first, so the mixin shows the echo, then its own mention-picker test (`modals.py:1242`)
-module: taskboard/modals.py
-examples: (TC-5861) `#f-start` taking the focus → the key line reads `start → Fri Dec 18` and the mention picker stays closed
-examples: (TC-5861) `#f-notes` taking the focus → the picker's own rule runs, the key line keeps its keys
 
 TaskModal._fit_width
 req: LLR-5541.6
@@ -207,7 +197,6 @@ show_echo ──▶ [Interface: key line]
 hide_echo ──▶ [Interface: key line]
 TaskModal._fit_width ──▶ [Interface: key line]
 when: no date field has the focus
-TaskModal.on_descendant_focus ──▶ DatePickerMixin.on_descendant_focus
 TaskModal.echo_calendar ──▶ _country_calendar
 TaskModal.echo_calendar ──▶ project_calendar
 ProjectModal.echo_calendar ──▶ _country_calendar

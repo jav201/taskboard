@@ -16,6 +16,7 @@ module: taskboard/models.py
 examples: (TC-5702) `sys.platform` `darwin` → argvs `readers_macos`, one argv `pbpaste`
 examples: (TC-5703) `linux` with `WAYLAND_DISPLAY` `wayland-0` → argvs `readers_wayland`, `wl-paste --no-newline` first
 examples: (TC-5704) `linux` with `WAYLAND_DISPLAY` unset → argvs `readers_x11`, no `wl-paste` and no `pbpaste`
+examples: (TC-5704) `linux` with `WAYLAND_DISPLAY` set to the empty string → argvs `readers_x11` (the session test is truthiness, not presence — E3-incD1-7)
 
 _text_writers
 req: HLR-5502, LLR-5502.2, LLR-5502.3

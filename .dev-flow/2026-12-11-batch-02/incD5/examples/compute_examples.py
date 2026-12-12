@@ -41,7 +41,8 @@ os.environ["HOME"] = HOME
 
 from taskboard import models                                    # noqa: E402
 from taskboard.dates import (DateWordError, HOLIDAY_CODES,       # noqa: E402
-                            read_date_word, refusal_notice)
+                            _MONTHS, _WEEKDAYS, read_date_word,
+                            refusal_notice)
 from taskboard.models import (Board, Project, Task, board_calendar, project_calendar,  # noqa: E402
                              _country_calendar)
 from taskboard.views import HEX                                 # noqa: E402
@@ -63,8 +64,16 @@ models.date = _Today                # the house seam the tests freeze
 
 def fmt(d: date) -> str:
     """`<Day Mon D>`: the three-letter weekday, the three-letter month, the day
-    without a leading zero — `Fri Dec 18` (R-E1-19)."""
-    return f"{d:%a} {d:%b} {d.day}"
+    without a leading zero — `Fri Dec 18` (R-E1-19).  The names come from the
+    fixed DAY3/MON3 tables, not `strftime`, so LC_TIME cannot move them
+    (E3-incD5-4); `date` is the same shipped table order (`dates.py`)."""
+    return f"{DAY3[d.weekday()]} {MON3[d.month - 1]} {d.day}"
+
+
+# the fixed three-letter English names: the shipped `dates._WEEKDAYS`/`_MONTHS`
+# shortened, so the oracle and `date_echo` share one spelling (E3-incD5-4)
+DAY3 = tuple(name[:3].title() for name in _WEEKDAYS)
+MON3 = tuple(name[:3].title() for name in _MONTHS)
 
 
 def echo(d: date | None, cal) -> str | None:
@@ -123,6 +132,11 @@ CTX = {
 WORDS = ("fri", "sat", "sun", "+3d", "+2w", "jan 11", "jan 18", "jan 26", "feb 5",
          "dec 25", "jan 1", "eom", "today", "tomorrow", "2026-12-28", "2026-12-25")
 
+# the hostile texts the requirements hand to a field (E3-incD5-8): the shipped
+# reader refuses each before any form is matched, so the expected key line is
+# `not a date` — read from the oracle, never typed by hand
+HOSTILE_TEXTS = ("\x07banana", "drei\u00dfig", "x" * 4000)
+
 out: dict = {
     "holidays_version": None,
     "today": TODAY.isoformat(),
@@ -168,7 +182,7 @@ out["echo"][""] = {"board": {"iso": None, "weekday": None, "text": None},
                    "mx": {"iso": None, "weekday": None, "text": None},
                    "none": {"iso": None, "weekday": None, "text": None},
                    "in": {"iso": None, "weekday": None, "text": None}}
-for bad in ("banana", "fr", "f", "frix", "[red]x[/red]", "[LINK=http://e]x"):
+for bad in ("banana", "fr", "f", "frix", "[red]x[/red]", "[LINK=http://e]x") + HOSTILE_TEXTS:
     out["echo"][bad] = {name: {"iso": None, "weekday": None, "text": "not a date"}
                         for name in CTX}
 
@@ -182,7 +196,7 @@ out["line"] = {}
 for field in ("start", "due"):
     out["line"][field] = {}
     for word in WORDS + ("banana", "f", "fr", "frix", "[red]x[/red]",
-                         "[LINK=http://e]x", ""):
+                         "[LINK=http://e]x", "") + HOSTILE_TEXTS:
         out["line"][field][word] = {name: echo_line(field, word, cal)
                                     for name, cal in CTX.items()}
 

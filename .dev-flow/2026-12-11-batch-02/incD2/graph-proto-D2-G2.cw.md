@@ -1,6 +1,6 @@
 # Code-Wire prototype — incD2 group G2 (inbox.py) — the append, its record and its undo
 
-Only the differences from `graph-baseline-D2.cw.md`. One board write per append, as the dump has; the record keeps exactly what was appended so the undo can remove exactly that. TODAY Friday 2026-12-11; every value is in `incD2/examples/examples.json`.
+Only the differences from `graph-baseline-D2.cw.md`. One board write per append, as the dump has; the record keeps exactly what was appended so the undo can remove exactly that, and an old eight-key record still loads and undoes. TODAY Friday 2026-12-11; every value is in `incD2/examples/examples.json`.
 
 ## Nodes
 
@@ -8,65 +8,80 @@ DUMPED
 req: HLR-5514, LLR-5514.4, LLR-5514.6
 in: none
 out: tuple[tuple[str, type], ...] keys
-func: CHANGED (R-E1-9, R-E1-25): the record keys gain `kind` (`"dump"` or `"append"`), `block` (the exact text the append put at the end of the task's notes, the separator line included) and `urls` (the URLs that filing added, in order) — `at`, `kind`, `text`, `task`, `title`, `board`, `project`, `block`, `urls`, `images`. A dump record keeps `block` and `urls` empty.
+func: CHANGED (R-E1-9, R-E1-25, R-E3-3, R-E3-4): the written order of the record's keys — `at`, `kind` (`"dump"` or `"append"`), `text`, `task`, `title`, `board`, `project`, `new_project`, `images`, `urls`, `appended`, `blocked_before`. `kind` is written by both kinds; an append writes `urls` (the URLs that filing added, in order), `appended` (`{"block": the exact text the append put at the end of the task's notes — the separator line included —, "urls": the same list, "images": the names it moved}`) and `blocked_before` (R-E3-4, I-D2-1). A dump record writes the shipped eight plus `kind` `"dump"`.
 module: taskboard/inbox.py
-examples: (TC-5749) the append record of `append.note` → `kind` `append`, `block` `— Dec 11, from capture —\nReindexar el ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel`, `urls` empty
+examples: (TC-5749) the append record of `append.note` → `kind` `append`, `appended.block` the four lines of `append.block`, `urls` empty
 examples: (TC-5752) the append record of `append_urls` → `urls` `["https://api.example.com/docs", "https://api.example.com/swagger"]`, in that order
+examples: (TC-4583) a dump's record through `entry_for` → `record.dump_keys`, `kind` `dump`, no `appended`
+
+entry_for
+req: LLR-5514.4, LLR-5514.6
+in: DumpOutcome outcome; str note; Path board_path; datetime now
+out: dict entry
+func: CHANGED (R-E3-3): the dumped entry in DUMPED's order, now also carrying `kind` `"dump"` — so the store's `_shape` finds every key a record it wrote is read back with (E3-incD2-2) — and no `appended`/`urls`/`blocked_before`.
+module: taskboard/inbox.py
+examples: (TC-4583) a dump of a note into `Pipeline nocturno` → `record.dump_keys` in order, `kind` `dump`, the shipped eight unchanged
 
 Inbox._entry
 req: HLR-5514, LLR-5514.4, LLR-5514.6
 in: object item
 out: dict? entry
-func: CHANGED (R-E1-9): the same strict re-shaping, now over the ten keys — `kind` must be exactly `"dump"` or `"append"`, `block` a string, `urls` a list whose items are strings and valid URLs (at most 2000 characters, `http://` or `https://`), and the shipped checks (the id rule, the non-blank text and board, every image name) unchanged.
+func: CHANGED (R-E3-3, E3-incD2-9): the shipped eight keys are required and type-checked as today (the id rule, the non-blank text and board, every image name); the batch's optional keys are read leniently — `kind` (`"dump"` when absent, else exactly `"dump"` or `"append"`), `urls` (a list of strings and valid URLs of at most 2000 characters), `appended` (a dict whose `block` is a non-empty string and whose `urls`/`images` are lists), `blocked_before` (a bool). A wrong-typed optional key drops the record as a wrong-typed required one does. An append record must carry `appended`, whose `block` must be non-empty and open with the `— <Mon D>, from capture —` separator line; otherwise the record is dropped.
 module: taskboard/inbox.py
 examples: (TC-5763) the newest entry holding `"kind": 7` → None, `alt+u` reads `Nothing to undo.`
 examples: (TC-5763) an entry whose `images` holds `../x.png` → None
-examples: (TC-5762) an append record whose task's notes no longer end with `block` → the record is well formed; the ends-with check is `undo_append`'s
+examples: (TC-5763) an append record whose `appended.block` is `""` → None (`record.empty_block_rejected`), the board byte-identical
+examples: (TC-5763) a shipped eight-key record → accepted, `kind` `dump` (`record.old_eight_key_accepted_by_lenient`)
+examples: (TC-5762) an append record whose task's notes no longer end with `appended.block` → the record is well formed; the ends-with check is `undo_append`'s
 
 Inbox._shape
 req: LLR-5514.4
 in: dict state
 out: str text
-func: CHANGED (R-E1-9): each `dumped` entry is written in the ten-key DUMPED order, so an append record survives a close and a reopen with its `kind`, `block` and `urls` (LLR-5514.4).
+func: CHANGED (R-E1-9, R-E3-3): each `dumped` entry is written in DUMPED's order with the keys the entry holds, so an append record survives a close and a reopen with its `kind`, `urls`, `appended` and `blocked_before` (LLR-5514.4), and an entry that predates the batch writes its eight keys without a KeyError.
 module: taskboard/inbox.py
-examples: (TC-5761) a store holding one append record → its item carries `kind` `append`, `block` and `urls`; `esc`, `n`, `alt+u` undoes it
+examples: (TC-5761) a store holding one append record → its item carries `kind` `append`, `appended` and `blocked_before`; `esc`, `n`, `alt+u` undoes it
 
 append_entry_for
-req: LLR-5514.4
+req: LLR-5514.4, LLR-5514.6
 in: AppendOutcome outcome; str note; Path board_path; datetime now
 out: dict entry
-func: NEW: the append's record in the DUMPED key order — `at` the stamp, `kind` `append`, `text` the note, `task`/`title` the target, `board` the target's path, `project` its project, `block` and `urls` from the outcome, `images` the names it moved.
+func: NEW: the append's record in DUMPED's order — `at` the stamp, `kind` `append`, `text` the note, `task`/`title` the target, `board` the target's path, `project` its project's name or `no project` (I-D2-1), `new_project` False, `images` the names it moved, `urls` the URLs it added, `appended` `{"block": outcome.block, "urls": the same list, "images": the same names}`, `blocked_before` `outcome.blocked_before` (R-E3-4).
 module: taskboard/inbox.py
-examples: (TC-5749) the outcome of the append of `append.note` into `Pipeline nocturno` → `task` `t-pipeline-nocturno`, `block` the four lines, `images` empty
+examples: (TC-5749) the outcome of the append of `append.note` into `Pipeline nocturno` → `task` `t-pipeline-nocturno`, `appended.block` the four lines, `images` empty
+examples: (TC-5763) the record it builds for `append` → accepted by `Inbox._entry` (`record.append_record_accepted`)
 
 append_note
-req: HLR-5513, LLR-5513.1, LLR-5513.3, LLR-5513.4, LLR-5513.5, LLR-5513.6, LLR-5513.7, LLR-5513.8, LLR-5513.10, HLR-5515, LLR-5515.1
+req: HLR-5513, LLR-5513.1, LLR-5513.3, LLR-5513.4, LLR-5513.5, LLR-5513.6, LLR-5513.7, LLR-5513.8, LLR-5513.10, LLR-5513.12, HLR-5515, LLR-5515.1
 in: DumpTarget target; str task_id; str note; Path folder
-out: AppendOutcome outcome (ok, task, project_id, project_name, block, urls, images, missing, notice)
-func: NEW: the store-side append — looks the target task up on the target's board and refuses with `<task title> is no longer open — nothing filed.` when it is missing, archived or in the board's last phase (R-E1-10, R-E1-30); appends to its `notes` one newline then `— <Mon D>, from capture —` and the note's lines (the `_task_fields` block, the note's title line included), one newline before it only when the notes hold text; copies the images into `images/<task id>/`; adds at most 50 of the note's links it does not already hold; one board write on the shipped `_dump_open`/`_dump_other` shapes (the stamp checks, `save_atomic`); the failure texts are the dump's with `— nothing filed.` (R-E1-29). The task's phase, dates and project are not touched and no task is added.
+out: AppendOutcome outcome (ok, task, project_id, project_name, title, block, urls, images, missing, blocked_before, notice)
+func: NEW (R-E3-6, R-E3-7, E3-incD2-10, E3-incD2-13): the store-side append — the target id checked against `ID_RE` **before any lookup or `image_dir` use**, so an id outside `[A-Za-z0-9_-]{1,64}` is refused at once; the target task looked up on the target's board and refused as not open when it is missing, archived or in the board's last phase (R-E1-10, R-E1-30), the not-open arm leaving `notice` None because the app words it from the hit's title (E3-incD2-3); appends to its `notes` one newline then `— <Mon D>, from capture —` (the separator's date read from `inbox.datetime`, E3-incD2-13) and the note's lines (`_task_fields(text, set(moved), written)`, the URLs it wrote as the third input, the title line included), one newline before it only when the notes hold text and the notes' own tail never stripped (E3-incD2-14); copies the images into `images/<task id>/`, creating that folder (`mkdir(parents=True, exist_ok=True)`) and taking the first free ` (2)`, ` (3)`… name before the suffix when one is taken, nothing overwritten (R-E3-7), the missing ones named in `missing`; adds at most 50 of the note's links it does not already hold; one board write on the shipped `_dump_open`/`_dump_other` shapes (the stamp checks, `save_atomic`), the in-memory task changed only after that save succeeds and rolled back — notes, urls, images and the copied image files — when it raises `OSError` (E3-incD2-10); the failure texts are the dump's with `— nothing filed.` (R-E1-29). The task's phase, dates and project are not touched and no task is added.
 module: taskboard/inbox.py
 examples: (TC-5749) target `Pipeline nocturno` (notes `el ingest indexa los chunks cada noche`), note of `append` → `append.notes_after`, `block` the four lines; `phase` `Doing`, `start_date` `2026-12-01`, `due_date` `2026-12-20`, `project_after` `p-ingest` unchanged
-examples: (TC-5749) a task whose notes are empty → the block alone
-examples: (TC-5751) the note `Reindexar el ingest\nimg: api.png` → `images` `["api.png"]`, the copy at `images/t-pipeline-nocturno/api.png`
+examples: (TC-5749) a task whose notes are empty → the block alone (`append_empty`); notes ending `\n` → `tail_case.notes_after`, the tail kept
+examples: (TC-5751) the note `Pipeline nocturno\nimg: api.png` → `images` `["api.png"]`, the copy at `images/t-pipeline-nocturno/api.png`, the file present
+examples: (TC-5751) the folder already holding `api.png` → `api (2).png`, then `api (3).png`, the old bytes untouched (`existing_folder`)
 examples: (TC-5752) the note of `append_urls` → `urls` `["https://api.example.com/docs", "https://api.example.com/swagger"]`; with the task already holding `docs`, only `swagger` is added
-examples: (TC-5753) a note of 51 URL-only lines → 50 added, `https://example.com/doc-51` not among them
+examples: (TC-5753) a note of 51 URL-only lines → 50 added, `https://example.com/doc-51` not among them and its line still in the block
 examples: (TC-5755) the note of `portal_append` (three lines, the third URL-only) → `block` of two lines, `urls` of one
 examples: (TC-5756) the note `Reindexar\x01 el ingest\npreguntar a @daniel` → `block` holds no character below 0x20 (`append_controls.block`)
-examples: (TC-5764) the target deleted from the `Casa` file → `ok` False, notice `Ruedas de invierno is no longer open — nothing filed.`, no board write
-examples: (TC-5764) the target moved to `Done` in that file → the same notice (`other_board.done_notice`)
-examples: (TC-5765) `save_atomic` raising `OSError("disk full")` → `Casa could not be saved: disk full — nothing filed.`; a failing image copy → `An image could not be moved: disk full — nothing filed.`; an unreadable file → `Casa's file cannot be read — nothing filed.`
+examples: (TC-5764) the target deleted from the `Casa` file → `ok` False, the not-open arm, no board write; the title for the notice comes from the hit (`notices.gone`)
+examples: (TC-5764) the target moved to `Done` in that file → the same arm (`other_board.done_notice`)
+examples: (TC-5764) a target named by the id `../../escaped` → refused before the lookup, no `images/` folder created (`hostile_id.refused_notice`)
+examples: (TC-5765) `save_atomic` raising `OSError("disk full")` → `Casa could not be saved: disk full — nothing filed.` and the task as it was; a failing image copy → `An image could not be moved: disk full — nothing filed.`; an unreadable file → `Casa's file cannot be read — nothing filed.`; a second stamp change → `Casa changed while filing — nothing filed.`
+examples: (TC-5770) a pad image the note names but the folder does not hold → `missing` `["gone.png"]`, the `img:` line kept in the block, no image added (`missing_image`)
 
 undo_append
 req: HLR-5514, LLR-5514.1, LLR-5514.2, LLR-5514.3, LLR-5514.5, LLR-5514.7, LLR-5514.8
 in: dict entry; Board? live; Path folder
 out: UndoOutcome outcome (state, note_text, notice)
-func: NEW: the append's undo — the record re-shaped by `Inbox._entry`; when the target is gone, state `gone` with the note's text (R-E1-31); when its notes no longer end with `block`, state `changed` and nothing removed (R-E1-9); else the block (separator and lines) is cut from the notes, the recorded image names leave `images` and the recorded `urls` are dropped, `_images_back` copies the image files into the pad's folder and unlinks the board's copies (R-E1-25), one board write on the shipped shapes, and `note_text` is the note to put back.
+func: NEW: the append's undo — the record re-shaped by `Inbox._entry` (a record it rejects gives state `failed`); an append record's `appended.block` is never empty, so the ends-with test is never vacuous (E3-incD2-9); when the target is gone, state `gone` with the note's text (R-E1-31); when its notes no longer end with `appended.block`, state `changed` and nothing removed (R-E1-9); else the block (separator and lines) and the one newline the append put before it are cut from the notes, the recorded image names leave `images` and the recorded `appended.urls` are dropped, `blocked` goes back to `blocked_before` (R-E3-4), `_images_back` copies the image files into the pad's folder and unlinks the board's copies (R-E1-25), one board write on the shipped shapes, and `note_text` is the note to put back.
 module: taskboard/inbox.py
-examples: (TC-5758) after the append of `append` → `undo.notes_after_undo`, the separator gone too
-examples: (TC-5759) a task holding `[https://api.example.com/docs]` before the append of `append_urls` → the URL is still there and `swagger` is not
-examples: (TC-5760) → `note_text` is the note's text (`append.note`), the block cut from the task
+examples: (TC-5758) after the append of `append` → `undo.notes_after_undo`, the separator gone too; after `tail_case` → `text\n`
+examples: (TC-5759) a task holding `[https://api.example.com/docs]` before the append of `append_urls` → `undo.urls_undo_of_append_urls`; the image names of `append_images` → `undo.images_undo_of_append_images`; `blocked` back to `blocked_before`
+examples: (TC-5760) → `note_text` is the note's text (`append.note`, `undo.restored_note`), the block cut from the task
 examples: (TC-5762) the notes ending `…\nrevisado por @ana` → state `changed`, notice `The task changed since — nothing undone.`, the notes unchanged
-examples: (TC-5763) a record that `Inbox._entry` rejects → state `failed`, `Nothing to undo.` at the app
+examples: (TC-5763) a record that `Inbox._entry` rejects → state `failed`, `Nothing to undo.` at the app (E3-incD2-21)
 examples: (TC-5767) the append of `append_images` → `undo_images`: the pad's `inbox-images/api.png` present, `images/t-pipeline-nocturno/api.png` gone
 examples: (TC-5768) the target deleted after the filing → state `gone`, `notices.undo_gone`, the note back at the app
 
@@ -74,7 +89,7 @@ examples: (TC-5768) the target deleted after the filing → state `gone`, `notic
 
 [Data: Inbox.dumped]
 in: list[dict]
-desc: the store's kept records, dumps and appends alike, newest last; `last_dump` reads the newest at the call
+desc: the store's kept records, dumps and appends alike, newest last, each in DUMPED's order; `last_dump` reads the newest at the call and skips a record `_entry` rejects
 
 [I/O: board file]
 in: JSON file
@@ -89,12 +104,17 @@ desc: `append_entry_for(outcome, note, board_path, now) -> dict`, called by `_ap
 [Interface: undo_append]
 desc: `undo_append(entry, live, folder) -> UndoOutcome`, called by `action_undo` (G3)
 
+[Outside: inbox.ID_RE]
+desc: the id rule `[A-Za-z0-9_-]{1,64}` the store already uses for a record's `task`, now also the rule a task id must pass to be a target (R-E3-6)
+
 ## Edges
 
 [Data: Inbox.dumped] ──▶ Inbox._entry
+entry_for ──▶ DUMPED
 append_entry_for ──▶ DUMPED
+append_note ──▶ [Outside: inbox.ID_RE]
 append_note ──▶ _task_fields
-undo_append ──▶ _task_fields
-undo_append ──▶ _images_back
 append_note ──▶ [I/O: board file]
+undo_append ──▶ Inbox._entry
+undo_append ──▶ _images_back
 undo_append ──▶ [I/O: board file]

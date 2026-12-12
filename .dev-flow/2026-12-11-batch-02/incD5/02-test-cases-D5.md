@@ -32,7 +32,7 @@ attribute, so a line that is set but not painted fails.
 | HLR-5542/1 | AT-5542 | test_AT_5542_the_calendar_is_the_dialogs | full |
 | HLR-5543/1 | AT-5541 | test_AT_5541_the_echo_while_typing | partial |
 | HLR-5543/2 | AT-5544 | test_AT_5544_a_hostile_paste_into_a_date_field | partial |
-| HLR-5544/1 | AT-5541 | test_AT_5541_the_echo_while_typing | full |
+| HLR-5544/1 | AT-5541 (project dialog) | test_AT_5541_the_echo_while_typing | full |
 | HLR-5545/1 | AT-5543 | test_AT_5543_the_examples_and_the_save_untouched | full |
 | HLR-5546/1 | AT-5543 | test_AT_5543_the_examples_and_the_save_untouched | partial |
 | HLR-5546/2 | AT-5544 | test_AT_5544_a_hostile_paste_into_a_date_field | partial |
@@ -97,9 +97,9 @@ attribute, so a line that is set but not painted fails.
 | LLR-5543.1/4 | TC-5869 · `line.start.frix.board` | test_TC_5869_an_unreadable_text_says_not_a_date | full |
 | LLR-5543.2/1 | TC-5870 · `over_tone` | test_TC_5870_not_a_date_is_in_the_over_tone | full |
 | LLR-5543.2/2 | TC-5870 · `over_tone`, `line.start.fri.board` | test_TC_5870_not_a_date_is_in_the_over_tone | full |
-| LLR-5543.3/1 | TC-5871 · `hostile.control` | test_TC_5871_a_hostile_text_says_not_a_date | full |
-| LLR-5543.3/2 | TC-5871 · `hostile.non_ascii` | test_TC_5871_a_hostile_text_says_not_a_date | full |
-| LLR-5543.3/3 | TC-5871 · `hostile.long` | test_TC_5871_a_hostile_text_says_not_a_date | full |
+| LLR-5543.3/1 | TC-5871 · `line.start."\x07banana".board` | test_TC_5871_a_hostile_text_says_not_a_date | full |
+| LLR-5543.3/2 | TC-5871 · `line.start."dreißig".board` | test_TC_5871_a_hostile_text_says_not_a_date | full |
+| LLR-5543.3/3 | TC-5871 · `line.start.<4000 x's>.board` | test_TC_5871_a_hostile_text_says_not_a_date | full |
 | LLR-5543.4/1 | TC-5872 · `hostile.markup` | test_TC_5872_the_echo_never_repeats_the_typed_text | full |
 | LLR-5543.4/2 | TC-5872 · `line.start.[red]x[/red].board` | test_TC_5872_the_echo_never_repeats_the_typed_text | full |
 | LLR-5543.4/3 | TC-5872 · `hostile.control` | test_TC_5872_the_echo_never_repeats_the_typed_text | full |
@@ -131,9 +131,9 @@ attribute, so a line that is set but not painted fails.
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
-| AT-5541/1 | HLR-5541, HLR-5543, HLR-5544 | test_AT_5541_the_echo_while_typing | full |
+| AT-5541/1 | HLR-5541, HLR-5543 (partial), HLR-5544 | test_AT_5541_the_echo_while_typing | partial |
 | AT-5542/1 | HLR-5542 | test_AT_5542_the_calendar_is_the_dialogs | full |
-| AT-5543/1 | HLR-5545, HLR-5546 | test_AT_5543_the_examples_and_the_save_untouched | full |
+| AT-5543/1 | HLR-5545, HLR-5546 (partial) | test_AT_5543_the_examples_and_the_save_untouched | partial |
 | AT-5544/1 | HLR-5543, HLR-5546 | test_AT_5544_a_hostile_paste_into_a_date_field | full |
 
 ## Notes on how the tests reach the behaviour
@@ -163,7 +163,9 @@ attribute, so a line that is set but not painted fails.
 - TC-5867/TC-5868/TC-5881/TC-5882 need boards whose calendars differ:
   `{"calendar": {"countries": ["MX"]}}`, `{"calendar": {"countries": []}}` (`examples.json`
   `calendars`), a project whose `extra["country"]` is `"IN"`, and a `#f-team` selection made with
-  `sel.value = "MX"` (which posts `Select.Changed`) — the same select the dialog's save reads.
+  `sel.value = "MX"` — the same select the dialog's save reads. The echo is read after the date
+  field is focused again (R-E3-12): no `Select.Changed` handler rewrites it while the select has
+  focus.
 - TC-5871/TC-5872 and AT-5544 paste, rather than type, the hostile texts: `ctrl+v` in the dialog
   reaches `ClipboardPasteMixin.action_paste_text`, and the test stubs the clipboard at
   `taskboard.modals.grab_clipboard_text`. The 4,000-character text and `"\x07banana"` cannot be

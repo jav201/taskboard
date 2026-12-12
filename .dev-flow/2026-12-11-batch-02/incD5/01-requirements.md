@@ -61,7 +61,9 @@ round-2 rulings R-E1-48, R-E1-49, R-E1-50 that amend them).
 - *The examples line:* `<field>: fri · +3d · jan 11 · eom · YYYY-MM-DD` (`examples.json`
   `line.start..board`, `date_examples`), shown while the focused field is empty.
 - `<Day Mon D>`: the three-letter English weekday, the three-letter English month and the day
-  without a leading zero — `Fri Dec 18` (`examples.json` `echo.fri.board.text`).
+  without a leading zero — `Fri Dec 18` (`examples.json` `echo.fri.board.text`), built from a fixed
+  table of the three-letter English names (never `strftime`/`LC_TIME`), so the text does not depend
+  on the process locale or the platform.
 - *The dialog's calendar* (R-E1-49): the task dialog's `#f-team` country when one is chosen, else
   the calendar of the project its `#f-project` select holds, else the board's; the project
   dialog's `#f-team` country when one is chosen, else the board's. A chosen country reads
@@ -202,11 +204,12 @@ TODAY for every threshold is Friday 2026-12-11. A *default board* keeps MX and U
     (TC-5879)
 - **LLR-5541.6 — Event.** When no date field of the dialog has focus, the system shall put the
   dialog's own keys back on the key line.
-  - Threshold: task dialog, focus `#f-start`, `fri` → `start → Fri Dec 18`; `tab` on to `#f-title` →
-    the row holds `alt+s save` and `alt+t start` and not `start →`; project dialog, focus `#f-due`,
-    `sat` → `due → Sat Dec 12 · off`, `tab` away → the row holds `alt+s save`; 4/4.
-  - *NC:* leave the echo in place on blur → the row still holds `start → Fri Dec 18` after `tab`:
-    RED. (TC-5880)
+  - Threshold: task dialog, focus `#f-start`, `fri` → `start → Fri Dec 18`; focus `#f-title` (a
+    blur, not a field step) → the row holds `alt+s save` and `alt+t start` and not `start →`;
+    project dialog, focus `#f-due`, `sat` → `due → Sat Dec 12 · off`, focus `#f-name` → the row
+    holds `alt+s save`; 4/4.
+  - *NC:* leave the echo in place on blur → the row still holds `start → Fri Dec 18` after the
+    focus leaves `#f-start`: RED. (TC-5880)
 
 ### 4.2 The ` · off` suffix (HLR-5542)
 
@@ -247,13 +250,15 @@ TODAY for every threshold is Friday 2026-12-11. A *default board* keeps MX and U
     `line.start.jan 1.mxcountry`).
   - *NC:* ignore the select and keep the board's calendar → the Team MX line reads
     `start → Mon Jan 18 · off`: RED. (TC-5881)
-- **LLR-5542.6 — Event.** When `#f-team` or `#f-project` changes while a date field has focus, the
-  system shall rewrite the echo from the dialog's new calendar, with no keystroke in the date field.
+- **LLR-5542.6 — Event.** When a date field gains focus, the system shall rewrite the echo from the
+  dialog's calendar as its `#f-team` and `#f-project` selects currently read, with no keystroke in
+  the date field.
   - Threshold: a task in the IN project, `jan 26` typed with `#f-team` on `Default` →
-    `start → Tue Jan 26 · off`; `#f-team` set to MX → `start → Tue Jan 26`; `#f-team` back to
-    `Default` → `start → Tue Jan 26 · off`; 3/3 (`examples.json` `task_chain.*`).
-  - *NC:* fix the calendar when the echo is first written → the line keeps ` · off` after the
-    select changes: RED. (TC-5882)
+    `start → Tue Jan 26 · off`; `#f-team` set to MX, then `#f-start` focused again →
+    `start → Tue Jan 26`; `#f-team` back to `Default`, `#f-start` focused again →
+    `start → Tue Jan 26 · off`; 3/3 (`examples.json` `task_chain.*`).
+  - *NC:* fix the calendar when the echo is first written → focusing after a select change keeps
+    ` · off`: RED. (TC-5882)
 - **LLR-5542.7 — Ubiquitous.** The system shall paint the ` · off` suffix in the `soon` tone.
   - Threshold: the painted segment holding ` · off` has the colour `#fbbf24` (`examples.json`
     `soon_tone`), and the day's segment beside it `#8b98a5`; 2/2.
@@ -276,7 +281,8 @@ TODAY for every threshold is Friday 2026-12-11. A *default board* keeps MX and U
 - **LLR-5543.3 — Unwanted.** If the text of a date field holds a character outside printable ASCII
   or is longer than a date-word form accepts, then the system shall write `start → not a date`.
   - Threshold: `"\x07banana"` → `start → not a date`; `"dreißig"` → `start → not a date`; a
-    4,000-character text → `start → not a date`; 3/3 (`examples.json` `hostile`).
+    4,000-character text → `start → not a date`; 3/3 (`examples.json` `line.start."\x07banana".board`,
+    `line.start."dreißig".board`, `line.start.<4000 x's>.board`).
   - *NC:* fall through to the field's own reading and echo the text → the row holds the typed text:
     RED. (TC-5871)
 - **LLR-5543.4 — Ubiquitous.** The system shall write only the three fixed echo forms and no part of
@@ -359,11 +365,15 @@ and they are below the fold). The longest echo line is 24 cells and the longest 
 (`examples.json` `widths.max_echo`, `widths.examples_start`), against the task dialog's `width - 2`
 (78 at 80 columns) and the project dialog's `MODAL_KEYS_W` (54): both fit at every size the ATs use.
 
+A date field is focused by id (`#f-due.focus()` then typed into), as `tests/test_date_words_dialogs.py`
+`_fill` already does: the 📅 Button is the next tab stop after each date field, so `tab` where an AT
+means "away from both date fields" is a blur, never a field step.
+
 - **AT-5541** — the echo while typing, in one task dialog (`a`, the default board) and one project
   dialog (`p`, the default board):
   - task dialog: type `fri` in `#f-start` → its key line reads `start → Fri Dec 18`, and
-    `#f-start.value` is `fri`; `tab` along to `#f-due`, type `sat` → `due → Sat Dec 12 · off`;
-    `tab` to `#f-title` → the line holds the keys again (`alt+s save`);
+    `#f-start.value` is `fri`; focus `#f-due`, type `sat` → `due → Sat Dec 12 · off`;
+    focus `#f-title` → the line holds the keys again (`alt+s save`);
   - project dialog: type `fri` in `#f-start` → `start → Fri Dec 18`; focus `#f-due`, type `sat` →
     `due → Sat Dec 12 · off` (start's echo is not on the line);
   - focus `#f-start` and clear it → the line reads `start: fri · +3d · jan 11 · eom · YYYY-MM-DD`;
@@ -376,8 +386,8 @@ and they are below the fold). The longest echo line is 24 cells and the longest 
   - a board with MX only on → `start → Mon Jan 18`, `start → Tue Jan 26`;
   - the default board, a task in a project whose country is IN, `#f-team` on `Default` →
     `start → Mon Jan 18`, `start → Tue Jan 26 · off`;
-  - the same task with `#f-team` set to Mexico → `start → Mon Jan 18`, `start → Tue Jan 26` — the
-    line follows the select with no keystroke in the date field.
+  - the same task with `#f-team` set to Mexico, then `#f-start` focused again → `start → Mon Jan 18`,
+    `start → Tue Jan 26` — the line shows the new calendar once the field regains focus (R-E3-12).
   - Covers HLR-5542.
 - **AT-5543** — the examples and the save untouched:
   - `p` opens the new-project dialog → focus `#f-start` → `start: fri · +3d · jan 11 · eom ·
@@ -402,23 +412,22 @@ and they are below the fold). The longest echo line is 24 cells and the longest 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
 | 1 | modals.py | `DATE_EXAMPLES` (new constant, beside `DATE_KEYS` `modals.py:452`) | new: `"fri · +3d · jan 11 · eom · YYYY-MM-DD"`, the one spelling of the examples line | LLR-5545.1 |
-| 2 | modals.py | `date_echo(text, today, cal)` (new, beside `DatePickerMixin` `modals.py:385`) | new: the one echo builder — `None` for an empty text, `Text("not a date", HEX["over"])` on `DateWordError`, else `<Day Mon D>` in `HEX["mut"]` with ` · off` in `HEX["soon"]` when `not cal.is_workday(day)` | LLR-5541.3, LLR-5541.5, LLR-5542.1, LLR-5542.2, LLR-5542.7, LLR-5543.1–.4, LLR-5544.1 |
+| 2 | modals.py | `date_echo(text, today, cal)` (new, beside `DatePickerMixin` `modals.py:385`) | new: the one echo builder — `None` for an empty text, `Text("not a date", HEX["over"])` on `DateWordError`, else `<Day Mon D>` in `HEX["mut"]` with ` · off` in `HEX["soon"]` when `not cal.is_workday(day)`; `<Day Mon D>` is built from the fixed `DAY3`/`MON3` tables beside `DATE_EXAMPLES` (the shipped `dates._WEEKDAYS`/`_MONTHS` shortened, never `strftime`), so the names do not follow `LC_TIME` (E3-incD5-4) | LLR-5541.3, LLR-5541.5, LLR-5542.1, LLR-5542.2, LLR-5542.7, LLR-5543.1–.4, LLR-5544.1 |
 | 3 | modals.py | `DatePickerMixin.echo_calendar()` (new) | new: the board's calendar in the base (`board_calendar(self.board)`) | LLR-5542.3 |
 | 4 | modals.py | `TaskModal.echo_calendar()` (new, override) | new: `#f-team`'s code → `_country_calendar(code, date.today().year)`; else `project_calendar(self.board, <#f-project's id>)`; else `board_calendar(self.board)` (R-E1-49) | LLR-5542.4, LLR-5542.5, LLR-5542.6 |
 | 5 | modals.py | `ProjectModal.echo_calendar()` (new, override) | new: `#f-team`'s code → `_country_calendar(...)`; else `board_calendar(self.app.board)` — `ProjectModal` holds no board of its own (`modals.py:1468-1473`) | LLR-5542.3, LLR-5542.5 |
 | 6 | modals.py | `DatePickerMixin.date_field()` (new) | new: `"f-start"` or `"f-due"` while that Input has focus, else `None` | LLR-5541.1, LLR-5541.4, LLR-5541.6 |
-| 7 | modals.py | `DatePickerMixin.echo_line(field_id, width)` (new) | new: the key line's `Text` — `<name> → ` then `date_echo`'s pieces, or `<name>: <DATE_EXAMPLES>` for an empty field; built from `Text` pieces, never a markup string, fitted to `width` | LLR-5541.1, LLR-5541.3, LLR-5541.5, LLR-5543.4, LLR-5545.1 |
-| 8 | modals.py | `DatePickerMixin.show_echo()` (new) | new: remember the key line's own content (`.date-keys`), then write `echo_line` for the date field that has focus | LLR-5541.2, LLR-5541.4 |
-| 9 | modals.py | `DatePickerMixin.hide_echo()` (new) | new: put the remembered key line back, and forget it | LLR-5541.6 |
-| 10 | modals.py | `DatePickerMixin.on_input_changed(event)` (new) | new: `#f-start`/`#f-due` → `show_echo`; `#f-team`/`#f-project` → `show_echo` when a date field has focus; every other `Input.Changed` (`#f-name`, `#f-title`, `#md-name`, `#md-role`) returns at once | LLR-5541.2, LLR-5541.4, LLR-5542.6 |
-| 11 | modals.py | `DatePickerMixin.on_descendant_focus(event)` / `on_descendant_blur(event)` (new) | new: a date field taking focus → `show_echo`; no date field focused any more → `hide_echo` | LLR-5541.1, LLR-5541.6, LLR-5545.1 |
-| 12 | modals.py | `TaskModal.on_descendant_focus` (`1242`) | changed: calls `super().on_descendant_focus(event)` before its mention-picker test, so the mixin sees the focus move | LLR-5541.1 |
-| 13 | modals.py | `TaskModal._fit_width` (`992`) | changed: while a date field has focus it leaves `#task-keys` to the echo; otherwise it rewrites the keys as today | LLR-5541.6 |
-| 14 | modals.py | `TaskModal.compose` (`882`) | changed: `#task-keys` gains `classes="date-keys"` (`985`) | LLR-5541.1 |
-| 15 | modals.py | `ProjectModal.compose` (`1475`) | changed: the two date `Input`s' placeholder becomes `start`/`due` (`1500`, `1505`); the key Label gains `classes="modal-keys date-keys"` (`1529`) | LLR-5541.1, LLR-5545.3 |
-| 16 | modals.py | the `from .models import (…)` list (`41-48`) | changed: add `board_calendar`, `project_calendar`, `_country_calendar` | LLR-5542.3, LLR-5542.4, LLR-5542.5 |
+| 7 | modals.py | `DatePickerMixin.echo_line(field_id, width)` (new) | new: the key line's `Text` — `<name> → ` prefix in `HEX["mut"]` then `date_echo`'s pieces, or `<name>: <DATE_EXAMPLES>` for an empty field (that whole line also `HEX["mut"]`); `today` is `date.today()` (the patched `modals.date` seam), `width` is the key widget's own content width (`#task-keys` = `self.app.size.width - 2`, `.modal-keys` = `MODAL_KEYS_W`); built from `Text` pieces, never a markup string, fitted to `width` (E3-incD5-5) | LLR-5541.1, LLR-5541.3, LLR-5541.5, LLR-5543.4, LLR-5545.1 |
+| 8 | modals.py | `DatePickerMixin.show_echo()` (new) | new: remember the key line's own content (`.date-keys`) only when nothing is remembered (`_keys_under_echo is None`), then write `echo_line` for the date field that has focus on every call; `today` is `date.today()` (the `modals.date` seam) and `width` the key widget's content width (R-E3-11, E3-incD5-5) | LLR-5541.2, LLR-5541.4 |
+| 9 | modals.py | `DatePickerMixin.hide_echo()` (new) | new: put the remembered key line back, forget it, and re-fit the task dialog's keys (`_fit_width(self.app.size.width)`) for the width they return to (R-E3-11, E3-incD5-5) | LLR-5541.6 |
+| 10 | modals.py | `DatePickerMixin.on_input_changed(event)` (new) | new: `#f-start`/`#f-due` → `show_echo`; every other `Input.Changed` (`#f-name`, `#f-title`, `#f-team`, `#f-project`, `#md-name`, `#md-role`) returns at once — a `Select` posts `Select.Changed`, never `Input.Changed` (R-E3-12) | LLR-5541.2, LLR-5541.4 |
+| 11 | modals.py | `DatePickerMixin.on_descendant_focus(event)` / `on_descendant_blur(event)` (new) | new: a date field taking focus → `show_echo`; no date field focused any more → `hide_echo`; Textual's dispatcher walks the classes and runs these handlers itself, so no dialog handler calls `super()` (R-E3-11) | LLR-5541.1, LLR-5541.6, LLR-5545.1 |
+| 12 | modals.py | `TaskModal._fit_width` (`992`) | changed: while a date field has focus it leaves `#task-keys` to the echo; otherwise it rewrites the keys as today | LLR-5541.6 |
+| 13 | modals.py | `TaskModal.compose` (`882`) | changed: `#task-keys` gains `classes="date-keys"` (`985`) | LLR-5541.1 |
+| 14 | modals.py | `ProjectModal.compose` (`1475`) | changed: the two date `Input`s' placeholder becomes `start`/`due` (`1500`, `1505`); the key Label gains `classes="modal-keys date-keys"` (`1529`) | LLR-5541.1, LLR-5545.3 |
+| 15 | modals.py | the `from .models import (…)` list (`41-48`) | changed: add `board_calendar`, `project_calendar`, `_country_calendar` | LLR-5542.3, LLR-5542.4, LLR-5542.5 |
 
-**Count:** 16 slice units in 1 source file (`modals.py`), one group.
+**Count:** 15 slice units in 1 source file (`modals.py`), one group.
 
 `read_date_word`, `DateWordError` and `refusal_notice` (`dates.py:55`, `44`, `114`) are reused
 unchanged, as are `board_calendar` (`models.py:2222`), `project_calendar` (`models.py:2346`),
@@ -442,6 +451,15 @@ keep their place, height and style).
 - R-E1-49 — the dialog's calendar follows its own current choices (`#f-team`, else the project /
   the board).
 - R-E1-50 — the tones: `mut` for the echo, `soon` for ` · off`, `over` for `not a date`.
+- R-E3-11 (E3-incD5-1, E3-incD5-3) — the key line is remembered once, from mount; the echo is
+  computed fresh on each focus or change, and blur restores the remembered keys. The focus handler
+  does not call `super()`: Textual's dispatcher already walks the classes.
+- R-E3-12 (E3-incD5-2) — no `Select.Changed` trigger: the echo is recomputed when a date field gains
+  focus and on each change in it, so a `Team`/`Project` change shows on the next focus; LLR-5542.6 is
+  re-based on that focus and AT-5542's fourth run ends with the field focused again.
+- E3-incD5-4/5/7/8 (MINOR, as proposed) — the `<Day Mon D>` names from a fixed table, the echo
+  nodes' `today`/`width`/prefix pinned, the `tab` arms re-based on a focus by id, and the three
+  hostile texts added to the oracle's `line.start`.
 - The section's other rulings (R-E1-21..R-E1-47) belong to incD1–incD4; none names this
   increment's code, and R-E1-31 (incD2's undo of an append) has no surface here — the echo adds no
   undo path and no dump.

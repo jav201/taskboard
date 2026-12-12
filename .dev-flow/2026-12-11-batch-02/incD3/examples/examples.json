@@ -21,6 +21,15 @@
   "2026-12-12": 0,
   "2026-12-20": 0
  },
+ "wait_since": {
+  "2026-12-09": "since Dec 9 (2 days)",
+  "2026-12-10": "since Dec 10 (1 day)",
+  "2026-12-11": "since Dec 11 (0 days)",
+  "2026-11-28": "since Nov 28 (13 days)",
+  "2026-12-01": "since Dec 1 (10 days)",
+  "2026-12-12": "since Dec 11 (0 days)",
+  "2026-12-20": "since Dec 11 (0 days)"
+ },
  "wait_label": {
   "@maria|2026-12-09": "⧗ waiting on @maria · since Dec 9 (2 days)",
   "@maria|2026-12-10": "⧗ waiting on @maria · since Dec 10 (1 day)",
@@ -91,8 +100,8 @@
    "key": "Confirmar el presupuesto\nwait @maria"
   },
   {
-   "note": "wait @maria\nmañana",
-   "key": "wait @maria\nwait @maria"
+   "note": "Golden set: 12 questions still have no answer key\nask @username_subject which stores count\nwait @maria",
+   "key": "Golden set: 12 questions still have no answer key\nwait @maria"
   },
   {
    "note": "  wait @maria",
@@ -105,6 +114,14 @@
   {
    "note": "Comprar un regalo\npara mi sobrina",
    "key": null
+  },
+  {
+   "note": "wait @maria\nmañana",
+   "key": "wait @maria\nwait @maria"
+  },
+  {
+   "note": "wait @maria\nluego",
+   "key": "wait @maria\nwait @maria"
   }
  ],
  "store_example": {
@@ -125,10 +142,33 @@
   "two_one": "CAPTURE  2 notes · 1 waiting · suggestions read every board"
  },
  "then_row": {
+  "note": "Golden set: 12 questions still have no answer key\nask @username_subject which stores count\nwait @maria",
+  "options": [
+   "Eval harness",
+   "Pilot rollout"
+  ],
   "hit": "   then → Eval harness · Client A ▰▰▰",
   "cursor": "▌  then → Eval harness · Client A ▰▰▰",
-  "other": "   then → Pilot rollout · Client A ▰▰▰",
+  "other": "   then → Pilot rollout · Client A ▰▰▱",
   "new": "   then → + new project"
+ },
+ "scores": {
+  "n1_wait": [
+   "Eval harness",
+   "Pilot rollout"
+  ],
+  "plain": [
+   "Module 4 · Volumes"
+  ],
+  "confirmar_wait": [
+   null
+  ]
+ },
+ "append": {
+  "task": "Question bank",
+  "id": "a1",
+  "phase": "Backlog",
+  "blocked_before": false
  },
  "filing": [
   {
@@ -159,11 +199,13 @@
   "project": "pe",
   "new_project": false,
   "images": [],
-  "blocked": true
+  "blocked_before": false
  },
  "unchanged": {
   "ship_equal": false,
   "ruled_equal": true,
-  "actual_blocked": true
+  "prefield_equal": true,
+  "actual_blocked": true,
+  "ruled_blocked": true
  }
 }

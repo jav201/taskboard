@@ -10,17 +10,22 @@ Mirrors rulings R-E1-11 … R-E1-15 and the later rulings that touch incD3
   tokeniser) when there is one, else the rest with outer whitespace removed;
 * the first-seen store key: `inbox.note_task(note).title` + a newline + the
   wait line (leading spaces removed, R-E1-35), both under the pad's own control
-  rule (`models.strip_controls`);
-* the rail label `⧗ waiting on <who> · since <Mon D> (<N> day|days)`, `<N>` the
-  whole days from the first-seen date to TODAY, a date after TODAY read as
-  TODAY (R-E1-38), and the row prefix (the cursor marker, then two spaces) and
-  truncation at the rail's width (48 cells, the same Rich
-  `Text.truncate(width, overflow="ellipsis")` `rail_rows` uses);
-* the `then → <destination>` row (R-E1-37), built with the shipped `hit_text`;
+  rule (`models.strip_controls`) — the one builder `inbox.wait_key` (E3-incD3-6);
+* `<Mon D>` from the app's locale-free table `views.GRID_MONTHS` (E3-incD3-8),
+  never `strftime("%b")`;
+* the pure since label `inbox.wait_since_label(first_seen, today) ->
+  "since <Mon D> (<N> day|days)"` (E3-incD3-3), `<N>` the whole days from the
+  first-seen date to TODAY, a date after TODAY read as TODAY (R-E1-38); the
+  rail label is `⧗ waiting on <who> · ` + that label, and the row prefix (the
+  cursor marker, then two spaces) and truncation at the rail's width (48 cells,
+  the same Rich `Text.truncate(width, overflow="ellipsis")` `rail_rows` uses);
+* the `then → <destination>` row (R-E1-37), built with the shipped `hit_text`
+  from Fixture F's own suggestions (E3-incD3-2: `tests/capture_fixture.py`'s
+  board, scored through the shipped `corpus`/`suggest`/`options`);
 * the capture header with its ` · <W> waiting` token (R-E1-33), built from the
   shipped `capture_head` by inserting the token right after the note count;
-* the undo record's `blocked` field (R-E1-34) and the equality the shipped
-  `_unchanged` gets wrong.
+* the undo record's `blocked_before` field (R-E3-4) and the equality the
+  shipped `_unchanged` gets wrong.
 
 TODAY is the frozen 2026-12-11 (a Friday). Every date, day count, rail label,
 cut row and header here is computed, never typed. The title, the handle
@@ -34,22 +39,25 @@ import json
 import os
 import sys
 import tempfile
-from collections import Counter
 from dataclasses import asdict
 from datetime import date, datetime
 from pathlib import Path
 
 os.environ["HOME"] = tempfile.mkdtemp(prefix="incd3-examples-")
 os.environ["USERPROFILE"] = os.environ["HOME"]
-sys.path.insert(0, str(Path(__file__).resolve().parents[4]))   # the repository root
+ROOT = Path(__file__).resolve().parents[4]          # the repository root
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))            # Fixture F (read only)
 
 from rich.text import Text                                   # noqa: E402
 
+import capture_fixture as fx                                 # noqa: E402
 from taskboard import app as app_module                      # noqa: E402
 from taskboard import inbox as inbox_module                  # noqa: E402
+from taskboard import views                                  # noqa: E402
 from taskboard.inbox import DumpOutcome, note_task           # noqa: E402
 from taskboard.models import Task, strip_controls            # noqa: E402
-from taskboard.suggest import Doc, Hit, WORD_RE              # noqa: E402
+from taskboard.suggest import WORD_RE, corpus, options, suggest  # noqa: E402
 
 TODAY = date(2026, 12, 11)                 # a Friday (the requirements' frozen TODAY)
 RAIL_WIDTH = 48                            # `rail_rows(..., 48 if wide else ...)`, app.py:1779
@@ -58,8 +66,8 @@ assert TODAY.weekday() == 4, "TODAY must be a Friday"
 
 
 def mon_d(d: date) -> str:
-    """`<Mon D>`: three-letter month, day without a leading zero."""
-    return f"{d:%b} {d.day}"
+    """`<Mon D>`: the app's locale-free month table and the day (E3-incD3-8)."""
+    return f"{views.GRID_MONTHS[d.month - 1]} {d.day}"
 
 
 def seen(d: date) -> date:
@@ -76,10 +84,16 @@ def day_word(n: int) -> str:
     return "day" if n == 1 else "days"
 
 
+def wait_since_label(first_seen: date, today: date) -> str:
+    """`inbox.wait_since_label` (E3-incD3-3): the pure `since … (N day|days)`
+    label `_paint` passes to the rail; a date after `today` reads as `today`."""
+    d = today if first_seen > today else first_seen
+    n = (today - d).days
+    return f"since {mon_d(d)} ({n} {day_word(n)})"
+
+
 def label(who: str, first_seen: date) -> str:
-    when = seen(first_seen)
-    n = days_since(when)
-    return f"⧗ waiting on {who} · since {mon_d(when)} ({n} {day_word(n)})"
+    return f"⧗ waiting on {who} · {wait_since_label(first_seen, TODAY)}"
 
 
 def rail_row(who: str, first_seen: date, cursor: bool) -> str:
@@ -151,16 +165,21 @@ def then_row(hit, cursor: bool = False) -> str:
     return row.plain
 
 
-def stub_hit(project: str, project_colour: str, board: str, score: float) -> Hit:
-    """A project Hit with the four fields `hit_text` reads (a plain input)."""
-    doc = Doc(lane=0, board_name=board, board_colour="sky", board_path=Path("/b/board.json"),
-              project_id="pe", project_name=project, project_colour=project_colour,
-              position=0, tf=Counter(), vec={}, norm=1.0)
-    return Hit(doc=doc, score=score, why=["presupuesto"])
+def f_options(note: str) -> list:
+    """A note's options in Fixture F, as `CaptureView.options_for` builds them:
+    the shipped `note_task` split, then `suggest` over the shipped `corpus` of
+    the fixture's two boards (E3-incD3-2 — the fixture the tests drive)."""
+    nt = note_task(note)
+    return options(suggest(nt.title + "\n" + nt.notes, F_DOCS))
 
 
 LONG_WHO = "the signed quote from the vendor, with the taxes already included"
 assert len(LONG_WHO) > RAIL_WIDTH - 3, "the truncation example must be wider than the rail"
+
+# Fixture F in memory (tests/capture_fixture.py, never saved) and its corpus
+F_LANES = fx.f_lanes(Path(tempfile.mkdtemp(prefix="incd3-fixtureF-")))
+F_DOCS = corpus(F_LANES, fx.f_marks())
+N1_WAIT = fx.N1 + "\nwait @maria"          # the waiting note the TCs drive
 
 o = {
     "today": TODAY.isoformat(),
@@ -174,6 +193,7 @@ seen_dates = ("2026-12-09", "2026-12-10", "2026-12-11", "2026-11-28", "2026-12-0
               "2026-12-12", "2026-12-20")
 o["mon_d"] = {iso: mon_d(seen(date.fromisoformat(iso))) for iso in seen_dates}
 o["days_since"] = {iso: days_since(date.fromisoformat(iso)) for iso in seen_dates}
+o["wait_since"] = {iso: wait_since_label(date.fromisoformat(iso), TODAY) for iso in seen_dates}
 
 # the rail label (R-E1-13, R-E1-38) for the subjects the requirements use
 o["wait_label"] = {
@@ -210,10 +230,12 @@ o["control_example"] = {"raw": raw, "cleaned": strip_controls(raw),
 o["wait_keys"] = [
     {"note": note, "key": wait_key(note)}
     for note in ("Confirmar el presupuesto\nwait @maria",
-                 "wait @maria\nmañana",
+                 N1_WAIT,
                  "  wait @maria",
                  "Pagar\nimg: recibo.png\nwait: pay\x07 now",
-                 "Comprar un regalo\npara mi sobrina")
+                 "Comprar un regalo\npara mi sobrina",
+                 "wait @maria\nmañana",
+                 "wait @maria\nluego")
 ]
 o["store_example"] = {
     "wait_seen": {wait_key("Confirmar el presupuesto\nwait @maria"): "2026-12-11"},
@@ -235,14 +257,36 @@ o["head"] = {
     "two_one": head(2, 1),
 }
 
-# the `then →` row (R-E1-37) and the change `alt+o` shows (R-E1-39)
+# the `then →` row (R-E1-37) and the change `alt+o` shows (R-E1-39), on Fixture F's
+# own options: N1 + its wait line scores two projects, `Confirmar el presupuesto`
+# scores none (E3-incD3-2)
+F_OPTS = f_options(N1_WAIT)
+assert [opt.doc.project_name for opt in F_OPTS] == ["Eval harness", "Pilot rollout"], F_OPTS
 o["then_row"] = {
-    "hit": then_row(stub_hit("Eval harness", "blue", "Client A", 0.91)),
-    "cursor": then_row(stub_hit("Eval harness", "blue", "Client A", 0.91), True),
-    "other": then_row(stub_hit("Pilot rollout", "indigo", "Client A", 0.58)),
-    "new": then_row(None),
+    "note": N1_WAIT,
+    "options": [opt.doc.project_name for opt in F_OPTS],
+    "hit": then_row(F_OPTS[0]),
+    "cursor": then_row(F_OPTS[0], True),
+    "other": then_row(F_OPTS[1]),
+    "new": then_row(f_options("Confirmar el presupuesto\nwait @maria")[0]),
 }
 assert o["then_row"]["new"] == "   then → + new project", o["then_row"]["new"]
+
+# the note that would otherwise score a project (LLR-5523.3) and one that does not
+def opt_names(note: str) -> list:
+    return [None if opt is None else opt.doc.project_name for opt in f_options(note)]
+
+
+o["scores"] = {
+    "n1_wait": opt_names(N1_WAIT),
+    "plain": opt_names(fx.N2),
+    "confirmar_wait": opt_names("Confirmar el presupuesto\nwait @maria"),
+}
+
+# the append's target (LLR-5525.2/.4): Fixture F's open task `Question bank`, not blocked
+QBANK = next(t for t in F_LANES[0][2].tasks if t.title == "Question bank")
+o["append"] = {"task": QBANK.title, "id": QBANK.id, "phase": QBANK.phase,
+               "blocked_before": QBANK.blocked}
 
 # the task a filing writes (R-E1-15, R-E1-36): the shipped `note_task` splits
 # title from notes; a wait line that is the first line is the title, so the
@@ -255,30 +299,46 @@ for note in ("Confirmar el presupuesto\nwait @maria",
     o["filing"].append({"note": note, "title": nt.title, "notes": nt.notes,
                         "waits": first_wait(note) is not None})
 
-# the undo record (R-E1-34): the shipped `entry_for` plus the `blocked` field
+# the undo record (R-E3-4): the shipped `entry_for` plus the pre-filing `blocked`
+# state, `blocked_before` (a task the filing creates was not blocked before it)
 undo_task = Task("Confirmar el presupuesto", project_id="pe", phase="Backlog",
                  notes="wait @maria", id="t0000001", blocked=True,
                  created="2026-12-11T12:00:00")
 undo_out = DumpOutcome(True, undo_task, "pe", "Eval harness", False, [], [], None)
+undo_note = "Confirmar el presupuesto\nwait @maria"
 o["undo_entry"] = dict(
-    inbox_module.entry_for(undo_out, "Confirmar el presupuesto\nwait @maria",
+    inbox_module.entry_for(undo_out, undo_note,
                            Path("/home/boards/client-a/board.json"),
                            datetime(2026, 12, 11, 12, 0)),
-    blocked=undo_task.blocked,
+    blocked_before=False,
 )
 
-# the equality `_unchanged` runs (R-E1-34): the shipped expected task leaves
-# `blocked` off, the ruled one carries the record's state
+# the equality `_unchanged` runs (R-E1-34 amended by R-E3-4): the expected task
+# carries `blocked` on when the record holds `blocked_before` and its note waits
+# (the state the filing wrote), off for a record written before the field (R-E3-3)
+def expected_blocked(entry: dict) -> bool:
+    return entry.get("blocked_before") is False and first_wait(entry["text"]) is not None
+
+
 actual = Task("Confirmar el presupuesto", project_id="pe", phase="Backlog",
               notes="wait @maria", id="t0000001", created=None, blocked=True)
-expected_ship = Task("Confirmar el presupuesto", project_id="pe", phase="Backlog",
-                     notes="wait @maria", id="t0000001", created=actual.created)
-expected_ruled = Task("Confirmar el presupuesto", project_id="pe", phase="Backlog",
-                      notes="wait @maria", id="t0000001", created=actual.created, blocked=True)
+prefield = Task("Confirmar el presupuesto", project_id="pe", phase="Backlog",
+                notes="wait @maria", id="t0000001", created=None, blocked=False)
+
+
+def expected(blocked: bool, task: Task) -> Task:
+    return Task("Confirmar el presupuesto", project_id="pe", phase="Backlog",
+                notes="wait @maria", id="t0000001", created=task.created, blocked=blocked)
+
+
 o["unchanged"] = {
-    "ship_equal": asdict(actual) == asdict(expected_ship),
-    "ruled_equal": asdict(actual) == asdict(expected_ruled),
+    "ship_equal": asdict(actual) == asdict(expected(False, actual)),
+    "ruled_equal": asdict(actual) == asdict(expected(expected_blocked(o["undo_entry"]), actual)),
+    "prefield_equal": asdict(prefield) == asdict(
+        expected(expected_blocked({k: v for k, v in o["undo_entry"].items()
+                                   if k != "blocked_before"}), prefield)),
     "actual_blocked": actual.blocked,
+    "ruled_blocked": expected_blocked(o["undo_entry"]),
 }
 
 out = Path(__file__).with_name("examples.json")

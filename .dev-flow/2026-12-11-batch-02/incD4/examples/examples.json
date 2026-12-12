@@ -52,6 +52,11 @@
    "offset_s": 3540,
    "label": "59 min"
   },
+  "fiftynine_half_3570s": {
+   "at": "2026-12-11T08:30:30",
+   "offset_s": 3570,
+   "label": "1 h"
+  },
   "one_hour_3600s": {
    "at": "2026-12-11T08:30:00",
    "offset_s": 3600,
@@ -229,6 +234,39 @@
     "✓ Regar los tomates · Huerta · 1 h",
     "✓ Pintar la valla · Huerta antigua · 2 h"
    ]
+  },
+  "append": {
+   "rows": [
+    {
+     "title": "Llamar al gestor",
+     "project": "no project",
+     "colour": "violet",
+     "age": "30 min"
+    },
+    {
+     "title": "Revisar el widget",
+     "project": "Huerta",
+     "colour": "green",
+     "age": "2 h"
+    }
+   ],
+   "rows_text": [
+    "✓ Llamar al gestor · no project · 30 min",
+    "✓ Revisar el widget · Huerta · 2 h"
+   ],
+   "standalone": {
+    "title": "Llamar al gestor",
+    "project": "no project",
+    "colour": "violet",
+    "age": "30 min"
+   }
+  },
+  "hostile": {
+   "title_len": 2000014,
+   "rows": 1,
+   "row_title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "row_title_len": 48,
+   "row_has_newline": false
   }
  },
  "rule": {
@@ -247,7 +285,9 @@
   "unread_two": "CAPTURE  2 notes · 1 to file · 0 waiting · 1 loose · 2 boards not read",
   "recount": "CAPTURE  5 notes · 2 to file · 1 waiting · 2 loose",
   "notes_one_note": "1 note",
-  "notes_many": "11 notes"
+  "notes_many": "11 notes",
+  "started": "CAPTURE  2 notes · 0 to file · 0 waiting · 2 loose",
+  "started_count": 2
  },
  "pad": {
   "lines": [
@@ -277,6 +317,18 @@
     [
      4,
      36
+    ]
+   ],
+   "7": [
+    [
+     12,
+     34
+    ]
+   ],
+   "9": [
+    [
+     0,
+     28
     ]
    ]
   },
@@ -314,6 +366,11 @@
      0,
      34,
      "pad.wait"
+    ],
+    [
+     12,
+     34,
+     "pad.url"
     ]
    ],
    "9": [
@@ -369,6 +426,331 @@
     0,
     3
    ]
+  },
+  "nonascii": {
+   "lines": [
+    "Arreglar el botón",
+    "ver el botón https://x.example/a hoy",
+    "____",
+    "Confirmar el presupuesto",
+    "wait @maría",
+    "____",
+    "Revisar la señal",
+    "nota ::b:: arreglar el botón ::",
+    "____",
+    "Arreglar el botón https://x.example/b",
+    "sin fecha"
+   ],
+   "titles": [
+    0,
+    3,
+    6,
+    9
+   ],
+   "waits": [
+    4
+   ],
+   "urls": {
+    "1": [
+     [
+      13,
+      32
+     ]
+    ],
+    "9": [
+     [
+      18,
+      37
+     ]
+    ]
+   },
+   "spans": {
+    "0": [
+     [
+      0,
+      18,
+      "pad.title"
+     ]
+    ],
+    "1": [
+     [
+      14,
+      33,
+      "pad.url"
+     ]
+    ],
+    "3": [
+     [
+      0,
+      24,
+      "pad.title"
+     ]
+    ],
+    "4": [
+     [
+      0,
+      12,
+      "pad.wait"
+     ]
+    ],
+    "6": [
+     [
+      0,
+      17,
+      "pad.title"
+     ]
+    ],
+    "7": [
+     [
+      5,
+      11,
+      "pen.mark"
+     ],
+     [
+      11,
+      29,
+      "pen.blue"
+     ],
+     [
+      29,
+      32,
+      "pen.mark"
+     ]
+    ],
+    "9": [
+     [
+      0,
+      38,
+      "pad.title"
+     ]
+    ]
+   }
+  },
+  "pen_url": {
+   "lines": [
+    "Arreglar el login",
+    "nota ::b:: ver https://x.example/w ::"
+   ],
+   "row": 1,
+   "spans": [
+    [
+     15,
+     34,
+     "pad.url"
+    ],
+    [
+     5,
+     11,
+     "pen.mark"
+    ],
+    [
+     11,
+     34,
+     "pen.blue"
+    ],
+    [
+     34,
+     37,
+     "pen.mark"
+    ]
+   ],
+   "url": [
+    15,
+    34
+   ],
+   "pen": [
+    [
+     5,
+     11,
+     "pen.mark"
+    ],
+    [
+     11,
+     34,
+     "pen.blue"
+    ],
+    [
+     34,
+     37,
+     "pen.mark"
+    ]
+   ]
+  },
+  "pen_wait": {
+   "lines": [
+    "Confirmar el presupuesto",
+    "wait @maria ::b:: luego :: y espera"
+   ],
+   "row": 1,
+   "spans": [
+    [
+     0,
+     12,
+     "pad.wait"
+    ],
+    [
+     26,
+     35,
+     "pad.wait"
+    ],
+    [
+     12,
+     18,
+     "pen.mark"
+    ],
+    [
+     18,
+     23,
+     "pen.blue"
+    ],
+    [
+     23,
+     26,
+     "pen.mark"
+    ]
+   ],
+   "wait": [
+    [
+     0,
+     12,
+     "pad.wait"
+    ],
+    [
+     26,
+     35,
+     "pad.wait"
+    ]
+   ],
+   "pen": [
+    [
+     12,
+     18,
+     "pen.mark"
+    ],
+    [
+     18,
+     23,
+     "pen.blue"
+    ],
+    [
+     23,
+     26,
+     "pen.mark"
+    ]
+   ]
+  },
+  "long_nonascii": {
+   "lines": [
+    "Revisar la señal",
+    "Acción xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "row": 1,
+   "chars": 2001,
+   "bytes": 2002,
+   "spans": {
+    "0": [
+     [
+      0,
+      17,
+      "pad.title"
+     ]
+    ]
+   }
+  },
+  "cap_rows": {
+   "notes": 1000,
+   "lines": 2000,
+   "cap": 120,
+   "spanned": 60,
+   "first_unspanned": 120
+  },
+  "unencodable": {
+   "spans": {}
+  },
+  "url_cases": {
+   "twice": {
+    "line": "ver https://x.example/a y https://x.example/a",
+    "spans": [
+     [
+      4,
+      23
+     ],
+     [
+      26,
+      45
+     ]
+    ]
+   },
+   "inside": {
+    "line": "foohttps://x.example/a",
+    "spans": []
+   },
+   "paren": {
+    "line": "ver https://x.example/a(b) hoy",
+    "spans": [
+     [
+      4,
+      26
+     ]
+    ]
+   },
+   "comma": {
+    "line": "ver https://x.com, hoy",
+    "spans": [
+     [
+      4,
+      18
+     ]
+    ]
+   }
+  },
+  "wait_cases": {
+   "bare": null,
+   "space": "",
+   "colon": "",
+   "indented": "@maria",
+   "waiting": null,
+   "upper_colon": " pay"
+  },
+  "wait_pad": {
+   "lines": [
+    "nota uno",
+    "wait",
+    "____",
+    "nota dos",
+    "wait:"
+   ],
+   "titles": [
+    0,
+    3
+   ],
+   "waits": [
+    4
+   ],
+   "urls": {},
+   "spans": {
+    "0": [
+     [
+      0,
+      8,
+      "pad.title"
+     ]
+    ],
+    "3": [
+     [
+      0,
+      8,
+      "pad.title"
+     ]
+    ],
+    "4": [
+     [
+      0,
+      5,
+      "pad.wait"
+     ]
+    ]
+   }
   }
  }
 }

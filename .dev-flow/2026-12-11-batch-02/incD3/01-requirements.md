@@ -7,15 +7,17 @@ batch). Commission: `COMMISSION.md` (incD3).
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
 > - Ids: US-5503, HLR-5521..5526, LLR-5521.n..5526.n, AT-5521..5527,
->   TC-5781..5799, TC-5801..5814.
+>   TC-5781..5799, TC-5801..5815.
 > - Base: `770eb64` (the commission's base). Slice line numbers verified on this tree.
 > - Every computed date, day count, rail label, `then →` row and cut row is read from
 >   `incD3/examples/examples.json`, produced by `examples/compute_examples.py` (run with
 >   `/home/javierg/github/taskboard/.venv/bin/python` from this folder; the script imports the
->   shipped `suggest.WORD_RE`, `models.strip_controls`, `inbox.note_task`, `inbox.entry_for`,
->   `app.capture_head` and `app.hit_text`, and mirrors the ruling's wait-line reading, the rail's
->   `Text.truncate(…, overflow="ellipsis")` and the header's waiting token). None is typed by
->   hand. TODAY for every threshold is Friday 2026-12-11 unless a row names another.
+>   shipped `suggest.WORD_RE`, `suggest.corpus`/`suggest`/`options`, `models.strip_controls`,
+>   `inbox.note_task`, `inbox.entry_for`, `views.GRID_MONTHS`, `app.capture_head` and
+>   `app.hit_text`, and Fixture F from `tests/capture_fixture.py`, and mirrors the ruling's
+>   wait-line reading, the rail's `Text.truncate(…, overflow="ellipsis")` and the header's waiting
+>   token). None is typed by hand. TODAY for every threshold is Friday 2026-12-11 unless a row
+>   names another.
 
 ## 1. Scope
 
@@ -30,13 +32,17 @@ batch). Commission: `COMMISSION.md` (incD3).
   reading of a hostile store, and a date after today read as today (R-E1-14, R-E1-38).
 - Filing a waiting note: the task is created (or updated) `blocked` with the wait line in its
   notes, save when the wait line is the note's title line (R-E1-15, R-E1-36).
-- Undo of that filing, with the `blocked` state in the record and the gone-task wording
-  (R-E1-34, R-E1-31).
+- Undo of that filing, with the pre-filing `blocked` state in the record and the gone-task
+  wording (R-E1-34 as amended by R-E3-4, R-E1-31). The undo paths themselves are incD2's
+  (R-E3-5): incD3 requires the record, the comparison and the text.
 
 **Not in (commission, rulings):**
 - The clipboard, image paste, and URLs/links (incD1).
 - The append-to-an-existing-task mechanics, the mixed ranked list and the undo of an append
-  (incD2); incD3 only requires the `blocked` flag on that path (LLR-5525.2).
+  (incD2); incD3 only requires the `blocked` flag on that path (LLR-5525.2) and its restore when
+  that append is undone (LLR-5525.4) — incD2 carries both.
+- The undo's code, its notices and the re-baseline of the shipped test that pins the old
+  wording (`tests/test_capture_view.py:1696-1705`): incD2's (R-E3-5).
 - The `recent` block, the pad's highlights, the rail's colours and `loose`, and the header's
   `to file` / `loose` counts (incD4).
 - The typed-date echo (incD5).
@@ -61,13 +67,25 @@ batch). Commission: `COMMISSION.md` (incD3).
 - *The note's destination*: the note's chosen option as `CaptureView.chosen` (`app.py:1738`) yields
   it — a `suggest.Hit` (a project) or `None` (`+ new project`).
 - `<Mon D>`: the three-letter month name and the day without a leading zero — `Dec 9`, `Nov 28`.
+  It is built from the app's locale-free table, `views.GRID_MONTHS[month - 1]` and `str(day)`
+  (`views.py:1033`, the one source the shipped date chips read, `views.py:1056`); never
+  `strftime("%b")`, which follows the process locale (E3-incD3-8).
 - `<N> day|days`: `<N> day` when N is 1, `<N> days` otherwise (the round-2 prototype's
   `_wait_label`, `prototypes/capture_pad/v2_pad.py:276`); `<N>` is the whole days from the
   first-seen date to TODAY, `0` when they are the same day and `0` for a first-seen date after
   TODAY, which reads as TODAY (R-E1-38).
+- *The since label*: `since <Mon D> (<N> day|days)`, what the pure
+  `inbox.wait_since_label(first_seen, today) -> str` returns (`inbox.py`, new; `_paint` calls it
+  and hands the label to the rail, so the arithmetic has one home and is tested at layer 0,
+  E3-incD3-3).
 - `<wait key>`: the note's title line, a newline, then its wait line with its leading spaces
-  removed (both as the pad holds them after the control rule) — e.g.
-  `Confirmar el presupuesto\nwait @maria`.
+  removed and its control characters stripped (both as the pad holds them after the control
+  rule) — e.g. `Confirmar el presupuesto\nwait @maria`. One builder, `inbox.wait_key(text) -> str |
+  None` (`inbox.py`, new), is what both the rail's lookup and `write_pad` call (E3-incD3-6). Two
+  notes whose title line and wait line are the same share one key; this is accepted — a note whose
+  title line is itself a wait line keys as `wait @maria\nwait @maria` whatever its body,
+  `wait @maria\nmañana` and `wait @maria\nluego` included (E3-incD3-10, `examples.json`
+  `wait_keys`).
 - *Store wait entry*: the inbox store's `wait_seen` object, mapping each `<wait key>` to its
   first-seen `<ISO date>` (`YYYY-MM-DD`). It is absent when it holds no entry, like
   `divider_notice`. The store's other keys (`version`, `pad`, `dumped`, `divider_notice`) keep
@@ -78,7 +96,9 @@ batch). Commission: `COMMISSION.md` (incD3).
   *`<dim>`* is the palette's `dim` hue, `#5b6675` (`views.HEX["dim"]`, `views.py:48`).
 - *Notices (exact):* `This note already waits.`, `No note under the cursor.` (the pad's shipped
   refusal for an action with no note under the cursor, `app.py:1934`) and, for the undo of a
-  filing whose task is gone, `<task title> is gone — the note is back in the pad.` (R-E1-31).
+  filing whose task is gone, `<task title> is gone — the note is back in the pad.` (R-E1-31;
+  every undo path and that notice are incD2's, R-E3-5 — incD3 requires the text and changes no
+  undo code).
 
 TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 
@@ -148,9 +168,10 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   `"blocked": false` → TC-5806 RED.
 
 ### HLR-5526 — undo of a waiting note's filing
-- **Traceability:** US-5503 · R-E1-34 · R-E1-31.
-- **Statement:** The system shall undo the filing of a waiting note, comparing the created task's
-  `blocked` state with the state the record holds, and put the note back in the pad with
+- **Traceability:** US-5503 · R-E1-34 · R-E3-4 · R-E3-5 · R-E1-31.
+- **Statement:** The system shall let the undo of a waiting note's filing (the undo path incD2
+  owns) carry the pre-filing `blocked` state in the record, compare the created task with the
+  state the filing wrote, and put the note back in the pad with
   `<task title> is gone — the note is back in the pad.` when the task has gone.
 - **Validation:** `test` — `inbox._unchanged` and `inbox.undo_dump` at layer 0; `alt+u` through the
   pilot.
@@ -251,9 +272,10 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     `#fbbf24`; the cursor marker keeps the accent `#2dd4bf`; 2/2.
   - *NC:* draw the line in the `mut` hue (`#8b98a5`) → the spans' hex differs: RED. (TC-5792)
 - **LLR-5523.3 — State.** While a note waits, the system shall not draw its destination line.
-  - Threshold: a waiting note whose text would otherwise score a project (fixture F's
-    `Confirmar el presupuesto`) shows the waiting line and no `→ ` line; a note that does not wait
-    still shows its `→ ` line; 2/2.
+  - Threshold: fixture F's `N1` + `\nwait @maria` — a waiting note that scores the projects
+    `Eval harness` and `Pilot rollout` (`examples.json` `scores.n1_wait`) — shows the waiting
+    line and no `→ ` line; fixture F's `N2` (it scores `Module 4 · Volumes` and does not wait)
+    still shows its `→ ` line (`scores.plain`); 2/2.
   - *NC:* draw both lines → the rail holds a `→ ` line for the waiting note: RED. (TC-5793)
 - **LLR-5523.4 — State.** While the pad holds at least one waiting note, the system shall show
   ` · <W> waiting` in the capture header directly after the note count, `<W>` the number of
@@ -276,48 +298,55 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   waiting line, where its `why` line would be, the cursor marker, two spaces, `then → `, then the
   note's destination as `hit_text` draws it, every cell of the line in the `<dim>` tone
   `#5b6675`, and shall draw no `why` line for that note (R-E1-37).
-  - Threshold: a waiting note whose destination is the project `Eval harness` of the board
-    `Client A` at 0.91 → the row reads `   then → Eval harness · Client A ▰▰▰`
-    (`examples.json` `then_row.hit`); with the cursor on it, `then_row.cursor`; with `+ new
-    project` as the destination, `then_row.new`; 3/3.
+  - Threshold: fixture F's `N1` + `\nwait @maria` — the waiting note whose chosen option is the
+    top hit, the project `Eval harness` of the board `Client A` — → the row reads
+    `   then → Eval harness · Client A ▰▰▰` (`examples.json` `then_row.hit`); with the cursor on
+    it, `then_row.cursor`; a waiting note that scores no project, `Confirmar el presupuesto\nwait
+    @maria`, → `then_row.new`; 3/3.
   - *NC:* keep the destination's `why` line → the row reads `    why …` and no `then →` line is
     drawn: RED. (TC-5810)
 - **LLR-5523.7 — Event.** When `alt+o` is pressed while the cursor's note waits, the system shall
   move that note's chosen option to the next one and draw the `then →` line for the new
   destination (R-E1-39).
-  - Threshold: a waiting note whose options are `Eval harness` (chosen) then `Pilot rollout`,
-    `alt+o` → the pad's text is byte-identical and the `then →` row reads
-    `   then → Pilot rollout · Client A ▰▰▰` (`examples.json` `then_row.other`); a second `alt+o`
-    wraps back to `then_row.hit`; 2/2.
+  - Threshold: fixture F's `N1` + `\nwait @maria`, whose options are `Eval harness` (chosen) then
+    `Pilot rollout` (`examples.json` `then_row.options`), `alt+o` → the pad's text is
+    byte-identical and the `then →` row reads
+    `   then → Pilot rollout · Client A ▰▰▱` (`then_row.other`); a second `alt+o` wraps back to
+    `then_row.hit`; 2/2.
   - *NC:* return early from `alt+o` on a waiting note → the row still names `Eval harness`: RED.
     (TC-5811)
 
 ### 4.4 The first-seen date (HLR-5524)
 
 - **LLR-5524.1 — State.** While the store holds a wait entry for a waiting note's `<wait key>`,
-  the system shall show that entry's date as `<Mon D>` and the whole days from it to today as
-  `<N> day|days`.
-  - Threshold: an entry `2026-12-09` → `since Dec 9 (2 days)`; `2026-12-10` → `since Dec 10
-    (1 day)`; `2026-11-28` → `since Nov 28 (13 days)`; `2026-12-11` → `since Dec 11 (0 days)`;
-    4/4 (`examples.json` `wait_label`, `days_since`, `mon_d`).
+  the system shall show that entry's date and the age of it as
+  `inbox.wait_since_label(first_seen, today)` — `since <Mon D> (<N> day|days)`.
+  - Threshold: an entry `2026-12-09` → `wait_since_label(2026-12-09, TODAY)` is
+    `since Dec 9 (2 days)`; `2026-12-10` → `since Dec 10 (1 day)`; `2026-11-28` →
+    `since Nov 28 (13 days)`; `2026-12-11` → `since Dec 11 (0 days)`; 4/4 (`examples.json`
+    `wait_since`, `days_since`, `mon_d`).
   - *NC:* count the days inclusive of both ends → Dec 9 reads `(3 days)`: RED. (TC-5796)
-- **LLR-5524.2 — Event.** When the pad is written and holds a waiting note whose `<wait key>` has
-  no store entry, the system shall record today's date for that key.
+- **LLR-5524.2 — Event.** When the pad is written and holds a waiting note whose
+  `inbox.wait_key(pad text)` has no store entry, the system shall record today's date for that
+  key.
   - Threshold: a store with no `wait_seen` and the pad `Confirmar el presupuesto\nwait @maria` →
     after the pad write the store holds `{"wait_seen": {"Confirmar el presupuesto\nwait @maria":
     "2026-12-11"}}` (`examples.json` `store_example`); a key that already has `2026-12-09` keeps
-    it; 2/2.
+    it; the two notes `wait @maria\nmañana` and `wait @maria\nluego` (a title line that is a wait
+    line) share the one key `wait @maria\nwait @maria` (`examples.json` `wait_keys`), so one entry
+    covers both — the collision is accepted and the older date wins (E3-incD3-10); 3/3.
   - *NC:* overwrite the stored date with today on every write → the entry reads `2026-12-11`: RED.
     (TC-5797)
 - **LLR-5524.3 — State.** While the store holds no entry for a waiting note's `<wait key>`, the
   system shall show today as its date and `0 days`.
-  - Threshold: no `wait_seen` in the store → the rail reads `since Dec 11 (0 days)`
-    (`examples.json` `wait_label["|2026-12-11"]` for an empty `<who>`, and `@maria|2026-12-11` for
-    `wait @maria`); 2/2.
+  - Threshold: no `wait_seen` in the store → `wait_since_label(TODAY, TODAY)` is
+    `since Dec 11 (0 days)` (`examples.json` `wait_since["2026-12-11"]`), for any `<who>` (the
+    label is who-independent; the whole row for `wait @maria` is `wait_label["@maria|2026-12-11"]`);
+    2/2.
   - *NC:* read a missing entry as the pad's age (a made-up date) → the row shows another date:
     RED. (TC-5798)
 - **LLR-5524.4 — Event.** When the pad is written, the system shall drop every store entry whose
-  `<wait key>` is not the `<wait key>` of a waiting note in the written pad.
+  `<wait key>` is not the `inbox.wait_key` of a waiting note in the written pad.
   - Threshold: two waiting notes, the first then dumped from the pad → after the pad write the
     store holds only the second's key; a non-waiting note's text never keeps an entry; 2/2.
   - *NC:* keep every entry → the dumped note's key stays: RED. (TC-5799)
@@ -331,11 +360,14 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   - Threshold: `"wait_seen": 7`, `"wait_seen": []`, `"wait_seen": "x"` → the pad loads and its
     waiting note reads `since Dec 11 (0 days)`; 3/3.
   - *NC:* iterate a non-object as a mapping → `Inbox.load` raises: RED. (TC-5802)
-- **LLR-5524.7 — If a `wait_seen` entry's value is not an ISO date, then the system shall read
-  that entry as seen today.**
-  - Threshold: `"2026-13-40"`, `"9 Dec"`, `12`, `"2026-12-11T09:00"` → each reads
-    `since Dec 11 (0 days)`; a well-formed `"2026-11-28"` beside them still reads
-    `since Nov 28 (13 days)`; 5/5.
+- **LLR-5524.7 — If a `wait_seen` entry's value is not a string in `YYYY-MM-DD` form, then the
+  system shall read that entry as seen today.** The read tests `isinstance(value, str)` first and
+  only then `date.fromisoformat`: `date.fromisoformat(12)` raises `TypeError`, which
+  `Inbox._parse`'s `except ValueError` does not catch, and a JSON number survives
+  `clean_strings` as a number (E3-incD3-7).
+  - Threshold: `"2026-13-40"`, `"9 Dec"`, `12` (a JSON number), `"2026-12-11T09:00"` → each reads
+    `since Dec 11 (0 days)` (`examples.json` `wait_since["2026-12-11"]`); a well-formed
+    `"2026-11-28"` beside them still reads `since Nov 28 (13 days)`; 5/5.
   - *NC:* drop the whole map on one bad value → the good entry reads today: RED. (TC-5803)
 - **LLR-5524.8 — If `wait_seen` holds more than 1,000 entries, then the system shall read it as
   holding no entry.**
@@ -352,10 +384,10 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     (TC-5805)
 - **LLR-5524.10 — If a wait entry's date is later than today, then the system shall read it as
   today and show it as `<Mon D>` of today with `0 days` (R-E1-38).**
-  - Threshold: the entries `2026-12-12` and `2026-12-20` each read
-    `since Dec 11 (0 days)` (`examples.json` `wait_label["@maria|2026-12-12"]` and
-    `wait_label["@maria|2026-12-20"]`); `2026-12-09` beside them still reads
-    `since Dec 9 (2 days)` (`wait_label["@maria|2026-12-09"]`); 3/3.
+  - Threshold: the entries `2026-12-12` and `2026-12-20` each read as today,
+    `wait_since_label(...)` = `since Dec 11 (0 days)` (`examples.json` `wait_since["2026-12-12"]`
+    and `wait_since["2026-12-20"]`); `2026-12-09` beside them still reads `since Dec 9 (2 days)`
+    (`wait_since["2026-12-09"]`); 3/3.
   - *NC:* subtract the dates without clamping → the count goes below zero instead of `0`: RED.
     (TC-5812)
 
@@ -372,33 +404,51 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   - *NC:* create the task with the default `blocked` → the board reads `"blocked": false`: RED.
     (TC-5806)
 - **LLR-5525.2 — Event.** When a waiting note is filed into an existing task, the system shall set
-  that task `blocked` on.
+  that task `blocked` on, and the append record incD2 keeps shall hold the task's pre-filing state
+  as `blocked_before` (R-E3-4; I-D2-1's optional key).
   - Threshold: the incD2 append path on an open task (fixture F's `Question bank`) → the task's
-    `blocked` reads true, its notes end with the appended block, and no task is added; 1/1.
+    `blocked` reads true, its notes end with the appended block, no task is added, and the store's
+    newest record holds `"blocked_before": false` (`examples.json` `append`); 1/1.
   - *NC:* append without the flag → `blocked` stays false: RED. (TC-5807)
 - **LLR-5525.3 — Event.** When a note that does not wait is filed into a project, the system shall
   create the task with `blocked` off.
   - Threshold: `Pintar las paredes\nantes del viernes` filed into `Eval harness` → the new task
     reads `"blocked": false` and its notes hold no `wait` line; 1/1.
   - *NC:* set `blocked` on every filed note → the board reads `"blocked": true`: RED. (TC-5808)
+- **LLR-5525.4 — Event.** When the undo of a waiting note's append runs, the system shall restore
+  the target task's pre-filing `blocked` state from the record's `blocked_before` (R-E3-4). The
+  restore is incD2's `undo_append` code (its LLR-5514.1 gains the clause); incD3 requires it, as
+  the filing that set the flag is this increment's.
+  - Threshold: at layer 0, fixture F's open board and its open task `Question bank` (`blocked`
+    off), a waiting note appended through `append_note` → the task reads `blocked` true and the
+    record `"blocked_before": false`; `undo_append` → the task reads `blocked` false again, its
+    notes are back to the text before the append and none of the appended lines is left; 1/1.
+  - *NC:* leave the flag set (clear nothing on undo) → the task still reads `blocked` true after
+    the undo, with no wait line and no dependency: RED. (TC-5815)
 
 ### 4.6 Undo of the filing (HLR-5526)
 
 - **LLR-5526.1 — Event.** When `alt+u` is pressed over the record of a waiting note's filing whose
   task is still what the filing wrote, the system shall remove that task from its board and put
-  the note back in the pad, the record keeping the `blocked` state the filing set and the
-  unchanged check comparing it (R-E1-34).
+  the note back in the pad; the record carries the pre-filing state as `blocked_before`
+  (R-E3-4, I-D2-1's optional key), and the unchanged check compares the created task with the
+  state the filing wrote — `blocked` on when the record holds `blocked_before` and the note waits,
+  off for a record written before the field (R-E3-3), i.e. the expected task's `blocked` is
+  `entry.get("blocked_before") is False and wait_of(entry["text"]) is not None`.
   - Threshold: the filing of `filing[0]` into fixture S's `Eval harness`, then `alt+u` → the task
     leaves the board, the pad holds the note again, and the store's newest record holds
-    `"blocked": true` (`examples.json` `undo_entry`); the comparison of the filed task with the
-    expected one built from the record equals (`unchanged.ruled_equal` true) while the shipped
-    expected task, `blocked` off, does not (`unchanged.ship_equal` false); a record written before
-    the field, holding no `blocked`, reads the state off and undoes the same way; 3/3.
+    `"blocked_before": false` (`examples.json` `undo_entry`); the comparison of the filed task with
+    the expected one built from the record equals (`unchanged.ruled_equal` true, the expected task
+    `blocked` on) while the shipped expected task, `blocked` off, does not
+    (`unchanged.ship_equal` false); a record written before the field, holding no `blocked_before`,
+    compares with `blocked` off and undoes the same way (`unchanged.prefield_equal` true, R-E3-3);
+    3/3.
   - *NC:* compare with the shipped `_unchanged` (`inbox.py:983-995`, expected task `blocked` off)
     → the undo answers `changed` and the task stays: RED. (TC-5813)
 - **LLR-5526.2 — If the task of a waiting note's filing is gone (deleted or archived after the
   filing), then the system shall put the note back in the pad and show `<task title> is gone — the
-  note is back in the pad.` (R-E1-31).**
+  note is back in the pad.` (R-E1-31).** The path and the wording are incD2's (R-E3-5): incD3
+  requires the text and changes nothing in `action_undo`.
   - Threshold: filed, then the task deleted from the board's file, `alt+u` → the notice reads
     `Confirmar el presupuesto is gone — the note is back in the pad.`, the note is in the pad and
     the store holds no record for it; the same with the task archived; 2/2.
@@ -414,14 +464,16 @@ clock is frozen to 2026-12-11T12:00 by replacing `datetime` in `taskboard.app` a
 `taskboard.inbox` (the two modules that read `now()`), the way the suite freezes `date` elsewhere.
 
 - **AT-5521** — the waiting note in the rail and the header. Fixture F on disk; a store whose pad
-  holds `Confirmar el presupuesto\nwait @maria` and `Reindexar el ingest\npreguntar a @daniel`,
-  and whose `wait_seen` maps the first key to `2026-12-09`; press `n`:
+  holds fixture F's `N1` + `\nwait @maria` (a note that scores `Eval harness` and `Pilot
+  rollout`) and `Reindexar el ingest\npreguntar a @daniel` (it does not wait), and whose
+  `wait_seen` maps the first note's key (`examples.json` `wait_keys`) to `2026-12-09`; press `n`:
   - note 1's rail block reads `   ⧗ waiting on @maria · since Dec 9 (2 days)` in `#fbbf24`, then
-    `   then → <its destination>` in `#5b6675`, and has no `→ ` line and no `why` line;
+    `   then → Eval harness · Client A ▰▰▰` (`then_row.hit`) in `#5b6675`, and has no `→ ` line
+    and no `why` line;
   - the header reads `CAPTURE  2 notes · 1 waiting · suggestions read every board`
     (`examples.json` `head.two_one`);
-  - `alt+o` on note 1 leaves the pad's text byte-identical and the `then →` row names the next
-    option.
+  - `alt+o` on note 1 leaves the pad's text byte-identical and the `then →` row reads
+    `   then → Pilot rollout · Client A ▰▰▱` (`then_row.other`).
   - Covers HLR-5523, LLR-5523.1, LLR-5523.2, LLR-5523.3, LLR-5523.4, LLR-5523.6, LLR-5523.7.
 - **AT-5522** — `alt+w`. A pad with `Pintar las paredes\nantes del viernes`, the cursor in the
   note; `alt+w` → the pad reads `Pintar las paredes\nantes del viernes\nwait ` with the cursor at
@@ -446,8 +498,9 @@ clock is frozen to 2026-12-11T12:00 by replacing `datetime` in `taskboard.app` a
   - Covers LLR-5524.6, LLR-5524.7, LLR-5524.8.
 - **AT-5526** — filing into an existing task sets it blocked (incD2's append path). A pad with a
   waiting note that suggests an open task; `alt+o` to the task if needed, `alt+d` → that task's
-  `blocked` reads true, its notes end with the appended block, and the board holds no new task.
-  - Covers LLR-5525.2.
+  `blocked` reads true, its notes end with the appended block, and the board holds no new task;
+  `alt+u` → the task reads `blocked` false again and the appended block is gone (LLR-5525.4).
+  - Covers LLR-5525.2, LLR-5525.4.
 - **AT-5527** — the undo of a waiting note's filing. A pad with `Confirmar el presupuesto\nwait
   @maria`, `alt+d` to the suggested project, then `alt+u`:
   - the new task leaves the board (the file is back to its earlier bytes), the note is in the pad
@@ -461,29 +514,31 @@ clock is frozen to 2026-12-11T12:00 by replacing `datetime` in `taskboard.app` a
 | # | file | function | change | requirements |
 |---|---|---|---|---|
 | 1 | inbox.py | `wait_target(line)` (new, beside `image_name` `inbox.py:145`) | new: a wait line's `<rest>` or None (leading spaces ignored, case ignored, one space or one colon, controls removed) | LLR-5521.1, LLR-5521.5 |
-| 2 | inbox.py | `wait_of(text)` (new, near `note_task` `inbox.py:275`) | new: the note's first wait line and its `<who>` (handle via `suggest.WORD_RE`) or None | LLR-5521.1–.6 |
-| 3 | inbox.py | `Inbox.__init__` (`389`) | add `self.wait_seen = {}` | LLR-5524.1–.10 |
-| 4 | inbox.py | `Inbox._hold` (`399`) | hold `state["wait_seen"]` | LLR-5524.1 |
-| 5 | inbox.py | `Inbox._parse` (`446`) | read `wait_seen` leniently: absent, not an object, a bad date (dropped), over 1,000 (no entry) | LLR-5524.5, LLR-5524.6, LLR-5524.7, LLR-5524.8 |
-| 6 | inbox.py | `Inbox._shape` (`552`) | write `wait_seen` after `pad`/`dumped`/`divider_notice`, only when non-empty; read a state with no map as none | LLR-5524.9 |
-| 7 | inbox.py | `Inbox.write_pad` (`605`, its `change` closure) | against the WRITTEN pad (after the union): record today for each waiting note's new key (`setdefault`), then drop every entry whose key no waiting note in the written pad holds | LLR-5524.2, LLR-5524.4, LLR-5524.9 |
-| 8 | inbox.py | `dump_note` (`835`) | pass whether the note waits into the task build | LLR-5525.1, LLR-5525.3 |
-| 9 | inbox.py | `_dump_open` (`867`) | `Task(..., blocked=waits)` | LLR-5525.1, LLR-5525.3 |
-| 10 | inbox.py | `_dump_other` (`915`) | `Task(..., blocked=waits)` | LLR-5525.1, LLR-5525.3 |
-| 11 | inbox.py | incD2's append branch in `dump_note` (not on the base; incD2 lands first) | set the target task `blocked` when the note waits | LLR-5525.2 |
-| 12 | inbox.py | `entry_for` (`348`) | the record keeps the filed task's `blocked` state (`"blocked": bool`) | LLR-5526.1 |
-| 13 | inbox.py | `DUMPED` (`60`) + `Inbox._entry` (`406`) | carry `blocked` through the store read: absent reads off, a value that is not a boolean makes the entry not well formed | LLR-5526.1 |
-| 14 | inbox.py | `_unchanged` (`983`) | build the expected task with `blocked=entry.get("blocked", False)` | LLR-5526.1 |
-| 15 | app.py | `CaptureView.BINDINGS` (`1582`) | add `Binding("alt+w", "wait", "", priority=True)` | LLR-5522.1–.4 |
-| 16 | app.py | `CaptureView.action_wait` (new, beside `action_divider` `app.py:1912`) | new: the field guard, `note_at`, the already-waits refusal, the insert of `\nwait ` and the cursor | LLR-5522.1–.4 |
-| 17 | app.py | `RailNote` (`1361`) | a `wait` field (defaulted, so existing callers keep), carrying `<who>`, `<Mon D>` and `<N> day\|days` | LLR-5523.1 |
-| 18 | app.py | `capture_head` (`1394`) | a waiting count parameter and its ` · <W> waiting` token after the note count, only when it is above 0 | LLR-5523.4 |
-| 19 | app.py | `rail_rows` (`1425`) | in `emit`, a waiting note draws the `⧗ …` line (soon tone, truncated) where the `→ …` line would be, no destination line, and the dim `then → …` line where the `why` line would be | LLR-5521.2, LLR-5521.3, LLR-5523.1, LLR-5523.2, LLR-5523.3, LLR-5523.5, LLR-5523.6 |
-| 20 | app.py | `CaptureView._paint` (`1761`; head call `1777`, rail call `1779`) | pass each note's wait parts and the waiting count; read `inbox.wait_seen` with today from `datetime.now()`, a later date read as today | LLR-5523.1, LLR-5523.4, LLR-5524.1, LLR-5524.3, LLR-5524.10 |
+| 2 | inbox.py | `wait_of(text)` (new, near `note_task` `inbox.py:275`) | new: the note's first wait line — cleaned as `<wait key>` holds it (controls and leading spaces removed) — and its `<who>` (handle via `suggest.WORD_RE`) in one pair, or None (E3-incD3-6) | LLR-5521.1–.6 |
+| 3 | inbox.py | `wait_key(text)` (new, beside `wait_of`) | new: the note's `<wait key>` — `note_task(text).title`, a newline, then `wait_of`'s cleaned line — or None; the one builder both `_paint` and `write_pad` call (E3-incD3-6) | LLR-5524.2, LLR-5524.4 |
+| 4 | inbox.py | `wait_since_label(first_seen, today)` (new) | new: the pure `since <Mon D> (<N> day\|days)` label, `<Mon D>` from `views.GRID_MONTHS`, a date after `today` read as `today`; `_paint` calls it (E3-incD3-3, E3-incD3-8) | LLR-5524.1, LLR-5524.3, LLR-5524.10 |
+| 5 | inbox.py | `Inbox.__init__` (`389`) | add `self.wait_seen = {}` | LLR-5524.1–.10 |
+| 6 | inbox.py | `Inbox._hold` (`399`) | hold `state["wait_seen"]` | LLR-5524.1 |
+| 7 | inbox.py | `Inbox._parse` (`446`) | read `wait_seen` leniently: absent, not an object, a bad date (dropped — `isinstance(value, str)` before `date.fromisoformat`, E3-incD3-7), over 1,000 (no entry) | LLR-5524.5, LLR-5524.6, LLR-5524.7, LLR-5524.8 |
+| 8 | inbox.py | `Inbox._shape` (`552`) | write `wait_seen` after `pad`/`dumped`/`divider_notice`, only when non-empty; read a state with no map as none | LLR-5524.9 |
+| 9 | inbox.py | `Inbox.write_pad` (`605`, its `change` closure) | against the WRITTEN pad (after the union): record today for each waiting note's `wait_key` (`setdefault`), then drop every entry whose key no waiting note in the written pad holds | LLR-5524.2, LLR-5524.4, LLR-5524.9 |
+| 10 | inbox.py | `dump_note` (`835`) | read `wait_of(note)` once and pass `bool waits` into the task build on both paths (E3-incD3-11) | LLR-5525.1, LLR-5525.3 |
+| 11 | inbox.py | `_dump_open` (`867`) | `bool waits` in its signature; `Task(..., blocked=waits)` | LLR-5525.1, LLR-5525.3 |
+| 12 | inbox.py | `_dump_other` (`915`) | `bool waits` in its signature; `Task(..., blocked=waits)` | LLR-5525.1, LLR-5525.3 |
+| 13 | inbox.py | incD2's append branch in `dump_note` (not on the base; incD2 lands first) | set the target task `blocked` when the note waits, and the append record keeps its prior state as `blocked_before` | LLR-5525.2 |
+| 14 | inbox.py | `entry_for` (`348`) | the record keeps the filed task's pre-filing `blocked` state as `"blocked_before": bool`, after `images` (R-E3-4) | LLR-5526.1 |
+| 15 | inbox.py | `DUMPED` (`60`) + `Inbox._entry` (`406`) | read the optional `blocked_before` (I-D2-1; `kind`, `appended` and `urls` are incD2's): absent reads off, a value that is not a boolean makes the entry not well formed (R-E3-3) | LLR-5526.1 |
+| 16 | inbox.py | `_unchanged` (`983`) | build the expected task with `blocked=entry.get("blocked_before") is False and wait_of(entry["text"]) is not None` (R-E3-4, R-E3-3) | LLR-5526.1 |
+| 17 | app.py | `CaptureView.BINDINGS` (`1582`) | add `Binding("alt+w", "wait", "", priority=True)` | LLR-5522.1–.4 |
+| 18 | app.py | `CaptureView.action_wait` (new, beside `action_divider` `app.py:1912`) | new: the field guard, `note_at`, the already-waits refusal, the insert of `\nwait ` and the cursor | LLR-5522.1–.4 |
+| 19 | app.py | `RailNote` (`1361`) | a `wait` field (defaulted, so existing callers keep) carrying `<who>` and `wait_since_label`'s label | LLR-5523.1 |
+| 20 | app.py | `capture_head` (`1394`) | a waiting count parameter and its ` · <W> waiting` token after the note count, only when it is above 0 | LLR-5523.4 |
+| 21 | app.py | `rail_rows` (`1425`) | in `emit`, a waiting note draws the `⧗ …` line (soon tone, truncated) where the `→ …` line would be, no destination line, and the dim `then → …` line where the `why` line would be | LLR-5521.2, LLR-5521.3, LLR-5523.1, LLR-5523.2, LLR-5523.3, LLR-5523.5, LLR-5523.6 |
+| 22 | app.py | `CaptureView._paint` (`1761`; head call `1777`, rail call `1779`) | pass each note's wait pair (`wait_of`, `wait_key`, `wait_since_label`) and the waiting count; read `inbox.wait_seen` for the key, a later date read as today | LLR-5523.1, LLR-5523.4, LLR-5524.1, LLR-5524.3, LLR-5524.10 |
 
-**Count:** 20 slice units in 2 source files (`inbox.py`, `app.py`), inside the increment's budget
-of 4. Unit 11 is incD2's code, not on the base; its requirement (LLR-5525.2) is the flag alone.
-Unit 7 sits in `write_pad`, not in `_commit`, because the keys are read from the pad the write
+**Count:** 22 slice units in 2 source files (`inbox.py`, `app.py`), inside the increment's budget
+of 4. Unit 13 is incD2's code, not on the base; its requirement (LLR-5525.2) is the flag alone.
+Unit 9 sits in `write_pad`, not in `_commit`, because the keys are read from the pad the write
 leaves (the union included, SEC-1) and because `mark_notice` must not write the map; `_commit`'s
 fallback state (`inbox.py:583-585`) gains `wait_seen` so `_shape` always reads a map.
 
@@ -498,22 +553,41 @@ so the `then →` row follows a waiting note's `alt+o` (R-E1-39).
 `models.Task` already carries `blocked` (`models.py:976`) and `from_dict`/`_to_dict` round-trip it
 (`models.py:1024`, `models.py:1176`), and `migrate_links` keeps a `blocked` task with no
 `depends_on` ("blocked kept — no task to wait on", `models.py:1743-1745`), so the flag persists.
-`CaptureView.action_undo` (`2127-2188`) needs no change from incD3: a gone task already restores
-the note, and its notice takes R-E1-31's wording, which incD2's own `action_undo` unit carries.
+`CaptureView.action_undo` (`2127-2188`) is incD2's unit (R-E3-5): every undo path — the dump's and
+the append's — and R-E1-31's one wording `<task title> is gone — the note is back in the pad.` are
+incD2's, and the shipped test that pins the old wording (`tests/test_capture_view.py:1696-1705`)
+is re-baselined there. incD3 requires the text (LLR-5526.2) and changes nothing in `action_undo`.
 
 ## 7. Counts
 
-6 HLR, 33 LLR, 7 AT, 33 TC (TC-5781..5799, TC-5801..5814); 2 source files, 20 slice units.
+6 HLR, 34 LLR, 7 AT, 34 TC (TC-5781..5799, TC-5801..5814, TC-5815); 2 source files, 22 slice
+units.
 
 ## 8. Rulings applied
 
 R-E1-11, R-E1-12, R-E1-13, R-E1-14, R-E1-15 (the original design), then the rulings on the drafts'
 open questions that touch incD3: R-E1-33 (the header's token, LLR-5523.4), R-E1-34 (the undo's
-`blocked` state, LLR-5526.1), R-E1-35 (leading spaces, LLR-5521.1/.6), R-E1-36 (a first-line wait
-line, LLR-5525.1), R-E1-37 (the `then →` line, LLR-5523.6), R-E1-38 (a future first-seen date,
-LLR-5524.10), R-E1-39 (`alt+o` on a waiting note, LLR-5523.7) and R-E1-31 (the gone task's
-wording, LLR-5526.2). R-E1-1 (the layout stays) and R-E1-2 (Windows first: `alt+w` is a Textual
-key on every platform, and the ATs post it the way a terminal delivers it) hold throughout.
+`blocked` state, LLR-5526.1, amended by R-E3-4), R-E1-35 (leading spaces, LLR-5521.1/.6), R-E1-36
+(a first-line wait line, LLR-5525.1), R-E1-37 (the `then →` line, LLR-5523.6), R-E1-38 (a future
+first-seen date, LLR-5524.10), R-E1-39 (`alt+o` on a waiting note, LLR-5523.7) and R-E1-31 (the
+gone task's wording, LLR-5526.2). R-E1-1 (the layout stays) and R-E1-2 (Windows first: `alt+w` is a
+Textual key on every platform, and the ATs post it the way a terminal delivers it) hold throughout.
+
+The E3 corrections: **R-E3-3** (the record is read leniently — the eight required keys, then the
+optional `blocked_before`; LLR-5526.1, units 14–16, test_TC_4583's re-baseline), **R-E3-4** (the
+pre-filing `blocked` state is recorded and restored — LLR-5525.2/.4, LLR-5526.1, the append's
+undo) and **R-E3-5** (the undo notices are incD2's; incD3 references them, LLR-5526.2, §6's
+note). Of the review's own findings: E3-incD3-2 (the `then →` rows now come from Fixture F, LLR-5523.6/.7,
+`then_row`), E3-incD3-3 (the pure `wait_since_label`, LLR-5524.1/.3/.10), E3-incD3-6
+(`wait_of`'s line is cleaned; `wait_key` is the one builder), E3-incD3-7 (`isinstance` before
+`fromisoformat`, LLR-5524.7), E3-incD3-8 (`<Mon D>` from `views.GRID_MONTHS`), E3-incD3-9
+(HLR-5522/1 is `partial`; TC-5790 is a guard TC), E3-incD3-10 (the shared `<wait key>` is accepted
+and named, LLR-5524.2) and E3-incD3-11 (`bool waits` in both dump signatures). E3-incD3-1 and
+E3-incD3-5 land through R-E3-5 and R-E3-3; E3-incD3-12 (`head_counts`' count) is the interface's
+and incD4's, and is returned to the conductor (§9).
+
+`inbox.wait_key` and `inbox.wait_since_label` extend I-D3-1's seat in `inbox.py`; their signatures
+are proposal to the conductor for `interfaces.md` (this increment changes no pinned signature).
 
 ## 9. Open questions
 
@@ -539,7 +613,20 @@ All seven questions this draft raised are closed by the rulings; none stands ope
 - **`alt+o` and the hidden suggestion** → **R-E1-39**: `alt+o` still cycles the destination and
   the `then →` line shows the change (LLR-5523.7); `action_other` needs no change.
 
-One point the rulings leave implicit, recorded here rather than asked: the gone-task wording of
-R-E1-31 is the batch's one wording for this path, and incD3 takes it as inherited — the notice
-lives in `CaptureView.action_undo` (`app.py:2178-2181`), which incD2's own unit changes; incD3
-requires the text (LLR-5526.2) and changes nothing there.
+Three points recorded here rather than asked:
+
+- **The gone-task wording (E3-incD3-1 → R-E3-5).** R-E1-31's text is the batch's one wording for
+  every undo path, and it is incD2's: the notice lives in `CaptureView.action_undo`
+  (`app.py:2178-2181`), incD2 changes that unit, and incD2 re-baselines
+  `tests/test_capture_view.py:1696-1705`. incD3 requires the text (LLR-5526.2) and changes nothing
+  there; §6's unit list has no `action_undo` row.
+- **`blocked_before`'s meaning (R-E3-4).** The record holds the state *before* the filing set the
+  flag: `False` for a task the filing creates (nothing was blocked yet) and the target's state for
+  the append. Undoing a created task removes it, so there is nothing to restore; undoing an append
+  restores the flag (LLR-5525.4). The unchanged check therefore compares the task with the state
+  the filing wrote, recomputed through `wait_of` from the record's own text (LLR-5526.1), which
+  also keeps shipped eight-key records undoing as they did (R-E3-3).
+- **E3-incD3-12 (`head_counts` and the header's N).** Not applied in incD3: I-D4-1 is pinned in
+  `interfaces.md`, the fix is incD4's, and this increment changes no pinned signature. Returned to
+  the conductor: either `head_counts(rail_notes, total)` or "the note being started counts as the
+  loose `L`".

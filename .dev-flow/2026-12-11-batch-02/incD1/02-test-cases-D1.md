@@ -3,7 +3,7 @@
 Requirements: `01-requirements.md` (US-5501 · HLR-5501..5507 · LLR-5501.1–5507.4 · AT-5501..5505).
 Tests: `tests/test_capture_clipboard.py` (TC-5701..5718, the clipboard and the image — layer 0 over
 `taskboard.models` and `taskboard.inbox`, plus the keys through Textual's pilot),
-`tests/test_capture_links.py` (TC-5719..5731, the URL rule, the rail and the filing) and
+`tests/test_capture_links.py` (TC-5719..5732, the URL rule, the rail and the filing) and
 `tests/test_capture_links_app.py` (the five black-box ATs, real keys on `TaskboardApp`).
 
 Every expected URL list, count, notes text, rail row and notice is read from
@@ -20,7 +20,7 @@ platform branches are never disturbed. The owner's manual Windows checklist (pas
 image) is the conductor's, on the batch's review page.
 
 Layer split: `grab_clipboard_text`, `stash_clipboard_text`, `grab_clipboard_image`,
-`attach_images`, `note_urls`, `note_task`, `rail_rows` and `dump_note` are layer 0; the keys
+`attach_images`, `url_spans`, `note_urls`, `note_task`, `rail_rows` and `dump_note` are layer 0; the keys
 (`ctrl+v`, `ctrl+c`, `alt+i`, `alt+d`, `alt+n`, `alt+u`), the rail as painted and the board file are
 driven through the pilot. The seams are reached LAZILY inside each test body
 (`importlib.import_module` + `getattr`), so every file collects on the base tree.
@@ -38,21 +38,38 @@ pin the behaviour R-E1-2 and R-E1-5 say must stay byte for byte (the Win32 pair,
 the cleaning and the 100,000 cap, the shipped refusals, and the undo of a filing). Each of them
 still carries an *NC* in `01-requirements.md` that turns it RED, so none is a test that cannot
 fail. TC-5719 SKIPs on the base: `inbox.note_urls` and `NoteTask.urls` do not exist there, and an
-import error proves nothing.
+import error proves nothing. TC-5732 SKIPs the same way (`inbox.url_spans` does not exist).
+
+**The ATs on the base.** AT-5501, AT-5502 and AT-5503 are the three RED acceptance tests: the base
+rail has no `↗`, the base filing writes no `urls` and keeps every URL-only line, and the base copy
+never reaches `xsel` after a missing `xclip`. AT-5504 and AT-5505 base-PASS: they pin the shipped
+image refusals and the shipped paste refusal/cleaning, which this increment leaves byte for byte
+(their RED is the *NC*, not the base).
+
+**Re-baselined shipped tests.** `test_TC_4531` (`tests/test_capture_view.py:1513-1526`) is
+re-baselined by E3-incD1-4: its `t.urls == []` and `rec.get("urls") == []` become
+`["https://example.com/spec"]`, the URL its note carries inside a sentence (LLR-5506.1 writes it;
+its rail expectation is unchanged because that note is a layer-0 dump, not a rail row).
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
-| HLR-5501/1 | AT-5501 | test_AT_5501_paste_a_url_and_the_rail_counts_it | full |
+| HLR-5501/1 | AT-5501 | test_AT_5501_paste_a_url_and_the_rail_counts_it | partial |
 | HLR-5501/2 | AT-5505 | test_AT_5505_the_paste_refusal_and_its_cleaning | partial |
-| HLR-5502/1 | AT-5503 | test_AT_5503_copy_through_wayland_and_its_fall_through | full |
-| HLR-5503/1 | AT-5504 | test_AT_5504_the_image_paste_on_each_answer | full |
+| HLR-5502/1 | AT-5503 | test_AT_5503_copy_through_wayland_and_its_fall_through | partial |
+| HLR-5503/1 | AT-5504 | test_AT_5504_the_image_paste_on_each_answer | partial |
 | HLR-5504/1 | AT-5501 | test_AT_5501_paste_a_url_and_the_rail_counts_it | partial |
 | HLR-5504/2 | AT-5502 | test_AT_5502_filing_writes_the_links_and_the_notes | partial |
-| HLR-5505/1 | AT-5501 | test_AT_5501_paste_a_url_and_the_rail_counts_it | full |
-| HLR-5506/1 | AT-5502 | test_AT_5502_filing_writes_the_links_and_the_notes | full |
-| HLR-5507/1 | AT-5502 | test_AT_5502_filing_writes_the_links_and_the_notes | full |
+| HLR-5505/1 | AT-5501 | test_AT_5501_paste_a_url_and_the_rail_counts_it | partial |
+| HLR-5506/1 | AT-5502 | test_AT_5502_filing_writes_the_links_and_the_notes | partial |
+| HLR-5507/1 | AT-5502 | test_AT_5502_filing_writes_the_links_and_the_notes | partial |
+
+`full` only where one AT drives the whole HLR. Every row above is `partial`: each AT drives one
+platform or one answer of its HLR (AT-5501 the Wayland reader; AT-5503 Wayland plus xsel, not
+Win32/macOS/the refusal; AT-5504 the image and `None`, not the file list; AT-5505 the refusal and
+the cap, not the readers' order), and the rest of each HLR lives at layer 0 or in another AT
+(§ "What is RED on the base"; the layer-0 split below).
 
 ## LLR rows — one per alternative of the requirement's threshold
 
@@ -67,6 +84,7 @@ import error proves nothing.
 | LLR-5501.3/4 | readers_wayland | test_TC_5703_wayland_paste_tries_wl_paste_first | full |
 | LLR-5501.4/1 | readers_x11 | test_TC_5704_x11_paste_runs_xclip_then_xsel | full |
 | LLR-5501.4/2 | readers_x11 | test_TC_5704_x11_paste_runs_xclip_then_xsel | full |
+| LLR-5501.4/3 | readers_x11 | test_TC_5704_x11_paste_runs_xclip_then_xsel | full |
 | LLR-5501.5/1 | — | test_TC_5705_a_missing_or_slow_reader_falls_through | full |
 | LLR-5501.5/2 | — | test_TC_5705_a_missing_or_slow_reader_falls_through | full |
 | LLR-5501.6/1 | paste_refusal | test_TC_5706_no_reader_is_the_no_text_refusal | full |
@@ -106,6 +124,9 @@ import error proves nothing.
 | LLR-5504.2/4 | s5_over_rail | test_TC_5720_brackets_and_over_2000_are_not_links | full |
 | LLR-5504.3/1 | s2_urls | test_TC_5721_a_repeated_url_counts_once | full |
 | LLR-5504.3/2 | s2_rail | test_TC_5721_a_repeated_url_counts_once | full |
+| LLR-5504.4/1 | s1_line2_spans | test_TC_5732_a_line_gives_its_url_spans | full |
+| LLR-5504.4/2 | s9_line2_spans | test_TC_5732_a_line_gives_its_url_spans | full |
+| LLR-5504.4/3 | s5_over_line2_spans | test_TC_5732_a_line_gives_its_url_spans | full |
 | LLR-5505.1/1 | s1_rail | test_TC_5722_the_rail_shows_the_link_count | full |
 | LLR-5505.1/2 | s1_rail_cur | test_TC_5722_the_rail_shows_the_link_count | full |
 | LLR-5505.1/3 | s1_rail_images | test_TC_5722_the_rail_shows_the_link_count | full |
@@ -122,6 +143,7 @@ import error proves nothing.
 | LLR-5506.3/1 | s1_note | test_TC_5727_undo_still_undoes_a_note_with_links | full |
 | LLR-5506.3/2 | — | test_TC_5727_undo_still_undoes_a_note_with_links | full |
 | LLR-5506.3/3 | — | test_TC_5727_undo_still_undoes_a_note_with_links | full |
+| LLR-5506.3/4 | s1_urls | test_TC_5727_undo_still_undoes_a_note_with_links | full |
 | LLR-5507.1/1 | s1_notes | test_TC_5728_a_url_only_line_leaves_the_notes | full |
 | LLR-5507.1/2 | s2_notes | test_TC_5728_a_url_only_line_leaves_the_notes | full |
 | LLR-5507.1/3 | s9_notes | test_TC_5728_a_url_only_line_leaves_the_notes | full |
@@ -139,7 +161,7 @@ import error proves nothing.
 
 | requirement | example id | test name | full or partial |
 |---|---|---|---|
-| AT-5501/1 | one_url_rail, s1_rail, s1_note | test_AT_5501_paste_a_url_and_the_rail_counts_it | full |
+| AT-5501/1 | one_url_rail, at1_rail, at1_note | test_AT_5501_paste_a_url_and_the_rail_counts_it | full |
 | AT-5502/1 | s1_urls, s1_notes, s2_urls, s2_notes | test_AT_5502_filing_writes_the_links_and_the_notes | full |
 | AT-5503/1 | copy_notice | test_AT_5503_copy_through_wayland_and_its_fall_through | full |
 | AT-5504/1 | image_line, image_notice | test_AT_5504_the_image_paste_on_each_answer | full |
@@ -193,8 +215,10 @@ import error proves nothing.
   `models.strip_controls`, never against a stub.
 - `tests/test_capture_view.py` (136 tests) pins the rail rows and the dump notes. No fixture note
   there holds a bare-URL line (checked: the only URL in it is `see https://example.com/spec`, inside
-  a sentence, `tests/test_capture_view.py:1520`), so those rows and notes are unchanged by
-  LLR-5505/LLR-5507 — except where a fixture gains a `↗` suffix, which none does.
+  a sentence, `tests/test_capture_view.py:1520`), so no rail row gains a `↗` suffix and no notes
+  text loses a line under LLR-5505/LLR-5507. The one shipped assertion the increment breaks is
+  TC-4531's `t.urls == []` / `rec.get("urls") == []` for that very note: E3-incD1-4 re-baselines it
+  to `["https://example.com/spec"]`, and it is named under "What is RED on the base" above.
 - The shipped clipboard tests (`tests/test_app.py:1013` `test_grab_clipboard_text_dispatch_and_never_raises`,
   `tests/test_hotfix_2026_11_05.py` HF-3) stay valid: the dispatch test patches `subprocess.run` to
   raise `OSError` on every reader and still expects `None`; HF-3 fakes the app-level names.

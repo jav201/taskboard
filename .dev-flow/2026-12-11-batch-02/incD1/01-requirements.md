@@ -5,11 +5,12 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5501, HLR-5501..5507, LLR-5501.n..5507.n, AT-5501..5505, TC-5701..5731.
+> - Ids: US-5501, HLR-5501..5507, LLR-5501.n..5507.n, AT-5501..5505, TC-5701..5732.
 > - Test cases are numbered in reading order, one per LLR: LLR-5501.1–.8 → TC-5701..5708,
 >   LLR-5502.1–.5 → TC-5709..5713, LLR-5503.1–.5 → TC-5714..5718, LLR-5504.1–.3 → TC-5719..5721,
 >   LLR-5505.1–.3 → TC-5722..5724, LLR-5506.1–.3 → TC-5725..5727, LLR-5507.1–.3 → TC-5728..5730;
->   the requirement R-E1-23 adds takes the next free id, LLR-5507.4 → TC-5731.
+>   the requirement R-E1-23 adds takes the next free id, LLR-5507.4 → TC-5731, and the one
+>   R-E3-1 adds (LLR-5504.4) takes the next free id after the range, TC-5732.
 >
 > Commission: `COMMISSION.md` (incD1, US-5501, the owner's «Dale prioridad a windows sobre linux»).
 > Rulings implemented here: R-E1-1 (the layout untouched), R-E1-2 (Windows first, every platform
@@ -30,6 +31,11 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
 > Round 2 added three samples to that script: `s8` (a URL-only first line, R-E1-23), `s9` (two URLs
 > on one line, R-E1-22) and `s10` (the 50-URL cap reached on a line holding two URLs), and changed
 > the rail row builder to `↗ 1 link` for one URL (R-E1-21).
+>
+> Round 3 (E3) applied: R-E3-1 (the `url_spans` line seam, and `note_urls` with no cap), R-E3-3
+> (the kept record's optional `urls`, read leniently), E3-incD1-2 (the `note_task` example),
+> E3-incD1-4 (the supersession of LLR-4404.3/LLR-4404.31 and TC-4531's re-baseline, §8) and
+> E3-incD1-5 (AT-5501's second stage asserts the note its steps build).
 
 ## 1. Scope
 
@@ -67,8 +73,12 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
   space, tab, newline, `[` or `]`) **and** it is at most 2,000 characters long. A *token* is a
   maximal run of non-whitespace characters; detection splits the note on whitespace.
 - *A note's URLs*: the distinct URLs of its text (title line included), each once, in order of
-  first appearance. Distinct means equal strings: no case folding, no normalising of query or
-  fragment.
+  first appearance, read line by line through `url_spans` and with **no cap** (R-E3-1). Distinct
+  means equal strings: no case folding, no normalising of query or fragment. The 50 belongs to
+  what a *filing* writes (LLR-5506.2), never to the count.
+- *A URL span* (R-E3-1): `url_spans(line)` gives the character spans, in order, of the line's
+  tokens that are URLs by this definition; a token longer than 2,000 characters has no span.
+  `note_urls` is built on it, and incD4's underline marks exactly these spans.
 - *URL-only line*: a line whose only non-whitespace content is one or more URLs (R-E1-22), each
   separated from the next by whitespace, and nothing else. A line holding a URL inside a sentence
   is not one.
@@ -90,6 +100,7 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
   - copy succeeded: `Copied <N> characters.` (N = the selection's length, plural word always)
   - copy failed: `The clipboard could not be written.`
   - image with none: `No image found in the clipboard.`
+  - image with the cursor on a divider or an empty note: `No note under the cursor.`
   - image answer with no image file: `Clipboard holds no image files.`
   - an image that cannot be saved: `The image could not be saved: <reason>`
 
@@ -210,7 +221,9 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
   shall run `xclip -selection clipboard -o` then `xsel -b -o`, and neither `wl-paste` nor
   `pbpaste`.
   - Threshold: (`examples.json` `readers_x11`) with `WAYLAND_DISPLAY` removed, xclip's `x11 text`
-    is taken and the argv log holds neither `wl-paste` nor `pbpaste`; 2/2.
+    is taken and the argv log holds neither `wl-paste` nor `pbpaste`; with `WAYLAND_DISPLAY` set
+    to the empty string, the argvs are `readers_x11` and xclip's text is taken (the session test
+    is truthiness, not presence); 3/3.
   - *NC:* try `wl-paste` first whatever the session → `wl-paste` appears in the log: RED.
     (TC-5704)
 - **LLR-5501.5 — Unwanted.** If a reader is missing, fails to start, exits non-zero, or runs longer
@@ -328,11 +341,21 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
   - *NC:* drop the 2,000-character limit (`valid_url` alone) → the 2,001-character token is
     counted: RED. (TC-5720)
 - **LLR-5504.3 — Event.** When the same URL appears more than once in a note, the system shall
-  count it once, at its first appearance.
+  count it once, at its first appearance, through a `seen` set, so the pass is linear in the
+  note's length.
   - Threshold: (`examples.json`) `s2_note` (its `q1` twice on its own lines plus once bracketed) →
     `s2_urls` = `[https://vendor.example.com/q1, http://short.example/x]` and `s2_rail` =
     `2 Quote for the vendor  ↗ 2 links`; 2/2.
   - *NC:* count every occurrence → `↗ 4 links`: RED. (TC-5721)
+- **LLR-5504.4 — Event.** When a line's URL spans are needed (the seam `url_spans`, which
+  `note_urls` is built on), the system shall give the character spans of that line's tokens that
+  are URLs, in order, through the one control-byte rule and `views.valid_url`, a token longer than
+  2,000 characters having no span (R-E3-1).
+  - Threshold: (`examples.json`) `s1_note`'s second line → `s1_line2_spans` = `[[24, 60]]` (the
+    URL inside the sentence); `s9_note`'s second line → `s9_line2_spans` = `[[0, 19], [20, 39]]`;
+    `s5_over_note`'s 2,001-character token → `s5_over_line2_spans` = `[]`; 3/3.
+  - *NC:* return a span for a token over 2,000 characters, or only the line's first URL → the
+    spans are `[[0, 2001]]` or miss `[20, 39]`: RED. (TC-5732)
 
 ### 4.5 The rail's link count (HLR-5505)
 
@@ -370,9 +393,12 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
     `s3_urls_filed` (50 entries, `https://cap.example/page-01` … `page-50`); 1/1.
   - *NC:* write all 52 → the saved `urls` holds `page-52`: RED. (TC-5726)
 - **LLR-5506.3 — Event.** When `alt+u` undoes the filing of a note that carried URLs, the system
-  shall remove the task the filing created and put the note back in the pad.
+  shall remove the task the filing created and put the note back in the pad, rebuilding the
+  expected task's links from the record's optional `urls` key — read leniently, as R-E3-3 says —
+  and from `note_urls` of the record's `text` when the record is a shipped eight-key one.
   - Threshold: file `s1_note`, then `alt+u` → the board file no longer holds that task, the pad
-    holds `s1_note` again, and the notice begins `Undone: `; 3/3.
+    holds `s1_note` again, and the notice begins `Undone: `; the same record with its optional
+    `urls` key removed still undoes, the expected links recomputed from `text` (R-E3-3); 4/4.
   - *NC:* compare the task against a record built without its links (the shipped `_unchanged`)
     → the undo refuses with `<title> changed since the dump — undo left it.`: RED. (TC-5727)
 
@@ -427,8 +453,10 @@ the program — the platform (`sys.platform`), the environment (`WAYLAND_DISPLAY
   - the rail's first row is `one_url_rail` (`examples.json`):
     `1 Reindex the nightly ingest  ↗ 1 link`;
   - type a second URL line `https://pipeline.example.com/runs/42` → the row reads
-    `↗ 2 links` (`s1_rail`), and the pad's text is `s1_note`.
-  - Covers HLR-5501, LLR-5501.3, HLR-5504, LLR-5504.1/.3, HLR-5505, LLR-5505.1.
+    `↗ 2 links` (`at1_rail`, the same row as `s1_rail`), and the pad's text is `at1_note` — the
+    note these steps build (the typed title, the pasted status URL, then `runs/42`), which is not
+    `s1_note`.
+  - Covers HLR-5501, LLR-5501.3, HLR-5504, LLR-5504.1, HLR-5505, LLR-5505.1.
 - **AT-5502** — filing the note writes its links and its notes. A board in `tmp_path`; `n`; the pad
   set to `s1_note`; `alt+n`, a project name `Portal`, `enter`:
   - the board file's new task has `urls` = `s1_urls`, `notes` = `s1_notes`, and the title
@@ -466,22 +494,25 @@ the program — the platform (`sys.platform`), the environment (`WAYLAND_DISPLAY
 | 2 | G1 | models.py | `_text_writers()` (new, beside `stash_clipboard_text` `models.py:667`) | new: the platform's write order — `pbcopy` on macOS; `wl-copy`, `xclip -selection clipboard -i`, `xsel -b -i` on a Wayland session; xclip then xsel otherwise | LLR-5502.2–.5 |
 | 3 | G1 | models.py | `grab_clipboard_text` (`692`) | changed: `win32` keeps `_win_clipboard_text` byte for byte; every argv runs in its own `try` (a missing tool, a non-zero exit and the 2 s timeout all fall through); an exit 0 whose text is empty once cleaned does not win and the next reader is tried (R-E1-24); the first non-empty exit 0 wins, the result through `_clean_clipboard_text` | LLR-5501.1–.7 |
 | 4 | G1 | models.py | `stash_clipboard_text` (`667`) | changed: `win32` keeps `_win_clipboard_set` byte for byte; each writer in its own `try` so a missing `xclip` falls through to `xsel`; `pbcopy` keeps no fallback | LLR-5502.1–.5 |
-| 5 | G2 | inbox.py | `note_urls(text)` (new, beside `note_task` `inbox.py:275`) | new: the URL rule — whitespace tokens, the one control-byte rule, `views.valid_url`, the 2,000-character limit — distinct, in order of first appearance | LLR-5504.1–.3 |
-| 6 | G2 | inbox.py | `NoteTask` (`79`) | changed: a fourth field `urls` (default `()`, so no other caller breaks) | LLR-5504.1, LLR-5505.1 |
-| 7 | G2 | inbox.py | `note_task` (`275`) | changed: fills `urls` via `note_urls`; the title and notes it returns stay as shipped (the suggester's documents are not re-scored) | LLR-5504.1 |
-| 8 | G2 | inbox.py | `_task_fields` (`247`) | changed: takes the URLs the filing wrote and leaves out every line holding only URLs when all of them were written — one URL on the line or several (R-E1-22); a line holding only URLs with one left unwritten stays whole (LLR-5507.3); every other line verbatim, the title line kept as shipped (R-E1-23) | LLR-5507.1–.4 |
-| 9 | G2 | inbox.py | `_dump_open` (`867`), `_dump_other` (`915`) | changed: `urls=` on the new `Task` — the note's URLs the task does not already hold, at most 50; the notes come from the changed `_task_fields` | LLR-5506.1/.2, LLR-5507.1–.4 |
-| 10 | G2 | inbox.py | `_unchanged` (`983`) | changed: the expected `Task` carries the same `urls`, so the shipped undo still recognises the task it filed | LLR-5506.3 |
-| 11 | G2 | inbox.py | `undo_dump` (`1003`) | changed: computes the note's title and notes with the same URLs left out, so the shipped "changed since" check agrees with the filing (`_task_fields`, `inbox.py:1010`) | LLR-5506.3 |
-| 12 | G3 | app.py | `RailNote` (`1361`) | changed: a `links` field | LLR-5505.1 |
-| 13 | G3 | app.py | `rail_rows` (`1425`) | changed: `  ↗ 1 link` for one, `  ↗ <N> links` for two to 99, `  ↗ 99+ links` above 99 (R-E1-21), between the title and the `  ▣ <N>` suffix; nothing when N is 0 | LLR-5505.1–.3 |
-| 14 | G3 | app.py | `_paint` (`1761`) | changed: builds `RailNote(…, links=len(nt.urls), …)` from the `note_task` it already computes (`app.py:1772`) | LLR-5505.1 |
+| 5 | G2 | inbox.py | `url_spans(line)` (new, beside `note_urls`) | new: the character spans of a line's URL tokens, in order — the one control-byte rule, then `views.valid_url`, a token over 2,000 characters taking no span (R-E3-1) | LLR-5504.4 |
+| 6 | G2 | inbox.py | `note_urls(text)` (new, built on `url_spans`) | new: the note's URLs, line by line through `url_spans`, distinct through a `seen` set (linear in the note's length), in order of first appearance, with **no cap** (R-E3-1); the 50 is the filing's | LLR-5504.1–.3 |
+| 7 | G2 | inbox.py | `NoteTask` (`79`) | changed: a fourth field `urls` (default `()`, so no other caller breaks) | LLR-5504.1, LLR-5505.1 |
+| 8 | G2 | inbox.py | `note_task` (`275`) | changed: fills `urls` via `note_urls`; the title and notes it returns stay as shipped — `_task_fields(text, set(images), ())`, the empty tuple meaning no URL was written, so no URL-only line leaves (E3-incD1-2) | LLR-5504.1 |
+| 9 | G2 | inbox.py | `_task_fields` (`247`) | changed: takes the URLs the filing wrote and leaves out every line holding only URLs when all of them were written — one URL on the line or several (R-E1-22); a line holding only URLs with one left unwritten stays whole (LLR-5507.3); every other line verbatim, the title line kept as shipped (R-E1-23) | LLR-5507.1–.4 |
+| 10 | G2 | inbox.py | `_dump_open` (`867`), `_dump_other` (`915`) | changed: `urls=` on the new `Task` — the note's URLs the task does not already hold, at most 50; the notes come from the changed `_task_fields` | LLR-5506.1/.2, LLR-5507.1–.4 |
+| 11 | G2 | inbox.py | `_unchanged` (`983`) | changed: the expected `Task` carries the record's optional `urls` when it holds one, else `note_urls(entry["text"])[:50]`, so a shipped eight-key record still recognises the task it filed (R-E3-3) | LLR-5506.3 |
+| 12 | G2 | inbox.py | `undo_dump` (`1003`) | changed: computes the note's title and notes with the same URLs left out, so the shipped "changed since" check agrees with the filing (`_task_fields`, `inbox.py:1010`) | LLR-5506.3 |
+| 13 | G2 | inbox.py | `entry_for` (`348`) | changed: writes the optional `urls` key — the URLs the filing wrote into the task | LLR-5506.3 |
+| 14 | G2 | inbox.py | `Inbox._entry` (`406`) | changed: keeps the shipped eight required keys and accepts the optional `urls` list, a wrong-typed one dropping the record as a wrong-typed required one does (R-E3-3) | LLR-5506.3 |
+| 15 | G3 | app.py | `RailNote` (`1361`) | changed: a `links` field | LLR-5505.1 |
+| 16 | G3 | app.py | `rail_rows` (`1425`) | changed: `  ↗ 1 link` for one, `  ↗ <N> links` for two to 99, `  ↗ 99+ links` above 99 (R-E1-21), between the title and the `  ▣ <N>` suffix; nothing when N is 0 | LLR-5505.1–.3 |
+| 17 | G3 | app.py | `_paint` (`1761`) | changed: builds `RailNote(…, links=len(nt.urls), …)` from the `note_task` it already computes (`app.py:1772`) | LLR-5505.1 |
 
-**Count:** 14 slice units in 3 source files (`models.py`, `inbox.py`, `app.py`) — inside the
+**Count:** 17 slice units in 3 source files (`models.py`, `inbox.py`, `app.py`) — inside the
 increment's budget of 4 — split into three groups by file ownership:
 - G1: `models.py` (units 1–4).
-- G2: `inbox.py` (units 5–11).
-- G3: `app.py` (units 12–14).
+- G2: `inbox.py` (units 5–14).
+- G3: `app.py` (units 15–17).
 
 **Reused unchanged** (named here so no group edits them): `grab_clipboard_image` (`models.py:507`)
 already answers from Pillow on every platform and already turns a missing Pillow, a refusing
@@ -504,7 +535,7 @@ so R-E1-5 needs no new key.
 
 ## 7. Counts
 
-7 HLR, 31 LLR, 5 AT, 31 TC (TC-5701..5731); 3 source files, 14 slice units.
+7 HLR, 32 LLR, 5 AT, 32 TC (TC-5701..5732); 3 source files, 17 slice units.
 
 ## 8. Rulings applied
 
@@ -514,6 +545,35 @@ round-2 rulings on this increment's open questions: R-E1-21 (`↗ 1 link`; LLR-5
 line of only URLs leaves; LLR-5507.1, LLR-5507.3), R-E1-23 (a URL-only first line stays the title;
 LLR-5507.4) and R-E1-24 (an empty answer falls through; LLR-5501.3, LLR-5501.6) — see
 `00-e1-rulings.md`.
+
+Round 3 (E3) applied:
+
+- **R-E3-1** — `url_spans(line)` is the one line seam and `note_urls` is built on it with **no
+  cap**; the 50 is what a filing writes (LLR-5504.1–.4, LLR-5506.2; the new LLR-5504.4/TC-5732).
+  Closes E3-incD1-1 and E3-incD1-11 (incD4's underline marks exactly `url_spans`, per
+  `interfaces.md`).
+- **R-E3-3** — the kept record's optional `urls` is read leniently, and a shipped eight-key record
+  still undoes, the links recomputed from its `text` (LLR-5506.3; slice units 11, 13, 14). Closes
+  E3-incD1-3.
+- **E3-incD1-2** — G2's `note_task` example prints the shipped notes (`s2_notes_shipped`), and the
+  node names `_task_fields(text, set(images), ())`: the empty tuple is what "no URL written"
+  means, so no URL-only line leaves the suggester's documents.
+- **E3-incD1-4 — the supersession it names.** Two shipped rows are amended: **LLR-4404.3**
+  (`REQUIREMENTS.md:698`) becomes "every line except the title line, the image lines the dump
+  moved, and the URL-only lines whose URLs it wrote", and **LLR-4404.31** (`REQUIREMENTS.md:726`)
+  has its "at the `Task` defaults" exclude `urls`, which LLR-5506.1 fills. The shipped
+  `test_TC_4531` (`tests/test_capture_view.py:1513-1526`) is re-baselined to expect
+  `t.urls == ["https://example.com/spec"]` and `rec.get("urls") == ["https://example.com/spec"]`;
+  it is named here and in `02-test-cases-D1.md`.
+- **E3-incD1-13** — the two count rows are amended the way R-E1-46 names incD4's: **LLR-4408.9**
+  (`▣ <n>` after the title, `REQUIREMENTS.md:679`) and **LLR-4403.15** (a line with its number and
+  title, `REQUIREMENTS.md:825`) now carry `↗ <N> links` between the title and the `▣`, as
+  LLR-5505.1 requires.
+- **E3-incD1-5, -6, -7, -9, -10, -12** — AT-5501's second stage asserts the note it builds
+  (`at1_note`/`at1_rail`), the six HLR rows are re-marked `partial` in `02-test-cases-D1.md`, the
+  empty `WAYLAND_DISPLAY` is an alternative of LLR-5501.4/TC-5704, `No note under the cursor.` is
+  in the notices, AT-5501's Covers list drops LLR-5504.3, and the RED/pin inventory in
+  `02-test-cases-D1.md` names the three RED ATs and the two base-PASS pins.
 
 ## 9. Open questions
 

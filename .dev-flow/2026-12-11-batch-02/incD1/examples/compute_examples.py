@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -76,6 +77,17 @@ def note_urls(text: str) -> list[str]:
         u = token_url(token)
         if u is not None and u not in out:
             out.append(u)
+    return out
+
+
+def url_spans(line: str) -> list[tuple[int, int]]:
+    """The character spans of the line's `valid_url` tokens, in order (R-E3-1);
+    a token longer than 2,000 characters is not one. `note_urls` is built on it."""
+    out: list[tuple[int, int]] = []
+    for m in re.finditer(r"\S+", line):
+        u = token_url(m.group())
+        if u is not None:
+            out.append((m.start(), m.end()))
     return out
 
 
@@ -268,5 +280,21 @@ o["s10_notes"] = filed_notes(S10)
 o["s10_rail"] = rail(1, o["s10_title"], S10)
 o["s10_line_50"] = S10.split("\n")[50]
 o["s10_line_51"] = S10.split("\n")[51]
+
+# R-E3-1: the line seam `url_spans` — character spans of the line's URL tokens
+o["s1_line2_spans"] = url_spans(S1.split("\n")[1])
+o["s1_line3_spans"] = url_spans(S1.split("\n")[2])
+o["s9_line2_spans"] = url_spans(S9.split("\n")[1])
+o["s5_over_line2_spans"] = url_spans(S5_OVER.split("\n")[1])
+
+# E3-incD1-2: `note_task`'s notes stay the shipped ones — no URL-only line leaves
+o["s2_notes_shipped"] = inbox.note_task(S2).notes
+
+# E3-incD1-5: the note AT-5501's own steps build (typed title + two pasted URLs)
+o["at1_note"] = "Reindex the nightly ingest\n" \
+                "https://pipeline.example.com/status\n" \
+                "https://pipeline.example.com/runs/42"
+o["at1_urls"] = note_urls(o["at1_note"])
+o["at1_rail"] = rail(1, note_title(o["at1_note"]), o["at1_note"])
 
 print(json.dumps(o, indent=1, ensure_ascii=False))
