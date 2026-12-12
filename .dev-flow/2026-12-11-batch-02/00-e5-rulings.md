@@ -25,3 +25,27 @@ security lens).
   `entry_for`'s optional key, and the TC-4583 re-baseline. They are accepted as the reviewer
   proposed them, as documentation and backlog. TC-4583 passes as is, because `entry_for` writes
   `urls` only when there is one.
+
+## incD2 (`incD2/e5-review.md`: 0 BLOCKER, 3 MAJOR, 6 MINOR)
+
+- **E5-D2-1 (MAJOR) → R-E5-2: an image that collides in the task's folder is moved under its new
+  name.**
+  - When `images/<task id>/` already holds the note's image name, the copy takes ` (2)`, ` (3)`…
+    (R-E3-7). The pad's copy is removed once the board save succeeds, as the dump moves its images.
+  - The appended block keeps no `img:` line for a moved image, as the dump leaves image lines out.
+  - The record's `appended.images` holds the destination names, and undo moves each one back to
+    the pad's folder under its pad name.
+- **E5-D2-2 (MAJOR, security) → R-E5-3: the append obeys the shipped link rule before any write.**
+  - If `images/` or `images/<task id>/` is a symlink or a junction, or resolves outside the board's
+    folder, the append refuses with the shipped link-refusal notice ending `— nothing filed.`
+  - Nothing is created or copied.
+- **E5-D2-9 (MAJOR) → R-E5-4: the open-board append saves atomically.** It saves through the same
+  atomic path the dump uses. On a failed save the in-memory task is put back as it was, no record
+  is written, the copied images are removed, and the shipped write-failure notice shows.
+- **MINOR E5-D2-3..8 → accepted as the reviewer proposed (blanket ruling):**
+  - undo removes image entries by full path, not by basename;
+  - the `single_counts` example is fixed;
+  - six rows are re-marked `partial`;
+  - I-D2-2 now reads "`task_id` falsy (`""`) for a project option", as the code has it;
+  - a lone surrogate in a task title is dropped like a control character;
+  - the twin `ID_RE` is kept on purpose (`suggest` imports no taskboard module) and documented.
