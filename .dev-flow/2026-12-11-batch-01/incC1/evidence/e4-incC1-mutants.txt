@@ -163,4 +163,5 @@ NC-5407.5 [taskboard/views.py] TC_5535: KILLED (exit 1)
     FAILED tests/test_setup_calendar.py::test_TC_5535_a_sparse_calendar_lists_fewer_than_five
     1 failed, 30 deselected in 0.51s
 
-totals: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0verdict after the ruling: KILLED. Battery: 31/31 killed.
+totals: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0
+verdict after the ruling: KILLED. Battery: 31/31 killed.

@@ -103,3 +103,11 @@ trace_check: 3 US, 102 active requirements (0 withdrawn), checks run: US, CASE, 
   `MOCK_B6_DIALOG`): **de acuerdo**.
 - incC4, the typed-date echo: **built in the capture-pad batch**.
 - Push and merge: **yes**.
+
+## Remote CI after the merge
+
+- Run 48905748283 on `main` at the merge `ae21177`: 4 failed, 4676 passed, 39 skipped (suite,
+  Python 3.12). `evidence/remote-ci-48905748283.txt`.
+- Run 48817984779, the previous run on `main` at `c58f5bc`, failed the same 4 tests; no failure is
+  new: TC-2409, AT-2601 ×2, AT-4656.
+- The fifth local failure, `test_precommit_gate`, passes on CI.
