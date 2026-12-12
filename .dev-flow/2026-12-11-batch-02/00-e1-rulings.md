@@ -128,3 +128,78 @@ requirements.
 
   The save still refuses with the shipped notice (incB2). The echo never saves anything.
 - **R-E1-20 — examples in an empty field.** The placeholder reads `fri · +3d · jan 11`.
+
+## Rulings on the drafts' open questions (conductor, after reading the five drafts)
+
+### incD1
+- **R-E1-21 — the count's word.** `↗ 1 link`, `↗ N links` and `↗ 99+ links`. The approved frame
+  wins over R-E1-6's single form.
+- **R-E1-22 — a line of only URLs** (one or more, with spaces between) leaves the notes text, and
+  every URL on it goes to `urls`.
+- **R-E1-23 — a first line that is only a URL** stays the title, by the shipped title rule. The URL
+  is also counted and added to `urls`. The title line is not removed.
+- **R-E1-24 — an empty answer falls through.** A clipboard reader that exits 0 with empty output
+  is skipped, and the next reader is tried.
+
+### incD2
+- **R-E1-25 — undo brings the images back.** It removes the image names from the task and moves
+  the image files back to the pad's folder, as the dump's undo does (`_images_back`).
+- **R-E1-26 — the texts follow the frame.**
+  - In the toast, `<N> lines` counts the lines appended to the notes after URL-only lines leave.
+  - The words are singular for 1: `1 line`, `1 link`.
+  - In the rail, a task hit shows its confidence bars after the project, as in the frame.
+- **R-E1-27 — a task with no project** is suggested. It reads `add to: <task title> · no project`.
+- **R-E1-28 — task ties** are broken by the title (case-folded), then by the task id.
+- **R-E1-29 — the append's failure paths** use the shipped dump's notices, word for word, ending
+  `— nothing filed.` where the dump says `— nothing dumped.`. One path means one wording family.
+- **R-E1-30 — a target that went done** is not open. It is refused as in R-E1-10.
+- **R-E1-31 — undo when the task is gone** (deleted or archived after the filing) puts the note
+  back in the pad and says `<task title> is gone — the note is back in the pad.`
+- **R-E1-32 — the review list's `d`** on a task option appends the same way, through the one dump
+  path.
+
+### incD3
+- **R-E1-33 — incD3's header.** It adds ` · <W> waiting` after the note count, only when W > 0.
+  incD4 then gives the full four-count header (R-E1-18).
+- **R-E1-34 — undo of a waiting note's filing works.** The undo record stores the `blocked` state
+  the filing set, and the unchanged check compares against it.
+- **R-E1-35 — leading spaces before `wait` are ignored,** as in the prototype.
+- **R-E1-36 — a wait line that is the note's first line.** The note waits, and the task's title is
+  that line. It is not duplicated into the notes; the title carries it.
+- **R-E1-37 — the waiting entry.** Under `⧗ waiting on …`, a dim line `then → <destination>` takes
+  the place of the `why` line. The owner can see where the note will go.
+- **R-E1-38 — a first-seen date after today** reads as today: `(0 days)`.
+- **R-E1-39 — `alt+o` on a waiting note** still cycles its destination. The `then →` line shows
+  the change.
+
+### incD4
+- **R-E1-40 — a recent row whose project cannot be read** shows the project text the filing's
+  record stored.
+- **R-E1-41 — `alt+r` with nothing to point at** opens the Added list on its first row, silently.
+- **R-E1-42 — the recent block shows when the pad is empty,** as long as there are filings.
+- **R-E1-43 — counts follow the chosen destination.** A note whose chosen option is
+  `+ new project` is loose, so A + W + L = N.
+- **R-E1-44 — the unreadable-board suffix** stays after the four counts (LLR-4403.20 holds).
+- **R-E1-45 — recent rows are newest first.** The store appends, and the block reads it in reverse.
+- **R-E1-46 — superseded shipped rows.** The shipped `✓ dumped` line (LLR-4405.13) and the head
+  text (LLR-4401.9) are superseded by the recent block and the new header. Their tests are
+  re-baselined in the increment.
+- **R-E1-47 — a pen colour on a first line keeps its hue,** and the line is made bold. Bright is
+  used only when no pen colour is on it, so LLR-4409.1 and TC-4631 hold.
+
+### incD5 — amends R-E1-19/R-E1-20 (a deviation from mock A, for the owner at the batch end)
+- **R-E1-48 — the echo goes in the dialog's key line.**
+  - The task dialog's date fields are one row with no border, so Textual cannot paint a subtitle
+    there. A row under them would take one of the 10 note rows HLR-001 requires at 80x24.
+  - While a date field has focus, the dialog's key line shows the echo instead of its keys:
+    - `start → Fri Dec 18` (plus ` · off` on a day off);
+    - `due → not a date`;
+    - for an empty field, `due: fri · +3d · jan 11 · eom · YYYY-MM-DD`.
+  - When the field loses focus, the keys come back.
+  - The project dialog does the same in its key label, for one behaviour in both.
+  - The placeholders stay `start` and `due`: they are the fields' names.
+- **R-E1-49 — the calendar behind ` · off` follows the dialog's current choices.**
+  - The task dialog uses the `Team` select's country when one is chosen, else the selected
+    project's calendar, else the board's.
+  - The project dialog uses its `Team` select, else the board's.
+- **R-E1-50 — the tones.** The echo is in `mut`, ` · off` in `soon`, and `not a date` in `over`.

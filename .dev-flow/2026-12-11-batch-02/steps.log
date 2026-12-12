@@ -1,1 +1,3 @@
 E0 batch-04 | Opus 5.5 | commission approved: incD1-incD5 in order; Windows verified by platform-faked tests + the owner's manual checklist at the batch end; workers on MiniMax-M4 (DeepSeek has no credit)
+E1 incD1-D5 | MiniMax-M4 drafts (Hermes), Opus 5.5 review + rulings R-E1-21..50 | D1 7/31, D2 5/28, D3 6/33, D4 8/39, D5 6/24 (HLR/LLR) = 188 requirements; R-E1-48 moves the date echo to the dialog key line (the task dialog's date fields have no border: a deviation from mock A, for the owner)
+E2 incD1-D5 | MiniMax-M4 graphs (Hermes), Opus 5.5 lint re-run | 14 graphs, lint not read=0 each (conductor re-run); diffs pasted by every corrector (456-1242 lines); trace mid-batch: TEST + EVID gaps only

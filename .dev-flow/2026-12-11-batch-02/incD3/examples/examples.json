@@ -1,0 +1,169 @@
+{
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "rail_width": 48,
+ "wait_seen_max": 1000,
+ "mon_d": {
+  "2026-12-09": "Dec 9",
+  "2026-12-10": "Dec 10",
+  "2026-12-11": "Dec 11",
+  "2026-11-28": "Nov 28",
+  "2026-12-01": "Dec 1",
+  "2026-12-12": "Dec 11",
+  "2026-12-20": "Dec 11"
+ },
+ "days_since": {
+  "2026-12-09": 2,
+  "2026-12-10": 1,
+  "2026-12-11": 0,
+  "2026-11-28": 13,
+  "2026-12-01": 10,
+  "2026-12-12": 0,
+  "2026-12-20": 0
+ },
+ "wait_label": {
+  "@maria|2026-12-09": "⧗ waiting on @maria · since Dec 9 (2 days)",
+  "@maria|2026-12-10": "⧗ waiting on @maria · since Dec 10 (1 day)",
+  "@maria|2026-12-11": "⧗ waiting on @maria · since Dec 11 (0 days)",
+  "the quote from the vendor|2026-12-11": "⧗ waiting on the quote from the vendor · since Dec 11 (0 days)",
+  "|2026-12-11": "⧗ waiting on  · since Dec 11 (0 days)",
+  "@maria|2026-12-12": "⧗ waiting on @maria · since Dec 11 (0 days)",
+  "@maria|2026-12-20": "⧗ waiting on @maria · since Dec 11 (0 days)"
+ },
+ "wait_row": {
+  "cursor": "▌  ⧗ waiting on @maria · since Dec 9 (2 days)",
+  "plain": "   ⧗ waiting on @maria · since Dec 9 (2 days)"
+ },
+ "who_examples": [
+  {
+   "line": "wait @maria",
+   "who": "@maria"
+  },
+  {
+   "line": "Wait: the quote from the vendor",
+   "who": "the quote from the vendor"
+  },
+  {
+   "line": "wait ask @maria, now",
+   "who": "@maria"
+  },
+  {
+   "line": "WAIT: pay now",
+   "who": "pay now"
+  },
+  {
+   "line": "wait:the quote",
+   "who": "the quote"
+  },
+  {
+   "line": "wait ",
+   "who": ""
+  },
+  {
+   "line": "  wait @maria",
+   "who": "@maria"
+  },
+  {
+   "line": "waiting @maria",
+   "who": null
+  },
+  {
+   "line": "wait,@maria",
+   "who": null
+  },
+  {
+   "line": "wait\t@maria",
+   "who": null
+  },
+  {
+   "line": "wait",
+   "who": null
+  }
+ ],
+ "control_example": {
+  "raw": "wait: pay\u0007 now",
+  "cleaned": "wait: pay now",
+  "who": "pay now"
+ },
+ "wait_keys": [
+  {
+   "note": "Confirmar el presupuesto\nwait @maria",
+   "key": "Confirmar el presupuesto\nwait @maria"
+  },
+  {
+   "note": "wait @maria\nmañana",
+   "key": "wait @maria\nwait @maria"
+  },
+  {
+   "note": "  wait @maria",
+   "key": "wait @maria\nwait @maria"
+  },
+  {
+   "note": "Pagar\nimg: recibo.png\nwait: pay\u0007 now",
+   "key": "Pagar\nwait: pay now"
+  },
+  {
+   "note": "Comprar un regalo\npara mi sobrina",
+   "key": null
+  }
+ ],
+ "store_example": {
+  "wait_seen": {
+   "Confirmar el presupuesto\nwait @maria": "2026-12-11"
+  }
+ },
+ "truncated_row": {
+  "who": "the signed quote from the vendor, with the taxes already included",
+  "label": "⧗ waiting on the signed quote from the vendor, with the taxes already included · since Dec 11 (0 days)",
+  "row": "   ⧗ waiting on the signed quote from the vendo…"
+ },
+ "head": {
+  "one": "CAPTURE  1 note · 1 waiting · suggestions read every board",
+  "two": "CAPTURE  2 notes · 2 waiting · suggestions read every board",
+  "none": "CAPTURE  1 note · suggestions read every board",
+  "note": "CAPTURE  3 notes · 1 waiting · suggestions read every board",
+  "two_one": "CAPTURE  2 notes · 1 waiting · suggestions read every board"
+ },
+ "then_row": {
+  "hit": "   then → Eval harness · Client A ▰▰▰",
+  "cursor": "▌  then → Eval harness · Client A ▰▰▰",
+  "other": "   then → Pilot rollout · Client A ▰▰▰",
+  "new": "   then → + new project"
+ },
+ "filing": [
+  {
+   "note": "Confirmar el presupuesto\nwait @maria",
+   "title": "Confirmar el presupuesto",
+   "notes": "wait @maria",
+   "waits": true
+  },
+  {
+   "note": "Revisar el contrato\nwait: the quote\nask @dan",
+   "title": "Revisar el contrato",
+   "notes": "wait: the quote\nask @dan",
+   "waits": true
+  },
+  {
+   "note": "wait @maria\nmañana",
+   "title": "wait @maria",
+   "notes": "mañana",
+   "waits": true
+  }
+ ],
+ "undo_entry": {
+  "at": "2026-12-11T12:00:00",
+  "text": "Confirmar el presupuesto\nwait @maria",
+  "task": "t0000001",
+  "title": "Confirmar el presupuesto",
+  "board": "/home/boards/client-a/board.json",
+  "project": "pe",
+  "new_project": false,
+  "images": [],
+  "blocked": true
+ },
+ "unchanged": {
+  "ship_equal": false,
+  "ruled_equal": true,
+  "actual_blocked": true
+ }
+}
