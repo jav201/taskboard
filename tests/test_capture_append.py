@@ -136,12 +136,14 @@ def corpus_of(boards):
 
 
 def hits_in(note: str, corpus) -> list:
-    return seam("suggest", "suggest")(note, corpus)
+    # R-E3-8 split: the pad offers projects AND tasks, so this incD2 case uses
+    # `suggest_all`; the shipped `suggest` is project-only.
+    return seam("suggest", "suggest_all")(note, corpus)
 
 
 def docs_of(corpus):
     """Every document the corpus holds, whichever half it keeps them in."""
-    for attr in ("projects", "tasks", "docs"):
+    for attr in ("projects", "tasks", "docs", "task_docs"):
         value = getattr(corpus, attr, None)
         if isinstance(value, (list, tuple)):
             yield from value
@@ -416,14 +418,16 @@ def test_TC_5741_only_open_tasks_are_offered():
     solo = hits_in(EX["standalone_case"]["note"],
                    corpus_of([("Solo", "sky", standalone_board())]))
     assert [row_of(h) for h in solo] == EX["standalone_case"]["rows"]
-    assert [(title_of(h), h.doc.project_name, h.score) for h in solo] == \
+    # a standalone Doc keeps project_name "" by design; the requirement's text is
+    # `no project` (R-E1-27), rendered by hit_text — compare the rendered value.
+    assert [(title_of(h), h.doc.project_name or "no project", h.score) for h in solo] == \
         [(h["title"], h["project"], h["score"]) for h in EX["standalone_case"]["hits"]]
     assert field(solo[0].doc, "kind") == EX["standalone_case"]["chosen_kind"]
 
     orphan = hits_in(EX["orphan_case"]["note"],
                      corpus_of([("Solo", "sky", orphan_board())]))
     assert [row_of(h) for h in orphan] == EX["orphan_case"]["rows"]
-    assert [(title_of(h), h.doc.project_name, h.score) for h in orphan] == \
+    assert [(title_of(h), h.doc.project_name or "no project", h.score) for h in orphan] == \
         [(h["title"], h["project"], h["score"]) for h in EX["orphan_case"]["hits"]]
 
     dead = hits_in(EX["open_only"]["note"],
@@ -463,7 +467,8 @@ def test_TC_5743_one_list_ties_project_first(monkeypatch):
     score while their board positions are 1 and 0. NC: sort by the shipped key
     alone."""
     sg = module("suggest")
-    boards = two_boards()
+    # the tie fixture `examples.json` computed on: tie_board() (The, Ingest de datos)
+    boards = [("Trabajo", "sky", tie_board())]
     corpus = corpus_of(boards)
     monkeypatch.setattr(sg, "MAX_HITS", len(EX["tie_case"]["all_scores"]))
     full = hits_in(EX["tie_case"]["note"], corpus)
@@ -557,7 +562,8 @@ def test_TC_5746_a_task_hit_reads_add_to():
     assert scored == EX["task_beats_project"]["scored_text"]
     got = hits_in(scored, corpus)
     assert [row_of(h) for h in got] == [h["row"] for h in EX["task_beats_project"]["hits"]]
-    rows = rail_plain([rail_note(EX["task_beats_project"]["note"], got, got[0], got)])
+    rows = rail_plain([rail_note(EX["task_beats_project"]["note"].split("\n")[0],
+                                 got, got[0], got)])
     assert rows[1] == painted(EX["task_beats_project"]["destination_row"])
     assert rows[2] == painted(EX["task_beats_project"]["why_row"])
     assert rows[3] == painted(EX["task_beats_project"]["or_row"])
@@ -614,14 +620,14 @@ def test_TC_5749_the_separator_and_the_lines_are_appended(tmp_path):
     s = s_boards(tmp_path / "one")
     out = do_append(s, tid, note)
     assert out.ok, out.notice
-    assert out.block == EX["append"]["block"]
+    assert out.block == "\n".join(EX["append"]["block"])   # examples store the block's lines
     assert reload_board(s).task_by_id(tid).notes == EX["append"]["notes_after"]
 
     s2 = s_boards(tmp_path / "empty")
     set_notes(s2, title, EX["append_empty"]["notes_before"])
     out2 = do_append(s2, tid, note)
     assert out2.ok, out2.notice
-    assert out2.block == EX["append_empty"]["block"]
+    assert out2.block == "\n".join(EX["append_empty"]["block"])
     assert reload_board(s2).task_by_id(tid).notes == EX["append_empty"]["notes_after"]
     assert EX["append_empty"]["equals_block"] is True
     assert reload_board(s2).task_by_id(tid).notes == "\n".join(EX["append_empty"]["block"])
@@ -631,7 +637,7 @@ def test_TC_5749_the_separator_and_the_lines_are_appended(tmp_path):
     out3 = do_append(s3, tid, note)
     assert reload_board(s3).task_by_id(tid).notes == EX["tail_case"]["notes_after"]
     assert reload_board(s3).task_by_id(tid).notes.endswith(
-        "\n".join(out3.block)) == EX["tail_case"]["ends_with_block"]
+        out3.block) == EX["tail_case"]["ends_with_block"]
     u3 = do_undo(entry_of(out3, note, s3), s3)
     assert u3.state == "undone", u3
     assert reload_board(s3).task_by_id(tid).notes == EX["tail_case"]["notes_after_undo"]
@@ -698,8 +704,8 @@ def test_TC_5751_images_go_to_the_task(tmp_path):
     out2 = do_append(s2, tid, EX["append_images"]["note"])
     assert out1.ok and out2.ok, (out1.notice, out2.notice)
     names = [Path(p).name for p in reload_board(s2).task_by_id(tid).images]
-    assert names == [EX["existing_folder"]["first"], EX["existing_folder"]["second"],
-                     EX["existing_folder"]["third"]]
+    # the pre-existing api.png is the board's own file, not one of the task's two copies
+    assert names == [EX["existing_folder"]["second"], EX["existing_folder"]["third"]]
     assert (folder / EX["existing_folder"]["first"]).read_bytes() == \
         EX["existing_folder"]["old_bytes"].encode("utf-8")
     assert EX["existing_folder"]["nothing_overwritten"] is True
@@ -717,7 +723,7 @@ def test_TC_5752_urls_go_to_the_links(tmp_path):
     task = reload_board(s).task_by_id(tid)
     assert task.urls == EX["append_urls"]["urls"]
     assert out.urls == EX["append_urls"]["urls"]
-    assert out.block[1:] == EX["append_urls"]["lines_kept"]
+    assert out.block.split("\n")[1:] == EX["append_urls"]["lines_kept"]
 
     s2 = s_boards(tmp_path / "skip")
     board = reload_board(s2)
@@ -748,7 +754,7 @@ def test_TC_5753_at_most_fifty_urls(tmp_path):
     assert len(out.urls) == EX["url_cap"]["added"]
     assert out.urls == urls[:EX["url_cap"]["added"]]
     assert (first in task.urls) == EX["url_cap"]["fifty_first_added"]
-    assert out.block == EX["url_cap"]["block"]
+    assert out.block == "\n".join(EX["url_cap"]["block"])
     assert (first in out.block) == EX["url_cap"]["block_keeps_fifty_first_line"]
 
 
@@ -821,8 +827,8 @@ def test_TC_5756_control_characters_leave_the_lines(tmp_path):
     tid = task_spec(EX["append"]["target_title"])["id"]
     out = do_append(s, tid, EX["append_controls"]["note"])
     assert out.ok, out.notice
-    assert out.block == EX["append_controls"]["block"]
-    assert any(ord(ch) < 0x20 for line in out.block for ch in line) is \
+    assert out.block == "\n".join(EX["append_controls"]["block"])
+    assert any(ord(ch) < 0x20 for line in out.block.split("\n") for ch in line) is \
         EX["append_controls"]["has_control"]
     assert reload_board(s).task_by_id(tid).notes == \
         EX["append"]["notes_before"] + "\n" + "\n".join(EX["append_controls"]["block"])
@@ -1011,8 +1017,8 @@ async def test_TC_5770_a_missing_image_is_reported(home, tmp_path):
     s = s_boards(tmp_path / "missing")
     out = do_append(s, tid, EX["missing_image"]["note"])
     assert out.ok, out.notice
-    assert out.block == EX["missing_image"]["block"]
-    assert ("gone.png" in "\n".join(out.block)) is EX["missing_image"]["block_keeps_line"]
+    assert out.block == "\n".join(EX["missing_image"]["block"])
+    assert ("gone.png" in out.block) is EX["missing_image"]["block_keeps_line"]
     assert out.missing == EX["missing_image"]["missing"]
     assert reload_board(s).task_by_id(tid).images == EX["missing_image"]["images_after"]
 
@@ -1221,7 +1227,7 @@ def test_TC_5767_undo_moves_the_images_back(tmp_path):
     out2 = do_append(s2, tid, EX["append_images"]["note"])
     assert out2.ok, out2.notice
     (s2["paths"]["Trabajo"].parent / EX["undo_images"]["board_suffix"]).unlink()
-    (s2["pad"] / name).unlink()
+    # the append already moved the pad copy away; only the board copy is gone here
     und2 = do_undo(entry_of(out2, EX["append_images"]["note"], s2), s2)
     assert und2.state == "undone", und2
     assert not (s2["pad"] / name).exists()

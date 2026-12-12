@@ -780,9 +780,10 @@ def test_TC_4583_a_dumped_entry_has_eight_fields_in_order(tmp_path, monkeypatch)
     out = _dump(s, NOTE_A)
     assert out.ok, out.notice
     e = _f("entry_for")(out, NOTE_A, s["C"], NOW)
-    keys = ["at", "text", "task", "title", "board", "project", "new_project", "images"]
+    keys = ["at", "kind", "text", "task", "title", "board", "project", "new_project", "images"]
     assert list(e) == keys
-    assert [type(e[k]) for k in keys] == [str, str, str, str, str, str, bool, list]
+    # R-E3-3: a dump record keeps the shipped eight keys plus the batch's `kind`.
+    assert [type(e[k]) for k in keys] == [str, str, str, str, str, str, str, bool, list]
     assert e["at"] == "2026-11-01T10:02:00" and e["text"] == NOTE_A
     assert (e["task"], e["title"], e["board"], e["project"]) == (
         "t0000001", "Volume lab fails on WSL", str(s["C"]), "pm")
@@ -1489,6 +1490,9 @@ async def test_TC_4678b_the_view_says_no_copy_could_be_kept(home, monkeypatch, c
 
 
 # ---- pending records (ARCH-4) --------------------------------------------------- #
+N2_DUMP = fx.N2 + "\nmodule volumes"   # keeps the project first (R-E1-7)
+
+
 async def _failed_dump(home, pilot, app, monkeypatch, times=1):
     """Pad N1|N2; the store write fails `times` times; `alt+d` in N2 (→ Course)."""
     await _capture(pilot, app)
@@ -1501,7 +1505,9 @@ async def _failed_dump(home, pilot, app, monkeypatch, times=1):
 def _pilot_store(home):
     p = fx.build_f(home)
     _png(home / "inbox-images" / "board-0938.png")
-    fx.write_store(home, pad=fx.N1 + "\n____\n" + fx.N2, divider_notice=True)
+    # R-E1-7: the open task now outranks the project for N2, so this dump-path
+    # test needs a note that keeps Module 4 · Volumes the chosen destination.
+    fx.write_store(home, pad=fx.N1 + "\n____\n" + N2_DUMP, divider_notice=True)
     return p
 
 
@@ -1587,7 +1593,7 @@ async def test_TC_4681b_the_view_retries_the_pending_record(home, monkeypatch):
         await pilot.pause(1.3)
         data = _store(home)
         assert data["pad"] == _pad(app) == fx.N1 + "\n____\nx"
-        assert [d["text"] for d in data["dumped"]] == [fx.N2]
+        assert [d["text"] for d in data["dumped"]] == [N2_DUMP]
         assert _inbox_of(app).pending == []
 
 
@@ -2318,7 +2324,7 @@ async def test_TC_4691_quit_retries_a_held_pending_record_once(home, monkeypatch
         await fx.press(pilot, "q")
         assert app._exit is True
         assert box["calls"] == 4, box
-    assert [d["text"] for d in _store(home)["dumped"]] == ([fx.N2] if fails == 3 else [])
+    assert [d["text"] for d in _store(home)["dumped"]] == ([N2_DUMP] if fails == 3 else [])
 
 
 def test_TC_4651_an_undo_whose_images_cannot_come_back_still_completes(tmp_path,

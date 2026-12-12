@@ -581,10 +581,12 @@ def test_TC_4489_idf_vectors_and_norms_are_built_once_per_corpus(tmp_path, monke
         return real(docs)
     monkeypatch.setattr(S, "_idf", spy)
     corpus = _f(tmp_path)
-    assert calls == [3]
+    # R-E3-8: two corpora (the shipped project docs and the open-task docs),
+    # so _idf is built once for each — the test's own "once per corpus".
+    assert calls == [3, len(corpus.task_docs)]
     for n in PROBES:
         _hits(n, corpus)
-    assert len(calls) == 1, f"_idf called {len(calls)} times for 1 build"
+    assert len(calls) == 2, f"_idf called {len(calls)} times for one build of two corpora"
     for d in corpus.docs:
         want = {s: c * corpus.idf[s] for s, c in d.tf.items()}
         assert set(d.vec) == set(want)
@@ -592,7 +594,7 @@ def test_TC_4489_idf_vectors_and_norms_are_built_once_per_corpus(tmp_path, monke
             assert abs(d.vec[s] - v) < 1e-9, (d.project_name, s)
         assert abs(d.norm - math.sqrt(sum(v * v for v in want.values()))) < 1e-9
     assert _digest(corpus) == DIGEST
-    assert len(calls) == 1
+    assert len(calls) == 2
 
 
 def _large_lanes(tmp_path) -> list:
