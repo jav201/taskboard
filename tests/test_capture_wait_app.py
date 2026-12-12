@@ -200,7 +200,9 @@ async def test_AT_5521_the_waiting_note_in_the_rail_and_the_header(home, tmp_pat
         assert not [r for r in block if "why " in r], block
         assert_tone(app, EX["wait_row"]["plain"], views.HEX["soon"], start_at="⧗")
         assert_tone(app, then, views.HEX["dim"])
-        assert fx.head(app) == EX["head"]["two_one"]
+        # LLR-5538.1 (R-E1-18, E3-incD4-7): the four-count head, one note waiting
+        # and the other to file
+        assert fx.head(app) == "CAPTURE  2 notes · 1 to file · 1 waiting · 0 loose"
         before = fx.pad_of(app).text
         await fx.cursor_to(pilot, app, 0, 0)
         await fx.press(pilot, "alt+o")
@@ -287,7 +289,8 @@ async def test_AT_5525_a_hostile_store_reads_leniently(home, shape):
     async with capture(home, store_raw=raw_store(note, wait_seen)) as (app, _pilot, _p):
         assert fx.on_capture(app)
         assert EX["wait_label"]["@maria|" + TODAY_ISO] in fx.rail_text(app)
-        assert fx.head(app) == EX["head"]["one"]
+        # LLR-5538.1 (R-E1-18, E3-incD4-7): the four-count head
+        assert fx.head(app) == "CAPTURE  1 note · 0 to file · 1 waiting · 0 loose"
 
 
 # --------------------------------------------------------------------------- #

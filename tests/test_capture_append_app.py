@@ -365,8 +365,10 @@ async def test_AT_5515_the_project_destination_and_the_loose_note(home):
         loose = EX["loose"]["note"]
         await fx.set_pad(pilot, app, loose)
         rows = fx.rail_lines(app)
-        assert rows[1] == painted(EX["loose"]["loose_rail"][0]), rows
-        assert rows[2] == painted(EX["loose"]["loose_rail"][1]), rows
+        # incD4 R-E1-18 / LLR-5537.3: the loose note reads `· loose — stays
+        # here`, its destination and reason lines gone (only the spacer follows)
+        assert rows[1] == painted("  · loose — stays here"), rows
+        assert rows[2] == "", rows
         before = p["paths"]["Casa"].read_bytes()
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.3)

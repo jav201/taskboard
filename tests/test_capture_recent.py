@@ -497,9 +497,11 @@ async def test_TC_5828_an_unknown_project_shows_its_text(home):
         assert_seg(app, ROWS[2], EX["recent"]["rows"][2]["project"], T["green"])
 
     unknown = EX["recent"]["unknown_text"]
+    # the examples' `rows` are newest first (R-E1-45); the store appends, so it
+    # holds them oldest first — the block reads the store in reverse
     two = [fx.entry(r["title"], "t-4", r["title"], board_path, r["project"],
                     at=at_of(offset_for(r["age"])))
-           for r in unknown["rows"]]
+           for r in reversed(unknown["rows"])]
     async with capture(home, pad="una nota", records=two) as (app, _p, _):
         rows = rail_rows(app)
         assert rows == unknown["rows_text"], rows
@@ -507,10 +509,10 @@ async def test_TC_5828_an_unknown_project_shows_its_text(home):
 
     append = EX["recent"]["append"]
     appends = [
-        append_record(board_path, append["rows"][0]["title"], append["rows"][0]["project"],
-                      offset_for(append["rows"][0]["age"])),
         append_record(board_path, append["rows"][1]["title"], append["rows"][1]["project"],
                       offset_for(append["rows"][1]["age"])),
+        append_record(board_path, append["rows"][0]["title"], append["rows"][0]["project"],
+                      offset_for(append["rows"][0]["age"])),
     ]
     async with capture(home, pad="una nota", records=appends) as (app, _p, _):
         rows = rail_rows(app)
@@ -723,6 +725,12 @@ async def test_TC_5842_a_task_gone_from_the_list_opens_at_its_first_row(home, mo
             raw["tasks"] = [t for t in raw["tasks"] if t["id"] != old[0]]
         board_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), encoding="utf-8")
         assert data
+        # `board_lanes` hands the list the *open* board from memory, so the same
+        # change has to land there too — else `alt+r` still finds the task
+        if mode == "archive":
+            next(t for t in app.board.tasks if t.id == old[0]).archived = True
+        else:
+            app.board.tasks = [t for t in app.board.tasks if t.id != old[0]]
         app.refresh_view()
         await pilot.pause(0.1)
         await fx.post_key(pilot, "alt+r", "r")
@@ -928,7 +936,12 @@ async def test_TC_5848_the_pen_colours_are_kept(home):
                            ("pen_wait", EX["pad"]["pen_wait"]["lines"]),
                            ("nonascii", EX["pad"]["nonascii"]["lines"])):
         case = EX["pad"][key]
-        got = norm_map(seam("pad_highlights")(pad_lines, ink_highlights(pad_lines)))
+        pen = ink_highlights(pad_lines)
+        pad_spans = seam("pad_highlights")(pad_lines, pen)
+        # LLR-5536.6 (R-E3-9): the map the pad paints is the pad's spans first,
+        # the pen's after, per row — `PadArea._build_highlight_map` merges them
+        got = norm_map({row: list(pad_spans.get(row, [])) + list(pen.get(row, []))
+                        for row in set(pad_spans) | set(pen)})
         if isinstance(case["spans"], list):
             want = {case["row"]: sorted(tuple(x) for x in case["spans"])}
             assert {k: v for k, v in got.items() if k == case["row"]} == want, (key, got)

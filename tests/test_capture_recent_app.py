@@ -294,12 +294,14 @@ async def test_AT_5531_the_recent_block_under_the_notes(home):
         assert_seg(app, row, " · ", T["dim"])
 
     append = EX["recent"]["append"]
-    appends = [append_record(board_path, append["rows"][0]["title"],
-                             append["rows"][0]["project"],
-                             EX["ages"]["two_min_150s"]["offset_s"] * 12),
-               append_record(board_path, append["rows"][1]["title"],
+    # the store appends (R-E1-45), so the older 2 h filing is written first and
+    # the 30 min one last; the block reads the store newest first
+    appends = [append_record(board_path, append["rows"][1]["title"],
                              append["rows"][1]["project"],
-                             EX["ages"]["two_hours_7200s"]["offset_s"])]
+                             EX["ages"]["two_hours_7200s"]["offset_s"]),
+               append_record(board_path, append["rows"][0]["title"],
+                             append["rows"][0]["project"],
+                             EX["ages"]["two_min_150s"]["offset_s"] * 12)]
     async with capture(home, pad="una nota", records=appends) as (app, _p, _):
         rows = rail_rows(app)
         assert rows == append["rows_text"], rows
