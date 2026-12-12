@@ -39,16 +39,17 @@ from textual.widgets.option_list import Option
 from textual.widgets.text_area import TextAreaTheme
 
 from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITIES,
-                     Board, Project, Task, _new_id, calendar_names, city_names,
+                     Board, Project, Task, _country_calendar, _new_id, board_calendar,
+                     calendar_names, city_names,
                      country_code, dependents_chain,
                      is_open, link_candidates, link_conflicts, loopers_of,
-                     open_dependents, project_archive_refusal,
+                     open_dependents, project_archive_refusal, project_calendar,
                      grab_clipboard_image, grab_clipboard_text, parse_iso,
                      stash_clipboard_text,
                      resolve_city, save_pil_image, templates)
 from .boards import clean_name, move_plan, move_project, peek_board, slug
-from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, DateWordError, read_date_word,
-                    refusal_notice)
+from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar, DateWordError, _MONTHS, _WEEKDAYS,
+                    read_date_word, refusal_notice)
 from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
 from .keymap import KEY_STYLE, PRESENT_KEYS, key_line, palette_commands
@@ -382,10 +383,44 @@ class ButtonKeysMixin:
         self.query_one(f"#{button_id}", Button).press()
 
 
+def date_echo(text: str, today: date, cal: Calendar) -> Text | None:
+    """The echo for one date field's text (HLR-5541..5544, R-E1-19): `None` for
+    an empty or spaces-only text, `not a date` in the `over` tone when the
+    shipped reader refuses it, else `<Day Mon D>` in the `mut` tone, plus
+    ` · off` in the `soon` tone when `cal` does not work that day (R-E1-50).
+
+    The three-letter names come from the fixed `DAY3`/`MON3` tables, never
+    `strftime`, so they do not follow `LC_TIME` (E3-incD5-4); and the typed
+    text never enters the result — every form is one of the three fixed ones
+    (LLR-5543.4).
+    """
+    try:
+        day = read_date_word(text, today)
+    except DateWordError:
+        return Text("not a date", style=HEX["over"])
+    if day is None:
+        return None
+    echo = Text(f"{DAY3[day.weekday()]} {MON3[day.month - 1]} {day.day}", style=HEX["mut"])
+    if not cal.is_workday(day):
+        echo.append(" · off", style=HEX["soon"])
+    return echo
+
+
 class DatePickerMixin:
     """Calendar-button handler: opens CalendarModal for a date field and writes
     the picked 'YYYY-MM-DD' back into that field's Input. Button ids are
-    'cal-<field-id>' (e.g. 'cal-f-start')."""
+    'cal-<field-id>' (e.g. 'cal-f-start').
+
+    It also owns the dialogs' typed-date echo (incD5, R-E1-48): while `#f-start`
+    or `#f-due` has focus the dialog's key line carries `<field> → <Day Mon D>`
+    (plus ` · off` on a day the dialog's calendar does not work), `not a date`
+    for an unreadable word, or the examples for an empty field; the keys come
+    back when no date field has focus (R-E3-11). The echo never saves.
+    """
+
+    # The key line's own text, remembered once at the first echo (R-E3-11);
+    # `hide_echo` puts it back and forgets it.
+    _keys_under_echo: Text | None = None
 
     def _open_calendar(self, field_id: str) -> None:
         current = self.query_one(f"#{field_id}", Input).value.strip()
@@ -417,6 +452,82 @@ class DatePickerMixin:
                 return None
             read.append(day.isoformat() if day else None)
         return (read[0], read[1])
+
+    def echo_calendar(self) -> Calendar:
+        """The calendar behind ` · off` (LLR-5542.3): the board's own here; each
+        dialog overrides it with its current selects (R-E1-49)."""
+        return board_calendar(self.board)
+
+    def date_field(self) -> str | None:
+        """`f-start`, `f-due` or `None` — the one reading that decides whose
+        echo the key line carries (LLR-5541.1, .4, .6)."""
+        for field_id in ("f-start", "f-due"):
+            if self.query_one(f"#{field_id}", Input).has_focus:
+                return field_id
+        return None
+
+    def echo_line(self, field_id: str, width: int) -> Text:
+        """The key line's text for one date field (LLR-5541.1, LLR-5545.1):
+        `<field> → ` in the `mut` tone then `date_echo`'s own pieces, or
+        `<field>: <DATE_EXAMPLES>` for an empty field; assembled from Text
+        pieces, never a markup string (LLR-5543.4), and fitted to `width`."""
+        name = field_id.removeprefix("f-")
+        value = self.query_one(f"#{field_id}", Input).value
+        echo = date_echo(value, date.today(), self.echo_calendar())
+        if echo is None:
+            line = Text(f"{name}: {DATE_EXAMPLES}", style=HEX["mut"])
+        else:
+            line = Text(f"{name} → ", style=HEX["mut"])
+            line.append_text(echo)
+        line.truncate(width)
+        return line
+
+    def show_echo(self) -> None:
+        """Write the focused date field's echo on the dialog's key line
+        (LLR-5541.2, .4): the line's own text is remembered only when nothing
+        is remembered yet, so every keystroke rewrites the echo and blur puts
+        the keys back (R-E3-11)."""
+        field_id = self.date_field()
+        if field_id is None:
+            return
+        keys = self.query_one(".date-keys")
+        if self._keys_under_echo is None:
+            self._keys_under_echo = keys.content
+        width = self.app.size.width - 2 if keys.id == "task-keys" else MODAL_KEYS_W
+        keys.update(self.echo_line(field_id, width))
+
+    def hide_echo(self) -> None:
+        """Put the remembered key line back and forget it (LLR-5541.6); the
+        task dialog re-fits its keys for the width they return to."""
+        if self._keys_under_echo is None:
+            return
+        # the remembered line is the Text the dialog set; assembled again so
+        # the sink is handed a Text piece, never a markup str (LLR-401.1)
+        self.query_one(".date-keys").update(Text.assemble(self._keys_under_echo))
+        self._keys_under_echo = None
+        refit = getattr(self, "_fit_width", None)
+        if refit is not None:
+            refit(self.app.size.width)
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        """A date field's text changed -> rewrite its echo (LLR-5541.2, .4);
+        every other Input returns at once — a Select posts `Select.Changed`,
+        never `Input.Changed` (R-E3-12)."""
+        if event.input.id in ("f-start", "f-due"):
+            self.show_echo()
+
+    def on_descendant_focus(self, event: events.DescendantFocus) -> None:
+        """A date field taking focus -> its echo; Textual's dispatcher walks
+        the classes and runs this handler itself, so no dialog handler calls
+        `super()` (R-E3-11)."""
+        if self.date_field() is not None:
+            self.show_echo()
+
+    def on_descendant_blur(self, event: events.DescendantBlur) -> None:
+        """No date field focused any more -> the keys come back; a blur between
+        the two date fields returns at once (LLR-5541.6)."""
+        if self.date_field() is None:
+            self.hide_echo()
 
 
 # The narrowest screen on which the editor's chip row fits on ONE row; below
@@ -451,6 +562,13 @@ def notes_preview(text: str, people: dict | None = None) -> Text:
 FORM_KEYS = [Binding("alt+s", "press_button('save')", "Save", priority=True)]
 DATE_KEYS = [Binding("alt+t", "press_button('cal-f-start')", "Start date", priority=True),
              Binding("alt+d", "press_button('cal-f-due')", "Due date", priority=True)]
+# the examples line an empty focused date field shows (LLR-5545.1), and the
+# fixed three-letter English names the echo is built from — the shipped
+# `dates._WEEKDAYS`/`_MONTHS` shortened, never `strftime`, so `LC_TIME` cannot
+# move them (E3-incD5-4)
+DATE_EXAMPLES = "fri · +3d · jan 11 · eom · YYYY-MM-DD"
+DAY3 = tuple(name[:3].title() for name in _WEEKDAYS)
+MON3 = tuple(name[:3].title() for name in _MONTHS)
 # the boxed modals' key line fits their box: `.modal` is 62 wide, its border and
 # padding take 6, a scrollbar up to 2
 MODAL_KEYS_W = 54
@@ -879,6 +997,16 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
             (Text(name), code) for code, name in COUNTRY_NAMES.items()])
         sel.value = keep
 
+    def echo_calendar(self) -> Calendar:
+        """The echo's calendar, from the dialog's current choices (R-E1-49,
+        LLR-5542.4, .5): `#f-team`'s country when one is chosen, else the
+        selected project's calendar, else the board's."""
+        code = country_code(str(self.query_one("#f-team", Select).value))
+        if code is not None:
+            return _country_calendar(code, date.today().year)
+        proj = str(self.query_one("#f-project", Select).value)
+        return project_calendar(self.board, None if proj == NONE_VALUE else proj)
+
     def compose(self) -> ComposeResult:
         # Full screen (owner verdict 2026-09-30, variant C of the edit round):
         # the notes are the work, so they get the screen; every other control
@@ -982,7 +1110,7 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                     yield Button("Paste image", variant="primary", id="paste-img")
                     yield Button("Save", variant="success", id="save")
                     yield Button("Cancel", variant="default", id="cancel")
-            yield Static(id="task-keys")
+            yield Static(id="task-keys", classes="date-keys")
         yield MentionDrop(id="mdrop")
 
     def on_mount(self) -> None:
@@ -1002,7 +1130,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
             team.display = width >= TEAM_SELECT_MIN_W
         keys = TASK_KEYS if self.query("#f-mark") else \
             [k for k in TASK_KEYS if k[0] != "alt+m"]
-        self.query_one("#task-keys", Static).update(key_line(keys, width - 2))
+        if self.date_field() is None:      # the echo owns the line while a date field has it
+            self.query_one("#task-keys", Static).update(key_line(keys, width - 2))
 
     def action_mark(self) -> None:
         """`alt+m`: focus the class Select and open it (the round's variant A)."""
@@ -1497,12 +1626,12 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                                id="f-pinned")
                 yield Label("Start (YYYY-MM-DD)")
                 with Horizontal(classes="date-row"):
-                    yield Input(value=(p.start_date or "" if p else ""), placeholder="optional",
+                    yield Input(value=(p.start_date or "" if p else ""), placeholder="start",
                                 id="f-start", classes="date-input")
                     yield Button("📅", id="cal-f-start", classes="cal-btn")
                 yield Label("Due (YYYY-MM-DD)")
                 with Horizontal(classes="date-row"):
-                    yield Input(value=(p.due_date or "" if p else ""), placeholder="optional",
+                    yield Input(value=(p.due_date or "" if p else ""), placeholder="due",
                                 id="f-due", classes="date-input")
                     yield Button("📅", id="cal-f-due", classes="cal-btn")
             # the team's default country (incC3, R-E1-17): `Board` + the five
@@ -1528,7 +1657,16 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
             # the box is 62 wide: short words keep `esc cancel` (code review CR-1)
             yield Label(key_line([("alt+s", "save"), ("alt+t", "start"), ("alt+d", "due"),
                                   ("esc", "cancel")], MODAL_KEYS_W),
-                        classes="modal-keys")
+                        classes="modal-keys date-keys")
+
+    def echo_calendar(self) -> Calendar:
+        """The echo's calendar, from the dialog's current choices (R-E1-49,
+        LLR-5542.3, .5): `#f-team`'s country when one is chosen, else the
+        board's — this dialog holds no board of its own (`self.app.board`)."""
+        code = country_code(str(self.query_one("#f-team", Select).value))
+        if code is not None:
+            return _country_calendar(code, date.today().year)
+        return board_calendar(self.app.board)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         bid = event.button.id or ""
