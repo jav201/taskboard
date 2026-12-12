@@ -56,6 +56,9 @@ DIVIDER_RE = re.compile("_{4,}")
 STAMP_RE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
 ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
+#: the longest token that still counts as a URL (R-E1-6, LLR-5504.2).
+URL_MAX_CHARS = 2000
+
 #: the dumped entry's keys in their written order (LLR-4407.3).
 DUMPED = (
     ("at", str),
@@ -80,6 +83,7 @@ class NoteTask(NamedTuple):
     title: str
     notes: str
     images: list[str]
+    urls: tuple[str, ...] = ()
 
 
 class DumpTarget(NamedTuple):
@@ -244,23 +248,75 @@ def _image_names(text: str) -> list[str]:
     return names
 
 
-def _task_fields(text: str, moved: set[str]) -> tuple[str, str]:
+def url_spans(line: str) -> list[tuple[int, int]]:
+    """The character spans of `line`'s URL tokens, in order (R-E3-1,
+    LLR-5504.4): each whitespace token once the one control-byte rule has run
+    (`strip_controls`), then `views.valid_url`; a token longer than
+    `URL_MAX_CHARS` takes no span. The one line seam `note_urls` is built on."""
+    spans: list[tuple[int, int]] = []
+    for match in re.finditer(r"\S+", line):
+        token = strip_controls(match.group(0))
+        if len(token) > URL_MAX_CHARS:
+            continue
+        if views.valid_url(token):
+            spans.append(match.span())
+    return spans
+
+
+def note_urls(text: str) -> list[str]:
+    """The note's distinct URLs in order of first appearance, with no cap
+    (LLR-5504.1–.3, R-E3-1): every line read through `url_spans`, each answer
+    kept once through a `seen` set, so the pass is linear in the note's length.
+    The 50 belongs to what a filing writes (`_dump_open`/`_dump_other`)."""
+    urls: list[str] = []
+    seen: set[str] = set()
+    for line in text.split("\n"):
+        for start, end in url_spans(line):
+            url = views.valid_url(strip_controls(line[start:end]))
+            if url and url not in seen:
+                seen.add(url)
+                urls.append(url)
+    return urls
+
+
+def _url_only_written(line: str, written: set[str]) -> bool:
+    """Whether `line`'s only non-whitespace content is URLs and every one of
+    them the filing wrote (R-E1-22, LLR-5507.1/.3). One URL or several; a line
+    holding anything else, or an unwritten URL, is not one."""
+    spans = url_spans(line)
+    if not spans:
+        return False
+    tokens = [m.span() for m in re.finditer(r"\S+", line)]
+    if len(spans) != len(tokens):
+        return False
+    return all(views.valid_url(strip_controls(line[s:e])) in written
+               for s, e in spans)
+
+
+def _task_fields(text: str, moved: set[str],
+                 written: tuple[str, ...]) -> tuple[str, str]:
     """The title and notes a dump writes, given the image names whose files it
-    moved (`moved`, compared by `os.path.normcase`). Title = visible text of the
-    title line, stripped; notes = every other line except the moved image lines,
-    verbatim, outer blank lines removed, controls removed. One function for the
-    dump and the undo's changed-check, so a note with a missing image is not seen
-    as edited (P-S-2, LLR-4408.12)."""
+    moved (`moved`, compared by `os.path.normcase`) and the URLs it wrote into
+    the links (`written`). Title = visible text of the title line, stripped;
+    notes = every other line except the moved image lines and the URL-only
+    lines all of whose URLs were written, verbatim, outer blank lines removed,
+    controls removed (LLR-5507.1–.4, R-E1-22). The title line is never removed,
+    so a URL-only first line stays the title (R-E1-23). One function for the
+    dump and the undo's changed-check, so a note with a missing image is not
+    seen as edited (P-S-2, LLR-4408.12)."""
     lines = text.split("\n")
     r = _title_row(lines)
     title = strip_controls(_visible(lines[r])).strip() if r is not None else ""
     moved_nc = {os.path.normcase(m) for m in moved}
+    written_urls = set(written)
     kept: list[str] = []
     for i, line in enumerate(lines):
         if i == r:
             continue
         name = image_name(line)
         if name is not None and os.path.normcase(name) in moved_nc:
+            continue
+        if _url_only_written(line, written_urls):
             continue
         kept.append(line)
     first = next((j for j, ln in enumerate(kept) if ln.strip()), None)
@@ -274,11 +330,13 @@ def _task_fields(text: str, moved: set[str]) -> tuple[str, str]:
 
 def note_task(text: str) -> NoteTask:
     """The note read as a task: its title, its notes (image lines left out, as
-    written when every image is found) and its image names once each
-    (LLR-4404.2, LLR-4404.3, LLR-4404.29, LLR-4409.3)."""
+    written when every image is found), its image names once each and its URLs
+    through `note_urls` (LLR-4404.2, LLR-4404.3, LLR-4404.29, LLR-4409.3,
+    LLR-5504.1). The empty `written` tuple means no URL was written, so no
+    URL-only line leaves here (E3-incD1-2)."""
     images = _image_names(text)
-    title, notes = _task_fields(text, set(images))
-    return NoteTask(title, notes, images)
+    title, notes = _task_fields(text, set(images), ())
+    return NoteTask(title, notes, images, tuple(note_urls(text)))
 
 
 def without_note(text: str, part: Part) -> tuple[str, int]:
@@ -347,8 +405,10 @@ def prune_dumped(entries: list[dict], now: datetime) -> list[dict]:
 
 def entry_for(outcome: DumpOutcome, note: str, board_path: Path, now: datetime) -> dict:
     """The dumped entry G-V passes to `Inbox.write_pad(record=…)`, in the
-    LLR-4407.3 key order (P-S-15)."""
-    return {
+    LLR-4407.3 key order (P-S-15). The optional `urls` key carries the links the
+    filing wrote into the task, written only when it wrote some, so a filing
+    with no URL keeps the shipped eight keys (R-E3-3, LLR-5506.3)."""
+    entry = {
         "at": models.stamp(now),
         "text": note,
         "task": outcome.task.id,
@@ -358,6 +418,9 @@ def entry_for(outcome: DumpOutcome, note: str, board_path: Path, now: datetime) 
         "new_project": outcome.new_project,
         "images": list(outcome.images),
     }
+    if outcome.task.urls:
+        entry["urls"] = list(outcome.task.urls)
+    return entry
 
 
 # ---- the store -------------------------------------------------------------
@@ -409,7 +472,10 @@ class Inbox:
         as the boolean), a `task` fullmatching `[A-Za-z0-9_-]{1,64}` (it names the
         path `images/<task>/`), a non-blank `text`, a non-empty `board`, and every
         `images` item passing the image-name rule — so a hostile store can name no
-        path outside `images/<id>/` or the pad images folder (P-S-4)."""
+        path outside `images/<id>/` or the pad images folder (P-S-4). The optional
+        `urls` list this batch adds is accepted when it is a list, and a
+        wrong-typed one drops the record as a wrong-typed required key does
+        (R-E3-3); a shipped eight-key record comes back whole, with no `urls`."""
         if not isinstance(item, dict):
             return None
         out: dict = {}
@@ -431,7 +497,12 @@ class Inbox:
             return None
         if not all(isinstance(n, str) and _image_ok(n) for n in out["images"]):
             return None
-        return {k: out[k] for k, _ in DUMPED}
+        if "urls" in item and type(item["urls"]) is not list:
+            return None
+        entry = {k: out[k] for k, _ in DUMPED}
+        if "urls" in item:
+            entry["urls"] = list(item["urls"])
+        return entry
 
     @staticmethod
     def _read(path: Path) -> dict | None:
@@ -887,7 +958,8 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
     except OSError as exc:
         return _refuse(project_id, project_name, new_project,
                        f"An image could not be moved: {exc} — nothing dumped.")
-    title, notes = _task_fields(note, set(moved))
+    written = tuple(nt.urls[:50])
+    title, notes = _task_fields(note, set(moved), written)
     project_obj = None
     if clean_name is not None:
         project_obj = Project(clean_name, color=_new_colour(live))
@@ -896,7 +968,7 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
     else:
         pid = project_id
     task = Task(title, project_id=pid, phase=live.phases[0], notes=notes,
-                images=paths, id=tid)
+                urls=list(written), images=paths, id=tid)
     try:
         live.add_task(task)
     except OSError as exc:
@@ -951,14 +1023,16 @@ def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | N
             except OSError as exc:
                 return _refuse(project_id, project_name, new_project,
                                f"An image could not be moved: {exc} — nothing dumped.")
-            title, notes = _task_fields(note, set(moved))
+            written = tuple(nt.urls[:50])
+            title, notes = _task_fields(note, set(moved), written)
             if clean_name is not None:
                 fresh.projects.append(Project(clean_name, color=_new_colour(fresh)))
                 pid = fresh.projects[-1].id
             else:
                 pid = project_id
             task = Task(title, project_id=pid, phase=fresh.phases[0], notes=notes,
-                        images=paths, created=models.stamp(now), id=tid)
+                        urls=list(written), images=paths, created=models.stamp(now),
+                        id=tid)
             fresh.tasks.append(task)
             if _file_stamp(path) != s0:
                 shutil.rmtree(fresh.image_dir(tid), ignore_errors=True)
@@ -982,12 +1056,19 @@ def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | N
 
 def _unchanged(board: Board, task: Task, entry: dict, title: str, notes: str) -> bool:
     """Whether `task` is the whole record its dump wrote (SEC-3): every field at
-    its default except title, project, phase, notes, images, id and created."""
+    its default except title, project, phase, notes, urls, images, id and
+    created. The links are the record's optional `urls` when it holds a list,
+    else `note_urls(entry["text"])[:50]`, so a shipped eight-key record still
+    recognises the task it filed (R-E3-3, LLR-5506.3)."""
+    urls = entry.get("urls")
+    if not isinstance(urls, list):
+        urls = note_urls(entry["text"])[:50]
     expected = Task(
         title=title,
         project_id=entry["project"],
         phase=board.phases[0],
         notes=notes,
+        urls=list(urls),
         images=[str((board.image_dir(entry["task"]) / n).resolve()) for n in entry["images"]],
         id=entry["task"],
         created=task.created,
@@ -1007,7 +1088,10 @@ def undo_dump(entry: dict, live: Board | None, folder: Path) -> UndoOutcome:
     entry = Inbox._entry(entry)
     if entry is None:
         return UndoOutcome("failed", "", "not a valid dump record")
-    title, notes = _task_fields(entry["text"], set(entry["images"]))
+    urls = entry.get("urls")
+    written = (tuple(urls) if isinstance(urls, list)
+               else tuple(note_urls(entry["text"])[:50]))
+    title, notes = _task_fields(entry["text"], set(entry["images"]), written)
     if live is not None:
         outcome, board = _undo_open(entry, live, title, notes)
     else:
