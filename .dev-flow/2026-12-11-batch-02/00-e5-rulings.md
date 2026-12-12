@@ -70,3 +70,41 @@ security lens).
   These are documentation. **Backlog:** the first-seen store's writer does not cap at 1,000 keys,
   nor bound a huge waiting pad (`wait_seen`); the reader already reads an over-cap store as empty,
   leniently.
+
+## incD4 (`incD4/e5-review.md`: 0 BLOCKER, 1 MAJOR, 7 MINOR); mutants 38/39, then 39/39
+
+- **E5-D4-1 (MAJOR) → R-E5-6: a project id that is not a string never reaches the paint's project map.**
+  - Before the fix, a readable board whose project `id` was a JSON object made `_paint` raise
+    `unhashable type` on mount, and the app exited.
+  - The fix guards the map with `isinstance(project.id, str)`.
+  - Test first: TC-5860 opens the capture view on such a board. RED before the fix, GREEN after.
+- **NC-5536.8 survived (a finding) → TC-5850b.** TC-5850's pad held no pen colour, so the guard
+  it removes had nothing to blank. TC-5850b puts `!!red!!` on the unencodable pad. The ruled
+  re-run kills NC-5536.8; the transcript is appended.
+- **E5-D4-2 (MINOR, fixed because it spoofs a filing line) → R-E5-7: the cut applies to the
+  project name actually drawn, and the lookup uses the stored text whole.**
+  - A board project name holding a newline no longer adds a fake `✓` line.
+  - An append naming a project longer than 48 characters keeps that project's colour.
+  - Test first: TC-5827c, RED before the fix.
+  - LLR-5532.2 reads "the title and the project name drawn".
+- **E5-D4-4 (MINOR, fixed):** TC-5827b puts the newline inside the first 48 characters. The
+  mutant `_one_line → value[:48]` turns it RED (checked by hand on the tree, restored after).
+- **E5-D4-3 (MINOR, fixed):** `examples.json` was recomputed. The only change is
+  `upper_colon` `" pay"` → `"pay"`, and the tests stay GREEN.
+- **E5-D4-8 (MINOR, fixed):** the E4 record is now present. `e4-deviations.md` and the three
+  hand-backs are under `evidence/`.
+- **E5-D4-5, E5-D4-6 (coverage marks) → accepted as documentation for the canon fold.**
+- **E5-D4-7 → backlog:** a blank stored `title`/`project` draws an empty middle. Only a
+  hand-edited store reaches it; the product's own writers never produce one.
+
+## incD5 (`incD5/e5-review.md`: 0 BLOCKER, 1 MAJOR, 3 MINOR); mutants 21/24, then 24/24
+
+- **E5-D5-1 (MAJOR) → R-E5-8: the echo helpers fail on a stray ` · off`.**
+  - Both `_assert_echo` helpers tested `expected in row`, so a wrong calendar that added
+    ` · off` passed. That is why the three calendar controls survived: NC-5542.3 (countries
+    hard-coded), NC-5542.5 (`Team` ignored) and NC-5542.6 (the calendar fixed at the first echo).
+  - When the expected line has no ` · off`, the helpers now assert the key line has none either.
+  - The ruled re-run kills all three; the transcript is appended. The product was already right.
+- **E5-D5-2 (tone sampled on one cell), E5-D5-3 (a non-string project id stringified),
+  E5-D5-4 (`interfaces.md` names `task_calendar`) → backlog / documentation.** None changes
+  what the owner sees on a board the app writes.

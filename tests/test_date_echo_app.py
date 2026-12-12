@@ -202,6 +202,8 @@ def _assert_echo(app, expected: str, arm: str) -> None:
     assert y in holding, f"{arm}: the key line (row {y}) does not hold {expected!r}: {rows[y]!r}"
     assert holding == [y], \
         f"{arm}: {expected!r} is painted on rows {holding}, not only the key line's row {y}"
+    if " · off" not in expected:   # E5-D5-1: a wrong calendar must not slip in a ` · off`
+        assert " · off" not in rows[y], f"{arm}: the key line adds ` · off`: {rows[y]!r}"
 
 
 def _assert_keys(app, arm: str) -> None:

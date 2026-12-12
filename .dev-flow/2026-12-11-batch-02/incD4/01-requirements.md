@@ -243,8 +243,9 @@ eleven notes is the approved round-2 capture, `prototypes/capture_pad/shots/v2_p
 - **LLR-5532.2 — Ubiquitous.** The system shall write each row as `✓ ` (bold, `done` `#3f9c6d`)
   then the filing's task title (`ink` `#e6edf3`), ` · ` (`dim` `#5b6675`), the name of the
   filing's project, ` · ` and its age (`mut` `#8b98a5`), cut to the rail's width and ending with
-  `…` when longer; a record's title or project is cut at its first newline and to the rail's 48
-  characters before the row is built (E3-incD4-11, E3-incD4-13).
+  `…` when longer; the title and the project name drawn (the board's name, or the text the record
+  stored) are cut at their first newline and to the rail's 48 characters before the row is built,
+  while the stored project text is looked up whole (E3-incD4-11, E3-incD4-13, R-E5-7).
   - Threshold: the six-filing store → the five texts of `recent.rows_text`; a row whose full text
     is 97 cells (`recent.long_full_len`) → `recent.long_row`, 48 cells
     (`recent.long_row_len`) ending with `…`; the row's `✓` cells bold and `#3f9c6d`

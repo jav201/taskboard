@@ -1447,22 +1447,24 @@ def recent_rows(entries, projects, now: datetime) -> list[dict]:
     store's `dumped` list pruned (`prune_dumped`) and read in reverse, so newest
     first, at most five. A dump's or an append's record (I-D2-1: an append's
     `title` is the target task's, its `project` the project's name or
-    `no project`); each `title`/`project` cut at its first newline and to the
-    rail's 48 characters before the row is built (E3-incD4-11). `projects` maps
+    `no project`); the title and the project name actually drawn cut at their
+    first newline and to the rail's 48 characters before the row is built
+    (E3-incD4-11); the stored project text is looked up whole (R-E5-7). `projects` maps
     a project id to `(name, colour)`; an id no board holds and an append's
     project name fall back to the text the record stored, in violet (R-E1-40).
     No kept filing gives no rows."""
     by_name = {name: colour for name, colour in projects.values()}
     out: list[dict] = []
     for e in reversed(prune_dumped(entries, now)):
-        pid = _one_line(e.get("project", ""))
+        raw = e.get("project", "")
+        pid = raw if isinstance(raw, str) else _one_line(raw)   # R-E5-7: looked up whole
         if pid in projects:
             name, colour = projects[pid]
         elif pid in by_name:
             name, colour = pid, by_name[pid]
         else:
             name, colour = pid, "violet"
-        out.append({"title": _one_line(e.get("title", "")), "project": name,
+        out.append({"title": _one_line(e.get("title", "")), "project": _one_line(name),
                     "colour": colour, "age": age_label(e["at"], now)})
         if len(out) == 5:
             break
@@ -2087,7 +2089,8 @@ class CaptureView(Screen[None]):
             if board is None:
                 continue
             for project in board.projects:
-                projects[project.id] = (project.name, project.color)
+                if isinstance(project.id, str):     # R-E5-6: a hostile id never breaks the view
+                    projects[project.id] = (project.name, project.color)
         recent = recent_rows(self.app.inbox.dumped, projects, datetime.now())
         self.query_one("#cap-head", Static).update(
             capture_head(*head_counts(head_notes), self.unread, w - 2))

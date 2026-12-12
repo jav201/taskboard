@@ -439,6 +439,36 @@ async def test_TC_5826_five_filings_newest_first(home):
             assert gone not in text, (gone, text)
 
 
+def test_TC_5827b_a_newline_inside_the_first_48_characters_cuts_the_title():
+    """LLR-5532.2, made able to fail (E5-D4-4): TC-5827's hostile title has its
+    first newline 2 000 000 characters in, so a build that only cut to 48 passed.
+    Here the newline is inside the first 48: the row keeps `Arreglar` and nothing
+    of the fake filing after it."""
+    at = (NOW - _timedelta(seconds=180)).isoformat(timespec="seconds")
+    rec = {"at": at, "kind": "dump", "text": "x", "task": "t-1",
+           "title": "Arreglar\n✓ fake · Coche · just now", "board": "b",
+           "project": "p-x"}
+    rows = seam("recent_rows")([rec], {"p-x": ("Coche", "sky")}, NOW)
+    assert [r["title"] for r in rows] == ["Arreglar"], rows
+
+
+def test_TC_5827c_the_drawn_project_name_is_cut_and_looked_up_whole():
+    """R-E5-7 (E5-D4-2): the cut applies to the project name actually drawn, and
+    the lookup uses the stored text whole. A readable board's project name holding
+    a newline draws only its first line (no second, fake filing line), and an
+    append naming a 54-character project keeps that project's colour."""
+    at = (NOW - _timedelta(seconds=180)).isoformat(timespec="seconds")
+    base = {"at": at, "kind": "dump", "text": "x", "task": "t-1", "board": "b"}
+    fake = "Huerta\n✓ Regar los tomates · Huerta · 1 h"
+    rows = seam("recent_rows")([dict(base, title="Arreglar", project="p-x")],
+                               {"p-x": (fake, "green")}, NOW)
+    assert [(r["project"], r["colour"]) for r in rows] == [("Huerta", "green")], rows
+    long = "N" * 54
+    rows = seam("recent_rows")([dict(base, kind="append", title="Arreglar", project=long)],
+                               {"p-y": (long, "sky")}, NOW)
+    assert [(r["project"], r["colour"]) for r in rows] == [("N" * 48, "sky")], rows
+
+
 async def test_TC_5827_each_row_reads_tick_title_project_age(home):
     """LLR-5532.2: each row is `✓ ` (bold, `done`) + the title (`ink`) + ` · `
     (`dim`) + the project + ` · ` + the age (`mut`); a 97-cell row is cut to 48
@@ -999,6 +1029,46 @@ async def test_TC_5850_an_unencodable_pad_keeps_working(home):
         await pilot.press("y")
         await pilot.pause()
         assert "y" in pad.text, repr(pad.text)
+
+
+async def test_TC_5850b_an_unencodable_pad_with_a_pen_keeps_working(home):
+    """LLR-5536.8, made able to fail (NC-5536.8 survived TC-5850): with a pen
+    colour on the pad, `ink_highlights` gives spans, so the unencodable-text
+    guard `InkArea._build_highlight_map` keeps is what stops Textual's strict
+    paint from raising. The pad opens, raises nothing, keeps no span, and a
+    typed `y` still reaches it."""
+    async with capture(home, pad="") as (app, pilot, _p):
+        pad = await fx.set_pad(pilot, app, "!!red!! \ud800 x")
+        await pilot.pause()
+        assert fx.on_capture(app)
+        assert app._exception is None, app._exception
+        assert not any(pad._highlights.values()), pad._highlights
+        await pilot.press("y")
+        await pilot.pause()
+        assert "y" in pad.text, repr(pad.text)
+
+
+async def test_TC_5860_a_hostile_project_id_never_breaks_the_capture_view(home):
+    """R-E5-6 (E5-D4-1): a readable board whose project `id` is a JSON object (the
+    loader keeps it) once made incD4's project map raise `unhashable type` on
+    mount, and the app exited. The capture view now opens, raises nothing, and the
+    recent block still draws its rows."""
+    import json as _json
+    async with capture(home, pad="huerta", records=records_from_examples(
+            home / "boards" / "casa" / "board.json")) as (app, pilot, p):
+        pass                                        # the healthy board: built and saved
+    path = home / "boards" / "casa" / "board.json"
+    raw = _json.loads(path.read_text(encoding="utf-8"))
+    raw["projects"].append({"name": "Hostile", "id": {"x": 1}, "color": "sky"})
+    path.write_text(_json.dumps(raw), encoding="utf-8")
+    app = fx.open_f_app()
+    async with app.run_test(size=fx.W118) as pilot:
+        await fx.leave_home(pilot)
+        await fx.open_capture(pilot, app)
+        await pilot.pause()
+        assert app._exception is None, app._exception
+        assert fx.on_capture(app)
+        assert "recent" in fx.rail_text(app), fx.rail_text(app)
 
 
 # --------------------------------------------------------------------------- #

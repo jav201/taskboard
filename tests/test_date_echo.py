@@ -232,6 +232,8 @@ def _assert_echo(app, expected: str) -> None:
                           f"{rows[y]!r}")
     assert holding == [y], (f"{expected!r} is painted on rows {holding}, not only the key "
                             f"line's row {y}")
+    if " · off" not in expected:   # E5-D5-1: a wrong calendar must not slip in a ` · off`
+        assert " · off" not in rows[y], f"the key line adds ` · off`: {rows[y]!r}"
 
 
 def _assert_absent(app, needle: str, why: str = "") -> None:

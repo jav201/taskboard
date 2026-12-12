@@ -7,3 +7,8 @@ E4 incD1 (mutants) + E5 incD1 | MiniMax-M4 (Hermes), Opus 5.5 rulings | mutants 
 E4 incD2 (build) | MiniMax-M4 implementer + tester + integration pass (Hermes), Opus 5.5 integrator | R-E4-1: suggest() kept project-only, suggest_all() for the pad (the implementer had merged tasks into the shipped function: 17 shipped tests red); inbox.py conflict with R-E5-1 resolved (incD2's 12-key record + incD1's _urls_ok); 44 shipped capture tests re-baselined or given project-only notes (none a product defect); full suite 4750 passed / 5 pre-existing + TC-4517 (the conductor's own strengthened assertion on a cut row) -> fixed, capture view 155 passed
 E4 incD3 (build) | MiniMax-M4 implementer + tester (Hermes), Opus 5.5 integrator | RED on base: most new tests red; integration: R-E4-2 (an archived task is gone for the dump's undo too, an incD2 gap incD3's tests caught); 397 capture-family passed; full suite 4802 passed / 5 pre-existing
 E5 incD2 fix | MiniMax-M4 (Hermes), Opus 5.5 merge | RED 5 new tests; GREEN 412 on its tree; merged f423298 (conflict with incD3's old_blocked resolved keeping both); capture family 468 passed
+E4 incD4 | MiniMax-M4 impl+test, integration pass (MiniMax-M4) | 19 A / 3 B / 2 D, no product defect; capture family 528 passed 1 skipped
+E4 incD5 | MiniMax-M4 impl+test | merged clean; dialog + capture suites 460 passed
+full suite after D5 | Opus 5.5 conductor | 4895 passed, 5 pre-existing, 39 skipped (e88d155)
+E4 mutants incD3/incD4/incD5 | MiniMax-M4 | 34/34; 38/39 then 39/39 (TC-5850b); 21/24 then 24/24 (helpers, R-E5-8)
+E5 incD3/incD4/incD5 | MiniMax-M4 review, Opus 5.5 rulings + fixes | R-E5-5 doc; R-E5-6 hostile project id (TC-5860), R-E5-7 drawn name cut (TC-5827c), TC-5827b; R-E5-8 echo helpers

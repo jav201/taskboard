@@ -1,0 +1,188 @@
+mutant-run: 24 mutants, one per E1 negative control (incD5)
+
+BASELINE (no mutant) on the pristine copy: exit 0
+    ........................                                                 [100%]
+    24 passed, 4 deselected in 42.17s
+
+NC-5541.1-TC5861: KILLED (exit 1) target -k TC_5861  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5861_the_echo_is_the_key_line - Asser...
+    1 failed, 23 deselected in 0.92s
+
+NC-5541.2-TC5862: KILLED (exit 1) target -k TC_5862  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5862_the_echo_follows_every_keystroke
+    1 failed, 23 deselected in 0.79s
+
+NC-5541.3-TC5863: KILLED (exit 1) target -k TC_5863  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5863_a_date_word_echoes_day_mon_d - A...
+    1 failed, 23 deselected in 0.94s
+
+NC-5541.4-TC5864: KILLED (exit 1) target -k TC_5864  [tests/test_date_echo.py]
+    tests/test_date_echo.py:239: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5864_the_line_names_the_focused_field
+    1 failed, 23 deselected in 1.57s
+
+NC-5541.5-TC5879: KILLED (exit 1) target -k TC_5879  [tests/test_date_echo.py]
+    tests/test_date_echo.py:380: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5879_the_echo_is_in_the_mut_tone - As...
+    1 failed, 23 deselected in 0.99s
+
+NC-5541.6-TC5880: KILLED (exit 1) target -k TC_5880  [tests/test_date_echo.py]
+    tests/test_date_echo.py:253: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5880_the_keys_come_back_on_blur - Ass...
+    1 failed, 23 deselected in 1.06s
+
+NC-5542.1-TC5865: KILLED (exit 1) target -k TC_5865  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5865_a_non_working_day_appends_off - ...
+    1 failed, 23 deselected in 0.93s
+
+NC-5542.2-TC5866: KILLED (exit 1) target -k TC_5866  [tests/test_date_echo.py]
+    tests/test_date_echo.py:239: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5866_a_working_day_appends_nothing - ...
+    1 failed, 23 deselected in 0.95s
+
+NC-5542.3-TC5867: SURVIVED (exit 0) target -k TC_5867  [tests/test_date_echo.py]
+    .                                                                        [100%]
+    1 passed, 23 deselected in 3.13s
+
+NC-5542.4-TC5868: KILLED (exit 1) target -k TC_5868  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5868_the_suffix_follows_the_projects_country
+    1 failed, 23 deselected in 1.24s
+
+NC-5542.5-TC5881: SURVIVED (exit 0) target -k TC_5881  [tests/test_date_echo.py]
+    .                                                                        [100%]
+    1 passed, 23 deselected in 3.32s
+
+NC-5542.6-TC5882: SURVIVED (exit 0) target -k TC_5882  [tests/test_date_echo.py]
+    .                                                                        [100%]
+    1 passed, 23 deselected in 1.60s
+
+NC-5542.7-TC5883: KILLED (exit 1) target -k TC_5883  [tests/test_date_echo.py]
+    tests/test_date_echo.py:574: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5883_the_suffix_is_in_the_soon_tone
+    1 failed, 23 deselected in 1.00s
+
+NC-5543.1-TC5869: KILLED (exit 1) target -k TC_5869  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5869_an_unreadable_text_says_not_a_date
+    1 failed, 23 deselected in 1.21s
+
+NC-5543.2-TC5870: KILLED (exit 1) target -k TC_5870  [tests/test_date_echo.py]
+    tests/test_date_echo.py:603: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5870_not_a_date_is_in_the_over_tone
+    1 failed, 23 deselected in 1.25s
+
+NC-5543.3-TC5871: KILLED (exit 1) target -k TC_5871  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5871_a_hostile_text_says_not_a_date
+    1 failed, 23 deselected in 0.83s
+
+NC-5543.4-TC5872: KILLED (exit 1) target -k TC_5872  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5872_the_echo_never_repeats_the_typed_text
+    1 failed, 23 deselected in 0.84s
+
+NC-5544.1-TC5873: KILLED (exit 1) target -k TC_5873  [tests/test_date_echo.py]
+    tests/test_date_echo.py:239: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5873_an_empty_field_has_no_date_echo
+    1 failed, 23 deselected in 1.06s
+
+NC-5545.1-TC5874: KILLED (exit 1) target -k TC_5874  [tests/test_date_echo.py]
+    tests/test_date_echo.py:231: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5874_an_empty_field_shows_the_examples
+    1 failed, 23 deselected in 0.66s
+
+NC-5545.2-TC5875: KILLED (exit 1) target -k TC_5875  [tests/test_date_echo.py]
+    tests/test_date_echo.py:239: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5875_a_filled_field_shows_no_examples
+    1 failed, 23 deselected in 0.93s
+
+NC-5545.3-TC5884: KILLED (exit 1) target -k TC_5884  [tests/test_date_echo.py]
+    tests/test_date_echo.py:724: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5884_the_placeholders_name_the_fields
+    1 failed, 23 deselected in 0.62s
+
+NC-5546.1-TC5876: KILLED (exit 1) target -k TC_5876  [tests/test_date_echo.py]
+    tests/test_date_echo.py:748: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5876_an_echo_writes_nothing - Asserti...
+    1 failed, 23 deselected in 1.57s
+
+NC-5546.2-TC5877: KILLED (exit 1) target -k TC_5877  [tests/test_date_echo.py]
+    tests/test_date_echo.py:775: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5877_the_refusal_is_the_shipped_one
+    1 failed, 23 deselected in 1.35s
+
+NC-5546.3-TC5878: KILLED (exit 1) target -k TC_5878  [tests/test_date_echo.py]
+    tests/test_date_echo.py:803: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5878_the_save_stores_the_resolved_date
+    1 failed, 23 deselected in 1.43s
+
+SUPPLEMENT (appended after the first pass; the lines above are untouched)
+
+BASELINE AT-5541..5544 on the pristine copy: exit 0
+    ....                                                                     [100%]
+    4 passed in 13.49s
+
+NC-5542.3-TC5867 vs AT-5542 (also): SURVIVED (exit 0)
+    .                                                                        [100%]
+    1 passed, 3 deselected in 7.39s
+
+NC-5542.5-TC5881 vs AT-5542 (also): SURVIVED (exit 0)
+    .                                                                        [100%]
+    1 passed, 3 deselected in 7.35s
+
+NC-5542.6-TC5882 vs AT-5542 (also): SURVIVED (exit 0)
+    .                                                                        [100%]
+    1 passed, 3 deselected in 7.27s
+
+
+== ruled re-run (conductor, Opus 5.5): the three calendar controls survived (E5-D5-1) because both _assert_echo helpers only checked that the expected text was contained, so a wrong echo carrying ' · off' passed. The helpers now also assert that no ' · off' appears when the expected line has none. Same mutants, scratch copy:
+mutant-run: 3 mutants, one per E1 negative control (incD5)
+
+BASELINE (no mutant) on the pristine copy: exit 0
+    ........................                                                 [100%]
+    24 passed, 4 deselected in 42.16s
+
+NC-5542.3-TC5867: KILLED (exit 1) target -k TC_5867  [tests/test_date_echo.py]
+    tests/test_date_echo.py:236: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5867_the_suffix_follows_the_boards_countries
+    1 failed, 23 deselected in 2.71s
+
+NC-5542.5-TC5881: KILLED (exit 1) target -k TC_5881  [tests/test_date_echo.py]
+    tests/test_date_echo.py:236: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5881_the_team_country_decides - Asser...
+    1 failed, 23 deselected in 1.31s
+
+NC-5542.6-TC5882: KILLED (exit 1) target -k TC_5882  [tests/test_date_echo.py]
+    tests/test_date_echo.py:236: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_date_echo.py::test_TC_5882_a_select_change_moves_the_suffix
+    1 failed, 23 deselected in 1.43s
+verdict after the ruling: the three KILLED. Battery: 24/24.
