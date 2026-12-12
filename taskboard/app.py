@@ -29,7 +29,8 @@ from .marks import MARKS_NAME, Directory as MarksDirectory
 from .inbox import (INBOX_NAME, DumpTarget, Inbox, append_entry_for,
                     append_note, attach_images, dump_note, entry_for,
                     is_divider, note_at, note_count, note_parts, note_task, prune_dumped,
-                    undo_append, undo_dump, with_note, without_note)
+                    undo_append, undo_dump, wait_key, wait_of, wait_since_label,
+                    with_note, without_note)
 from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task,
@@ -1360,13 +1361,16 @@ NEW_KEY = "+ new project"
 
 
 class RailNote(NamedTuple):
-    """One note as the rail paints it (Inc K): no flag field (ARCH-4)."""
+    """One note as the rail paints it (Inc K): no flag field (ARCH-4). A
+    waiting note's `wait` carries `<who>` and `wait_since_label`'s label,
+    defaulted so the shipped callers keep (incD3, I-D3-1)."""
     title: str
     images: int
     options: list | None
     chosen: object | None
     hits: list
     links: int
+    wait: tuple[str, str] | None = None
 
 
 class ReviewRow(NamedTuple):
@@ -1407,12 +1411,16 @@ def hit_text(hit, width=None) -> Text:
     return t
 
 
-def capture_head(count: int, unread: int, width: int) -> Text:
-    """The capture view's head row (Inc K, LLR-4401.9, LLR-4403.20)."""
+def capture_head(count: int, unread: int, width: int, waiting: int = 0) -> Text:
+    """The capture view's head row (Inc K, LLR-4401.9, LLR-4403.20; incD3
+    LLR-5523.4, R-E1-33): ` · <W> waiting` directly after the note count, only
+    when W > 0, in the waiting state's `soon` tone."""
     t = Text(no_wrap=True)
     t.append("CAPTURE", f"b {HEX['accent']}")
-    t.append(f"  {count} note{'' if count == 1 else 's'} · suggestions read every board",
-             HEX["mut"])
+    t.append(f"  {count} note{'' if count == 1 else 's'}", HEX["mut"])
+    if waiting > 0:
+        t.append(f" · {waiting} waiting", HEX["soon"])
+    t.append(" · suggestions read every board", HEX["mut"])
     if unread > 0:
         t.append(f" · {unread} board{'' if unread == 1 else 's'} not read", HEX["amber"])
     t.truncate(width, overflow="ellipsis")
@@ -1476,27 +1484,50 @@ def rail_rows(notes, cur, width, wide, dumped) -> Text:
         out.append("\n")
         if note.options is None:
             return
-        r = Text(no_wrap=True)
-        r.append(p, HEX["accent"] if is_cur else None)
-        r.append("  → ", HEX["accent"])
-        r.append_text(hit_text(note.chosen))
-        r.truncate(width, overflow="ellipsis")
-        out.append_text(r)
-        out.append("\n")
-        r = Text(no_wrap=True)
-        r.append(p, HEX["accent"] if is_cur else None)
-        if note.chosen is not None:
-            r.append("    why ", HEX["dim"])
-            r.append(" · ".join(note.chosen.why[:3]), HEX["mut"])
-        elif note.hits:
-            r.append("    weak: ", HEX["dim"])
-            r.append(" · ".join(note.hits[0].why[:2]), HEX["mut"])
-            r.append(f" ({note.hits[0].doc.project_name})", HEX["mut"])
+        if note.wait is not None:
+            # a waiting note: the `⧗ …` line where its destination would be, in
+            # the `soon` tone, and the dim `then → …` line where its `why` line
+            # would be; no destination row (R-E1-13, R-E1-37, LLR-5523.1–.3,
+            # LLR-5523.5, LLR-5523.6).
+            who, label = note.wait
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            r.append("  ", HEX["soon"])
+            r.append(f"⧗ waiting on {who} · {label}", HEX["soon"])
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
+            r = Text(no_wrap=True)
+            r.append(p, HEX["dim"])
+            r.append("  then → ", HEX["dim"])
+            dest = hit_text(note.chosen)
+            dest.stylize(HEX["dim"])
+            r.append_text(dest)
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
         else:
-            r.append("    no project shares a word", HEX["mut"])
-        r.truncate(width, overflow="ellipsis")
-        out.append_text(r)
-        out.append("\n")
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            r.append("  → ", HEX["accent"])
+            r.append_text(hit_text(note.chosen))
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            if note.chosen is not None:
+                r.append("    why ", HEX["dim"])
+                r.append(" · ".join(note.chosen.why[:3]), HEX["mut"])
+            elif note.hits:
+                r.append("    weak: ", HEX["dim"])
+                r.append(" · ".join(note.hits[0].why[:2]), HEX["mut"])
+                r.append(f" ({note.hits[0].doc.project_name})", HEX["mut"])
+            else:
+                r.append("    no project shares a word", HEX["mut"])
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
         others = [o for o in note.options if o is not note.chosen]
         if is_cur and others:
             r = Text(no_wrap=True)
@@ -1613,7 +1644,8 @@ class CaptureView(Screen[None]):
                 Binding("alt+a", "review", "", priority=True),
                 Binding("alt+i", "image", "", priority=True),
                 Binding("alt+u", "undo", "", priority=True),
-                Binding("alt+l", "divider", "", priority=True)]
+                Binding("alt+l", "divider", "", priority=True),
+                Binding("alt+w", "wait", "", priority=True)]
 
     DEFAULT_CSS = """
     CaptureView { background: #0d1117; }
@@ -1795,16 +1827,29 @@ class CaptureView(Screen[None]):
         cur = notes.index(at) if at is not None else None
         w = self.app.size.width
         wide = w >= 100
+        today = datetime.now().date()
+        waiting = 0
         rail_notes = []
         for p in notes:
             opts = self.options_for(p.text)
             nt = note_task(p.text)
+            pair = wait_of(p.text)
+            wait = None
+            if pair is not None:
+                waiting += 1
+                key = wait_key(p.text)
+                raw = self.app.inbox.wait_seen.get(key) if key is not None else None
+                try:
+                    first = date.fromisoformat(raw) if isinstance(raw, str) else today
+                except ValueError:
+                    first = today        # a hostile entry reads as seen today
+                wait = (pair[1], wait_since_label(first, today))
             rail_notes.append(RailNote(nt.title, len(nt.images), opts,
                                        self.chosen(p.text), self._hits[p.text],
-                                       len(nt.urls)))
+                                       len(nt.urls), wait))
         dumped = len(prune_dumped(self.app.inbox.dumped, datetime.now()))
         self.query_one("#cap-head", Static).update(
-            capture_head(note_count(pad.text), self.unread, w - 2))
+            capture_head(note_count(pad.text), self.unread, w - 2, waiting))
         self.query_one("#cap-rail", Static).update(
             rail_rows(rail_notes, cur, 48 if wide else max(1, w - 2), wide, dumped))
         keys = self.query_one("#cap-keys", Static)
@@ -1953,6 +1998,32 @@ class CaptureView(Screen[None]):
         else:
             pad.insert("\n____\n", (row, len(line)))
             pad.move_cursor((row + 2, 0))
+
+    def action_wait(self) -> None:
+        """`alt+w` (incD3, HLR-5522, R-E1-12, LLR-5522.1–.4): the cursor's note
+        gains a `wait ` line after its last non-blank line and the cursor lands
+        after it; a note that already waits is refused, and no note under the
+        cursor keeps the shipped refusal. The name field keeps the key inert."""
+        if self._field is not None:
+            return
+        pad = self._pad()
+        part = note_at(pad.text, pad.cursor_location[0])
+        if part is None:
+            self.notify("No note under the cursor.", title="Capture", severity="warning",
+                        timeout=10, markup=False)
+            return
+        if wait_of(part.text) is not None:
+            self.notify("This note already waits.", title="Capture", severity="warning",
+                        timeout=10, markup=False)
+            return
+        j = part.end
+        while j >= part.start and pad.document.get_line(j).strip() == "":
+            j -= 1
+        if j < part.start:
+            j = part.end
+        line = pad.document.get_line(j)
+        pad.insert("\nwait ", (j, len(line)))
+        pad.move_cursor((j + 1, 5))
 
     def action_dump(self) -> None:
         """`alt+d` (Inc K, LLR-4404.18/28/30): dump the cursor's note."""
