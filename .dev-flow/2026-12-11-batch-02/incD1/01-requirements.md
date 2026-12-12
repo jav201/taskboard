@@ -377,6 +377,13 @@ round-2 rulings on this increment's open questions, R-E1-21 … R-E1-24).
   - Threshold: (`examples.json`) the 100-URL note → `s4_rail` = `1 Sweep the rail  ↗ 99+ links`
     (`s4_count` = 100); the 99-URL note → `s99_rail` = `1 Nearly a hundred  ↗ 99 links`; 2/2.
   - *NC:* draw the plain count above 99 → the row reads `↗ 100 links`: RED. (TC-5724)
+- **LLR-5505.5 — Unwanted.** If a note's title and its link or image counts are wider than the
+  rail, then the system shall cut the title, ending it with `…`, so the counts stay whole at the
+  row's end (R-BE-5, added at the batch end from the captures).
+  - Threshold: a 64-character title with 2 URLs and 3 images at width 48 → the row ends
+    `…  ↗ 2 links  ▣ 3` and is 48 cells; with 1 URL it ends `…  ↗ 1 link`; with no count it is
+    cut as before, ending `…`, 48 cells; 3/3.
+  - *NC:* cut the whole row instead of the title → the counts are lost: RED. (TC-5734)
 
 ### 4.6 Filing carries the URLs into the task's links (HLR-5506)
 

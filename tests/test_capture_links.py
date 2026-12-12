@@ -686,7 +686,7 @@ def test_TC_5724_above_99_reads_99_plus():
 # HLR-5506 — filing writes the note's URLs into the task's links
 # --------------------------------------------------------------------------- #
 def test_TC_5734_a_long_title_keeps_its_counts_whole():
-    """R-BE-5 (found on the batch-end captures): a note whose title is wider than
+    """LLR-5505.5, R-BE-5 (found on the batch-end captures): a note whose title is wider than
     the rail used to lose `↗ N links` and `▣ N` to the row's cut, so the owner
     could not see that a long note carries links. The title is cut instead, with
     `…`, and the counts stay whole at the row's end; the row keeps the rail's

@@ -135,6 +135,9 @@ the cap, not the readers' order), and the rest of each HLR lives at layer 0 or i
 | LLR-5505.2/1 | s7_rail | test_TC_5723_a_note_without_a_url_shows_no_count | full |
 | LLR-5505.3/1 | s4_rail | test_TC_5724_above_99_reads_99_plus | full |
 | LLR-5505.3/2 | s99_rail | test_TC_5724_above_99_reads_99_plus | full |
+| LLR-5505.5/1 | two URLs and three images | test_TC_5734_a_long_title_keeps_its_counts_whole | full |
+| LLR-5505.5/2 | one URL | test_TC_5734_a_long_title_keeps_its_counts_whole | full |
+| LLR-5505.5/3 | no count | test_TC_5734_a_long_title_keeps_its_counts_whole | full |
 | LLR-5506.1/1 | s1_urls | test_TC_5725_filing_writes_the_urls_into_the_links | full |
 | LLR-5506.1/2 | s1_title | test_TC_5725_filing_writes_the_urls_into_the_links | full |
 | LLR-5506.1/3 | s2_urls | test_TC_5725_filing_writes_the_urls_into_the_links | full |
