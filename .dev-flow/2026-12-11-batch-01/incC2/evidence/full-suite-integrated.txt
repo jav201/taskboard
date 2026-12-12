@@ -1,0 +1,13 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_boards_home.py::test_TC_2203_no_label_is_the_base_frame - A...
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_present_room.py::test_TC_1608_the_tick_row_names_the_selected_task[118-30]
+FAILED tests/test_present_room.py::test_TC_1608_the_tick_row_names_the_selected_task[80-24]
+FAILED tests/test_present_rulers.py::test_TC_1601_the_ruler_rows_their_colours_and_no_weekend
+FAILED tests/test_present_rulers.py::test_TC_1601_an_echo_too_long_for_the_field_moves_to_the_label
+10 failed, 4629 passed, 39 skipped in 1300.91s (0:21:40)

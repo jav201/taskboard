@@ -363,8 +363,10 @@ async def test_an_empty_note_previews_as_nothing(tmp_path):
 # AT-005 — keyboard: tab walks the editor, Save works from the keys, esc drops
 # --------------------------------------------------------------------------- #
 # `f-present` follows the title: the presentation flag sits in the title row
-# (batch 2026-10-16-batch-01, LLR-1602.3 — the tab-order change is accepted there)
-TAB_ORDER = ["f-title", "f-present", "f-project", "f-phase", "f-priority",
+# (batch 2026-10-16-batch-01, LLR-1602.3 — the tab-order change is accepted there);
+# `f-team` follows `f-present`, in the title row's order (batch
+# 2026-12-11-batch-01, R-E5-3)
+TAB_ORDER = ["f-title", "f-present", "f-team", "f-project", "f-phase", "f-priority",
              "f-milestone", "f-start",
              "cal-f-start", "f-due", "cal-f-due", "f-blocked", "f-archived",
              "f-pinned", "f-notes", "f-urls", "f-images", "paste-img", "save",
@@ -379,17 +381,20 @@ async def test_tab_walks_the_editor_and_save_works_from_the_keys(tmp_path, size)
     and never the preview, which is read-only. Visible is not operable: the
     walk then lands on Save and ENTER saves. RED: a focusable preview (a
     VerticalScroll focuses by default) inserts a stop after the notes."""
+    # batch 2026-12-11-batch-01 R-E5-6: the Team select sits in the title row from 96
+    # columns on and is hidden (so skipped by tab) below, where it does not fit
+    order = TAB_ORDER if size[0] >= 96 else [i for i in TAB_ORDER if i != "f-team"]
     app = _app(tmp_path)
     async with app.run_test(size=size) as pilot:
         scr = await _open_editor_writing(app, pilot)
         scr.query_one("#f-title").focus()
         await pilot.pause()
         seen = [app.focused.id]
-        for _ in range(len(TAB_ORDER) - 1):
+        for _ in range(len(order) - 1):
             await pilot.press("tab")
             await pilot.pause()
             seen.append(app.focused.id)
-        assert seen == TAB_ORDER
+        assert seen == order
         await pilot.press("shift+tab")
         await pilot.pause()
         assert app.focused.id == "save"

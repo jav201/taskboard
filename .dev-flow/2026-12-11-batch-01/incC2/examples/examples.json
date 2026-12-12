@@ -1,0 +1,411 @@
+{
+ "holidays_version": "0.110",
+ "years": [
+  2025,
+  2034
+ ],
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "weekend": [
+  5,
+  6
+ ],
+ "mx_us_holidays_near": [
+  "2026-12-25",
+  "2027-01-01",
+  "2027-01-18"
+ ],
+ "units": {
+  "calendar": "d",
+  "workdays": "wd",
+  "workdays_holidays": "wd"
+ },
+ "due": {
+  "2026-12-11": {
+   "n_calendar": 0,
+   "n_workdays": 0,
+   "n_workdays_holidays": 0,
+   "due_token": {
+    "calendar": "today",
+    "workdays": "today",
+    "workdays_holidays": "today"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "date_chip": {
+    "calendar": "Dec 11 today",
+    "workdays": "Dec 11 today",
+    "workdays_holidays": "Dec 11 today"
+   }
+  },
+  "2026-12-12": {
+   "n_calendar": 1,
+   "n_workdays": 0,
+   "n_workdays_holidays": 0,
+   "due_token": {
+    "calendar": "+1d",
+    "workdays": "today",
+    "workdays_holidays": "today"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": "in 1d",
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": "due +1d",
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "date_chip": {
+    "calendar": "Dec 12 +1d",
+    "workdays": "Dec 12 today",
+    "workdays_holidays": "Dec 12 today"
+   }
+  },
+  "2026-12-13": {
+   "n_calendar": 2,
+   "n_workdays": 0,
+   "n_workdays_holidays": 0,
+   "due_token": {
+    "calendar": "+2d",
+    "workdays": "today",
+    "workdays_holidays": "today"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": "in 2d",
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": "due +2d",
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "date_chip": {
+    "calendar": "Dec 13 +2d",
+    "workdays": "Dec 13 today",
+    "workdays_holidays": "Dec 13 today"
+   }
+  },
+  "2026-12-14": {
+   "n_calendar": 3,
+   "n_workdays": 1,
+   "n_workdays_holidays": 1,
+   "due_token": {
+    "calendar": "+3d",
+    "workdays": "+1wd",
+    "workdays_holidays": "+1wd"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": "in 3d",
+    "workdays": "in 1wd",
+    "workdays_holidays": "in 1wd"
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": "due +3d",
+    "workdays": "due +1wd",
+    "workdays_holidays": "due +1wd"
+   },
+   "date_chip": {
+    "calendar": "Dec 14 +3d",
+    "workdays": "Dec 14 +1wd",
+    "workdays_holidays": "Dec 14 +1wd"
+   }
+  },
+  "2026-12-18": {
+   "n_calendar": 7,
+   "n_workdays": 5,
+   "n_workdays_holidays": 5,
+   "due_token": {
+    "calendar": "+7d",
+    "workdays": "+5wd",
+    "workdays_holidays": "+5wd"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": "in 7d",
+    "workdays": "in 5wd",
+    "workdays_holidays": "in 5wd"
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": "due +7d",
+    "workdays": "due +5wd",
+    "workdays_holidays": "due +5wd"
+   },
+   "date_chip": {
+    "calendar": "Dec 18 +7d",
+    "workdays": "Dec 18 +5wd",
+    "workdays_holidays": "Dec 18 +5wd"
+   }
+  },
+  "2026-12-25": {
+   "n_calendar": 14,
+   "n_workdays": 10,
+   "n_workdays_holidays": 9,
+   "due_token": {
+    "calendar": "+14d",
+    "workdays": "+10wd",
+    "workdays_holidays": "+9wd"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": "in 14d",
+    "workdays": "in 10wd",
+    "workdays_holidays": "in 9wd"
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": "due +14d",
+    "workdays": "due +10wd",
+    "workdays_holidays": "due +9wd"
+   },
+   "date_chip": {
+    "calendar": "Dec 25 +14d",
+    "workdays": "Dec 25 +10wd",
+    "workdays_holidays": "Dec 25 +9wd"
+   }
+  },
+  "2027-01-01": {
+   "n_calendar": 21,
+   "n_workdays": 15,
+   "n_workdays_holidays": 13,
+   "due_token": {
+    "calendar": "+21d",
+    "workdays": "+15wd",
+    "workdays_holidays": "+13wd"
+   },
+   "late_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "ahead_chip": {
+    "calendar": "in 21d",
+    "workdays": "in 15wd",
+    "workdays_holidays": "in 13wd"
+   },
+   "late_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "due_fact": {
+    "calendar": "due +21d",
+    "workdays": "due +15wd",
+    "workdays_holidays": "due +13wd"
+   },
+   "date_chip": {
+    "calendar": "Jan 1 +21d",
+    "workdays": "Jan 1 +15wd",
+    "workdays_holidays": "Jan 1 +13wd"
+   }
+  },
+  "2026-12-04": {
+   "n_calendar": -7,
+   "n_workdays": -5,
+   "n_workdays_holidays": -5,
+   "due_token": {
+    "calendar": "-7d",
+    "workdays": "-5wd",
+    "workdays_holidays": "-5wd"
+   },
+   "late_chip": {
+    "calendar": "▲7d",
+    "workdays": "▲5wd",
+    "workdays_holidays": "▲5wd"
+   },
+   "ahead_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "late_fact": {
+    "calendar": "7d late",
+    "workdays": "5wd late",
+    "workdays_holidays": "5wd late"
+   },
+   "due_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "date_chip": {
+    "calendar": "Dec 4 -7d",
+    "workdays": "Dec 4 -5wd",
+    "workdays_holidays": "Dec 4 -5wd"
+   }
+  },
+  "2026-12-07": {
+   "n_calendar": -4,
+   "n_workdays": -4,
+   "n_workdays_holidays": -4,
+   "due_token": {
+    "calendar": "-4d",
+    "workdays": "-4wd",
+    "workdays_holidays": "-4wd"
+   },
+   "late_chip": {
+    "calendar": "▲4d",
+    "workdays": "▲4wd",
+    "workdays_holidays": "▲4wd"
+   },
+   "ahead_chip": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "late_fact": {
+    "calendar": "4d late",
+    "workdays": "4wd late",
+    "workdays_holidays": "4wd late"
+   },
+   "due_fact": {
+    "calendar": null,
+    "workdays": null,
+    "workdays_holidays": null
+   },
+   "date_chip": {
+    "calendar": "Dec 7 -4d",
+    "workdays": "Dec 7 -4wd",
+    "workdays_holidays": "Dec 7 -4wd"
+   }
+  }
+ },
+ "age": {
+  "2026-12-08": {
+   "n_calendar": 3,
+   "n_workdays": 3,
+   "n_workdays_holidays": 3,
+   "age_dot": {
+    "calendar": "·3d",
+    "workdays": "·3wd",
+    "workdays_holidays": "·3wd"
+   },
+   "ago": {
+    "calendar": "3d ago",
+    "workdays": "3wd ago",
+    "workdays_holidays": "3wd ago"
+   },
+   "done_ago": {
+    "calendar": "done 3d ago",
+    "workdays": "done 3wd ago",
+    "workdays_holidays": "done 3wd ago"
+   }
+  },
+  "2026-12-05": {
+   "n_calendar": 6,
+   "n_workdays": 5,
+   "n_workdays_holidays": 5,
+   "age_dot": {
+    "calendar": "·6d",
+    "workdays": "·5wd",
+    "workdays_holidays": "·5wd"
+   },
+   "ago": {
+    "calendar": "6d ago",
+    "workdays": "5wd ago",
+    "workdays_holidays": "5wd ago"
+   },
+   "done_ago": {
+    "calendar": "done 6d ago",
+    "workdays": "done 5wd ago",
+    "workdays_holidays": "done 5wd ago"
+   }
+  },
+  "2026-12-04": {
+   "n_calendar": 7,
+   "n_workdays": 5,
+   "n_workdays_holidays": 5,
+   "age_dot": {
+    "calendar": "·7d",
+    "workdays": "·5wd",
+    "workdays_holidays": "·5wd"
+   },
+   "ago": {
+    "calendar": "7d ago",
+    "workdays": "5wd ago",
+    "workdays_holidays": "5wd ago"
+   },
+   "done_ago": {
+    "calendar": "done 7d ago",
+    "workdays": "done 5wd ago",
+    "workdays_holidays": "done 5wd ago"
+   }
+  }
+ },
+ "far_range": {
+  "a": "2026-12-11",
+  "b": "2028-12-11",
+  "n_workdays_holidays_linear": 491,
+  "n_workdays_holidays_arithmetic": 491,
+  "arithmetic_matches_linear": true
+ },
+ "arithmetic_verified": true,
+ "arithmetic_mismatches": []
+}

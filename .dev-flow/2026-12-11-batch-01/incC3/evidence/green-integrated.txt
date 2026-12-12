@@ -1,0 +1,2 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+660 passed, 2 skipped in 355.43s (0:05:55)

@@ -1,0 +1,154 @@
+mutant-run: 27 mutants from the planned E1 negative controls (incC3)
+
+BASELINE (pristine scratch tree, both country files): exit 0
+    ...............................                                          [100%]
+    31 passed in 11.14s
+
+NC-5421.1 [TC-5601] taskboard/models.py: KILLED (exit 1) -k test_TC_5601_the_reader_keeps_only_the_offered_codes
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5601_the_reader_keeps_only_the_offered_codes
+    1 failed, 26 deselected in 0.27s
+
+NC-5421.2 [TC-5602] taskboard/models.py: KILLED (exit 1) -k test_TC_5602_a_non_string_country_reads_none
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5602_a_non_string_country_reads_none
+    1 failed, 26 deselected in 0.26s
+
+NC-5421.3 [TC-5603] taskboard/models.py: KILLED (exit 1) -k test_TC_5603_a_non_code_string_country_reads_none
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5603_a_non_code_string_country_reads_none
+    1 failed, 26 deselected in 0.22s
+
+NC-5421.4 [TC-5604] taskboard/models.py: KILLED (exit 1) -k test_TC_5604_the_country_round_trips_through_extra
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5604_the_country_round_trips_through_extra
+    1 failed, 26 deselected in 0.22s
+
+NC-5422.1 [TC-5611] taskboard/models.py: KILLED (exit 1) -k test_TC_5611_task_calendar_resolves_own_then_project_then_board
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5611_task_calendar_resolves_own_then_project_then_board
+    1 failed, 26 deselected in 0.26s
+
+NC-5422.2 [TC-5612] taskboard/models.py: KILLED (exit 1) -k test_TC_5612_project_calendar_resolves_project_then_board
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5612_project_calendar_resolves_project_then_board
+    1 failed, 26 deselected in 0.25s
+
+NC-5422.3 [TC-5613] taskboard/models.py: KILLED (exit 1) -k test_TC_5613_a_country_calendar_is_weekend_plus_that_country_only
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5613_a_country_calendar_is_weekend_plus_that_country_only
+    1 failed, 26 deselected in 0.24s
+
+NC-5422.4 [TC-5614] taskboard/models.py: KILLED (exit 1) -k test_TC_5614_the_boards_own_dates_stay_board_only
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5614_the_boards_own_dates_stay_board_only
+    1 failed, 26 deselected in 0.25s
+
+NC-5423.1 [TC-5621] taskboard/modals.py: KILLED (exit 1) -k test_TC_5621_the_task_team_select_lists_default_then_the_five_names
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5621_the_task_team_select_lists_default_then_the_five_names
+    1 failed, 26 deselected in 0.62s
+
+NC-5423.2 [TC-5622] taskboard/modals.py: KILLED (exit 1) -k test_TC_5622_the_task_hint_names_the_projects_country
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5622_the_task_hint_names_the_projects_country
+    1 failed, 26 deselected in 0.67s
+
+NC-5423.3 [TC-5623] taskboard/modals.py: KILLED (exit 1) -k test_TC_5623_the_task_hint_names_the_boards_on_countries
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5623_the_task_hint_names_the_boards_on_countries
+    1 failed, 26 deselected in 0.60s
+
+NC-5423.4 [TC-5624] taskboard/modals.py: KILLED (exit 1) -k test_TC_5624_saving_a_country_stores_the_code
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5624_saving_a_country_stores_the_code
+    1 failed, 26 deselected in 0.72s
+
+NC-5423.5 [TC-5625] taskboard/modals.py: KILLED (exit 1) -k test_TC_5625_saving_default_removes_the_country
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5625_saving_default_removes_the_country
+    1 failed, 26 deselected in 0.78s
+
+NC-5423.6 [TC-5626] taskboard/modals.py: KILLED (exit 1) -k test_TC_5626_the_dialog_selects_the_stored_country_or_default
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5626_the_dialog_selects_the_stored_country_or_default
+    1 failed, 26 deselected in 1.41s
+
+NC-5423.7 [TC-5627] taskboard/modals.py: KILLED (exit 1) -k test_TC_5627_the_task_hint_updates_when_the_project_changes
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5627_the_task_hint_updates_when_the_project_changes
+    1 failed, 26 deselected in 0.69s
+
+NC-5424.1 [TC-5631] taskboard/modals.py: KILLED (exit 1) -k test_TC_5631_the_project_team_select_lists_board_then_the_five_names
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5631_the_project_team_select_lists_board_then_the_five_names
+    1 failed, 26 deselected in 0.62s
+
+NC-5424.2 [TC-5632] taskboard/modals.py: KILLED (exit 1) -k test_TC_5632_the_project_hint_names_the_boards_on_countries
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5632_the_project_hint_names_the_boards_on_countries
+    1 failed, 26 deselected in 0.61s
+
+NC-5424.3 [TC-5633] taskboard/modals.py: KILLED (exit 1) -k test_TC_5633_saving_a_country_stores_the_code
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5633_saving_a_country_stores_the_code
+    1 failed, 26 deselected in 0.68s
+
+NC-5424.4 [TC-5634] taskboard/modals.py: KILLED (exit 1) -k test_TC_5634_saving_board_removes_the_country
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5634_saving_board_removes_the_country
+    1 failed, 26 deselected in 0.90s
+
+NC-5424.5 [TC-5635] taskboard/modals.py: KILLED (exit 1) -k test_TC_5635_the_dialog_selects_the_stored_country_or_board
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5635_the_dialog_selects_the_stored_country_or_board
+    1 failed, 26 deselected in 1.67s
+
+NC-5425.1 [TC-5641] taskboard/views.py: KILLED (exit 1) -k test_TC_5641_a_country_row_gets_the_code_slot
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5641_a_country_row_gets_the_code_slot
+    1 failed, 26 deselected in 0.32s
+
+NC-5425.2 [TC-5642] taskboard/views.py: KILLED (exit 1) -k test_TC_5642_no_slot_when_no_task_has_a_country
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5642_no_slot_when_no_task_has_a_country
+    1 failed, 26 deselected in 0.33s
+
+NC-5425.3 [TC-5643] taskboard/views.py: KILLED (exit 1) -k test_TC_5643_a_country_row_shades_its_own_non_working_days
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5643_a_country_row_shades_its_own_non_working_days
+    1 failed, 26 deselected in 0.32s
+
+NC-5425.4 [TC-5644] taskboard/views.py: KILLED (exit 1) -k test_TC_5644_no_other_view_shows_the_country
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5644_no_other_view_shows_the_country
+    1 failed, 26 deselected in 0.32s
+
+NC-5425.5 [TC-5645] taskboard/views.py: SURVIVED (exit 0) -k test_TC_5645_the_lane_row_draws_no_code_slot
+    .                                                                        [100%]
+    1 passed, 26 deselected in 0.31s
+
+NC-5426.1 [TC-5651] taskboard/app.py: KILLED (exit 1) -k test_TC_5651_plus_moves_by_the_tasks_own_calendar
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5651_plus_moves_by_the_tasks_own_calendar
+    1 failed, 26 deselected in 0.60s
+
+NC-5426.2 [TC-5652] taskboard/models.py: KILLED (exit 1) -k test_TC_5652_the_cascade_moves_a_dependent_by_its_own_calendar
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5652_the_cascade_moves_a_dependent_by_its_own_calendar
+    1 failed, 26 deselected in 0.70s
+
+TOTALS: KILLED=26 SURVIVED=1 TIMEOUT=0 ANCHOR-MISSING=0
+== ruled re-run (conductor, Opus 5.5): NC-5425.5 survived the first pass (E5-C3-3: TC-5645 could not see a slot on the lane row); after the E5 fix TC-5645 puts a country on a lane member and compares the lane label with the no-country one. Same mutant, scratch copy of 29cf18e:
+mutant-run: 1 mutants from the planned E1 negative controls (incC3)
+
+BASELINE (pristine scratch tree, both country files): exit 0
+    ..................................                                       [100%]
+    34 passed in 12.21s
+
+NC-5425.5 [TC-5645] taskboard/views.py: KILLED (exit 1) -k test_TC_5645_the_lane_row_draws_no_code_slot
+    =========================== short test summary info ============================
+    FAILED tests/test_team_country.py::test_TC_5645_the_lane_row_draws_no_code_slot
+    1 failed, 29 deselected in 0.34s
+
+TOTALS: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0verdict after the ruling: KILLED. Battery: 27/27.

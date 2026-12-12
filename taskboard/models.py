@@ -23,7 +23,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from . import history
-from .dates import (Calendar, add_workdays, first_workday_after,
+from .dates import (COUNTRY_NAMES, Calendar, add_workdays, first_workday_after,
                     last_workday_on_or_before, national_holidays,
                     workdays_between)
 
@@ -2235,17 +2235,197 @@ def board_calendar(board: Board) -> Calendar:
     return Calendar(holidays=_board_holidays(codes, add, drop, today.year))
 
 
+# --- the Setup calendar section's read and write (incC1; I-C1-2, I-C1-3) -----
+# `staged_calendar` is the lenient READ of `settings["calendar"]` into the
+# staged shape the Setup section edits; `calendar_setting` is the WRITE that
+# `ctrl+s` commits. Both re-order the kept codes by the `HOLIDAY_CODES` index,
+# so the on codes are in one canonical order whatever the file's order (R-E3-1).
+
+
+def staged_calendar(board: Board) -> tuple[tuple[str, ...], tuple[date, ...],
+                                           tuple[date, ...]]:
+    """`(countries, add, drop)` from `settings["calendar"]`, lenient (I-C1-2,
+    LLR-5406.2, LLR-5406.3): a missing or non-dict entry stages the default
+    (MX and US on, nothing added or dropped); a dict keeps only valid codes and
+    valid ISO dates, at most 366 dates each. The codes are returned in
+    `HOLIDAY_CODES` order whatever the file's order (R-E3-1)."""
+    setting = board.settings.get("calendar")
+    if not isinstance(setting, dict):
+        return (("MX", "US"), (), ())
+    codes = _calendar_codes(setting.get("countries"))
+    add = _calendar_dates(setting.get("add"))
+    drop = _calendar_dates(setting.get("drop"))
+    return (tuple(sorted(codes, key=HOLIDAY_CODES.index)),
+            tuple(sorted(add)), tuple(sorted(drop)))
+
+
+def calendar_setting(old, countries: tuple[str, ...], add: tuple[date, ...],
+                     drop: tuple[date, ...], *, counters=None) -> dict:
+    """The `settings["calendar"]` dict written on save (I-C1-3, LLR-5406.4,
+    LLR-5408.2): `weekend` `[5, 6]`; `countries` as the on codes in
+    `HOLIDAY_CODES` order whatever the staged order (R-E3-1); `add` and `drop`
+    as sorted unique ISO strings, `[]` when empty (R-E1-25). A non-dict `old`
+    is read as `{}` (R-E3-3) and every other key of it (including `counters`)
+    is kept; `counters=None` keeps `old`'s own `counters`, a value writes it
+    (incC2 passes one always, R-E1-25)."""
+    if not isinstance(old, dict):
+        old = {}
+    setting = dict(old)
+    setting["weekend"] = [5, 6]
+    setting["countries"] = [c for c in HOLIDAY_CODES if c in countries]
+    setting["add"] = sorted({d.isoformat() for d in add})
+    setting["drop"] = sorted({d.isoformat() for d in drop})
+    if counters is not None:
+        setting["counters"] = counters
+    return setting
+
+
+def country_code(raw) -> str | None:
+    """The lenient country reader (I-C3-1, LLR-5421.1-.3): `raw` only when it is
+    exactly one of `HOLIDAY_CODES` (`MX`, `US`, `DE`, `IN`, `CZ`), else `None`,
+    never raising. A non-string, a string of another case, a control character,
+    the empty string or any length all read `None`."""
+    return raw if raw in HOLIDAY_CODES else None
+
+
+@lru_cache(maxsize=None)
+def _country_calendar(code: str, year: int) -> Calendar:
+    """One country's own working-day calendar (I-C3-1, LLR-5422.3/.4): the fixed
+    weekend {5, 6} plus that ONE country's national holidays, observed days
+    included, over the year window `year - 1 .. year + 8` (the same window
+    `board_calendar` uses). The board's own `add`/`drop` dates never enter it
+    (R-E1-15). `year` is threaded by the resolvers from one `models.date` read
+    (R-E3-9)."""
+    return Calendar(holidays=national_holidays((code,), year - 1, year + 8))
+
+
+def effective_country(board: Board, task: Task) -> str | None:
+    """The task's effective country (I-C3-1, R-E3-8): its own code, else its
+    project's default, else `None` — never the board's on codes. The gantt slot
+    and the per-row shading read it (LLR-5425.1, .3)."""
+    code = country_code(task.extra.get("country"))
+    if code is not None:
+        return code
+    proj = board.project_by_id(task.project_id)
+    return country_code(proj.extra.get("country")) if proj is not None else None
+
+
+def calendar_names(board: Board) -> str:
+    """The board's on country names, joined by ` + ` in `HOLIDAY_CODES` order, or
+    `no national holidays` when none is on (I-C3-2, R-E3-7). The dialogs' hints
+    read it (LLR-5423.3, LLR-5424.2)."""
+    settings = getattr(board, "settings", None)
+    setting = settings.get("calendar") if isinstance(settings, dict) else None
+    codes = _calendar_codes(setting.get("countries")) if isinstance(setting, dict) else ("MX", "US")
+    on = [c for c in HOLIDAY_CODES if c in codes]
+    if not on:
+        return "no national holidays"
+    return " + ".join(COUNTRY_NAMES[c] for c in on)
+
+
 def task_calendar(board: Board, task: Task) -> Calendar:
-    """The calendar that measures and moves `task` (R-E3-9). incB3: the board's.
-    The per-step team calendar (incB6) will return the step's, else its
-    project's, else the board's."""
+    """The calendar that measures and moves `task` (I-C3-1, LLR-5422.1/.4,
+    LLR-5426.1/.2). incC3: the task's own country -> that country's calendar,
+    else its project's -> that country's, else the board's. Today is read once
+    through the module's `date` seam and its year threaded to
+    `_country_calendar` (R-E3-9); the moves (`action_due_bump`, `plan_move`)
+    already read this seam (R-E1-20), so they follow the country with no further
+    change."""
+    year = date.today().year
+    code = country_code(task.extra.get("country"))
+    if code is not None:
+        return _country_calendar(code, year)
+    proj = board.project_by_id(task.project_id)
+    if proj is not None:
+        pcode = country_code(proj.extra.get("country"))
+        if pcode is not None:
+            return _country_calendar(pcode, year)
     return board_calendar(board)
 
 
 def project_calendar(board: Board, project_id: str | None) -> Calendar:
-    """The calendar for a project's measures (the plan-finish gap). incB3: the
-    board's; incB6 narrows it to the project's own."""
+    """The calendar for a project's measures (I-C3-1, LLR-5422.2). incC3: the
+    project's own country -> that country's calendar, else the board's; the
+    same single-year `models.date` read threaded to `_country_calendar`
+    (R-E3-9)."""
+    year = date.today().year
+    proj = board.project_by_id(project_id)
+    if proj is not None:
+        code = country_code(proj.extra.get("country"))
+        if code is not None:
+            return _country_calendar(code, year)
     return board_calendar(board)
+
+
+# --- the counter unit (incC2; I-C2-1, I-C2-2) --------------------------------
+# `counter_mode` reads the unit leniently; `counter_days` is the ONE counting
+# path every relative-day counter on screen takes (R-E1-9). The working-day
+# count is arithmetic — whole weeks plus the remainder, minus the holidays in
+# the range — so a far date costs a constant number of day checks (only
+# `last_workday_on_or_before` walks back, a weekend at most), never a per-day
+# walk (R-E1-13, LLR-5416.1). The excluded seats (axis/ruler labels, urgency,
+# the home age, plan-finish, the reports) never call it (R-E1-9).
+
+_COUNTER_MODES = ("calendar", "workdays", "workdays_holidays")
+
+
+def counter_mode(board: Board) -> str:
+    """The board's counter unit, lenient (I-C2-1, LLR-5411.1-.3): one of
+    `calendar` | `workdays` | `workdays_holidays`; a missing or non-mapping
+    `calendar`, or a missing, non-string or unknown `counters` value, reads
+    `calendar`."""
+    settings = getattr(board, "settings", None)    # no board: a pre-incC2 caller
+    setting = settings.get("calendar") if isinstance(settings, dict) else None
+    if not isinstance(setting, dict):
+        return "calendar"
+    value = setting.get("counters")
+    return value if value in _COUNTER_MODES else "calendar"
+
+
+def counter_days(a: date, b: date, board: Board, task: Task | None = None, *,
+                 project_id: str | None = None) -> int:
+    """The gap-rule count in the board's unit (I-C2-2, LLR-5413.2/.3,
+    LLR-5415.1/.2, R-E1-11): calendar days, or the working days between each
+    date first taken back to the last working day on or before it. `workdays`
+    counts with the fixed weekend only; `workdays_holidays` counts with the
+    task's calendar (`task_calendar`) or, with no task, the project's
+    (`project_calendar` — R-E1-32)."""
+    mode = counter_mode(board)
+    if mode == "calendar":
+        return (b - a).days
+    cal = (Calendar() if mode == "workdays"
+           else task_calendar(board, task) if task is not None
+           else project_calendar(board, project_id))
+    return _workdays_between(last_workday_on_or_before(a, cal),
+                             last_workday_on_or_before(b, cal), cal)
+
+
+def _weekdays_between(a: date, b: date) -> int:
+    """The Monday-to-Friday days strictly after `a` and not after `b` (`a <= b`):
+    whole weeks plus the remainder, no per-day walk (R-E1-13). The weekend is
+    fixed to {5, 6} (R-E1-7), so every 7-day block holds 5 working days."""
+    if b <= a:
+        return 0
+    days = (b - a).days
+    count = 5 * (days // 7)
+    for i in range(1, days % 7 + 1):
+        if (a + timedelta(days=i)).weekday() < 5:
+            count += 1
+    return count
+
+
+def _workdays_between(a: date, b: date, cal: Calendar) -> int:
+    """`workdays_between(a, b, cal)` without the per-day walk: the weekdays in
+    the range minus the calendar's holidays in it (a holiday on a weekend is
+    already outside the weekday count). Equals the day-by-day reference
+    (LLR-5416.1)."""
+    if b < a:
+        return -_workdays_between(b, a, cal)
+    count = _weekdays_between(a, b)
+    for h in cal.holidays:
+        if a < h <= b and h.weekday() not in cal.weekend:
+            count -= 1
+    return count
 
 
 def _push_amount(ws: date | None, wd: date | None, pdue: date | None,

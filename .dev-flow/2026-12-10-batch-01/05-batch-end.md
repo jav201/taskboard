@@ -165,3 +165,11 @@ Recorded on the page and in each `04-validation.md`:
 ```
 trace_check: 4 US, 80 active requirements (0 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, CANON, 0 gap(s)
 ```
+
+## Remote CI after the merge
+
+- Run 48817984779 on `main` at the merge `c58f5bc`: 4 failed, 4574 passed, 39 skipped
+  (suite, Python 3.12). `evidence/remote-ci-48817984779.txt`.
+- Run 48679483206, the previous run on `main` at `cb239a1`, failed the same 4 tests; no
+  failure is new: TC-2409, AT-2601 ×2, AT-4656.
+- The fifth local failure on Linux, `test_precommit_gate`, passes on CI.

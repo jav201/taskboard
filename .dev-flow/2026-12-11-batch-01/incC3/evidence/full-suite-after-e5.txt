@@ -1,0 +1,11 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+121fbac dev-flow(batch-03 E5 incC3): merge the fix — Team in the title row (R-E5-3), slot reads every task (R-E5-4), TC-5645/5615/5642 strengthened
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_colour_palette.py::test_TC_4290_the_editor_shows_through_around_the_palette[80x24]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_hide.py::test_TC_1605_the_editor_box_at_80x24 - Ass...
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+7 failed, 4670 passed, 39 skipped in 1335.31s (0:22:15)

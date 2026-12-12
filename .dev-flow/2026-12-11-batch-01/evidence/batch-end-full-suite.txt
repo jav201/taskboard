@@ -1,0 +1,9 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+acaeca9 dev-flow(batch-03 batch end): R-E5-6 the Team select hides below 96 columns (the title keeps its shipped 20 cells at 80x24)
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+5 failed, 4675 passed, 39 skipped in 1313.83s (0:21:53)

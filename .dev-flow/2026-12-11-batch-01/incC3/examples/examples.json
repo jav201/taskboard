@@ -1,0 +1,139 @@
+{
+ "holidays_version": "0.110",
+ "today": "2026-12-11",
+ "in_dec_feb": [
+  {
+   "date": "2026-12-25",
+   "weekday": "Friday",
+   "name": "Christmas"
+  },
+  {
+   "date": "2027-01-26",
+   "weekday": "Tuesday",
+   "name": "Republic Day"
+  }
+ ],
+ "de_dec_feb": [
+  {
+   "date": "2026-12-25",
+   "weekday": "Friday",
+   "name": "Christmas Day"
+  },
+  {
+   "date": "2026-12-26",
+   "weekday": "Saturday",
+   "name": "Second Day of Christmas"
+  },
+  {
+   "date": "2027-01-01",
+   "weekday": "Friday",
+   "name": "New Year's Day"
+  }
+ ],
+ "cz_dec_feb": [
+  {
+   "date": "2026-12-24",
+   "weekday": "Thursday",
+   "name": "Christmas Eve"
+  },
+  {
+   "date": "2026-12-25",
+   "weekday": "Friday",
+   "name": "Christmas Day"
+  },
+  {
+   "date": "2026-12-26",
+   "weekday": "Saturday",
+   "name": "Second Day of Christmas"
+  },
+  {
+   "date": "2027-01-01",
+   "weekday": "Friday",
+   "name": "Independent Czech State Restoration Day; New Year's Day"
+  }
+ ],
+ "board_dec_feb": [
+  {
+   "date": "2026-12-25",
+   "weekday": "Friday"
+  },
+  {
+   "date": "2027-01-01",
+   "weekday": "Friday"
+  },
+  {
+   "date": "2027-01-18",
+   "weekday": "Monday"
+  },
+  {
+   "date": "2027-02-01",
+   "weekday": "Monday"
+  },
+  {
+   "date": "2027-02-15",
+   "weekday": "Monday"
+  }
+ ],
+ "is_holiday": {
+  "2027-01-26_IN": true,
+  "2027-01-26_board": false,
+  "2026-12-26_DE": true,
+  "2026-12-26_board": false,
+  "2027-01-18_board_mlk": true,
+  "2027-01-18_IN": false
+ },
+ "weekdays": {
+  "2027-01-22": "Friday",
+  "2027-01-25": "Monday",
+  "2027-01-26": "Tuesday",
+  "2027-01-27": "Wednesday"
+ },
+ "plus_from_2027_01_25": {
+  "india": "2027-01-27",
+  "board": "2027-01-26"
+ },
+ "cascade_in": {
+  "a_due_after": "2027-01-25",
+  "a_wd_move": 1,
+  "b_due_after_india": "2027-01-27",
+  "b_due_after_board": "2027-01-26"
+ },
+ "own_add": {
+  "2027_01_28_weekday": "Thursday",
+  "board_off_2027_01_28": true,
+  "india_work_2027_01_28": true
+ },
+ "project_only_holiday": {
+  "IN": {
+   "date": "2027-01-26",
+   "weekday": "Tuesday",
+   "name": "Republic Day",
+   "country_off": true,
+   "board_workday": true
+  },
+  "CZ": {
+   "date": "2026-12-24",
+   "weekday": "Thursday",
+   "name": "Christmas Eve",
+   "country_off": true,
+   "board_workday": true
+  }
+ },
+ "gantt_window": {
+  "start": "2027-01-18",
+  "cells": 12,
+  "last": "2027-01-29"
+ },
+ "gantt_shading": {
+  "india_cols": [
+   5,
+   6,
+   8
+  ],
+  "board_cols": [
+   0,
+   5,
+   6
+  ]
+ }
+}

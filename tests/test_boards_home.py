@@ -190,11 +190,25 @@ def test_TC_2203_no_label_is_the_base_frame(tmp_path):
                 assert text.plain == painter.plain, (mode, w)
                 assert (text.plain.split(chr(10))[0]
                         == want[f"{mode}@{w}"]["plain"].split(chr(10))[0]), (mode, w)
+            elif mode == "setup":
+                # batch 2026-12-11-batch-01 incC1 re-baseline: Setup gains its calendar
+                # section and the header names it (LLR-5401.1/.2), on purpose. Same claim
+                # as above: render_view adds nothing to the shipped painter, and the
+                # captured header is a prefix of today's (` · calendar` is appended).
+                painter = views.render_setup(None, b, width=w, height=40)
+                assert text.plain == painter.plain, (mode, w)
+                old_head = want[f"{mode}@{w}"]["plain"].split(chr(10))[0].rstrip()
+                assert text.plain.split(chr(10))[0].startswith(old_head), (mode, w)
             else:
                 assert text.plain == want[f"{mode}@{w}"]["plain"], (mode, w)
             first = text.split("\n")[0]
-            assert [[first.plain[s.start:s.end], str(s.style)] for s in first.spans] \
-                == want[f"{mode}@{w}"]["row0_spans"], (mode, w)
+            got = [[first.plain[s.start:s.end], str(s.style)] for s in first.spans]
+            if mode == "setup":    # incC1: the same spans and styles, ` · calendar` appended
+                old_spans = want[f"{mode}@{w}"]["row0_spans"]
+                assert [st for _, st in got] == [st for _, st in old_spans], (mode, w)
+                assert all(g.startswith(o.rstrip()) for (g, _), (o, _) in zip(got, old_spans)), (mode, w)
+            else:
+                assert got == want[f"{mode}@{w}"]["row0_spans"], (mode, w)
 
 
 def test_TC_2203_the_presentation_takes_no_chip(tmp_path):
