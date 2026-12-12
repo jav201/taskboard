@@ -5,7 +5,8 @@ into a board as a task (`dump_note`); since incD2 a note can also be appended to
 an existing task (`append_note`, R-E1-8), and `alt+u` undoes the newest dump or
 append (`undo_dump` / `undo_append`, R-E1-9). The store (`inbox.json`, beside the
 registry) holds the pad text, the dumped entries for 7 days (each undo's record),
-and the one-time divider-notice flag.
+the one-time divider-notice flag and, since incD3, the first date each waiting
+note's `wait` line was seen (R-E1-14).
 It mirrors `people.Directory`: never raising on load, written atomically under
 its lock as a read-modify-write so another taskboard's pad change is never
 written over (R0-10), an unreadable file copied aside first (P-S-3), and every
@@ -28,7 +29,7 @@ import re
 import shutil
 import stat
 from dataclasses import asdict
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import NamedTuple
 
@@ -60,6 +61,14 @@ ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 #: the longest token that still counts as a URL (R-E1-6, LLR-5504.2).
 URL_MAX_CHARS = 2000
+
+#: The tokeniser of a wait line's rest (I-D3-1, R-E1-11): the shipped
+#: `suggest.WORD_RE`, mirrored here because this module never imports `suggest`
+#: (ARCH-8). `wait_of` takes the first token that starts with `@` as `<who>`.
+WAIT_WORD_RE = re.compile(r"@[a-z0-9]+(?:[._\-][a-z0-9]+)*|[a-z0-9]+")
+
+#: The first-seen store's most entries (R-E1-14, LLR-5524.8): more reads as none.
+WAIT_SEEN_MAX = 1000
 
 #: The record's keys in their written order (LLR-4407.3, I-D2-1, R-E3-3): the
 #: shipped eight, then the batch's optional `urls`, `appended` and
@@ -200,6 +209,62 @@ def image_name(line: str) -> str | None:
         return None
     name = s[5:]
     return name if _image_ok(name) else None
+
+
+def wait_target(line: str) -> str | None:
+    """The rest of a wait line, or None (R-E1-11, R-E1-35, LLR-5521.1,
+    LLR-5521.5, LLR-5521.6): leading spaces ignored, then `wait` in any case
+    followed immediately by exactly one space or one colon; the rest has its
+    control characters removed and its outer whitespace stripped. A bare
+    `wait ` is a wait line whose rest is empty; `waiting`, `wait,@maria`, a
+    tab after `wait` and a bare `wait` are not."""
+    body = strip_controls(line).lstrip(" ")
+    if len(body) < 5 or body[:4].lower() != "wait" or body[4] not in " :":
+        return None
+    return strip_controls(body[5:]).strip()
+
+
+def wait_of(text: str) -> tuple[str, str] | None:
+    """The note's first wait line and its `<who>`, or None (I-D3-1, HLR-5521,
+    LLR-5521.1–.6): the line as the `<wait key>` holds it (leading spaces and
+    control characters removed) and the first `@handle` of its rest, else the
+    rest itself. A second wait line is not read (LLR-5521.4)."""
+    for line in text.split("\n"):
+        rest = wait_target(line)
+        if rest is None:
+            continue
+        cleaned = strip_controls(line).lstrip(" ")
+        who = rest
+        for word in WAIT_WORD_RE.findall(rest):
+            if word.startswith("@"):
+                who = word
+                break
+        return cleaned, who
+    return None
+
+
+def wait_key(text: str) -> str | None:
+    """The note's `<wait key>`, or None when it does not wait (I-D3-2,
+    LLR-5524.2, LLR-5524.4): the title line, a newline, then `wait_of`'s
+    cleaned wait line. The one builder `_paint` and `write_pad` both call, so
+    two notes with the same title line and wait line share one key
+    (E3-incD3-6)."""
+    pair = wait_of(text)
+    if pair is None:
+        return None
+    return f"{note_task(text).title}\n{pair[0]}"
+
+
+def wait_since_label(first_seen: date, today: date) -> str:
+    """The `since <Mon D> (<N> day|days)` label (I-D3-2, E3-incD3-3,
+    E3-incD3-8): `<Mon D>` from the app's locale-free `views.GRID_MONTHS`;
+    `<N>` the whole days; a `first_seen` after `today` reads as today
+    (LLR-5524.1, LLR-5524.3, LLR-5524.10, R-E1-38)."""
+    if first_seen > today:
+        first_seen = today
+    days = (today - first_seen).days
+    return (f"since {views.GRID_MONTHS[first_seen.month - 1]} {first_seen.day} "
+            f"({days} day{'' if days == 1 else 's'})")
 
 
 def is_divider(line: str) -> bool:
@@ -452,7 +517,11 @@ def entry_for(outcome: DumpOutcome, note: str, board_path: Path, now: datetime) 
     """The dumped entry G-V passes to `Inbox.write_pad(record=…)`, in the
     LLR-4407.3 key order (P-S-15). It now also carries `kind` `"dump"`, and the
     optional `urls` key carries the links the filing wrote into the task, written
-    only when it wrote some (R-E3-3, LLR-5506.3)."""
+    only when it wrote some (R-E3-3, LLR-5506.3). A waiting note's filing also
+    keeps the pre-filing `blocked` state as `blocked_before`, `False` for the
+    task it creates (R-E3-4, LLR-5526.1); a plain note's record keeps the
+    shipped keys, so a record written before the field still reads.
+    """
     entry = {
         "at": models.stamp(now),
         "kind": "dump",
@@ -466,6 +535,8 @@ def entry_for(outcome: DumpOutcome, note: str, board_path: Path, now: datetime) 
     }
     if outcome.task.urls:
         entry["urls"] = list(outcome.task.urls)
+    if wait_of(note) is not None:
+        entry["blocked_before"] = False
     return entry
 
 
@@ -536,6 +607,7 @@ class Inbox:
         self.dumped: list[dict] = []
         self.pending: list[tuple[str, dict]] = []
         self.divider_notice = False
+        self.wait_seen: dict[str, str] = {}
         self.load_report: dict = {}
         self._stamp: tuple[int, int] | None = None
 
@@ -543,6 +615,7 @@ class Inbox:
         self.pad = state["pad"]
         self.dumped = list(state["dumped"])
         self.divider_notice = state["divider_notice"]
+        self.wait_seen = dict(state.get("wait_seen") or {})
 
     # -- reading -------------------------------------------------------------
     @staticmethod
@@ -647,8 +720,20 @@ class Inbox:
             return None
         dumped = [e for e in (Inbox._entry(item) for item in raw.get("dumped", []))
                   if e is not None]
+        wait_seen: dict[str, str] = {}
+        seen_raw = raw.get("wait_seen")
+        if isinstance(seen_raw, dict) and len(seen_raw) <= WAIT_SEEN_MAX:
+            for key, value in seen_raw.items():
+                if not isinstance(key, str) or not isinstance(value, str):
+                    continue
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    continue
+                wait_seen[key] = value
         return {"pad": raw.get("pad", ""), "dumped": dumped,
-                "divider_notice": raw.get("divider_notice") is True}
+                "divider_notice": raw.get("divider_notice") is True,
+                "wait_seen": wait_seen}
 
     @staticmethod
     def _too_big(path: Path) -> bool:
@@ -739,7 +824,8 @@ class Inbox:
         """The store text: `version`, `pad`, `dumped` (each entry in DUMPED key
         order, with the keys the entry holds, so an append record survives a
         close and a reopen with its `kind`, `urls`, `appended` and
-        `blocked_before` — LLR-5514.4), then `divider_notice` only when true."""
+        `blocked_before` — LLR-5514.4), then `divider_notice` only when true,
+        then `wait_seen` only when it holds an entry (I-D3-2, LLR-5524.9)."""
         data = {
             "version": 1,
             "pad": state["pad"],
@@ -747,6 +833,9 @@ class Inbox:
         }
         if state["divider_notice"]:
             data["divider_notice"] = True
+        wait_seen = state.get("wait_seen") or {}
+        if wait_seen:
+            data["wait_seen"] = dict(wait_seen)
         return json.dumps(data, indent=2, ensure_ascii=False)
 
     def _commit(self, change):
@@ -770,7 +859,8 @@ class Inbox:
                                   "copied aside, so it was not written")
             base = dict(fresh) if fresh is not None else {
                 "pad": self.pad, "dumped": list(self.dumped),
-                "divider_notice": self.divider_notice}
+                "divider_notice": self.divider_notice,
+                "wait_seen": dict(self.wait_seen)}
             changed = fresh is not None and before != self._stamp
             new = change(base, changed)
             new["dumped"] = prune_dumped(new["dumped"], datetime.now())
@@ -827,6 +917,17 @@ class Inbox:
             base["pad"] = written
             base["dumped"] = d
             base["divider_notice"] = base["divider_notice"] or self.divider_notice
+            # the first-seen map is read from the pad this write leaves (the
+            # union included): today for each waiting note's new key, and no
+            # entry for a key no waiting note still holds (LLR-5524.2/.4/.9).
+            keys = [key for key in (wait_key(part.text)
+                                    for part in note_parts(written) if part.is_note)
+                    if key is not None]
+            seen = {k: v for k, v in (base.get("wait_seen") or {}).items() if k in set(keys)}
+            today = datetime.now().date().isoformat()
+            for key in keys:
+                seen.setdefault(key, today)
+            base["wait_seen"] = seen
             return base
 
         try:
@@ -1126,15 +1227,20 @@ def dump_note(target: DumpTarget, project_id: str | None, new_name: str | None,
     if not target.path.exists():
         return _refuse(project_id, project_name, new_project,
                        f"{target.name}'s file is missing — nothing dumped.")
+    waits = wait_of(note) is not None
     if target.live is not None:
-        return _dump_open(target, nt, note, project_id, clean, project_name, folder)
-    return _dump_other(target, nt, note, project_id, clean, project_name, folder)
+        return _dump_open(target, nt, note, project_id, clean, project_name, folder,
+                          waits)
+    return _dump_other(target, nt, note, project_id, clean, project_name, folder,
+                       waits)
 
 
 def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | None,
-               clean_name: str | None, project_name: str, folder: Path) -> DumpOutcome:
+               clean_name: str | None, project_name: str, folder: Path,
+               waits: bool) -> DumpOutcome:
     """The dump into the open board, through `live.add_task` + the app's save path
-    (R0-8, S-a: no lock, no stamp). Both checks on both paths (P-S-9)."""
+    (R0-8, S-a: no lock, no stamp). Both checks on both paths (P-S-9). A waiting
+    note's task is created `blocked` (R-E1-15, LLR-5525.1, LLR-5525.3)."""
     live = target.live
     name = target.name
     new_project = clean_name is not None
@@ -1164,7 +1270,7 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
     else:
         pid = project_id
     task = Task(title, project_id=pid, phase=live.phases[0], notes=notes,
-                urls=list(written), images=paths, id=tid)
+                urls=list(written), images=paths, id=tid, blocked=waits)
     try:
         live.add_task(task)
     except OSError as exc:
@@ -1181,9 +1287,11 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
 
 
 def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | None,
-                clean_name: str | None, project_name: str, folder: Path) -> DumpOutcome:
+                clean_name: str | None, project_name: str, folder: Path,
+                waits: bool) -> DumpOutcome:
     """The dump into another board, `move_project`'s pattern (R1-3): fresh read
-    under the lock, stamp checks, `save_atomic`, birth record after the save."""
+    under the lock, stamp checks, `save_atomic`, birth record after the save. A
+    waiting note's task is created `blocked` (R-E1-15, LLR-5525.1)."""
     name = target.name
     path = target.path
     new_project = clean_name is not None
@@ -1228,7 +1336,7 @@ def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | N
                 pid = project_id
             task = Task(title, project_id=pid, phase=fresh.phases[0], notes=notes,
                         urls=list(written), images=paths, created=models.stamp(now),
-                        id=tid)
+                        id=tid, blocked=waits)
             fresh.tasks.append(task)
             if _file_stamp(path) != s0:
                 shutil.rmtree(fresh.image_dir(tid), ignore_errors=True)
@@ -1321,21 +1429,26 @@ def _append_open(target: DumpTarget, task_id: str, note: str,
     block = "\n".join([_separator(datetime.now()), title]
                       + (notes.split("\n") if notes else []))
     after = block if task.notes == "" else task.notes + "\n" + block
-    old_notes, old_urls, old_images = task.notes, list(task.urls), list(task.images)
+    waits = wait_of(note) is not None
+    old_notes, old_urls, old_images, old_blocked = (
+        task.notes, list(task.urls), list(task.images), task.blocked)
     task.notes = after
     task.urls = _with_urls(task, written)
     task.images = old_images + list(paths)
+    if waits:
+        task.blocked = True                  # R-E1-15, LLR-5525.2
     try:
         live.save()
     except OSError as exc:
-        task.notes, task.urls, task.images = old_notes, old_urls, old_images
+        task.notes, task.urls, task.images, task.blocked = (
+            old_notes, old_urls, old_images, old_blocked)
         _drop_copies(paths, live.image_dir(task_id))
         return _append_refusal(f"{name} could not be saved: {exc} — nothing filed.")
     project = live.project_by_id(task.project_id)
     project_name = project.name if project is not None else "no project"
     _drop_pad_copies(folder, moved, _links_ok(folder, live, task_id))
     return AppendOutcome(True, task, task.project_id or "", project_name, task.title,
-                         block, list(written), moved, missing, task.blocked, None)
+                         block, list(written), moved, missing, old_blocked, None)
 
 
 def _append_other(target: DumpTarget, task_id: str, note: str,
@@ -1371,9 +1484,13 @@ def _append_other(target: DumpTarget, task_id: str, note: str,
             block = "\n".join([_separator(datetime.now()), title]
                               + (notes.split("\n") if notes else []))
             after = block if task.notes == "" else task.notes + "\n" + block
+            waits = wait_of(note) is not None
+            old_blocked = task.blocked
             task.notes = after
             task.urls = _with_urls(task, written)
             task.images = list(task.images) + list(paths)
+            if waits:
+                task.blocked = True              # R-E1-15, LLR-5525.2
             if _file_stamp(path) != s0:
                 _drop_copies(paths, fresh.image_dir(task_id))
                 return _append_refusal(f"{name} changed while filing — nothing filed.")
@@ -1389,7 +1506,7 @@ def _append_other(target: DumpTarget, task_id: str, note: str,
     project_name = project.name if project is not None else "no project"
     _drop_pad_copies(folder, moved, _links_ok(folder, fresh, task_id))
     return AppendOutcome(True, task, task.project_id or "", project_name, task.title,
-                         block, list(written), moved, missing, task.blocked, None)
+                         block, list(written), moved, missing, old_blocked, None)
 
 
 # ---- undo ------------------------------------------------------------------
@@ -1415,6 +1532,11 @@ def _unchanged(board: Board, task: Task, entry: dict, title: str, notes: str) ->
     urls = entry.get("urls")
     if not isinstance(urls, list):
         urls = []
+    # the state the filing wrote (R-E3-4, LLR-5526.1): a record carrying
+    # `blocked_before` False for a waiting note's text expects `blocked` on; a
+    # record written before the field expects it off, as the shipped check did
+    # (R-E3-3).
+    blocked = entry.get("blocked_before") is False and wait_of(entry["text"]) is not None
     expected = Task(
         title=title,
         project_id=entry["project"],
@@ -1424,6 +1546,7 @@ def _unchanged(board: Board, task: Task, entry: dict, title: str, notes: str) ->
         images=[str((board.image_dir(entry["task"]) / n).resolve()) for n in entry["images"]],
         id=entry["task"],
         created=task.created,
+        blocked=blocked,
     )
     return asdict(task) == asdict(expected)
 
