@@ -2,31 +2,36 @@
 
 Requirements: `01-requirements.md` (US-5502 · HLR-5511..5515 · LLR-5511.1–5515.1 · AT-5511..5516).
 
-Tests: `tests/test_capture_send.py` (every TC — layer 0 over `taskboard.suggest`, `taskboard.app`'s
-`rail_rows`/`hit_text` and `taskboard.inbox`'s `append_note`/`undo_append`/`Inbox._entry`, plus the
-key-driven TCs through Textual's pilot) and `tests/test_capture_send_app.py` (the six black-box
+Tests: `tests/test_capture_append.py` (every TC — layer 0 over `taskboard.suggest`'s
+`corpus`/`suggest`, `taskboard.app`'s `hit_text`/`rail_rows`/`capture_head` and
+`taskboard.inbox`'s `append_note`/`append_entry_for`/`undo_append`/`Inbox._entry`, plus the
+key-driven TCs through Textual's pilot) and `tests/test_capture_append_app.py` (the six black-box
 ATs, real keys on `TaskboardApp`).
 
-Every score, row, notice, count and date is read from `incD2/examples/examples.json` (produced by
-`examples/compute_examples.py`); none is retyped and none is counted by hand. TODAY is the
-requirements' fixed Friday 2026-12-11, a key of `examples.json`.
+Every score, row, notice, count, notes text, image name and date is read from
+`incD2/examples/examples.json` (produced by `examples/compute_examples.py`); none is retyped and
+none is counted by hand. TODAY is the requirements' fixed Friday 2026-12-11, a key of
+`examples.json`, frozen through the `models.date` / `inbox.datetime` / `app.datetime` seams.
 
 The fixtures the cases build are the two boards of `examples.json` `fixture` (`Trabajo`, `Casa`,
-six projects, thirteen tasks) plus the small one-board fixtures of `weights_case`, `tie_case`,
-`open_only`, `task_tie_case`, `standalone_case`, `orphan_case` and `hostile_id`. The pilot cases
-write the two-board fixture under `tmp_path` through a `build_d2(home)` helper modelled on
-`tests/capture_fixture.build_f` (registry, `inbox.json`, `inbox-images/`, `people.json`,
-`marks.json`), so a score quoted here is the one the same boards produce at layer 0.
+six projects, thirteen tasks) plus the one-board fixtures of `weights_case`, `tie_case`,
+`open_only`, `task_tie_case`, `standalone_case`, `orphan_case` and `hostile_id`. Both files build
+the two boards **from `examples.json`'s own `fixture` key** (projects, tasks, ids, phases, paths),
+and the pilot writes them as the app's registry under `tmp_path` with `inbox.json`,
+`inbox-images/`, `people.json`, `marks.json` and `boards.json`, so a score quoted here is the one
+the same boards produce at layer 0. The self-check that each fixture reproduces the examples'
+rows (through `compute_examples.py`'s own mirror over the same boards) was run before the
+hand-back; it does.
 
-Layer split: `suggest.corpus`/`suggest.suggest`/`options`, `app.rail_rows`/`app.hit_text`,
-`inbox.append_note`/`undo_append`, `Inbox._entry` and `Inbox.last_dump` are tested at layer 0; the
-keys (`alt+o`, `alt+d`, `alt+u`, `esc`, `n`), the toasts and the board files are app behaviour
-driven through the pilot. Both layers of TCs live in `tests/test_capture_send.py`; the six ATs
-live in `tests/test_capture_send_app.py`. The seams are reached LAZILY inside each test body
-(`importlib.import_module` + `getattr`), so both files collect on the base tree: a test of a name
-the base does not have (`append_note`, `undo_append`, `Doc.task_id`) SKIPs with a message there,
-and every test whose behaviour exists on base fails RED (base builds no task document, so the task
-rows are absent and no `alt+d` appends).
+Layer split: `suggest.corpus`/`suggest.suggest`, `app.hit_text`/`app.rail_rows`,
+`inbox.append_note`/`append_entry_for`/`undo_append`, `Inbox._entry` and `Inbox.last_dump` are
+tested at layer 0; the keys (`alt+o`, `alt+d`, `alt+u`, `esc`, `n`, `alt+a`, `space`, `d`), the
+toasts and the board files are app behaviour driven through the pilot. Both layers of TCs live in
+`tests/test_capture_append.py`; the six ATs live in `tests/test_capture_append_app.py`. The seams
+are reached LAZILY inside each test body (`importlib.import_module` + `getattr`), so both files
+collect on the base tree and each test fails RED on its own there — with a message naming the
+missing name (`append_note`, `append_entry_for`, `undo_append`, `Doc.kind`, `Doc.task_title`) or
+with an assertion where the base behaves differently.
 
 ## HLR rows — the acceptance test each high-level requirement is verified by
 
@@ -156,135 +161,101 @@ rows are absent and no `alt+d` appends).
 
 ## Notes on how the tests reach the behaviour
 
-- **The hits (TC-5741 … TC-5747, TC-5769)** are layer 0. Each builds the fixture's boards as
-  stand-ins that carry only the attributes `suggest.corpus` reads (`board.projects`,
-  `board.tasks`, `board.phases`, `board.path`; `project.archived/id/name/color`;
-  `task.project_id/archived/phase/title/notes/milestone/mark/id`), calls the corpus for the
-  boards and `suggest(note, corpus)`, and asserts the hits' `kind`/`title`/`project`/`score`/`why`
-  against `examples.json`. The rows are asserted by passing those hits to
-  `taskboard.app.rail_rows` as `RailNote`s, at the rail's width (48, `app.py:1779`) — the plain
-  text a reader sees.
-- **Two corpora (R-E3-8).** The project documents keep the shipped rules and their own idf, so the
-  shipped project scores and the shipped suggester tests hold; the task documents are scored
-  against the task corpus alone. TC-5741…TC-5747 assert scores from both halves of the one merged
-  list, and the layer-0 case also asserts that the project half equals the shipped scorer on the
-  same boards (`examples.json` `project_half.shipped_numbers_hold`).
-- **The task row is asserted whole.** R-E1-26 rules the confidence cue after `<project>`, so
-  `"  → add to: Arreglar el login · Portal cliente ▰▰▰"` is the expected row, not a prefix; a
-  project row (`Portal cliente · Trabajo ▰▰▰`) is unchanged. The cue comes from `bars` of the
-  hit's rounded score, read from `examples.json`.
-- **The standalone task (TC-5741, TC-5746)** is the one-board fixture of `standalone_case`: a
-  project `Taller` and one task whose `project_id` is None. Its document carries an empty project
-  name, so the row's `<project>` is the text `no project`. The board's project scores 0 and the
-  task 0.9428. `orphan_case` adds a task whose `project_id` names no project (`p-ghost`): it is a
-  standalone document too, and TC-5741 asserts both (E3-incD2-22).
-- **The hostile id (TC-5769)** builds `hostile_id`: three tasks of one project, one with a clean id
-  and two with the ids `123` and `../../escaped`. The corpus holds one task document
-  (`hostile_id.task_titles`), the rail offers `Inbox` and `Widget delta` and neither bad task, and
-  `ID_RE.fullmatch` refuses both ids. TC-5764's last arm builds a review row for the task with the
-  escaping id and asserts the append refuses it before any `image_dir` use, so no folder is
-  created outside `images/<task id>/`.
-- **The transport of a task hit (TC-5748, TC-5750, TC-5757, TC-5760, TC-5761, TC-5764) is the
-  pilot**: the app is started on the fixture's registry (`build_d2`), `n` opens the capture view,
-  the pad text is set as a paste would (`tests/capture_fixture.set_pad`), the cursor moved into the
-  note, then the real keys are pressed. `alt+o` is posted with its character (`post_key(pilot,
-  "alt+o", "o")`, `tests/capture_fixture.py:331-341`) because a priority binding of a printable
-  key cannot be shown by the pilot's `press` alone.
-- **The appended text (TC-5749, TC-5756)** is asserted as the task's `notes` after the call, read
-  from the open in-memory board and from the board file (`examples.json` `append.notes_after`,
-  `append_controls.block`). The block leaves a URL-only line out only when every URL it holds was
-  written and keeps a URL that sits inside a sentence (R-E1-6, which R-E1-8 imports; incD1's
-  LLR-5507.3); `append_urls.lines_kept` and `url_cap.block_keeps_fifty_first_line` are the same
-  fact. `append_empty` is the empty-notes case (the block alone) and `tail_case` the notes' tail,
-  which the append never strips and the undo puts back.
-- **The images (TC-5751, TC-5759)** are asserted by name and by parent folder, never by an
-  absolute path: the entry's `Path(...).name` is `api.png` and its parent is the board's
-  `images/<task id>/` (`append_images.image_after_suffix`), and the file exists with the pad copy's
-  bytes (`append_images.file_exists`). The pad's file is written by the test into `inbox-images/`
-  before the append. `existing_folder` is the same task's folder already holding an `api.png` of
-  its own: the copies become `api (2).png` and `api (3).png` and the old file's bytes are
-  untouched (R-E3-7).
-- **The URL cap (TC-5753)** builds a 51-line note in the test (not by 51 keypresses) and asserts
-  `note_urls`' 51, the task's `urls` length (`url_cap.added` = 50), that the 51st is absent from
-  them, and that its line stays in the block.
+- **The hits (TC-5741 … TC-5747, TC-5769)** are layer 0. Each builds the fixture's board from
+  `examples.json` `fixture` (or, for the small cases, from the same plain records the example
+  script built), calls `suggest.corpus(lanes, {})` and `suggest(note, corpus)`, and asserts the
+  hits' `kind`/`task_title`/`project_name`/`score` against `examples.json`. A task's row is
+  asserted through `app.hit_text(hit).plain` — the whole row, cue included (R-E1-26).
+- **Two corpora (R-E3-8).** The project half keeps the shipped rules and its own idf; the task
+  half is scored against the task corpus alone. Every row asserted here comes from the one merged
+  list, and the project rows the cases assert (`task_beats_project.hits[1].row`,
+  `tie_case.rows[0]`, the `or` row) are the shipped project rows, unmoved.
+- **The uncut list (`tie_case.all_scores`, `cap_case.at_or_above_low`).** `suggest` keeps
+  `MAX_HITS` hits; the cases that need the list *before* the cut set the module's `MAX_HITS` to
+  the example's own row count for that call (a test seam, not a product edit) and compare the
+  full list, then restore it and compare the capped list. That is how the examples' `all_scores`
+  was computed by the script too.
+- **The rail rows.** The rail paints a row inside its 48 cells and cuts what does not fit with the
+  shipped truncation; `painted()` applies the shipped cursor mark (`▌`) and that truncation to the
+  example's row with Rich itself — never by counting cells here. So
+  `  → add to: Pipeline nocturno · Ingest de datos ▰▰▰`, longer than the rail, is asserted as the
+  rail actually paints it, while `hit_text` asserts the whole row with no truncation.
+- **The appended text (TC-5749, TC-5756, AT-5511)** is asserted as the task's `notes` read back
+  from the board file after the call. `append_empty` is the empty-notes case (the block alone) and
+  `tail_case` the notes' tail, which the append never strips and the undo puts back.
+- **The images (TC-5751, TC-5759, TC-5767)** are asserted by name and by parent folder relative to
+  the board's own folder, never by an absolute path: the entry's path relative to the board's
+  parent is `append_images.image_after_suffix` (`images/t-pipeline-nocturno/api.png`), the file
+  holds the pad copy's bytes, and a folder already holding `api.png` gives `api (2).png` then
+  `api (3).png` with the old file's bytes untouched (R-E3-7). The pad's file is written by the
+  test into the pad's images folder before the append.
+- **The URL cap (TC-5753)** builds the 51-line note from the example's own block lines and its
+  `fifty_first` URL (the other 50 are the same URL with the number substituted), then asserts
+  `note_urls`' 51, the task's 50, the 51st absent and its line still in the block.
 - **The undo (TC-5758 … TC-5763)** is driven at layer 0 over `inbox.undo_append` for the removal
   itself (the notes, the urls, the images, `blocked_before`), and through the pilot for the
   notice's text and the note's return to the pad. TC-5762 edits the task's notes out of band
-  (`undo.edited_notes`) before `alt+u`; TC-5763 writes a store whose newest entry is malformed —
-  `"kind": 7`, an `images` name that fails the rule, or an append record whose `appended.block` is
-  empty — and asserts `Inbox.last_dump` skips it and `alt+u` reads `Nothing to undo.`, while a
-  shipped eight-key record still loads and undoes.
-- **The gone target (TC-5764)** is a task on the other board (`Casa`): the test rewrites Casa's
-  board file without `Ruedas de invierno` (then with it archived, then in `Done`) and asserts the
-  toast (`notices.gone`, `other_board.done_notice`), the note still in the pad, and the file's
-  bytes unchanged. A task on the OPEN board cannot be deleted out of band — the app holds that
-  board in memory (`app.board`) — so the case is built on the other board, where the append reads
-  the file (`_dump_other`'s shape, `inbox.py:915-978`). Its last arm is the id outside the rule
-  (`hostile_id`).
-- **The task tie (TC-5743)** builds two one-board fixtures in `task_tie_case`, each with one
-  filler task whose 400 distinct words swell the project's document so the task documents are the
-  hits: in the first the titles `Widget Zulu` and `widget Alfa` tie at 0.3027 and the case-folded
-  title puts `widget Alfa` first (the raw titles sort the other way); in the second the two
-  `Widget gamma` tasks tie at 0.3536 and the ids decide, `t-g1` before `t-g2`, while their board
-  positions are 1 and 0.
-- **The singular counters (TC-5755)** are layer 0 over the toast text only: `single_counts` is the
-  note `Revisar el DNS` with a URL-only second line (one line, one link), `portal_append` the
-  three-line note whose third line is URL-only (two lines, one link), and `standalone_append` a
-  standalone target (`no project` in the toast and in the record).
-- **The undo's images (TC-5767)** are checked twice: at layer 0 the case calls
-  `inbox._images_back` over a `tmp_path` tree with a real `api.png` and asserts the pad copy and
-  the board copy's absence (`undo_images`), and the pilot case (AT-5513) asserts the same through
-  `alt+u`.
-- **The undo of a gone task (TC-5768)** deletes the task from the other board's file after the
-  append and presses `alt+u`: the toast is `notices.undo_gone`, the note is back in the pad and
-  the file's bytes are unchanged.
-- **The append's failure notices (TC-5765)** are layer 0: the test patches the board's
-  `save_atomic` (the image copy, the file read, a second stamp change) to raise `OSError("disk
-  full")` and asserts the texts of `notices.save_failed`/`image_failed`/`unreadable`/
-  `changed_while_filing`/`outer_os_error`, the note still in the pad, the target's notes, urls and
-  images as they were, no copied image left behind and no board write; the open-board arm fails
-  `live.save()` and asserts the in-memory task is rolled back too.
-- **The missing image (TC-5770)** is layer 0: the note names `gone.png`, the pad's folder does not
-  hold it; the append succeeds, the block keeps the `img: gone.png` line, the task's `images` gains
-  nothing, and the `1 image(s) not found: gone.png` notice is shown beside the append's toast.
-- **The review list's `d` (TC-5766)** is the pilot: `alt+a`, `space` on both rows, `d`; the
-  notes and the `urls` are asserted against `append.notes_after` and `append_urls.urls`, the
-  board still holds seven tasks, and the documents are rebuilt once (`_append` forwards
-  `dump_part`'s `rebuild` flag, E3-incD2-17).
-- **The clock** is frozen at BOTH modules the append reads: `inbox.datetime` (the separator's
-  `<Mon D>` and the store's prune, `inbox.py:588`, `:686`) and `app_module.datetime` (the record's
-  `at`), each with the `monkeypatch.setattr(module, "datetime", _Now)` pattern of
-  `tests/test_startup_backdrop.py:36-60`, so the separator is `Dec 11` (`examples.json`
-  `separator`) and the record is not pruned in the same run (E3-incD2-13); `suggest` reads no
-  clock.
-- **The example ids with `—`** are facts the script does not compute because they involve a board
-  write the case makes itself (the task count 7 → 8, the new task's title, the shipped dump's
-  toast, the head's `1 board not read`, the note count 11 → 10, the note back in the pad); each is
-  asserted from the file the case writes, not typed as an expectation table. `append.block_lines`
-  and `append.toast_lines` are the one count that is read, never typed.
+  (`undo.edited_notes`) before `alt+u`; TC-5763 reads a malformed store (`"kind": 7`, an image
+  name that fails the rule, an empty `appended.block`) and asserts `Inbox.last_dump` returns
+  nothing, `alt+u` reads `Nothing to undo.` and the boards are byte-identical, while a shipped
+  eight-key record and a real append record are accepted.
+- **The gone target (TC-5764)** builds the three variants on the `Casa` board's file (deleted,
+  archived, moved to `Done`), after the rail was built, and asserts the refusal, the note still in
+  the pad and the file's bytes unchanged; its last arm is the id outside the rule, refused before
+  any `images/<task id>/` use. A task on the OPEN board cannot be deleted out of band — the app
+  holds that board in memory — so the file variants are built on the other board.
+- **The failure notices (TC-5765)** are layer 0 with the shipped seams: the other board's
+  `Board.save_atomic` raising `OSError("disk full")`, `shutil.copy2`/`copyfile` raising, an
+  unreadable file, a racing `peek_board` that changes the file right after the fresh read, and a
+  `file_lock` that raises (the escaped `OSError`). Each asserts the example's text, the target's
+  notes/urls/images and the file's bytes unchanged, no copied image left behind; the open-board
+  arm fails `Board.save` and asserts the in-memory task is rolled back too.
+- **The review list's `d` (TC-5766, AT-5516)** is the pilot: `alt+a`, both rows checked (`space`
+  only where a row opened unchecked), `d`; the notes and the `urls` are asserted against
+  `append.notes_after` and `append_urls.urls`, the board still holds seven tasks, and the notice
+  is the shipped `Dumped <k> of <n> checked`.
+- **The singular counters (TC-5755)** are app-side (the toast is `_append`'s): the append (3
+  lines, 0 links), the URL note (2, 2), the URL-only third line (2, 1), a 1/1 block and a
+  standalone target (`no project`). The 1/1 block is built from the task's own title and one URL —
+  the example's `single_counts` note names no task, so it would open the name field instead.
+- **The ATs' clock** is frozen at both modules an append reads — `inbox.datetime` (the
+  separator's `<Mon D>`) and `app.datetime` (the record's `at`) — so the separator is `Dec 11`
+  (`examples.json` `separator`).
+- **The app-side "edited since" arm (AT-5513/1, third arm)** edits the OPEN board's in-memory
+  task: the app holds that board as its own object, so the file is not what an undo sees. The
+  deleted-task arm edits both the file and the app's copy, then asserts the file's bytes are
+  unchanged by the undo.
 
 ## Open gaps
 
-- GREEN was not run here: this tree is the batch's base and the slice lands in other worktrees
-  (G1 `suggest.py`, G2 `inbox.py`, G3 `app.py`). The layer-0 expectations were checked against the
-  shipped scorer through `compute_examples.py`'s self-check — its project half equals
-  `taskboard.suggest` row for row on the same boards (`project_half`), and its task half is this
-  increment's own mirror — never against the real append.
-- The existing tests that pin a project-only document set are re-baselined by the implementers, not
-  amended requirements: `tests/test_suggest.py:193` (`len(corpus.docs) == 3`) and `:478`
-  (`== 4`), `:439-449` (the documents' project names), `tests/test_capture_view.py:731-743`
-  (`hit_text`'s paint of a project hit). R-E3-8 keeps every shipped project SCORE where it was, so
-  the score assertions of `tests/test_suggest.py:226`, `:249`, `:302-306` and `:315` hold as they
-  stand — but each must be re-read against the merged list, because a task document can now be a
-  hit above or beside the project the row names. `tests/capture_fixture.py`'s fixture F holds six
-  open tasks that belong to a project (a1–a6; a7 is standalone, a8 archived) and three on
-  `Course`, so every `corpus.docs` count taken over F changes.
-- **The record's re-baselines (R-E3-3, R-E3-5).** The shipped eight-key shape is now read
-  leniently, so these go from "exactly eight keys" to "the eight keys, plus the batch's optional
-  ones when present", and the gone-task undo wording is incD2's: `tests/test_inbox_store.py:773-793`
-  (TC-4583, the eight fields in order), `:915-930` (TC-4590, a bad entry skipped),
-  `tests/capture_fixture.py:268-272` (`fx.entry`), and `tests/test_capture_view.py:1694-1707`
-  (TC-4549, `… is no longer on Course: the note is back in the pad.` → `… is gone — the note is
-  back in the pad.`). The old eight-key records must still load and undo, which TC-5763 asserts.
-- `tests/test_suggest.py`'s tokeniser tests (`fold`, `stem`, `words`) are untouched by this
-  increment and stay GREEN.
+- **RED on the base tree, and why.** Every TC in `tests/test_capture_append.py` is RED on the base
+  tree: the base builds no task document (`Doc` has no `kind`/`task_id`/`task_title`, so no `→`
+  row names a task) and `inbox.append_note`, `inbox.append_entry_for` and `inbox.undo_append` do
+  not exist. The RED of `test_TC_5745_an_unreadable_board_is_left_out` is the task half (the base
+  skips the missing board, but offers no task); its unreadable-board rule itself is the shipped
+  one. In `tests/test_capture_append_app.py`, AT-5511, AT-5512, AT-5513 and AT-5514 are RED for
+  the same reason (the base dumps a new task where this increment appends) and so is AT-5516;
+  **AT-5515 passes on the base tree by design** — its project arm is the shipped dump path
+  (`Dumped → Huerta · Casa`, six tasks to seven) and its loose arm the shipped `+ new project`
+  name field, which this increment must leave byte for byte; its RED is the *NC*, not the base.
+- **A pin inside TC-5763.** The `images: ["../x.png"]` arm is the shipped image-name rule and
+  passes on the base; it is kept because LLR-5514.6's threshold names it beside the arms the base
+  fails (`"kind": 7`, an empty `appended.block`).
+- **TC-5757 passes on the base tree by design**: a project option keeps the shipped dump path
+  (`Dumped → Huerta · Casa`, six tasks to seven), which this increment must leave alone; its RED is
+  the *NC* (branching a project hit into the append). AT-5515's first arm is the same pin.
+- **GREEN was not run here**: this tree is the batch's base and the slice lands in other
+  worktrees (G1 `suggest.py`, G2 `inbox.py`, G3 `app.py`). No expected value was taken from an
+  implementation; each is from `examples.json`, whose fixtures these tests rebuild and whose rows
+  the example script's own mirror reproduces on them.
+- **Seams an implementation must keep for TC-5765.** The failure arms drive the shipped seams
+  (`Board.save_atomic`/`Board.save`, `shutil.copy2`/`copyfile`, `boards.peek_board` /
+  `inbox.peek_board`, `inbox.file_lock`). If the append closes its read through a different name,
+  the "changed while filing" arm fails with `state["done"]` false — a seam gap for the
+  implementer, not a wrong expected value.
+- **Re-baselined shipped tests** (implementers', not amended requirements): `tests/test_suggest.py`
+  `corpus.docs` counts and the documents' project names, `tests/test_capture_view.py`'s `hit_text`
+  paint and the gone-task undo wording (TC-4549 → `<title> is gone — the note is back in the
+  pad.`), `tests/test_inbox_store.py`'s eight-key record shape (TC-4583, TC-4590) and
+  `tests/capture_fixture.py`'s `fx.entry`. R-E3-8 keeps every shipped project SCORE where it was,
+  but each test that counts documents must be re-read against the merged list.
