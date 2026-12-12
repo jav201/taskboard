@@ -1365,6 +1365,7 @@ class RailNote(NamedTuple):
     options: list | None
     chosen: object | None
     hits: list
+    links: int
 
 
 class ReviewRow(NamedTuple):
@@ -1424,8 +1425,9 @@ def capture_hint() -> Text:
 
 def rail_rows(notes, cur, width, wide, dumped) -> Text:
     """The suggestion rail as Rich `Text` rows (Inc K, LLR-4401.8, LLR-4403.15,
-    LLR-4405.13, LLR-4408.9, LLR-4409.4): one title / `→` / reason block per
-    note (only the cursor's note when narrow), the `or` line on the cursor's
+    LLR-4405.13, LLR-4408.9, LLR-4409.4, LLR-5505.1–.3): one title / `→` /
+    reason block per note (only the cursor's note when narrow), the note's link
+    count between its title and its image count, the `or` line on the cursor's
     note, a spacer per note when wide, and the `✓ dumped` line last."""
     out = Text()
     if not notes:
@@ -1445,6 +1447,13 @@ def rail_rows(notes, cur, width, wide, dumped) -> Text:
         r.append(p, HEX["accent"] if is_cur else None)
         r.append(f"{k} ", f"b {HEX['accent']}" if is_cur else HEX["dim"])
         r.append(note.title, f"b {HEX['ink']}" if is_cur else HEX["hd"])
+        if note.links:
+            if note.links == 1:
+                r.append("  ↗ 1 link", HEX["amber"])
+            elif note.links <= 99:
+                r.append(f"  ↗ {note.links} links", HEX["amber"])
+            else:
+                r.append("  ↗ 99+ links", HEX["amber"])
         if note.images:
             r.append(f"  ▣ {note.images}", HEX["amber"])
         r.truncate(width, overflow="ellipsis")
@@ -1771,7 +1780,8 @@ class CaptureView(Screen[None]):
             opts = self.options_for(p.text)
             nt = note_task(p.text)
             rail_notes.append(RailNote(nt.title, len(nt.images), opts,
-                                       self.chosen(p.text), self._hits[p.text]))
+                                       self.chosen(p.text), self._hits[p.text],
+                                       len(nt.urls)))
         dumped = len(prune_dumped(self.app.inbox.dumped, datetime.now()))
         self.query_one("#cap-head", Static).update(
             capture_head(note_count(pad.text), self.unread, w - 2))
