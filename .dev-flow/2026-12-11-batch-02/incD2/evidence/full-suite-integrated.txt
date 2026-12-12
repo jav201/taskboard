@@ -1,0 +1,10 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+0e0d9eb dev-flow(batch-04 E4 incD2): merge the integration test pass
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_capture_view.py::test_TC_4517_the_choice_is_the_options_identity_shared_with_the_review
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+6 failed, 4750 passed, 39 skipped in 1390.38s (0:23:10)

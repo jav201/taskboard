@@ -1252,7 +1252,7 @@ async def test_TC_4517_the_choice_is_the_options_identity_shared_with_the_review
         await pilot.pause(0.2)
         body = fx.plain(fx.by_id(app, "rv-body", screen=app.screen)).split("\n")
         row = next(x for x in body if "Golden set" in x)
-        assert "add to: Question bank · Eval harness ▰▰▰" in row, body
+        assert row.rstrip().endswith("add to: Question bank · Eval harn…"), body   # the review row is cut to its width
     pad = ("Rubric for the pilot\nharness rollout\n____\nRubric review\n____\nRubric scoring\n____\n"
            "Pilot judge rubric\neval eval")
     async with capture(home, pad=pad, cursor=(0, 0)) as (app, pilot, p):
