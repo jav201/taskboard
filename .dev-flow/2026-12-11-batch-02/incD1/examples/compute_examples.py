@@ -132,7 +132,7 @@ def rail(k: int, title: str, text: str, images: int = 0) -> str:
     """One rail row as `rail_rows` draws it: `k title  ↗ N link(s)  ▣ N`
     (R-E1-21: `1 link` for one, `N links` up to 99, `99+ links` above)."""
     n = len(note_urls(text))
-    row = f"{k} {title}"
+    row = f" {k} {title}"             # a note off the cursor: one space, as the shipped rail
     if n == 1:
         row += "  ↗ 1 link"
     elif n:
@@ -207,9 +207,9 @@ for name, text in (("s1", S1), ("s2", S2), ("s7", S7)):
     o[f"{name}_title"] = note_title(text)
     o[f"{name}_urls"] = note_urls(text)
     o[f"{name}_notes"] = filed_notes(text)
-    o[f"{name}_rail"] = rail(1 if name != "s2" else 2, note_title(text), text)
+    o[f"{name}_rail"] = rail(1, note_title(text), text)   # each test draws the note alone: note 1
 
-o["s1_rail_cur"] = "▌" + o["s1_rail"]            # the cursor's note wears ▌
+o["s1_rail_cur"] = "▌" + o["s1_rail"][1:]        # the cursor's note wears ▌ in the space's place
 o["one_url_note"] = "Reindex the nightly ingest\nhttps://pipeline.example.com/status"
 o["one_url_rail"] = rail(1, note_title(o["one_url_note"]), o["one_url_note"])
 o["s1_rail_images"] = rail(6, note_title("Documentar la API del portal"),

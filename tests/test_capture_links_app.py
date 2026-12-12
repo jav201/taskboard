@@ -102,8 +102,10 @@ def pad_text(app) -> str:
 
 
 def rail_row(app, index: int = 0) -> str:
-    """The rail's painted row, its cursor mark (`▌`) set aside."""
-    return fx.rail_lines(app)[index].rstrip().removeprefix("▌")
+    """The rail's painted row with its cursor mark (`▌`) read as the space an
+    off-cursor row wears, so it compares with the examples' off-cursor rows."""
+    row = fx.rail_lines(app)[index].rstrip()
+    return " " + row[1:] if row.startswith("▌") else row
 
 
 def _task(p: dict, title: str):

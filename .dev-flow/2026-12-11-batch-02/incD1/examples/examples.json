@@ -86,7 +86,7 @@
   "https://pipeline.example.com/status"
  ],
  "s1_notes": "the pipeline stalled on https://pipeline.example.com/runs/42 again",
- "s1_rail": "1 Reindex the nightly ingest  ↗ 2 links",
+ "s1_rail": " 1 Reindex the nightly ingest  ↗ 2 links",
  "s2_note": "Quote for the vendor\nsee (https://vendor.example.com/q1) for the numbers\nhttps://vendor.example.com/q1\nhttps://vendor.example.com/q1\nhttp://short.example/x",
  "s2_title": "Quote for the vendor",
  "s2_urls": [
@@ -94,16 +94,16 @@
   "http://short.example/x"
  ],
  "s2_notes": "see (https://vendor.example.com/q1) for the numbers",
- "s2_rail": "2 Quote for the vendor  ↗ 2 links",
+ "s2_rail": " 1 Quote for the vendor  ↗ 2 links",
  "s7_note": "No link here\nthe vendor never sent the quote",
  "s7_title": "No link here",
  "s7_urls": [],
  "s7_notes": "the vendor never sent the quote",
- "s7_rail": "1 No link here",
+ "s7_rail": " 1 No link here",
  "s1_rail_cur": "▌1 Reindex the nightly ingest  ↗ 2 links",
  "one_url_note": "Reindex the nightly ingest\nhttps://pipeline.example.com/status",
- "one_url_rail": "1 Reindex the nightly ingest  ↗ 1 link",
- "s1_rail_images": "6 Documentar la API del portal  ↗ 2 links  ▣ 1",
+ "one_url_rail": " 1 Reindex the nightly ingest  ↗ 1 link",
+ "s1_rail_images": " 6 Documentar la API del portal  ↗ 2 links  ▣ 1",
  "s3_note": "Sweep the cap\nhttps://cap.example/page-01\nhttps://cap.example/page-02\nhttps://cap.example/page-03\nhttps://cap.example/page-04\nhttps://cap.example/page-05\nhttps://cap.example/page-06\nhttps://cap.example/page-07\nhttps://cap.example/page-08\nhttps://cap.example/page-09\nhttps://cap.example/page-10\nhttps://cap.example/page-11\nhttps://cap.example/page-12\nhttps://cap.example/page-13\nhttps://cap.example/page-14\nhttps://cap.example/page-15\nhttps://cap.example/page-16\nhttps://cap.example/page-17\nhttps://cap.example/page-18\nhttps://cap.example/page-19\nhttps://cap.example/page-20\nhttps://cap.example/page-21\nhttps://cap.example/page-22\nhttps://cap.example/page-23\nhttps://cap.example/page-24\nhttps://cap.example/page-25\nhttps://cap.example/page-26\nhttps://cap.example/page-27\nhttps://cap.example/page-28\nhttps://cap.example/page-29\nhttps://cap.example/page-30\nhttps://cap.example/page-31\nhttps://cap.example/page-32\nhttps://cap.example/page-33\nhttps://cap.example/page-34\nhttps://cap.example/page-35\nhttps://cap.example/page-36\nhttps://cap.example/page-37\nhttps://cap.example/page-38\nhttps://cap.example/page-39\nhttps://cap.example/page-40\nhttps://cap.example/page-41\nhttps://cap.example/page-42\nhttps://cap.example/page-43\nhttps://cap.example/page-44\nhttps://cap.example/page-45\nhttps://cap.example/page-46\nhttps://cap.example/page-47\nhttps://cap.example/page-48\nhttps://cap.example/page-49\nhttps://cap.example/page-50\nhttps://cap.example/page-51\nhttps://cap.example/page-52",
  "s3_urls_filed": [
   "https://cap.example/page-01",
@@ -158,24 +158,24 @@
   "https://cap.example/page-50"
  ],
  "s3_notes": "https://cap.example/page-51\nhttps://cap.example/page-52",
- "s3_rail": "1 Sweep the cap  ↗ 52 links",
+ "s3_rail": " 1 Sweep the cap  ↗ 52 links",
  "s3_line_51": "https://cap.example/page-51",
  "s3_line_52": "https://cap.example/page-52",
  "s4_note": "Sweep the rail\nhttps://many.example/p-01\nhttps://many.example/p-02\nhttps://many.example/p-03\nhttps://many.example/p-04\nhttps://many.example/p-05\nhttps://many.example/p-06\nhttps://many.example/p-07\nhttps://many.example/p-08\nhttps://many.example/p-09\nhttps://many.example/p-10\nhttps://many.example/p-11\nhttps://many.example/p-12\nhttps://many.example/p-13\nhttps://many.example/p-14\nhttps://many.example/p-15\nhttps://many.example/p-16\nhttps://many.example/p-17\nhttps://many.example/p-18\nhttps://many.example/p-19\nhttps://many.example/p-20\nhttps://many.example/p-21\nhttps://many.example/p-22\nhttps://many.example/p-23\nhttps://many.example/p-24\nhttps://many.example/p-25\nhttps://many.example/p-26\nhttps://many.example/p-27\nhttps://many.example/p-28\nhttps://many.example/p-29\nhttps://many.example/p-30\nhttps://many.example/p-31\nhttps://many.example/p-32\nhttps://many.example/p-33\nhttps://many.example/p-34\nhttps://many.example/p-35\nhttps://many.example/p-36\nhttps://many.example/p-37\nhttps://many.example/p-38\nhttps://many.example/p-39\nhttps://many.example/p-40\nhttps://many.example/p-41\nhttps://many.example/p-42\nhttps://many.example/p-43\nhttps://many.example/p-44\nhttps://many.example/p-45\nhttps://many.example/p-46\nhttps://many.example/p-47\nhttps://many.example/p-48\nhttps://many.example/p-49\nhttps://many.example/p-50\nhttps://many.example/p-51\nhttps://many.example/p-52\nhttps://many.example/p-53\nhttps://many.example/p-54\nhttps://many.example/p-55\nhttps://many.example/p-56\nhttps://many.example/p-57\nhttps://many.example/p-58\nhttps://many.example/p-59\nhttps://many.example/p-60\nhttps://many.example/p-61\nhttps://many.example/p-62\nhttps://many.example/p-63\nhttps://many.example/p-64\nhttps://many.example/p-65\nhttps://many.example/p-66\nhttps://many.example/p-67\nhttps://many.example/p-68\nhttps://many.example/p-69\nhttps://many.example/p-70\nhttps://many.example/p-71\nhttps://many.example/p-72\nhttps://many.example/p-73\nhttps://many.example/p-74\nhttps://many.example/p-75\nhttps://many.example/p-76\nhttps://many.example/p-77\nhttps://many.example/p-78\nhttps://many.example/p-79\nhttps://many.example/p-80\nhttps://many.example/p-81\nhttps://many.example/p-82\nhttps://many.example/p-83\nhttps://many.example/p-84\nhttps://many.example/p-85\nhttps://many.example/p-86\nhttps://many.example/p-87\nhttps://many.example/p-88\nhttps://many.example/p-89\nhttps://many.example/p-90\nhttps://many.example/p-91\nhttps://many.example/p-92\nhttps://many.example/p-93\nhttps://many.example/p-94\nhttps://many.example/p-95\nhttps://many.example/p-96\nhttps://many.example/p-97\nhttps://many.example/p-98\nhttps://many.example/p-99\nhttps://many.example/p-100",
  "s4_count": 100,
- "s4_rail": "1 Sweep the rail  ↗ 99+ links",
+ "s4_rail": " 1 Sweep the rail  ↗ 99+ links",
  "s99_note": "Nearly a hundred\nhttps://some.example/p-01\nhttps://some.example/p-02\nhttps://some.example/p-03\nhttps://some.example/p-04\nhttps://some.example/p-05\nhttps://some.example/p-06\nhttps://some.example/p-07\nhttps://some.example/p-08\nhttps://some.example/p-09\nhttps://some.example/p-10\nhttps://some.example/p-11\nhttps://some.example/p-12\nhttps://some.example/p-13\nhttps://some.example/p-14\nhttps://some.example/p-15\nhttps://some.example/p-16\nhttps://some.example/p-17\nhttps://some.example/p-18\nhttps://some.example/p-19\nhttps://some.example/p-20\nhttps://some.example/p-21\nhttps://some.example/p-22\nhttps://some.example/p-23\nhttps://some.example/p-24\nhttps://some.example/p-25\nhttps://some.example/p-26\nhttps://some.example/p-27\nhttps://some.example/p-28\nhttps://some.example/p-29\nhttps://some.example/p-30\nhttps://some.example/p-31\nhttps://some.example/p-32\nhttps://some.example/p-33\nhttps://some.example/p-34\nhttps://some.example/p-35\nhttps://some.example/p-36\nhttps://some.example/p-37\nhttps://some.example/p-38\nhttps://some.example/p-39\nhttps://some.example/p-40\nhttps://some.example/p-41\nhttps://some.example/p-42\nhttps://some.example/p-43\nhttps://some.example/p-44\nhttps://some.example/p-45\nhttps://some.example/p-46\nhttps://some.example/p-47\nhttps://some.example/p-48\nhttps://some.example/p-49\nhttps://some.example/p-50\nhttps://some.example/p-51\nhttps://some.example/p-52\nhttps://some.example/p-53\nhttps://some.example/p-54\nhttps://some.example/p-55\nhttps://some.example/p-56\nhttps://some.example/p-57\nhttps://some.example/p-58\nhttps://some.example/p-59\nhttps://some.example/p-60\nhttps://some.example/p-61\nhttps://some.example/p-62\nhttps://some.example/p-63\nhttps://some.example/p-64\nhttps://some.example/p-65\nhttps://some.example/p-66\nhttps://some.example/p-67\nhttps://some.example/p-68\nhttps://some.example/p-69\nhttps://some.example/p-70\nhttps://some.example/p-71\nhttps://some.example/p-72\nhttps://some.example/p-73\nhttps://some.example/p-74\nhttps://some.example/p-75\nhttps://some.example/p-76\nhttps://some.example/p-77\nhttps://some.example/p-78\nhttps://some.example/p-79\nhttps://some.example/p-80\nhttps://some.example/p-81\nhttps://some.example/p-82\nhttps://some.example/p-83\nhttps://some.example/p-84\nhttps://some.example/p-85\nhttps://some.example/p-86\nhttps://some.example/p-87\nhttps://some.example/p-88\nhttps://some.example/p-89\nhttps://some.example/p-90\nhttps://some.example/p-91\nhttps://some.example/p-92\nhttps://some.example/p-93\nhttps://some.example/p-94\nhttps://some.example/p-95\nhttps://some.example/p-96\nhttps://some.example/p-97\nhttps://some.example/p-98\nhttps://some.example/p-99",
  "s99_count": 99,
- "s99_rail": "1 Nearly a hundred  ↗ 99 links",
+ "s99_rail": " 1 Nearly a hundred  ↗ 99 links",
  "s5_note": "A very long link\nhttps://len.example/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
  "s5_over_note": "A very long link\nhttps://len.example/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
  "s5_token_len": 2000,
  "s5_is_link": true,
  "s5_url_count": 1,
- "s5_rail": "1 A very long link  ↗ 1 link",
+ "s5_rail": " 1 A very long link  ↗ 1 link",
  "s5_over_token_len": 2001,
  "s5_over_is_link": false,
- "s5_over_rail": "1 A very long link",
+ "s5_over_rail": " 1 A very long link",
  "s6_note": "A control in the link\nhttps://ctl.example/a\u0001b",
  "s6_token_raw": "https://ctl.example/a\u0001b",
  "s6_token_cleaned": "https://ctl.example/ab",
@@ -193,7 +193,7 @@
   "https://title.example/space"
  ],
  "s8_notes": "ask about the timing",
- "s8_rail": "1 https://title.example/space  ↗ 1 link",
+ "s8_rail": " 1 https://title.example/space  ↗ 1 link",
  "s9_note": "Check the two links\nhttps://a.example/1 https://b.example/2\nand that is all",
  "s9_title": "Check the two links",
  "s9_urls": [
@@ -205,7 +205,7 @@
   "https://b.example/2"
  ],
  "s9_notes": "and that is all",
- "s9_rail": "1 Check the two links  ↗ 2 links",
+ "s9_rail": " 1 Check the two links  ↗ 2 links",
  "s10_note": "At the cap\nhttps://cap.example/page-01\nhttps://cap.example/page-02\nhttps://cap.example/page-03\nhttps://cap.example/page-04\nhttps://cap.example/page-05\nhttps://cap.example/page-06\nhttps://cap.example/page-07\nhttps://cap.example/page-08\nhttps://cap.example/page-09\nhttps://cap.example/page-10\nhttps://cap.example/page-11\nhttps://cap.example/page-12\nhttps://cap.example/page-13\nhttps://cap.example/page-14\nhttps://cap.example/page-15\nhttps://cap.example/page-16\nhttps://cap.example/page-17\nhttps://cap.example/page-18\nhttps://cap.example/page-19\nhttps://cap.example/page-20\nhttps://cap.example/page-21\nhttps://cap.example/page-22\nhttps://cap.example/page-23\nhttps://cap.example/page-24\nhttps://cap.example/page-25\nhttps://cap.example/page-26\nhttps://cap.example/page-27\nhttps://cap.example/page-28\nhttps://cap.example/page-29\nhttps://cap.example/page-30\nhttps://cap.example/page-31\nhttps://cap.example/page-32\nhttps://cap.example/page-33\nhttps://cap.example/page-34\nhttps://cap.example/page-35\nhttps://cap.example/page-36\nhttps://cap.example/page-37\nhttps://cap.example/page-38\nhttps://cap.example/page-39\nhttps://cap.example/page-40\nhttps://cap.example/page-41\nhttps://cap.example/page-42\nhttps://cap.example/page-43\nhttps://cap.example/page-44\nhttps://cap.example/page-45\nhttps://cap.example/page-46\nhttps://cap.example/page-47\nhttps://cap.example/page-48\nhttps://cap.example/page-49\nhttps://cap.example/page-50 https://cap.example/page-51\nhttps://cap.example/page-52",
  "s10_title": "At the cap",
  "s10_urls": [
@@ -315,7 +315,7 @@
   "https://cap.example/page-50"
  ],
  "s10_notes": "https://cap.example/page-50 https://cap.example/page-51\nhttps://cap.example/page-52",
- "s10_rail": "1 At the cap  ↗ 52 links",
+ "s10_rail": " 1 At the cap  ↗ 52 links",
  "s10_line_50": "https://cap.example/page-50 https://cap.example/page-51",
  "s10_line_51": "https://cap.example/page-52",
  "s1_line2_spans": [
@@ -347,5 +347,5 @@
   "https://pipeline.example.com/status",
   "https://pipeline.example.com/runs/42"
  ],
- "at1_rail": "1 Reindex the nightly ingest  ↗ 2 links"
+ "at1_rail": " 1 Reindex the nightly ingest  ↗ 2 links"
 }

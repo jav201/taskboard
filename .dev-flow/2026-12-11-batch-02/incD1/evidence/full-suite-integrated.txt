@@ -1,0 +1,2 @@
+taskboard.__file__ = /home/javierg/github/taskboard/taskboard/__init__.py
+38d9026 dev-flow(batch-04 E4 incD1): merge the tester's output

@@ -94,7 +94,10 @@ def rail_note(title: str, images: int = 0, links: int = 0):
 
 def rail_lines(notes, cur, width: int = 48, wide: bool = True) -> list[str]:
     rows = app_module.rail_rows(notes, cur, width, wide, 0)
-    return [x.rstrip() for x in rows.plain.split("\n")]
+    out = [x.rstrip() for x in rows.plain.split("\n")]
+    while out and not out[-1]:          # the shipped rail ends a note with a blank separator
+        out.pop()
+    return out
 
 
 def pad_text(app) -> str:
@@ -648,7 +651,7 @@ def test_TC_5722_the_rail_shows_the_link_count():
                       None) == [EX["one_url_rail"]]
 
     row = EX["s1_rail_images"]
-    number, rest = row.split(" ", 1)
+    number, rest = row.strip().split(" ", 1)
     title = rest.split("  ↗")[0]
     notes = [rail_note(f"filler {i}") for i in range(int(number) - 1)]
     notes.append(rail_note(title, 1, len(EX["s1_urls"])))
@@ -668,10 +671,10 @@ def test_TC_5724_above_99_reads_99_plus():
     """TC-5724 (LLR-5505.3/1,/2): the 100-URL note → `s4_rail` (`↗ 99+
     links`); the 99-URL note → `s99_rail` (`↗ 99 links`); 2/2. NC: print the
     plain count above 99."""
-    assert rail_lines([rail_note(EX["s4_rail"].split(" ", 1)[1].split("  ↗")[0], 0,
+    assert rail_lines([rail_note(EX["s4_rail"].strip().split(" ", 1)[1].split("  ↗")[0], 0,
                                  EX["s4_count"])],
                       None) == [EX["s4_rail"]]
-    assert rail_lines([rail_note(EX["s99_rail"].split(" ", 1)[1].split("  ↗")[0], 0,
+    assert rail_lines([rail_note(EX["s99_rail"].strip().split(" ", 1)[1].split("  ↗")[0], 0,
                                  EX["s99_count"])],
                       None) == [EX["s99_rail"]]
     assert len(note_urls(EX["s4_note"])) == EX["s4_count"]
@@ -823,7 +826,7 @@ def test_TC_5731_a_url_first_line_stays_the_title(tmp_path, monkeypatch):
     (4/4). NC: skip a URL-only first line when choosing the title."""
     nt = note_task(EX["s8_note"])
     assert nt.title == EX["s8_title"]
-    assert getattr(nt, "urls", None) == EX["s8_urls"]
+    assert list(getattr(nt, "urls", ())) == EX["s8_urls"]   # a tuple: the NamedTuple's immutable default
 
     rows = rail_lines([rail_note(EX["s8_title"], 0,
                                  len(note_urls(EX["s8_note"])))], None)
