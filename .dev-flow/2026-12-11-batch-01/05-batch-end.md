@@ -1,6 +1,6 @@
 # Batch end — 2026-12-11-batch-01 (variant A, batch 3: the calendar, finished)
 
-**Status: closed, awaiting the owner's decision. Not pushed.** Branch `feat/ux-a-batch3-calendar`.
+**Status: closed; the owner approved incC1-incC3, the Team placement, and push and merge.** Branch `feat/ux-a-batch3-calendar`.
 
 ## Increments
 
@@ -94,3 +94,12 @@ conductor reviewed it, added LLR-5423.8, and adjusted HLR-001's tab clause for R
 ```
 trace_check: 3 US, 102 active requirements (0 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, CANON, 0 gap(s)
 ```
+
+## Owner decision
+
+`evidence/owner-verdict.json`, exported from `review.html`:
+- incC1, incC2, incC3: **approved**.
+- `Team` in the title row, hidden below 96 columns (R-E5-3/R-E5-6, the deviation from
+  `MOCK_B6_DIALOG`): **de acuerdo**.
+- incC4, the typed-date echo: **built in the capture-pad batch**.
+- Push and merge: **yes**.
