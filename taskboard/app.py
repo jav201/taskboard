@@ -30,7 +30,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, append_entry_for,
                     append_note, attach_images, dump_note, entry_for,
                     is_divider, note_at, note_count, note_parts, note_task, prune_dumped,
                     undo_append, undo_dump, with_note, without_note)
-from .suggest import bars, corpus, options, suggest
+from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task,
                      archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
@@ -1758,7 +1758,7 @@ class CaptureView(Screen[None]):
         hits = self._hits.get(text)
         if hits is None:
             nt = note_task(text)
-            hits = suggest(nt.title + "\n" + nt.notes, self.docs)
+            hits = suggest_all(nt.title + "\n" + nt.notes, self.docs)
             self._hits[text] = hits
         return options(hits)
 

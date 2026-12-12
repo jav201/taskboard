@@ -243,26 +243,37 @@ def _idf(docs: list[Doc]) -> dict[str, float]:
 
 
 def suggest(note: str, corpus: Corpus) -> list[Hit]:
-    """The top suggestions for `note`, best first, or ``[]`` for no docs.
+    """The top PROJECT suggestions for `note`, best first, or ``[]`` for no docs —
+    the shipped function, unchanged in what it returns (R-E3-8: the project half
+    keeps its scores and its tests). `suggest_all` adds the open tasks.
 
     `note` is the scored text G-V passes (``note_task`` title + "\\n" + notes,
     image lines left out, P-T-4). Its first `NOTE_CHARS` characters are scored.
-    Each half is scored against its own idf (R-E3-8); a note stem no document
-    holds weighs 0 (P-T-2). The score is the tf·idf cosine, halved on exactly one
-    shared stem, rounded to 4 decimals; only scores ≥ LOW are hits, at most
-    MAX_HITS, ordered by (−score, a project before a task, lane, project name
-    case-folded, project name) and, for a task, its title case-folded then its id
-    in place of the project's position (LLR-4403.9, R-E1-28, P-T-3). Pure and
+    A note stem no document holds weighs 0 (P-T-2). The score is the tf·idf
+    cosine, halved on exactly one shared stem, rounded to 4 decimals; only scores
+    ≥ LOW are hits, at most MAX_HITS, ordered by (−score, lane, project name
+    case-folded, project name, position) (LLR-4403.9, P-T-3). Pure and
     deterministic; never raises.
     """
+    return _ranked(note, ((corpus.docs, corpus.idf),))
+
+
+def suggest_all(note: str, corpus: Corpus) -> list[Hit]:
+    """The one ranked list of projects AND open tasks (R-E1-7, option A): each half
+    scored against its own idf (R-E3-8), merged by score — a project before a task
+    on a tie, then the shipped keys, then a task's title case-folded and its id
+    (R-E1-28). At most MAX_HITS. What the capture pad offers (incD2)."""
+    return _ranked(note, ((corpus.docs, corpus.idf), (corpus.task_docs, corpus.task_idf)))
+
+
+def _ranked(note: str, halves) -> list[Hit]:
     text = (note or "")[:NOTE_CHARS]
     nw = words(text)
     q: Counter = Counter(s for s, _w in nw)
     surface: dict[str, str] = {}
     for s, w in nw:
         surface.setdefault(s, w)
-    scored = (_score_half(q, corpus.docs, corpus.idf)
-              + _score_half(q, corpus.task_docs, corpus.task_idf))
+    scored = [row for docs, idf in halves for row in _score_half(q, docs, idf)]
     scored.sort(key=_order_key)
     kept = [row for row in scored if row[0] >= LOW][:MAX_HITS]
     return [Hit(doc, score, _why(surface, share)) for score, doc, share in kept]
