@@ -5,11 +5,12 @@ and the round-2 rulings R-E1-25 … R-E1-32).
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5502, HLR-5511..5515, LLR-5511.n..5515.n, AT-5511..5516, TC-5741..TC-5770.
+> - Ids: US-5502, HLR-5511..5515, LLR-5511.n..5515.n, AT-5511..5516, TC-5741..TC-5775.
 > - Test cases: one id per LLR, in order — LLR-5511.1 → TC-5741 … LLR-5515.1 → TC-5764; the LLRs
 >   the later rulings added follow: the round-2 ones (LLR-5513.10 → TC-5765, LLR-5513.11 → TC-5766,
->   LLR-5514.7 → TC-5767, LLR-5514.8 → TC-5768) and the E3 ones (LLR-5511.6 → TC-5769,
->   LLR-5513.12 → TC-5770).
+>   LLR-5514.7 → TC-5767, LLR-5514.8 → TC-5768), the E3 ones (LLR-5511.6 → TC-5769,
+>   LLR-5513.12 → TC-5770) and the E5 ones (LLR-5513.13 → TC-5771, LLR-5513.14 → TC-5772,
+>   LLR-5513.15 → TC-5773, LLR-5514.9 → TC-5774, LLR-5511.7 → TC-5775).
 >
 > Base: `770eb64` (COMMISSION). Commission: `COMMISSION.md` (incD2). Rulings implemented here:
 > R-E1-7 (the ranked list), R-E1-8 (the append), R-E1-9 (the undo), R-E1-10 (the gone target);
@@ -19,7 +20,11 @@ and the round-2 rulings R-E1-25 … R-E1-32).
 > review list's `d`). The E3 rulings of this batch: R-E3-1 (the detector is uncapped; the 50 is on
 > the write), R-E3-3 (the kept record is read leniently), R-E3-4 (`blocked_before` is stored and
 > restored), R-E3-5 (incD2 owns every undo notice), R-E3-6 (task ids are checked), R-E3-7 (a
-> merge-copy into an existing image folder), R-E3-8 (two corpora). R-E3-2 (highlight offsets) is
+> merge-copy into an existing image folder), R-E3-8 (two corpora). The E5 rulings of the batch:
+> R-E5-2 (a colliding image is filed under its new name; the block keeps no `img:` line, the pad
+> copy goes, and the record pairs `images` with `sources`), R-E5-3 (the append obeys the shipped
+> link rule before any write) and R-E5-4 (the open board's append and undo save atomically). The
+> accepted E5 MINORs (E5-D2-3..8) are applied too. R-E3-2 (highlight offsets) is
 > incD4's and touches nothing here (the capture view has no highlight map). R-E1-1 and R-E1-2 are
 > respected trivially: nothing is re-laid out, and incD2 touches no platform branch.
 >
@@ -236,6 +241,15 @@ and the round-2 rulings R-E1-25 … R-E1-32).
     `Widget delta` — never `Widget gamma` nor `Widget epsilon`; 3/3.
   - *NC:* build a document for the id `../../escaped`: the rail offers `Widget epsilon`: RED.
     (TC-5769)
+- **LLR-5511.7 — Ubiquitous.** The system shall drop control characters and lone surrogates from
+  a task's title and its project's name where the suggestion document is built, so no painted hit
+  row carries a character `utf-8` cannot encode (E5-D2-7).
+  - Threshold: a board whose task title is `Bad \ud800 title` and whose project name is
+    `Pro\ud800ject`: the task document's `task_title` is `Bad  title` (the surrogate dropped), the
+    project document's `project_name` is `Project`, the hit's row holds no `\ud800` and its
+    `encode("utf-8")` does not raise; 3/3.
+  - *NC:* keep the lone surrogate in the document: painting the row raises `UnicodeEncodeError`:
+    RED. (TC-5775)
 
 ### 4.2 The hit's text and the choice (HLR-5512)
 
@@ -361,7 +375,8 @@ and the round-2 rulings R-E1-25 … R-E1-32).
     `notices.changed_while_filing` reads `Casa changed while filing — nothing filed.`; an escaped
     `OSError` keeps the dump's `str(exc)` (`notices.outer_os_error` `disk full`); in each case no
     task is added, the target's notes, urls and images are as they were, no copied image stays and
-    no board file is written; a save failure on the OPEN board restores the task in memory too;
+    no board file is written; a save failure on the OPEN board goes through its atomic save,
+    restores the task in memory too and leaves the file's bytes unchanged (R-E5-4, LLR-5513.15);
     5/5.
   - *NC:* word the failure as the dump does, `— nothing dumped.`: the toast holds `nothing dumped`:
     RED. (TC-5765)
@@ -382,6 +397,37 @@ and the round-2 rulings R-E1-25 … R-E1-32).
     task's `images` gains nothing (`images_after` `[]`), and the toast reads
     `1 image(s) not found: gone.png` (`missing_image.notice`) beside the append's own toast; 3/3.
   - *NC:* drop the notice: the image line leaves the block, or no notice is shown: RED. (TC-5770)
+- **LLR-5513.13 — Event.** When the task's image folder already holds the note's image name, the
+  system shall copy it under the first free ` (2)`, ` (3)`… name, leave no `img:` line for it in
+  the appended block (it moved), remove the pad's copy once the board save succeeds, and record in
+  `appended` the destination name in `images` and the pad name it came from in `sources` (R-E5-2).
+  - Threshold: the note `Pipeline nocturno\nimg: api.png` over a folder already holding `api.png`
+    (`existing_folder`, old bytes untouched): the copy is `api (2).png`, the block is the
+    separator and `Pipeline nocturno` with no `img:` line, the pad's `api.png` is gone, the
+    record's `appended.images` is `["api (2).png"]` and `appended.sources` is `["api.png"]`; 4/4.
+  - *NC:* pass the destination name where the note's source name belongs: the block keeps
+    `img: api.png` and the pad copy is never removed: RED. (TC-5771)
+- **LLR-5513.14 — Unwanted.** If the pad's images folder, the board's `images/` folder or
+  `images/<task id>/` is a symbolic link or a junction, or resolves outside the board's folder,
+  then the system shall refuse the filing before any write with
+  `An image could not be moved: a linked images folder — nothing filed.`, create nothing, copy
+  nothing, leave the pad's copy in place and leave the board file byte-identical (R-E5-3).
+  - Threshold: a symlinked `images/<task id>/` and a symlinked `images/` each refuse with that
+    notice ending `— nothing filed.`, the link's target folder stays empty, the pad's `api.png`
+    stays and the board file's bytes are unchanged; 2/2.
+  - *NC:* follow the link (the shipped `_merge_images` does): the copy lands outside
+    `images/`: RED. (TC-5772)
+- **LLR-5513.15 — Event.** When the append into the open board saves, the system shall write the
+  board through `Board.save_atomic`, the path whose failed save puts the in-memory task back as it
+  was, writes no record, removes the image copies it made, leaves the board file's bytes unchanged
+  and shows the shipped write-failure notice `— nothing filed.` (R-E5-4).
+  - Threshold: with `Board.save_atomic` raising `OSError("disk full")` and `Board.save` poisoned,
+    the filing calls `save_atomic` once and `save` never, shows
+    `Trabajo could not be saved: disk full — nothing filed.`, the in-memory task's notes and images
+    are as they were, the board file's bytes are unchanged, no copied image stays and `inbox.json`
+    holds no record; 5/5.
+  - *NC:* save through `Board.save` (the truncating write): the board file loses its second half:
+    RED. (TC-5773)
 
 ### 4.4 The undo (HLR-5514)
 
@@ -457,6 +503,15 @@ and the round-2 rulings R-E1-25 … R-E1-32).
     are unchanged; 3/3.
   - *NC:* treat a gone task as an edited one: the toast holds `The task changed since`: RED.
     (TC-5768)
+- **LLR-5514.9 — Event.** When `alt+u` removes the image names an append added, the system shall
+  remove each by its exact path under `images/<task id>/`, so an entry with the same basename in
+  another folder stays, and restore each file under the pad name the record's `appended.sources`
+  pairs it with (E5-D2-3, R-E5-2).
+  - Threshold: a task holding `/somewhere/else/api.png` before the append of `append_images` keeps
+    that entry after the undo while the filing's own `images/<task id>/api.png` entry and file are
+    gone; a colliding filing returns `api.png` to the pad once (TC-5771); 2/2.
+  - *NC:* match by basename: the same-named entry in `/somewhere/else/` is removed too: RED.
+    (TC-5774)
 
 ### 4.5 The gone target (HLR-5515)
 
@@ -553,17 +608,17 @@ does).
 | # | group | file | function | change | requirements |
 |---|---|---|---|---|---|
 | 1 | G1 | suggest.py | `Doc` (`93-105`) | changed: carry `kind` (`"project"`/`"task"`), `task_id` and `task_title` (the last two empty on a project document) | HLR-5511, HLR-5512 |
-| 2 | G1 | suggest.py | `corpus` (`121-171`) | changed: two corpora — the shipped project documents with the idf they have today, and a task corpus of its own (R-E3-8): one document per open task whose id is a plain `[A-Za-z0-9_-]{1,64}` string (R-E3-6), title at `W_TITLE`, notes at `W_NOTES`, an `@handle` at `W_PEOPLE`, inside the `DOC_CHARS` budget; a standalone task — and one whose `project_id` names no project (E3-incD2-22) — included with an empty project name (R-E1-27) | LLR-5511.1, LLR-5511.2, LLR-5511.6 |
+| 2 | G1 | suggest.py | `corpus` (`121-171`) | changed: two corpora — the shipped project documents with the idf they have today, and a task corpus of its own (R-E3-8): one document per open task whose id is a plain `[A-Za-z0-9_-]{1,64}` string (R-E3-6), title at `W_TITLE`, notes at `W_NOTES`, an `@handle` at `W_PEOPLE`, inside the `DOC_CHARS` budget; a standalone task — and one whose `project_id` names no project (E3-incD2-22) — included with an empty project name (R-E1-27); controls and lone surrogates dropped from the title and project name (R-E5 MINOR E5-D2-7, LLR-5511.7) | LLR-5511.1, LLR-5511.2, LLR-5511.6, LLR-5511.7 |
 | 3 | G1 | suggest.py | `suggest` (`187-227`) | changed: each half scored with its own idf, the two hit lists merged by score (R-E3-8) and the sort key gaining the document's kind right after the score — a project before a task on a tie, then the shipped keys, and for a task its title case-folded and its id in place of the position (R-E1-28) | LLR-5511.3, LLR-5511.4 |
 | 4 | G3 | app.py | `hit_text` (`1377-1391`) | changed: a task hit draws `add to: <task title> · <project> <cue>`, or `no project` for a standalone task (R-E1-26, R-E1-27); a project hit and `+ new project` unchanged (`rail_rows:1458` and `ReviewList:1525` read it too) | LLR-5512.1, LLR-5512.2 |
 | 5 | G3 | app.py | `_key` (`1718-1723`) | changed: a task option's identity carries its task id, so two hits of one project differ | LLR-5512.3 |
 | 6 | G3 | app.py | `dump_part` (`1939-1953`) | changed: a task option goes to the append; a project hit or `+ new project` keeps the shipped path (the one path `alt+a`'s `d` shares, so the review list appends too — R-E1-32) | LLR-5513.9, LLR-5513.11, HLR-5513 |
 | 7 | G3 | app.py | `_append` (new, beside `_dump` `1955`) | new: the app-side append — the target, the store call, the note's removal (`without_note`), the record, the toast (`<N>` the block's lines minus the separator, `<project>` `no project` for a standalone target), the missing-image notice, the repaint, the refresh, the `rebuild` flag forwarded (E3-incD2-17), the store's notice shown verbatim (R-E1-29), and the gone notice worded from the hit's `task_title` when the target can no longer be looked up (E3-incD2-3) | LLR-5513.1–.7, LLR-5513.10, LLR-5513.12, LLR-5515.1 |
 | 8 | G3 | app.py | `action_undo` (`2127-2188`) | changed: an append record takes its own path — the changed refusal, the gone notice (R-E1-31), the note back as its own note, and the malformed record's `Nothing to undo.` (E3-incD2-21) | LLR-5514.1–.5, LLR-5514.8, LLR-5514.6 |
-| 9 | G2 | inbox.py | `DUMPED` (`60-69`), `Inbox._entry` (`406-434`), `_shape` (`551-562`) | changed: the record gains `kind` (`"dump"`/`"append"`) and, on an append, the `urls` it added, the `appended` bag (`block`, `urls`, `images`) and `blocked_before`, read leniently over the shipped eight required keys plus the batch's optional ones, a wrong-typed optional dropping the record, and an append record's `appended.block` required non-empty with the separator as its first line (R-E3-3, R-E3-4, E3-incD2-9) | LLR-5514.4, LLR-5514.6 |
-| 10 | G2 | inbox.py | `append_note` (new, beside `dump_note` `835`) | new: the store-side append — the target id checked against `ID_RE` before any lookup or `image_dir` (R-E3-6), the gone refusal, the notes (`_task_fields(text, set(moved), written)`, the tail kept), `urls`, the merge-copy into an existing `images/<task id>/` with ` (2)`/` (3)` names (R-E3-7), the one board write (the `_dump_open`/`_dump_other` shapes) with the in-memory task changed only after the save and rolled back on `OSError`, the clock read from `inbox.datetime`, and the failure notices R-E1-29 rules | LLR-5513.1–.6, LLR-5513.10, LLR-5515.1 |
-| 11 | G2 | inbox.py | `entry_for` (`348-360`) + new `append_entry_for` | changed/new: `entry_for` writes `kind` `"dump"`; `append_entry_for` writes the append's record — `kind` `"append"`, the URLs, the `appended` bag (the block, the URLs, the image names) and `blocked_before` — in the store's key order | LLR-5514.4, LLR-5514.6 |
-| 12 | G2 | inbox.py | `undo_append` (new, beside `undo_dump` `1003`) | new: the ends-with check over a non-empty block, the separator, lines and the one newline removed, the images and URLs removed, `blocked_before` restored (R-E3-4), the note's text back; the images move back through `_images_back` (R-E1-25) and a gone task takes its own path (R-E1-31) | LLR-5514.1–.3, LLR-5514.5, LLR-5514.7, LLR-5514.8 |
+| 9 | G2 | inbox.py | `DUMPED` (`60-69`), `Inbox._entry` (`406-434`), `_shape` (`551-562`) | changed: the record gains `kind` (`"dump"`/`"append"`) and, on an append, the `urls` it added, the `appended` bag (`block`, `urls`, `images`, `sources` — R-E5-2) and `blocked_before`, read leniently over the shipped eight required keys plus the batch's optional ones, a wrong-typed optional dropping the record, and an append record's `appended.block` required non-empty with the separator as its first line (R-E3-3, R-E3-4, R-E5-2, E3-incD2-9) | LLR-5514.4, LLR-5514.6, LLR-5513.13 |
+| 10 | G2 | inbox.py | `append_note` (new, beside `dump_note` `835`) | new: the store-side append — the target id checked against `ID_RE` before any lookup or `image_dir` (R-E3-6), the gone refusal, the link rule (`_links_ok`) before `_merge_images` (R-E5-3), the notes (`_task_fields(text, set(sources), written)`, the tail kept, R-E5-2), `urls`, the merge-copy into an existing `images/<task id>/` with ` (2)`/` (3)` names (R-E3-7), the destination names to `task.images` and the pad names to the record, the one board write (`save_atomic` on both the open and other-board shapes) with the in-memory task changed only after the save and rolled back on `OSError` (R-E5-4), the clock read from `inbox.datetime`, and the failure notices R-E1-29 rules | LLR-5513.1–.6, LLR-5513.10, LLR-5513.13–.15, LLR-5515.1 |
+| 11 | G2 | inbox.py | `entry_for` (`348-360`) + new `append_entry_for` | changed/new: `entry_for` writes `kind` `"dump"`; `append_entry_for` writes the append's record — `kind` `"append"`, the URLs, the `appended` bag (the block, the URLs, the destination image names and their `sources`) and `blocked_before` — in the store's key order (R-E5-2) | LLR-5514.4, LLR-5514.6, LLR-5513.13 |
+| 12 | G2 | inbox.py | `undo_append` (new, beside `undo_dump` `1003`) | new: the ends-with check over a non-empty block, the separator, lines and the one newline removed, the images removed by their exact path and the URLs removed, `blocked_before` restored (R-E3-4, R-E5-2/3), the note's text back; the images move back through `_images_back` under their `sources` names (R-E1-25, R-E5-2); the open board saves atomically (R-E5-4) and a gone task takes its own path (R-E1-31) | LLR-5514.1–.3, LLR-5514.5, LLR-5514.7–.9, LLR-5514.8 |
 | 13 | G2 | inbox.py | `_task_fields` (`247-272`) | changed (incD1's signature, R-E3-1): called as `_task_fields(text, set(moved), written)` — the title line's visible text, the control-stripped body of the block, an image line whose image moved left out, and a URL-only line left out only when every URL it holds was written | LLR-5513.1, LLR-5513.8 |
 
 **Count:** 13 slice units in 3 source files (`suggest.py`, `inbox.py`, `app.py`), split by file:
@@ -580,7 +635,7 @@ incD2 adds no key: `alt+d`, `alt+o`, `alt+u` are `CaptureView.BINDINGS`, `app.py
 
 ## 7. Counts
 
-5 HLR, 30 LLR, 6 AT, 30 TC (TC-5741..TC-5770); 3 source files, 13 slice units.
+5 HLR, 35 LLR, 6 AT, 35 TC (TC-5741..TC-5775); 3 source files, 13 slice units.
 
 ## 8. Rulings applied
 
@@ -603,6 +658,13 @@ ids of the rows (E3-incD2-16, `02-test-cases-D2.md`), the `rebuild` flag (E3-inc
 LLR-5513.11), `<N>` (E3-incD2-18, LLR-5513.7), the standalone `<project>` (E3-incD2-19,
 LLR-5513.7), the missing-image notice (E3-incD2-20, LLR-5513.12) and the orphan `project_id`
 (E3-incD2-22, LLR-5511.1).
+
+The E5 rulings: R-E5-2 (LLR-5513.13, LLR-5514.9, I-D2-1's `appended.sources`, § 6 units 10–12),
+R-E5-3 (LLR-5513.14, § 6 unit 10), R-E5-4 (LLR-5513.15, LLR-5513.10, § 6 units 10–12). Accepted
+E5 MINORs: E5-D2-3 (the undo's full path, LLR-5514.9), E5-D2-4 (`single_counts.note` now hits
+`Reindexado`, TC-5755), E5-D2-5 (the six rows re-marked `partial` in `02-test-cases-D2.md`),
+E5-D2-6 (I-D2-2's falsy `task_id`), E5-D2-7 (LLR-5511.7, § 6 unit 2), E5-D2-8 (`suggest.ID_RE`
+kept equal to `inbox.ID_RE` on purpose, I-D2-1).
 
 ## 9. Open questions
 
