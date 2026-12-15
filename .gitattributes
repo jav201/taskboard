@@ -26,3 +26,7 @@
 .fast-dev-flow/** linguist-documentation
 prototypes/** linguist-documentation
 _prototypes/** linguist-documentation
+*.html linguist-generated
+**/.*/*.html linguist-generated
+*.svg linguist-generated
+**/.*/*.svg linguist-generated

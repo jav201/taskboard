@@ -1,29 +1,65 @@
-# taskboard
+<p align="center">
+  <img src="docs/taskboard-logo.png" width="168" alt="taskboard pixel-art logo — a running slate-teal clipboard mascot with glasses checking off a task" />
+</p>
 
-A keyboard-first task board for the terminal, built with [Textual](https://textual.textualize.io/).
-Run it in a borderless terminal window, pin it on top, and it works as a desktop widget: ten
-views over one JSON board, with optional team sync through a shared folder.
+<h1 align="center">taskboard</h1>
 
 <p align="center">
-  <img src="docs/taskboard-ambient.gif" width="760" alt="taskboard — the lanes view, live"><br>
-  <img src="docs/taskboard-gantt.svg" width="380" alt="gantt — the whole board on a window fitted to the open work">
-  <img src="docs/taskboard-kanban.png" width="380" alt="kanban — every task in its phase column"><br>
-  <img src="docs/taskboard-agenda.png" width="380" alt="agenda — every due date on one shared axis">
-  <img src="docs/taskboard-lanes.png" width="380" alt="lanes — one panel per project"><br>
-  <sub>Renders of the seeded demo board. The gantt is current; the other images predate this
-  release's colour changes.</sub>
+  <strong>Keyboard-first frameless terminal task board and schedule workbench with ten views over one local JSON board.</strong>
 </p>
+
+<p align="center">
+  <a href="https://github.com/jav201/taskboard/actions/workflows/ci.yml"><img src="https://github.com/jav201/taskboard/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/python-3.12%2B-3776ab?style=flat" alt="Python 3.12+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5fb48f?style=flat" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/textual-8.2.8-0ea5e9?style=flat" alt="Textual 8.2.8" />
+  <img src="https://img.shields.io/badge/platform-Windows--first%20%7C%20Terminal-6ec6f5?style=flat" alt="Windows-first Terminal" />
+</p>
+
+---
+
+`taskboard` is a frameless terminal user interface (TUI) built with [Textual](https://textual.textualize.io/). Run it in a borderless terminal window, pin it on top, and it works as a live desktop widget: **ten views** over one local JSON file, dependency-aware schedules with working-day calendars and projected plan finishes, HTML decks, and optional shared-folder team sync—with no server, no account, and no daemon.
+
+> **Writing convention:** Procedures and reference tables in this document prioritize active voice, short scannable steps, and one term per concept. All screenshots below come from seeded demo data; no private board is ever tracked in this repository.
+
+---
+
+## Screenshots
+
+### Live Lanes Widget
+<p align="center">
+  <img src="docs/taskboard-ambient.gif" width="840" alt="taskboard — the lanes view, live" />
+</p>
+
+### Gantt View (`3` — Plan Finish, Critical Chain & Live City Clocks)
+<p align="center">
+  <img src="docs/taskboard-gantt.png" width="900" alt="gantt — project timelines, plan finish cap, critical chain, milestones, and live city clocks" />
+</p>
+
+### Kanban View (`4` — Grouped Lanes, WIP Limits & Plan Finish Bands)
+<p align="center">
+  <img src="docs/taskboard-kanban.png" width="900" alt="kanban — grouped project bands with priority badges, WIP limits, and finish projections" />
+</p>
+
+### Chain Map (`6` — Dependencies, Critical Chain & Cascade Modes)
+<p align="center">
+  <img src="docs/taskboard-chains.png" width="900" alt="chain map — who waits on whom, critical chain, ready markers, and stay/push/together cascade modes" />
+</p>
+
+### Setup & Calendar (`0` — Working Days, National Holidays & Team Health)
+<p align="center">
+  <img src="docs/taskboard-setup-calendar.png" width="900" alt="setup — team configuration, working days, national holiday calendars, and custom day-off overrides" />
+</p>
+
+---
 
 ## What it is
 
-- **A widget, not a window.** No borders: every view commits with rules, and it reflows to
-  whatever size the terminal gives it.
-- **Ten views** over the same tasks — lanes, agenda, gantt, kanban, focus, chains, flow, standup,
-  people, setup — each one key away.
-- **One file.** Your board is a single JSON file in your home directory; nothing goes to a
-  server.
-- **Optional team mode.** Point it at a shared folder and each person's board syncs there;
-  teammates' cards show up read-only.
+- **A widget, not a window.** No borders: every view commits with rules, reflows to whatever size the terminal gives it, and skips redundant idle repaints so keyboard motion stays responsive.
+- **Ten views** over the same tasks — lanes, agenda, gantt, kanban, focus, chains, flow, standup, people, setup — each one key away.
+- **Schedule-aware planning.** Projects compute projected finish dates (`ends <date> · <gap>`) with a `┤` cap against committed due dates, dependency cascades (`stay` / `push` / `together`), natural date words, and per-board working-day & national holiday calendars.
+- **One local file per board.** Everything lives in `~/.taskboard/` as plain JSON; nothing leaves your machine unless you turn on shared-folder team sync.
+- **Optional team mode.** Point **Setup (`0`)** at any synced folder (shared drive or git checkout) and teammates' cards show up read-only in **Standup (`8`)** and **People (`9`)**.
 
 ## Requirements
 
@@ -89,7 +125,7 @@ shows the full keymap and `?` opens the command palette. `q` quits.
 | `7` | **Flow** | Read-only: time in phase, a phase × week heatmap, weekly throughput |
 | `8` | **Standup** | Team mode: one row per teammate — load, top task, sync age |
 | `9` | **People** | Team mode: one lane per teammate; their cards are read-only |
-| `0` | **Setup** | Team configuration, edited in the app with live health checks |
+| `0` | **Setup** | Team & calendar configuration (shared folder, roster, working days, national holidays), edited in the app with live health checks |
 
 **Gantt.** Every project has a row. The window fits the open work (from half a day to a week
 per cell, the smallest that holds it); when rows run out, projects fold to one span row
@@ -97,6 +133,12 @@ per cell, the smallest that holds it); when rows run out, projects fold to one s
 a `✓n` count. Each row ends in one due chip (`▲3d` late, `today`, `Oct 6`, `no due`), and `↳`
 marks a task waiting on open work. The two rows on top are the ruler: months, day numbers,
 and the selected task's exact start and due (`⟦━⟧`).
+
+## Schedule, plan finish & working-day calendar
+
+- **Projected plan finish (`ends <date> · <gap>` and `┤`).** On Gantt rows, Kanban project bands, and Chain Map headers, each project computes its projected finish from its dated tasks and draws a vertical `┤` finish cap alongside any committed project due date (showing spare margin or overrun). Shifting a linked task reports the change (`ends A → B`) in the move toast.
+- **Date words in editors.** Date fields in task and project dialogs accept concise date words alongside ISO dates, refusing invalid expressions in place instead of silently coercing them.
+- **Working days, national holidays & per-step countries.** Configure the board's working-day calendar in **Setup (`0`) → Calendar**: choose working days, toggle built-in country holiday calendars (e.g., Mexico, United States, Germany, India, Czech Republic), add `own days off` or `not a day off` overrides, preview dates, and save with `ctrl+s`. Schedule counters follow the active Setup unit (calendar days or working days `wd`), and individual tasks can override their country/team calendar where needed.
 
 ## Keys
 
@@ -478,3 +520,7 @@ once on load.
 - Raw image opening is Windows-only; macOS and Linux are untested.
 - The Standup and People views need team mode.
 - A real board is never part of this repo; the screenshots use the seeded demo data.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 José Javier Granados Hernández.
