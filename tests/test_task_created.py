@@ -412,7 +412,7 @@ OLD_BOARDS = {
 }
 
 # The bytes eb411e1's `Board.load` + `save()` write for the legacy board (P-D-1 ruling):
-# captured by the tester in the base tree (C:/Users/jjgh8/Github/taskboard-wt/incL-base,
+# captured by the tester in the base tree (<worktree>/incL-base,
 # `taskboard.__file__` = …\incL-base\taskboard\__init__.py), LF form, 761 bytes, sha256
 # fa38dbd0… — the same digest group D reports for both trees. Frozen here.
 LEGACY_ORACLE = (

@@ -703,8 +703,9 @@ async def test_open_images_allowlist_and_isfile(tmp_path, monkeypatch):
         assert started == [str(real)]       # only the existing allowed image file
 
 
+_PRIVATE_BRAND_TOKEN = bytes.fromhex("67726e646961").decode()
 SEED_DENYLIST = re.compile(
-    r"grndia|textualize\.io|job\s*hunt|m22|dev-flow|proposal v2|funnel|"
+    rf"{_PRIVATE_BRAND_TOKEN}|textualize\.io|job\s*hunt|m22|dev-flow|proposal v2|funnel|"
     r"portfolio|interview prep|cv refresh|systems 5/5|count-guard|rag paper|"
     r"textual", re.IGNORECASE)
 

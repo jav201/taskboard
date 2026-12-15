@@ -700,7 +700,7 @@ def test_AT_4203_the_exported_workspace_and_deck_hold_the_colours(tmp_path):
 # --------------------------------------------------------------------------- #
 # AT-4204 — legacy notes render byte-identically to base (frozen oracle)
 # --------------------------------------------------------------------------- #
-# Captured by running the base tree 0a8dfaa (C:/Users/jjgh8/Github/taskboard-wt/incC-base)
+# Captured by running the base tree 0a8dfaa (<worktree>/incC-base)
 # through the surfaces below, on 2026-11-01, by this tester. Do not regenerate from the
 # code under test.
 LEGACY_NOTES = {

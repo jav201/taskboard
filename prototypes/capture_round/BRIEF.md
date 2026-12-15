@@ -61,12 +61,12 @@ Each item gets real-app renders at 118x30 and 80x24: the current state plus 2–
 
 ## Rules
 
-- **Design discipline.** Follow the tui-design skill (`C:\Users\jjgh8\.claude\skills\tui-design\SKILL.md` + `PROTOTYPE.md`) and html-visualizer (genre A) for the page.
+- **Design discipline.** Follow the tui-design skill (`~/.claude/skills/tui-design/SKILL.md` + `PROTOTYPE.md`) and html-visualizer (genre A) for the page.
 - **Model.** Use `prototypes/milestone_marks/` and `prototypes/people_round/`: their `proto.py` scenes, real Windows Terminal capture harness and verdict page.
 - **Captures.** Real full-colour Windows Terminal PNGs.
   - Launch with `cmd /c 'set NO_COLOR=& set COLORTERM=truecolor& wt.exe -w new --title <unique cp-…> ...'`.
   - Close each window by title right after its shot and verify it is gone. At the end, assert that no `cp-*` window remains.
-  - NEVER close any other window (`JJ_WORKPC: dev-flow` is the operator's).
+  - NEVER close any other window (the operator's working terminal).
   - Reject black shots, shots with fewer than 8 colours, and shots in the wrong end state.
 - **Page.** `prototypes/capture_round/capture-round.html`.
   - Spanish prose, English UI strings.

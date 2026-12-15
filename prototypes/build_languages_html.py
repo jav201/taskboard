@@ -41,7 +41,7 @@ import taskboard.language as LG                                   # noqa: E402
 import taskboard.themes as TH                                     # noqa: E402
 
 GALLERY = ROOT / "prototypes" / "gallery"
-DEFAULT_DEST = Path(r"G:\My Drive\Courses\tui-lenguajes-de-diseno.html")
+DEFAULT_DEST = ROOT / "prototypes" / "tui-lenguajes-de-diseno.html"
 
 E = html.escape
 

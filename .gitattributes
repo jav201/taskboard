@@ -20,3 +20,9 @@
 .dev-flow/2026-10-25-batch-02/evidence/** -text
 .dev-flow/2026-10-29-batch-01/evidence/** -text
 .dev-flow/2026-10-29-batch-02/evidence/** -text
+
+# Keep GitHub Linguist language detection focused on Python source rather than generated review HTML/SVG artefacts.
+.dev-flow/** linguist-documentation
+.fast-dev-flow/** linguist-documentation
+prototypes/** linguist-documentation
+_prototypes/** linguist-documentation

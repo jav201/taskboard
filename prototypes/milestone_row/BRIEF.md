@@ -40,12 +40,12 @@ Decisions to put on the page, each with its consequences:
 
 ## Rules
 
-- **Skills.** Follow the tui-design skill (`C:\Users\jjgh8\.claude\skills\tui-design\SKILL.md` + `PROTOTYPE.md`) for the round, and html-visualizer, genre A, for the page.
+- **Skills.** Follow the tui-design skill (`~/.claude/skills/tui-design/SKILL.md` + `PROTOTYPE.md`) for the round, and html-visualizer, genre A, for the page.
 - **Model rounds.** Use `prototypes/milestone_marks/` and `prototypes/critical_chain/` as the model: their scenes, the real Windows Terminal capture harness, and the verdict page.
 - **Captures.** Every variant gets a real full-colour Windows Terminal PNG at 118x30 and 80x24, embedded in the page.
   - Launch with `cmd /c 'set NO_COLOR=& set COLORTERM=truecolor& wt.exe -w new --title <unique mr-…> ...'`.
   - Close each window by title right after its shot, and verify it is gone.
-  - At the end, assert that no `mr-*` window remains. NEVER close any other window (`JJ_WORKPC: dev-flow`).
+  - At the end, assert that no `mr-*` window remains. NEVER close any other window (the operator's working terminal).
   - Reject black shots, shots with fewer than 8 colours, and shots in the wrong end state.
 - **Layout.** Check every capture for a wrapped or overflowing line. The operator saw date text wrap in the last round. No rendered line may exceed the terminal width.
 - **Page.** `prototypes/milestone_row/milestone-row.html`.

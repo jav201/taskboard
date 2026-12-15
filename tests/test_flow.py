@@ -23,7 +23,7 @@ def _styled(text) -> str:
 
 
 def _board(tasks) -> Board:
-    p = Project(name="GRNDIA", color="amber", id="p1",
+    p = Project(name="Atlas", color="amber", id="p1",
                 start_date=(TODAY - timedelta(days=3)).isoformat(),
                 due_date=(TODAY + timedelta(days=21)).isoformat())
     return Board([p], tasks, Path(tempfile.mkdtemp()) / "b.json",

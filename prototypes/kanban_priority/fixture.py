@@ -63,7 +63,7 @@ TASKS = [
     ("t13", "Alertas de calidad de datos", "p-data", "Review", "normal", 4, False, 1),
     ("t14", "Dashboard de costos", "p-data", "Done", "normal", -5, False, 6),
     ("t15", "Backfill histórico 2024", "p-data", "Backlog", "normal", 20, False, 8),
-    ("t16", "Landing GRNDIA LATAM", "p-web", "Doing", "normal", 6, False, 3),
+    ("t16", "Landing Studio Portal", "p-web", "Doing", "normal", 6, False, 3),
     ("t17", "Caso de éxito: portal", "p-web", "Backlog", "high", 9, False, 4),
     ("t18", "SEO técnico", "p-web", "Review", "low", 12, False, 2),
     ("t19", "Newsletter octubre", "p-web", "Done", "normal", -2, False, 2),

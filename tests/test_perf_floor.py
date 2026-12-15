@@ -78,7 +78,7 @@ def _board(path: Path, *, title: str = "shipping", tasks: int = 3):
     carrying a URL (a link region) and a backlog task — never saved by itself."""
     models = _models()
     project = models.Project(
-        name="GRNDIA", color="amber", id="p1",
+        name="Atlas", color="amber", id="p1",
         start_date=(TODAY - timedelta(days=3)).isoformat(),
         due_date=(TODAY + timedelta(days=21)).isoformat())
     made = [models.Task(
