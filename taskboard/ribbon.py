@@ -11,15 +11,40 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from rich.text import Text
 from textual.widgets import Static
 
-from .models import CITY_TO_ZONE, DEFAULT_CLOCK1, DEFAULT_CLOCK2
-from .views import HEX
+from .models import CITY_TO_ZONE, DEFAULT_CLOCK1, DEFAULT_CLOCK2, strip_controls
+from .views import HEX, clip, vis
 
 
 def _c(text: str, key: str, bold: bool = False) -> str:
     b = "b " if bold else ""
     return f"[{b}{HEX[key]}]{text}[/]"
+
+
+SUFFIX = " · u undo"
+
+
+def format_outcome(text: str, undo: bool, width: int) -> Text:
+    """The status line's pure one-row formatter (incS3, I-S3-1).
+
+    `width` is the status line's content width (screen width - 2). The text is
+    cleaned of controls, each remaining tab/newline becomes one space, and the
+    outcome is measured/cut in display cells (`views.vis`/`views.clip`). The
+    suffix stays whole when `undo` is true. The result is a markup-inert Rich
+    `Text` piece: brackets and tag-like text stay literal, with no parser.
+    """
+    if width <= 0:
+        return Text("")
+    clean = strip_controls(text).replace("\t", " ").replace("\n", " ")
+    if undo:
+        room = width - vis(SUFFIX)
+        outcome = clip(clean, room) if room > 0 else ""
+        line = Text(outcome, style=HEX["ink"])
+        line.append(SUFFIX, style=HEX["mut"])
+        return line
+    return Text(clip(clean, width), style=HEX["ink"])
 
 
 def clock_hhmm(iana: str, utc_now: datetime) -> str:
@@ -61,3 +86,52 @@ class Ribbon(Static):
         markup = " " + sep.join(parts) + " "
         self.update(markup)
         return markup
+
+
+class StatusLine(Static):
+    """One-row outcome seat under the ribbon clock and above the key bar.
+
+    Keeps the stored `(text, undo)` outcome and paints it through
+    `format_outcome` at its current content width; blank while nothing is set.
+    No bindings, no timer: the outcome stays until the next show, a clear, a
+    press of `u` or a board switch.
+    """
+
+    DEFAULT_CSS = """
+    StatusLine {
+        height: 1;
+        width: 1fr;
+        padding: 0 1;
+        background: #0b0f17;
+        color: #e6edf3;
+    }
+    """
+
+    _text: str = ""
+    _undo: bool = False
+
+    @property
+    def outcome(self) -> tuple[str, bool]:
+        return (self._text, self._undo)
+
+    def _content_width(self) -> int:
+        return self.content_size.width or max(0, self.size.width - 2)
+
+    def _paint(self) -> None:
+        self.update(format_outcome(self._text, self._undo, self._content_width()))
+
+    def on_mount(self) -> None:
+        self._paint()
+
+    def on_resize(self, _event) -> None:
+        self._paint()
+
+    def show(self, text: str, undo: bool = True) -> None:
+        self._text = text
+        self._undo = undo
+        self._paint()
+
+    def clear(self) -> None:
+        self._text = ""
+        self._undo = False
+        self._paint()
