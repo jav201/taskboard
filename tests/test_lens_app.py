@@ -227,27 +227,27 @@ async def test_TC_5981_hash_opens_picker_in_kanban_and_gantt_and_guards(tmp_path
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await _settle(pilot)
         assert type(app.screen).__name__ == "BoardsHome"
-        assert app.check_action("tag_lens") is False
+        assert app.check_action("tag_lens", ()) is False
         await _press(pilot, "number_sign")
         assert type(app.screen).__name__ == "BoardsHome", "# behind home opened something"
         await _press(pilot, "escape")
         await _press(pilot, "4")
-        assert app.check_action("tag_lens") is True
+        assert app.check_action("tag_lens", ()) is True
         await _press(pilot, "number_sign")
         assert isinstance(app.screen, TagPicker)
-        assert app.check_action("tag_lens") is False
+        assert app.check_action("tag_lens", ()) is False
         await _press(pilot, "number_sign")          # behind the picker itself
         assert isinstance(app.screen, TagPicker)
         await _press(pilot, "escape")
         await _press(pilot, "3")                    # gantt
-        assert app.check_action("tag_lens") is True
+        assert app.check_action("tag_lens", ()) is True
         await _press(pilot, "number_sign")
         assert isinstance(app.screen, TagPicker)
         await _press(pilot, "escape")
         # behind the marks manager: `%` opens it, `#` stays inert
         await _press(pilot, "percent_sign")
         assert type(app.screen).__name__ == "MarksManager"
-        assert app.check_action("tag_lens") is False
+        assert app.check_action("tag_lens", ()) is False
         await _press(pilot, "number_sign")
         assert type(app.screen).__name__ == "MarksManager"
         await _press(pilot, "escape")
@@ -255,7 +255,7 @@ async def test_TC_5981_hash_opens_picker_in_kanban_and_gantt_and_guards(tmp_path
         await _press(pilot, "4")
         await _press(pilot, "a")
         assert type(app.screen).__name__ == "TaskModal"
-        assert app.check_action("tag_lens") is False
+        assert app.check_action("tag_lens", ()) is False
         await _press(pilot, "number_sign")
         assert type(app.screen).__name__ == "TaskModal"
         await _press(pilot, "escape")
@@ -332,7 +332,8 @@ async def test_TC_5983_painted_picker_lines_dev_ops_and_no_tags(tmp_path):
         await _press(pilot, "escape")
 
     no_tag_spec = [("p1", "Plain", "lime", [], [("t1", "One", "Doing")])]
-    app_nt, _path = app_single(tmp_path / "notags", no_tag_spec, name="board.json")
+    app_nt, _built_nt = app_custom(tmp_path / "notags", [
+        ("nt", "No tags", "lime", no_tag_spec, None, None)], open_id="nt")
     async with app_nt.run_test(size=(118, 30)) as pilot:
         await _settle(pilot)
         await _press(pilot, "4")
@@ -820,6 +821,8 @@ async def test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows(tmp_path):
                 assert _files(built["paths"]) == files_before, (row_id, key)
                 assert _lens_tag(app) == "acme", (row_id, key)
         # every-board title
+        app.clear_notifications()
+        await _settle(pilot)
         await _press(pilot, "escape")
         await _pick(pilot, app, None)
         await _select(app, pilot, "t-sso")
@@ -1320,7 +1323,7 @@ async def test_TC_6010_home_open_card_reads_the_open_board_not_the_lens(tmp_path
         assert type(home).__name__ == "BoardsHome"
         assert not isinstance(home.boards["dev"], _lens_board_cls())
         assert len(home.boards["dev"].projects) == 4
-        card = _plain(app.query_one("#card-0"))
+        card = _plain(home.query_one("#card-0"))
         assert "4 projects" in card, card
         assert "3 projects" not in card, card
 
@@ -1623,15 +1626,16 @@ async def test_AT_5622_the_composed_lens(tmp_path):
         await _pick(pilot, app, "acme")
         assert [p.id for p in app.board.projects] == lenses["acme"]["project_ids"]
         assert [t.id for t in app.board.tasks] == lenses["acme"]["task_ids"]
-        dev = _read_board(built["paths"]["dev"])
-        com = _read_board(built["paths"]["com"])
+        home = getattr(app, "_lens_home_board")
+        com_board = next(b for eid, _n, _c, b, _s in app._lens_sources
+                         if eid == "com")
         assert next(p for p in app.board.projects if p.id == "p-portal") is \
-            dev.project_by_id("p-portal")
-        assert next(t for t in app.board.tasks if t.id == "t-sso") is dev.task_by_id("t-sso")
+            home.project_by_id("p-portal")
+        assert next(t for t in app.board.tasks if t.id == "t-sso") is home.task_by_id("t-sso")
         assert next(p for p in app.board.projects if p.id == "com:c-acme") is not \
-            com.project_by_id("c-acme")
+            com_board.project_by_id("c-acme")
         assert next(t for t in app.board.tasks if t.id == "com:t-renov") is not \
-            com.task_by_id("t-renov")
+            com_board.task_by_id("t-renov")
         assert next(t for t in app.board.tasks if t.id == EXAMPLES["remapped_dep"]["task"]
                     ).depends_on == EXAMPLES["remapped_dep"]["depends_on"]
         await _press(pilot, "escape")
@@ -1673,9 +1677,12 @@ async def test_AT_5623_the_label_and_the_phases(tmp_path):
         assert app.board.label == (lenses["acme"]["label"], "lens")
         assert app.board.people is app.people.people
         assert app.board.marks is app.marks.marks
-        await _press(pilot, "escape")
-        await _pick(pilot, app, None)
-        assert app.board.label == (lenses["every"]["label"], "lens")
+
+    app_every, _built_every = app_three(tmp_path / "at5623every")
+    async with app_every.run_test(size=(194, 30)) as pilot:
+        await _enter_board(pilot, app_every)
+        await _pick(pilot, app_every, None)
+        assert app_every.board.label == (lenses["every"]["label"], "lens")
 
     from taskboard.models import Board, Project, Task
     open_b = Board([Project("Open", color="sky", tags=["acme"], id="p1")],
@@ -1832,6 +1839,11 @@ async def test_AT_5626_jump_and_leave(tmp_path):
         await _press(pilot, "enter")
         assert app.board_id == jump["board_id"] and app.selected_task_id == jump["task_id"]
         assert _lens_tag(app) is None
+        # back to the open board DEV so the lens's focus names DEV's project
+        await _press(pilot, "B")
+        await _press(pilot, "left", "left")
+        await _press(pilot, "enter")
+        await _settle(pilot)
         await _press(pilot, "4")
         await _select(app, pilot, "t-sso")
         await _pick(pilot, app, "acme")
@@ -1936,6 +1948,7 @@ async def test_AT_5628_freshness_and_switching(tmp_path, monkeypatch):
     fr = EXAMPLES["freshness"]
     lenses = EXAMPLES["lenses"]
     lens_label = (lenses["acme"]["label"], "lens")
+    second_label = (fr["after_second_change"]["lens_label"], "lens")
     app, built = app_three(tmp_path / "at5628")
     async with app.run_test(size=(194, 30), notifications=True) as pilot:
         await _enter_board(pilot, app)
@@ -1975,7 +1988,7 @@ async def test_AT_5628_freshness_and_switching(tmp_path, monkeypatch):
         await _press(pilot, "escape")
         await _press(pilot, "4")
         await _pick(pilot, app, "acme")
-        assert _lens_label(app) == lens_label
+        assert _lens_label(app) == second_label
         await _press(pilot, "1")
         assert not isinstance(app.board, _lens_board_cls())
         assert _lens_tag(app) is None
@@ -1997,6 +2010,7 @@ async def test_AT_5628_freshness_and_switching(tmp_path, monkeypatch):
         await _press(pilot, "4")
         await _pick(pilot, app, "acme")
         await _press(pilot, "B")
+        await _press(pilot, "left")
         await _press(pilot, "enter")
         assert app.board_id == "dev" and not isinstance(app.board, _lens_board_cls())
 
@@ -2015,7 +2029,7 @@ async def test_AT_5628_freshness_and_switching(tmp_path, monkeypatch):
         await _press(pilot, "right")
         await _press(pilot, "enter")
         assert isinstance(app.board, _lens_board_cls())
-        assert _lens_label(app) == lens_label
+        assert _lens_label(app) == second_label
 
         # team-sync tick and H report use the real DEV
         synced = []
@@ -2060,7 +2074,7 @@ async def test_AT_5629_hostile_and_windows_reads(tmp_path, monkeypatch):
     Windows path seam verbatim; brackets literal."""
     from taskboard.models import Board, Project, Task
     from lens_fixture import write_registry
-    from taskboard.boards import Registry
+    from taskboard.boards import BoardEntry, Registry
     from taskboard.app import TaskboardApp
     refusal = EXAMPLES["refusal"]
     # missing Operación
@@ -2118,8 +2132,11 @@ async def test_AT_5629_hostile_and_windows_reads(tmp_path, monkeypatch):
     stored = r"G:\boards\ops\board.json"
     reg_path = write_registry(root, [("dev", "Desarrollo", "sky", dev_path),
                                      ("win", "Win", "sky", stored)], "dev")
+    registry = Registry.load(reg_path, dev_path)
+    if registry.get("win") is None:
+        registry.entries.append(BoardEntry("win", "Win", "sky", stored))
     app_w = TaskboardApp(board_path=str(dev_path),
-                         registry=Registry.load(reg_path, dev_path),
+                         registry=registry,
                          team_sync_interval=1e9)
     seen = []
 

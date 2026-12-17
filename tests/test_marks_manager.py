@@ -488,6 +488,9 @@ async def test_AT_2601_a_class_is_created_and_survives(home, size):
         painted = "\n".join(_text(_painted(app)))
         assert "preview" in painted and "open" in painted
         assert "late" in painted and "reached" in painted
+        app.clear_notifications()                    # startup toasts cover the form
+        await pilot.pause()
+        painted = "\n".join(_text(_painted(app)))
         assert ("alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel"
                 in painted), painted
         # a name, alt+h, right, alt+c, left, alt+s → the class saved

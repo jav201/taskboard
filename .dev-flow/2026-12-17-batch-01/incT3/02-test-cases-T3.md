@@ -248,3 +248,27 @@ what is asserted.
 | TC-6023/1 | lenses.acme, lenses.acme.label | test_TC_6023_team_sync_and_report_use_the_real_open_board | full |
 | TC-6024/1 | unlisted | test_TC_6024_unlisted_open_board_is_prepended_and_unprefixed; test_TC_6024_unlisted_open_board_enters_lens_and_foreign_row_jumps | full |
 | TC-6025/1 | jump_failure | test_TC_6025_jump_failure_keeps_lens_and_names_the_target | full |
+
+## Amended canon requirements — rows for the amended clause
+
+The canon requirements this increment amends (its "Amended or superseded canon
+requirements" table): HLR-2606, LLR-2606.1, HLR-2706, HLR-2203, LLR-2203.1 and
+LLR-2607.2. Each row maps an amended clause to the existing test(s) that verify
+it. R-E3-3: the `%` head/help text of HLR-2606/LLR-2606.1 stays `#` in incT3 and
+moves to incT4; the pin below is the one that stays green here.
+
+| requirement | example id | test name | full or partial |
+|---|---|---|---|
+| HLR-2606/1 | `%` opens the manager on the main screen and the home | test_TC_2606_hash_opens_from_the_main_screen_and_the_home_and_hash_esc_close; test_TC_6004_percent_opens_and_closes_marks_manager_and_hash_is_inert | full |
+| HLR-2606/2 | `%` and `esc` close it; `#` leaves it open | test_TC_6004_percent_opens_and_closes_marks_manager_and_hash_is_inert | full |
+| HLR-2606/3 | every other clause stands (list, hide, edit, form, empty) | test_TC_2606_the_manager_lists_every_class_with_counts_and_the_key_row; test_TC_2606_space_hides_a_class_persisted_and_the_frame_redraws; test_TC_2606_e_edits_the_class_and_keeps_its_id; test_AT_2601_a_class_is_created_and_survives | full |
+| LLR-2606.1/1 | key seat `percent_sign` `%` `marks_manager` global off the bar and listed | test_TC_2606_keymap_percent_is_global_off_the_bar_and_listed | full |
+| LLR-2606.1/2 | `MarksManager.BINDINGS` `escape,percent_sign`; `#` not bound | test_TC_6004_percent_opens_and_closes_marks_manager_and_hash_is_inert; test_AT_2604_the_marks_manager_and_its_form_obey_the_modal_key_law | full |
+| LLR-2606.1/3 | head `# Milestone classes` and `?` help `#` stay in incT3 (R-E3-3) | test_TC_2607_help_names_the_classes_the_manager_and_the_class_filter | full |
+| HLR-2706/1 | the manager opens on `%` and re-reads the directory | test_AT_2706_the_directories_stay_fresh | full |
+| HLR-2203/1 | `Board.label` carries the lens tuple while a lens is on | test_TC_5993_lens_label_text_colour_and_singulars | full |
+| HLR-2203/2 | the head of a view in a lens opens with that label | test_TC_5993_lens_label_and_kanban_gantt_heads_name_the_tag | full |
+| HLR-2203/3 | ordinary board chips are unchanged | test_TC_2203_board_chip | full |
+| LLR-2203.1/1 | `(<word> · <B> board(s) · <P> project(s)`, `"lens"`) pair; `"lens"` is never a board colour | test_TC_5993_lens_label_text_colour_and_singulars; test_TC_5993_lens_label_and_kanban_gantt_heads_name_the_tag | full |
+| LLR-2203.1/2 | shipped `board_chip` paints the label text (unknown colour `lens` → violet, cut to 24 cells) | test_TC_5993_lens_label_and_kanban_gantt_heads_name_the_tag; test_TC_2203_board_chip | full |
+| LLR-2607.2/1 | README names `%` for milestone classes and `#` for the tag picker | test_TC_120_every_key_the_readme_documents_is_bound; test_TC_2607_readme_documents_the_classes_end_to_end; test_the_readme_keybinding_table_matches_the_seat | full |

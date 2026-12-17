@@ -3727,9 +3727,15 @@ class TaskboardApp(App):
                                    kanban_focus=self.focused_project_id))
 
     async def _on_palette_run(self, action: str | None) -> None:
-        """Execute the action selected from the palette, if any."""
+        """Execute the action selected from the palette, if any.
+
+        The palette opens over the `?` help modal; choosing a command closes
+        that help first so the command's screen opens over the main screen
+        (LLR-5627.4: `# Tags` and `% Milestone classes` reachable by `;`)."""
         if not action:
             return
+        while isinstance(self.screen, HelpModal):
+            self.pop_screen()
         await self.run_action(action)
 
     def action_layer_toggle(self) -> None:
