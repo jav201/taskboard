@@ -228,3 +228,22 @@ Unchanged from the draft, plus: no built-in national holiday table; no `history.
 | 50 | batch 1 | major | The first batch is not the lowest-risk/highest-value start: it contains the riskiest increment and an open owner question | plan §3 vs §6 | Reorder (see corrected plan) |
 | 51 | coverage | minor | P1's "sizes with one key" is never bound | `VERDICT.md` P1 | Bind `alt+1…9`/`alt+0` in the Plan screen |
 | 52 | §5 | minor | "capture store must expose an unsorted-task list" — the store holds notes, not tasks | `inbox.py:1-18` | Reword |
+
+## Added by the owner on 2026-12-17: project stages, the entry log, and the plan merged
+
+- **Stages.** Each project has stages: date ranges in which a series of tasks completes, with a
+  state and a colour. Each task belongs to a stage. In the app they are called "etapas", so they
+  never clash with the kanban's phase columns.
+- **The entry log.** Entries are dated records attached to a stage:
+  - a **roadblock** colours the stage while it is open, and has an owner and a next follow-up date;
+  - an **informative note** is kept for the retrospective;
+  - a **task** is created inside the stage.
+- **Stakeholders** (people with email and description) attach to tasks or entries. They are not an
+  entry kind.
+- **The view.** It sits under the gantt, or beside it, on the same axis, with today as the pivot:
+  backward to when problems started, forward to stage ends and milestones. It works per project,
+  through the tag lens, or for every board.
+- **Merged with A9/A10** (the Plan view). The plan estimates the stages.
+- **Next after that:** templates grouped by stage per project type, and a retrospective of a
+  finished project's log to improve the next estimate.
+- **Brief:** `prototypes/stages/BRIEF.md`. A prototype round comes first.
