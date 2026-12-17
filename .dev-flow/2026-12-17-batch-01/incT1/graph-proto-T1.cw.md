@@ -103,7 +103,7 @@ examples: (TC-5914) `project_tags(None)` → `()` (`examples.json` `project_tags
 
 Project
 req: HLR-5601, HLR-5605, HLR-5608, LLR-5601.1, LLR-5603.7, LLR-5605.1, LLR-5605.2, LLR-5608.1
-in: str name; str color = "violet"; str status = "on_track"; bool archived = False; bool pinned = False; str? start_date = None; str? due_date = None; bool show_in_present = True; int? present_rank = None; list[str] tags = []; dict extra = {}; str id = new
+in: str name; str color = "violet"; str status = "on_track"; bool archived = False; bool pinned = False; str? start_date = None; str? due_date = None; bool show_in_present = True; int? present_rank = None; list[str] tags = field(default_factory=list); dict extra = {}; str id = new
 out: Project project
 func: CHANGED: adds the `tags: list[str]` field (default empty), so a form payload's `"tags"` is carried by `Project(**data)` (new) and by the picker's `setattr` loop (edit) and no longer lands in `extra`; views never read the field, so rendered frames are unchanged
 module: taskboard/models.py
@@ -115,7 +115,7 @@ Project.from_dict
 req: HLR-5601, HLR-5603, LLR-5601.1, LLR-5603.1, LLR-5603.2, LLR-5603.3, LLR-5603.4, LLR-5603.5, LLR-5603.6, LLR-5603.7, LLR-5603.8
 in: dict d
 out: Project project
-func: CHANGED: reads `d.get("tags")` through `normalise_tags` into `tags` (total, never raises), so a board file and a teammate's `team.json` project share the loading rule; `tags` is in `_PROJECT_KEYS` so it never also lands in `extra`; the rest of the loading rule is unchanged
+func: CHANGED: reads `d.get("tags")` through `tags=list(normalise_tags(d.get("tags")))` into `tags` (total, never raises; always a list), so a board file and a teammate's `team.json` project share the loading rule; `tags` is in `_PROJECT_KEYS` so it never also lands in `extra`; the rest of the loading rule is unchanged
 module: taskboard/models.py
 examples: (AT-5604) team.json project `{"id": "p1", "name": "Shared", "tags": ["Acme", 7, ["x"], "diseño"]}` → project tags `("acme", "diseño")`
 examples: (TC-5913) team.json project with `"tags": 7` → project tags `()`, no raise
@@ -202,7 +202,7 @@ examples: (TC-5928) the keymap before and after → identical key list, `p` → 
 
 [Data: Project.tags]
 in: list[str]
-desc: a project's normalised tags (stored order, no duplicates, at most 8, each 1..24 characters); `"tags"` is written to the board file only when non-empty, `_PROJECT_KEYS` includes `tags`, and `models.project_tags` is the only reader other modules use (I-T1-1, I-T1-2); a form payload carries the normalised list and an empty field clears it
+desc: always a list; a project's normalised tags (stored order, no duplicates, at most 8, each 1..24 characters); `"tags"` is written to the board file only when non-empty, `_PROJECT_KEYS` includes `tags`, and `models.project_tags` is the only reader other modules use (I-T1-1, I-T1-2); a form payload carries the normalised list and an empty field clears it
 
 [Data: Project.extra]
 in: dict
