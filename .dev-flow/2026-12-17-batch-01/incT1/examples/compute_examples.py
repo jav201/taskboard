@@ -3,11 +3,12 @@
 Mirrors the incT1 rules before they exist in the package (the same way incD3's
 script mirrored its wait line):
 
-* a tag is read from text after the app's one control-byte rule
+* a tag entry is read from text after the app's one control-byte rule
   (`models.strip_controls`), Unicode NFC normalisation, trimming, one leading
-  `#` ignored and Unicode lower-casing;
+  `#` ignored and Unicode lower-casing (`normalise_tag_entry`);
 * commas and whitespace separate entries (`lanzamiento q1` is two tags; `#acme`
-  is one); an entry that is empty after a leading `#` is ignored;
+  is one); an entry that is empty after a leading `#`, or is exactly `#`, is
+  ignored; the field is read by `parse_tag_field`;
 * a tag is 1..`MAX_TAG_LEN` characters of Unicode letters (category L*),
   decimal digits (category Nd), hyphen `-` or underscore `_`, starting and
   ending with a letter or a digit;
@@ -36,8 +37,10 @@ import os
 import re
 import sys
 import tempfile
+import textwrap
 import unicodedata
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ["HOME"] = tempfile.mkdtemp(prefix="inct1-examples-")
 os.environ["USERPROFILE"] = os.environ["HOME"]
@@ -79,36 +82,35 @@ def entries(text: str) -> list[str]:
     return [tok for tok in _TOKEN_SPLIT.split(cleaned) if tok]
 
 
-def normalise_entry(raw: str) -> str | None:
-    """One entry -> its tag, or None when it is empty or invalid.
+def normalise_tag_entry(raw: str) -> str | None:
+    """One tag entry -> its tag, or None when it is empty or invalid.
 
-    `raw` is the trimmed token before the leading `#` is removed; the returned
-    tag is lower-cased.
+    The exact order: `strip_controls` -> NFC -> trim -> drop one leading `#` ->
+    lower-case -> validate; a piece that is exactly `#` is empty after the drop.
     """
-    entry = raw.strip()
+    entry = unicodedata.normalize("NFC", strip_controls(raw)).strip()
     if entry.startswith("#"):
         entry = entry[1:]
     if not entry:
         return None
-    tag = unicodedata.normalize("NFC", entry).lower()
+    tag = entry.lower()
     return tag if valid_tag(tag) else None
 
 
-def parse_field(text: str) -> tuple[list[str], str | None]:
+def parse_tag_field(text: str) -> tuple[tuple[str, ...], str | None]:
     """The form's reading of its Tags field: (tags, refusal notice or None)."""
     out: list[str] = []
     for raw in entries(text):
-        tag = normalise_entry(raw)
+        if raw.strip() == "#":
+            continue                    # a piece that is exactly `#` is ignored
+        tag = normalise_tag_entry(raw)
         if tag is None:
-            # an entry that is only `#` is ignored, not refused
-            if raw.strip() == "#":
-                continue
-            return [], tag_refusal(raw)
+            return (), tag_refusal(raw)
         if tag not in out:
             out.append(tag)
     if len(out) > MAX_TAGS:
-        return [], too_many_notice()
-    return out, None
+        return (), too_many_notice()
+    return tuple(out), None
 
 
 def stored_tags(value) -> list[str]:
@@ -122,7 +124,7 @@ def stored_tags(value) -> list[str]:
         if len(item) > MAX_TAG_LEN and not _TOKEN_SPLIT.search(item):
             continue                    # a huge single token: refused before any copy
         for raw in entries(item):
-            tag = normalise_entry(raw)
+            tag = normalise_tag_entry(raw)
             if tag is None or tag in out:
                 continue
             out.append(tag)
@@ -147,16 +149,18 @@ def too_many_notice() -> str:
     return f"Too many tags — a project takes at most {MAX_TAGS}."
 
 
-def project_tags_of(project: Project) -> tuple[str, ...]:
-    """The site-independent mirror: the new field or the old extra seat."""
-    raw = getattr(project, "tags", None)
-    if raw is None:
+_MISSING = object()
+
+
+def project_tags_of(project) -> tuple[str, ...]:
+    """The site-independent mirror: () for None/non-Project; legacy extra only
+    when the `tags` attribute is absent (never when present and empty)."""
+    if project is None:
+        return ()
+    raw = getattr(project, "tags", _MISSING)
+    if raw is _MISSING:
         extra = getattr(project, "extra", None)
         raw = extra.get("tags") if isinstance(extra, dict) else None
-    elif not raw:
-        extra = getattr(project, "extra", None)
-        if isinstance(extra, dict) and "tags" in extra:
-            raw = extra.get("tags")
     return tuple(stored_tags(raw))
 
 
@@ -186,15 +190,17 @@ FIELD_INPUTS = [
     ", ".join(chr(ord("a") + i) for i in range(MAX_TAGS)),
     ", ".join(chr(ord("a") + i) for i in range(MAX_TAGS + 1)),
     "diseño, Acme-2 #q1",
+    ",,",
+    "#",
 ]
 
 normalization = []
 for text in FIELD_INPUTS:
-    tags, err = parse_field(text)
+    tags, err = parse_tag_field(text)
     normalization.append({
         "input": text if len(text) <= 80 else text[:8] + f"… ({len(text)} chars)",
         "length": len(text),
-        "tags": tags,
+        "tags": list(tags),
         "error": err,
     })
 
@@ -269,22 +275,63 @@ BOARDS = [
     ],
 ]
 
-counts: dict[str, int] = {}
-for board in BOARDS:
-    for pd in board:
-        proj = Project.from_dict({k: v for k, v in pd.items() if k != "tags"})
-        if pd.get("archived"):
-            proj.archived = True
-        if proj.archived:
-            continue
-        raw = pd.get("tags", [])
-        for tag in stored_tags(raw):
-            counts[tag] = counts.get(tag, 0) + 1
+BOARDS_TWELVE = [
+    [
+        {"name": "Portal Acme", "tags": ["acme"]},
+        {"name": "App móvil", "tags": ["lanzamiento", "diseño"]},
+        {"name": "Infra", "tags": ["infra"]},
+        {"name": "Datos", "tags": ["datos"]},
+        {"name": "Soporte", "tags": ["soporte"]},
+        {"name": "Viejo", "tags": ["viejo"], "archived": True},
+    ],
+    [
+        {"name": "Contrato Acme", "tags": ["acme", "globex"]},
+        {"name": "Campaña Q1", "tags": ["q1"]},
+        {"name": "Propuesta Globex", "tags": ["globex", "propuesta"]},
+    ],
+    [
+        {"name": "Onboarding", "tags": ["onboarding"]},
+        {"name": "Guardias", "tags": ["guardias"]},
+        {"name": "Informe", "tags": ["informe"]},
+    ],
+]
 
-order = sorted(counts, key=lambda tag: (-counts[tag], tag))
-label = ("Tags  · in use: " + " · ".join(f"{tag} {counts[tag]}" for tag in order)
-         if order else "Tags  · in use: none")
+
+def in_use_for(board_set):
+    """The in-use counts, order and label over one board set."""
+    counts: dict[str, int] = {}
+    for board in board_set:
+        for pd in board:
+            proj = Project.from_dict({k: v for k, v in pd.items() if k != "tags"})
+            if pd.get("archived"):
+                proj.archived = True
+            if proj.archived:
+                continue
+            raw = pd.get("tags", [])
+            for tag in stored_tags(raw):
+                counts[tag] = counts.get(tag, 0) + 1
+    order = sorted(counts, key=lambda tag: (-counts[tag], tag))
+    label = ("Tags  · in use: " + " · ".join(f"{tag} {counts[tag]}" for tag in order)
+             if order else "Tags  · in use: none")
+    return counts, order, label
+
+
+counts, order, label = in_use_for(BOARDS)
 label_none = "Tags  · in use: none"
+open_counts, open_order, open_label = in_use_for([BOARDS[0]])
+twelve_counts, twelve_order, twelve_label = in_use_for(BOARDS_TWELVE)
+
+project_tags_examples = {
+    "none": list(project_tags_of(None)),
+    "non_project_dict": list(project_tags_of({})),
+    "non_project_int": list(project_tags_of(7)),
+    "empty_field_with_legacy_extra": list(project_tags_of(
+        SimpleNamespace(tags=[], extra={"tags": ["old"]}))),
+    "present_field_ignores_legacy_extra": list(project_tags_of(
+        SimpleNamespace(tags=["new"], extra={"tags": ["old"]}))),
+    "legacy_absent_field": list(project_tags_of(
+        SimpleNamespace(extra={"tags": ["Acme"]}))),
+}
 
 prefill_tags = stored_tags(["Diseño", "ACME"])
 prefill = {
@@ -318,6 +365,11 @@ box_width = int(m.group(1)) if m else 0
 key_line = keymap.key_line(
     [("alt+s", "save"), ("alt+t", "start"), ("alt+d", "due"), ("esc", "cancel")],
     box_width - 8).plain
+wrap_width = box_width - 8                 # MODAL_KEYS_W: 62 minus border/padding/scrollbar
+label_width_max = box_width - 6            # box content minus border and padding
+twelve_rows = len(textwrap.wrap(twelve_label, width=wrap_width))
+if twelve_rows < 2:
+    raise SystemExit("12-tag fixture must wrap to at least 2 rows")
 
 o = {
     "max_tag_len": MAX_TAG_LEN,
@@ -326,12 +378,26 @@ o = {
     "normalization": normalization,
     "stored": stored,
     "hostile": hostile,
+    "project_tags": project_tags_examples,
     "in_use": {
         "label": label,
         "label_none": label_none,
         "counts": {tag: counts[tag] for tag in order},
         "order": order,
         "archived_excluded": True,
+        "open_only": {
+            "label": open_label,
+            "counts": {tag: open_counts[tag] for tag in open_order},
+        },
+        "twelve": {
+            "label": twelve_label,
+            "count": len(twelve_order),
+            "counts": {tag: twelve_counts[tag] for tag in twelve_order},
+            "order": twelve_order,
+            "label_width_max": label_width_max,
+            "wrap_width": wrap_width,
+            "wrapped_rows": twelve_rows,
+        },
     },
     "prefill": prefill,
     "messages": messages,

@@ -165,7 +165,7 @@ def open_tasks(board: Board, project: Project) -> int:
 
 
 def tag_rows(srcs: list[tuple]) -> list[dict]:
-    """The picker rows: (tag or None, boards, projects, open), computed."""
+    """The picker rows: (tag or None, boards (name, colour) pairs, projects, open)."""
     rows: dict[str | None, dict] = {
         None: {"boards": [], "projects": 0, "open": 0}}
     for entry_id, name, colour, board in srcs:
@@ -175,12 +175,12 @@ def tag_rows(srcs: list[tuple]) -> list[dict]:
             n_open = open_tasks(board, p)
             for tag in [None] + list(tags_of(p)):
                 r = rows.setdefault(tag, {"boards": [], "projects": 0, "open": 0})
-                if name not in r["boards"]:
-                    r["boards"].append(name)
+                if not any(b[0] == name for b in r["boards"]):
+                    r["boards"].append([name, colour])
                 r["projects"] += 1
                 r["open"] += n_open
     order = [None] + sorted(k for k in rows if k is not None)
-    return [{"tag": k, "boards": rows[k]["boards"],
+    return [{"tag": k, "boards": [tuple(b) for b in rows[k]["boards"]],
              "projects": rows[k]["projects"], "open": rows[k]["open"]}
             for k in order]
 
@@ -189,13 +189,18 @@ def word_of(tag: str | None) -> str:
     return "* every board" if tag is None else f"# {tag}"
 
 
-def row_line(row: dict, cursor: bool) -> str:
-    """The picker row as TagPicker draws it: cursor marker, the word padded
-    to 16 cells, the right-aligned counts, then each board `▌<name>`."""
-    out = ("▶ " if cursor else "  ") + f"{word_of(row['tag']):<16}"
+def row_line(row: dict, cursor: bool, width: int = 194) -> str:
+    """The picker row as TagPicker draws it: cursor marker, the word clipped
+    to and padded to 16 cells, the right-aligned counts, then each board
+    `▌<name>` in its colour; the whole line is clipped to `width` cells with
+    an ellipsis when it does not fit and never wraps."""
+    word = views.clip(word_of(row["tag"]), 16)
+    out = ("▶ " if cursor else "  ") + f"{word:<16}"
     out += (f"{row['projects']:>2} {plural(row['projects'], 'project')}"
             f" · {row['open']:>2} open   ")
-    out += "  ".join(f"▌{name}" for name in row["boards"])
+    out += "  ".join(f"▌{name}" for name, _colour in row["boards"])
+    if views.cell_len(out) > width:
+        out = views.clip(out, width)
     return out
 
 
@@ -313,13 +318,64 @@ LENS_OPS_ACME = compose(SRC_OPS, "ops", "acme")
 # the remapped dependency of a copied task
 T_ANEXO = next(t for t in LENS_ACME["_tasks"] if t.id == "com:t-anexo")
 
-# recomposition after the open board's project order changes (`K` on p-app)
-EVERY_BEFORE = list(LENS_EVERY["project_ids"])
-DEV.projects[0], DEV.projects[1] = DEV.projects[1], DEV.projects[0]
+# recomposition after a saved edit in a lens: own t-sso moves to p-app, which
+# does not carry `acme`, so the row leaves the acme lens and the selection
+# moves to the nearest row in the same band (p-portal) or the first row
+T_SSO = next(t for t in DEV.tasks if t.id == "t-sso")
+LENS_ACME_BEFORE = list(LENS_ACME["task_ids"])
+
+
+def nearest_selection(before_tasks: list, after_tasks: list, selected_id: str) -> str | None:
+    """The nearest row in the same band as the removed row, else the first row."""
+    before_ids = [t.id for t in before_tasks]
+    idx = before_ids.index(selected_id)
+    band = next(t.project_id for t in before_tasks if t.id == selected_id)
+    same = [t for t in after_tasks if t.project_id == band]
+    if same:
+        after_same = [t.id for t in same]
+        after_ids = [t.id for t in after_tasks]
+        # nearest row in the same band by its position in the recomposed list
+        return min(after_same, key=lambda tid: abs(after_ids.index(tid) - idx))
+    return after_tasks[0].id if after_tasks else None
+
+
+OLD_SSO_PROJECT = T_SSO.project_id
+T_SSO.project_id = "p-app"
 try:
-    EVERY_AFTER = compose(SRC_DEV, "dev", None)["project_ids"]
+    LENS_AFTER_EDIT = compose(SRC_DEV, "dev", "acme")
 finally:
-    DEV.projects[0], DEV.projects[1] = DEV.projects[1], DEV.projects[0]
+    T_SSO.project_id = OLD_SSO_PROJECT
+LENS_ACME_AFTER = list(LENS_AFTER_EDIT["task_ids"])
+REMOVED_AFTER_EDIT = [i for i in LENS_ACME_BEFORE if i not in LENS_ACME_AFTER]
+AFTER_EDIT_SELECTION = nearest_selection(
+    LENS_ACME["_tasks"], LENS_AFTER_EDIT["_tasks"], "t-sso")
+RECOMPOSE = {
+    "trigger": "edit t-sso to p-app on DEV while the acme lens is on",
+    "before_task_ids": LENS_ACME_BEFORE,
+    "after_task_ids": LENS_ACME_AFTER,
+    "removed": REMOVED_AFTER_EDIT,
+    "selection": AFTER_EDIT_SELECTION,
+    "label": LENS_AFTER_EDIT["label"],
+}
+
+# undo in a lens: an own-row phase move on DEV, then `u` restores DEV only
+SSO = next(t for t in DEV.tasks if t.id == "t-sso")
+UNDO_BEFORE_PHASE = SSO.phase
+UNDO_MOVED_PHASE = PHASES[PHASES.index(UNDO_BEFORE_PHASE) + 1]
+SSO.phase = UNDO_MOVED_PHASE
+try:
+    LENS_MOVED = compose(SRC_DEV, "dev", "acme")
+    UNDO_MOVED_LENS_PHASE = next(t for t in LENS_MOVED["_tasks"] if t.id == "t-sso").phase
+finally:
+    SSO.phase = UNDO_BEFORE_PHASE
+UNDO_AFTER_LENS_PHASE = next(
+    t for t in compose(SRC_DEV, "dev", "acme")["_tasks"] if t.id == "t-sso").phase
+LENS_UNDO = {
+    "task": "t-sso",
+    "before": UNDO_BEFORE_PHASE,
+    "after_move": UNDO_MOVED_LENS_PHASE,
+    "after_undo": UNDO_AFTER_LENS_PHASE,
+}
 
 # freshness: the tag picker reads at `#`, the lens again at `↵`, and the
 # open lens does not re-read another board on refresh
@@ -356,6 +412,44 @@ NO_TAG = make_board("nt", [
     ("p1", "Plain", "lime", [], [("t1", "One", "Doing")]),
 ])
 NO_TAG_ROWS = tag_rows([("nt", "No tags", "lime", NO_TAG)])
+
+# width cases: a 24-character tag and two 60-character board names at 194/118/80
+LONG_TAG = "tag-" + "x" * 20
+LONG_BOARD_NAME_1 = "B" * 58 + "01"
+LONG_BOARD_NAME_2 = "C" * 58 + "02"
+assert len(LONG_TAG) == 24
+assert len(LONG_BOARD_NAME_1) == 60 and len(LONG_BOARD_NAME_2) == 60
+LONG_BOARD_1 = make_board("long1", [
+    ("p-long1", "Long project one", "violet", [LONG_TAG], [("t-long1", "Long task one", "Doing")]),
+])
+LONG_BOARD_2 = make_board("long2", [
+    ("p-long2", "Long project two", "lime", [LONG_TAG], [("t-long2", "Long task two", "Doing")]),
+])
+LONG_SRC = [("long1", LONG_BOARD_NAME_1, "violet", LONG_BOARD_1),
+            ("long2", LONG_BOARD_NAME_2, "lime", LONG_BOARD_2)]
+LONG_ROWS = tag_rows(LONG_SRC)
+WIDTH_CASES = {
+    "tag": LONG_TAG,
+    "boards": [LONG_BOARD_NAME_1, LONG_BOARD_NAME_2],
+    "rows_194": [row_line(r, i == initial_cursor(LONG_ROWS, None), 194)
+                 for i, r in enumerate(LONG_ROWS)],
+    "rows_118": [row_line(r, i == initial_cursor(LONG_ROWS, None), 118)
+                 for i, r in enumerate(LONG_ROWS)],
+    "rows_80": [row_line(r, i == initial_cursor(LONG_ROWS, None), 80)
+                for i, r in enumerate(LONG_ROWS)],
+}
+for _w in (194, 118, 80):
+    assert all(views.cell_len(line) <= _w for line in WIDTH_CASES[f"rows_{_w}"])
+
+# many tags: one board with twelve distinct tags (thirteen rows incl. `*`)
+MANY_PROJECTS = [
+    (f"p{i:02d}", f"Project {i:02d}", "sky", [f"t{i:02d}"], [(f"task{i:02d}", f"Task {i:02d}", "Doing")])
+    for i in range(1, 13)
+]
+MANY_BOARD = make_board("many", MANY_PROJECTS)
+MANY_ROWS = tag_rows([("many", "Many tags", "lime", MANY_BOARD)])
+MANY_ROWS_COUNT = len(MANY_ROWS)
+MANY_TAG_COUNT = MANY_ROWS_COUNT - 1
 
 # ---- phase join: open board dev, another board with Shipped/Idea -----------
 OPEN_PHASES = ["Backlog", "Next", "Doing", "Review", "Done"]
@@ -403,32 +497,58 @@ REFUSAL_LONG = refusal(LONG_TITLE, "Operación")
 
 # ---- edit keys (keymap.py) ---------------------------------------------------
 EDIT_KEYS = [
-    {"keys": "e", "show": "e", "action": "edit", "base": True},
-    {"keys": "d,delete", "show": "d", "action": "delete", "base": True},
-    {"keys": "[", "show": "[", "action": "phase_move(-1)", "base": True},
-    {"keys": "]", "show": "]", "action": "phase_move(1)", "base": True},
-    {"keys": "!", "show": "!", "action": "prio_cycle", "base": True},
-    {"keys": "b", "show": "b", "action": "toggle_blocked", "base": True},
-    {"keys": "+,=", "show": "+", "action": "due_bump(1)", "base": True},
-    {"keys": "-", "show": "-", "action": "due_bump(-1)", "base": True},
-    {"keys": "x", "show": "x", "action": "archive", "base": True},
-    {"keys": "t", "show": "t", "action": "pin_toggle", "base": True},
-    {"keys": "T", "show": "T", "action": "project_pin_toggle", "base": True},
-    {"keys": "M", "show": "M", "action": "milestone_toggle", "base": True},
-    {"keys": "L", "show": "L", "action": "link", "base": True},
-    {"keys": "O", "show": "O", "action": "task_move_board", "base": True},
-    {"keys": "m", "show": "m", "action": "cascade_mode", "base": True},
-    {"keys": "K,shift+up", "show": "K", "action": "project_move(-1)", "base": False},
-    {"keys": "J,shift+down", "show": "J", "action": "project_move(1)", "base": False},
+    {"keys": "e", "show": "e", "action": "edit", "base": True, "scope": "row"},
+    {"keys": "d,delete", "show": "d", "action": "delete", "base": True, "scope": "row"},
+    {"keys": "[", "show": "[", "action": "phase_move(-1)", "base": True, "scope": "row"},
+    {"keys": "]", "show": "]", "action": "phase_move(1)", "base": True, "scope": "row"},
+    {"keys": "!", "show": "!", "action": "prio_cycle", "base": True, "scope": "row"},
+    {"keys": "b", "show": "b", "action": "toggle_blocked", "base": True, "scope": "row"},
+    {"keys": "+,=", "show": "+", "action": "due_bump(1)", "base": True, "scope": "row"},
+    {"keys": "-", "show": "-", "action": "due_bump(-1)", "base": True, "scope": "row"},
+    {"keys": "x", "show": "x", "action": "archive", "base": True, "scope": "row"},
+    {"keys": "t", "show": "t", "action": "pin_toggle", "base": True, "scope": "row"},
+    {"keys": "T", "show": "T", "action": "project_pin_toggle", "base": True, "scope": "row"},
+    {"keys": "M", "show": "M", "action": "milestone_toggle", "base": True, "scope": "row"},
+    {"keys": "L", "show": "L", "action": "link", "base": True, "scope": "board_wide"},
+    {"keys": "O", "show": "O", "action": "task_move_board", "base": True, "scope": "board_wide"},
+    {"keys": "m", "show": "m", "action": "cascade_mode", "base": True, "scope": "row"},
+    {"keys": "K,shift+up", "show": "K", "action": "project_move(-1)", "base": False, "scope": "board_wide"},
+    {"keys": "J,shift+down", "show": "J", "action": "project_move(1)", "base": False, "scope": "board_wide"},
 ]
 BASE_ACTIONS = {k.action for k in km.KEYMAP}
 for row in EDIT_KEYS:
     if row["base"]:
         assert row["action"] in BASE_ACTIONS, row["action"]
+ROW_EDIT_KEYS = [k for k in EDIT_KEYS if k["scope"] == "row"]
+
+# ---- board-wide keys refused in a lens (R-E3-2) ----------------------------
+def board_wide_message(verb: str) -> str:
+    return f"{verb} works on one board — esc leaves the lens first."
+
+
+BOARD_WIDE = [
+    {"keys": "a", "show": "a", "action": "add_task", "verb": "Add task"},
+    {"keys": "p", "show": "p", "action": "add_project", "verb": "New project"},
+    {"keys": "P", "show": "P", "action": "manage_projects", "verb": "Projects"},
+    {"keys": "f", "show": "f", "action": "manage_phases", "verb": "Phases"},
+    {"keys": "X", "show": "X", "action": "purge_done", "verb": "Purge done"},
+    {"keys": "O", "show": "O", "action": "task_move_board", "verb": "Move to board"},
+    {"keys": "L", "show": "L", "action": "link", "verb": "Link"},
+    {"keys": "K,shift+up", "show": "K", "action": "project_move(-1)", "verb": "Project order"},
+    {"keys": "J,shift+down", "show": "J", "action": "project_move(1)", "verb": "Project order"},
+]
+for row in BOARD_WIDE:
+    row["message"] = board_wide_message(row["verb"])
+BOARD_WIDE_ACTIONS = {k.action for k in km.KEYMAP}
+for row in BOARD_WIDE:
+    if row["keys"] in ("a", "p", "P", "f", "X", "O", "L"):
+        assert row["action"] in BOARD_WIDE_ACTIONS, row["action"]
 
 # ---- missing / unreadable naming --------------------------------------------
 MISSING_LINE = f"{'Operación'}: file missing"
 UNREADABLE_LINE = f"{'Comercial'}: file unreadable"
+# composition order dev (ok), com (unreadable), ops (missing)
+NOTICE_LIST = [f"{'Comercial'}: file unreadable", f"{'Operación'}: file missing"]
 
 # ---- hostile tags: values I-T1-1 reads as no tags ---------------------------
 HOSTILE_TAGS = [
@@ -448,6 +568,8 @@ PALETTE = {
     "tag_lens": "# Tags",
     "marks_manager": "% Milestone classes",
     "tag_lens_views": ["kanban", "gantt"],
+    "help_global": ["% Milestone classes"],
+    "help_view_keys": {"kanban": ["# Tags"], "gantt": ["# Tags"]},
 }
 
 o = {
@@ -472,6 +594,9 @@ o = {
         },
         "no_tag_rows": NO_TAG_ROWS,
         "no_tag_lines": [row_line(NO_TAG_ROWS[0], True)],
+        "width_cases": WIDTH_CASES,
+        "many_rows_count": MANY_ROWS_COUNT,
+        "many_tag_count": MANY_TAG_COUNT,
     },
     "lenses": {
         "acme": public(LENS_ACME),
@@ -483,7 +608,8 @@ o = {
         "archived": public(ARCH_LENS),
     },
     "remapped_dep": {"task": T_ANEXO.id, "depends_on": list(T_ANEXO.depends_on)},
-    "recompose": {"before": EVERY_BEFORE[:4], "after_swap": EVERY_AFTER[:4]},
+    "recompose": RECOMPOSE,
+    "lens_undo": LENS_UNDO,
     "freshness": {
         "before": {"projects": FRESH_BEFORE["projects"], "open": FRESH_BEFORE["open"]},
         "after_tag_acme": {"projects": FRESH_AFTER["projects"],
@@ -523,8 +649,18 @@ o = {
     },
     "edit_keys": EDIT_KEYS,
     "edit_key_count": len(EDIT_KEYS),
+    "row_edit_keys": [k["keys"] for k in ROW_EDIT_KEYS],
+    "row_edit_key_count": len(ROW_EDIT_KEYS),
+    "board_wide": BOARD_WIDE,
+    "board_wide_count": len(BOARD_WIDE),
+    "board_wide_refusal": {
+        "title": "# acme",
+        "every_title": "every board",
+        "messages": {row["keys"]: row["message"] for row in BOARD_WIDE},
+    },
     "missing": MISSING_LINE,
     "unreadable": UNREADABLE_LINE,
+    "notice_list": NOTICE_LIST,
     "hostile_tags": HOSTILE_TAGS,
     "palette": PALETTE,
     "jump": {"board_id": "ops", "task_id": "t-mesa"},

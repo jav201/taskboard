@@ -195,11 +195,44 @@
    "p-old",
    "p-ingest",
    "p-infra"
+  ],
+  "unranked_ranks_before": {
+   "p-portal": null,
+   "p-app": null,
+   "p-old": null,
+   "p-ingest": null,
+   "p-infra": null
+  },
+  "unranked_ranks_after": {
+   "p-app": null,
+   "p-portal": null,
+   "p-old": null,
+   "p-ingest": null,
+   "p-infra": null
+  },
+  "unranked_order_before": [
+   "p-portal",
+   "p-app",
+   "p-ingest",
+   "p-infra"
+  ],
+  "unranked_order_after": [
+   "p-app",
+   "p-portal",
+   "p-ingest",
+   "p-infra"
+  ],
+  "unranked_board_order_after": [
+   "p-app",
+   "p-portal",
+   "p-old",
+   "p-ingest",
+   "p-infra"
   ]
  },
  "messages": {
-  "outcome_up": "App móvil moved up — the kanban, the gantt and the lanes keep this order; the presentation keeps its own (K J there) · u undo",
-  "outcome_down": "App móvil moved down — the kanban, the gantt and the lanes keep this order; the presentation keeps its own (K J there) · u undo",
+  "outcome_up": "App móvil moved up — the kanban and the gantt keep this order; the presentation's ranked projects keep their rank (K J there) · u undo",
+  "outcome_down": "App móvil moved down — the kanban and the gantt keep this order; the presentation's ranked projects keep their rank (K J there) · u undo",
   "top": "Portal Acme is already first.",
   "bottom": "Infra is already last.",
   "inbox": "Inbox tasks have no project to move.",
@@ -439,7 +472,7 @@
    "p-ingest",
    "p-infra"
   ],
-  "message": "Portal Acme moved down — the kanban, the gantt and the lanes keep this order; the presentation keeps its own (K J there) · u undo"
+  "message": "Portal Acme moved down — the kanban and the gantt keep this order; the presentation's ranked projects keep their rank (K J there) · u undo"
  },
  "selection": {
   "selected_task": "t-app-done",
@@ -451,7 +484,33 @@
    "p-old",
    "p-ingest",
    "p-infra"
-  ]
+  ],
+  "folded_80": {
+   "size": [
+    80,
+    24
+   ],
+   "selected_before": "t-app-done",
+   "selected_after": "t-portal-high",
+   "row": 4,
+   "viewport_height": 22
+  },
+  "tall_80": {
+   "size": [
+    80,
+    24
+   ],
+   "presentation": "matrix",
+   "project_count": 26,
+   "selected_task": "t-26",
+   "viewport_height": 22,
+   "row_before": 28,
+   "top_before": 7,
+   "row_after": 27,
+   "top_after": 7,
+   "in_view": true,
+   "row_ge_viewport": true
+  }
  },
  "focus": {
   "focused_project": "p-app",
@@ -463,7 +522,7 @@
    "p-ingest",
    "p-infra"
   ],
-  "message": "App móvil moved up — the kanban, the gantt and the lanes keep this order; the presentation keeps its own (K J there) · u undo"
+  "message": "App móvil moved up — the kanban and the gantt keep this order; the presentation's ranked projects keep their rank (K J there) · u undo"
  },
  "archived_shown": {
   "show_archived": true,
@@ -567,11 +626,11 @@
     "Inbox"
    ],
    "kanban_lanes": [
-    "Portal Acme",
-    "App móvil",
-    "Ingest de datos",
-    "Infra",
-    "Inbox"
+    "▐ PORTAL ACME",
+    "▐ APP MÓVIL",
+    "▐ INGEST DE DATOS",
+    "▐ INFRA",
+    "▐ INBOX"
    ],
    "gantt_groups": [
     "Portal Acme",
@@ -581,10 +640,11 @@
     "Inbox"
    ],
    "matrix_rows": [
-    "Portal Acme",
-    "App móvil",
-    "Ingest de datos",
-    "Infra"
+    "▐ Portal Acme",
+    "▐ App móvil",
+    "▐ Ingest de d…",
+    "▐ Infra",
+    "▐ Inbox"
    ]
   },
   "after": {
@@ -596,11 +656,11 @@
     "Inbox"
    ],
    "kanban_lanes": [
-    "App móvil",
-    "Portal Acme",
-    "Ingest de datos",
-    "Infra",
-    "Inbox"
+    "▐ APP MÓVIL",
+    "▐ PORTAL ACME",
+    "▐ INGEST DE DATOS",
+    "▐ INFRA",
+    "▐ INBOX"
    ],
    "gantt_groups": [
     "App móvil",
@@ -610,18 +670,25 @@
     "Inbox"
    ],
    "matrix_rows": [
-    "App móvil",
-    "Portal Acme",
-    "Ingest de datos",
-    "Infra"
+    "▐ App móvil",
+    "▐ Portal Acme",
+    "▐ Ingest de d…",
+    "▐ Infra",
+    "▐ Inbox"
    ]
   }
  },
  "literal": {
-  "outcome": "[b]App[/b] moved up — the kanban, the gantt and the lanes keep this order; the presentation keeps its own (K J there) · u undo",
+  "outcome": "[b]App[/b] moved up — the kanban and the gantt keep this order; the presentation's ranked projects keep their rank (K J there) · u undo",
   "refusal": "[b]Legacy[/b] is archived — an archived project keeps its place.",
+  "top": "[b]Portal[/b] is already first.",
+  "bottom": "[b]Infra[/b] is already last.",
+  "save_failed": "The project order could not be saved: [b]denied[/b].",
   "inbox": "Inbox tasks have no project to move.",
-  "none": "No card selected."
+  "none": "No card selected.",
+  "long_name": "A very long project name that goes well past forty cells",
+  "clipped_name": "A very long project name that goes well…",
+  "long_top": "A very long project name that goes well… is already first."
  },
  "keys": {
   "up": {
@@ -721,6 +788,40 @@
     "keys": "shift+down,J",
     "action": "reorder(1)"
    }
+  },
+  "bar": {
+   "widths": {
+    "196": {
+     "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5  6  7  8  9  0  ↵  a  e  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  s  g  z  K  J  F  esc  /  ⇥  H  ↓  ↑  ←  →",
+     "dropped": 0,
+     "shows_K": true,
+     "shows_J": true
+    },
+    "194": {
+     "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5  6  7  8  9  0  ↵  a  e  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  s  g  z  K  J  F  esc  /  ⇥  H  ↓  ↑  ←  →",
+     "dropped": 0,
+     "shows_K": true,
+     "shows_J": true
+    },
+    "118": {
+     "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  s  g  z  K  J +9",
+     "dropped": 9,
+     "shows_K": true,
+     "shows_J": true
+    },
+    "80": {
+     "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  d  L  x  X  v  u  t  T  O +22",
+     "dropped": 22,
+     "shows_K": false,
+     "shows_J": false
+    }
+   },
+   "kanban_more_has_up": true,
+   "kanban_more_has_down": true,
+   "gantt_more_has_neither": true,
+   "kanban_primary_has_neither": true,
+   "kanban_palette_has_up": true,
+   "kanban_palette_has_down": true
   }
  }
 }

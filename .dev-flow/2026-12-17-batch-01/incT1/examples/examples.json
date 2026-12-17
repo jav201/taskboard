@@ -177,6 +177,18 @@
     "q1"
    ],
    "error": null
+  },
+  {
+   "input": ",,",
+   "length": 2,
+   "tags": [],
+   "error": null
+  },
+  {
+   "input": "#",
+   "length": 1,
+   "tags": [],
+   "error": null
   }
  ],
  "stored": [
@@ -332,6 +344,18 @@
    ]
   }
  },
+ "project_tags": {
+  "none": [],
+  "non_project_dict": [],
+  "non_project_int": [],
+  "empty_field_with_legacy_extra": [],
+  "present_field_ignores_legacy_extra": [
+   "new"
+  ],
+  "legacy_absent_field": [
+   "acme"
+  ]
+ },
  "in_use": {
   "label": "Tags  · in use: acme 3 · globex 2 · lanzamiento 2",
   "label_none": "Tags  · in use: none",
@@ -345,7 +369,49 @@
    "globex",
    "lanzamiento"
   ],
-  "archived_excluded": true
+  "archived_excluded": true,
+  "open_only": {
+   "label": "Tags  · in use: acme 1 · lanzamiento 1",
+   "counts": {
+    "acme": 1,
+    "lanzamiento": 1
+   }
+  },
+  "twelve": {
+   "label": "Tags  · in use: acme 2 · globex 2 · datos 1 · diseño 1 · guardias 1 · informe 1 · infra 1 · lanzamiento 1 · onboarding 1 · propuesta 1 · q1 1 · soporte 1",
+   "count": 12,
+   "counts": {
+    "acme": 2,
+    "globex": 2,
+    "datos": 1,
+    "diseño": 1,
+    "guardias": 1,
+    "informe": 1,
+    "infra": 1,
+    "lanzamiento": 1,
+    "onboarding": 1,
+    "propuesta": 1,
+    "q1": 1,
+    "soporte": 1
+   },
+   "order": [
+    "acme",
+    "globex",
+    "datos",
+    "diseño",
+    "guardias",
+    "informe",
+    "infra",
+    "lanzamiento",
+    "onboarding",
+    "propuesta",
+    "q1",
+    "soporte"
+   ],
+   "label_width_max": 56,
+   "wrap_width": 54,
+   "wrapped_rows": 3
+  }
  },
  "prefill": {
   "with_tags": "diseño, acme",

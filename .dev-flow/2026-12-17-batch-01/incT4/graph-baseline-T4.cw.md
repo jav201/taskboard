@@ -1,11 +1,13 @@
 # Code-Wire baseline — incT4 — the slice as the code stands (no lens drawing yet)
 
-The current code in incT4's slice (§7 of `01-requirements.md`): the nine functions that exist
-today in `views.py` and `app.py`; `_origin_mark` is new and has no baseline node. The slice is
-still the shipped single-board code: `board_chip`/`board_chip_text` draw a board's name only,
-the gantt and view 3 labels carry no board mark, `_band_facts` has no board chip,
-`present_deck_boards` returns one lane for the presented board, and `action_export` builds the
-view 1/2 key from the passed lane's id. TODAY Thursday 2026-12-17; values from
+The current code in incT4's slice (§7 of `01-requirements.md`): the sixteen functions that exist
+today in `views.py` and `app.py`; `_origin_mark` and `_board_name` are new and have no baseline
+node. The slice is still the shipped single-board code: `board_chip`/`board_chip_text` draw a
+board's name only and pass tab/newline through, the kanban matrix/lanes/priority/horizon
+presentations carry no board mark, the gantt and view 3 labels carry no board mark,
+`_band_facts` has no board chip, `present_deck_boards` returns one lane for the presented
+board, `action_export` builds the view 1/2 key from the passed lane's id, and `render_marks`
+still hard-codes the `#` in its head. TODAY Thursday 2026-12-17; values from
 `incT4/examples/examples.json` and the current tree.
 
 ## Nodes
@@ -14,7 +16,7 @@ board_chip
 req: HLR-5634, LLR-5634.1, LLR-5634.2, LLR-5638.1
 in: tuple[str, str]? label
 out: str markup
-func: the open board's chip: empty without a label, else `[b #0d1117 on board_hex(colour)] <name cut to 24 cells, escaped> [/] `; a lens label is treated as an ordinary name/colour today, so `"lens"` falls to violet and the 24-cell cut truncates the label text
+func: the open board's chip: empty without a label, else `[b #0d1117 on board_hex(colour)] <name cut to 24 cells, escaped> [/] `; a lens label is treated as an ordinary name/colour today, so `"lens"` falls to violet and the 24-cell cut truncates the label text; a board name's tab/newline is passed through unflattened today
 module: taskboard/views.py
 examples: (TC-6040) label ("Desarrollo", "sky") → markup `[b #0d1117 on #38bdf8] Desarrollo [/] ` (board_colours Desarrollo `#38bdf8`)
 examples: (TC-6040) lens label ("# acme · 3 boards · 3 projects", "lens") → markup `[b #0d1117 on #a78bfa] # acme · 3 boards · 3 p… [/] ` (24-cell cut, violet unknown colour)
@@ -23,7 +25,7 @@ board_chip_text
 req: HLR-5634, LLR-5634.1, LLR-5634.3, LLR-5638.1
 in: tuple[str, str]? label
 out: Text chip
-func: `board_chip` as a Text: empty without a label, else ` <name cut to 24 cells> ` bold `#0d1117 on board_hex(colour)` then one appended space; a lens label is cut to 24 cells and uses the violet fallback today
+func: `board_chip` as a Text: empty without a label, else ` <name cut to 24 cells> ` bold `#0d1117 on board_hex(colour)` then one appended space; a lens label is cut to 24 cells and uses the violet fallback today; a board name's tab/newline is passed through unflattened today
 module: taskboard/views.py
 examples: (TC-6040) label ("Desarrollo", "sky") → plain ` Desarrollo  `, style `bold #0d1117 on #38bdf8`
 examples: (TC-6043) lens label ("# acme · 3 boards · 3 projects", "lens") → plain ` # acme · 3 boards · 3 p…  ` (no lens chip yet)
@@ -90,9 +92,69 @@ func: `x`: narrow refusal; `lane = self._deck_lane()`; `boards = present_deck_bo
 module: taskboard/app.py
 examples: (TC-6047) lens view 3 → writes `present-2026-12-17.html` (`present_headers.file_view3`)
 examples: (TC-6047) lens view 1/2 Portal Acme → writes `present-portal-acme-2026-12-17.html` (`present_headers.file_view12`)
-examples: (TC-6050) lens view 1/2 a foreign project → the key would use the passed open-board lane id (not the origin board lane), the defect LLR-5636.1/.4 fixes
+examples: (TC-6050) lens view 1/2 a foreign project (`com:c-acme`/`com:t-renov`) → the key would use the passed open-board lane id (not the origin board lane), the defect LLR-5636.1/.4 fixes
+
+_kanban_matrix
+req: HLR-5631, LLR-5631.6
+in: Board board; bool show_archived; str? selected_id; date today; int w; int height; dict? line_map
+out: list[str] lines
+func: renders the matrix: each project row `▐ <name>` in the project colour, no board mark and `origin` not read today
+module: taskboard/views.py
+examples: (TC-6064) lens # acme at 196 → rows start `▐ Portal Acme`, `▐ Contrato A…`, `▐ Soporte Ac…` (no `▌` board mark)
+
+_kanban_lanes
+req: HLR-5631, LLR-5631.7, LLR-5631.8
+in: Board board; bool show_archived; str? selected_id; date today; int w; int height; dict? line_map; str sort = "project"; str group = "project"; bool collapsed = False; str? focus = None
+out: list[str] lines
+func: renders lanes: project lane labels `▐ <NAME>` in the project colour and cards via `card_cell`; no board mark on lane labels or cards, and `origin` not read today
+module: taskboard/views.py
+examples: (TC-6065) lens # acme, group project at 196 → lane labels start `▐ PORTAL ACME    │` (no `▌`)
+examples: (TC-6066) lens # acme, group priority/horizon → cards carry no `▌` board mark today
+
+_kanban_grouped
+req: HLR-5631, LLR-5631.8
+in: Board board; bool show_archived; str? selected_id; date today; int w; int height; dict? line_map; str sort = "project"; str group = "project"; bool collapsed = False; str? focus = None
+out: tuple(list[str] lines, int pinned)
+func: renders the grouped kanban; with group priority/horizon `kanban_plan` sets `project=None` and cards are drawn by `_kanban_cell` without any board mark today
+module: taskboard/views.py
+examples: (TC-6066) lens # acme, group priority at 196 → card rows start `▊ !! Login con SSO` (no `▌`)
+
+_kanban_cell
+req: HLR-5631, LLR-5631.8
+in: list[Task] cards; Board board; int wc; str? selected_id; date today; dict marks; dict? tags = None
+out: list[tuple[str, str | None]] rows
+func: one band's cards per column via `kanban_card`, no per-card board mark today
+module: taskboard/views.py
+examples: (TC-6066) lens # acme group priority → each card row starts with the priority badge/spine, no `▌`
+
+kanban_card
+req: HLR-5631, LLR-5631.8
+in: Task task; Board board; int wc; bool selected; date today; dict? marks = None; tuple? tag = None
+out: tuple[str, str] rows
+func: two rows of exactly `wc` cells: `spine1 + " " + badge + title`, no origin board mark today
+module: taskboard/views.py
+examples: (TC-6066) lens # acme → row 1 starts `▊ !! Login con SSO`, no `▌`
+
+card_cell
+req: HLR-5631, LLR-5631.8
+in: Task task; Board board; int wc; bool selected; str prefix = ""; str prefix_color = "mut"; bool allow_priority = True; date? today = None; dict? marks = None; bool readonly = False; bool badge = False; int title_floor = 0
+out: str card
+func: one width-exact card line with the passed `prefix`; no origin board mark slot today
+module: taskboard/views.py
+examples: (TC-6066) lens # acme lanes → card lines carry `▊ ` in the project colour, no `▌` board mark
+
+render_marks
+req: HLR-5639, LLR-5639.4
+in: Directory directory; int sel; int w; int h; dict? counts = None
+out: Text
+func: the marks manager's frame; its head row hard-codes `# Milestone classes  · every board · marks.json` today (the defect R-E3-3 fixes to `% Milestone classes`)
+module: taskboard/views.py
+examples: (TC-6063) at 118 → first row `# Milestone classes  · every board · marks.json` today, `%` is the fix
 
 ## Entities
+
+[Data: views.HEX]
+desc: the static palette in `views.py` (`frame`, `mut`, `dim`, `ink`, `accent`, `violet`, project colours, …); it has no `lens-chip` or `chip-<colour>` tone today, and `c()` indexes it directly by a key
 
 [Data: Board.label]
 in: tuple[str, str]?
@@ -105,3 +167,8 @@ _all_head_row ──▶ _all_label
 PresentScreen.action_export ──▶ present_deck_boards
 [Data: Board.label] ──▶ board_chip
 [Data: Board.label] ──▶ board_chip_text
+_kanban_grouped ──▶ _kanban_cell
+_kanban_cell ──▶ kanban_card
+_kanban_lanes ──▶ card_cell
+[Data: views.HEX] ──▶ board_chip
+[Data: views.HEX] ──▶ board_chip_text

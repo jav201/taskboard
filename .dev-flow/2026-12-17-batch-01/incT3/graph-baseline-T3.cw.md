@@ -13,9 +13,9 @@ TaskModal.compose
 req: LLR-5624.3
 in: TaskModal self
 out: ComposeResult view
-func: builds the task form; `#f-project`'s options are Inbox first then every project of `self.board` (`self.board.projects`)
+func: builds the task form; `#f-project`'s options are Inbox first then every project of `self.board` (`self.board.projects`), `#f-phase`'s options are `self.board.phases` (the lens's merged phases when a lens is on), and people/marks/calendar come from `self.board` and its settings
 module: taskboard/modals.py
-examples: (TC-5996) acme lens whose `self.board` is the lens board → `#f-project` offers `com:c-acme` and `ops:o-acme` among the projects (today, no open-board filter)
+examples: (TC-5996) acme lens whose `self.board` is the lens board → `#f-project` offers `com:c-acme` and `ops:o-acme` among the projects and `#f-phase` offers the merged phases (today, no open-board filter)
 
 LinkPicker.__init__
 req: LLR-5624.4
@@ -45,9 +45,9 @@ TaskboardApp.check_action
 req: LLR-5627.1, LLR-5621.1
 in: TaskboardApp self; str action; tuple[object, ...] parameters
 out: bool | None
-func: releases board priority bindings behind modals; lets `agenda_all`, `people_directory`, `marks_manager`, `added_list`, `capture` act only with no modal; holds seat actions on home/agenda/people/marks/added/capture; no `tag_lens` branch
+func: releases board priority bindings behind modals; lets `agenda_all`, `people_directory`, `marks_manager`, `added_list`, `capture` act when no `ModalScreen` is on the stack (so they are still true behind `BoardsHome`/`MarksManager`, which are `Screen`, not `ModalScreen`); holds seat actions on home/agenda/people/marks/added/capture; no `tag_lens` branch
 module: taskboard/app.py
-examples: (TC-6003) today `tag_lens` is not in `SEAT_ACTIONS` or the global allow list because the seat has no such action
+examples: (TC-6003) today `tag_lens` is not in `SEAT_ACTIONS` or the global allow list because the seat has no such action; `marks_manager` is allowed behind `BoardsHome` (no `ModalScreen`)
 
 MarksManager.BINDINGS
 req: LLR-5627.2
@@ -217,6 +217,78 @@ func: picks a visible task through `_view_board()` (filtered `self.board`), the 
 module: taskboard/app.py
 examples: (TC-6002) selecting after a deleted task → uses the current board's visible tasks and the shipped first-selection rule (today)
 
+TaskboardApp._label_board
+req: LLR-5623.2, LLR-5623.3
+in: TaskboardApp self
+out: None
+func: copies `people`/`marks` onto `self.board` and unconditionally sets `self.board.label` from the registry entry `(name, colour)` (or the unlisted `not listed` label); called after home edits and switches; no lens distinction
+module: taskboard/app.py
+examples: (TC-6019) acme lens on DEV, `B` rename/archive another board then `esc` → `_label_board` writes the registry entry onto the `LensBoard`, destroying the lens label tuple (today)
+
+TaskboardApp.action_add_task
+req: LLR-5624.5
+in: TaskboardApp self
+out: None
+func: `a`: in setup calls setup add, else pushes `TaskModal(self.board, ...)` and on save `self.board.add_task(task)`; no lens guard
+module: taskboard/app.py
+examples: (TC-6020) lens on DEV, `a` → opens `TaskModal` over the lens board and adds to the lens (today)
+
+TaskboardApp.action_add_project
+req: LLR-5624.5
+in: TaskboardApp self
+out: None
+func: `p`: pushes `ProjectModal` and on save `self.board.add_project(proj)`; no lens guard
+module: taskboard/app.py
+examples: (TC-6020) lens on DEV, `p` → adds the project to the lens's list and `LensBoard._serialized` saves DEV unchanged (project lost; today)
+
+TaskboardApp.action_manage_projects
+req: LLR-5624.5
+in: TaskboardApp self
+out: None
+func: `P`: pushes `ProjectPicker(self.board)`; no lens guard
+module: taskboard/app.py
+examples: (TC-6020) lens on DEV, `P` → `ProjectPicker` receives the lens board and exposes foreign copies (today)
+
+TaskboardApp.action_manage_phases
+req: LLR-5624.5
+in: TaskboardApp self
+out: None
+func: `f`: pushes `PhaseEditor(self.board)`; no lens guard
+module: taskboard/app.py
+examples: (TC-6020) lens on DEV, `f` → `PhaseEditor` receives the lens board and its merged phases (today)
+
+TaskboardApp.action_purge_done
+req: LLR-5624.5
+in: TaskboardApp self
+out: None
+func: `X`: reads `self.board.unstamped_done()`, pushes a confirm and archives on yes with `self.board.save()`; no lens guard
+module: taskboard/app.py
+examples: (TC-6020) lens on DEV, `X` → acts on the lens board's tasks (today)
+
+TaskboardApp.action_undo
+req: LLR-5624.6
+in: TaskboardApp self
+out: None
+func: `u`: pops `_undo_stack` LIFO and mutates `self.board` (tasks/projects/cascade/etc.), saves `self.board` and refreshes; no lens distinction
+module: taskboard/app.py
+examples: (TC-6021) lens on DEV, `u` → mutates the lens board's lists while `LensBoard.save` writes DEV unchanged (today)
+
+TaskboardApp.action_report_export
+req: LLR-5628.6
+in: TaskboardApp self
+out: None
+func: `H`: reads `board_lanes(self)` (which takes `app.board` as the open board), the selected/focused project from `self.board`, and writes to `Path(self.board.path).parent / "reports"`; no lens distinction
+module: taskboard/app.py
+examples: (TC-6023) lens on DEV, `H` → the report's open board entry is the 3-project lens and its scope/project is read from the lens (today)
+
+TaskboardApp._run_team_sync
+req: LLR-5628.6
+in: TaskboardApp self
+out: None
+func: one sync pass calls `team_state.sync(self.board)` and `apply_config_to_board(self.board)`; the timer tick refreshes the view; no lens distinction
+module: taskboard/app.py
+examples: (TC-6023) lens on DEV, sync pass → receives the lens board as `self.board` (today)
+
 ## Entities
 
 [Data: Board.label]
@@ -244,3 +316,9 @@ TaskboardApp.switch_board ──▶ [Data: TaskboardApp.board]
 TaskboardApp.switch_board ──▶ [Data: TaskboardApp.selected_task_id]
 TaskboardApp.action_view ──▶ [Data: TaskboardApp.board]
 TaskboardApp.refresh_view ──▶ [I/O: open board file]
+TaskboardApp._label_board ──▶ [Data: Board.label]
+TaskboardApp.action_add_task ──▶ [Data: TaskboardApp.board]
+TaskboardApp.action_add_project ──▶ [Data: TaskboardApp.board]
+TaskboardApp.action_undo ──▶ [I/O: open board file]
+TaskboardApp.action_report_export ──▶ [I/O: open board file]
+TaskboardApp._run_team_sync ──▶ [Data: TaskboardApp.board]

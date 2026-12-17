@@ -114,13 +114,22 @@ board_lanes
 req: LLR-5604.3, LLR-5604.4
 in: app app
 out: tuple(list lanes, list ids)
-func: every active board as `(name, colour, board | None, state)`: the open board as the app holds it, another read once with `peek_board` and never saved, None when its file is missing or unreadable; the unlisted `--open` board last, id None
+func: every active board as `(name, colour, board | None, state)`: the open board as the app holds it, another passed to `peek_board` and never saved, None when its file is missing or unreadable, and the open unlisted `--open` board last with id None; a peeked file is read once by `peek_board`'s JSON check and again by `Board.load`, which on a failing second read writes a `<board>.json.corrupt` quarantine sidecar beside it
 module: taskboard/app.py
 examples: (AT-5605) three-board registry → three lanes, the open board's object and two `peek_board` reads
 examples: (TC-5917) a registry entry whose file is missing → lane with board `None`, state `file missing`
 
+peek_board
+req: LLR-5604.3, LLR-5604.4
+in: path path
+out: Board board
+func: a board read without saving: an existing file is parsed once to check it is a JSON object, then `Board.load(p)` reads it a second time and, if that read fails, `Board.load` calls `_quarantine_corrupt_file` and writes a `.corrupt` sidecar in the board's folder; a missing file gives an empty unsaved board; an unreadable file gives an empty board with `file_unreadable` in the load report
+module: taskboard/boards.py
+examples: (TC-5917) a registry entry whose file is missing → empty board with state `file missing`
+examples: (TC-5916) a mid-replace read on the second read → `Board.load` writes `<board>.json.corrupt` beside the other board
+
 TeamState.apply_config_to_board
-req: LLR-5603.6
+req: LLR-5603.6, LLR-5603.7
 in: TeamState self; Board board
 out: None
 func: applies `team.json`: shared phases, shared projects whose id exists get only `name`, `color`, `status`, `start_date`, `due_date`, `archived`, a new shared project is built through `Project.from_dict`; `tags` is not in the existing-project field list
@@ -151,5 +160,6 @@ ProjectPicker.action_edit ──▶ ProjectModal
 TaskboardApp.action_add_project ──▶ ProjectModal
 TaskboardApp.action_add_project ──▶ board_lanes
 [Data: TaskboardApp.registry] ──▶ board_lanes
+board_lanes ──▶ peek_board
 ProjectModal._save ──▶ ProjectModal._read_dates
 TeamState.apply_config_to_board ──▶ Project.from_dict

@@ -77,7 +77,7 @@ in: Board board
 out: list[Project] projects
 func: visible projects with a `present_rank` first by ascending rank, then the remaining visible projects, board order breaking ties; the presentation's own order
 module: taskboard/models.py
-examples: (AT-5614) fixture with ranks → `present.order_before` = `["p-infra","p-app","p-portal","p-ingest"]`; after `p-app` up, `present.order_after` equals `present.order_before` while `present.board_order_after` = `orders.app_up`
+examples: (AT-5614) fixture with ranks → `present.order_before` = `["p-infra","p-app","p-portal","p-ingest"]`; after `p-app` up, `present.order_after` equals `present.order_before` while `present.board_order_after` = `orders.app_up`; on the unranked fixture (all `present_rank` null) `present.unranked_order_before` `["p-portal","p-app","p-ingest","p-infra"]` → `present.unranked_order_after` `["p-app","p-portal","p-ingest","p-infra"]` follows the moved board order
 
 set_present_order
 req: LLR-5614.4, LLR-5617.6
@@ -159,7 +159,7 @@ in: TaskboardApp self
 out: None
 func: reads `_line_map[selected_task_id]` and scrolls `#viewport` only when the row lies above or below the visible height; no-op when unmapped
 module: taskboard/app.py
-examples: (AT-5616) selected row below the viewport at 80×24 → the viewport scrolls so the row is visible
+examples: (AT-5616) selected row below the viewport (tall matrix fixture `selection.tall_80` at 80×24: row 27 ≥ viewport height 22) → the viewport scrolls to `scroll_offset.y` = 7 so the row lies inside `[7, 29)`
 
 TaskboardApp.switch_board
 req: to trace
@@ -263,7 +263,7 @@ in: Board board; bool show_archived; str? selected_id; date today; int w; int he
 out: list[str] lines
 func: matrix presentation: one row per `board.visible_projects(show_archived)` project in that order plus Inbox, phase cells drawn as blocks
 module: taskboard/views.py
-examples: (AT-5614) fixture with `p-app` up → matrix rows `propagation.after.matrix_rows` `["App móvil","Portal Acme","Ingest de datos","Infra"]`
+examples: (AT-5614) fixture with `p-app` up → painted matrix rows `propagation.after.matrix_rows` `["▐ App móvil","▐ Portal Acme","▐ Ingest de d…","▐ Infra","▐ Inbox"]` at 118×30 (Inbox appended; long name clipped)
 
 _kanban_lanes
 req: LLR-5614.3
@@ -271,7 +271,7 @@ in: Board board; bool show_archived; str? selected_id; date today; int w; int he
 out: list[str] lines
 func: lanes presentation: lanes come from `kanban_order` (project lanes in `board.projects` order when `group="project"`), one lane per active group × phase
 module: taskboard/views.py
-examples: (AT-5614) fixture with `p-app` up → kanban lanes `propagation.after.kanban_lanes` `["App móvil","Portal Acme","Ingest de datos","Infra","Inbox"]`
+examples: (AT-5614) fixture with `p-app` up → painted lanes `propagation.after.kanban_lanes` `["▐ APP MÓVIL","▐ PORTAL ACME","▐ INGEST DE DATOS","▐ INFRA","▐ INBOX"]` at 118×30 (lane labels upper-cased; Inbox lane present)
 
 ## Entities
 

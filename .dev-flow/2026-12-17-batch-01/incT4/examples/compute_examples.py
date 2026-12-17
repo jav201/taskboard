@@ -33,6 +33,7 @@ prototype's own wrapper rules (applied in this process only); nothing under
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import html
 import json
@@ -52,9 +53,16 @@ sys.path.insert(0, str(ROOT))
 
 from rich.text import Text                                    # noqa: E402
 
-from taskboard import app as app_module, boards as boards_module, keymap, models, report_deck  # noqa: E402
+from taskboard import app as app_module, boards as boards_module, keymap, marks as marks_module, models, report_deck  # noqa: E402
 from taskboard import report_html, views                              # noqa: E402
 from taskboard.models import Board, Project, Task                     # noqa: E402
+
+_FLAT_WS = re.compile(r"[ \t\r\n]+")
+
+
+def flat_name(name: str) -> str:
+    """A board name flattened to one line: whitespace runs become one space."""
+    return _FLAT_WS.sub(" ", str(name)).strip()
 
 TODAY = date(2026, 12, 17)
 PHASES = ["Backlog", "Next", "Doing", "Review", "Done"]
@@ -153,18 +161,39 @@ def compose_lens(tag: str | None) -> Board:
         b = BOARDS_BY_ID[bid]
         own = bid == "dev"
         pids = set()
+        pmap = {}
         for p in b.projects:
             tags = p.extra.get("tags") or []
             if p.archived or (tag is not None and tag not in tags):
                 continue
-            projects.append(p)
-            ORIGIN[id(p)] = Origin(bid, BOARD_NAME[bid], BOARD_COLOUR[bid], own, p.id)
+            if own:
+                p2 = p
+            else:
+                # I-T3-1: another board's objects are copies with
+                # `<entry id>:<original id>` ids; dependencies remapped.
+                p2 = copy.copy(p)
+                p2.extra = dict(p.extra)
+                p2.id = f"{bid}:{p.id}"
+            projects.append(p2)
+            ORIGIN[id(p2)] = Origin(bid, BOARD_NAME[bid], BOARD_COLOUR[bid], own, p.id)
             pids.add(p.id)
+            pmap[p.id] = p2.id
             if bid not in board_ids:
                 board_ids.append(bid)
         for t in b.tasks:
-            if t.project_id in pids:
-                tasks.append(t)
+            if t.project_id not in pids:
+                continue
+            if own:
+                t2 = t
+            else:
+                t2 = copy.copy(t)
+                t2.extra = dict(t.extra)
+                t2.id = f"{bid}:{t.id}"
+                t2.project_id = pmap[t.project_id]
+                t2.depends_on = [f"{bid}:{d}" if d in pids else d
+                                 for d in t.depends_on]
+            tasks.append(t2)
+            ORIGIN[id(t2)] = Origin(bid, BOARD_NAME[bid], BOARD_COLOUR[bid], own, t.id)
     # R-E1-8 / R-E1-11: LensBoard.path is the open board's own path, never a
     # synthetic file beside the open board's folder.
     lb = Board(projects, tasks, BOARDS_BY_ID["dev"].path,
@@ -185,6 +214,7 @@ def sim_origin(item) -> Origin | None:
 views.HEX.setdefault("lens-chip", f"#0d1117 on {views.HEX['accent']}")
 for _c in models.PROJECT_COLORS:
     views.HEX.setdefault(f"chip-{_c}", f"#0d1117 on {views.board_hex(_c)}")
+views.HEX.setdefault("chip-violet", f"#0d1117 on {views.HEX['violet']}")
 
 _orig_board_chip = views.board_chip
 _orig_board_chip_text = views.board_chip_text
@@ -200,6 +230,9 @@ def board_chip(label):
         word, rest = _lens_parts(label)
         return (f"[b {views.HEX['lens-chip']}] {views.escape(word)} [/]"
                 f"[{views.HEX['mut']}] {views.escape(rest)} [/] ")
+    if label:
+        name, colour = label
+        return _orig_board_chip((flat_name(name), colour))
     return _orig_board_chip(label)
 
 
@@ -209,6 +242,9 @@ def board_chip_text(label):
         out = Text(f" {word} ", style=f"bold {views.HEX['lens-chip']}")
         out.append(f" {rest} ", style=views.HEX["mut"])
         return out
+    if label:
+        name, colour = label
+        return _orig_board_chip_text((flat_name(name), colour))
     return _orig_board_chip_text(label)
 
 
@@ -223,12 +259,50 @@ def _band_facts(band, today, board, finish=""):
     facts = _orig_band_facts(band, today, board, finish)
     o = sim_origin(band.project) if band.project is not None else None
     if o is not None:
-        facts = [(f" {views.fit(o.board_name, 14).rstrip()} ", f"chip-{o.board_colour}", True),
-                 (" ", "mut")] + facts
+        tone = (f"chip-{o.board_colour}"
+                if o.board_colour in models.PROJECT_COLORS else "chip-violet")
+        facts = [(f" {views.fit(flat_name(o.board_name), 14).rstrip()} ",
+                  tone, True), (" ", "mut")] + facts
     return facts
 
 
 views._band_facts = _band_facts
+
+# per-card board marks in priority/horizon grouping (grouped and lanes)
+_CARD_MARK = False
+_orig_kanban_card = views.kanban_card
+_orig_card_cell = views.card_cell
+
+
+def _task_origin_mark(board, task):
+    p = board.project_by_id(task.project_id)
+    o = sim_origin(p) if p is not None else None
+    if o is None:
+        return ""
+    return f"[{views.board_hex(o.board_colour)}]▌[/]"
+
+
+def kanban_card(task, board, wc, selected, *, today, marks=None, tag=None):
+    if _CARD_MARK:
+        mark = _task_origin_mark(board, task)
+        if mark and wc > 1:
+            r1, r2 = _orig_kanban_card(task, board, wc - 1, selected,
+                                       today=today, marks=marks, tag=tag)
+            return mark + r1, " " + r2
+    return _orig_kanban_card(task, board, wc, selected, today=today,
+                             marks=marks, tag=tag)
+
+
+def card_cell(task, board, wc, selected, **kwargs):
+    if _CARD_MARK:
+        mark = _task_origin_mark(board, task)
+        if mark and wc > 1:
+            return mark + _orig_card_cell(task, board, wc - 1, selected, **kwargs)
+    return _orig_card_cell(task, board, wc, selected, **kwargs)
+
+
+views.kanban_card = kanban_card
+views.card_cell = card_cell
 
 
 def _board_mark(colour: str) -> str:
@@ -325,6 +399,146 @@ o["band_chip_styles"] = {
 }
 o["board_hex_unknown"] = views.board_hex("not-a-colour")
 o["board_hex_unknown_fallback"] = views.HEX["violet"]
+
+
+def _one_project_lens(bid: str, board_name: str, board_colour: str,
+                      *, project_name: str = "Proyecto raro",
+                      label: str = "# rare · 1 board · 1 project") -> Board:
+    p = Project(id=f"{bid}-p", name=project_name, color="sky")
+    t = Task(id=f"{bid}-t", title="Tarea", project_id=p.id, phase="Doing",
+             start_date=_d(-1), due_date=_d(5))
+    ORIGIN[id(p)] = Origin("dev", board_name, board_colour, True, p.id)
+    lb = Board([p], [t], BASE / bid / "board.json",
+               BOARDS_BY_ID["dev"].settings, PHASES)
+    lb.label = (label, "lens")
+    return lb
+
+
+# E3-T4-2: an unknown or hostile board colour draws the chip in violet, never
+# a KeyError in the static HEX lookup
+o["unknown_colour_band"] = {}
+for key, colour in (("not_a_colour", "not-a-colour"),
+                    ("hostile_colour", "not-a-colour] [bold red")):
+    lb = _one_project_lens(f"uc-{key}", "Tablero raro", colour)
+    lines = views.render_kanban(lb, False, None, TODAY, width=118, height=30).plain.split("\n")
+    band = next(ln for ln in lines if " ▐ " in ln)
+    o["unknown_colour_band"][key] = {
+        "colour": colour,
+        "board_hex": views.board_hex(colour),
+        "tone": "chip-violet",
+        "chip_style": f"bold {views.HEX['chip-violet']}",
+        "band": band.rstrip(),
+    }
+    assert o["unknown_colour_band"][key]["board_hex"] == views.HEX["violet"]
+    assert "▐ " in band
+
+# E3-T4-3: the board mark on every kanban presentation and grouping mode
+o["kanban_modes"] = {"matrix": {}, "lanes": {}, "priority": {}, "horizon": {}}
+_MATRIX_LABEL_W = lambda w: max(6, min(14, views._clamp_width(w) // 5))
+for w in (196, 194, 118, 80):
+    lw = _MATRIX_LABEL_W(w)
+    text = views.render_kanban(ACME, False, None, TODAY, width=w, height=60,
+                               presentation="matrix")
+    lines = text.plain.split("\n")
+    projs = ACME.visible_projects(False)
+    rows = [ln for ln in lines if ln[:2] == "▐ "]
+    assert len(rows) == len(projs) == 3, (w, rows)
+    marked = []
+    for ln, p in zip(rows, projs):
+        o_ = sim_origin(p)
+        assert o_ is not None
+        marked.append(("▌▐ " + views.fit(p.name, lw - 3)) + ln[lw:])
+    o["kanban_modes"]["matrix"][str(w)] = {
+        "label_w": lw,
+        "rows": [ln.rstrip() for ln in marked],
+        "marker_hex": [views.board_hex(sim_origin(p).board_colour) for p in projs],
+    }
+    # lanes, group=project: the lane label starts with the board mark
+    lw_lanes = 18
+    text = views.render_kanban(ACME, False, None, TODAY, width=w, height=60,
+                               presentation="lanes", group="project")
+    lines = text.plain.split("\n")
+    rows = [ln for ln in lines if ln[:2] == "▐ "]
+    assert len(rows) == len(projs) == 3, (w, rows)
+    marked = []
+    for ln, p in zip(rows, projs):
+        o_ = sim_origin(p)
+        assert o_ is not None
+        marked.append(("▌▐ " + views.fit(p.name.upper(), lw_lanes - 3)) + ln[lw_lanes:])
+    o["kanban_modes"]["lanes"][str(w)] = {
+        "label_w": lw_lanes,
+        "rows": [ln.rstrip() for ln in marked],
+        "marker_hex": [views.board_hex(sim_origin(p).board_colour) for p in projs],
+    }
+    # priority and horizon grouping: every card row starts with its board mark
+    for mode in ("priority", "horizon"):
+        _CARD_MARK = True
+        try:
+            text = views.render_kanban(ACME, False, None, TODAY, width=w,
+                                       height=60, presentation="grouped",
+                                       group=mode)
+        finally:
+            _CARD_MARK = False
+        lines = text.plain.split("\n")
+        hits = [ln for ln in lines if "▌" in ln]
+        n_marks = sum(ln.count("▌") for ln in lines)
+        assert hits and n_marks, (w, mode)
+        o["kanban_modes"][mode][str(w)] = {
+            "marked_cards": n_marks,
+            "sample": hits[0].rstrip(),
+            "all_marked": all("▌" in ln for ln in hits),
+        }
+        # lanes with the same grouping also mark every card
+        _CARD_MARK = True
+        try:
+            text = views.render_kanban(ACME, False, None, TODAY, width=w,
+                                       height=60, presentation="lanes",
+                                       group=mode)
+        finally:
+            _CARD_MARK = False
+        lines_l = text.plain.split("\n")
+        hits_l = [ln for ln in lines_l if "▌" in ln]
+        n_marks_l = sum(ln.count("▌") for ln in lines_l)
+        assert hits_l and n_marks_l, (w, mode, "lanes")
+        o["kanban_modes"][mode][f"{w}-lanes"] = {
+            "marked_cards": n_marks_l,
+            "sample": hits_l[0].rstrip(),
+            "all_marked": all("▌" in ln for ln in hits_l),
+        }
+
+# E3-T4-4: newline/tab in a board name is flattened to one line before any chip
+o["whitespace_board_name"] = {}
+for key, raw in (("short", "A\nB\tC"), ("long", "Desarrollo\ncomercial")):
+    lb = _one_project_lens(f"ws-{key}", raw, "sky", project_name="Proyecto ws")
+    lines = views.render_kanban(lb, False, None, TODAY, width=118, height=30).plain.split("\n")
+    band = next(ln for ln in lines if " ▐ " in ln)
+    head = lines[0]
+    flat = flat_name(raw)
+    chip_label = (raw, "sky")
+    chip_markup = views.board_chip(chip_label)
+    chip_text = views.board_chip_text(chip_label)
+    non_lens_head = views._strip(views.header("KANBAN · grouped", "1 tasks",
+                                              118, chip=chip_label))
+    o["whitespace_board_name"][key] = {
+        "raw": raw,
+        "flat": flat,
+        "fitted": views.fit(flat, 14).rstrip(),
+        "band": band.rstrip(),
+        "band_one_line": not any(ch in band for ch in "\n\t\r"),
+        "head": head.rstrip(),
+        "head_one_line": not any(ch in head for ch in "\n\t\r"),
+        "non_lens_head": non_lens_head.rstrip(),
+        "non_lens_head_one_line": not any(ch in non_lens_head for ch in "\n\t\r"),
+        "chip_markup": chip_markup,
+        "chip_plain": views._strip(chip_markup),
+        "chip_text_plain": chip_text.plain,
+        "chip_one_line": not any(ch in chip_text.plain for ch in "\n\t\r"),
+    }
+    assert o["whitespace_board_name"][key]["band_one_line"]
+    assert o["whitespace_board_name"][key]["head_one_line"]
+    assert o["whitespace_board_name"][key]["non_lens_head_one_line"]
+    assert o["whitespace_board_name"][key]["chip_one_line"]
+    assert flat in o["whitespace_board_name"][key]["chip_plain"]
 
 # a long board and project name at 80: the chip is 14 cells and the band rule
 # clips the remaining facts at the panel width
@@ -429,6 +643,8 @@ for key, lens in (("acme", ACME), ("every", EVERY)):
     for w in (196, 118, 80):
         lines = views.render_kanban(lens, False, None, TODAY, width=w, height=30).plain.split("\n")
         o["head"][key][f"kanban_head_{w}"] = lines[0].rstrip()
+        glines = views.render_gantt(lens, False, None, TODAY, width=w, height=30).plain.split("\n")
+        o["head"][key][f"gantt_head_{w}"] = glines[0].rstrip()
 # the too-narrow fallback: the whole title (chip included) is cut in bright literal
 o["head"]["fallback"] = {
     "width": 20,
@@ -472,15 +688,15 @@ o["present_headers"] = {
     "split": split_hdr.plain.split("\n")[0].rstrip(),
     "all": pa_all.timeline.plain.split("\n")[0].rstrip(),
     "foreign_gantt": views.render_present(
-        ACME, "c-acme", "t-renov", TODAY, 118, 30, "gantt").plain.split("\n")[0].rstrip(),
+        ACME, "com:c-acme", "com:t-renov", TODAY, 118, 30, "gantt").plain.split("\n")[0].rstrip(),
     "projects_in_all": len(pa_all.rail_stops) or len(ACME.projects),
     "present_project_id": views.present_project_id(ACME, "t-sso", None),
-    "present_project_id_foreign": views.present_project_id(ACME, "t-renov", None),
+    "present_project_id_foreign": views.present_project_id(ACME, "com:t-renov", None),
     "file_view12": views.present_name("Portal Acme", TODAY),
     "file_view3": views.present_name(None, TODAY),
 }
 assert o["present_headers"]["present_project_id"] == "p-portal"
-assert o["present_headers"]["present_project_id_foreign"] == "c-acme"
+assert o["present_headers"]["present_project_id_foreign"] == "com:c-acme"
 assert o["present_headers"]["projects_in_all"] == 3
 
 o["present_frame_no_chip"] = {}
@@ -651,6 +867,18 @@ o["keys"] = {
                    if any(a == "export" for _k, a in k.binds)),
     "present_bindings": [b for row in keymap.PRESENT_KEYS for b, _a in row.binds],
 }
+
+# R-E3-3: the milestone-class manager's head names `%` (moved from incT3,
+# E3-T3-6; amends the head text of canon LLR-2606.3)
+_empty_marks = marks_module.Directory(BASE / "marks.json")
+o["marks_head"] = {}
+for w in (196, 118, 80):
+    orig = views.render_marks(_empty_marks, 0, w, 8).plain.split("\n")[0].rstrip()
+    assert orig.startswith("# Milestone classes"), orig
+    new = orig.replace("# Milestone classes", "% Milestone classes", 1)
+    o["marks_head"][str(w)] = new
+    assert new.startswith("% Milestone classes")
+    assert "# Milestone classes" not in new
 
 # --- the shipped golden sets for the no-lens byte-identity threshold ---------
 def _counts(path: Path) -> dict:

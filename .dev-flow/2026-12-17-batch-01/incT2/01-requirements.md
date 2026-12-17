@@ -11,10 +11,11 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
 > resolved card, presentation order and key-seat row quoted below is read from
 > `incT2/examples/examples.json`, produced by `examples/compute_examples.py` (run with
 > `/home/javierg/github/taskboard/.venv/bin/python` from the repository root; the script
-> imports the shipped `models`, `views` and `keymap` and mirrors the ruled move, I-T2-1, until
+> imports the shipped `models`, `views`, `keymap` and `app` and mirrors the ruled move, I-T2-1, until
 > `Board.move_project` ships). None is typed by hand. The fixture is the script's five-project
 > board `p-portal` Portal Acme, `p-app` App móvil, `p-old` Legacy (archived), `p-ingest` Ingest
-> de datos, `p-infra` Infra.
+> de datos, `p-infra` Infra. The selection-scroll check uses the script's 26-project tall matrix
+> fixture (`Project 01`..`Project 26`, `Task 01`..`Task 26`) at 80×24 (`selection.tall_80`).
 
 ## 1. Scope
 
@@ -31,20 +32,25 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
 - Group modes and focus: grouped/lanes by priority or horizon refuse; matrix allows; a focused
   project moves among the board's full non-archived order; search uses the real board order.
 - Propagation: the kanban's grouped bands, matrix rows and lanes presentation, and the gantt
-  project groups read the new `board.projects` order; the presentation keeps `present_rank`
-  and `present_order`.
+  project groups read the new `board.projects` order; every `present_rank` value stays
+  unchanged, ranked presentation projects keep their rank order, and unranked projects keep the
+  shipped board-order tie-break and therefore follow a move.
 - One undo entry per move; `u` restores the previous order (including archived places and a
   board whose members changed since), saves atomically, and says so.
-- The selection stays on the same task and the view keeps it drawn and scrolled into view.
-- The key seat rows (`KEYMAP`), the kanban key bar and `?` map, the README key table, the
-  Windows key-delivery record (K/J guaranteed, shift+arrows secondary), atomic save and a
-  failed-write rollback, hostile `project_id` handling and literal project names in notices.
+- The selection stays on the same task and the view keeps it drawn and scrolled into view,
+  whenever the view draws that task; the shipped `_select_first` F-3 relocation still applies
+  to a selection the view does not draw (a folded done-rail title).
+- The key seat rows (`KEYMAP`), the kanban key bar and `?` map, the README key table and its
+  `tests/test_readme.py` spelling re-baseline, the Windows key-delivery record (K/J guaranteed,
+  shift+arrows secondary), atomic save and a failed-write rollback, hostile `project_id`
+  handling and literal (40-cell clipped) project names in notices.
 
 **Not in:**
 - The lens and tags (incT1, incT3, incT4); in a lens, refusing `K`/`J` on another board's
   project is incT3's. No other board's file is read or written here.
-- Any change to `present_rank`, `set_present_order`, `present_order`, the presentation's keys
-  or view 3's order; the presentation keeps its own order.
+- Any change to `present_rank` values, `set_present_order`, the presentation's keys or the
+  relative order of ranked presentation projects; unranked projects' view 3 order follows the
+  board order (`present_order` is not frozen when any visible project is unranked).
 - The Lanes view's (view 1, `views.lanes_of`) pressure ranking: this increment does not change
   its sort; board order only breaks equal-pressure ties (see Questions).
 - Any change to sorting (`s`), grouping (`g`), collapsing (`z`), focus (`F`), search (`/`), the
@@ -74,13 +80,14 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
 - *Project-order undo entry*: one entry on the session undo stack holding the project ids in
   their pre-move `board.projects` order; one entry per successful move (I-T2-1's caller
   pushes it). `u` is the existing undo key.
-- *`<project>`*: the stored `Project.name` of the moved or refused project, shown literally
-  (`markup=False`); `<reason>` is the write error's text (`str(exc)`).
+- *`<project>`*: `views.clip(Project.name, 40)` — the stored `Project.name` of the moved or
+  refused project, capped at 40 cells with a visible `…` when cut — shown literally
+  (`markup=False`); `<reason>` is the write error's text (`str(exc)`) shown literally too.
 - *Notices (exact; all with `markup=False`; the move, refusal and save-failure notices carry
   the title `Order`, the undo notice the title `Undo`):*
-  - move outcome: `<project> moved up — the kanban, the gantt and the lanes keep this order;
-    the presentation keeps its own (K J there) · u undo`, and the same with `down`
-    (`messages.outcome_up`, `messages.outcome_down`);
+  - move outcome: `<project> moved up — the kanban and the gantt keep this order; the
+    presentation's ranked projects keep their rank (K J there) · u undo`, and the same with
+    `down` (`messages.outcome_up`, `messages.outcome_down`);
   - top refusal: `<project> is already first.` (`messages.top`);
   - bottom refusal: `<project> is already last.` (`messages.bottom`);
   - Inbox: `Inbox tasks have no project to move.` (`messages.inbox`);
@@ -94,8 +101,10 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
   - save failure: `The project order could not be saved: <reason>.` (`messages.save_failed`
     with `reason = denied`).
 - *Presentation order*: `models.present_order(board)` (view 3's order: projects with a
-  `present_rank` first by rank, then the rest by board order). It is independent of this
-  increment's moves.
+  `present_rank` first by rank, then the rest by board order). A move changes no
+  `present_rank`, so ranked projects keep their rank order; unranked projects (the default)
+  keep the shipped board-order tie-break and therefore follow a move (`present.unranked_*`).
+  The order is not frozen whenever any visible project is unranked.
 
 ## 2. Source user story
 
@@ -144,16 +153,18 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
   → TC-5948 RED.
 
 ### HLR-5614 — the new order is the board's project order
-- **Traceability:** US-5602 · `propagation.*`, `present.*`.
+- **Traceability:** US-5602 · `propagation.*`, `present.*`, `present.unranked_*`.
 - **Statement:** The system shall draw the kanban's grouped bands, matrix rows and lanes, and
-  the gantt's project groups, in the new `board.projects` order, while leaving `present_rank`,
-  `present_order` and the presentation's order unchanged.
-- **Validation:** `test` — the view order from `kanban_order`, `gantt_plan` and
-  `visible_projects` at layer 0, and the presentation order; the pilot frames after a move.
+  the gantt's project groups, in the new `board.projects` order, while leaving every
+  `present_rank` value unchanged; ranked presentation projects keep their rank order and
+  unranked projects keep the shipped board-order tie-break (and therefore follow a move).
+- **Validation:** `test` — the view order from `kanban_order`, `gantt_plan`, `_kanban_matrix`
+  and `_kanban_lanes` at layer 0, and the presentation order on the ranked and unranked
+  fixtures; the pilot frames after a move.
 - **Numeric pass threshold:** all LLR-5614.n thresholds.
 - **Acceptance test(s):** AT-5614.
-- **Negative control:** derive the presentation order from the moved board order — the ranked
-  presentation projects reorder → TC-5954 RED.
+- **Negative control:** derive the presentation order from the moved board order for ranked
+  projects — the ranked presentation projects reorder → TC-5954 RED.
 
 ### HLR-5615 — one undo entry per move
 - **Traceability:** US-5602 · `undo.*`, `messages.undo`.
@@ -168,11 +179,12 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
   intermediate order or requires two presses for one move → TC-5955 RED.
 
 ### HLR-5616 — the selection stays on the same task
-- **Traceability:** US-5602 · `selection.*`.
+- **Traceability:** US-5602 · `selection.*`, `selection.folded_80`, `selection.tall_80`.
 - **Statement:** The system shall keep the moved task selected and drawn, scrolled into view,
-  after a move or its undo.
+  after a move or its undo whenever the view draws that task; a selection the view does not
+  draw is relocated first by the shipped `_select_first` F-3 law (e.g. a folded done-rail title).
 - **Validation:** `test` — the selected id, the drawn rows (`line_map`) and the viewport
-  through the pilot on an open card and a done-rail title.
+  through the pilot on an open card, a done-rail title and the tall matrix fixture at 80×24.
 - **Numeric pass threshold:** all LLR-5616.n thresholds.
 - **Acceptance test(s):** AT-5616.
 - **Negative control:** clear the selection or select the first task of the new top band after
@@ -184,9 +196,10 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
   kanban-scoped project-order keys, list them in the kanban's key bar and `?` map only,
   document them in the README, guarantee the move through `K`/`J` alone on every platform,
   and leave the presentation's own `K`/`J` untouched.
-- **Validation:** `test` — the raw `KEYMAP` rows, `bar_keys`/`palette_commands`, the README key
-  table (`tests/test_keymap.py`), pilot presses of `K`, `J`, `shift+up`, `shift+down`, and
-  the presentation screen.
+- **Validation:** `test` — the raw `KEYMAP` rows, `bar_keys`/`palette_commands`,
+  `fit_bar`/`key_bar_plain` at 196/194/118/80, the README key table (`tests/test_keymap.py`
+  and `tests/test_readme.py`), pilot presses of `K`, `J`, `shift+up`, `shift+down`, and the
+  presentation screen.
 - **Numeric pass threshold:** all LLR-5617.n thresholds.
 - **Acceptance test(s):** AT-5617.
 - **Negative control:** bind only `shift+up`/`shift+down` and omit `K`/`J` — pressing `K` moves
@@ -196,9 +209,11 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
 - **Traceability:** US-5602 · I-T2-1 · `hostile_ids.*`, `literal.*`, `saved.*`.
 - **Statement:** The system shall write the board file atomically on a move and its undo,
   roll back and say so when the write fails, treat any unknown, archived or non-string project
-  id as no move without raising, and paint every project name literally in its notices.
+  id as no move without raising, and paint every project name literally (clipped to 40 cells)
+  in its notices.
 - **Validation:** `test` — `write_atomic` spied and made to fail; `Board.move_project` over
-  `hostile_ids`; the notifications captured from the pilot.
+  `hostile_ids`; the notifications captured from the pilot, including top/bottom/save-failed
+  literal texts and the clipped long name.
 - **Numeric pass threshold:** all LLR-5618.n thresholds.
 - **Acceptance test(s):** AT-5618.
 - **Negative control:** write with `Board.save()` in place of `Board.save_atomic()` — the
@@ -246,7 +261,7 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
     `archived_pair.before` → `archived_pair.after` keeps `archived_before` =
     `archived_after` = `{"a-1": 1, "a-2": 3}`; 2/2.
   - *NC:* rebuild `board.projects` as all non-archived projects and then the archived ones →
-    `p-old` leaves index 2 (`{"p-old": 5}` for the 5-entry fixture): RED. (TC-5943)
+    `p-old` leaves index 2 (`{"p-old": 4}` for the 5-entry fixture): RED. (TC-5943)
 
 ### 4.2 The selected card's project (HLR-5612)
 
@@ -329,23 +344,29 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
     `["App móvil","Infra","Ingest de datos","Portal Acme","Inbox"]`, not
     `propagation.after.gantt_groups`: RED. (TC-5952)
 - **LLR-5614.3 — Event.** When a project move succeeds, the system shall draw the kanban's
-  lanes presentation and matrix rows in the new `board.projects` order on the next repaint.
+  lanes presentation and matrix rows in the new `board.projects` order on the next repaint, as
+  the actual renderers paint them at 118×30 (including the Inbox row and clipped lane/row
+  labels).
   - Threshold: `propagation.after.kanban_lanes` =
-    `["App móvil","Portal Acme","Ingest de datos","Infra","Inbox"]`;
-    `propagation.after.matrix_rows` = `["App móvil","Portal Acme","Ingest de datos","Infra"]`;
-    2/2.
-  - *NC:* keep matrix rows in the pre-move order → `matrix_rows[0]` still `Portal Acme`: RED.
-    (TC-5953)
+    `["▐ APP MÓVIL","▐ PORTAL ACME","▐ INGEST DE DATOS","▐ INFRA","▐ INBOX"]`;
+    `propagation.after.matrix_rows` = `["▐ App móvil","▐ Portal Acme","▐ Ingest de d…",
+    "▐ Infra","▐ Inbox"]` (`propagation.before` holds the pre-move painted rows); 2/2.
+  - *NC:* keep matrix rows in the pre-move order → `matrix_rows[0]` still `▐ Portal Acme`:
+    RED. (TC-5953)
 - **LLR-5614.4 — State.** While the board's project order changes, the system shall keep every
-  project's `present_rank` and `models.present_order(board)` unchanged, so the presentation
-  keeps its own order.
+  project's `present_rank` value unchanged; ranked projects keep their rank order and unranked
+  projects keep the shipped board-order tie-break and therefore follow a move.
   - Threshold: fixture with ranks (`present.ranks_before` = `{"p-portal": 2, "p-app": 1,
     "p-old": null, "p-ingest": 3, "p-infra": 0}`) after `p-app` up: `present.ranks_after`
     equals `present.ranks_before` and `present.order_after` equals `present.order_before` =
     `["p-infra","p-app","p-portal","p-ingest"]`, while `present.board_order_after` =
-    `orders.app_up`; 2/2.
+    `orders.app_up`; on the unranked fixture `present.unranked_ranks_after` equals
+    `present.unranked_ranks_before` (all `null`) and `present.unranked_order_after` =
+    `["p-app","p-portal","p-ingest","p-infra"]` follows `present.unranked_board_order_after`,
+    unlike `present.unranked_order_before` = `["p-portal","p-app","p-ingest","p-infra"]`;
+    4/4.
   - *NC:* recompute `present_rank` from the new board positions → `p-app`'s rank changes from
-    1 to 0 and the presentation's order no longer equals `present.order_before`: RED.
+    1 to 0 and the ranked presentation's order no longer equals `present.order_before`: RED.
     (TC-5954)
 
 ### 4.5 Undo (HLR-5615)
@@ -384,19 +405,24 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
 ### 4.6 Selection and visibility (HLR-5616)
 
 - **LLR-5616.1 — Event.** When a move or its undo succeeds, the system shall keep
-  `selected_task_id` on the same task.
-  - Threshold: `selection.selected_task` = `t-app-done` (a done-rail title) before `p-app` up
-    stays `selection.after` = `t-app-done`, with `selection.project_after` = `p-app`; an open
-    card `t-app-1` stays selected on `K` and after `u`; 2/2.
+  `selected_task_id` on the same task whenever the view draws that task; a selection the view
+  does not draw is relocated by the shipped `_select_first` F-3 law (e.g. a folded done-rail
+  title at 80×24).
+  - Threshold: `selection.selected_task` = `t-app-done` (a done-rail title drawn at 118×30)
+    before `p-app` up stays `selection.after` = `t-app-done`, with
+    `selection.project_after` = `p-app`; an open card `t-app-1` stays selected on `K` and after
+    `u`; at 80×24 the folded done-rail selection `t-app-done` moves to
+    `selection.folded_80.selected_after` = `t-portal-high` at row 4 before any move; 3/3.
   - *NC:* clear the selection or select the first card of the top band after the move → the
     selected id differs: RED. (TC-5959)
 - **LLR-5616.2 — Event.** When a move succeeds, the system shall keep the selected task drawn
   in the kanban and scrolled into view.
-  - Threshold: in a grouped kanban tall enough to fold bands, `K`/`J` on a card in a lower
-    band leaves `line_map[selected_task_id]` naming a drawn row and the viewport's scroll
-    window containing that row, at 118×30 and 80×24; 2/2.
-  - *NC:* do not scroll after the move (reset the viewport to the top) → the selected row lies
-    outside the viewport's visible rows: RED. (TC-5960)
+  - Threshold: on the 26-project tall matrix fixture at 80×24 (`selection.tall_80`), after
+    `p-26` up `line_map[t-26]` is `row_after` = 27, at least the viewport height 22, with
+    `scroll_offset.y` = `top_after` = 7 > 0 and the row inside `[7, 29)`; at 118×30 the open
+    card `t-app-1` stays drawn and inside the viewport; 2/2.
+  - *NC:* do not scroll after the move (reset the viewport to the top, `scroll_offset.y = 0`)
+    → the selected row 27 lies outside the visible rows `[0, 22)`: RED. (TC-5960)
 
 ### 4.7 The key seat and discovery (HLR-5617)
 
@@ -416,16 +442,23 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
   `J Proj↓` in the key bar's more layer and in the `?` map; in every other view it shall list
   neither.
   - Threshold: `bar_keys("kanban", "more")`, `palette_commands("kanban")` and the `?` help's
-    kanban band hold both rows; `bar_keys(view, ...)` for `swimlanes`, `agenda`, `gantt` and
-    `focus` hold neither; the primary kanban bar omits both (the more layer shows them); 2/2.
+    kanban band hold both rows (`keys.bar.kanban_more_has_up`/`_down`,
+    `keys.bar.kanban_palette_has_up`/`_down` true); `bar_keys(view, ...)` for `swimlanes`,
+    `agenda`, `gantt` and `focus` hold neither (`keys.bar.gantt_more_has_neither` true); the
+    primary kanban bar omits both (`keys.bar.kanban_primary_has_neither` true); at the normal
+    widths `fit_bar(196/194/118, "kanban", "more")` and `key_bar_plain` show `K` and `J`
+    (`keys.bar.widths["196"|"194"|"118"].shows_K`/`shows_J` true), and the 196, 194, 118 and 80
+    outputs equal `keys.bar.widths` (at 80 the tail drops with `+22`); 4/4.
   - *NC:* scope the rows `views=("kanban","gantt")` → the gantt bar lists them: RED. (TC-5963)
 - **LLR-5617.4 — Ubiquitous.** The system shall document both bindings in the README's key
   table with the seat's exact spellings `` `K,shift+up` `` and `` `J,shift+down` ``, and
   describe the kanban project-order move in the README.
-  - Threshold: `tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat`
-    passes; the README lines hold both exact backticked spellings; 2/2.
-  - *NC:* document only `K` and `J` without the seat's spelling `K,shift+up` → the shipped
-    README-table test fails: RED. (TC-5964)
+  - Threshold: `tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat` and
+    `tests/test_readme.py::test_TC_120_every_key_the_readme_documents_is_bound` both pass
+    (with `tests/test_readme.py` `spelled` re-baselined to add `"K,shift+up": "K"` and
+    `"J,shift+down": "J"`); the README lines hold both exact backticked spellings; 3/3.
+  - *NC:* document only `K` and `J` without the seat's spelling `K,shift+up` → both shipped
+    README-table tests fail: RED. (TC-5964)
 - **LLR-5617.5 — State.** While the app runs on any platform, the system shall move the project
   on `K` or `J` alone, without requiring `shift+up` or `shift+down`.
   - Threshold: in the kanban, `K` moves up and `J` moves down through the pilot (the character
@@ -484,12 +517,16 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
     `refusals.archived_down` and `refusals.missing` likewise; 8/8.
   - *NC:* index `board.projects` with the raw argument or test `archived` without checking the
     lookup → `7` or `["x"]` raises / mutates: RED. (TC-5969)
-- **LLR-5618.4 — Ubiquitous.** The system shall show a project's stored name literally in every
-  project-order notice, never parsing markup.
+- **LLR-5618.4 — Ubiquitous.** The system shall show a project's stored name literally
+  (clipped to 40 cells with `views.clip`) in every project-order notice, never parsing markup.
   - Threshold: project named `[b]App[/b]` → outcome notice equals `literal.outcome`
-    (`[b]App[/b] moved up — … · u undo`); project named `[b]Legacy[/b]` → archived refusal
-    equals `literal.refusal` (`[b]Legacy[/b] is archived — an archived project keeps its
-    place.`); the notifications pass `markup=False`; 2/2.
+    (`[b]App[/b] moved up — the kanban and the gantt keep this order; the presentation's ranked
+    projects keep their rank (K J there) · u undo`); project `[b]Legacy[/b]` → archived
+    refusal equals `literal.refusal` (`[b]Legacy[/b] is archived — an archived project keeps
+    its place.`); top and bottom refusals equal `literal.top` and `literal.bottom`; a write
+    error `[b]denied[/b]` gives `literal.save_failed`; the long name `literal.long_name` clips
+    to `literal.clipped_name` (40 cells) and its top refusal equals `literal.long_top`; every
+    notification passes `markup=False` and title `Order` (or `Undo` for undo); 6/6.
   - *NC:* notify with markup on (drop `markup=False`) → the bracket tags render as markup
     rather than the literal `[b]App[/b]`: RED. (TC-5970)
 
@@ -571,12 +608,16 @@ from `app.notify` (monkeypatched or the screen's toast list), with their `markup
   modification time unchanged, the undo stack length unchanged, and the selection where it
   was.
   - Covers HLR-5613, LLR-5613.1, LLR-5613.2, LLR-5613.3.
-- **AT-5614** — the order propagates and the presentation does not move. Fixture with ranks;
+- **AT-5614** — the order propagates, ranked presentation projects keep rank and unranked
+  projects follow the board order. Fixture with ranks;
   after `K` on `t-app-1`, the grouped kanban band rules read `propagation.after.kanban_bands`,
   the gantt (view `3`) groups read `propagation.after.gantt_groups`, `tab` to matrix and lanes
-  reads `propagation.after.matrix_rows` / `kanban_lanes`; `R` then `3` shows the projects in
-  `present.order_after` and the board file's `present_rank` values equal
-  `present.ranks_after` = `present.ranks_before`.
+  reads the painted labels `propagation.after.matrix_rows` (including `▐ Inbox` and
+  `▐ Ingest de d…`) and `propagation.after.kanban_lanes` (`▐ APP MÓVIL` … `▐ INBOX`); `R` then
+  `3` shows the projects in `present.order_after` and the board file's `present_rank` values
+  equal `present.ranks_after` = `present.ranks_before`; on the unranked fixture, `R` then `3`
+  shows `present.unranked_order_after` following `present.unranked_board_order_after` while
+  `present.unranked_ranks_after` stays equal to `present.unranked_ranks_before`.
   - Covers HLR-5614, LLR-5614.1, LLR-5614.2, LLR-5614.3, LLR-5614.4.
 - **AT-5615** — one undo entry per move. Fixture; `K` on `p-app` (`undo.after_first`), then
   `J` on `p-portal` (`undo.after_second`); `u` → `undo.one_undo` with one notice
@@ -587,25 +628,34 @@ from `app.notify` (monkeypatched or the screen's toast list), with their `markup
   - Covers HLR-5615, LLR-5615.1, LLR-5615.2, LLR-5615.3, LLR-5615.4.
 - **AT-5616** — the selection stays. Fixture at 118×30: select `t-app-1`, `K` → `t-app-1`
   still selected, its title in the drawn kanban and its row inside the viewport; select the
-  done-rail title `t-app-done`, `K` → still `t-app-done` (`selection.after`); `u` → still
-  selected; repeat at 80×24 with the board tall enough to fold bands, checking
-  `line_map[t-app-1]` and the scroll window.
+  done-rail title `t-app-done` (drawn at 118×30), `K` → still `t-app-done` (`selection.after`);
+  `u` → still selected; at 80×24 the folded done-rail title is relocated by F-3 to
+  `selection.folded_80.selected_after` (`t-portal-high`, row 4) before any move; on the
+  26-project tall matrix fixture at 80×24 (`selection.tall_80`), after `p-26` up
+  `line_map[t-26]` is row 27 ≥ viewport height 22, `scroll_offset.y` = 7 > 0, and the row lies
+  inside `[7, 29)`.
   - Covers HLR-5616, LLR-5616.1, LLR-5616.2.
 - **AT-5617** — the keys and the maps. Raw `KEYMAP` rows equal `keys.up`/`keys.down`;
   `bar_keys("kanban","more")`, `palette_commands("kanban")` and the painted `?` kanban band
-  hold `K Proj↑` and `J Proj↓`, while the other views' bars do not; the README key table holds
-  both exact spellings; `K`/`J` and `shift+up`/`shift+down` each move; `R` then `3` and `K`
-  moves the presentation order (`keys.presentation`) without changing `board.projects`; in
-  swimlanes/agenda/gantt/focus `K`/`J` change nothing and show no notice.
+  hold `K Proj↑` and `J Proj↓`, while the other views' bars do not; `fit_bar`/`key_bar_plain`
+  at 196/194/118/80 equal `keys.bar.widths` (`K` and `J` shown at 196, 194 and 118; at 80 the
+  tail drops with `+22`); the README key table holds both exact spellings and both README
+  oracles (`tests/test_keymap.py` and the re-baselined `tests/test_readme.py`) pass; `K`/`J`
+  and `shift+up`/`shift+down` each move; `R` then `3` and `K` moves the presentation order
+  (`keys.presentation`) without changing `board.projects`; in swimlanes/agenda/gantt/focus
+  `K`/`J` change nothing and show no notice.
   - Covers HLR-5617, LLR-5617.1, LLR-5617.2, LLR-5617.3, LLR-5617.4, LLR-5617.5,
     LLR-5617.6.
 - **AT-5618** — save, failure, hostile ids and literal names. Spy on
   `taskboard.models.write_atomic`: `K` and `u` each call it once and the reloaded order is
   `saved.reloaded_order`; then make it raise `PermissionError("denied")`: `K` leaves the order
-  and file unchanged and shows `messages.save_failed`, and an undo leaves its entry on the
-  stack; with the fixture's hostile ids (`hostile_ids`) the method returns false and never
-  raises; a project named `[b]App[/b]` / `[b]Legacy[/b]` produces `literal.outcome` /
-  `literal.refusal` with `markup=False`.
+  and file unchanged and shows `messages.save_failed` with title `Order` and `markup=False`,
+  and an undo leaves its entry on the stack; with the fixture's hostile ids (`hostile_ids`) the
+  method returns false and never raises; projects named `[b]App[/b]`, `[b]Legacy[/b]`,
+  `[b]Portal[/b]` and `[b]Infra[/b]` produce `literal.outcome`, `literal.refusal`,
+  `literal.top` and `literal.bottom`; a write error `[b]denied[/b]` produces
+  `literal.save_failed`; the long name clips to `literal.clipped_name` (`literal.long_top`);
+  every notification passes `markup=False` and title `Order` (or `Undo` for undo).
   - Covers HLR-5618, LLR-5618.1, LLR-5618.2, LLR-5618.3, LLR-5618.4.
 - **AT-5619** — grouping, focus and `v`. Fixture: `g` to priority (and horizon), `K`/`J` show
   `messages.group` and change nothing; `tab` to matrix with `g` still priority, `K` moves
@@ -620,14 +670,15 @@ from `app.notify` (monkeypatched or the screen's toast list), with their `markup
 | # | file | function | change | requirements |
 |---|---|---|---|---|
 | 1 | `taskboard/models.py` | `Board.move_project(project_id, delta) -> bool` (new, beside `add_project` `models.py:1456`, after `visible_projects` `models.py:1339`) | I-T2-1: find the project among `board.projects` (unknown / archived / hostile id → `False`, unchanged, no raise); take the non-archived projects in file order; swap the found project's entry with the nearest preceding (`delta = -1`) or following (`delta = +1`) non-archived entry in `board.projects`; return `True`; archived entries never move and keep their indices; no save here | LLR-5611.1, LLR-5611.2, LLR-5611.3, LLR-5618.3 |
-| 2 | `taskboard/app.py` | `TaskboardApp.action_project_move(delta)` (new, beside the kanban actions `action_kanban_sort` `app.py:5240` / `action_kanban_group` `app.py:5249`) | view guard (not `kanban` → silent no-op); grouping guard (grouped/lanes with `kanban_group` priority/horizon → `messages.group` warning, nothing written; matrix allowed); resolve selected task/project (none → `messages.none`; no project/unknown → `messages.inbox`; archived project → `messages.archived`) with `markup=False`; snapshot the pre-move project ids; call `self.board.move_project(pid, delta)` (False at the ends → `messages.top`/`messages.bottom` warning, nothing written); push one `{"project_order": <ids>}` undo entry; save with `self.board.save_atomic()`; on `OSError` restore the pre-move ids, pop the entry, show `messages.save_failed` warning and return; `refresh_view()`; show the `messages.outcome_up`/`outcome_down` notice (`markup=False`, title `Order`) | LLR-5611.1–.3, LLR-5612.1–.4, LLR-5613.1–.3, LLR-5614.1–.3, LLR-5615.1, LLR-5616.1–.2, LLR-5617.5, LLR-5618.1–.4, LLR-5619.1–.5 |
-| 3 | `taskboard/app.py` | `TaskboardApp.action_undo` (`app.py:4599`) | add a `"project_order"` branch before the single-task fall-through: pop the entry; apply its recorded ids to `self.board.projects` (recorded remaining in order, unrecorded after in current order, missing skipped); `save_atomic()`; on `OSError` restore the pre-undo order, re-append the entry, show `messages.save_failed` warning and return; `refresh_view()`; show `messages.undo` (`markup=False`, title `Undo`). The task, cascade, milestones, migration and templates branches are unchanged | LLR-5615.1–.4, LLR-5618.1, LLR-5618.2 |
-| 4 | `taskboard/app.py` | `TaskboardApp.BOARD_ACTIONS` (`app.py:2884`) | add `"project_move"` (the kanban-scoped action's base name, as `s`/`g`/`z`/`F` and `u` are registered; the four-seat tests and the modal guards read it) | LLR-5617.1, LLR-5617.2, LLR-5617.3 |
-| 5 | `taskboard/keymap.py` | `KEYMAP` (`keymap.py:55`; kanban-only block after `search` `keymap.py:138`, before `tab` at `:142`) | add `Key("K,shift+up", "K", "project_move(-1)", "Proj↑", views=("kanban",), group="kanban")` and `Key("J,shift+down", "J", "project_move(1)", "Proj↓", views=("kanban",), group="kanban")` (one row per direction; no new action shares a row; labels unique) | LLR-5617.1, LLR-5617.2, LLR-5617.3, LLR-5617.5 |
-| 6 | `README.md` (docs, not a source file) | key table beside `s g z` (`README.md:176`) and the kanban prose (`README.md` §Kanban) | add the row documenting the exact seat spellings `` `K,shift+up` `` / `` `J,shift+down` `` (the shipped `tests/test_keymap.py` README-table oracle reads the raw `KEYMAP` keys and does not map this pair) and one sentence that `K`/`J` move the selected card's project in the kanban, the gantt and the kanban's lanes following, the presentation keeping its own order (`K`/`J` there) | LLR-5617.4 |
+| 2 | `taskboard/app.py` | `TaskboardApp.action_project_move(delta)` (new, beside the kanban actions `action_kanban_sort` `app.py:5240` / `action_kanban_group` `app.py:5249`) | view guard (not `kanban` → silent no-op); grouping guard (grouped/lanes with `kanban_group` priority/horizon → `messages.group` warning with `markup=False`, title `Order`, nothing written; matrix allowed); resolve selected task/project (none → `messages.none`; no project/unknown → `messages.inbox`; archived project → `messages.archived`) with `markup=False`, title `Order`; `<project>` = `views.clip(name, 40)`; snapshot the pre-move project ids; call `self.board.move_project(pid, delta)` (False at the ends → `messages.top`/`messages.bottom` warning with `markup=False`, title `Order`, nothing written); push one `{"project_order": <ids>}` undo entry; save with `self.board.save_atomic()`; on `OSError` restore the pre-move ids, pop the entry, show `messages.save_failed` warning (`markup=False`, title `Order`) and return; `refresh_view()`; show the `messages.outcome_up`/`outcome_down` notice (`markup=False`, title `Order`) | LLR-5611.1–.3, LLR-5612.1–.4, LLR-5613.1–.3, LLR-5614.1–.4, LLR-5615.1, LLR-5616.1–.2, LLR-5617.5, LLR-5618.1–.4, LLR-5619.1–.5 |
+| 3 | `taskboard/app.py` | `TaskboardApp.action_undo` (`app.py:4599`) | add a `"project_order"` branch before the single-task fall-through: pop the entry; apply its recorded ids to `self.board.projects` (recorded remaining in order, unrecorded after in current order, missing skipped); `save_atomic()`; on `OSError` restore the pre-undo order, re-append the entry, show `messages.save_failed` warning (`markup=False`, title `Order`) and return; `refresh_view()`; show `messages.undo` (`markup=False`, title `Undo`). The task, cascade, milestones, migration and templates branches are unchanged | LLR-5615.1–.4, LLR-5618.1, LLR-5618.2 |
+| 4 | `taskboard/app.py` | `TaskboardApp.BOARD_ACTIONS` (`app.py:2884`) | add `"project_move"` (the kanban-scoped action's base name, as `s`/`g`/`z`/`F` and `u` are registered; only the four-seat tests read `BOARD_ACTIONS`, no production code consults it today and `check_action` does not use it) | LLR-5617.1, LLR-5617.2, LLR-5617.3 |
+| 5 | `taskboard/keymap.py` | `KEYMAP` (`keymap.py:55`; kanban-only block after `z` `keymap.py:132`, before `F` at `:136`) | add `Key("K,shift+up", "K", "project_move(-1)", "Proj↑", views=("kanban",), group="kanban")` and `Key("J,shift+down", "J", "project_move(1)", "Proj↓", views=("kanban",), group="kanban")` (one row per direction; no new action shares a row; labels unique; the seat order puts them before the misc globals so `fit_bar(118, "kanban", "more")` shows both) | LLR-5617.1, LLR-5617.2, LLR-5617.3, LLR-5617.5 |
+| 6 | `README.md` (docs, not a source file) + `tests/test_readme.py` (test re-baseline) | key table beside `s g z` (`README.md:176`), the kanban prose (`README.md` §Kanban), and `tests/test_readme.py:141-147` | add the row documenting the exact seat spellings `` `K,shift+up` `` / `` `J,shift+down` `` and one sentence that `K`/`J` move the selected card's project in the kanban, the gantt following, ranked presentation projects keeping their rank and unranked following the board order (`K`/`J` there); re-baseline `tests/test_readme.py`'s `spelled` map with `"K,shift+up": "K"` and `"J,shift+down": "J"` (or split comma spellings in that test) so both README oracles pass | LLR-5617.4 |
 
 **Count:** 5 slice units in 3 source files (`models.py`, `app.py`, `keymap.py`) inside the
-increment's budget of 4 source files, plus `README.md` (docs). Unit 1 does not save; unit 2
+increment's budget of 4 source files, plus `README.md` (docs) and `tests/test_readme.py` (test
+re-baseline). Unit 1 does not save; unit 2
 saves atomically and guards every refusal; unit 3 restores the order and owns the undo notice.
 No change is needed to `taskboard/views.py` (every kanban/gantt/lanes order seat already reads
 `board.projects` through `_kanban_groups`/`kanban_order`/`gantt_plan`), to `models.present_order`
@@ -637,19 +688,21 @@ or `set_present_order`, to `models.write_atomic`/`Board.save_atomic`, to `Taskbo
 (generated from `KEYMAP`). The shipped `tests/test_keymap.py` constraints kept: one row per
 action (`test_no_two_shown_keys_share_an_action`), unique keys/shows/labels
 (`test_the_seat_has_no_duplicate_keys_or_labels`), rows before the arrow block, every bar/README
-surface derived from the raw seat, and the README table spelling.
+surface derived from the raw seat, and the README table spelling; `tests/test_readme.py`'s key
+spelling map is re-baselined as incT3 §8 does for its `%` spelling map.
 
 ## 7. Counts
 
-9 HLR, 35 LLR, 9 AT, 35 TC (TC-5941..5975); 3 source files, 5 slice units, plus README (docs).
+9 HLR, 35 LLR, 9 AT, 35 TC (TC-5941..5975); 3 source files, 5 slice units, plus README (docs)
+and `tests/test_readme.py` (test re-baseline).
 
 ## 8. Amended or superseded canon requirements
 
 | Id | Disposition | Reason |
 |---|---|---|
-| HLR-2102 | amended (active) | Its “board order breaking ties” is now the user-orderable file order (`K`/`J` via `Board.move_project`); its clause “every other view shall keep the board's project order” now means that moved file order, while the presentation order and `present_rank` remain untouched by this increment (LLR-5614.4). |
+| HLR-2102 | amended (active) | Its “board order breaking ties” is now the user-orderable file order (`K`/`J` via `Board.move_project`); its clause “every other view shall keep the board's project order” now means that moved file order, while the `present_rank` values remain untouched by this increment and ranked presentation projects keep their rank (LLR-5614.4). |
 | HLR-1103 / LLR-1103.1 | amended (active) | The session undo stack gains a non-task entry kind (`project_order`) restored by `action_undo`'s new branch with its own notice (`Project order undone — the projects are back as they were.`, LLR-5615.4); the single-task notice branch is unchanged. |
-| HLR-109 / LLR-104.1 | amended (active) | The README key table must document the new kanban keys with the seat's exact spellings `K,shift+up` / `J,shift+down`, and the kanban prose must describe the project-order move (LLR-5617.4), to keep “describe the app as shipped” true. |
+| HLR-109 / LLR-104.1 | amended (active) | The README key table must document the new kanban keys with the seat's exact spellings `K,shift+up` / `J,shift+down`, and the kanban prose must describe the project-order move (LLR-5617.4), to keep “describe the app as shipped” true; `tests/test_readme.py`'s spelling map is re-baselined with the README row. |
 | HLR-104 | not amended (active) | Its “groups in board order” already reads `board.projects`, which is now the moved order (LLR-5614.2); no text change needed. |
 | HLR-305 / LLR-305.1 / LLR-301.1 | not amended (active) | Kanban bands are still ordered by `_kanban_groups` over `board.projects`; the new order flows through unchanged (LLR-5614.1). |
 | HLR-2105 / HLR-2405 / LLR-2105.1 | not amended (active) | Presentation view 3's `shift+↑/↓` and `K`/`J` keep their `present_order`/`set_present_order` behaviour (LLR-5617.6); the main-screen keys act in the kanban only. |
@@ -660,6 +713,11 @@ surface derived from the raw seat, and the README table spelling.
 | HLR-3105 / LLR-3105.1 | not amended (active) | The `H` report deck's board-then-project order reads the open board's `board.projects` order and therefore follows a move; no text change. |
 | HLR-2202 / LLR-2202.1 | not amended (active) | `switch_board` already clears `_undo_stack`, so project-order entries do not survive a board switch; the start-up sequence is unchanged. |
 | HLR-3005 | not amended (active) | Lanes/kanban/agenda/focus/keys/hints change only through the new kanban key rows and the moved `board.projects` order; no layout change. |
+
+Tests re-baselined with this increment (not edited at E3): `tests/test_readme.py:141-147` —
+`spelled` gains `"K,shift+up": "K"` and `"J,shift+down": "J"` (or split comma spellings in that
+test), so `test_TC_120_every_key_the_readme_documents_is_bound` accepts the exact seat spelling
+LLR-5617.4 documents.
 
 ## 9. Questions for the conductor
 

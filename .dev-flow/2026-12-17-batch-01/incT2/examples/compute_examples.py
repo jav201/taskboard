@@ -8,23 +8,30 @@ E1 rulings recorded in 01-requirements.md:
   their places (and their order relative to each other);
 * an unknown, non-str or archived `project_id`, an end, an Inbox card (no
   project) or a missing selection moves nothing and returns False;
-* the presentation order (`models.present_order`) and every `present_rank`
-  stay untouched;
+* the presentation's `present_rank` values stay untouched; ranked projects keep
+  rank order; unranked projects keep the shipped board-order tie-break and follow a
+  move (present_order is not frozen for unranked visible projects);
 * each successful move pushes one undo entry carrying the pre-move project
   order; `u` restores it;
 * the exact outcome / refusal / undo / save-failure notices, built from the
-  pinned templates and the fixture's project names.
+  pinned templates, `views.clip(name, 40)` and the fixture's project names;
+* the painted matrix/lane labels, the key bar fit outputs at 196/194/118/80 with
+  the two rows placed after `z`, and the selection viewport on the tall 26-project
+  matrix fixture at 80x24 (the app is driven headless for that fact and the
+  folded done-rail F-3 case).
 
-Nothing under `taskboard/` is edited: the script imports the shipped `models`
-(and `keymap` for the presentation's own K/J seat) and keeps the proposed
-move algorithm locally, because `Board.move_project` is this increment's new
-symbol. The fixture board lives in a temporary folder; HOME is forced to a
-throwaway directory before any `taskboard` import.
+Nothing under `taskboard/` is edited: the script imports the shipped `models`,
+`views`, `keymap` and `app`, keeps the proposed move algorithm locally because
+`Board.move_project` is this increment's new symbol, and temporarily installs the
+proposed key rows in memory (restored in a `finally`) to measure the bar. The
+fixture boards live in a temporary folder; HOME is forced to a throwaway
+directory before any `taskboard` import.
 
 Run from the repository root with the project interpreter:
 `/home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-01/incT2/examples/compute_examples.py`
 (the paths are resolved from this file).
 """
+import asyncio
 import json
 import os
 import sys
@@ -41,6 +48,7 @@ from taskboard import keymap as keymap_module        # noqa: E402
 from taskboard import models                          # noqa: E402
 from taskboard import views                           # noqa: E402
 from taskboard.models import Board, Project, Task     # noqa: E402
+from rich.text import Text                            # noqa: E402
 
 TMP = Path(tempfile.mkdtemp(prefix="inct2-fixture-"))
 TODAY = "2026-12-17"                                  # the batch's date
@@ -129,8 +137,9 @@ def name_of(board: Board, pid: str) -> str:
 # the pinned notice templates (the requirements quote these definitions)
 # --------------------------------------------------------------------------- #
 def outcome(project: str, direction: str) -> str:
-    return (f"{project} moved {direction} — the kanban, the gantt and the lanes "
-            f"keep this order; the presentation keeps its own (K J there) · u undo")
+    return (f"{project} moved {direction} — the kanban and the gantt "
+            f"keep this order; the presentation's ranked projects keep their "
+            f"rank (K J there) · u undo")
 
 
 MSG_TOP = "{project} is already first."
@@ -289,6 +298,26 @@ assert ranks_before == ranks_after
 assert present_before == present_after == ["p-infra", "p-app", "p-portal", "p-ingest"]
 assert o["present"]["board_order_after"] == ["p-app", "p-portal", "p-old", "p-ingest", "p-infra"]
 
+# unranked projects: their presentation order is the shipped board-order tie-break,
+# so moving one in the kanban DOES reorder view 3 for the unranked tail.
+b = make_board(ranks=False)
+unranked_ranks_before = {p.id: p.present_rank for p in b.projects}
+unranked_present_before = [p.id for p in models.present_order(b)]
+assert move_project(b, "p-app", -1)
+unranked_ranks_after = {p.id: p.present_rank for p in b.projects}
+unranked_present_after = [p.id for p in models.present_order(b)]
+o["present"]["unranked_ranks_before"] = unranked_ranks_before
+o["present"]["unranked_ranks_after"] = unranked_ranks_after
+o["present"]["unranked_order_before"] = unranked_present_before
+o["present"]["unranked_order_after"] = unranked_present_after
+o["present"]["unranked_board_order_after"] = ids(b)
+assert unranked_ranks_before == unranked_ranks_after
+assert all(r is None for r in unranked_ranks_before.values())
+assert unranked_present_before == ["p-portal", "p-app", "p-ingest", "p-infra"]
+assert unranked_present_after == ["p-app", "p-portal", "p-ingest", "p-infra"]
+assert o["present"]["unranked_board_order_after"] == [
+    "p-app", "p-portal", "p-old", "p-ingest", "p-infra"]
+
 # --- notices --------------------------------------------------------------- #
 o["messages"] = {
     "outcome_up": outcome(NAMES["p-app"], "up"),
@@ -417,16 +446,26 @@ assert o["saved"]["reloaded_order"] == o["saved"]["order"]
 from datetime import date as _date                           # noqa: E402
 DAY = _date(2026, 12, 17)
 
+def _painted_labels(lines) -> list[str]:
+    out = []
+    for raw in lines:
+        plain = Text.from_markup(raw).plain
+        if plain.startswith("▐ "):
+            out.append(plain.split("│", 1)[0].rstrip())
+    return out
+
+
 def propagation(board) -> dict:
     bands = [name for name, _colour, _items in
              views.kanban_order(board, board.visible_tasks(False), False,
                                 group="project", sort="project")]
-    lanes = [name for name, _colour, _items in
-             views.kanban_order(board, board.visible_tasks(False), False,
-                                group="project", sort="project")]
     groups = views.gantt_plan(board, False, None, DAY, 0)
     gantt = [("Inbox" if g.project is None else g.project.name) for g in groups]
-    matrix = [p.name for p in board.visible_projects(False)]
+    matrix = _painted_labels(
+        views._kanban_matrix(board, False, "t-app-1", DAY, 118, 30, {}))
+    lanes = _painted_labels(
+        views._kanban_lanes(board, False, "t-app-1", DAY, 118, 30, {},
+                            sort="project", group="project"))
     return {"kanban_bands": bands, "kanban_lanes": lanes,
             "gantt_groups": gantt, "matrix_rows": matrix}
 
@@ -436,19 +475,37 @@ assert move_project(b, "p-app", -1)
 o["propagation"]["after"] = propagation(b)
 assert o["propagation"]["after"] == {
     "kanban_bands": ["App móvil", "Portal Acme", "Ingest de datos", "Infra", "Inbox"],
-    "kanban_lanes": ["App móvil", "Portal Acme", "Ingest de datos", "Infra", "Inbox"],
+    "kanban_lanes": ["▐ APP MÓVIL", "▐ PORTAL ACME", "▐ INGEST DE DATOS",
+                     "▐ INFRA", "▐ INBOX"],
     "gantt_groups": ["App móvil", "Portal Acme", "Ingest de datos", "Infra", "Inbox"],
-    "matrix_rows": ["App móvil", "Portal Acme", "Ingest de datos", "Infra"],
+    "matrix_rows": ["▐ App móvil", "▐ Portal Acme", "▐ Ingest de d…",
+                    "▐ Infra", "▐ Inbox"],
 }, o["propagation"]["after"]
+assert o["propagation"]["before"]["matrix_rows"] == [
+    "▐ Portal Acme", "▐ App móvil", "▐ Ingest de d…", "▐ Infra", "▐ Inbox"]
+assert o["propagation"]["before"]["kanban_lanes"] == [
+    "▐ PORTAL ACME", "▐ APP MÓVIL", "▐ INGEST DE DATOS", "▐ INFRA", "▐ INBOX"]
 
 # --- literal project names in notices -------------------------------------- #
 LITERAL_APP = "[b]App[/b]"
 LITERAL_OLD = "[b]Legacy[/b]"
+LITERAL_TOP = "[b]Portal[/b]"
+LITERAL_BOTTOM = "[b]Infra[/b]"
+LITERAL_REASON = "[b]denied[/b]"
+LONG_NAME = "A very long project name that goes well past forty cells"
+CLIPPED_NAME = views.clip(LONG_NAME, 40)
+assert CLIPPED_NAME != LONG_NAME and views.vis(CLIPPED_NAME) <= 40
 o["literal"] = {
     "outcome": outcome(LITERAL_APP, "up"),
     "refusal": MSG_ARCHIVED.format(project=LITERAL_OLD),
+    "top": MSG_TOP.format(project=LITERAL_TOP),
+    "bottom": MSG_BOTTOM.format(project=LITERAL_BOTTOM),
+    "save_failed": MSG_SAVE.format(reason=LITERAL_REASON),
     "inbox": MSG_INBOX,
     "none": MSG_NONE,
+    "long_name": LONG_NAME,
+    "clipped_name": CLIPPED_NAME,
+    "long_top": MSG_TOP.format(project=CLIPPED_NAME),
 }
 
 # --- the key seat rows and the presentation's own K/J ---------------------- #
@@ -475,6 +532,137 @@ assert o["keys"]["presentation"] == {
     "up": {"keys": "shift+up,K", "action": "reorder(-1)"},
     "down": {"keys": "shift+down,J", "action": "reorder(1)"},
 }
+
+# --- key bar fit with the two rows placed after z, before F ---------------- #
+def _keymap_with_project_rows():
+    rows = list(keymap_module.KEYMAP)
+    i = next(n for n, k in enumerate(rows) if k.action == "collapse_toggle")
+    up_row = keymap_module.Key("K,shift+up", "K", "project_move(-1)", "Proj\u2191",
+                               views=("kanban",), group="kanban")
+    down_row = keymap_module.Key("J,shift+down", "J", "project_move(1)", "Proj\u2193",
+                                 views=("kanban",), group="kanban")
+    rows[i + 1:i + 1] = [up_row, down_row]
+    return tuple(rows)
+
+
+_old_keymap = keymap_module.KEYMAP
+keymap_module.KEYMAP = _keymap_with_project_rows()
+try:
+    widths = {}
+    for width in (196, 194, 118, 80):
+        entries, dropped = keymap_module.fit_bar(width, "kanban", "more")
+        widths[str(width)] = {
+            "plain": keymap_module.key_bar_plain(width, "kanban", "more"),
+            "dropped": dropped,
+            "shows_K": any(show == "K" for show, _label in entries),
+            "shows_J": any(show == "J" for show, _label in entries),
+        }
+    kanban_more = [(k.show, k.label, k.action)
+                   for k in keymap_module.bar_keys("kanban", "more")]
+    gantt_more = [(k.show, k.label, k.action)
+                  for k in keymap_module.bar_keys("gantt", "more")]
+    kanban_primary = [(k.show, k.label, k.action)
+                      for k in keymap_module.bar_keys("kanban", "primary")]
+    kanban_palette = keymap_module.palette_commands("kanban")
+    o["keys"]["bar"] = {
+        "widths": widths,
+        "kanban_more_has_up": ("K", "Proj\u2191", "project_move(-1)") in kanban_more,
+        "kanban_more_has_down": ("J", "Proj\u2193", "project_move(1)") in kanban_more,
+        "gantt_more_has_neither": not any(
+            show in ("K", "J") for show, _label, _action in gantt_more),
+        "kanban_primary_has_neither": not any(
+            show in ("K", "J") for show, _label, _action in kanban_primary),
+        "kanban_palette_has_up": ("K", "Proj\u2191", "project_move(-1)") in kanban_palette,
+        "kanban_palette_has_down": ("J", "Proj\u2193", "project_move(1)") in kanban_palette,
+    }
+    assert o["keys"]["bar"]["kanban_more_has_up"]
+    assert o["keys"]["bar"]["kanban_more_has_down"]
+    assert o["keys"]["bar"]["gantt_more_has_neither"]
+    assert o["keys"]["bar"]["kanban_primary_has_neither"]
+    assert o["keys"]["bar"]["kanban_palette_has_up"]
+    assert o["keys"]["bar"]["kanban_palette_has_down"]
+    assert widths["196"]["shows_K"] and widths["196"]["shows_J"]
+    assert widths["194"]["shows_K"] and widths["194"]["shows_J"]
+    assert widths["118"]["shows_K"] and widths["118"]["shows_J"]
+finally:
+    keymap_module.KEYMAP = _old_keymap
+
+# --- selection viewport on a tall matrix fixture at 80x24, and F-3 folded -- #
+async def _app_examples() -> dict:
+    from taskboard.app import TaskboardApp
+    facts = {}
+    b_sel = make_board()
+    b_sel.path = TMP / "board-selection-80.json"
+    b_sel.save_atomic()
+    app = TaskboardApp(board_path=str(b_sel.path))
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        await pilot.press("4")
+        await pilot.pause()
+        app.selected_task_id = "t-app-done"
+        app.refresh_view()
+        await pilot.pause()
+        facts["folded_80"] = {
+            "size": [80, 24],
+            "selected_before": "t-app-done",
+            "selected_after": app.selected_task_id,
+            "row": app._line_map.get(app.selected_task_id),
+            "viewport_height": app.query_one("#viewport").size.height,
+        }
+
+    projects26 = [Project(name=f"Project {i:02d}", color="blue", id=f"p-{i}")
+                  for i in range(1, 27)]
+    tasks26 = [Task(f"Task {i:02d}", project_id=f"p-{i}", phase="Doing",
+                    id=f"t-{i}") for i in range(1, 27)]
+    tall_path = TMP / "tall-matrix-80.json"
+    tall = Board(projects26, tasks26, tall_path,
+                 phases=["Backlog", "Doing", "Done"])
+    tall.save_atomic()
+    app = TaskboardApp(board_path=str(tall_path))
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        await pilot.press("4")
+        await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
+        vp = app.query_one("#viewport")
+        app.selected_task_id = "t-26"
+        app.refresh_view()
+        await pilot.pause()
+        tall_fact = {
+            "size": [80, 24],
+            "presentation": app.kanban_presentation,
+            "project_count": 26,
+            "selected_task": "t-26",
+            "viewport_height": vp.size.height,
+            "row_before": app._line_map.get("t-26"),
+            "top_before": vp.scroll_offset.y,
+        }
+        board = app.board
+        i = next(n for n, p in enumerate(board.projects) if p.id == "p-26")
+        board.projects[i - 1], board.projects[i] = board.projects[i], board.projects[i - 1]
+        app.refresh_view()
+        await pilot.pause()
+        row = app._line_map.get("t-26")
+        top = vp.scroll_offset.y
+        h = vp.size.height
+        tall_fact.update({
+            "row_after": row,
+            "top_after": top,
+            "in_view": top <= row < top + h,
+            "row_ge_viewport": row >= h,
+        })
+        facts["tall_80"] = tall_fact
+    return facts
+
+
+_app_facts = asyncio.run(_app_examples())
+o["selection"]["folded_80"] = _app_facts["folded_80"]
+o["selection"]["tall_80"] = _app_facts["tall_80"]
+assert o["selection"]["folded_80"]["selected_after"] == "t-portal-high"
+assert o["selection"]["tall_80"]["row_ge_viewport"]
+assert o["selection"]["tall_80"]["top_after"] > 0
+assert o["selection"]["tall_80"]["in_view"]
 
 out = Path(__file__).with_name("examples.json")
 out.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

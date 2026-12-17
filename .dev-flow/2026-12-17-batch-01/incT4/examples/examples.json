@@ -142,6 +142,248 @@
  },
  "board_hex_unknown": "#a78bfa",
  "board_hex_unknown_fallback": "#a78bfa",
+ "unknown_colour_band": {
+  "not_a_colour": {
+   "colour": "not-a-colour",
+   "board_hex": "#a78bfa",
+   "tone": "chip-violet",
+   "chip_style": "bold #0d1117 on #a78bfa",
+   "band": " Tablero raro  ▐ Proyecto raro  1 open · ends Dec 22 · no due ──────────────┼────────────────────────┼────────────────"
+  },
+  "hostile_colour": {
+   "colour": "not-a-colour] [bold red",
+   "board_hex": "#a78bfa",
+   "tone": "chip-violet",
+   "chip_style": "bold #0d1117 on #a78bfa",
+   "band": " Tablero raro  ▐ Proyecto raro  1 open · ends Dec 22 · no due ──────────────┼────────────────────────┼────────────────"
+  }
+ },
+ "kanban_modes": {
+  "matrix": {
+   "196": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊                                 │ ▊                                │ ▊                                │ ▊                                │ ▊                                │  50%",
+     "▌▐ Contrato A…│ ▊                                 │ ▊                                │ ▊                                │ ·                                │ ·                                │  25%",
+     "▌▐ Soporte Ac…│ ▊                                 │ ▊                                │ ▊                                │ ·                                │ ·                                │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "194": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊                                │ ▊                                │ ▊                                │ ▊                                │ ▊                               │  50%",
+     "▌▐ Contrato A…│ ▊                                │ ▊                                │ ▊                                │ ·                                │ ·                               │  25%",
+     "▌▐ Soporte Ac…│ ▊                                │ ▊                                │ ▊                                │ ·                                │ ·                               │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "118": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊                 │ ▊                 │ ▊                 │ ▊                │ ▊                │  50%",
+     "▌▐ Contrato A…│ ▊                 │ ▊                 │ ▊                 │ ·                │ ·                │  25%",
+     "▌▐ Soporte Ac…│ ▊                 │ ▊                 │ ▊                 │ ·                │ ·                │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "80": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊            │ ▊            │ ▊            │ ▊            │  50%",
+     "▌▐ Contrato A…│ ▊            │ ▊            │ ▊            │ ·            │  25%",
+     "▌▐ Soporte Ac…│ ▊            │ ▊            │ ▊            │ ·            │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   }
+  },
+  "lanes": {
+   "196": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar a PDF            +20d│▊ == Panel de métricas         +12d│▊ !! Login con SSO              +3d│▊ == Pruebas de carga          +1d│▊ Mockups                      -9d",
+     "▌▐ CONTRATO ACME  │▊ == Firma del contrato        +14d│▊ == Anexo de soporte          +10d│▊ !! Renovación anual           +8d│                                  │",
+     "▌▐ SOPORTE ACME   │▊ == Capacitación al equipo A… +16d│▊ == Manual de usuario          +9d│▊ == Mesa de ayuda Acme         +4d│                                  │"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "194": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar a PDF            +20d│▊ == Panel de métricas        +12d│▊ !! Login con SSO             +3d│▊ == Pruebas de carga          +1d│▊ Mockups                      -9d",
+     "▌▐ CONTRATO ACME  │▊ == Firma del contrato        +14d│▊ == Anexo de soporte         +10d│▊ !! Renovación anual          +8d│                                  │",
+     "▌▐ SOPORTE ACME   │▊ == Capacitación al equipo A… +16d│▊ == Manual de usuario         +9d│▊ == Mesa de ayuda Acme        +4d│                                  │"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "118": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar… +20d│▊ == Panel de… +12d│▊ !! Login con… +3d│▊ == Pruebas d… +1d│▊ Mockups       -9d",
+     "▌▐ CONTRATO ACME  │▊ == Firma de… +14d│▊ == Anexo de… +10d│▊ !! Renovació… +8d│                   │",
+     "▌▐ SOPORTE ACME   │▊ == Capacita… +16d│▊ == Manual de… +9d│▊ == Mesa de a… +4d│                   │"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "80": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar …│▊ == Panel de …│▊ !! Login co…│▊ == Pruebas …",
+     "▌▐ CONTRATO ACME  │▊ == Firma del…│▊ == Anexo de …│▊ !! Renovaci…│",
+     "▌▐ SOPORTE ACME   │▊ == Capacitac…│▊ == Manua… +9d│▊ == Mesa de …│"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   }
+  },
+  "priority": {
+   "196": {
+    "marked_cards": 10,
+    "sample": "                                                          │                                       │▌▊ !! Login con SSO                       │                                     │",
+    "all_marked": true
+   },
+   "196-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ HIGH            │                                   │                                   │▌▊ !! Login con SSO             +3d│                                  │",
+    "all_marked": true
+   },
+   "194": {
+    "marked_cards": 10,
+    "sample": "                                                         │                                       │▌▊ !! Login con SSO                      │                                     │",
+    "all_marked": true
+   },
+   "194-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ HIGH            │                                   │                                  │▌▊ !! Login con SSO            +3d│                                  │",
+    "all_marked": true
+   },
+   "118": {
+    "marked_cards": 10,
+    "sample": "                                │                      │▌▊ !! Login con SSO    │                     │",
+    "all_marked": true
+   },
+   "118-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ HIGH            │                   │                   │▌▊ !! Login co… +3d│                   │",
+    "all_marked": true
+   },
+   "80": {
+    "marked_cards": 10,
+    "sample": "                       │               │▌▊ !! Login con  │              │",
+    "all_marked": true
+   },
+   "80-lanes": {
+    "marked_cards": 10,
+    "sample": "▐ HIGH            │               │               │▌▊ !! Login c…│",
+    "all_marked": true
+   }
+  },
+  "horizon": {
+   "196": {
+    "marked_cards": 10,
+    "sample": "                                                          │                                       │▌▊ !! Login con SSO                       │                                     │",
+    "all_marked": true
+   },
+   "196-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ THIS WEEK       │                                   │                                   │▌▊ !! Login con SSO             +3d│▌▊ == Pruebas de carga         +1d│",
+    "all_marked": true
+   },
+   "194": {
+    "marked_cards": 10,
+    "sample": "                                                         │                                       │▌▊ !! Login con SSO                      │                                     │",
+    "all_marked": true
+   },
+   "194-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ THIS WEEK       │                                   │                                  │▌▊ !! Login con SSO            +3d│▌▊ == Pruebas de carga         +1d│",
+    "all_marked": true
+   },
+   "118": {
+    "marked_cards": 10,
+    "sample": "                                │                      │▌▊ !! Login con SSO    │                     │",
+    "all_marked": true
+   },
+   "118-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ THIS WEEK       │                   │                   │▌▊ !! Login co… +3d│▌▊ == Pruebas … +1d│",
+    "all_marked": true
+   },
+   "80": {
+    "marked_cards": 10,
+    "sample": "                       │               │▌▊ !! Login con  │              │",
+    "all_marked": true
+   },
+   "80-lanes": {
+    "marked_cards": 10,
+    "sample": "▐ THIS WEEK       │               │               │▌▊ !! Login c…│▌▊ == Pruebas…",
+    "all_marked": true
+   }
+  }
+ },
+ "whitespace_board_name": {
+  "short": {
+   "raw": "A\nB\tC",
+   "flat": "A B C",
+   "fitted": "A B C",
+   "band": " A B C  ▐ Proyecto ws  1 open · ends Dec 22 · no due ───────────────────────┼────────────────────────┼────────────────",
+   "band_one_line": true,
+   "head": " # rare  1 board · 1 project  KANBAN · grouped                                                                1 tasks",
+   "head_one_line": true,
+   "non_lens_head": " A B C  KANBAN · grouped                                                                                      1 tasks",
+   "non_lens_head_one_line": true,
+   "chip_markup": "[b #0d1117 on #38bdf8] A B C [/] ",
+   "chip_plain": " A B C  ",
+   "chip_text_plain": " A B C  ",
+   "chip_one_line": true
+  },
+  "long": {
+   "raw": "Desarrollo\ncomercial",
+   "flat": "Desarrollo comercial",
+   "fitted": "Desarrollo co…",
+   "band": " Desarrollo co…  ▐ Proyecto ws  1 open · ends Dec 22 · no due ──────────────┼────────────────────────┼────────────────",
+   "band_one_line": true,
+   "head": " # rare  1 board · 1 project  KANBAN · grouped                                                                1 tasks",
+   "head_one_line": true,
+   "non_lens_head": " Desarrollo comercial  KANBAN · grouped                                                                       1 tasks",
+   "non_lens_head_one_line": true,
+   "chip_markup": "[b #0d1117 on #38bdf8] Desarrollo comercial [/] ",
+   "chip_plain": " Desarrollo comercial  ",
+   "chip_text_plain": " Desarrollo comercial  ",
+   "chip_one_line": true
+  }
+ },
  "kanban_long": {
   "196": " Plataforma de…  ▐ Portal Acme — migración completa de la plataforma  1 open · ends Dec 27 · no due ────────────────────────────────────────────┼──────────────────────────────────┼────────────────",
   "194": " Plataforma de…  ▐ Portal Acme — migración completa de la plataforma  1 open · ends Dec 27 · no due ──────────────────────────────────────────┼──────────────────────────────────┼────────────────",
@@ -271,8 +513,11 @@
    "chip_text_plain": " # acme  3 boards · 3 projects ",
    "chip_text_cells": 31,
    "kanban_head_196": " # acme  3 boards · 3 projects  KANBAN · grouped                                                                                                                                           11 tasks",
+   "gantt_head_196": " # acme  3 boards · 3 projects  ◆ GANTT                                                                                                                                            nothing past due",
    "kanban_head_118": " # acme  3 boards · 3 projects  KANBAN · grouped                                                             11 tasks",
-   "kanban_head_80": " # acme  3 boards · 3 projects  KANBAN · grouped                       11 tasks"
+   "gantt_head_118": " # acme  3 boards · 3 projects  ◆ GANTT                                                              nothing past due",
+   "kanban_head_80": " # acme  3 boards · 3 projects  KANBAN · grouped                       11 tasks",
+   "gantt_head_80": " # acme  3 boards · 3 projects  ◆ GANTT                        nothing past due"
   },
   "every": {
    "label": "every board · 3 boards · 10 projects",
@@ -281,8 +526,11 @@
    "chip_text_plain": " every board  3 boards · 10 projects ",
    "chip_text_cells": 37,
    "kanban_head_196": " every board  3 boards · 10 projects  KANBAN · grouped                                                                                                                                     23 tasks",
+   "gantt_head_196": " every board  3 boards · 10 projects  ◆ GANTT                                                                                                                                      nothing past due",
    "kanban_head_118": " every board  3 boards · 10 projects  KANBAN · grouped                                                       23 tasks",
-   "kanban_head_80": " every board  3 boards · 10 projects  KANBAN · grouped                 23 tasks"
+   "gantt_head_118": " every board  3 boards · 10 projects  ◆ GANTT                                                        nothing past due",
+   "kanban_head_80": " every board  3 boards · 10 projects  KANBAN · grouped                 23 tasks",
+   "gantt_head_80": " every board  3 boards · 10 projects  ◆ GANTT                  nothing past due"
   },
   "fallback": {
    "width": 20,
@@ -328,7 +576,7 @@
   "foreign_gantt": "◆ PRESENT · Contrato Acme  gantt                                                                      3 open · 0 done",
   "projects_in_all": 3,
   "present_project_id": "p-portal",
-  "present_project_id_foreign": "c-acme",
+  "present_project_id_foreign": "com:c-acme",
   "file_view12": "present-portal-acme-2026-12-17.html",
   "file_view3": "present-2026-12-17.html"
  },
@@ -388,7 +636,7 @@
    "Comercial",
    "Operación"
   ],
-  "sha256_view3": "c90dbbab489131fe31ab0903d66754e6314c516eb45d319fae4da1e00058f42b",
+  "sha256_view3": "9ebc9cd5ce3fc06903ae42a290dd11a38230eed5a988bcd0df452c85d2b1f3ec",
   "excluded_projects_absent": true,
   "reports_folder_relative": "dev/reports",
   "reports_folder_is_open_board": true,
@@ -453,6 +701,11 @@
    "escape,q",
    "question_mark"
   ]
+ },
+ "marks_head": {
+  "196": "% Milestone classes  · every board · marks.json",
+  "118": "% Milestone classes  · every board · marks.json",
+  "80": "% Milestone classes  · every board · marks.json"
  },
  "goldens": {
   "band_base": {
