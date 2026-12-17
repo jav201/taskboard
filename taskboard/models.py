@@ -836,11 +836,13 @@ def _extra_keys(d: dict, known: set[str]) -> dict:
 
 
 _PROJECT_KEYS = {"id", "name", "color", "status", "archived", "pinned", "start_date",
-                 "due_date", "extra", "show_in_present", "present_rank", "tags"}
+                 "due_date", "extra", "show_in_present", "present_rank", "tags",
+                 "stages"}                # read by `Project.from_dict` (incG1)
 _TASK_KEYS = {"id", "title", "project_id", "phase", "blocked", "priority", "start_date",
               "due_date", "notes", "urls", "images", "archived", "pinned", "extra",
               "phase_changed", "depends_on", "milestone", "mark", "show_in_present",
               "created",               # when first added; read by `Task.from_dict`
+              "stage",                 # the task's stage id (incG1, R-E3-2)
               "status", "url"}          # last two: legacy, consumed by the migration
 
 
@@ -1091,6 +1093,11 @@ class Project:
     tags: list[str] = field(default_factory=list)
     extra: dict = field(default_factory=dict)
     id: str = field(default_factory=_new_id)
+    # the project's stages (batch 2026-12-17-batch-03, incG1, I-G1-1): normalised
+    # stage dicts in stored order, read through `project_stages`; written only when
+    # non-empty (`Board._to_dict`). Appended after `id` so a positional call keeps
+    # its meaning (E3-G1-2).
+    stages: list[dict] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> "Project":
@@ -1113,6 +1120,8 @@ class Project:
                           and not isinstance(rank, bool) else None),
             tags=list(normalise_tags(d.get("tags"))),
             extra=_extra_keys(d, _PROJECT_KEYS),
+            # total over any stored value, from a board file or a team.json alike
+            stages=list(normalise_stages(d.get("stages"))),
         )
 
 
@@ -1133,6 +1142,169 @@ def project_tags(project) -> tuple[str, ...]:
     except Exception:
         return ()
     return ()
+
+
+# --- a project's stages (batch 2026-12-17-batch-03, incG1, I-G1-1 + R-E1-3) ------
+# A project's stages live under its `stages` key and a task's stage id under its
+# `stage` key; both are written only when there is something to write, so a board
+# with no stages keeps its bytes. `project_stages` and `task_stage` are the one
+# readers: total on any stored value (HLR-5702, HLR-5703).
+STAGES_MAX = 32
+STAGE_NAME_MAX = 80
+STAGE_ID_MAX = 64
+STAGE_STATES = ("planned", "active", "done")
+DEFAULT_STAGE_STATE = "planned"
+# the readers' rejection set (E3-G1-8): none of these is a project or a task
+_STAGE_REJECTED = (str, int, float, bool, list, tuple, dict)
+
+
+@dataclass(frozen=True)
+class Stage:
+    """One normalised stage (I-G1-1 + R-E1-3). `closed` is the ISO day the stage
+    was set done, None while its state is not `done`; "blocked" is never stored."""
+    id: str
+    name: str
+    start: str | None = None
+    end: str | None = None
+    state: str = DEFAULT_STAGE_STATE
+    closed: str | None = None
+
+
+def normalise_stage_id(value) -> str | None:
+    """A usable stage id: a str, controls removed, outer whitespace trimmed, 1 to
+    STAGE_ID_MAX characters with no whitespace inside; anything else None."""
+    if not isinstance(value, str):
+        return None
+    text = strip_controls(value).strip()
+    if not text or len(text) > STAGE_ID_MAX or any(ch.isspace() for ch in text):
+        return None
+    return text
+
+
+def clean_stage_name(value) -> str:
+    """The one-line cleaning of a stage name: controls removed, whitespace runs
+    collapsed to one space, outer whitespace trimmed; "" for a non-str. Not cut:
+    the form refuses an over-long typed name, the loading rule cuts a stored one."""
+    if not isinstance(value, str):
+        return ""
+    return " ".join(strip_controls(value).split())
+
+
+def normalise_stage_name(value) -> str:
+    """A stored stage name: cleaned, cut to STAGE_NAME_MAX and trimmed again; a
+    missing, non-string, blank or nothing-left value reads `Untitled`."""
+    text = clean_stage_name(value)
+    if len(text) > STAGE_NAME_MAX:
+        text = text[:STAGE_NAME_MAX].rstrip()
+    return text or "Untitled"
+
+
+def normalise_stage_date(value) -> str | None:
+    """A stored stage date: a str read by `parse_iso` after `strip_controls`,
+    kept as canonical `YYYY-MM-DD`; any other value None."""
+    if not isinstance(value, str):
+        return None
+    day = parse_iso(strip_controls(value))
+    return day.isoformat() if day is not None else None
+
+
+def normalise_stage_entry(entry) -> dict | None:
+    """One stored stage → its normalised record (keys `id`, `name`, `start`,
+    `end`, `state`, `closed`, in that order), or None for a non-object or an
+    entry without a usable id. An end before the start reads as no end; an
+    unknown state reads `planned`; `closed` is kept only while the state is
+    `done` (R-E1-3). Never raises."""
+    if not isinstance(entry, dict):
+        return None
+    sid = normalise_stage_id(entry.get("id"))
+    if sid is None:
+        return None
+    start = normalise_stage_date(entry.get("start"))
+    end = normalise_stage_date(entry.get("end"))
+    if start is not None and end is not None and end < start:
+        end = None
+    state = entry.get("state")
+    if not isinstance(state, str) or state not in STAGE_STATES:
+        state = DEFAULT_STAGE_STATE
+    closed = normalise_stage_date(entry.get("closed")) if state == "done" else None
+    return {"id": sid, "name": normalise_stage_name(entry.get("name")), "start": start,
+            "end": end, "state": state, "closed": closed}
+
+
+def normalise_stages(value) -> tuple[dict, ...]:
+    """Total read of any stored stages value: a non-list is `()`; non-object and
+    bad-id entries are ignored; a repeated id keeps its first stage; at most
+    STAGES_MAX stages, in stored order. Never raises."""
+    if not isinstance(value, list):
+        return ()
+    out: list[dict] = []
+    seen: set[str] = set()
+    for entry in value:
+        stage = normalise_stage_entry(entry)
+        if stage is None or stage["id"] in seen:
+            continue
+        seen.add(stage["id"])
+        out.append(stage)
+        if len(out) >= STAGES_MAX:
+            break
+    return tuple(out)
+
+
+def project_stages(project) -> tuple[Stage, ...]:
+    """The one reader (I-G1-1): the project's normalised stages in stored order.
+    `()` for a value in the readers' rejection set (None, str, int, float, bool,
+    list, tuple, dict) or one holding no readable value. Any other object is read
+    through its `stages` attribute, else — only when that attribute is absent —
+    a legacy `extra["stages"]`. Total; never raises."""
+    if project is None or isinstance(project, _STAGE_REJECTED):
+        return ()
+    try:
+        if hasattr(project, "stages"):
+            raw = getattr(project, "stages")
+        else:
+            extra = getattr(project, "extra", None)
+            raw = extra.get("stages") if isinstance(extra, dict) else None
+        return tuple(Stage(**s) for s in normalise_stages(raw))
+    except Exception:
+        return ()
+
+
+def task_stage(project, task) -> str | None:
+    """A task's stage id (I-G1-1 + R-E1-3, `project` first): read from the
+    `Task.stage` field (R-E3-2), else — only when that attribute is absent — a
+    legacy `extra["stage"]`; cleaned as a stage id. None for a value in the
+    readers' rejection set, no stage, an unusable id, or (when `project` is not
+    None) an id that names no stage of `project`. Total; never raises."""
+    if task is None or isinstance(task, _STAGE_REJECTED):
+        return None
+    try:
+        if hasattr(task, "stage"):
+            raw = getattr(task, "stage")
+        else:
+            extra = getattr(task, "extra", None)
+            raw = extra.get("stage") if isinstance(extra, dict) else None
+        sid = normalise_stage_id(raw)
+        if sid is None:
+            return None
+        if project is not None and sid not in {s.id for s in project_stages(project)}:
+            return None
+        return sid
+    except Exception:
+        return None
+
+
+def apply_project_stages(board, project, stages) -> None:
+    """Write the project form's stages onto `project` (normalised, `closed` kept
+    only while `done`) and clear the stage of every task of that project whose id
+    names no saved stage — an empty list clears them all (LLR-5706.2, .6). The
+    caller saves; other projects' tasks and the project's other fields are
+    untouched."""
+    project.stages = list(normalise_stages(stages if isinstance(stages, list) else []))
+    kept = {s["id"] for s in project.stages}
+    for t in board.tasks:
+        if t.project_id == project.id and t.stage is not None \
+                and normalise_stage_id(t.stage) not in kept:
+            t.stage = None
 
 
 @dataclass
@@ -1174,6 +1346,11 @@ class Task:
     created: str | None = None
     extra: dict = field(default_factory=dict)
     id: str = field(default_factory=_new_id)
+    # the task's stage id (batch 2026-12-17-batch-03, incG1, R-E3-2): the ONE store
+    # every writer sets; read through `task_stage(project, task)`, written only when
+    # set (`Board._to_dict`). Appended after `id` so a positional call keeps
+    # `priority` fourth (E3-G1-2).
+    stage: str | None = None
 
     @classmethod
     def from_dict(cls, d: dict) -> "Task":
@@ -1230,6 +1407,7 @@ class Task:
                 mark=d.get("mark") if isinstance(d.get("mark"), str) else None,
                 show_in_present=d.get("show_in_present") is not False,
                 created=d["created"] if isinstance(d.get("created"), str) else None,
+                stage=normalise_stage_id(d.get("stage")),     # absent/unusable -> None
             )
         except Exception as exc:                    # never let one bad task raise
             return _rescue_task(d, type(exc).__name__)
@@ -1366,6 +1544,21 @@ class Board:
             tags = project_tags(item)
             if tags:
                 d["tags"] = list(tags)
+            # stages (incG1): normalised, written only when non-empty; a raw
+            # legacy `extra["stages"]` never resurrects (LLR-5701.1)
+            extra.pop("stages", None)
+            d.pop("stages", None)
+            stages = normalise_stages(item.stages)
+            if stages:
+                d["stages"] = list(stages)
+        if isinstance(item, Task):
+            # the field is the one store (R-E3-2): written only when set, and a
+            # raw `extra["stage"]` is never written (LLR-5701.2, .8)
+            extra.pop("stage", None)
+            d.pop("stage", None)
+            sid = normalise_stage_id(item.stage)
+            if sid is not None:
+                d["stage"] = sid
         return {**extra, **d}
 
     def _serialized(self) -> str:
