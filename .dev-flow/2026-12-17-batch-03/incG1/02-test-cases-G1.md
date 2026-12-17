@@ -233,6 +233,64 @@ also uses, standing beside the pilot test that is full.
 | LLR-5710.7/2 | `email.record.legacy_text` | P::test_tc_6513_a_record_writes_email_only_when_set | full |
 | LLR-5710.7/3 | `email.record.with_email` (+ the shipped exact-record files rerun unchanged) | P::test_tc_6513_a_record_writes_email_only_when_set | full |
 
+### Amended canon requirements (E4 mutant pass, rows added)
+
+Rows for the canon ids of `01-requirements.md` § "Amended or superseded canon requirements"
+(trace_check reads only the first id of a table row, so the second ids of a row are listed too)
+and for `R-E3-2`, which trace_check reads as a requirement from its bold lead in § "Cross-increment
+seams". Each row maps the AMENDED clause to the test that verifies it; a clause the amendment
+says stays unchanged maps to the shipped test that pins it (rerun green beside this pass,
+`evidence/e4-mutants-handback.md`). Shipped files: `tests/test_markup_sites.py` (MS),
+`tests/test_present_all.py` (PA), `tests/test_date_echo.py` (DE), `tests/test_people_directory.py`
+(PD), `tests/test_modal_keys.py` (MK).
+
+| case | example id | test | full / partial |
+|---|---|---|---|
+| HLR-404/1 | (the LLR-5701.5 `team.json` entry; `stage_state_default`) — a synced new project's stages read by `Project.from_dict` | M::test_tc_6305_a_synced_new_project_reads_its_stages_through_the_loading_rule | full |
+| HLR-404/2 | `stored_shape.with_stages` — an existing project keeps its stages under `apply_config_to_board` | M::test_tc_6306_an_existing_project_keeps_its_stages_against_team_json | full |
+| HLR-404/3 | `hostile.duplicates` (new synced project), `form.saved_payload` (existing kept) | S::test_at_5701_stored_shape_round_trip_and_readers | full |
+| LLR-404.1/1 | `hostile.not_list` (`Project.from_dict`) | M::test_tc_6307_a_stages_value_that_is_not_a_list_reads_empty | full |
+| LLR-404.1/2 | `hostile.non_objects` | M::test_tc_6308_non_object_entries_are_ignored | full |
+| LLR-404.1/3 | `hostile.bad_ids` | M::test_tc_6309_an_unusable_stage_id_drops_its_stage | full |
+| LLR-404.1/4 | `hostile.duplicates` | M::test_tc_6310_duplicate_ids_keep_the_first | full |
+| LLR-404.1/5 | `hostile.count`, `hostile.thirty_three` | M::test_tc_6311_a_long_list_keeps_the_first_stages_max | full |
+| LLR-404.1/6 | `hostile.names`, `hostile.controls` | M::test_tc_6312_stage_names_are_cleaned | full |
+| LLR-404.1/7 | `hostile.dates` | M::test_tc_6313_stage_dates_read_canonical_or_null | full |
+| LLR-404.1/8 | `hostile.end_before_start` | M::test_tc_6314_an_end_before_the_start_reads_null | full |
+| LLR-404.1/9 | `hostile.states` | M::test_tc_6315_an_unknown_state_reads_planned | full |
+| LLR-404.1/10 | (the synced `team.json` entry through `Project.from_dict`) | M::test_tc_6305_a_synced_new_project_reads_its_stages_through_the_loading_rule | full |
+| LLR-404.1/11 | (the existing fields' rules unchanged: hostile `team.json`) | MS::test_AT_407_a_shared_config_cannot_act_or_crash | full |
+| LLR-2102.1/1 | `stored_shape.without_stages` (`stages` dropped when empty) | M::test_tc_6301_stages_are_written_only_when_non_empty | full |
+| LLR-2102.1/2 | `stored_shape.task_without_stage` (`stage` dropped when `None`) | M::test_tc_6302_a_task_stage_is_written_only_when_set | full |
+| LLR-2102.1/3 | `fields` (both appended after `id`) | M::test_tc_6509_the_new_fields_are_appended_after_id | full |
+| LLR-2102.1/4 | `hostile.duplicates`, `task_stage.cleaned` (`stages`/`stage` are known keys: never kept raw in `extra`) | M::test_llr_2102_1_stages_and_stage_are_known_keys_never_kept_in_extra | full |
+| LLR-2102.1/5 | (`show_in_present` / `present_rank` unchanged) | PA::test_TC_2102_the_keys_are_written_only_off_their_default | full |
+| HLR-5546/1 | `date_words`, `form.saved_stage` (stage dates read through the date words on save) | E::test_tc_6325_stage_dates_are_read_through_the_date_words | full |
+| HLR-5546/2 | `date_refusals` (an unreadable stage date refused with `dates.refusal_notice`) | E::test_tc_6326_an_unreadable_stage_date_is_refused_in_place | full |
+| HLR-5546/3 | (the shipped `#f-start`/`#f-due` refusal and save unchanged) | DE::test_TC_5877_the_refusal_is_the_shipped_one, DE::test_TC_5878_the_save_stores_the_resolved_date | full |
+| LLR-5546.2/1 | `date_refusals` (stage start / end) | E::test_tc_6326_an_unreadable_stage_date_is_refused_in_place | full |
+| LLR-5546.2/2 | (the shipped `#f-start` refusal unchanged) | DE::test_TC_5877_the_refusal_is_the_shipped_one | full |
+| LLR-5546.3/1 | `date_words`, `form.saved_stage` | E::test_tc_6325_stage_dates_are_read_through_the_date_words | full |
+| LLR-5546.3/2 | (the shipped `#f-start`/`#f-due` save unchanged) | DE::test_TC_5878_the_save_stores_the_resolved_date | full |
+| LLR-5545.3/1 | `form.prefill.placeholders` (`start` / `end`, never the examples) | E::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form | full |
+| LLR-5545.3/2 | (the shipped `#f-start`/`#f-due` placeholders stay `start`/`due`) | DE::test_TC_5884_the_placeholders_name_the_fields | full |
+| HLR-2501/1 | `email.valid`, `email.legacy_missing` | P::test_tc_6502_the_email_is_stored_and_a_legacy_record_reads_empty | full |
+| HLR-2501/2 | `email.control`, `email.spaces`, `email.empty` | P::test_tc_6503_an_email_is_cleaned | full |
+| HLR-2501/3 | `email.long`, `email_max` | P::test_tc_6504_a_long_email_is_cut_to_email_max | full |
+| HLR-2501/4 | `email.record` (the key only when non-empty) | P::test_tc_6513_a_record_writes_email_only_when_set | full |
+| LLR-2501.1/1 | `email.valid`, `email.legacy_missing` (`Person.email`, read on load) | P::test_tc_6502_the_email_is_stored_and_a_legacy_record_reads_empty | full |
+| LLR-2501.1/2 | `email.control`, `email.spaces`, `email.empty` | P::test_tc_6503_an_email_is_cleaned | full |
+| LLR-2501.1/3 | `email.long`, `email_max` | P::test_tc_6504_a_long_email_is_cut_to_email_max | full |
+| LLR-2501.1/4 | `email.shape` (`add` / `edit` at layer 0) | P::test_tc_6505_an_email_that_is_not_an_address_is_kept_as_text | full |
+| LLR-2501.1/5 | `email.record` | P::test_tc_6513_a_record_writes_email_only_when_set | full |
+| LLR-2501.1/6 | (the other fields' rules unchanged) | PD::test_TC_2501_the_file_is_read_and_bad_entries_are_skipped | full |
+| HLR-2504/1 | `email.valid.clean` shown, `email.shape` saved and reopened | P::test_tc_6506_the_people_form_shows_and_saves_the_email | full |
+| HLR-2504/2 | `email.shape` through the `@` form | P::test_tc_6505_an_email_that_is_not_an_address_is_kept_as_text | full |
+| LLR-2504.3/1 | (`#f-email` labelled `Email`, prefilled as given, after `#f-note`) | P::test_tc_6506_the_people_form_shows_and_saves_the_email | full |
+| LLR-2504.3/2 | `email.shape` (the fourth field returned and saved) | P::test_tc_6505_an_email_that_is_not_an_address_is_kept_as_text | full |
+| LLR-2504.3/3 | (buttons and key line unchanged) | MK::test_TC_2407_every_button_has_its_key[PersonForm], MK::test_TC_2407_alt_s_does_what_save_does[PersonForm] | full |
+| R-E3-2/1 | `task_stage.field_writer`, `task_stage.extra_writer` (`Task.stage` the one store) | M::test_tc_6508_the_field_is_the_one_store_and_extra_is_never_written | full |
+
 ## Gaps and notes for the conductor
 
 - **G-1 (examples vs LLR-5706.5):** `form.saved_payload.stages[0]` (done, `closed` `2026-11-27`)

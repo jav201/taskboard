@@ -1,0 +1,376 @@
+mutant-run: 63 mutants from the planned E1 negative controls (incG1, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG1-mut-X4aP9z/tree of /home/javierg/github/taskboard-wt/g1-mut (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG1-mut-X4aP9z/tree/taskboard/__init__.py
+baseline tests/test_people_email.py: exit 0 target -k tc_6502 or tc_6503 or tc_6504 or tc_6505 or tc_6506 or tc_6507 or tc_6513
+    .........                                                                [100%]
+    9 passed, 1 deselected in 3.40s
+baseline tests/test_stage_editor_app.py: exit 0 target -k tc_6319 or tc_6320 or tc_6321 or tc_6322 or tc_6323 or tc_6324 or tc_6325 or tc_6326 or tc_6327 or tc_6328 or tc_6335 or tc_6336 or tc_6337 or tc_6510 or tc_6512
+    ................                                                         [100%]
+    16 passed, 5 deselected in 40.55s
+baseline tests/test_stage_save_app.py: exit 0 target -k tc_6329 or tc_6330 or tc_6331 or tc_6332 or tc_6333 or tc_6334 or tc_6338 or tc_6339 or tc_6501 or tc_6511
+    ..........                                                               [100%]
+    10 passed, 5 deselected in 16.09s
+baseline tests/test_stages_model.py: exit 0 target -k tc_6301 or tc_6302 or tc_6303 or tc_6304 or tc_6305 or tc_6306 or tc_6307 or tc_6308 or tc_6309 or tc_6310 or tc_6311 or tc_6312 or tc_6313 or tc_6314 or tc_6315 or tc_6316 or tc_6317 or tc_6318 or tc_6330 or tc_6340 or tc_6508 or tc_6509 or tc_6511
+    ...........................                                              [100%]
+    27 passed in 0.33s
+
+HLR-5701 always write stages: [] (the asdict seat kept): KILLED (exit 1) target -k tc_6301 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6301_stages_are_written_only_when_non_empty
+    1 failed, 26 deselected in 0.23s
+
+HLR-5702 raise on a bad (non-object) entry: SURVIVED (exit 0) target -k tc_6307 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    .....                                                                    [100%]
+    5 passed, 22 deselected in 0.22s
+
+HLR-5703 a non-string stored stage returned as text: SURVIVED (exit 0) target -k tc_6316 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    .                                                                        [100%]
+    1 passed, 26 deselected in 0.22s
+
+HLR-5704 the form opens with no stage widgets: KILLED (exit 1) target -k tc_6319 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form
+    1 failed, 20 deselected in 0.75s
+
+HLR-5705 a refused (blank) stage name silently dropped, the rest saved: SURVIVED (exit 0) target -k tc_6326 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    .                                                                        [100%]
+    1 passed, 20 deselected in 3.49s
+
+HLR-5706 a new id minted on rename (editor): KILLED (exit 1) target -k tc_6330 in tests/test_stages_model.py tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6330_an_edit_saves_the_stages_and_clears_orphaned_tasks
+    1 failed, 1 passed, 40 deselected in 1.48s
+
+HLR-5707 the edit path's rollback of the tasks' stages dropped: KILLED (exit 1) target -k tc_6334 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6334_a_failed_edit_save_rolls_back
+    1 failed, 14 deselected in 1.58s
+
+HLR-5708 the stage key put on the project key line: KILLED (exit 1) target -k tc_6336 or tc_6337 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    FAILED tests/test_stage_editor_app.py::test_tc_6336_the_shipped_keys_key_line_ids_and_tab_order_stand[size0]
+    FAILED tests/test_stage_editor_app.py::test_tc_6336_the_shipped_keys_key_line_ids_and_tab_order_stand[size1]
+    2 failed, 1 passed, 18 deselected in 1.87s
+
+HLR-5709 every stage widget mounted inside .modal-grid: KILLED (exit 1) target -k tc_6338 or tc_6339 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6339_the_box_the_grid_and_only_the_open_board_written
+    1 failed, 1 passed, 13 deselected in 1.08s
+
+HLR-5710 the email written into team.json by the push: SURVIVED (exit 0) target -k tc_6507 or tc_6505 in tests/test_people_email.py [mutated: taskboard/team_sync.py]
+    ..                                                                       [100%]
+    2 passed, 8 deselected in 2.21s
+
+LLR-5701.1 always write stages: []: KILLED (exit 1) target -k tc_6301 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6301_stages_are_written_only_when_non_empty
+    1 failed, 26 deselected in 0.25s
+
+LLR-5701.2 always write stage: null: KILLED (exit 1) target -k tc_6302 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6302_a_task_stage_is_written_only_when_set
+    1 failed, 26 deselected in 0.25s
+
+LLR-5701.3 project_stages returns the stored dicts as-is (unnormalised): SURVIVED (exit 0) target -k tc_6303 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    .                                                                        [100%]
+    1 passed, 26 deselected in 0.22s
+
+LLR-5701.4 task_stage rejects every object that is not a Task: KILLED (exit 1) target -k tc_6304 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6304_task_stage_reads_the_field_against_the_project
+    1 failed, 26 deselected in 0.25s
+
+LLR-5701.5 a synced new project's stages copied raw: KILLED (exit 1) target -k tc_6305 in tests/test_stages_model.py [mutated: taskboard/team_sync.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6305_a_synced_new_project_reads_its_stages_through_the_loading_rule
+    1 failed, 26 deselected in 0.25s
+
+LLR-5701.6 the synced stages overwrite an existing project's: KILLED (exit 1) target -k tc_6306 in tests/test_stages_model.py [mutated: taskboard/team_sync.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6306_an_existing_project_keeps_its_stages_against_team_json
+    1 failed, 26 deselected in 0.23s
+
+LLR-5701.7 closed kept on a non-done stage: KILLED (exit 1) target -k tc_6340 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6340_closed_is_kept_only_while_the_stage_is_done
+    1 failed, 26 deselected in 0.24s
+
+LLR-5701.8 the raw extra['stage'] serialised: KILLED (exit 1) target -k tc_6508 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6508_the_field_is_the_one_store_and_extra_is_never_written
+    1 failed, 26 deselected in 0.24s
+
+LLR-5701.9 Task.stage placed right after phase: KILLED (exit 1) target -k tc_6509 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6509_the_new_fields_are_appended_after_id
+    1 failed, 26 deselected in 0.24s
+
+LLR-5702.1 a non-list stages value iterated as a list: KILLED (exit 1) target -k tc_6307 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    FAILED tests/test_stages_model.py::test_tc_6307_a_stages_value_that_is_not_a_list_reads_empty[7]
+    FAILED tests/test_stages_model.py::test_tc_6307_a_stages_value_that_is_not_a_list_reads_empty[True]
+    2 failed, 3 passed, 22 deselected in 0.37s
+
+LLR-5702.2 a scalar entry read as a stage: KILLED (exit 1) target -k tc_6308 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6308_non_object_entries_are_ignored
+    1 failed, 26 deselected in 0.24s
+
+LLR-5702.3 a 65-character stage id accepted: KILLED (exit 1) target -k tc_6309 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6309_an_unusable_stage_id_drops_its_stage
+    1 failed, 26 deselected in 0.24s
+
+LLR-5702.4 a duplicate id keeps the last occurrence: KILLED (exit 1) target -k tc_6310 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6310_duplicate_ids_keep_the_first
+    1 failed, 26 deselected in 0.24s
+
+LLR-5702.5 every valid entry kept (no STAGES_MAX cut): KILLED (exit 1) target -k tc_6311 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6311_a_long_list_keeps_the_first_stages_max
+    1 failed, 26 deselected in 0.28s
+
+LLR-5702.6 control bytes kept in a stage name: KILLED (exit 1) target -k tc_6312 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6312_stage_names_are_cleaned - Ass...
+    1 failed, 26 deselected in 0.25s
+
+LLR-5702.7 a stage date keeps its stored spelling: KILLED (exit 1) target -k tc_6313 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6313_stage_dates_read_canonical_or_null
+    1 failed, 26 deselected in 0.24s
+
+LLR-5702.8 the reversed end kept: KILLED (exit 1) target -k tc_6314 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6314_an_end_before_the_start_reads_null
+    1 failed, 26 deselected in 0.23s
+
+LLR-5702.9 an unknown state kept: KILLED (exit 1) target -k tc_6315 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6315_an_unknown_state_reads_planned
+    1 failed, 26 deselected in 0.23s
+
+LLR-5703.1 the legacy extra read while the field is present and None: KILLED (exit 1) target -k tc_6316 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6316_a_task_stage_is_read_totally
+    1 failed, 26 deselected in 0.24s
+
+LLR-5703.2 the control byte kept in a stored stage id: KILLED (exit 1) target -k tc_6317 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6317_a_stored_task_stage_is_cleaned_as_a_stage_id
+    1 failed, 26 deselected in 0.24s
+
+LLR-5703.3 the stored id returned regardless of the project's stages: KILLED (exit 1) target -k tc_6318 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6318_an_unknown_stage_id_reads_none_and_the_file_keeps_it
+    1 failed, 26 deselected in 0.24s
+
+LLR-5704.1 a stage widget (#f-stage-name) mounted inside .modal-grid: KILLED (exit 1) target -k tc_6319 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form
+    1 failed, 20 deselected in 0.75s
+
+LLR-5704.2 the stages listed in reverse order: KILLED (exit 1) target -k tc_6320 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6320_the_list_and_the_fields_are_prefilled
+    1 failed, 20 deselected in 0.90s
+
+LLR-5704.3 the fields reloaded from the board on every change: KILLED (exit 1) target -k tc_6321 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6321_the_highlight_shows_the_draft_and_typing_updates_it
+    1 failed, 20 deselected in 2.31s
+
+LLR-5704.4 alt+n left unbound: KILLED (exit 1) target -k tc_6322 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6322_alt_n_and_n_in_the_list_add_a_draft
+    1 failed, 20 deselected in 1.09s
+
+LLR-5704.5 a 33rd stage allowed: KILLED (exit 1) target -k tc_6323 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6323_a_full_draft_adds_nothing_and_says_so
+    1 failed, 20 deselected in 1.17s
+
+LLR-5704.6 a plain x typed in an input deletes a stage: SURVIVED (exit 0) target -k tc_6324 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    .                                                                        [100%]
+    1 passed, 20 deselected in 1.76s
+
+LLR-5704.7 the row text handed to Option(str): KILLED (exit 1) target -k tc_6510 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6510_a_stage_name_holding_markup_is_shown_literally
+    1 failed, 20 deselected in 2.76s
+
+LLR-5705.1 only ISO strings parsed (a date word refused): KILLED (exit 1) target -k tc_6325 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6325_stage_dates_are_read_through_the_date_words
+    1 failed, 20 deselected in 5.42s
+
+LLR-5705.2 the stage saved with the bad date dropped: KILLED (exit 1) target -k tc_6326 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6326_an_unreadable_stage_date_is_refused_in_place
+    1 failed, 20 deselected in 1.45s
+
+LLR-5705.3 the reversed pair accepted: KILLED (exit 1) target -k tc_6327 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6327_an_end_before_the_start_is_refused_and_the_same_day_saves
+    1 failed, 20 deselected in 1.54s
+
+LLR-5705.4 a blank stage name saved: KILLED (exit 1) target -k tc_6328 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6328_a_blank_or_long_name_is_refused_and_a_typed_one_cleaned
+    1 failed, 20 deselected in 1.42s
+
+LLR-5706.1 stages dropped from the form result: KILLED (exit 1) target -k tc_6329 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6329_a_new_project_saves_its_stages
+    1 failed, 14 deselected in 2.08s
+
+LLR-5706.2 the removed stage's id left on its tasks: KILLED (exit 1) target -k tc_6330 in tests/test_stages_model.py tests/test_stage_save_app.py [mutated: taskboard/models.py]
+    FAILED tests/test_stages_model.py::test_tc_6330_layer0_apply_project_stages_clears_only_this_projects_orphans
+    FAILED tests/test_stage_save_app.py::test_tc_6330_an_edit_saves_the_stages_and_clears_orphaned_tasks
+    2 failed, 40 deselected in 1.57s
+
+LLR-5706.3 the stage draft applied on cancel: KILLED (exit 1) target -k tc_6331 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6331_cancel_discards_every_stage_edit
+    1 failed, 14 deselected in 1.65s
+
+LLR-5706.4 a new id minted on every save of an existing stage: KILLED (exit 1) target -k tc_6332 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6332_existing_ids_are_kept_and_new_ones_minted
+    1 failed, 14 deselected in 1.68s
+
+LLR-5706.5 closed kept after the state leaves done: KILLED (exit 1) target -k tc_6501 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6501_closed_is_stamped_kept_and_cleared
+    1 failed, 14 deselected in 1.74s
+
+LLR-5706.6 the stages key omitted when empty and applied only when present: KILLED (exit 1) target -k tc_6511 in tests/test_stages_model.py tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6511_clearing_every_stage_sends_an_empty_list
+    1 failed, 1 passed, 40 deselected in 1.30s
+
+LLR-5707.1 the project left appended when the save raises: KILLED (exit 1) target -k tc_6333 in tests/test_stage_save_app.py [mutated: taskboard/app.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6333_a_failed_new_project_save_rolls_back
+    1 failed, 14 deselected in 1.37s
+
+LLR-5707.2 the edit applied without rollback: KILLED (exit 1) target -k tc_6334 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6334_a_failed_edit_save_rolls_back
+    1 failed, 14 deselected in 1.62s
+
+LLR-5708.1 a plain n binding fires while an input has focus: KILLED (exit 1) target -k tc_6335 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6335_terminal_alt_keys_act_and_plain_letters_stay_text
+    1 failed, 20 deselected in 3.90s
+
+LLR-5708.2 a word of the project key line changed: KILLED (exit 1) target -k tc_6336 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    FAILED tests/test_stage_editor_app.py::test_tc_6336_the_shipped_keys_key_line_ids_and_tab_order_stand[size0]
+    FAILED tests/test_stage_editor_app.py::test_tc_6336_the_shipped_keys_key_line_ids_and_tab_order_stand[size1]
+    2 failed, 19 deselected in 1.23s
+
+LLR-5708.3 a stage row added to KEYMAP: KILLED (exit 1) target -k tc_6337 in tests/test_stage_editor_app.py [mutated: taskboard/keymap.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6337_the_stage_keys_are_bound_only_on_the_form
+    1 failed, 20 deselected in 0.27s
+
+LLR-5708.4 ProjectModal.on_input_changed shadows the mixin's echo handler: KILLED (exit 1) target -k tc_6512 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6512_the_date_echo_runs_once_and_stage_typing_leaves_it
+    1 failed, 20 deselected in 1.19s
+
+LLR-5709.1 a stage name painted on the gantt: KILLED (exit 1) target -k tc_6338 in tests/test_stage_save_app.py [mutated: taskboard/views.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6338_every_view_renders_the_same_with_and_without_stages
+    1 failed, 14 deselected in 0.37s
+
+LLR-5709.2 another board of the registry written on save: KILLED (exit 1) target -k tc_6339 in tests/test_stage_save_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_save_app.py::test_tc_6339_the_box_the_grid_and_only_the_open_board_written
+    1 failed, 14 deselected in 2.10s
+
+LLR-5710.1 the email dropped on write: KILLED (exit 1) target -k tc_6502 in tests/test_people_email.py [mutated: taskboard/people.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6502_the_email_is_stored_and_a_legacy_record_reads_empty
+    1 failed, 9 deselected in 0.25s
+
+LLR-5710.2 the control byte kept in a stored email: SURVIVED (exit 0) target -k tc_6503 in tests/test_people_email.py [mutated: taskboard/people.py]
+    ...                                                                      [100%]
+    3 passed, 7 deselected in 0.20s
+
+LLR-5710.3 the full 130 characters kept: KILLED (exit 1) target -k tc_6504 in tests/test_people_email.py [mutated: taskboard/people.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6504_a_long_email_is_cut_to_email_max
+    1 failed, 9 deselected in 0.21s
+
+LLR-5710.4 the form refuses a non-address email: KILLED (exit 1) target -k tc_6505 in tests/test_people_email.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6505_an_email_that_is_not_an_address_is_kept_as_text
+    1 failed, 9 deselected in 1.05s
+
+LLR-5710.5 #f-email omitted from the people form: KILLED (exit 1) target -k tc_6506 in tests/test_people_email.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6506_the_people_form_shows_and_saves_the_email
+    1 failed, 9 deselected in 0.74s
+
+LLR-5710.6 the email carried into the board file: KILLED (exit 1) target -k tc_6507 in tests/test_people_email.py [mutated: taskboard/app.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6507_the_email_never_leaves_people_json
+    1 failed, 9 deselected in 1.49s
+
+LLR-5710.7 people.json records serialised with asdict(p): KILLED (exit 1) target -k tc_6513 in tests/test_people_email.py [mutated: taskboard/people.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6513_a_record_writes_email_only_when_set
+    1 failed, 9 deselected in 0.27s
+
+counts: KILLED 56, SURVIVED 7 — total 63
+
+=== appended section `ruled` (2 runs; scratch /tmp/incG1-sec-oEGVEB/tree; the first-pass verdicts above stand) ===
+LLR-5704.6 (ruled) a typed x in a stage input deletes the highlighted stage: KILLED (exit 1) target -k tc_6324 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stage_editor_app.py::test_tc_6324_alt_x_and_x_in_the_list_delete_the_highlighted_draft
+    1 failed, 20 deselected in 1.82s
+LLR-5710.2 (ruled) the email's own cleaning dropped on read, add and edit: KILLED (exit 1) target -k tc_6503 in tests/test_people_email.py [mutated: taskboard/people.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6503_an_email_is_cleaned[control]
+    1 failed, 2 passed, 7 deselected in 0.29s
+
+=== appended section `diagnose` (7 runs; scratch /tmp/incG1-sec-yYw2dz/tree; the first-pass verdicts above stand) ===
+HLR-5702 raise on a bad (non-object) entry (diagnose: the four incG1 files): KILLED (exit 1) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/models.py]
+    FAILED tests/test_stages_model.py::test_tc_6305_a_synced_new_project_reads_its_stages_through_the_loading_rule
+    FAILED tests/test_stages_model.py::test_tc_6308_non_object_entries_are_ignored
+    FAILED tests/test_stage_editor_app.py::test_at_5702_a_hostile_board_opens_the_form_with_safe_stages
+    3 failed, 70 passed in 102.09s (0:01:42)
+HLR-5703 a non-string stored stage returned as text (diagnose: the four incG1 files): KILLED (exit 1) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/models.py]
+    FAILED tests/test_stages_model.py::test_tc_6317_a_stored_task_stage_is_cleaned_as_a_stage_id
+    1 failed, 72 passed in 108.58s (0:01:48)
+HLR-5705 a refused (blank) stage name silently dropped, the rest saved (diagnose: the four incG1 files): KILLED (exit 1) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/modals.py]
+    FAILED tests/test_stage_editor_app.py::test_tc_6328_a_blank_or_long_name_is_refused_and_a_typed_one_cleaned
+    FAILED tests/test_stage_editor_app.py::test_at_5705_date_words_state_and_refusals
+    2 failed, 71 passed in 107.56s (0:01:47)
+HLR-5710 the email written into team.json by the push (diagnose: the four incG1 files): SURVIVED (exit 0) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/team_sync.py]
+    ........................................................................ [ 98%]
+    .                                                                        [100%]
+    73 passed in 108.41s (0:01:48)
+LLR-5701.3 project_stages returns the stored dicts as-is (unnormalised) (diagnose: the four incG1 files): SURVIVED (exit 0) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/models.py]
+    ........................................................................ [ 98%]
+    .                                                                        [100%]
+    73 passed in 107.73s (0:01:47)
+LLR-5704.6 a plain x typed in an input deletes a stage (diagnose: the four incG1 files): KILLED (exit 1) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/modals.py]
+    FAILED tests/test_stage_editor_app.py::test_tc_6335_terminal_alt_keys_act_and_plain_letters_stay_text
+    1 failed, 72 passed in 105.07s (0:01:45)
+LLR-5710.2 the control byte kept in a stored email (diagnose: the four incG1 files): SURVIVED (exit 0) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/people.py]
+    ........................................................................ [ 98%]
+    .                                                                        [100%]
+    73 passed in 105.81s (0:01:45)
+
+=== appended section `probe-2102` (1 runs; scratch /tmp/incG1-sec-MA0hvD/tree; the first-pass verdicts above stand) ===
+LLR-2102.1 probe: `stages` / `stage` dropped from _PROJECT_KEYS / _TASK_KEYS: SURVIVED (exit 0) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/models.py]
+    ........................................................................ [ 98%]
+    .                                                                        [100%]
+    73 passed in 107.15s (0:01:47)
+
+=== appended section `probe-2102` (1 runs; scratch /tmp/incG1-sec-oUb4wV/tree; the first-pass verdicts above stand) ===
+LLR-2102.1 probe: `stages` / `stage` dropped from _PROJECT_KEYS / _TASK_KEYS: KILLED (exit 1) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/models.py]
+    FAILED tests/test_stages_model.py::test_llr_2102_1_stages_and_stage_are_known_keys_never_kept_in_extra
+    1 failed, 73 passed in 106.87s (0:01:46)
