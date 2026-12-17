@@ -232,10 +232,19 @@ def test_TC_5909_non_strings_and_nested_lists_are_ignored():
 
 
 def test_TC_5910_controls_removed_from_stored_tags():
-    """LLR-5603.3: control characters are removed before normalising."""
+    """LLR-5603.3: control characters are removed before normalising.
+
+    The one-entry canonicaliser is checked directly as well as through
+    `normalise_tags`/`project_tags`: the stored path strips controls before it
+    calls the entry canonicaliser, so only a direct entry call tells whether
+    the canonicaliser itself obeys the rule.
+    """
     project_tags = _need("project_tags")
     norm = _need("normalise_tags")
+    entry = _need("normalise_tag_entry")
     row = EXAMPLES["hostile"]["controls"]
+    for raw, expected in zip(row["value"], row["tags"]):
+        assert entry(raw) == expected, raw
     assert norm(row["value"]) == tuple(row["tags"])
     project = _models().Project.from_dict(
         {"id": "p1", "name": "P", "tags": row["value"]})
