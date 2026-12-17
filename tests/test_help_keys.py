@@ -140,7 +140,15 @@ async def test_AT_1603_the_help_shows_the_global_keys_without_scrolling(tmp_path
     """AT-1603 (US-1603, HLR-1603): the gantt view, `?` → the painted screen
     holds `R Present` and `S Standup` with no scroll; then `end` scrolls the
     body and the Keys band paints the gantt keys whole (hard-coded pairs) while
-    the global line is still on screen."""
+    the global line is still on screen.
+
+    Re-baseline 2026-12-17 (batch 6 incS1, LLR-5651.2): `W   Week earlier` is the
+    band's widest cell, so at 80x24 (inner width 70) the gantt band drops from 4
+    columns to 3 and is taller than the scroll window. HLR-1603 keeps the band
+    "inside the scrolled body" (only the global line is owed unscrolled), so from
+    `end` the body is walked back up until every pair has painted whole — and the
+    global line must be on screen in EVERY frame of the walk. Where `end` already
+    shows every pair (118x30) no key is pressed after it, as before."""
     from taskboard.app import TaskboardApp
 
     path = tmp_path / "board.json"
@@ -166,6 +174,15 @@ async def test_AT_1603_the_help_shows_the_global_keys_without_scrolling(tmp_path
             rows = "\n".join(_painted(app))
             if all(pair in rows for pair in GANTT_PAIRS):
                 break
-        for pair in GANTT_PAIRS:
-            assert pair in rows, (pair, rows)
         assert "R Present" in rows and "S Standup" in rows, rows
+        seen = rows
+        for _ in range(50):        # walk up from `end`, one row a press, bounded
+            if all(pair in seen for pair in GANTT_PAIRS):
+                break
+            await pilot.press("up")
+            await pilot.pause()
+            rows = "\n".join(_painted(app))
+            assert "R Present" in rows and "S Standup" in rows, rows
+            seen += "\n" + rows
+        for pair in GANTT_PAIRS:
+            assert pair in seen, (pair, seen)

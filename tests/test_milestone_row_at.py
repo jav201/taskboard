@@ -54,7 +54,9 @@ class Screen:
 
     def __init__(self, app, size):
         self.W, self.H = size
-        self.paint = painted(app)[:self.H - 2]
+        # Above the whole bottom statusbar, MEASURED: batch 6 incS3 (HLR-5671) put the
+        # status line between the ribbon and the key bar, so `H - 2` kept the ribbon row.
+        self.paint = painted(app)[:app.query_one("#statusbar").region.y]
         self.rows = ["".join(ch for ch, _h, _r in r) for r in self.paint]
         self.label_w, self.chip_w, self.fw = views.gantt_columns(self.W)
         self.x0 = self.label_w + 1
@@ -95,6 +97,20 @@ def pilot_row(s: Screen) -> int:
     return s.span_of("Pilot rollout") + 1
 
 
+async def board_frame(app, pilot, size):
+    """The board rows `size` gave before batch 6 incS3's status line (HLR-5671 /
+    LLR-5671.3, R-E1-7: its reserved row costs the board one row): the terminal grown by
+    the status line's height, MEASURED on the running app. Re-baseline 2026-12-17 for the
+    fold scenes (AT-4601 at 80x24, AT-4602 at 118x12); every assertion unchanged. The
+    redraw is the fixture's own `refresh_view` (a taller terminal alone does not resize
+    the board widget, so its resize hook does not fire — the same on the base tree)."""
+    grown = (size[0], size[1] + app.query_one("#statusline").region.height)
+    await pilot.resize_terminal(*grown)
+    app.refresh_view()
+    await pilot.pause()
+    return grown
+
+
 # =============================================================================
 @pytest.mark.parametrize("size", SIZES)
 async def test_AT_4601_the_row_at_rest(home, size):
@@ -103,7 +119,9 @@ async def test_AT_4601_the_row_at_rest(home, size):
     18 body rows at 118x30 (base 23); 0 folded groups at 80x24; a blank gutter on
     every milestone row."""
     async with gantt(home, size=size) as (app, pilot):
-        s = Screen(app, size)
+        # the 0-folded clause is 80x24's board frame (`board_frame`); 118x30 still holds it
+        frame = await board_frame(app, pilot, size) if size == (80, 24) else size
+        s = Screen(app, frame)
         spans = s.spans()
         assert len(spans) == 4 and not s.spans(folded=True), "\n".join(s.rows)
         for i in spans:
@@ -124,7 +142,7 @@ async def test_AT_4602_folding(home):
     quiet = [T("q1", "pq", "Rota sheet", "Next", 0, 6), T("q2", "pq", "Audit log", "Next", 1, 8)]
     async with gantt(home, size=(118, 12), sel="tq1", extra=quiet,
                      extra_projects=[fx.project("pq", "Quiet ops")]) as (app, pilot):
-        s = Screen(app, (118, 12))
+        s = Screen(app, await board_frame(app, pilot, (118, 12)))
         folded = s.spans(folded=True)
         assert folded, "\n".join(s.rows)
         for i in folded:
