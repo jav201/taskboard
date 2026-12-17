@@ -86,6 +86,16 @@ class Entry(NamedTuple):
     task_id: str | None = None
 
 
+class Roadblock(NamedTuple):
+    """I-G2-1 as amended by R-E1-3: the entry plus the five derived fields."""
+    entry: Entry
+    opened: date
+    last_note: date
+    next: str | None
+    owner: str | None
+    silent_days: int | None
+
+
 @dataclass
 class ProjectFx:
     id: str
@@ -227,16 +237,25 @@ def roadblock_info(project: ProjectFx, e: Entry, today: date) -> dict:
             "next": e.next, "owner": e.owner, "resolved_at": None}
 
 
-def silent_roadblocks(board: BoardFx, today: date) -> list[tuple[ProjectFx, Entry, dict]]:
+def open_roadblocks(project: ProjectFx, today: date) -> list[Roadblock]:
+    """I-G2-1 as amended by R-E1-3: every open roadblock as its entry plus
+    opened, last_note, next, owner and silent_days."""
     out = []
-    for p in board.projects:
-        for e in p.entries:
-            if e.kind != "roadblock":
-                continue
-            info = roadblock_info(p, e, today)
-            if info["open"] and info["silent_days"] is not None:
-                out.append((p, e, info))
+    for e in project.entries:
+        if e.kind != "roadblock":
+            continue
+        info = roadblock_info(project, e, today)
+        if not info["open"]:
+            continue
+        followups = _entries_by_parent(project, e.id, "followup")
+        last = max([pd(e.at)] + [pd(f.at) for f in followups])
+        out.append(Roadblock(e, pd(e.at), last, e.next, e.owner, info["silent_days"]))
     return out
+
+
+def silent_roadblocks(board: BoardFx, today: date) -> list[tuple[ProjectFx, Roadblock]]:
+    return [(p, rb) for p in board.projects
+            for rb in open_roadblocks(p, today) if rb.silent_days is not None]
 
 
 # ---- the start notice ------------------------------------------------------- #
@@ -277,9 +296,10 @@ def notice_source(lanes, today: date) -> dict:
             continue
         if board is None:
             continue
-        for p, e, info in silent_roadblocks(board, today):
-            owner = f"@{flatten(e.owner)}" if e.owner else "sin responsable"
-            rows.append(f"«{flatten(e.text)}» · {owner} · {info['silent_days']}d · "
+        for p, rb in silent_roadblocks(board, today):
+            e = rb.entry
+            owner = f"@{flatten(rb.owner)}" if rb.owner else "sin responsable"
+            rows.append(f"«{flatten(e.text)}» · {owner} · {rb.silent_days}d · "
                         f"{flatten(p.name)}")
     return {"rows": rows, "bad": bad}
 
@@ -593,8 +613,8 @@ KEYS = {
 
 # ---- timestamps and widths used in the text --------------------------------- #
 NOTICE_SOURCES = {
-    "silent": [{"project": p.name, "id": e.id, "text": e.text, "owner": info["owner"],
-                "days": info["silent_days"]} for p, e, info in
+    "silent": [{"project": p.name, "id": rb.entry.id, "text": rb.entry.text,
+                "owner": rb.owner, "days": rb.silent_days} for p, rb in
                (x for lane in LANES if lane[3] is not None for x in silent_roadblocks(lane[3], TODAY))],
     "bad": src["bad"],
     "footer": NOTICE_FOOTER,

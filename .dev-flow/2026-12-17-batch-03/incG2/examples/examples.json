@@ -7,7 +7,6 @@
   "entries_max": 1000,
   "entry_field_max": 200,
   "stakeholders_max": 20,
-  "email_max": 254,
   "default_follow_wd": 2,
   "entry_keys": [
    "id",
@@ -32,10 +31,10 @@
  "messages": {
   "no_target": "select a stage, a task or a roadblock first",
   "resolve_needs_roadblock": "r resolves the SELECTED roadblock: select it first",
-  "owner_unknown": "@{raw} is not in the people directory.",
+  "owner_unknown": "@{raw} is not in the people directory — add them in People (@).",
   "owner_ambiguous": "@{raw} matches more than one person — type more of the name.",
   "owner_many": "One owner per entry — keep one @name.",
-  "stake_unknown": "+{raw} is not in the people directory.",
+  "stake_unknown": "+{raw} is not in the people directory — add them in People (@).",
   "stake_ambiguous": "+{raw} matches more than one person — type more of the name.",
   "stake_many": "Too many stakeholders — an entry takes at most 20.",
   "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
@@ -135,16 +134,6 @@
    "shown_mail": "Pedro Ruiz",
    "shown_plain": "Pedro Ruiz"
   }
- },
- "email_clean": {
-  "ana@x.com": "ana@x.com",
-  " a@b.com\u0007\r\nsecond ": "a@b.com second",
-  "7": "",
-  "<300 chars>": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-  "Ana <a@b>\nCc: x@y": "Ana <a@b> Cc: x@y"
- },
- "email_clean_len": {
-  "300": 254
  },
  "stored": {
   "roadblock": {
@@ -260,6 +249,20 @@
  "open_roadblocks": {
   "e4": {
    "stage": "s3",
+   "entry": {
+    "id": "e4",
+    "stage": "s3",
+    "kind": "roadblock",
+    "at": "2026-12-09",
+    "text": "El proveedor no entrega la API de pagos",
+    "owner": "maria",
+    "next": "2026-12-15",
+    "stakeholders": [
+     "jlopez"
+    ],
+    "parent": null,
+    "task_id": null
+   },
    "opened": "2026-12-09",
    "last_note": "2026-12-14",
    "next": "2026-12-15",
@@ -268,6 +271,18 @@
   },
   "e6": {
    "stage": "s3",
+   "entry": {
+    "id": "e6",
+    "stage": "s3",
+    "kind": "roadblock",
+    "at": "2026-12-15",
+    "text": "Ambiente de QA caído",
+    "owner": "luis",
+    "next": "2026-12-18",
+    "stakeholders": [],
+    "parent": null,
+    "task_id": null
+   },
    "opened": "2026-12-15",
    "last_note": "2026-12-16",
    "next": "2026-12-18",
@@ -575,10 +590,10 @@
   "no_target": "select a stage, a task or a roadblock first",
   "state_only_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
   "partial_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
-  "unknown_owner": "@nadie is not in the people directory.",
+  "unknown_owner": "@nadie is not in the people directory — add them in People (@).",
   "ambiguous_owner": "@ma matches more than one person — type more of the name.",
   "many_owners": "One owner per entry — keep one @name.",
-  "unknown_stake": "+nadie is not in the people directory.",
+  "unknown_stake": "+nadie is not in the people directory — add them in People (@).",
   "ambiguous_stake": "+ma matches more than one person — type more of the name.",
   "resolve_with_stake": "resolves «Ambiente de QA caído» · open 2 days · «Listo» · Integración stays blocked (1 more) · stakeholder Laura Méndez <laura.mendez@acme.com>",
   "resolve_back_on_track": "resolves «Ambiente de QA caído» · open 2 days · Integración back on track",

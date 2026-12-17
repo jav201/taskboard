@@ -53,6 +53,7 @@ STAGE_NAME_MAX = 80
 STAGE_ID_MAX = 64
 STAGE_STATES = ("planned", "active", "done")
 DEFAULT_STAGE_STATE = "planned"
+EMAIL_MAX = 120
 UNNAMED_ROW = "(unnamed stage)"
 STAGE_LABEL = "Stages  · alt+n add · alt+x delete (n / x in the list)"
 
@@ -109,7 +110,11 @@ def normalise_stage_entry(entry):
     state = entry.get("state")
     if state not in STAGE_STATES:
         state = DEFAULT_STAGE_STATE
-    return {"id": sid, "name": name, "start": start, "end": end, "state": state}
+    closed = normalise_stage_date(entry.get("closed"))
+    if state != "done":
+        closed = None
+    return {"id": sid, "name": name, "start": start, "end": end, "state": state,
+            "closed": closed}
 
 
 def normalise_stages(value):
@@ -131,9 +136,9 @@ def normalise_task_stage(value):
     return normalise_stage_id(value)
 
 
-def task_stage_of(task, project=None):
-    """`models.task_stage(task, project=None)` as proposed: legacy extra only
-    when the `stage` attribute is absent; membership checked when `project` is given."""
+def task_stage_of(project, task):
+    """`models.task_stage(project, task)` per R-E1-3: project first; legacy extra
+    only when the `stage` attribute is absent; membership checked when `project` is given."""
     if task is None or isinstance(task, (str, int, float, bool, list, tuple, dict)):
         return None
     if hasattr(task, "stage"):
@@ -149,6 +154,22 @@ def task_stage_of(task, project=None):
         if sid not in {s["id"] for s in stages}:
             return None
     return sid
+
+
+def clean_email(value):
+    if not isinstance(value, str):
+        return ""
+    return " ".join(strip_controls(value).split())[:EMAIL_MAX].strip()
+
+
+def stage_closed_after(prev_state, prev_closed, new_state):
+    """The editor's closed rule (R-E1-3): set today when the state becomes done,
+    keep the stored date while it stays done, clear it when it leaves done."""
+    if new_state != "done":
+        return None
+    if prev_state == "done":
+        return prev_closed
+    return TODAY.isoformat()
 
 
 def row_text(draft):
@@ -173,11 +194,11 @@ assert GRID_HEIGHTS == [2, 3, 2, 3, 2, 3, 2, 3, 2, 3]
 # --- the sample project's stages --------------------------------------------
 PORTAL_STAGES = [
     {"id": "s1", "name": "Descubrimiento", "start": "2026-11-16", "end": "2026-11-27",
-     "state": "done"},
+     "state": "done", "closed": "2026-11-27"},
     {"id": "s2", "name": "Diseño", "start": "2026-11-30", "end": "2026-12-11",
-     "state": "active"},
+     "state": "active", "closed": None},
     {"id": "s3", "name": "Integración", "start": "2026-12-07", "end": "2026-12-23",
-     "state": "planned"},
+     "state": "planned", "closed": None},
 ]
 assert list(normalise_stages(PORTAL_STAGES)) == PORTAL_STAGES
 
@@ -187,6 +208,7 @@ o = {
     "stages_max": STAGES_MAX,
     "stage_name_max": STAGE_NAME_MAX,
     "stage_id_max": STAGE_ID_MAX,
+    "email_max": EMAIL_MAX,
     "stage_states": list(STAGE_STATES),
     "stage_state_default": DEFAULT_STAGE_STATE,
     "unnamed_row": UNNAMED_ROW,
@@ -228,7 +250,7 @@ o["stored_shape"] = {
     "without_stages": {},
     "task_with_stage": {"stage": "s3"},
     "task_without_stage": {},
-    "stage_record_keys": ["id", "name", "start", "end", "state"],
+    "stage_record_keys": ["id", "name", "start", "end", "state", "closed"],
 }
 
 # --- hostile stored stages ---------------------------------------------------
@@ -331,26 +353,26 @@ class _StageTask(_Obj):
 
 
 o["task_stage"] = {
-    "valid": task_stage_of(_Obj(stage="s1", extra={}),
-                           _Obj(stages=PORTAL_STAGES)),
-    "cleaned": task_stage_of(_Obj(stage=" s1\x07 ", extra={}),
-                             _Obj(stages=PORTAL_STAGES)),
-    "no_stage": task_stage_of(_Obj(stage=None, extra={})),
-    "non_task": [task_stage_of(None), task_stage_of(7), task_stage_of("s1"),
-                 task_stage_of({})],
+    "valid": task_stage_of(_Obj(stages=PORTAL_STAGES),
+                           _Obj(stage="s1", extra={})),
+    "cleaned": task_stage_of(_Obj(stages=PORTAL_STAGES),
+                             _Obj(stage=" s1\x07 ", extra={})),
+    "no_stage": task_stage_of(None, _Obj(stage=None, extra={})),
+    "non_task": [task_stage_of(None, None), task_stage_of(None, 7),
+                 task_stage_of(None, "s1"), task_stage_of(None, {})],
     "hostile": [
         {"raw": raw, "id": normalise_task_stage(raw)}
         for raw in (7, None, "", "   ", "a" * 65, "a" * 64, "s 1", " s\x07u n ", "s01")
     ],
     "unknown": {
         "stored_id": "ghost",
-        "with_project": task_stage_of(_Obj(stage="ghost", extra={}),
-                                      _Obj(stages=PORTAL_STAGES)),
-        "without_project": task_stage_of(_Obj(stage="ghost", extra={})),
+        "with_project": task_stage_of(_Obj(stages=PORTAL_STAGES),
+                                      _Obj(stage="ghost", extra={})),
+        "without_project": task_stage_of(None, _Obj(stage="ghost", extra={})),
     },
     "legacy_extra": {
-        "no_attribute": task_stage_of(_LegacyNoAttr({"stage": "s1"})),
-        "none_attribute": task_stage_of(_Obj(stage=None, extra={"stage": "s1"})),
+        "no_attribute": task_stage_of(None, _LegacyNoAttr({"stage": "s1"})),
+        "none_attribute": task_stage_of(None, _Obj(stage=None, extra={"stage": "s1"})),
     },
     "stage_id_max": STAGE_ID_MAX,
 }
@@ -379,12 +401,12 @@ o["form"] = {
         "notice": TOO_MANY,
     },
     "saved_stage": {"id": "s2", "name": "Diseño", "start": "2026-12-01",
-                    "end": "2026-12-11", "state": "active"},
+                    "end": "2026-12-11", "state": "active", "closed": None},
     "saved_payload": {"stages": [
         {"id": "s1", "name": "Descubrimiento", "start": "2026-11-16",
-         "end": "2026-11-27", "state": "done"},
+         "end": "2026-11-27", "state": "done", "closed": "2026-11-27"},
         {"id": "s2", "name": "Diseño", "start": "2026-12-01", "end": "2026-12-11",
-         "state": "active"},
+         "state": "active", "closed": None},
     ]},
     "empty_payload": {"stages": []},
     "refusals": {
@@ -418,6 +440,47 @@ assert o["form"]["orphan"]["after"] == [
     {"task": "t1", "stage": None}, {"task": "t2", "stage": "s3"},
     {"task": "t3", "stage": None}, {"task": "t4", "stage": None},
 ]
+
+# --- R-E1-3: Stage.closed read and editor transitions ------------------------
+o["stage_closed"] = {
+    "today": TODAY.isoformat(),
+    "read_done": normalise_stage_entry(
+        {"id": "s1", "name": "A", "state": "done", "closed": "2026-12-01"})["closed"],
+    "read_bad": normalise_stage_entry(
+        {"id": "s1", "name": "A", "state": "done", "closed": "2026-1-5"})["closed"],
+    "read_not_done": normalise_stage_entry(
+        {"id": "s1", "name": "A", "state": "active", "closed": "2026-12-01"})["closed"],
+    "editor": {
+        "becomes_done": stage_closed_after("active", None, "done"),
+        "leaves_done": stage_closed_after("done", "2026-11-27", "active"),
+        "stays_done": stage_closed_after("done", "2026-11-27", "done"),
+        "new_done": stage_closed_after("planned", None, "done"),
+        "new_planned": stage_closed_after("planned", None, "planned"),
+    },
+}
+assert o["stage_closed"]["read_done"] == "2026-12-01"
+assert o["stage_closed"]["read_bad"] is None
+assert o["stage_closed"]["read_not_done"] is None
+assert o["stage_closed"]["editor"] == {
+    "becomes_done": "2026-12-17", "leaves_done": None, "stays_done": "2026-11-27",
+    "new_done": "2026-12-17", "new_planned": None}
+
+# --- R-E1-1: the people directory's email ------------------------------------
+o["email"] = {
+    "max": EMAIL_MAX,
+    "valid": {"raw": "Ana.Ruiz@example.com", "clean": clean_email("Ana.Ruiz@example.com")},
+    "control": {"raw": " ana\x07@example.com\n ", "clean": clean_email(" ana\x07@example.com\n ")},
+    "long": {"raw": "a" * (EMAIL_MAX + 10), "clean": clean_email("a" * (EMAIL_MAX + 10))},
+    "shape": {"raw": "ana at example", "clean": clean_email("ana at example")},
+    "spaces": {"raw": "   ", "clean": clean_email("   ")},
+    "empty": {"raw": None, "clean": clean_email(None)},
+    "legacy_missing": "",
+}
+assert o["email"]["valid"]["clean"] == "Ana.Ruiz@example.com"
+assert o["email"]["control"]["clean"] == "ana@example.com"
+assert len(o["email"]["long"]["clean"]) == EMAIL_MAX
+assert o["email"]["shape"]["clean"] == "ana at example"
+assert o["email"]["spaces"]["clean"] == "" and o["email"]["empty"]["clean"] == ""
 
 out = Path(__file__).with_name("examples.json")
 out.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

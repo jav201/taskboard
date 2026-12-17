@@ -574,6 +574,77 @@ counts = {
     "all": {"projects": len(parts("all")[0])},
 }
 
+# the stage moves (`<` / `>`): the project's stages ordered by start, and the move examples
+def stage_move_info() -> dict:
+    set_scope("project")
+    _scs, active, _finished, _single, _retro = parts("project")
+    sc = active[0]
+    sts = cm.stages_of(sc.p)
+    ordered = sorted(sts, key=lambda s: (cm.pd(s.get("start")) is None,
+                                         cm.pd(s.get("start")) or date.max))
+    order = [s["id"] for s in ordered]
+    names = {s["id"]: s["name"] for s in ordered}
+
+    def tinfo(tid: str):
+        t = sc.board.task_by_id(tid)
+        return t.title, (t.extra.get("stage") if t is not None else None)
+
+    def moved(tid: str, cur: str | None, delta: int) -> dict:
+        title, _ = tinfo(tid)
+        if cur is None or cur not in order:
+            if delta > 0:
+                return {"ok": True, "to": order[0], "stage_name": names[order[0]],
+                        "message": f"{title} moved to {names[order[0]]}"}
+            return {"ok": False,
+                    "message": "This task is in no stage: < has no previous stage."}
+        j = order.index(cur) + delta
+        if j < 0:
+            return {"ok": False, "message": "This task is already in the first stage."}
+        if j >= len(order):
+            return {"ok": False, "message": "This task is already in the last stage."}
+        return {"ok": True, "to": order[j], "stage_name": names[order[j]],
+                "message": f"{title} moved to {names[order[j]]}"}
+
+    def example(tid: str, delta: int, cur=None, use_cur: bool = False) -> dict:
+        title, actual = tinfo(tid)
+        cur_stage = cur if use_cur else actual
+        res = {"task": tid, "title": title, "from": cur_stage}
+        res.update(moved(tid, cur_stage, delta))
+        return res
+
+    t_back = example("t-pagos", -1)
+    t_fwd = example("t-pagos", 1)
+    none_fwd = example("t-carga", 1, None, True)
+    none_back = example("t-carga", -1, None, True)
+    first = example("t-entrev", -1)
+    last = example("t-golive", 1)
+
+    # a lens row from another board: the batch-5 R-E3-2 refusal message
+    set_scope("lens_acme")
+    _scs2, active2, _f2, _s2, _r2 = parts("lens_acme")
+    foreign_sc = next(s for s in active2 if s.p.id == "o-acme")
+    ft = foreign_sc.board.task_by_id("t-mesa")
+    foreign = {
+        "scope": "lens_acme", "task": "t-mesa", "title": ft.title,
+        "board": foreign_sc.bname,
+        "message": f"{views.clip(ft.title, 40)} lives on {foreign_sc.bname}. ↵ opens it there.",
+    }
+    set_scope("project")
+    return {
+        "project": "p-portal",
+        "order": order,
+        "order_names": [names[s] for s in order],
+        "back_from_s3": t_back,
+        "forward_from_s3": t_fwd,
+        "from_none": {"task": "t-carga", "title": none_fwd["title"],
+                      "forward": none_fwd, "back": none_back},
+        "ends": {"first": first, "last": last},
+        "foreign": foreign,
+    }
+
+
+stage_move = stage_move_info()
+
 # the ruler lines for the project scope at 196 (plain, markup stripped)
 set_scope("project")
 _scs, active, _finished, _single, _retro = parts("project")
@@ -662,6 +733,7 @@ out = {
     "ownerless": ownerless,
     "cuts": cuts,
     "counts": counts,
+    "stage_move": stage_move,
     "ruler_project_196": ruler_lines,
 }
 

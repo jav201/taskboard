@@ -9,13 +9,14 @@ before this batch is built; this snapshot carries batch 6's tree plus `ref-batch
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5701, HLR-5701..5709, LLR-5701.n..5709.n, AT-5701..5709, TC-6301..6339.
+> - Ids: US-5701, US-5702, HLR-5701..5710, LLR-5701.n..5710.n, AT-5701..5710, TC-6301..6347.
 > - Base: `b4c8f4b`. Slice line numbers verified on this snapshot tree.
 > - Every computed value, label, stored example, date word, refusal notice and exact notice in
 >   this file is read from `incG1/examples/examples.json`, produced by
 >   `examples/compute_examples.py` (run with `/home/javierg/github/taskboard/.venv/bin/python`
 >   from the repository root; the script forces a throwaway HOME before importing `taskboard`,
->   mirrors the stage normalisation and stage-editor rules below, and imports the shipped
+>   mirrors the stage normalisation, the stage closed-day rule, the stage-editor rules and the
+>   email cleaning below, and imports the shipped
 >   `models.strip_controls`, `models.parse_iso`, `dates.read_date_word`, `dates.refusal_notice`,
 >   `keymap.key_line`, `modals.MODAL_KEYS_W` and `taskboard.tcss`'s `.modal` width; it reads no
 >   clipboard and writes nothing outside its `examples.json`). None of those values is typed by
@@ -25,19 +26,26 @@ before this batch is built; this snapshot carries batch 6's tree plus `ref-batch
 ## 1. Scope
 
 **In:**
-- The stored shape (I-G1-1): a project's stages in the board file under the project's `stages`
-  key and a task's stage under its `stage` key — a field on `Project` and on `Task`, chosen as
-  incT1 chose a field for tags — written only when there is something to write, so a board with
-  no stages keeps its bytes.
+- The stored shape (I-G1-1 + R-E1-3): a project's stages in the board file under the project's
+  `stages` key and a task's stage under its `stage` key — a field on `Project` and on `Task`,
+  chosen as incT1 chose a field for tags — written only when there is something to write, so a
+  board with no stages keeps its bytes; a stage's `closed` ISO day, set when its state becomes
+  `done` and cleared when the state leaves `done`.
 - The one readers: `models.project_stages(project) -> tuple[Stage, ...]` (`Stage(id, name,
-  start, end, state)`, state `planned` / `active` / `done`; "blocked" is never stored) and
-  `models.task_stage(task[, project]) -> str | None`; both total on any stored value.
+  start, end, state, closed)`, state `planned` / `active` / `done`; "blocked" is never stored)
+  and `models.task_stage(project, task) -> str | None`; both total on any stored value.
 - Hostile stored values: a non-list, non-object entries, bad ids, duplicate ids, count, long
-  names/ids, control characters, unreadable dates, an end before a start, an unknown state; a
-  task stage that is not a usable id and a task stage id that names no stage of its project.
+  names/ids, control characters, unreadable dates, an end before a start, an unknown state, a
+  hostile `closed`; a task stage that is not a usable id and a task stage id that names no
+  stage of its project.
+- The people directory's email (R-E1-1, moved from incG2 to incG1): an optional email on each
+  `people.Person`, stored in `people.json`, shown in the `@` people form (`modals.PersonForm`),
+  cleaned for control characters and length, any non-address shape kept as text and shown as
+  given, and never sent or written to any board file or team sync.
 - The project form's simple stage editor on the shipped `ProjectModal`: list, add, rename, dates
-  via the shipped date words, state `planned` / `active` / `done`, delete (its tasks lose their
-  stage on save), keeping the 62-column box, the `.modal-grid` geometry and the key line.
+  via the shipped date words, state `planned` / `active` / `done` (stamping or clearing its
+  `closed` day), delete (its tasks lose their stage on save), keeping the 62-column box, the
+  `.modal-grid` geometry and the key line.
 - Saving the project form's stages on both the new-project and edit paths, including clearing
   the stage of every task of the project whose stage id names no saved stage, and the batch-6
   R-E5-1 save-failure rollback on both paths.
@@ -45,16 +53,18 @@ before this batch is built; this snapshot carries batch 6's tree plus `ref-batch
   fallback in the list) against Textual 8.2.8's Windows driver source.
 
 **Not in:**
-- Entries, the entry line on `E`, roadblocks, owners, stakeholders, people e-mail (incG2).
+- Entries, the entry line on `E`, roadblocks, owners, stakeholders (incG2); sending email
+  (nothing is ever sent) and the task editor's stakeholder attachment (incG2).
 - Drawing stages on the gantt/kanban or anywhere else; the LOG band, OPEN ROADBLOCKS, AHEAD,
   THREAD, the stage colour rule (incG3).
 - The "no follow-up" notice at start; the presentation's show/hide entries keys and HTML export
   (incG4).
 - The Plan view, the sizing ladder, typed plan lines, templates per project type (batch 8).
-- A control to place an existing task in a stage (`TaskModal` is untouched; see Questions).
+- A control to place an existing task in a stage (`TaskModal` is untouched; the `<`/`>` stage
+  move belongs to incG3 per R-E1-2).
 - Any change to `taskboard/views.py`, `taskboard/keymap.py`, `taskboard/team_sync.py`,
-  `taskboard/dates.py`, `taskboard/models.py`'s existing readers, `taskboard/people.py`, the
-  report modules, or another board's file. incG1 changes only `models.py`, `modals.py`, `app.py`.
+  `taskboard/dates.py`, `taskboard/models.py`'s existing readers, the report modules, or another
+  board's file. incG1 changes only `models.py`, `modals.py`, `app.py` and `people.py`.
 
 **Definitions.**
 - *Stage id*: a string usable as a handle: control characters removed by the shipped
@@ -73,22 +83,32 @@ before this batch is built; this snapshot carries batch 6's tree plus `ref-batch
 - *Stage*: one normalised stage object, keys in `stored_shape.stage_record_keys` order —
   `id` (stage id), `name` (stage name), `start` (strict ISO date or `null`), `end` (strict ISO
   date or `null`), `state` (one of `stage_states`; any other stored value reads as
-  `stage_state_default`, `planned`). When both dates are present and the end is before the start,
-  the end reads as `null` and the start is kept (`examples.json` `hostile.end_before_start`).
+  `stage_state_default`, `planned`), `closed` (strict ISO date or `null`: the stored `closed`
+  read by the stage-date rule while the state is `done`, otherwise `null`, R-E1-3). When both
+  dates are present and the end is before the start, the end reads as `null` and the start is
+  kept (`examples.json` `hostile.end_before_start`).
 - *Stored stages of a project*: the tuple `models.project_stages(project)` returns — normalised
   stages in stored order, duplicate ids removed (first kept), at most `stages_max` (32,
   `examples.json` `stages_max`) stages; `()` when the project is `None`, not a `Project`, or
   holds no readable value. A legacy `extra["stages"]` value is read only when the project's
   `stages` attribute is absent, never when the field is present and empty.
-- *Task's stage*: the value `models.task_stage(task, project=None)` returns — a usable stage id
+- *Task's stage*: the value `models.task_stage(project, task)` returns — a usable stage id
   after the stage-id cleaning, `None` when the task has no stage, the stored value is not a
-  usable id, or (when the project is supplied) the id names no stage in
+  usable id, or (when `project` is supplied) the id names no stage in
   `models.project_stages(project)`. A legacy `extra["stage"]` value is read only when the task's
   `stage` attribute is absent, never when the field is present and `None`.
 - *Stage draft*: the project form's in-memory list of stages while the form is open — each item
   holds the stage id (existing id preserved, new id 8 lowercase hex characters matching
   `examples.json` `new_id.pattern` and not held by any other draft), the name text, the start
-  and end raw text, and the state. It is discarded on cancel and written only on save.
+  and end raw text, the state, and its `closed` day (an existing stored `closed` preserved
+  while its state stays `done`; `None` on a new draft or when the state leaves `done`; set to
+  TODAY when a stage's state becomes `done`). It is discarded on cancel and written only on
+  save.
+- *Email*: a person's optional one-line contact text, at most `email_max` (120, `examples.json`
+  `email_max`) characters after the one-line cleaning (the shipped `models.strip_controls`,
+  whitespace runs collapsed to one space, outer whitespace trimmed, cut to `email_max` and
+  trimmed again). Any shape is kept as cleaned text and shown as given; no address parser
+  refuses or drops it, and nothing is ever sent (R-E1-1).
 - *The stage editor*: the `ProjectModal` widgets with ids `f-stages-label` (`Label`, plain text
   `examples.json` `stage_label`), `f-stages` (`OptionList`), `f-stage-name` (`Input`, placeholder
   `stage name`), `f-stage-start` (`Input`, placeholder `start`), `f-stage-end` (`Input`,
@@ -118,11 +138,12 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 ## 3. High-level requirements
 
 ### HLR-5701 — the stored shape and the one readers
-- **Traceability:** US-5701 · I-G1-1 · HLR-404 · LLR-404.1 · LLR-2102.1.
+- **Traceability:** US-5701 · I-G1-1 · R-E1-3 · HLR-404 · LLR-404.1 · LLR-2102.1.
 - **Statement:** The system shall store a project's stages under its `stages` key and a task's
   stage under its `stage` key, both on a field of the model and written only when there is
   something to write, and read them through `models.project_stages(project)` and
-  `models.task_stage(task[, project])`, both total on any stored value.
+  `models.task_stage(project, task)`, both total on any stored value, with a normalised `Stage`
+  carrying `closed` (the ISO day it was set done, `None` otherwise).
 - **Validation:** `test` — `Board.load`/`Board.save`, `models.project_stages`,
   `models.task_stage` and a teammate's `team.json` at layer 0; the project form through the
   pilot.
@@ -135,8 +156,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Traceability:** US-5701 · I-G1-1 · HLR-402 · commission "Hostile input".
 - **Statement:** The system shall read every stored `stages` value totally — a non-list, a
   non-object entry, a bad or duplicate id, a long list, a long name, control characters, an
-  unreadable date, an end before a start and an unknown state never raise — and apply the same
-  loading rule to a teammate's `team.json` project.
+  unreadable date, a hostile `closed`, an end before a start and an unknown state never raise —
+  and apply the same loading rule to a teammate's `team.json` project.
 - **Validation:** `test` — raw board files and `Project.from_dict` at layer 0; a hostile board
   opened in the project form through the pilot.
 - **Numeric pass threshold:** all LLR-5702.n thresholds.
@@ -145,12 +166,12 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   hostile board does not open or its project is rescued → TC-6307 RED.
 
 ### HLR-5703 — a task's stage and unknown stage ids
-- **Traceability:** US-5701 · I-G1-1 · HLR-402.
+- **Traceability:** US-5701 · I-G1-1 · R-E1-3 · HLR-402.
 - **Statement:** The system shall read a task's stage as a usable cleaned id or `None`, total
   over any stored value, and read a stage id that names no stage of the task's project as no
   stage while leaving the untouched board file's bytes unchanged.
-- **Validation:** `test` — `models.task_stage` on stored shapes at layer 0; a hostile board and
-  the project form through the pilot.
+- **Validation:** `test` — `models.task_stage(project, task)` on stored shapes at layer 0; a
+  hostile board and the project form through the pilot.
 - **Numeric pass threshold:** all LLR-5703.n thresholds.
 - **Acceptance test(s):** AT-5703.
 - **Negative control:** return a non-string stored stage as text or treat an unknown id as a
@@ -183,11 +204,12 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   dismisses and the board changes → TC-6326 RED.
 
 ### HLR-5706 — saving the form writes the stages and clears orphans
-- **Traceability:** US-5701 · commission incG1 · I-G1-1.
+- **Traceability:** US-5701 · commission incG1 · I-G1-1 · R-E1-3.
 - **Statement:** The system shall write a new project's or an existing project's stages from
   the form on `alt+s`, preserve existing ids across a rename and mint unique ids for new
-  stages, clear the stage of every task of the project whose stage id names no saved stage,
-  discard all stage edits on cancel, and push no undo entry.
+  stages, stamp a stage's `closed` day when its state becomes `done` and clear it when the
+  state leaves `done`, clear the stage of every task of the project whose stage id names no
+  saved stage, discard all stage edits on cancel, and push no undo entry.
 - **Validation:** `test` — the board file, tasks' stages and the undo stack through the pilot.
 - **Numeric pass threshold:** all LLR-5706.n thresholds.
 - **Acceptance test(s):** AT-5706.
@@ -232,14 +254,27 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Negative control:** mount the stage widgets inside `.modal-grid` or paint a stage bar on the
   gantt: the grid heights or the frame bytes change → TC-6338 / TC-6339 RED.
 
+### HLR-5710 — the people directory's email (R-E1-1)
+- **Traceability:** US-5702 · R-E1-1 · HLR-2501 · LLR-2501.1 · HLR-2504 · LLR-2504.3.
+- **Statement:** The system shall store an optional email on each person of the people
+  directory, show it as given in the `@` people form, and never send it or write it to a board
+  file or team sync.
+- **Validation:** `test` — `people.Directory` load/add/edit at layer 0 and `PersonForm` plus the
+  people directory through the pilot; `team_sync` and board-file bytes inspected.
+- **Numeric pass threshold:** all LLR-5710.n thresholds.
+- **Acceptance test(s):** AT-5710.
+- **Negative control:** write the email into `team.json` or a board file, or refuse/drop a
+  non-address value: a board/team file holds the email or the person's email is lost instead
+  of kept → TC-6347 / TC-6345 RED.
+
 ## 4. Low-level requirements
 
 ### 4.1 The stored shape and the readers (HLR-5701)
 
 - **LLR-5701.1 — Event.** When a project with stages is saved, the system shall write its
-  `"stages"` list of normalised stage objects (keys `id`, `name`, `start`, `end`, `state`, in
-  that order) under the project's `stages` key only when non-empty, writing no `"stages"` key
-  for a project with no stages.
+  `"stages"` list of normalised stage objects (keys `id`, `name`, `start`, `end`, `state`,
+  `closed`, in that order) under the project's `stages` key only when non-empty, writing no
+  `"stages"` key for a project with no stages.
   - Threshold: the three-stage project writes `stored_shape.with_stages`; a project with no
     stages writes `stored_shape.without_stages` (no `"stages"` key); a board file with no stages
     loads and saves byte-identical; 3/3 (`examples.json` `stored_shape`).
@@ -252,10 +287,11 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     byte-identical; 3/3.
   - *NC:* always write `"stage": null` → the stage-less task gains the key: RED. (TC-6302)
 - **LLR-5701.3 — Ubiquitous.** The system shall read a project's stages through
-  `models.project_stages(project)` as a tuple of normalised `Stage` values in stored order with
-  duplicate ids removed (first kept), returning `()` when the project is `None`, is not a
-  `Project`, or holds no readable value; a legacy `extra["stages"]` value is read only when the
-  `stages` attribute is absent, never when the field is present and empty.
+  `models.project_stages(project)` as a tuple of normalised `Stage` values (each carrying its
+  `closed` day) in stored order with duplicate ids removed (first kept), returning `()` when
+  the project is `None`, is not a `Project`, or holds no readable value; a legacy
+  `extra["stages"]` value is read only when the `stages` attribute is absent, never when the
+  field is present and empty.
   - Threshold: `stored_shape.with_stages` → the three named stages; `project_stages(None)` →
     `()`; `{}` and `7` → `()`; an object with no `stages` attribute and `extra["stages"]` holding
     the three stages → the three; a project with `stages` empty and legacy `extra["stages"]`
@@ -264,15 +300,15 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     field is present and empty → the result differs from `stored_shape.with_stages` or yields
     stages from the legacy seat: RED. (TC-6303)
 - **LLR-5701.4 — Ubiquitous.** The system shall read a task's stage through
-  `models.task_stage(task, project=None)` as a usable stage id or `None` — `None` when the task
-  is `None`, not a `Task`, has no stage, its stored value is not a usable id, or (when the
-  project is supplied) the id names no stage of that project; a legacy `extra["stage"]` value is
-  read only when the task's `stage` attribute is absent, never when the field is present and
+  `models.task_stage(project, task)` as a usable stage id or `None` — `None` when the task is
+  `None`, not a `Task`, has no stage, its stored value is not a usable id, or (when `project`
+  is not `None`) the id names no stage of that project; a legacy `extra["stage"]` value is read
+  only when the task's `stage` attribute is absent, never when the field is present and
   `None`.
   - Threshold: `task_stage` `valid` (`s1`), `cleaned` (`s1`), `no_stage` (`null`), `non_task`
-    (`null` four times), `unknown.with_project` (`null`) and `unknown.without_project` (`ghost`),
-    `legacy_extra.no_attribute` (`s1`) and `legacy_extra.none_attribute` (`null`); 8/8
-    (`examples.json` `task_stage`).
+    (`null` four times), `unknown.with_project` (`null`) and `unknown.without_project` (`ghost`
+    with `project` `None`), `legacy_extra.no_attribute` (`s1`) and
+    `legacy_extra.none_attribute` (`null`); 8/8 (`examples.json` `task_stage`).
   - *NC:* ignore project membership → `unknown.with_project` returns `ghost`; or resurrect the
     legacy extra when the field is present and `None` → returns `s1`: RED. (TC-6304)
 - **LLR-5701.5 — If a new project entry comes from a teammate's `team.json`, then the system
@@ -280,8 +316,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   project its normalised stages.**
   - Threshold: a `team.json` project `{"id": "p1", "name": "Shared", "stages": [{"id": "s1",
     "name": "Diseño", "start": "dec 1"}, {"id": "s1", "name": "Dup"}, 7]}` new to the board →
-    stages `s1` `Diseño` with `start` `null` (the unreadable date) and no duplicate; a synced
-    entry with hostile `"stages": 7` → `()`; 2/2.
+    stages `s1` `Diseño` with `start` `null` (the unreadable date), `closed` `null`, and no
+    duplicate; a synced entry with hostile `"stages": 7` → `()`; 2/2.
   - *NC:* copy the synced stages raw → `Diseño` or the duplicate `Dup` survives: RED. (TC-6305)
 - **LLR-5701.6 — State.** While an existing project on the board has stages, the system shall
   keep those stages unchanged when a teammate's `team.json` entry for the same project is
@@ -290,6 +326,14 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     one different stage keeps the three; 1/1.
   - *NC:* overwrite the existing project's stages with the synced stages → the count becomes 1:
     RED. (TC-6306)
+- **LLR-5701.7 — If a stored stage's `closed` is read, then the system shall keep a string
+  that reads as an ISO date in canonical `YYYY-MM-DD` form only when the stage's state is
+  `done`, and read any other value or a state other than `done` as `null` (R-E1-3).**
+  - Threshold: `examples.json` `stage_closed`: `read_done` (`2026-12-01`); `read_bad`
+    (`"2026-1-5"` → `null`); `read_not_done` (state `active` holding `2026-12-01` → `null`);
+    3/3.
+  - *NC:* keep `closed` for a non-`done` stage or accept an unparseable date as text →
+    `read_not_done` or `read_bad` is not `null`: RED. (TC-6340)
 
 ### 4.2 Hostile stored stages (HLR-5702)
 
@@ -375,8 +419,9 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **LLR-5703.3 — If a task's stage id names no stage of its project, then the system shall read
   it as no stage and leave the board file's bytes unchanged on load and save.**
   - Threshold: `task_stage.unknown`: stored id `ghost` against the project's stages → `null`
-    with the project, `ghost` without it; a board holding `"stage": "ghost"` loads, reads `None`
-    and saves byte-identical (until the project's stages are saved, LLR-5706.2); 2/2.
+    with `project` supplied, `ghost` with `project` `None`; a board holding `"stage": "ghost"`
+    loads, reads `None` and saves byte-identical (until the project's stages are saved,
+    LLR-5706.2); 2/2.
   - *NC:* return the stored id regardless of the project's stages → `ghost` is read: RED.
     (TC-6318)
 
@@ -498,25 +543,27 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 
 - **LLR-5706.1 — Event.** When `alt+s` saves a new project with a valid stage editor, the
   system shall create the project with the draft's stages as its `stages` payload in list order
-  (normalised names, resolved ISO dates or `null`, states, minted new ids), writing the
-  `"stages"` key only when the payload is non-empty, close the form, save the board and push no
-  undo entry.
+  (normalised names, resolved ISO dates or `null`, states, `closed` set to TODAY when the
+  state is `done` else `null`, minted new ids), writing the `"stages"` key only when the payload
+  is non-empty, close the form, save the board and push no undo entry.
   - Threshold: `p` with two stages added (`Diseño`, `2026-12-01`, `2026-12-11`, `active`; and a
-    second) saved → the board file's project holds `form.saved_payload` (ids matching
-    `examples.json` `new_id.pattern`); a new project saved with no stages holds no `"stages"`
-    key (`stored_shape.without_stages`, `form.empty_payload`); the undo stack is unchanged; 3/3.
+    second) saved → the board file's project holds `form.saved_payload` (including its `closed`
+    values and ids matching `examples.json` `new_id.pattern`); a new project saved with no
+    stages holds no `"stages"` key (`stored_shape.without_stages`, `form.empty_payload`); the
+    undo stack is unchanged; 3/3.
   - *NC:* drop `stages` from the payload or write `"stages": []` → the file lacks the stages or
     gains an empty key: RED. (TC-6329)
 - **LLR-5706.2 — Event.** When `alt+s` saves an existing project, the system shall replace the
-  project's stages with the draft's stages (existing ids preserved on rename, order as listed),
-  keep every other project field unchanged, and clear the stage of every task of that project
-  whose stage id names no stage in the saved list while keeping the stage of tasks whose id is
-  still present and of stage-less tasks `None`, saving the board and pushing no undo entry.
+  project's stages with the draft's stages (existing ids preserved on rename, order as listed,
+  each stage's `closed` stamped or cleared per LLR-5706.5), keep every other project field
+  unchanged, and clear the stage of every task of that project whose stage id names no stage
+  in the saved list while keeping the stage of tasks whose id is still present and of
+  stage-less tasks `None`, saving the board and pushing no undo entry.
   - Threshold: a project with the three stages edited to remove `s2` and add none → `examples.json`
     `form.orphan`: task `t1` (`s2`) loses its stage, `t2` (`s3`) keeps it, `t3` (`s9`, already
-    unknown) loses it and `t4` (`None`) stays `None`; the renamed stage keeps its id
-    (`saved_payload`); the project's name, color, status, pinned, dates, `date_links` and
-    `country` are unchanged; the undo stack is unchanged; 3/3.
+    unknown) loses it and `t4` (`None`) stays `None`; the renamed stage keeps its id and its
+    `closed` (`saved_payload`); the project's name, color, status, pinned, dates, `date_links`
+    and `country` are unchanged; the undo stack is unchanged; 3/3.
   - *NC:* leave the removed stage's id on its tasks or mint a new id on rename → `t1` keeps
     `s2` or `t2` loses `s3`: RED. (TC-6330)
 - **LLR-5706.3 — Event.** When the project form is cancelled (`escape` or Cancel), the system
@@ -538,6 +585,15 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     stages already hold a 64-character id keeps it (`stage_id_max`); 4/4.
   - *NC:* mint a new id on every save of an existing stage or reuse an existing id for a new
     stage → a task loses its stage or two stages share an id: RED. (TC-6332)
+- **LLR-5706.5 — Event.** When the project form saves a stage, the system shall set its
+  `closed` day to TODAY's ISO date when its state becomes `done` from another state, keep its
+  stored `closed` day while its state stays `done`, and clear `closed` to `null` when its state
+  is not `done` (R-E1-3).
+  - Threshold: `examples.json` `stage_closed.editor`: `becomes_done` (`2026-12-17`),
+    `leaves_done` (`null`), `stays_done` (`2026-11-27`), `new_done` (`2026-12-17`) and
+    `new_planned` (`null`); the saved stage records hold those values; 5/5.
+  - *NC:* keep `closed` after the state leaves `done` or stamp a new date on a stage already
+    `done` → `leaves_done` or `stays_done` differs: RED. (TC-6341)
 
 ### 4.7 Save failure (HLR-5707)
 
@@ -623,6 +679,51 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   - *NC:* place a stage widget inside `.modal-grid` or read/write/quarantine another board →
     the grid heights differ or another board's bytes/folder change: RED. (TC-6339)
 
+### 4.10 The people directory's email (HLR-5710)
+
+- **LLR-5710.1 — Event.** When a person is added or edited, the system shall store their email
+  under the `email` key of their `people.json` record (`people.Person` gaining
+  `email: str = ""`) and read it on load; a record without an `email` key reads `""`.
+  - Threshold: adding `Ana Ruiz` with email `Ana.Ruiz@example.com` writes `email.valid.clean`
+    in `people.json`; a `people.json` entry without `email` loads `email.legacy_missing` (`""`);
+    2/2 (`examples.json` `email`).
+  - *NC:* drop the email on write or refuse a legacy record without it → the stored email is
+    empty or the person is skipped: RED. (TC-6342)
+- **LLR-5710.2 — If a stored or typed email holds control characters or extra whitespace, then
+  the system shall clean it — the shipped `models.strip_controls` applied, every whitespace run
+  collapsed to one space and outer whitespace trimmed — and store that text.**
+  - Threshold: `email.control.raw` → `email.control.clean` (`ana@example.com`);
+    `email.spaces.raw` (`"   "`) → `""`; `email.empty.raw` (`null`) → `""`; 3/3.
+  - *NC:* keep the control byte or the line break → the stored email differs from
+    `email.control.clean`: RED. (TC-6343)
+- **LLR-5710.3 — If an email is longer than `email_max` (120, `examples.json` `email_max`)
+  characters, then the system shall cut it to `email_max` characters and trim it again.**
+  - Threshold: `email.long.raw` (130 `a`) → `email.long.clean` (`stage` 120 `a`); 1/1.
+  - *NC:* keep the full 130 characters → the stored email is longer than `email_max`: RED.
+    (TC-6344)
+- **LLR-5710.4 — If an email's shape is not an address, then the system shall keep it as cleaned
+  text and show it as given, never refusing or dropping it.**
+  - Threshold: `email.shape.raw` (`ana at example`) → stored and shown
+    `email.shape.clean` (`ana at example`); 1/1.
+  - *NC:* refuse the form or drop the value → the person's email is lost or the form stays
+    open: RED. (TC-6345)
+- **LLR-5710.5 — State.** While the `@` people form (`modals.PersonForm`) is open, the system
+  shall show the person's stored email as given in the labelled `#f-email` field and save the
+  typed value with the other fields on `alt+s` / `enter` / Save; editing an existing person
+  prefills it with the stored value and reopening shows the saved cleaned value.
+  - Threshold: editing `Ana Ruiz` whose email is `email.valid.clean` shows `#f-email` equal to
+    it; saving `email.shape.raw` stores `email.shape.clean` and reopening shows that text; 2/2.
+  - *NC:* omit `#f-email` or show it empty when a stored email exists → the field's value
+    differs from the stored email: RED. (TC-6346)
+- **LLR-5710.6 — State.** While the people directory is used, the system shall keep every
+  email only in `people.json`: no board file, `team.json` or team sync record holds it and
+  nothing is sent anywhere.
+  - Threshold: after adding/editing a person with an email, `people.json` holds it while every
+    board file's bytes and `team.json` (team sync push output) hold none of its text, and no
+    network or clipboard call is made; 2/2.
+  - *NC:* carry the email into a board file or the team sync push → `team.json` or a board file
+    contains the address: RED. (TC-6347)
+
 ## 5. Acceptance tests (black-box, through keys)
 
 Every AT runs `TaskboardApp` in pytest (`app.run_test`) over boards in `tmp_path`, pressing
@@ -644,7 +745,7 @@ key form, as `tests/test_capture_wait_app.py` posts `alt+w`). Stage fields are l
   folder holding `team.json` with a new project carrying stages gives that project the
   normalised stages, while an existing project keeps its own (LLR-5701.5/.6).
   - Covers HLR-5701, LLR-5701.1, LLR-5701.2, LLR-5701.3, LLR-5701.4, LLR-5701.5, LLR-5701.6,
-    LLR-5706.1.
+    LLR-5701.7, LLR-5706.1.
 - **AT-5702** — a hostile board file opens and shows safe stages. Write a raw board whose
   projects hold a non-list `stages`, non-object entries, bad/duplicate ids, 5,000 entries, long
   and blank names, control characters, unreadable dates, an end before a start and unknown
@@ -685,7 +786,7 @@ key form, as `tests/test_capture_wait_app.py` posts `alt+w`). Stage fields are l
   `form.orphan.after`; clear all stages and save → the `"stages"` key is gone and every task of
   the project has no stage; open again, add/rename/delete, press `escape` → board file bytes,
   stages and tasks' stages unchanged; the undo stack is unchanged after every save.
-  - Covers HLR-5706, LLR-5706.1, LLR-5706.2, LLR-5706.3, LLR-5706.4.
+  - Covers HLR-5706, LLR-5706.1, LLR-5706.2, LLR-5706.3, LLR-5706.4, LLR-5706.5.
 - **AT-5707** — a failed save rolls back. With `Board.save`/`Board.add_project` raising
   `PermissionError(13, "Permission denied")`: `p`, name, one stage, `alt+s` → no project added,
   file bytes and undo stack unchanged, one warning notice `examples.json`
@@ -706,39 +807,50 @@ key form, as `tests/test_capture_wait_app.py` posts `alt+w`). Stage fields are l
   open board's file; the other boards' bytes, mtimes and folder entries are unchanged and
   opening the form alone writes nothing.
   - Covers HLR-5709, LLR-5709.1, LLR-5709.2.
+- **AT-5710** — the people directory's email. Open the `@` people directory, edit a person with
+  stored email `email.valid.clean` → `#f-email` shows it; save `email.control.raw` →
+  `people.json` holds `email.control.clean`; save `email.long.raw` → `email.long.clean`;
+  save `email.shape.raw` → stored and reopened as `email.shape.clean`; a `people.json` entry
+  without `email` loads `email.legacy_missing`; board files and `team_sync` output hold no
+  email.
+  - Covers HLR-5710, LLR-5710.1, LLR-5710.2, LLR-5710.3, LLR-5710.4, LLR-5710.5, LLR-5710.6.
 
 ## 6. Slice of functions to change (verified at file:line on `b4c8f4b` snapshot)
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | models.py | new constants `STAGES_MAX = 32`, `STAGE_NAME_MAX = 80`, `STAGE_ID_MAX = 64`, `STAGE_STATES`, `DEFAULT_STAGE_STATE`, `Stage` dataclass and the normalisation helpers (`normalise_stage_id`, `normalise_stage_name`, `normalise_stage_date`, `normalise_stage_entry`, `normalise_stages`, `project_stages`, `task_stage`) beside `Project` (`models.py:963`), reusing `strip_controls` (`530`) and `parse_iso` (`782`) | new: the one readers and the rules of I-G1-1 (total over any stored value, legacy `extra` seats, `task_stage` optional project membership, ISO dates, end-before-start, state default) | LLR-5701.3, LLR-5701.4, LLR-5702.1–.9, LLR-5703.1–.3 |
+| 1 | models.py | new constants `STAGES_MAX = 32`, `STAGE_NAME_MAX = 80`, `STAGE_ID_MAX = 64`, `STAGE_STATES`, `DEFAULT_STAGE_STATE`, `Stage` dataclass (`id, name, start, end, state, closed`) and the normalisation helpers (`normalise_stage_id`, `normalise_stage_name`, `normalise_stage_date`, `normalise_stage_entry`, `normalise_stages`, `project_stages`, `task_stage`) beside `Project` (`models.py:963`), reusing `strip_controls` (`530`) and `parse_iso` (`782`) | new: the one readers and the rules of I-G1-1 + R-E1-3 (total over any stored value, legacy `extra` seats, `task_stage(project, task)` with `project` first, ISO dates, end-before-start, state default, `closed` kept only while `done`) | LLR-5701.3, LLR-5701.4, LLR-5701.7, LLR-5702.1–.9, LLR-5703.1–.3 |
 | 2 | models.py | `Project` dataclass (`964-978`) and `_PROJECT_KEYS` (`838-839`) | add `stages: list[dict]` field (default empty) and `"stages"` to `_PROJECT_KEYS` | LLR-5701.1, LLR-5701.3, LLR-5701.5, LLR-5706.1 |
-| 3 | models.py | `Project.from_dict` (`981-1000`) | read `d.get("stages")` through `normalise_stages` into the field (list of stage dicts; total; applies to board files and `team.json`) | LLR-5701.3, LLR-5701.5, LLR-5702.1–.9 |
+| 3 | models.py | `Project.from_dict` (`981-1000`) | read `d.get("stages")` through `normalise_stages` into the field (list of stage dicts with `closed`; total; applies to board files and `team.json`) | LLR-5701.3, LLR-5701.5, LLR-5701.7, LLR-5702.1–.9 |
 | 4 | models.py | `Task` dataclass (`1004-1041`) and `_TASK_KEYS` (`840-844`) | add `stage: str | None = None` field and `"stage"` to `_TASK_KEYS` | LLR-5701.2, LLR-5701.4, LLR-5703.1–.3 |
 | 5 | models.py | `Task.from_dict` (`1044-1100`) | read `d.get("stage")` through `normalise_stage_id` (total) | LLR-5701.4, LLR-5703.2 |
 | 6 | models.py | `Board._to_dict` (`1207-1228`) | drop `"stages"` when empty and `"stage"` when `None`; write normalised stages/task stage; drop raw `extra["stages"]`/`extra["stage"]` from the serialised copy so a legacy raw value cannot resurrect | LLR-5701.1, LLR-5701.2, LLR-5703.3, LLR-5706.1, LLR-5706.2 |
-| 7 | models.py | new `apply_project_stages(board, project, stages)` (beside `normalise_stages`) | new: normalise and assign the stages list and clear the `stage` of every task of the project whose id names no saved stage (used by both form apply paths) | LLR-5706.1, LLR-5706.2, LLR-5707.2 |
-| 8 | modals.py | `ProjectModal.__init__` (`1619-1624`) | keep the stage draft list (existing ids from `project_stages(project)`, raw date text), the loading guard and the fresh-id minting | LLR-5704.1–.6, LLR-5705.1–.4, LLR-5706.3, LLR-5706.4 |
+| 7 | models.py | new `apply_project_stages(board, project, stages)` (beside `normalise_stages`) | new: normalise and assign the stages list (keeping `closed` normalisation) and clear the `stage` of every task of the project whose id names no saved stage (used by both form apply paths) | LLR-5706.1, LLR-5706.2, LLR-5706.5, LLR-5707.2 |
+| 8 | modals.py | `ProjectModal.__init__` (`1619-1624`) | keep the stage draft list (existing ids, `closed` and raw date text from `project_stages(project)`), the loading guard and the fresh-id minting | LLR-5704.1–.6, LLR-5705.1–.4, LLR-5706.3, LLR-5706.4 |
 | 9 | modals.py | `ProjectModal.BINDINGS` (`1613-1617`) | add priority `alt+n` → `stage_add` and `alt+x` → `stage_delete`; add plain `n`/`x` actions guarded to act only while `#f-stages` has focus (a plain letter typed in an input stays text) | LLR-5704.4, LLR-5704.6, LLR-5708.1, LLR-5708.3 |
 | 10 | modals.py | `ProjectModal.compose` (`1626-1682`) and `ProjectModal.DEFAULT_CSS` | yield the `Stages` label `#f-stages-label`, `OptionList(id="f-stages")`, `Input` `#f-stage-name`, `#f-stage-start`, `#f-stage-end`, `Select` `#f-stage-state` after the Linked dates row and before the buttons, outside `.modal-grid`; CSS rules only for the new widgets; grid, box, buttons and key line unchanged | LLR-5704.1, LLR-5704.2, LLR-5708.2, LLR-5709.2 |
 | 11 | modals.py | new handlers in `ProjectModal` (`_reload_stages`, `_show_stage`, `on_option_list_option_highlighted`, stage field `on_input_changed`/`on_select_changed`, `action_stage_add`, `action_stage_delete`, `_focus_stage_field`) | new: list rows/prefill, highlight→fields, fields→draft live, add/delete with cap notice `Too many stages — a project takes at most 32.` and fresh 8-hex ids, focus movement | LLR-5704.2–.6, LLR-5708.1, LLR-5708.3 |
-| 12 | modals.py | `ProjectModal._save` (`1708-1723`) | after `_read_dates` validate each draft in order (name cleaning/bounds, `dates.read_date_word` on start/end, end-before-start), refuse in place with the exact notices and highlight/focus the offending stage/field, or add `"stages": [...]` to the payload and dismiss | LLR-5705.1–.4, LLR-5706.1–.4 |
+| 12 | modals.py | `ProjectModal._save` (`1708-1723`) | after `_read_dates` validate each draft in order (name cleaning/bounds, `dates.read_date_word` on start/end, end-before-start), refuse in place with the exact notices and highlight/focus the offending stage/field, stamp or clear each stage's `closed` day per LLR-5706.5 (R-E1-3), or add `"stages": [...]` to the payload and dismiss | LLR-5705.1–.4, LLR-5706.1–.5 |
 | 13 | modals.py | `ProjectPicker._on_edited` (`1815-1831`) | snapshot the project's fields/`extra`/stages and its tasks' stages; apply the payload's `stages` through `apply_project_stages`; wrap `board.save()` in `try/except (OSError, PermissionError)` restoring the snapshot and each task's stage, showing the warning `Could not save the board: <reason>` (title `Project`, markup off), keeping the picker open; success reloads as shipped; no undo entry | LLR-5706.2, LLR-5707.2 |
 | 14 | app.py | `TaskboardApp._on_project_added` (`5974-5986`) | pop `"stages"` and build the project with them; wrap `board.add_project(proj)`/save in `try/except (OSError, PermissionError)` removing the project from `board.projects`, showing the same warning and refreshing; no undo entry | LLR-5706.1, LLR-5707.1 |
+| 15 | people.py | `EMAIL_MAX = 120`; `Person` dataclass (`47-51`) gains `email: str = ""`; `Directory._read` (`171-193`), `Directory.add` (`253-266`) and `Directory.edit` (`268-282`) | add the optional `email` field: read it cleaned (absent/non-string reads `""`), store it cleaned under `"email"` in `people.json`; `add`/`edit` take optional `email=""` after `note`, keeping two/three-argument callers; nothing sent or written to a board or team file (R-E1-1) | LLR-5710.1–.6 |
+| 16 | modals.py | `PersonForm.compose` (`2790-2810`) and `PersonForm._save` (`2817-2824`) | add the labelled `Email` input `#f-email` after the Note field, prefilled with the person's stored email as given; `_save` reads it and dismisses with the four-field tuple `(name, role, note, email)`, keeping the existing refusal and key line | LLR-5710.4, LLR-5710.5 |
 
-**Count:** 14 slice units in 3 source files (`models.py`, `modals.py`, `app.py`), inside the
-increment's cap of 4 and the commission's named files.
+**Count:** 16 slice units in 4 source files (`models.py`, `modals.py`, `app.py`, `people.py`),
+inside the increment's cap of 4 and the commission's named files.
 
-No change is needed to `TaskModal` (untouched: its layout, ids and key line are pinned; see
-Questions), `ProjectPicker._project_line`/`_reload` (the picker's list is unchanged),
-`ProjectPicker.action_edit` (the modal reads the project's stages from the passed `project`),
-`Board.load`/`Board._serialized` (the fields ride `Project.from_dict`/`Board._to_dict`),
-`models.Project.from_dict`'s existing fields or `Task.from_dict`'s existing fields,
-`keymap.KEYMAP`, `taskboard/views.py`, `taskboard/team_sync.py`, `taskboard/dates.py`, the
-report modules, or any test file. `ProjectModal`'s shipped key line
-(`modals.py:1680-1682`), `MODAL_KEYS_W`, `FORM_KEYS`, `DATE_KEYS`, `.modal`/`.modal-grid` CSS and
-its existing widget ids stay as they are; the new CSS rules live in `ProjectModal.DEFAULT_CSS`
-(`modals.py`), not in `taskboard.tcss`.
+No change is needed to `TaskModal` (untouched: its layout, ids and key line are pinned; the
+`<`/`>` stage move belongs to incG3 per R-E1-2), `ProjectPicker._project_line`/`_reload` (the
+picker's list is unchanged), `ProjectPicker.action_edit` (the modal reads the project's stages
+from the passed `project`), `Board.load`/`Board._serialized` (the fields ride
+`Project.from_dict`/`Board._to_dict`), `models.Project.from_dict`'s existing fields or
+`Task.from_dict`'s existing fields, `keymap.KEYMAP`, `taskboard/views.py`,
+`taskboard/team_sync.py`, `taskboard/dates.py`, the report modules, or any test file.
+`ProjectModal`'s shipped key line (`modals.py:1680-1682`), `MODAL_KEYS_W`, `FORM_KEYS`,
+`DATE_KEYS`, `.modal`/`.modal-grid` CSS and its existing widget ids stay as they are; the new
+CSS rules live in `ProjectModal.DEFAULT_CSS` (`modals.py`), not in `taskboard.tcss`.
+`PeopleDirectory._saved` (app.py) already passes the form's tuple through `*fields`, so the
+four-field `PersonForm` result reaches `Directory.add`/`edit` without changing app.py.
 
 ## 7. Windows-first key record
 
@@ -765,8 +877,8 @@ No new main-screen key is introduced by incG1; `KEYMAP` is unchanged.
 
 ## 8. Counts
 
-9 HLR (5701..5709), 39 LLR (5701.1..5709.2), 9 AT (AT-5701..5709), 39 TC (TC-6301..TC-6339);
-3 source files, 14 slice units. Every LLR has one exact negative control.
+10 HLR (5701..5710), 47 LLR (5701.1..5710.6), 10 AT (AT-5701..5710), 47 TC (TC-6301..TC-6347);
+4 source files, 16 slice units. Every LLR has one exact negative control.
 
 ## Amended or superseded canon requirements
 
@@ -777,58 +889,21 @@ No new main-screen key is introduced by incG1; `KEYMAP` is unchanged.
 | LLR-2102.1 | amended (extended) | `_PROJECT_KEYS` now also includes `stages` (and `_TASK_KEYS` includes `stage`); `Board._to_dict` drops `stages` when empty and `stage` when `None` in the shipped write-only-when-set pattern (LLR-5701.1/.2). `show_in_present`/`present_rank` behaviour is unchanged. |
 | HLR-5546 / LLR-5546.2, LLR-5546.3 | amended (extended) | the project dialog's stage date fields are read through the same shipped date words on save and refuse an unreadable date with the shipped notice, storing the resolved dates (LLR-5705.1/.2); the shipped `#f-start`/`#f-due` behaviour is unchanged. |
 | LLR-5545.3 | amended (extended) | the project dialog's new stage date fields carry the placeholders `start` and `end` and never the examples (LLR-5704.1); the shipped `#f-start`/`#f-due` placeholders stay `start`/`due`. |
+| HLR-2501 / LLR-2501.1 | amended (extended) | `people.Person` gains `email: str = ""`, read from and written to `people.json` with the one-line cleaning and `email_max` (120), a record without `email` reading `""` (R-E1-1, LLR-5710.1–.4); the other fields' rules stand unchanged. |
+| HLR-2504 / LLR-2504.3 | amended (extended) | `modals.PersonForm` gains the labelled `Email` input `#f-email`, prefilled as given and returned as the fourth field; fields Name, Role, Note keep their relative order and the key line/buttons stay unchanged (R-E1-1, LLR-5710.5–.6). |
 
 Checked and left unchanged (active, pinned by the slice and existing tests): `HLR-402` /
 `LLR-402.1` (control-byte rule reused), `LLR-001.4` (ProjectModal keeps its 62-column box),
 `LLR-403.1` (grid rules untouched), `HLR-2407` / `LLR-2407.1` (`alt+s`/`alt+t`/`alt+d`/`esc`,
 key line, button inventory and "a plain letter typed in a field stays text" — no new button),
 `LLR-604.5` (Linked dates select), `HLR-5424` / `LLR-5424.1`–`.5` (Team select and country
-storage), and `LLR-2602.1` (write-only-when-set pattern). No canon requirement is superseded.
+storage), `HLR-2507`/`LLR-2507.1` (team sync carries mentions only, never directory fields —
+kept for email in LLR-5710.6), and `LLR-2602.1` (write-only-when-set pattern). No canon
+requirement is superseded.
 
 ## Questions for the conductor
 
-1. **Stored seat: field vs extra.** Following incT1's decision for tags, the draft stores stages
-   on a `Project.stages` field (list of normalised stage dicts, in `_PROJECT_KEYS`) and a task's
-   stage on `Task.stage` (`str | None`, in `_TASK_KEYS`), both written only when non-empty/set,
-   with the readers still accepting a legacy `extra["stages"]` / `extra["stage"]` only when the
-   field is absent. Proposed: keep the fields (this snapshot's prototype wrote top-level
-   `stages`/`stage`, so both shapes load).
-2. **`models.task_stage` needs the project for the "unknown id" rule.** I-G1-1 pins
-   `models.task_stage(task) -> str | None` yet says it returns `None` when the id names no stage
-   of its project; a task carries only `project_id`, not the project's stages. Proposed:
-   `models.task_stage(task, project=None)` — one-argument callers keep working (cleaned id or
-   `None`), and callers that have the project (incG2/G3/G4) pass it to resolve membership. Ask
-   the conductor to amend I-G1-1's signature wording accordingly.
-3. **Stage editor design.** The draft uses an `OptionList` (`#f-stages`) plus four fields
-   (`#f-stage-name`, `#f-stage-start`, `#f-stage-end`, `#f-stage-state`), with `alt+n` /
-   `alt+x` (and plain `n` / `x` while the list has focus) to add/delete, no new buttons (the
-   62-column box, `.modal-grid` geometry, key line and modal inventory stay pinned), and stage
-   dates typed as shipped date words with refusals at save (no calendar button and no live
-   typed-date echo for these two fields). Proposed: keep this; if the owner prefers a single
-   multi-line text field or a live echo/calendar for stage dates, say before E2 (it changes
-   LLR-5704.1/.4/.6 and the slice).
-4. **No control to place an existing task in a stage.** The brief names only the project form's
-   stage editor; `TaskModal` is full-screen with pinned ids/layout/keys, so adding a Stage
-   select there is a larger change than incG1's "model" scope. Proposed: incG1 leaves
-   `TaskModal` untouched (task stages come from stored data and, in the product, incG2's task
-   entries); if the owner wants to move an existing task to a stage in batch 7, add it to a
-   later increment with the task-editor re-baseline.
-5. **Bounds and repair rules.** Proposed constants: 32 stages per project, 80-character stage
-   name, 64-character stage id; stored over-long names are cut to 80 (then trimmed), blank or
-   non-string names read `Untitled`, a stored end before its start reads as no end, an unknown
-   state reads `planned`, and a stage id may not hold whitespace. All values live in
-   `examples.json`; changing any constant changes only that file and the notices' numbers.
-6. **Stage keys shown on the label, not the key line.** Batch 5 pins the project key line
-   (`alt+s save   alt+t start   alt+d due   esc cancel`) and the modal inventory; the new
-   `alt+n`/`alt+x` keys are therefore shown on the `Stages` label (`examples.json`
-   `stage_label`), with plain `n`/`x` only while `#f-stages` has focus. Proposed: keep this; if
-   the keys should be on the key line, the conductor must amend batch 5's `LLR-5607.5` and
-   `project_key_line`.
-7. **Save-failure notice title.** The text reuses batch 6's `Could not save the board: <reason>`
-   with markup off; the draft uses the title `Project` (batch 6's paths use `When`). Proposed:
-   keep `Project`; if the one wording must also share the title `When`, say so (one line in
-   LLR-5707.1/.2).
-8. **`team.json` and existing projects.** `team_sync.py` is outside this increment's slice; a
-   new synced project takes normalised stages via `Project.from_dict`, while an existing
-   project's stages stay as they are (LLR-5701.5/.6). Proposed: keep; if sync should overwrite
-   stages too, add `team_sync.py` to the slice or carry it in a follow-up.
+None — every E1 question was answered in `00-e1-rulings.md` (R-E1-1: people email moved to
+incG1; R-E1-2: existing-task stage move moved to incG3; R-E1-3: interfaces amended, `Stage.closed`
+and `task_stage(project, task)`; R-E1-4: Q1, Q3, Q5, Q6, Q7 and Q8 accepted as proposed). No new
+questions.

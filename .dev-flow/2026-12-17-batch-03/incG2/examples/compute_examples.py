@@ -20,8 +20,8 @@ over the shipped modules, without editing anything under `taskboard/`:
   confirmations, all read from this file by the requirements;
 * the strip's placeholder, cue and key hint (`keymap.key_line`), and the cut
   echo at 194 columns;
-* the people directory's `email`: cleaned by the shipped `people._clean` rule
-  with the 254-character cap, never sent.
+* the stakeholder clause reads a person's email through `people.Person.email` as
+  incG1 pins it, never sent (incG2 owns no people-directory email rule).
 
 TODAY is Thursday 2026-12-17. Every computed date, day count, echo, message,
 stored example, cut and hint below is computed, never typed in the requirements.
@@ -59,7 +59,6 @@ STRIP_MAX_CHARS = strip.STRIP_MAX_CHARS             # 200
 ENTRIES_MAX = 1000
 ENTRY_FIELD_MAX = 200
 STAKEHOLDERS_MAX = 20
-EMAIL_MAX = 254
 DEFAULT_FOLLOW_WD = 2
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 ENTRY_KINDS = ("roadblock", "note", "task", "followup", "resolved")
@@ -74,10 +73,10 @@ KIND_WORDS = (
 MESSAGES = {
     "no_target": "select a stage, a task or a roadblock first",
     "resolve_needs_roadblock": "r resolves the SELECTED roadblock: select it first",
-    "owner_unknown": "@{raw} is not in the people directory.",
+    "owner_unknown": "@{raw} is not in the people directory — add them in People (@).",
     "owner_ambiguous": "@{raw} matches more than one person — type more of the name.",
     "owner_many": "One owner per entry — keep one @name.",
-    "stake_unknown": "+{raw} is not in the people directory.",
+    "stake_unknown": "+{raw} is not in the people directory — add them in People (@).",
     "stake_ambiguous": "+{raw} matches more than one person — type more of the name.",
     "stake_many": "Too many stakeholders — an entry takes at most 20.",
     "cue": "b roadblock · n note · t task · r resolve — then what happened; "
@@ -251,7 +250,7 @@ def open_roadblocks(project, today: date) -> list[dict]:
                 nxt = date.fromisoformat(child["next"])
         silent = ((today - nxt).days
                   if nxt is not None and nxt < today and last_note < nxt else None)
-        out.append({"id": e["id"], "stage": e["stage"], "opened": e["at"],
+        out.append({"id": e["id"], "stage": e["stage"], "entry": e, "opened": e["at"],
                     "last_note": last_note.isoformat(),
                     "next": nxt.isoformat() if nxt else None,
                     "owner": e["owner"], "silent_days": silent})
@@ -594,7 +593,6 @@ o: dict = {
         "entries_max": ENTRIES_MAX,
         "entry_field_max": ENTRY_FIELD_MAX,
         "stakeholders_max": STAKEHOLDERS_MAX,
-        "email_max": EMAIL_MAX,
         "default_follow_wd": DEFAULT_FOLLOW_WD,
         "entry_keys": ["id", "stage", "kind", "at", "text", "owner", "next",
                        "stakeholders", "parent", "task_id"],
@@ -627,17 +625,11 @@ board = SimpleNamespace(settings={})
 o["default_follow"]["board_calendar_from_today"] = dates.add_workdays(
     TODAY, DEFAULT_FOLLOW_WD, models.board_calendar(board)).isoformat()
 
-# --- people / emails -------------------------------------------------------
+# --- people (names and their Person.email as incG1 pins it) -----------------
 o["people"] = {h: {"name": p.name, "email": p.email,
                    "shown_mail": person_words(p, mail=True),
                    "shown_plain": person_words(p, mail=False)}
                for h, p in PEOPLE.items()}
-o["email_clean"] = {v if len(str(v)) < 60 else f"<{len(str(v))} chars>":
-                    people._clean(v, EMAIL_MAX)
-                    for v in ("ana@x.com", " a@b.com\x07\r\nsecond ", 7,
-                              "e" * 300, "Ana <a@b>\nCc: x@y")}
-o["email_clean_len"] = {str(len(v)): len(people._clean(v, EMAIL_MAX))
-                        for v in ("e" * 300,)}
 
 # --- stored entries reader -------------------------------------------------
 o["stored"] = {

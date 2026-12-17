@@ -76,13 +76,14 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
   board (`--open`) last — the lanes `app.board_lanes` returns. The open board is the app's
   object; every other active board is read once read-only through `peek_board` (no seed, no
   save, no sidecar written), and a missing or unreadable one is a state, not a crash.
-- *Roadblock entry*: an entry of kind `roadblock` read through `entries.project_entries`
-  (I-G2-1). It is *open* when no entry of kind `resolved` has `parent` equal to its id; its
-  *last write* is the latest date among its own `at` and the `at` of its `followup` entries
-  (`parent` equal to its id). It is *without follow-up* when it is open, its `next` date is
-  before TODAY, and its last write is before `next`; *`<N>d`* is `(TODAY - next).days`, the
-  `silent_days` I-G2-1 reports for it (see Questions: I-G2-1's `Roadblock` has no `id`, so this
-  draft proposes adding `id` or returning the entry id).
+- *Roadblock entry*: a `Roadblock` read through `entries.open_roadblocks(project, today)`
+  (I-G2-1 as amended by R-E1-3): its `entry` is the roadblock `Entry` (id, stage, text, owner,
+  stakeholders) and its five derived fields are `opened`, `last_note`, `next`, `owner` and
+  `silent_days`; follow-up and resolution entries are read by their `parent` equal to
+  `entry.id`. It is *open* while no entry of kind `resolved` has that `parent`; it is *without
+  follow-up* when it is open and `silent_days` is not None (its `next` date is before TODAY and
+  its last write is before `next`); *`<N>d`* is `silent_days`, the days since `next` with
+  nothing written since.
 - *Owner text*: `@<handle>` for a roadblock whose `owner` is a handle, else `sin responsable`
   (the owner's words for a roadblock with no owner, which is accepted).
 - *Flatten*: `models.strip_controls` (C0/C1/DEL removed except tab and newline), then every
@@ -728,7 +729,7 @@ prototype's shape) and read through the shipped I-G1-1/I-G2-1 readers once those
 | # | file | function | change | requirements |
 |---|---|---|---|---|
 | 1 | app.py | `TaskboardApp.__init__` (`2860`, near `_started_board` `2878`) | add `self._followup_noticed = False` (session flag, not saved) | LLR-5731.1–.3 |
-| 2 | app.py | `followup_notice_lines(lanes, today, width)` (new pure, near `board_lanes` `894`) | new: read I-G2-1 (`project_entries`/`open_roadblocks`), build the title and message of LLR-5732/5733 with `strip_controls`, `views.GRID_MONTHS`, `views.vis`/`views.clip`, the 8-row cap and the footer | LLR-5732.1–.3, LLR-5733.4–.5, LLR-5738.3–.4 |
+| 2 | app.py | `followup_notice_lines(lanes, today, width)` (new pure, near `board_lanes` `894`) | new: read I-G2-1 (`open_roadblocks` and each `Roadblock.entry`, R-E1-3), build the title and message of LLR-5732/5733 with `strip_controls`, `views.GRID_MONTHS`, `views.vis`/`views.clip`, the 8-row cap and the footer | LLR-5732.1–.3, LLR-5733.4–.5, LLR-5738.3–.4 |
 | 3 | app.py | `TaskboardApp._notify_followups` (new, near `_warn_registry` `3144`) | new: return if `_followup_noticed`; mark it; build lanes with `board_lanes(self)` (read-only active boards), call `followup_notice_lines` with `self.size.width`, and `notify(title, message, severity="warning", timeout=60, markup=False)` only when the title count > 0 | LLR-5731.1–.3, LLR-5733.1–.3 |
 | 4 | app.py | `TaskboardApp._open_board` (`3120`; call after `_offer_milestones()` `3140`, before `_started_board =` `3141`) | call `_notify_followups()` once when this start begins and the home is not on the stack; never while the home is pushed | LLR-5731.1–.2 |
 | 5 | app.py | `PresentScreen.__init__` (`270`) | add `self._entries = True` (session-only presentation state) | LLR-5734.1–.2, LLR-5736.1–.2 |
@@ -797,66 +798,6 @@ no entry exists in their fixtures.
 
 ## Questions for the conductor
 
-1. **I-G2-1's `Roadblock` has no id (interface proposal).** `entries.open_roadblocks(project,
-   today)` pins `Roadblock(opened, last_note, next, owner, silent_days)` without the roadblock's
-   entry id or text, so a view cannot tie a silent count to the `Entry` that carries the text
-   and owner, nor list a silent roadblock's text from `Roadblock` alone. Proposed answer: add
-   `id: str` (or `entry: Entry`) to `Roadblock` in `interfaces.md`; until then incG4 reads
-   `project_entries` and derives open/silent by the I-G2-1 rule documented in Definitions (the
-   same arithmetic), and the notice/presentation tests assert both paths agree.
-2. **The notice's line names the project, not the board.** Following the prototype's
-   `start_notice` (`«<text>» · @owner · Nd · <project>`), two active boards with the same project
-   name would read alike. Proposed answer: keep the prototype's four fields (the owner saw that
-   form) and rely on the unreadable-board lines naming boards; if the conductor prefers a board
-   column, extend the line to `· <project> · <board>` in LLR-5732.2 and re-run the examples.
-3. **One notice when only a board is unreadable.** LLR-5731.1 shows the notice only when at
-   least one roadblock without follow-up exists; unreadable/missing boards are named inside
-   that notice (LLR-5733.2–.3), so an unreadable board beside zero silent roadblocks shows no
-   notice. Proposed answer: keep that rule this increment (the home/boards notices already name
-   a missing registry/board at start, and a "0 roadblocks" title is noise); if the owner wants
-   the incomplete read called out even at zero, add a separate one-line warning titled
-   `Some boards could not be read` (new wording, not in the commission).
-4. **The 8-row cap and the 5-row block cap are E1 choices.** The prototype lists every silent
-   roadblock and has no presentation entries block; the commission asks for "cut rules" and
-   "what entries look like in each presentation view". This draft uses
-   `START_NOTICE_MAX = 8` (then `… +<K> more`) and `PRESENT_ENTRY_MAX = 5` (then `  … +<K> more
-   entries`) so a toast and a presentation frame stay readable at 80×24. Proposed answer:
-   accept these constants now (they live in `examples.json` as `notice.max_rows` and
-   `entries.max_rows`); adjust later if the owner wants more rows.
-5. **Notice line cut at the toast's content width.** Textual's `Toast` has `width: 60` and
-   `max-width: 50%` with `padding: 1 1`, so this draft cuts each notice line to
-   `min(60, W // 2) - 2` cells (58/58/57/38 at 196/194/118/80) with `…` last. At 194/196 the
-   prototype toast would wrap a long line instead of cutting it. Proposed answer: keep the
-   deterministic clip (a line is one line, tests exact) and keep the footer/elision lines
-   subject to the same clip.
-6. **Entries default shown vs hidden, and the toggle keys.** Owner: «keys para mostrar y
-   ocultar los entries». This draft defaults entries shown when `R` opens, toggles with `e`
-   (and `E` as a case-preserving letter pair / fallback), and resets to shown on the next `R`
-   (session-only, matching the no-models-files cap); it uses one `PresentKey` row with two
-   binds. Proposed answer: accept default shown and the `e`/`E` pair; if the owner meant two
-   separate keys (one `show`, one `hide`, or a toggle plus `show all`), name them in a ruling
-   and replace the one row (free letters remain `d`, `g`, `m`, `n`, `r`, `s`, `t`, `v`, `w`, `y`,
-   `z`, and the uppercase ones).
-7. **What "what entries look like" should be.** This draft presents the full entry list (all
-   kinds, dated, with roadblock owner/next/`NO FOLLOW-UP`, in a LOG block) rather than the
-   prototype's per-stage timeline marks and open-roadblock list; the main gantt's LOG band,
-   OPEN ROADBLOCKS, AHEAD and THREAD remain incG3. Proposed answer: accept the compact LOG
-   block in the presentation (`── LOG · the entries on the same days`, 5-row cap) as the
-   presentation rendering; if the owner wants the same marks on the presentation's timeline
-   axis, that is an incG3/incG4 extension to rule before E2.
-8. **Deck entries layout and `H`'s deck.** This draft attaches `d["entries"]` in
-   `PresentScreen.action_export` only when entries are shown and renders `<h3>Entries</h3>` +
-   `<li class="entry">` rows on project slides, leaving `H`'s workspace/deck and
-   `report_html.extract` unchanged (the presentation-export module is `report_deck.py`).
-   Proposed answer: accept; if the owner wants `H`'s deck to carry entries too, that is a
-   separate increment on `report_html.extract`/`report_workspace.py` (the workspace has no
-   entries section in this commission).
-9. **Focused project / lens scope in presentation.** I-G3-1 says scope comes from the open
-   board, the batch-5 lens or one focused project. This draft scopes views 1/2 to the project
-   `render_present` resolves and view 3 to `present_order`'s shown projects through the merged
-   lens proxy; entries follow the same project ids. Proposed answer: accept; a lens copy's
-   entries are read from the project's preserved `extra` through I-G1-1/I-G2-1 (no new lens
-   interface needed).
 10. **Windows evidence.** The snapshot has no Windows runtime; §5 records the source-level
     Windows path (`win32.py`/`_xterm_parser.py`/`keys.py`) for the printable letters `e`/`E`
     and proposes the same Windows CI checklist item as incS3/incT4 (press `e` and `E` in the

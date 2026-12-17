@@ -2720,6 +2720,82 @@
    "projects": 4
   }
  },
+ "stage_move": {
+  "project": "p-portal",
+  "order": [
+   "s1",
+   "s2",
+   "s3",
+   "s4"
+  ],
+  "order_names": [
+   "Descubrimiento",
+   "Diseño",
+   "Integración",
+   "Lanzamiento"
+  ],
+  "back_from_s3": {
+   "task": "t-pagos",
+   "title": "Pasarela de pagos",
+   "from": "s3",
+   "ok": true,
+   "to": "s2",
+   "stage_name": "Diseño",
+   "message": "Pasarela de pagos moved to Diseño"
+  },
+  "forward_from_s3": {
+   "task": "t-pagos",
+   "title": "Pasarela de pagos",
+   "from": "s3",
+   "ok": true,
+   "to": "s4",
+   "stage_name": "Lanzamiento",
+   "message": "Pasarela de pagos moved to Lanzamiento"
+  },
+  "from_none": {
+   "task": "t-carga",
+   "title": "Pruebas de carga",
+   "forward": {
+    "task": "t-carga",
+    "title": "Pruebas de carga",
+    "from": null,
+    "ok": true,
+    "to": "s1",
+    "stage_name": "Descubrimiento",
+    "message": "Pruebas de carga moved to Descubrimiento"
+   },
+   "back": {
+    "task": "t-carga",
+    "title": "Pruebas de carga",
+    "from": null,
+    "ok": false,
+    "message": "This task is in no stage: < has no previous stage."
+   }
+  },
+  "ends": {
+   "first": {
+    "task": "t-entrev",
+    "title": "Entrevistas con usuarios",
+    "from": "s1",
+    "ok": false,
+    "message": "This task is already in the first stage."
+   },
+   "last": {
+    "task": "t-golive",
+    "title": "Go-live",
+    "from": "s4",
+    "ok": false,
+    "message": "This task is already in the last stage."
+   }
+  },
+  "foreign": {
+   "scope": "lens_acme",
+   "task": "t-mesa",
+   "title": "Mesa de ayuda Acme",
+   "board": "Operación",
+   "message": "Mesa de ayuda Acme lives on Operación. ↵ opens it there."
+  }
+ },
  "ruler_project_196": [
   "             today Thu Dec 17  November 2026                   ┃December                       17                            ┃January 2027               ◆                                 ┃",
   "                                 16            23            30            7             14    ╎       21            28            4             11            18            25            1"

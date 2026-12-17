@@ -10,7 +10,9 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5702, HLR-5711..5719, LLR-5711.n..5719.n, AT-5711..5719, TC-6341..6376.
+> - Ids: US-5702, HLR-5711..5717 and 5719, LLR-5711.n..5717.n and 5719.n, AT-5711..5717 and
+>   5719, TC-6341..6368 and 6372..6376 (HLR-5718, LLR-5718.n, AT-5718 and TC-6369..6371 moved to
+>   incG1 by R-E1-1).
 > - Base: `b4c8f4b` (the commission's base). Slice line numbers verified on this snapshot tree
 >   (batch 6's tree; batch 5's `models.project_tags` and lens and incG1's stages merge before
 >   this increment is built).
@@ -20,7 +22,7 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 >   `/home/javierg/github/taskboard/.venv/bin/python` from the repository root; the script forces
 >   a throwaway HOME before importing `taskboard`, imports the shipped `strip.clean_line`,
 >   `strip.STRIP_MAX_CHARS`, `strip._cut`, `dates.read_date_word`, `dates.add_workdays`,
->   `dates.Calendar`, `models.board_calendar`, `models.parse_iso`, `people._clean`, `people.fold`,
+>   `dates.Calendar`, `models.board_calendar`, `models.parse_iso`, `people.fold`,
 >   `views.GRID_MONTHS`, `views.vis` and `keymap.key_line`, and mirrors ONLY the new entry
 >   grammar, reader, selection, echo, outcomes and undo texts described below). None is typed by
 >   hand: each threshold names its `examples.json` key.
@@ -58,9 +60,9 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
   `task_id` on the entry.
 - Landing: the entry lands on the selected stage/task/entry's stage (or the fixed project/current
   stage fallback), dated today, with a non-empty unique id.
-- The people directory gains `email` (`Person.email`, cleaned, ≤ 254 characters, written only
-  when non-empty, shown as `Name <email>` for a stakeholder, never in an owner clause, never
-  sent and making no network call).
+- Stakeholders are shown as `Name <email>` with the email read through `people.Person.email`
+  as incG1 pins it (never in an owner clause, never sent, making no network call); incG1 owns
+  `people.py` and the email's storage rules.
 - Commit outcomes on batch 6's one status line through `_outcome(text, undo=True)`; one undo
   record per committed entry, reversed by `u` (including the task a `t:` created and the
   resolved/followed roadblock state derived from the entries); undo confirmation on the status
@@ -81,8 +83,9 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
   not shown in the round).
 - Sending email, mailto links, network calls, or putting the email in a team folder.
 - Any change to `taskboard/views.py`, `taskboard/modals.py`, `taskboard/models.py`,
-  `taskboard/report*.py` or `taskboard/team_sync.py`. `taskboard/keymap.py` is required for the
-  `E` row and is raised to the conductor (Questions Q1).
+  `taskboard/report*.py` or `taskboard/team_sync.py`. `taskboard/keymap.py` is owned by this
+  increment for the `E` row (R-E1-1); the increment's four source files are `entries.py` (NEW),
+  `strip.py`, `app.py` and `keymap.py`.
 
 **Definitions.**
 - *Entry*: the I-G2-1 record with fields `id`, `stage`, `kind` (`roadblock` | `note` | `task` |
@@ -156,8 +159,9 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
   (`app.py:4528`), which puts it on the status line with ` · u undo`; exact texts in
   `outcomes.*` (`outcomes.status_line` shows the rendered line).
 - *Undo confirmation*: the text passed to `_outcome(text, undo=False)`, exact in `undo.*`.
-- *Unsent email*: the `email` field of a `people.Person`; never sent (no SMTP, mailto, socket or
-  network use in the directory or entry path) and never written to the board file or team folder.
+- *Unsent email*: the `email` field of a `people.Person` as incG1 pins it; incG2 reads it for a
+  stakeholder clause and never sends it (no SMTP, mailto, socket or network use in the entry
+  path) and never writes it to the board file or team folder.
 
 TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 
@@ -265,20 +269,6 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 - **Negative control:** land the entry on the project's first stage regardless of selection, or
   create the `t:` task without `extra["stage"]` / its due → TC-6364 / TC-6367 RED.
 
-### HLR-5718 — the people directory's email (hostile values; shown, never sent)
-- **Traceability:** US-5702 · commission "the people directory gains `email` (hostile values;
-  shown, never sent)" · HLR-2501/LLR-2501.1–.2 as amended.
-- **Statement:** The system shall add an optional cleaned `email` field to each person of the
-  people directory (≤ 254 characters, one line, controls removed, written only when non-empty,
-  old files reading `""`), show it as `<Name> <email>` in a stakeholder clause, never in an
-  owner clause, and never send or transmit it.
-- **Validation:** `test` — `people.Directory.load/add/edit` and `people._clean` at layer 0; the
-  echo/commit through the pilot with a socket guard.
-- **Numeric pass threshold:** all LLR-5718.n thresholds.
-- **Acceptance test(s):** AT-5718.
-- **Negative control:** keep CR/LF/controls or over-cap text in `email`, or print the owner's
-  email in the owner clause → TC-6369 / TC-6371 RED.
-
 ### HLR-5719 — commit, outcomes, undo and a failed save
 - **Traceability:** US-5702 · commission "undo of an entry (one entry); save failure (R-E5-1)" ·
   I-G2-2 · I-S3-1 · R-E5-1.
@@ -345,14 +335,17 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 
 - **LLR-5712.1 — Ubiquitous.** The system shall compute a project's open roadblocks through
   `entries.open_roadblocks(project, today) -> tuple[Roadblock, ...]`, in stored order, one for
-  each roadblock entry with no `resolved` child, each carrying `opened`, `last_note` (the latest
+  each roadblock entry with no `resolved` child, each carrying `entry` (the roadblock `Entry`:
+  its `id`, `stage`, `text`, `owner`, `stakeholders` and the rest of I-G2-1), `opened`,
+  `last_note` (the latest
   `at` among the roadblock and its `followup` children), `next` (the `next` of the latest
   follow-up carrying one, else the roadblock's own `next`), `owner`, and `silent_days`.
   - Threshold: `open_roadblocks` for the fixture at TODAY has exactly `e4` and `e6` in that
-    order: `e4` `{opened 2026-12-09, last_note 2026-12-14, next 2026-12-15, owner maria,
-    silent_days 2}` and `e6` `{opened 2026-12-15, last_note 2026-12-16, next 2026-12-18,
-    owner luis, silent_days null}` (`open_roadblocks.e4`, `.e6`); resolved `e3` is absent from
-    the tuple; 3/3.
+    order: `e4` carries `entry` (`entry.id` `e4`, `entry.text` equal to the fixture roadblock
+    and its stakeholder `jlopez`) and `{opened 2026-12-09, last_note 2026-12-14, next
+    2026-12-15, owner maria, silent_days 2}` and `e6` carries its `entry` and `{opened
+    2026-12-15, last_note 2026-12-16, next 2026-12-18, owner luis, silent_days null}`
+    (`open_roadblocks.e4`, `.e6`); resolved `e3` is absent from the tuple; 3/3.
   - *NC:* include a resolved roadblock or ignore follow-ups for `last_note`/`next` → the tuple or
     `e4`'s row changes: RED. (TC-6345)
 - **LLR-5712.2 — Ubiquitous.** The system shall compute `Roadblock.silent_days` as
@@ -487,7 +480,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   a roadblock with no owner with `owner = None`, marked `sin responsable` in its echo and
   ` · sin responsable` in its commit outcome.
   - Threshold: `parse["b: api caída @maria next fri +jlo"].owner == "maria"`; `echo.unknown_owner`
-    `@nadie is not in the people directory.`; `echo.ambiguous_owner` `@ma matches more than one
+    `@nadie is not in the people directory — add them in People (@).`; `echo.ambiguous_owner` `@ma matches more than one
     person — type more of the name.`; `echo.many_owners` `One owner per entry — keep one @name.`;
     `echo.roadblock_no_owner_default` holds `sin responsable`; `plans.roadblock_no_owner.owner`
     null and `stored.with_no_owner`; `outcomes.roadblock_no_owner` ends ` · sin responsable`;
@@ -499,7 +492,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   accept at most `constants.stakeholders_max`, and refuse an unknown, ambiguous or over-limit
   set with `messages.stake_unknown`, `messages.stake_ambiguous` and `messages.stake_many`.
   - Threshold: `parse["b: api caída @maria next fri +jlo"].stakeholders == ["jlopez"]`;
-    `echo.unknown_stake` `+nadie is not in the people directory.`; `echo.ambiguous_stake` `+ma
+    `echo.unknown_stake` `+nadie is not in the people directory — add them in People (@).`; `echo.ambiguous_stake` `+ma
     matches more than one person — type more of the name.`; duplicate `+laura +laura` yields
     `["laura"]` once; 21 distinct stakeholders give `messages.stake_many`; 5/5.
   - *NC:* keep duplicates, accept an unknown `+` token silently, or accept the 21st stakeholder
@@ -614,40 +607,6 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     computed string; 6/6.
   - *NC:* show the owner's email in the owner clause, drop the stakeholder's email, or omit the
     ` · in <stage> (<project>)` clause → RED. (TC-6368)
-
-### 4.8 The people directory's email (HLR-5718)
-
-- **LLR-5718.1 — Ubiquitous.** The system shall give `people.Person` an `email` field defaulting
-  to `""`, read a missing/non-string/empty stored email as `""`, and write a person's `"email"`
-  key only when non-empty, so an existing directory with no emails round-trips unchanged; the
-  directory's `add` accepts an optional `email=""` and `edit` keeps the stored email when
-  `email` is omitted (`None`).
-  - Threshold: loading a `people.json` whose persons have no `email` gives `email == ""` for
-    every person and adding/editing another person writes no `"email"` key for the untouched
-    ones; `add("Ana Ruiz", email="ana@x.com")` stores `"email": "ana@x.com"` and
-    `edit(handle, name, role, note)` preserves it; 3/3.
-  - *NC:* always write `"email": ""` on every person (bytes change for a no-email directory)
-    or drop the stored email on edit → RED. (TC-6369)
-- **LLR-5718.2 — If a stored or supplied email value is not a string, holds control characters
-  or line breaks, or is longer than `constants.email_max` characters, then the system shall
-  clean it to one line** (controls removed, whitespace runs collapsed to one space, outer
-  whitespace stripped, cut to `constants.email_max`) **without raising or skipping the person.**
-  - Threshold: `email_clean`: `"ana@x.com"` unchanged; `" a@b.com\x07\r\nsecond "` →
-    `"a@b.com second"`; non-string `7` → `""`; 300 `e`s → 254 (`email_clean_len["300"]` = 254);
-    `"Ana <a@b>\nCc: x@y"` → `"Ana <a@b> Cc: x@y"`; the person is still loaded/added; 5/5.
-  - *NC:* keep the BEL/CR/LF or the 300-character value, or raise `TypeError` on a number → RED.
-    (TC-6370)
-- **LLR-5718.3 — Ubiquitous.** The system shall show a stakeholder's email only in the
-  stakeholder clause as `<Name> <email>` when non-empty (else `<Name>`), never show an email in
-  the owner clause, keep it literal in the markup-inert echo, and never send it: the directory
-  load/add/edit and the entry echo/commit paths make no email or network call.
-  - Threshold: `echo.task_with_due` holds `stakeholder Jorge López <jlopez@pagosya.mx>`;
-    `echo.note_no_email_stakeholder` holds `stakeholder Pedro Ruiz` (no `<>`);
-    `echo.roadblock_owner_mail` holds `owner María Torres` without the email; with
-    `socket.socket`/`socket.create_connection` patched to raise, a full `Directory` load/add/edit
-    and an entry echo/commit complete without calling them; 4/4.
-  - *NC:* append the owner's email to the owner clause, print `<>` for an empty email, or make a
-    socket/`smtplib`/`webbrowser` call on the entry path → RED. (TC-6371)
 
 ### 4.9 Commit, outcomes, undo and a failed save (HLR-5719)
 
@@ -782,13 +741,6 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
   its `task` entry (`stored.task` shape, `task_id == task.id`); `t: revisar contrato` echoes
   `echo.task_no_due`; note/roadblock/task echoes equal `echo.*`. Covers HLR-5717,
   LLR-5717.1–.5.
-- **AT-5718** — people email. A raw `people.json` with persons without `email` loads with
-  `email == ""` and an edit/add of another person writes no `"email"` for them; a person with
-  `"email": " a@b.com\x07\r\nsecond "` loads `a@b.com second`; a 300-character email loads 254
-  chars; `add`/`edit` clean and preserve as `email_clean`; `E`, `t: probar pagos en sandbox fri
-  +jlopez` shows the stakeholder with `jlopez@pagosya.mx`, `+pedro` shows no `<>`, the owner
-  clause shows no email; with sockets patched to raise, loading/adding/editing people and
-  echoing/committing an entry complete without calling them. Covers HLR-5718, LLR-5718.1–.3.
 - **AT-5719** — commit, status line, undo and save failure. Commit a note, a roadblock (owner
   and no owner), a follow-up with/without next, a resolution and a task: each outcome and
   rendered status line equals `outcomes.*`, no toast is created, and each commit adds one undo
@@ -804,9 +756,9 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | entries.py (NEW) | constants + `Entry`, `Roadblock` (I-G2-1) | new module: `ENTRIES_MAX` 1000, `ENTRY_FIELD_MAX` 200, `STAKEHOLDERS_MAX` 20, `ENTRY_KEYS`, `ENTRY_KINDS`, `MESSAGES` (or in strip/app re-exported), dataclasses matching I-G2-1 | LLR-5711.2, LLR-5717.3 |
+| 1 | entries.py (NEW) | constants + `Entry`, `Roadblock` (I-G2-1) | new module: `ENTRIES_MAX` 1000, `ENTRY_FIELD_MAX` 200, `STAKEHOLDERS_MAX` 20, `ENTRY_KEYS`, `ENTRY_KINDS`, `MESSAGES` (or in strip/app re-exported), dataclasses matching I-G2-1 (`Roadblock` carries `entry: Entry` per R-E1-3) | LLR-5711.2, LLR-5712.1, LLR-5717.3 |
 | 2 | entries.py | `project_entries(project)` (new) | the only reader: total on any stored value, stored order, coercion/caps (`hostile_read`) | LLR-5711.1–.4 |
-| 3 | entries.py | `open_roadblocks(project, today)` (new) | open roadblocks in stored order, derived `last_note`/`next`/`silent_days` (`open_roadblocks`, `silent_by_today`) | LLR-5712.1, LLR-5712.2 |
+| 3 | entries.py | `open_roadblocks(project, today)` (new) | open roadblocks in stored order, each carrying `entry` (the roadblock `Entry`) plus derived `last_note`/`next`/`silent_days` (`open_roadblocks`, `silent_by_today`) | LLR-5712.1, LLR-5712.2 |
 | 4 | entries.py | `stage_blocked(project, stage_id, today)` (new) | true iff an open roadblock has that stage; None/unknown false; total | LLR-5712.3 |
 | 5 | entries.py | `day_label(d)`, `mon_d(d)` (new) | fixed English weekday table + `views.GRID_MONTHS`, no `strftime` | LLR-5715.3, LLR-5717.5 |
 | 6 | entries.py | `parse_entry(text, people, today)` (new) | kind prefix/Spanish/default note; `@owner` unique folded prefix + one-owner limit; `+stakeholders` lookup/dedupe/cap; `next <day>` 2-then-1; task trailing date; text join + first-char upper; exact refusals | LLR-5714.1–.4, LLR-5715.1, LLR-5715.2 |
@@ -815,21 +767,16 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
 | 9 | strip.py | `WhenStrip.__init__` (`459–475`) | accept `kind="entry"`: placeholder `ENTRY_PLACEHOLDER`, three rows (height 3), `hint_line`, call `app._on_entry_changed` on mount/resize | LLR-5713.2, LLR-5713.3 |
 | 10 | strip.py | `WhenStrip.add_hint` / entry hint hook (`485–489`), `on_mount` (`498–512`), `on_resize` (`563–579`), `on_input_changed` (`582–586`), `on_input_submitted` (`588–593`), `action_submit` (`609–613`), `action_close` (`595–599`) | route kind `entry` to its hint (`keymap.key_line(hint.pairs)`), echo callback, submit and close; keep one strip, shared `clean_line`/`STRIP_MAX_CHARS` | LLR-5713.2–.6 |
 | 11 | strip.py | `_paint_echo` (`533–543`) | entry echo uses the same markup-inert `Text` + `_cut` to content width (`echo_cut`) | LLR-5713.3 |
-| 12 | people.py | `EMAIL_MAX = 254` (near `NAME_MAX` `31–33`), `Person.email: str = ""` (`46–51`) | new optional field, default empty | LLR-5718.1 |
-| 13 | people.py | `Directory._read` (`170–193`) | read `email` with `_clean(..., EMAIL_MAX)`, missing/non-string → `""`, never skip the person | LLR-5718.1, LLR-5718.2 |
-| 14 | people.py | `Directory._commit` (`216–236`, `asdict` at `232`) | serialize `email` only when non-empty (other fields unchanged) | LLR-5718.1 |
-| 15 | people.py | `Directory.add` (`253–266`), `Directory.edit` (`268–281`) | `add(name, role="", note="", email="")`; `edit(handle, name, role, note, email=None)` keeps stored email when `None`, cleans supplied `email`; no other rule changes | LLR-5718.1–.3 |
-| 16 | app.py | `TaskboardApp.action_entry_strip` (new, beside `action_add_task` `5625`) | open one `strip.WhenStrip(self, None, echo=..., kind="entry")` guarded like `action_due`/`action_add_task`; mount after `#viewport`; no modal | LLR-5713.2 |
-| 17 | app.py | `TaskboardApp._entry_selection` (new) + `selected_entry_id`/`selected_stage_id` init (`~2850–2870`), reset on board switch (`3169`) | build the pure selection tuple from session state in the fixed order; None defaults for incG3 | LLR-5717.1 |
-| 18 | app.py | `TaskboardApp._on_entry_changed` (new; dispatch from `_on_when_changed` `4425–4431`) | recompute `strip.echo_entry(self.board, self._entry_selection(), text, date.today())`, `widget.paint_echo(echo)`, write nothing | LLR-5713.3, HLR-5714, HLR-5715 |
-| 19 | app.py | `TaskboardApp._commit_entry` (new; dispatch from `_on_when_submitted` `4433–4454` / `action_submit`) | recompute echo; on `ok` false keep strip open/focused; on `ok` apply `EntryPlan` (`entries.py` accessors: append Entry to project `extra["entries"]`, for `task` append entry then `Board.add_task(task)`; save once), push one undo record, close strip via `_close_when_strip` (`4459`), refresh view, `_outcome(outcome, undo=True)` (`4528`); rollback on `OSError`/`PermissionError` per R-E5-1 | LLR-5717.3, LLR-5717.4, LLR-5719.1, LLR-5719.2, LLR-5719.4 |
-| 20 | app.py | `TaskboardApp.action_undo` (`4789–4958`) | new entry-record branch (`"entry"`) before the task fall-through: remove recorded entry (+ task), restore positions on failure, re-push record, save, `_outcome(undo text, undo=False)`, skip stale record without write | LLR-5719.3, LLR-5719.5 |
-| 21 | keymap.py *(outside the named 4; Questions Q1)* | `KEYMAP` (after `add_task` row `78`; batch 5's merge moves `#`/`%`) | add `Key("E", "E", "entry_strip", "Entry", primary=True, group="task")`; no other key row changes | LLR-5713.1 |
+| 12 | app.py | `TaskboardApp.action_entry_strip` (new, beside `action_add_task` `5625`) | open one `strip.WhenStrip(self, None, echo=..., kind="entry")` guarded like `action_due`/`action_add_task`; mount after `#viewport`; no modal | LLR-5713.2 |
+| 13 | app.py | `TaskboardApp._entry_selection` (new) + `selected_entry_id`/`selected_stage_id` init (`~2850–2870`), reset on board switch (`3169`) | build the pure selection tuple from session state in the fixed order; None defaults for incG3 | LLR-5717.1 |
+| 14 | app.py | `TaskboardApp._on_entry_changed` (new; dispatch from `_on_when_changed` `4425–4431`) | recompute `strip.echo_entry(self.board, self._entry_selection(), text, date.today())`, `widget.paint_echo(echo)`, write nothing | LLR-5713.3, HLR-5714, HLR-5715 |
+| 15 | app.py | `TaskboardApp._commit_entry` (new; dispatch from `_on_when_submitted` `4433–4454` / `action_submit`) | recompute echo; on `ok` false keep strip open/focused; on `ok` apply `EntryPlan` (`entries.py` accessors: append Entry to project `extra["entries"]`, for `task` append entry then `Board.add_task(task)`; save once), push one undo record, close strip via `_close_when_strip` (`4459`), refresh view, `_outcome(outcome, undo=True)` (`4528`); rollback on `OSError`/`PermissionError` per R-E5-1 | LLR-5717.3, LLR-5717.4, LLR-5719.1, LLR-5719.2, LLR-5719.4 |
+| 16 | app.py | `TaskboardApp.action_undo` (`4789–4958`) | new entry-record branch (`"entry"`) before the task fall-through: remove recorded entry (+ task), restore positions on failure, re-push record, save, `_outcome(undo text, undo=False)`, skip stale record without write | LLR-5719.3, LLR-5719.5 |
+| 17 | keymap.py | `KEYMAP` (after `add_task` row `78`; batch 5's merge moves `#`/`%`) | add `Key("E", "E", "entry_strip", "Entry", primary=True, group="task")`; no other key row changes | LLR-5713.1 |
 
-**Count:** 21 slice units in 4 named source files (`entries.py` NEW, `strip.py`, `app.py`,
-`people.py`) plus one unit in `keymap.py` required by the one-key-seat law and flagged for the
-conductor (Q1); inside the increment's budget of 4 only if `keymap.py` is granted or the row is
-landed in the batch 5/6 merge (Q1).
+**Count:** 17 slice units in 4 source files (`entries.py` NEW, `strip.py`, `app.py`,
+`keymap.py`; R-E1-1 grants `keymap.py` with the `E` row, and `people.py` left the slice for
+incG1).
 
 `entries.py` reads `models.project_stages`, `models.task_stage` (I-G1-1, landed by incG1),
 `models.project_calendar`/`board_calendar`, `models.parse_iso`, `models.strip_controls`,
@@ -837,17 +784,17 @@ landed in the batch 5/6 merge (Q1).
 `clean_line`, `STRIP_MAX_CHARS`, `Echo`, `_cut`; no second strip widget and no second cleaning
 rule. `app.py` reuses `_when_strip`, `_close_when_strip`, `_outcome`/`say_outcome`, the undo
 stack, `_label_board`/`check_action` seat guard (`2906–2945`, already blocks seat actions and
-focus traversal while `_when_strip` is set), and the `people` directory. `people.py` keeps
-`PersonForm` (in `modals.py`) untouched: it calls `add(name, role, note)` and
-`edit(handle, name, role, note)`, which preserve the new optional email (Questions Q2).
-`views.py`, `modals.py`, `models.py`, `report*.py`, `team_sync.py` are unchanged; the markup
-census must pass with the entry echo built as markup-inert `Text` and no new exemption.
+focus traversal while `_when_strip` is set), and the `people` directory (reading a person's
+email through `people.Person.email` as incG1 pins it). `keymap.py` gains only the `E` row.
+`people.py`, `views.py`, `modals.py`, `models.py`, `report*.py`, `team_sync.py` are unchanged;
+the markup census must pass with the entry echo built as markup-inert `Text` and no new
+exemption.
 
 ## 7. Counts
 
-9 HLR (HLR-5711..5719), 36 LLR, 9 AT (AT-5711..5719), 36 TC (TC-6341..6376; TC-6377..6379
-headroom); 45 requirements total; 4 named source files (NEW `entries.py`, `strip.py`, `app.py`,
-`people.py`) plus `keymap.py` flagged (Q1), 21 slice units.
+8 HLR (HLR-5711..5717 and 5719), 33 LLR (LLR-5711.n..5717.n and 5719.n), 8 AT (AT-5711..5717
+and 5719), 33 TC (TC-6341..6368 and 6372..6376; TC-6377..6379 headroom); 41 requirements total;
+4 source files (`entries.py` NEW, `strip.py`, `app.py`, `keymap.py`; R-E1-1), 17 slice units.
 
 ## 8. Windows key delivery (Textual 8.2.8, venv source)
 
@@ -880,10 +827,6 @@ layout and arrive as Unicode characters.
 
 | canon row | change | reason |
 |---|---|---|
-| HLR-2501 | the person's fields gain an optional `email` (one line, controls removed, ≤ 254 characters, written only when non-empty, missing → `""`); the directory is still never sent or pushed | commission "the people directory gains `email` (hostile values; shown, never sent)"; LLR-5718.1–.3 |
-| LLR-2501.1 | `Person(id, name, role="", note="", email="")`; `Directory._read` reads/cleans `email` leniently (missing/non-string → `""`, never skips the person) | new field; LLR-5718.1–.2 |
-| LLR-2501.2 | `Directory.add(name, role="", note="", email="")`; `Directory.edit(handle, name, role, note, email=None)` (None keeps the stored email); email cleaned with `EMAIL_MAX` 254; written only when non-empty | new field without changing the existing `PersonForm` call shape; LLR-5718.1–.2 |
-| HLR-2507 | unchanged: the directory (now including `email`) is never written to the team folder; no team push code reads `Person.email` | email is not sent or shared; LLR-5718.3 |
 | HLR-5651 / LLR-5651.2 | the key seat gains the `E` row (`entry_strip`); `d`, `w`, `W`, `delete` rows unchanged | new key; LLR-5713.1 |
 | HLR-5652 / LLR-5652.1 | the one strip surface now has three kinds (`due`, `add`, `entry`); still one strip at a time, docked above the status line/key bar, never a modal; `E` opens the `entry` kind | commission incG2; I-G2-2; LLR-5713.2 |
 | HLR-5657 / LLR-5657.1–.5 | the shared `clean_line`/`STRIP_MAX_CHARS` rule now also governs the entry kind; the non-ASCII refusal (LLR-5657.4) stays scoped to the date-word strip, while the entry kind keeps printable Unicode literally (as the add strip does, LLR-5668.5) | one cleaning rule, per-kind date vs text; LLR-5713.5 |
@@ -896,70 +839,14 @@ layout and arrive as Unicode characters.
 | HLR-5675 / HLR-5676 / LLR-401.1 | unchanged: the entry echo/hint reuse the markup-inert `Text` + `…` cut; the markup census gains the entry echo sink with no new exemption | new markup sink; LLR-5713.3 |
 
 Tests to add/re-baseline: new `tests/test_entries.py` (layer 0: reader/hostile, open roadblocks,
-silent days, stage_blocked, grammar, echo/plans, email, target selection) and
+silent days, stage_blocked, grammar, echo/plans, target selection) and
 `tests/test_entries_app.py` (ATs through the pilot, save-failure arms with
 `Board.save`/`save_atomic` monkeypatched); `tests/test_people_directory.py` /
-`tests/test_people_view.py` assertions on person fields stay green (the optional email is empty
-and omitted) and gain the email row; key-bar snapshots that pin the primary layer gain `E Entry`
-(and are regenerated from the merged batch 5/6 tree, as incS3's note requires); the README key
-table/documentation row for `E` (if the key-seat law's README test demands it) is updated in the
-implementation pass.
+`tests/test_people_view.py` are incG1's and stay untouched; key-bar snapshots that pin the
+primary layer gain `E Entry` (and are regenerated from the merged batch 5/6 tree, as incS3's
+note requires); the README key table/documentation row for `E` (if the key-seat law's README
+test demands it) is updated in the implementation pass.
 
 ## Questions for the conductor
 
-1. **Q1 — `keymap.py` is a fifth source file for `E`.** The commission names four files for
-   incG2 (`entries.py`, `strip.py`, `app.py`, `people.py`; cap 4), but `E` must be declared in
-   `taskboard/keymap.py` (`KEYMAP` is the one key seat; the app's `BINDINGS` and the key bar are
-   generated from it). Proposed answer: grant `keymap.py` to the slice (cap raised to 5 for this
-   increment) and add the one row `Key("E", "E", "entry_strip", "Entry", primary=True,
-   group="task")` after `add_task`; alternatively land that row in the batch 5/6 merge. If not
-   granted, incG2 cannot satisfy LLR-5713.1 without breaking the key-seat contract. Related:
-   the fallback for `E` is recorded as `Y` (unused letter) in §8; confirm `Y` (or name another
-   free letter) only if the manual Windows checklist finds `E` undelivered — the Textual 8.2.8
-   source says Shift+E arrives as UnicodeChar `E`.
-2. **Q2 — email in `PersonForm` or only directory storage + echo?** The commission asks for the
-   people directory's `email` but names `people.py`, not `modals.py`. Proposed answer: incG2
-   adds `Person.email`, reads/cleans/serializes it in `people.py`, lets `add`/`edit` accept it
-   while preserving existing callers, and shows it in the entry echo (`Name <email>`); the
-   `@` people view's `PersonForm` (in `modals.py`) does not gain an email field in this
-   increment (that would be a 5th file and a UI change). Email therefore arrives from
-   `people.json` (hand-edited or written by a later form); a form field is backlog. Confirm
-   whether the owner wants the form field now (then `modals.py` must be added to the cap and a
-   new requirement covers it).
-3. **Q3 — selecting a stage or entry before incG3 draws them.** incG2 has no log drawing, so no
-   key can move a selection onto a stage or an entry yet. Proposed answer: incG2 defines the
-   pure `strip.echo_entry(board, selection, text, today)` and the app selection seam
-   (`selected_entry_id`, `selected_stage_id`, both `None` and reset on board switch) that incG3's
-   view will set; AT-5716/AT-5717 set that seam to exercise follow-up/resolve/entry landing,
-   while all other keys stay as in the commission. Confirm the seam/attribute names (and that
-   incG3 reads/writes the same two attributes).
-4. **Q4 — what "every field may stay blank" allows for the text.** Proposed answer: every
-   optional field (`@owner`, `+stakeholder`, `next <day>`, a task's due) may be blank; a
-   roadblock without an owner is accepted («sin responsable»); the *text* may be blank only for
-   `resolved` (a bare `r:` resolves the selected roadblock); a blank text on roadblock/note/
-   follow-up/task shows the cue and Enter does nothing (prototype behaviour). Confirm if the
-   owner also wants a blank-text roadblock/note/follow-up accepted (with empty text), which
-   would change LLR-5714.4 and stored text handling.
-5. **Q5 — unknown/ambiguous `@` and `+` names, and repeated `@owner`.** The prototype warned
-   `not in the directory (⇥ form adds)` and dropped the token; the form is not in incG2.
-   Proposed answer: refuse in place with the exact messages `@<raw> is not in the people
-   directory.` / `@<raw> matches more than one person — type more of the name.` (and the `+`
-   pair), refuse more than one `@token` (`One owner per entry — keep one @name.`), refuse more
-   than 20 stakeholders (`Too many stakeholders — an entry takes at most 20.`), and change
-   nothing on Enter. This prevents silently losing a typed name. Confirm, or say if an unknown
-   handle should instead stay as ordinary text.
-6. **Q6 — outcomes, undo wording and the `⇥` form.** Proposed answer: commit outcomes are the
-   prototype's texts (`Logged roadblock …`, `Noted …`, `Follow-up on … [ · next …]`, `Resolved
-   …`, `Added task …`, with ` · sin responsable` on an ownerless roadblock), passed through
-   `_outcome(..., undo=True)` so the status line appends ` · u undo`; undo confirmations are
-   `Undone — the entry left <stage>.` and `Undone — the task and its entry left <stage>.` (via
-   `_outcome(..., undo=False)`); the key hint omits `⇥ form` because the entry form is not in
-   incG2 (the key-bar law: a shown key works). Confirm the wording and that the form is out of
-   this increment.
-7. **Q7 — `t:` task fields beyond the commission's sentence.** Proposed answer (from the
-   prototype): the created task has `title` the text, `project_id` the target project, `phase`
-   the board's first phase, `start_date` today, `due_date` the trailing date word (or null),
-   `extra["stage"]` the target stage, `extra["people"]` the stakeholders when any, and the
-   board's `created` stamp/history through `Board.add_task`; the `task` entry records `task_id`.
-   Confirm `start_date` today and `extra["people"]` are wanted in incG2 (they are stored, not
-   drawn until incG3).
+None.

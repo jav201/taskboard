@@ -67,10 +67,12 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 - The "no follow-up" notice at start (`app.py`'s start notice), the `R` presentation's show/hide
   entries keys and its HTML export (incG4).
 - The Plan view (`p`, PLAN-A A9/A10), templates, batch 9's metrics and every-action log.
+- A stage select in the task editor (R-E1-2: it goes to the backlog).
 - The kanban's stages, the report HTML, team sync, the mouse.
 - Anything under `taskboard/models.py`, `taskboard/entries.py`, `taskboard/modals.py`,
-  `taskboard/keymap.py`, `taskboard/people.py` — the stage and entry shapes, the strip and the
-  people directory are incG1/incG2's; this increment reads I-G1-1 and I-G2-1 only.
+  `taskboard/people.py` — the stage and entry shapes, the strip and the people directory are
+  incG1/incG2's; this increment reads I-G1-1 and I-G2-1 only and adds only the two `<`/`>`
+  stage-move rows to `keymap.py` (R-E1-2).
 - The `?` help legend (`legend_entries`) for the stage gantt: the stage gantt's pinned one-line
   legend is required (LLR-5728.2); the `?` modal stays as shipped here (recorded in §10).
 
@@ -89,11 +91,13 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   `Nov 6`); *`<wmd d>`*: three-letter weekday, space, `<md d>` (`Wed Dec 9`, `Fri Dec 18`),
   both from the shipped `views.GRID_MONTHS`/`_md` rules, never `strftime("%b")`.
 - *Staged project*: a project whose `models.project_stages(project)` (I-G1-1) is non-empty.
+- *Stage order*: a project's stages (`models.project_stages(project)`, I-G1-1) in ascending
+  `start` date; a stage whose `start` is absent or unparsable sorts after the dated ones, ties
+  keeping `project_stages` order.
 - *Display state of a stage*: `blocked` when `entries.stage_blocked(project, stage.id, today)`
   is true; else `done` when `stage.state == "done"` (I-G1-1); else `upcoming` when its start
   parses and is after TODAY; else `late` when its end parses and is before TODAY; else
-  `on track`. A stage's *plan end* is `stage.end`; its *closed* date is `stage.closed` (I-G1-1
-  as proposed in §10).
+  `on track`. A stage's *plan end* is `stage.end`; its *closed* date is `stage.closed` (I-G1-1).
 - *Stage glyphs and tones*: `done` ✓ in `done` (`#3f9c6d`); `blocked` and `late` ▲ in `over`
   (`#f43f5e`); `upcoming` ○ in `dim` (`#5b6675`); `on track` ● in the project's hue. Stage bar
   `━`/`┣`/`┫` tone: `over` while `blocked`, `reached` (`#7a828c`) when `done`, the project's
@@ -112,6 +116,10 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   empty part and its separator (`examples.json` `threads.*.*.sel_none` holds
   `+ Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx` and `+ Laura Méndez · Product
   owner · Acme · laura.mendez@acme.com`).
+- *Roadblock entry*: an open roadblock's `id`, `stage`, `text` and `stakeholders` are read from
+  its `entry` (`Roadblock.entry`, I-G2-1); its follow-up and resolution entries are the project's
+  entries whose `parent` is that id. The five derived fields (`opened`, `last_note`, `next`,
+  `owner`, `silent_days`) stay on `Roadblock`.
 - *Follow-up words* of an open roadblock (I-G2-1 `Roadblock`): when `silent_days` is not None:
   `NO FOLLOW-UP · <N>d` in bold reverse on `#f43f5e`, followed by ` was <md next>` in `over`
   (`<N>` = `silent_days`; the visible plain text is ` NO FOLLOW-UP · 2d  was Dec 15`); otherwise
@@ -140,7 +148,7 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   `▾`).
 - *Stage task order*: a stage's unarchived tasks in its project, ordered by (milestone last,
   start date or `date.max`, due date or `date.max`), stable in board order. A task whose
-  `models.task_stage(task)` (I-G1-1) is None or names no stage of its project is in no stage.
+  `models.task_stage(project, task)` (I-G1-1, R-E1-3) is None or names no stage of its project is in no stage.
 - *Fold levels* for the gantt body: 0 every task row; 1 no done stage's task rows (a done
   stage shows ` <N>▸`, N its task count); 2 only the selected stage's task rows (or, with no
   stage selected, the blocked stages' task rows; every other stage shows ` <N>▸`); 3 no task
@@ -286,12 +294,14 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   TC-6409 RED.
 
 ### HLR-5729 — selection, keys and markup safety
-- **Traceability:** US-5703 · commission Windows first, hostile input · I-G3-1.
+- **Traceability:** US-5703 · commission Windows first, hostile input · I-G3-1 · R-E1-2.
 - **Statement:** While the stage gantt is shown, the system shall move the selection over its
-  drawn rows on `↑`/`↓` and `k`/`j` without adding a key binding, draw every stored name
-  literally, and never raise on a hostile stage or entry.
+  drawn rows on `↑`/`↓` and `k`/`j`, move the selected task between its project's stages on
+  `<`/`>`, add no other key binding, draw every stored name literally, and never raise on a
+  hostile stage or entry.
 - **Validation:** `test` — the pilot at the four sizes with brackets and controls in names;
-  layer 0 hostile stage/entry values; the key seat at layer 0.
+  layer 0 hostile stage/entry values; the key seat at layer 0; the stage moves and their
+  refusals at layer 0 and through the app.
 - **Numeric pass threshold:** all LLR-5729.n thresholds.
 - **Acceptance test(s):** AT-5729.
 - **Negative control:** feed a bracketed title through a markup parser, or read a stage with no
@@ -633,7 +643,8 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
     `#` opens the batch-5 tag picker from the stage gantt and `↵` on `acme` draws the stage
     gantt of `Portal Acme` and `Soporte Acme` (1/1); `esc` clears search, then focus, then
     leaves the lens (3/3); `E` opens the entry strip (1/1); `keymap.KEYMAP` and
-    `TaskboardApp.BINDINGS` hold no new entry for the stage gantt (2/2); 11/11. (TC-6402)
+    `TaskboardApp.BINDINGS` hold no new entry for `F`, `#`, `esc` or `E` (2/2); 11/11.
+    (TC-6402)
   - *NC:* cycle `F` over the board's projects whether staged or not, or drop the lens in the
     stage gantt: a stage-less project takes the focus or `# acme` loses Soporte Acme → RED.
     (TC-6402)
@@ -766,19 +777,23 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
     selection (1/1); 9/9. (TC-6411)
   - *NC:* keep the selection on a task whose row the fold dropped, or wrap past the last row:
     the selected key is not a drawn row or ↓ past the end wraps → RED. (TC-6411)
-- **LLR-5729.2 — Ubiquitous.** The system shall add no entry to `keymap.KEYMAP` and no binding
-  to `TaskboardApp.BINDINGS` for the stage gantt, and every key the stage gantt uses — `3`
-  (the view), `#` (batch 5's lens picker), `F` (one project), `E` (incG2's entry strip),
-  `↑`/`↓`, `k`/`j`, `esc` and `↵` — shall reach the app on Windows Terminal as the shipped
-  keys do, with the palette `;` as the fallback for `#`, `F` and `E`.
-  - Threshold: layer 0: the stage gantt adds no `Key` row and no `Binding` (2/2); `#` is
+- **LLR-5729.2 — Ubiquitous.** The system shall add exactly two entries to `keymap.KEYMAP` and
+  their two generated bindings to `TaskboardApp.BINDINGS` for the stage move — `<` →
+  `stage_move(-1)` and `>` → `stage_move(1)`, gantt-scoped — and no other entry or binding for
+  the stage gantt, and every key the stage gantt uses — `3` (the view), `#` (batch 5's lens
+  picker), `F` (one project), `E` (incG2's entry strip), `↑`/`↓`, `k`/`j`, `<`/`>`, `esc` and
+  `↵` — shall reach the app on Windows Terminal as the shipped keys do, with the palette `;` as
+  the fallback for `#`, `F`, `E`, `< Stage−` and `> Stage+` (R-E1-2).
+  - Threshold: layer 0: the stage gantt adds exactly the two `Key` rows (`<`/`>`, actions
+    `stage_move(-1)`/`stage_move(1)`, views `gantt`) and their two `Binding`s (2/2); `#` is
     `tag_lens`, `F` `focus_cycle`, `E` `entry_strip`, `3` `view('gantt')` in the seat and the
-    app's bindings (4/4); the palette lists `# Tags`, `F Focus` and `E Entry` (3/3); the
-    Windows driver evidence in §9: a `KEY_EVENT`'s `UnicodeChar` feeds `XTermParser`, and
-    `_character_to_key` yields `number_sign` for `#`, `F` for `F`, `E` for `E`, `3` for `3`
-    (5/5); 14/14. (TC-6412, TC-6419)
-  - *NC:* bind a new letter/alt key for the stage gantt (e.g. `S` or `alt+s`), or drop `F`
-    from the gantt scope: the seat assertions fail → RED. (TC-6412)
+    app's bindings (4/4); the palette lists `# Tags`, `F Focus`, `E Entry`, `< Stage−` and
+    `> Stage+` (5/5); the Windows driver evidence in §9: a `KEY_EVENT`'s `UnicodeChar` feeds
+    `XTermParser`, and `_character_to_key` yields `number_sign` for `#`, `F` for `F`, `E` for
+    `E`, `3` for `3`, `less_than_sign` for `<`, `greater_than_sign` for `>` (7/7); 20/20.
+    (TC-6412, TC-6419)
+  - *NC:* bind another letter/alt key for the stage gantt (e.g. `S` or `alt+s`), drop `F` from
+    the gantt scope, or omit `<`/`>` from the seat: the seat assertions fail → RED. (TC-6412)
 - **LLR-5729.3 — Ubiquitous.** The system shall draw every project name, stage name, task
   title, entry text, stakeholder name/role/email, person name and board name literally: fit on
   the plain text first, then escape or build explicit-style `Text` pieces through the shipped
@@ -805,6 +820,31 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
     scope has no LOG row and raises nothing (1/1); 4/4. (TC-6414)
   - *NC:* call `date.fromisoformat` on the stored value without a guard: the frame raises →
     RED. (TC-6414)
+- **LLR-5729.5 — Event.** When `<` or `>` is pressed in the stage gantt with a task selected,
+  the system shall move the selected task to the previous or next stage of its project, ordered
+  by the stages' starts (from no stage, `>` puts it in the first stage and `<` refuses), refuse
+  with the exact messages `This task is in no stage: < has no previous stage.` (no stage, `<`),
+  `This task is already in the first stage.` (`<` at the first) and `This task is already in the
+  last stage.` (`>` at the last), refuse in a lens on another board's row as batch 5's R-E3-2
+  does with `<title> lives on <board name>. ↵ opens it there.`, write one undo entry restoring
+  the task's previous stage (or no stage), and report each accepted move through `_outcome` to
+  the status line as `<task title> moved to <stage name>`.
+  - Threshold: Portal Acme's stage order is `stage_move.order_names` (`s1` Descubrimiento, `s2`
+    Diseño, `s3` Integración, `s4` Lanzamiento), 1/1; `t-pagos` (`Pasarela de pagos`, in `s3`) on
+    `<` lands in `stage_move.back_from_s3.to` (`s2` Diseño) with status
+    `stage_move.back_from_s3.message` (`Pasarela de pagos moved to Diseño`) and on `>` lands in
+    `stage_move.forward_from_s3.to` (`s4` Lanzamiento), 2/2; a task in no stage on `>` lands in
+    `stage_move.from_none.forward.stage` (`s1`) and on `<` refuses with
+    `stage_move.from_none.back.message` (`This task is in no stage: < has no previous stage.`),
+    2/2; at the ends `t-entrev` on `<` and `t-golive` on `>` refuse with
+    `stage_move.ends.first.message` (`This task is already in the first stage.`) and
+    `stage_move.ends.last.message` (`This task is already in the last stage.`), 2/2; a `u`
+    after a move restores the task's previous stage (or no stage), 1/1; in `# acme`, `t-mesa`
+    (Soporte Acme, on another board) on `<` or `>` refuses with
+    `stage_move.foreign.message` (`Mesa de ayuda Acme lives on Operación. ↵ opens it there.`)
+    and writes nothing, 1/1; 9/9. (TC-6420)
+  - *NC:* let `<` from no stage clamp to the first stage, wrap `>` past the last stage, or move
+    a lens foreign row: the stage changes or no refusal message appears → RED. (TC-6420)
 
 ## 5. Acceptance tests (black-box, through keys)
 
@@ -884,11 +924,17 @@ holds the fixture's seven people with their emails. Terminal sizes are the app's
 - **AT-5729** — selection, keys and markup safety. Portal Acme focused at 196×62:
   - `↓` walks project → stages/tasks → open roadblocks and clamps; selecting e6 shows its
     thread; at 80×24 a folded-away task selection lands on its stage;
-  - `F` and `#` work in the stage gantt; no key row or binding was added; the palette still
-    lists `# Tags`, `F Focus`, `E Entry`;
+  - `F` and `#` work in the stage gantt; no key row or binding was added except the two `<`/`>`
+    stage-move rows; the palette still lists `# Tags`, `F Focus`, `E Entry`, `< Stage−` and
+    `> Stage+`;
+  - `<` and `>` move the selected task to the previous/next stage of its project in start order
+    (`t-pagos` `s3` → `s2` on `<`, → `s4` on `>`); `>` from no stage goes to `s1` while `<`
+    refuses; the first and last stages refuse with their exact messages; `u` restores the
+    previous stage; in `# acme` a Soporte Acme row refuses both keys and writes nothing; each
+    accepted move reports through `_outcome` to the status line;
   - a fixture project/stage/entry named with brackets and a control byte paints literally, and
     a stage with no dates and an entry with an unparsable date raise nothing and draw no mark.
-  - Covers HLR-5729, LLR-5729.1–.4.
+  - Covers HLR-5729, LLR-5729.1–.5.
 
 ## 6. Slice of functions to change (verified at file:line on `b4c8f4b`)
 
@@ -918,25 +964,31 @@ holds the fixture's seven people with their emails. Terminal sizes are the app's
 | 22 | app.py | `TaskboardApp.action_focus_exit` (`5586`) | in the stage gantt reset the stage selection when clearing search/focus; merge with incT3's lens-leave order (search → focus → lens) | LLR-5727.2, LLR-5729.1 |
 | 23 | app.py | incT3's `enter_lens` / `leave_lens` / `set_scope` / `action_scope_pick` (not on base; arrive with batch 5) | reset the stage selection and keys when the scope changes; compose the lens board from the batch-5 sources | LLR-5727.1, LLR-5727.2 |
 | 24 | app.py | `TaskboardApp._stage_sel_reset` (new) | new: clear/clamp the stage selection on a scope change or when its row leaves the scope | LLR-5729.1 |
+| 25 | keymap.py | `KEYMAP` (beside the `[`/`]` rows) | add exactly `Key("less_than_sign", "<", "stage_move(-1)", "Stage−", views=("gantt",), group="task")` and `Key("greater_than_sign", ">", "stage_move(1)", "Stage+", views=("gantt",), group="task")` (R-E1-2); no other row | LLR-5729.2, LLR-5729.5 |
+| 26 | app.py | `TaskboardApp.action_stage_move` (new) | new: move the selected task to the previous/next stage of its project ordered by the stages' starts (`>` from no stage to the first, `<` refuses), refuse at the ends and in a lens on another board's row with the exact messages, write one undo entry (`_snapshot`), report through `_outcome`, save; no-op with no task selected | LLR-5729.5 |
 
-**Count:** 24 slice units in 2 source files (`views.py`, `app.py`), inside the increment's
-budget of 4. Unit 23 is batch 5's code, not on the base; its scope-change hook lands with incG3
-after the merge. `views.py` reads I-G1-1 (`models.project_stages`, `models.task_stage`), I-G2-1
-(`entries.project_entries`, `entries.open_roadblocks`, `entries.stage_blocked`) and
-`lens.origin` (I-T3-1) for board provenance; it writes nothing and imports no strip/entry UI.
-`app.py` adds no key binding and no keymap row (batch 5 owns `#`/`*` and incG2 owns `E`). No
-change to `models.py`, `entries.py` (incG2), `keymap.py`, `people.py`, `modals.py`,
-`strip.py`, `views.nav_model`, `views.legend_entries` or `views.help_usage` (see §10).
+**Count:** 26 slice units in 3 source files (`views.py`, `app.py`, `keymap.py`), inside the
+increment's budget of 4 (R-E1-1, R-E1-2). Unit 23 is batch 5's code, not on the base; its
+scope-change hook lands with incG3 after the merge. `views.py` reads I-G1-1
+(`models.project_stages`, `models.task_stage(project, task)`), I-G2-1
+(`entries.project_entries`, `entries.open_roadblocks`, `entries.stage_blocked`,
+`Roadblock.entry`) and `lens.origin` (I-T3-1) for board provenance; it writes nothing and
+imports no strip/entry UI. `app.py` adds no key binding beyond the two generated from
+`keymap.py`; `keymap.py` gains only the two `<`/`>` stage-move rows (R-E1-2). No change to
+`models.py`, `entries.py` (incG2), `people.py`, `modals.py`, `strip.py`, `views.nav_model`,
+`views.legend_entries` or `views.help_usage` (see §10). The stage-gantt selection is
+`TaskboardApp.stage_sel` (the one selection, I-G3-1 view state); incG2's strip target reads it
+on the stage gantt, and `selected_task_id` is set only on task rows (R-E1-4, G3 Q5).
 `views.render_gantt`'s shipped body and `views._gantt_frame` are not rewritten: the stage
 gantt is a new path beside them, and LLR-5721.4 pins the shipped frame's bytes on a scope with
 no staged project.
 
 ## 7. Counts
 
-9 HLR (HLR-5721..5729), 34 LLR (LLR-5721.1 … LLR-5729.4), 9 AT (AT-5721..5729), 39 TC
-(TC-6381..TC-6419: one per LLR plus TC-6415 (LLR-5721.4), TC-6416 (LLR-5722.3), TC-6417
-(LLR-5724.4), TC-6418 (LLR-5728.3), TC-6419 (LLR-5729.2)); 2 source files, 24 slice units.
-Total requirements (HLR + LLR) = 43, inside the 25–45 range and below the 80 cap.
+9 HLR (HLR-5721..5729), 35 LLR (LLR-5721.1 … LLR-5729.5), 9 AT (AT-5721..5729), 40 TC
+(TC-6381..TC-6420: one per LLR plus TC-6415 (LLR-5721.4), TC-6416 (LLR-5722.3), TC-6417
+(LLR-5724.4), TC-6418 (LLR-5728.3), TC-6419 (LLR-5729.2)); 3 source files, 26 slice units.
+Total requirements (HLR + LLR) = 44, inside the 25–45 range and below the 80 cap.
 
 ## 8. Amended or superseded canon requirements
 
@@ -966,11 +1018,14 @@ evidence read in the venv: `textual/drivers/win32.py:268-286` reads each `KEY_EV
 `uChar.UnicodeChar` and feeds the decoded characters to `XTermParser`; `textual/keys.py:341-355`
 `_character_to_key` maps printable characters to key names; `KEY_TO_UNICODE_NAME` at `:219-224`.
 Verified in the venv: `_character_to_key("#") == "number_sign"`, `("F") == "F"`, `("E") ==
-"E"`, `("3") == "3"`, `("%") == "percent_sign"`.
+"E"`, `("3") == "3"`, `("%") == "percent_sign"`, `("<") == "less_than_sign"`,
+`(">") == "greater_than_sign"`.
 
 | key | Textual binding | reaches the app on Windows Terminal? evidence | fallback |
 |---|---|---|---|
 | `3` | view('gantt') (`keymap.py:67`) | **Yes.** A plain digit through `uChar.UnicodeChar` → `XTermParser`; `_character_to_key("3") == "3"`. | palette `;` → `3 Gantt` (shipped) |
+| `<` | `less_than_sign` → `stage_move(-1)` (`keymap.py`, R-E1-2) | **Yes.** On a Spanish/latam layout `<` is Shift+`,` and the console reports U+003C as the `UnicodeChar` of the comma key-down; the `dwControlKeyState and wVirtualKeyCode == 0` filter at `win32.py:273-276` drops modifier-only events, not the key event; `_character_to_key` yields `less_than_sign`. | palette `;` → `< Stage−` |
+| `>` | `greater_than_sign` → `stage_move(1)` (`keymap.py`, R-E1-2) | **Yes.** On a Spanish/latam layout `>` is Shift+`.` and the console reports U+003E as the `UnicodeChar` of the period key-down; same path; `_character_to_key` yields `greater_than_sign`. | palette `;` → `> Stage+` |
 | `#` | `number_sign` → `tag_lens` (batch 5, `ref-batch5/taskboard/keymap.py:146`) | **Yes.** On a Spanish/latam layout `#` is AltGr+3 and the console reports U+0023 as the `UnicodeChar` of the `3` key-down; the `dwControlKeyState and wVirtualKeyCode == 0` filter at `win32.py:273-276` drops modifier-only events, not the `3` event; `_character_to_key` yields `number_sign`. Same record as batch 5's §9. | palette `;` → `# Tags` |
 | `F` | `F` → `focus_cycle` (`keymap.py:147`) | **Yes.** A plain letter through `uChar.UnicodeChar`; letters pass every terminal (commission rule). | palette `;` → `F Focus` |
 | `E` | `E` → `entry_strip` (incG2, free today; added with incG2) | **Yes.** A plain letter; same `UnicodeChar` path. | palette `;` → `E Entry` |
@@ -980,82 +1035,27 @@ Verified in the venv: `_character_to_key("#") == "number_sign"`, `("F") == "F"`,
 | `↵` | `enter` (shipped details / strip submit) | **Yes.** U+000D through `UnicodeChar`; `XTermParser` maps `enter`. | none needed |
 
 On the Linux/kitty → herdr path with a latam layout the same printable characters arrive as
-UTF-8 (`#`, `F`, `E`, `3`, `k`, `j`) and the kitty protocol reports the same key names; arrows,
-`esc` and `↵` are unchanged. No new key depends on Shift/Alt. The Windows CI job
-(`windows-latest`) and the owner's manual checklist are the evidence for this record; a key
-that fails there keeps its palette/letter fallback, never removed.
+UTF-8 (`#`, `F`, `E`, `3`, `k`, `j`, `<`, `>`) and the kitty protocol reports the same key
+names; arrows, `esc` and `↵` are unchanged. `<` and `>` depend on Shift on a latam layout (the
+`,` and `.` keys); no other new key depends on Shift/Alt. The Windows CI job (`windows-latest`)
+and the owner's manual checklist are the evidence for this record; a key that fails there
+keeps its palette/letter fallback, never removed.
 
 ## 10. Questions for the conductor
 
-1. **I-G1-1 `Stage` has no closed date, but the overrun needs one.** I-G1-1 pins
-   `Stage(id, name, start, end, state)` and `state` ∈ `planned|active|done`; the commission
-   requires "an amber dashed overrun when a stage closes after its plan". Proposed answer: add
-   `closed: str | None` (ISO date, the day the stage was set `done`; None while not done) to
-   I-G1-1's `Stage`, and let `project_stages` return it leniently (absent/unparsable reads
-   None); LLR-5722.3 and the retro late-stage fact (LLR-5727.4) read it. Without it the overrun
-   and the late-stage fact cannot be required; the fallback is to drop both clauses and keep
-   the stage grey when done.
-2. **I-G2-1 `Roadblock` does not identify its entry or carry what OPEN ROADBLOCKS/THREAD
-   draw.** I-G2-1 lists `opened, last_note, next, owner, silent_days` only; the view needs the
-   roadblock's entry id, stage, text, stakeholders and its follow-up/resolution entries to draw
-   the list row, the lane and the thread. Proposed answer: `Roadblock` carries the `Entry` (or
-   its `id`, `stage`, `text`, `stakeholders`), and views reads the follow-up/resolution entries
-   from `entries.project_entries(project)` by `parent == roadblock.id`; `open_roadblocks` keeps
-   its five pinned derived fields. No other interface change.
-3. **I-G1-1 `Stage.state` vs the prototype's derived done/blocked states.** The prototype
-   derives `done` from all tasks done and `blocked` from open roadblocks; I-G1-1 pins `state` ∈
-   `planned|active|done` and derives blocked only. Proposed answer: `done` is the stored
-   `Stage.state == "done"` (incG1's editor sets it; a task finishing does not silently change
-   the stage); `blocked` is `entries.stage_blocked` and overrides `done`; `upcoming`/`late`/
-   `on track` come from the dates as in Definitions. LLR-5722.1 is written that way; if the
-   owner wants the prototype's all-tasks-done derivation, incG1 should derive `state` instead.
-4. **Late stage colour (prototype vs commission).** The prototype's `stage_tone` paints a
-   `late` stage's bar in `over` (rose); the commission's colour rule says "rose while a
-   roadblock is open, grey when done, project hue otherwise". Proposed answer: follow the
-   commission — a late stage's bar is the project's hue, its glyph `▲` and its chip date are
-   in `over`; rose is reserved for a stage with an open roadblock. LLR-5722.1/.2 state that.
-5. **Where the prototype's entry strip target and the stage selection meet.** incG2 lands
-   before incG3 and owns the `E` strip and its target ("selected stage, task or entry's
-   stage"). incG3 introduces the stage gantt's selection key (project/stage/task/roadblock)
-   over the drawn rows. Proposed answer: the app's `stage_sel` (LLR-5729.1) is the one
-   selection; incG2's `target()` reads it when the view is the stage gantt (a selected stage,
-   a task's stage, or a selected roadblock's stage), and incG3 sets the app's
-   `selected_task_id` only on task rows. If incG2 already pinned another accessor, incG3
-   adapts to that accessor and keeps the key shape. Record the chosen accessor in I-G3-1
-   (it is app view state, not a new module interface).
-6. **Narrow OPEN ROADBLOCKS rows below 180 columns (no prototype capture).** The prototype's
-   row is 134 cells wide and the captures stop at 194; at 118 and 80 it overflows the frame.
-   Proposed answer: the responsive column set of LLR-5724.4 (≥180: title 40/where 28/owner
-   8–15/since 24/follow-up 31 + last note; 100–179: 26/20/8–15/22/31; <100: no where/no last
-   note, 22/19 without ` was`, title fills the rest), with the owner column widened to 15 when
-   any open roadblock has no owner. `examples.json` records the exact fixture rows at 118 and
-   80. The alternative is to clip the 134-cell wide row at the frame edge, which loses `NO
-   FOLLOW-UP` at 80 (rejected).
-7. **The prototype drops rows when the frame overflows at 80×24 (`* every board`).** The
-   prototype's `render` slices `lines[:h-1]`, losing AHEAD and two roadblock rows at 80×24 for
-   `* every board`. Proposed answer: never drop a section; at the chosen fold (4) the full
-   frame is kept (24 rows before the legend against a 21-row frame) and the shipped viewport
-   scrolls, every line width-exact (LLR-5728.3). The alternative is a defined truncation with
-   `+N more` lines; the owner's captures show no such mark, so scrolling is proposed.
-8. **Sort order among followed open roadblocks and the THREAD fallback.** The prototype's
-   `follow_state` `ok` sort key is `-days_until_next`, which puts the furthest next follow-up
-   first. Proposed answer (Definitions, LLR-5724.1/LLR-5726.1): silent roadblocks first by
-   descending `silent_days`, then followed ones by ascending days to next follow-up (nearest
-   first); the fixture has one followed open roadblock so the examples do not distinguish the
-   two. Confirm if the prototype's order should stand.
-9. **The old prototype's `_board_mark` condition in the merged lens.** The prototype draws `▌`
+1. **The old prototype's `_board_mark` condition in the merged lens.** The prototype draws `▌`
    when `scope_tag is not None` (any lens) or the project's board differs from the open
    board's. Proposed answer: keep that rule, reading board identity through `lens.origin`
    (I-T3-1): mark every project row of a lens (tag or `every board`), and in a non-lens scope
    only a project not on the open board; no mark for a focused project (LLR-5727.1).
-10. **`?` help legend for the stage gantt.** `legend_entries("gantt")`/`help_usage("gantt")`
+2. **`?` help legend for the stage gantt.** `legend_entries("gantt")`/`help_usage("gantt")`
     still describe the shipped gantt (project span, echo, milestone lane), not the stage
     gantt's vocabulary; the stage gantt has its own pinned one-line legend (LLR-5728.2).
     Proposed answer: leave `?` help as shipped in incG3 (no views.legend_entries change) and
     hand the stage-gantt `?` legend to incG4 or the backlog; the pinned legend is the
     requirement's legend. Confirm whether the conductor wants it in incG3 instead (it would
     add slice unit `views.legend_entries`/`help_usage` and a stage-mode branch).
-11. **A single-project scope with stage-less entries.** I-G2-1 allows `Entry.stage = None` and
+3. **A single-project scope with stage-less entries.** I-G2-1 allows `Entry.stage = None` and
     an unknown stage id; the prototype's single-project LOG band draws only entries whose
     stage is a stage of the project (they still count nowhere in the LOG; multi-project rows
     count all entries). Proposed answer: keep that — an entry with no/unknown stage is not in
