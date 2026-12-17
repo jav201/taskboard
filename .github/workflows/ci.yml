@@ -24,7 +24,10 @@ on:
 
 jobs:
   suite:
-    runs-on: ubuntu-latest
+    # Windows first (the owner, 2026-12-17: «la prioridad por ahora es windows»). The app is
+    # used on Windows Terminal as much as on Linux; the suite runs on both so a Windows-only
+    # break (paths, clipboard, key names, file locking) shows up on the push, not on his machine.
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +36,7 @@ jobs:
         # install at all. The floor is now 3.12 and this matrix is what keeps
         # the two honest with each other.
         python-version: ["3.12"]
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - uses: actions/checkout@v4
