@@ -1,0 +1,274 @@
+mutant-run: 54 mutants from the planned E1 negative controls
+worktree: /home/javierg/github/taskboard-wt/t3-mut
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch HOME: /home/javierg/.hermes/cache/scratch/e4-incT3-mut-YRLsi2/home
+per-mutant timeout: 300 s
+
+HLR-5621_NC_ignore-hash [TC-5981]: KILLED (exit 1) target -k TC_5981 tests/test_lens_app.py
+    FAILED tests/test_lens_app.py::test_TC_5981_hash_opens_picker_in_kanban_and_gantt_and_guards
+    FAILED tests/test_lens_app.py::test_TC_5981_initial_cursor_follows_the_lens_and_rows
+    2 failed, 43 deselected in 1.83s
+
+HLR-5622_NC_no-prefix-on-copies [TC-5989]: KILLED (exit 1) target -k TC_5989 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5989_prefixed_ids_project_id_and_dependency_remap
+    1 failed, 17 deselected in 0.52s
+
+HLR-5623_NC_open-phases-only [TC-5992]: KILLED (exit 1) target -k TC_5992 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5992_merged_phases_and_last_phase_mapping
+    1 failed, 17 deselected in 0.46s
+
+HLR-5624_NC_foreign-phase-moves [TC-5994]: KILLED (exit 1) target -k TC_5994 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5994_foreign_row_refuses_all_thirteen_keys_and_clips_title
+    1 failed, 44 deselected in 1.90s
+
+HLR-5625_NC_serialized-lens [TC-6017]: KILLED (exit 1) target -k TC_6017 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6017_lens_board_delegates_path_serialized_save_and_save_atomic
+    1 failed, 17 deselected in 0.50s
+
+HLR-5626_NC_keep-lens-on-jump [TC-6000]: KILLED (exit 1) target -k TC_6000 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6000_enter_on_a_foreign_row_opens_it_on_its_board
+    1 failed, 44 deselected in 1.58s
+
+HLR-5627_NC_marks-stays-number-sign [TC-6003]: KILLED (exit 1) target -k TC_6003 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6003_keymap_seats_palette_strings_and_bars
+    1 failed, 17 deselected in 0.47s
+
+HLR-5628_NC_cache-picker-rows [TC-6007]: KILLED (exit 1) target -k TC_6007 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6007_hash_reads_other_boards_again - A...
+    1 failed, 44 deselected in 1.44s
+
+HLR-5629_NC_permission-propagates [TC-6013]: KILLED (exit 1) target -k TC_6013 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6013_permission_error_from_injected_reader_is_unreadable
+    1 failed, 1 passed, 16 deselected in 0.53s
+
+LLR-5621.1_NC_initial-cursor-zero [TC-5981]: KILLED (exit 1) target -k TC_5981 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5981_initial_cursor_follows_the_lens_and_rows
+    1 failed, 1 passed, 43 deselected in 3.38s
+
+LLR-5621.2_NC_drop-head-subtitle [TC-5982]: KILLED (exit 1) target -k TC_5982 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5982_picker_head_and_key_line_are_painted
+    1 failed, 44 deselected in 1.20s
+
+LLR-5621.3_NC_every-board-last [TC-5983]: SURVIVED (exit 0) target -k TC_5983 tests/test_lens_app.py
+    .                                                                        [100%]
+    1 passed, 44 deselected in 2.31s
+
+LLR-5621.4_NC_wrap-past-last [TC-5984]: KILLED (exit 1) target -k TC_5984 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5984_cursor_moves_clamps_and_marks_only_the_cursor_row
+    1 failed, 44 deselected in 1.51s
+
+LLR-5621.5_NC_enter-returns-none [TC-5985]: KILLED (exit 1) target -k TC_5985 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5985_enter_returns_choice_and_composes_the_two_lenses
+    1 failed, 44 deselected in 1.37s
+
+LLR-5621.6_NC_esc-chooses [TC-5986]: KILLED (exit 1) target -k TC_5986 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5986_esc_cancels_and_writes_nothing - ...
+    1 failed, 44 deselected in 1.27s
+
+LLR-5621.7_NC_no-clip-row [TC-6018]: KILLED (exit 1) target -k TC_6018 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6018_width_cases_clip_many_rows_and_scroll_body
+    1 failed, 44 deselected in 1.79s
+
+LLR-5622.1_NC_registry-order [TC-5987]: KILLED (exit 1) target -k TC_5987 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5987_compose_puts_the_open_board_first_and_keeps_orders
+    1 failed, 17 deselected in 0.45s
+
+LLR-5622.2_NC_copy-open-board [TC-5988]: KILLED (exit 1) target -k TC_5988 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5988_open_objects_are_real_foreign_objects_are_copies
+    1 failed, 17 deselected in 0.46s
+
+LLR-5622.3_NC_unprefixed-copy-ids [TC-5989]: KILLED (exit 1) target -k TC_5989 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5989_prefixed_ids_project_id_and_dependency_remap
+    1 failed, 17 deselected in 0.47s
+
+LLR-5622.4_NC_every-task-in-star [TC-5990]: KILLED (exit 1) target -k TC_5990 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5990_tasks_follow_projects_and_archived_state
+    1 failed, 17 deselected in 0.45s
+
+LLR-5622.5_NC_no-recompose [TC-5991]: KILLED (exit 1) target -k TC_5991 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5991_edit_saved_in_lens_recomposes_and_moves_selection
+    1 failed, 44 deselected in 1.88s
+
+LLR-5622.6_NC_drop-unlisted [TC-6024]: KILLED (exit 1) target -k TC_6024 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6024_unlisted_open_board_is_prepended_and_unprefixed
+    1 failed, 17 deselected in 0.46s
+
+LLR-5623.1_NC_open-phases-only [TC-5992]: KILLED (exit 1) target -k TC_5992 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5992_merged_phases_and_last_phase_mapping
+    1 failed, 17 deselected in 0.45s
+
+LLR-5623.2_NC_label-not-lens-tuple [TC-5993]: KILLED (exit 1) target -k TC_5993 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5993_lens_label_and_kanban_gantt_heads_name_the_tag
+    1 failed, 44 deselected in 1.39s
+
+LLR-5623.3_NC_label-overwritten [TC-6019]: KILLED (exit 1) target -k TC_6019 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6019_label_board_keeps_lens_label_and_directories
+    1 failed, 44 deselected in 2.11s
+
+LLR-5624.1_NC_foreign-phase-moves [TC-5994]: KILLED (exit 1) target -k TC_5994 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5994_foreign_row_refuses_all_thirteen_keys_and_clips_title
+    1 failed, 44 deselected in 1.84s
+
+LLR-5624.2_NC_phase-to-sentinel [TC-5995]: KILLED (exit 1) target -k TC_5995 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5995_own_row_edit_keys_apply_to_dev_only
+    1 failed, 44 deselected in 3.92s
+
+LLR-5624.3_NC_editor-reads-lens [TC-5996]: KILLED (exit 1) target -k TC_5996 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5996_editor_reads_open_board_projects_phases_people_marks
+    1 failed, 44 deselected in 1.77s
+
+LLR-5624.4_NC_link-picker-opens [TC-5997]: KILLED (exit 1) target -k TC_5997 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5997_link_refused_in_kanban_and_gantt
+    1 failed, 44 deselected in 1.73s
+
+LLR-5624.5_NC_move-flow-opens [TC-6020]: KILLED (exit 1) target -k TC_6020 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows
+    1 failed, 44 deselected in 2.27s
+
+LLR-5624.6_NC_undo-not-saved [TC-6021]: KILLED (exit 1) target -k TC_6021 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6021_undo_restores_only_open_board_entry_in_lens
+    1 failed, 44 deselected in 1.79s
+
+LLR-5625.1_NC_prefixed-original-id [TC-5998]: KILLED (exit 1) target -k TC_5998 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_5998_origin_for_open_foreign_and_outside
+    1 failed, 17 deselected in 0.47s
+
+LLR-5625.2_NC_save-each-source [TC-5999]: KILLED (exit 1) target -k TC_5999 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_5999_nothing_writes_another_boards_file_in_a_session
+    1 failed, 44 deselected in 7.79s
+
+LLR-5625.3_NC_serialized-lens [TC-6017]: KILLED (exit 1) target -k TC_6017 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6017_lens_board_delegates_path_serialized_save_and_save_atomic
+    1 failed, 17 deselected in 0.46s
+
+LLR-5626.1_NC_keep-lens-on-jump [TC-6000]: KILLED (exit 1) target -k TC_6000 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6000_enter_on_a_foreign_row_opens_it_on_its_board
+    1 failed, 44 deselected in 1.54s
+
+LLR-5626.2_NC_esc-leaves-lens-first [TC-6001]: KILLED (exit 1) target -k TC_6001 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6001_esc_clears_search_then_focus_then_the_lens
+    1 failed, 44 deselected in 1.57s
+
+LLR-5626.3_NC_foreign-selection-kept [TC-6002]: KILLED (exit 1) target -k TC_6002 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6002_leaving_restores_open_board_and_previous_selection
+    1 failed, 44 deselected in 1.56s
+
+LLR-5626.4_NC_prev-selection-overwritten [TC-6022]: KILLED (exit 1) target -k TC_6022 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6022_reentry_keeps_home_and_prev_selection_empty_lens_none
+    1 failed, 44 deselected in 1.95s
+
+LLR-5626.5_NC_leave-before-check [TC-6025]: KILLED (exit 1) target -k TC_6025 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6025_jump_failure_keeps_lens_and_names_the_target
+    1 failed, 44 deselected in 1.59s
+
+LLR-5627.1_NC_marks-stays-number-sign [TC-6003]: KILLED (exit 1) target -k TC_6003 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6003_keymap_seats_palette_strings_and_bars
+    1 failed, 17 deselected in 0.48s
+
+LLR-5627.2_NC_close-on-hash-only [TC-6004]: KILLED (exit 1) target -k TC_6004 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6004_percent_opens_and_closes_marks_manager_and_hash_is_inert
+    1 failed, 44 deselected in 0.67s
+
+LLR-5627.3_NC_mount-input [TC-6005]: KILLED (exit 1) target -k TC_6005 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6005_tag_picker_binds_only_the_four_priority_keys_and_no_input
+    1 failed, 17 deselected in 0.48s
+
+LLR-5627.4_NC_palette-hides-tag-lens [TC-6006]: KILLED (exit 1) target -k TC_6006 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6006_layer0_palette_commands_list_both_for_kanban_and_gantt
+    1 failed, 17 deselected in 0.46s
+
+LLR-5628.1_NC_cache-picker-rows [TC-6007]: KILLED (exit 1) target -k TC_6007 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6007_hash_reads_other_boards_again - A...
+    1 failed, 44 deselected in 1.42s
+
+LLR-5628.2_NC_compose-cached-sources [TC-6008]: KILLED (exit 1) target -k TC_6008 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6008_enter_rereads_and_lens_is_a_snapshot
+    1 failed, 44 deselected in 1.31s
+
+LLR-5628.3_NC_drop-lens-on-switch [TC-6009]: KILLED (exit 1) target -k TC_6009 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6009_switch_views_leaves_lens_setup_stages_open_board
+    1 failed, 44 deselected in 1.50s
+
+LLR-5628.4_NC_home-card-reads-lens [TC-6010]: KILLED (exit 1) target -k TC_6010 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6010_home_open_card_reads_the_open_board_not_the_lens
+    1 failed, 44 deselected in 1.53s
+
+LLR-5628.5_NC_same-board-keeps-lens [TC-6011]: KILLED (exit 1) target -k TC_6011 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6011_home_open_drops_lens_and_rollback_restores_it
+    1 failed, 44 deselected in 2.77s
+
+LLR-5628.6_NC_sync-reads-lens [TC-6023]: KILLED (exit 1) target -k TC_6023 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6023_team_sync_and_report_use_the_real_open_board
+    1 failed, 44 deselected in 1.49s
+
+LLR-5629.1_NC_no-notice-producer [TC-6012]: KILLED (exit 1) target -k TC_6012 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6012_missing_board_state_rows_notice_and_lens
+    1 failed, 17 deselected in 0.47s
+
+LLR-5629.2_NC_permission-propagates [TC-6013]: KILLED (exit 1) target -k TC_6013 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6013_permission_error_from_injected_reader_is_unreadable
+    1 failed, 1 passed, 16 deselected in 0.48s
+
+LLR-5629.3_NC_direct-tags [TC-6014]: KILLED (exit 1) target -k TC_6014 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6014_hostile_stored_tags_read_as_no_tags_and_never_raise
+    1 failed, 17 deselected in 0.47s
+
+LLR-5629.4_NC_resolve-path [TC-6015]: KILLED (exit 1) target -k TC_6015 tests/test_lens.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens.py::test_TC_6015_reader_seam_receives_the_registry_path_verbatim
+    1 failed, 17 deselected in 0.47s
+
+LLR-5629.5_NC_markup-notice [TC-6016]: KILLED (exit 1) target -k TC_6016 tests/test_lens_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6016_brackets_are_painted_and_notified_literally
+    1 failed, 44 deselected in 1.50s
