@@ -323,6 +323,8 @@ async def test_TC_1605_a_new_task_starts_shown(tmp_path):
                 break
             await pilot.pause()
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         for _ in range(3):
             await pilot.pause()
         scr = app.screen

@@ -311,6 +311,8 @@ async def test_TC_605_the_editor_box_applies_after_the_dates(tmp_path, arm):
             assert sum("milestone: the start follows the due" in x for x in _toasts(app)) == 1
         else:
             await pilot.press("a")
+            await pilot.pause()
+            await pilot.press("tab")
             for _ in range(3):
                 await pilot.pause()
             scr = app.screen

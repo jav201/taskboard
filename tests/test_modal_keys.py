@@ -367,14 +367,14 @@ async def test_TC_2407_every_button_has_its_key(home, name):
 # --------------------------------------------------------------------------- #
 @pytest.mark.parametrize("size", [(118, 30), (80, 24)])
 async def test_AT_2407_alt_s_saves_and_letters_type(home, size):
-    """AT-2407 (US-2404): `a`, `Draft s`, `alt+s` saves a task titled `Draft s` (the
-    `s` typed, never a save); `e`, `alt+d` opens its calendar; `p`, `Site`, `alt+s`
-    saves a project; the editor's last row names every button's key."""
+    """AT-2407 (US-2404): `a`, `⇥`, `Draft s`, `alt+s` saves a task titled `Draft s`
+    (the `s` typed, never a save); `e`, `alt+d` opens its calendar; `p`, `Site`,
+    `alt+s` saves a project; the editor's last row names every button's key."""
     w, h = size
     app = TaskboardApp(board_path=home / "board.json")
     async with app.run_test(size=size) as pilot:
         await pilot.pause()
-        await _press(pilot, "a")
+        await _press(pilot, "a", "tab")
         assert isinstance(app.screen, modals.TaskModal)
         last = (await _screen(pilot, w, h)).splitlines()[h - 1]
         if (w, h) == (80, 24):

@@ -102,7 +102,9 @@ async def test_ctrl_e_inserts_the_glyph_at_the_cursor(tmp_path):
     Enter — and the TITLE FIELD holds the glyph."""
     app = app_on(tmp_path)
     async with app.run_test(size=(120, 40)) as pilot:
-        await pilot.press("a")                      # new-task modal
+        await pilot.press("a")                      # new-task strip
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         modal = app.screen
         assert isinstance(modal, TaskModal)
@@ -126,6 +128,8 @@ async def test_escaping_the_picker_inserts_nothing(tmp_path):
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         title = app.screen.query_one("#f-title")
         title.focus()
         await pilot.pause()
@@ -143,6 +147,8 @@ async def test_ctrl_e_without_a_text_field_focused_does_not_crash(tmp_path):
     app = app_on(tmp_path)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-project").focus()   # a Select, not a text field
         await pilot.pause()
@@ -165,6 +171,8 @@ async def test_the_picker_says_when_it_is_showing_only_some(tmp_path):
     app = app_on(tmp_path)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title").focus()
         await pilot.pause()
@@ -206,6 +214,9 @@ async def test_both_editors_say_the_key_exists(tmp_path):
         for key, screen_type in (("a", TaskModal), ("p", ProjectModal)):
             await pilot.press(key)
             await pilot.pause()
+            if key == "a":                        # the add strip opens first
+                await pilot.press("tab")
+                await pilot.pause()
             assert isinstance(app.screen, screen_type)
             title = str(app.screen.query_one(".modal-title").content)
             assert "ctrl+e" in title, f"{screen_type.__name__} hides the key: {title!r}"

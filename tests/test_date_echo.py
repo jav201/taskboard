@@ -126,7 +126,9 @@ async def _open_task(pilot, app) -> None:
     await _boot(pilot)
     await pilot.press("a")
     await pilot.pause()
-    assert type(app.screen).__name__ == "TaskModal", "`a` did not open the task dialog"
+    await pilot.press("tab")
+    await pilot.pause()
+    assert type(app.screen).__name__ == "TaskModal", "`a`, `⇥` did not open the task dialog"
 
 
 async def _open_task_edit(pilot, app, task_id: str) -> None:
