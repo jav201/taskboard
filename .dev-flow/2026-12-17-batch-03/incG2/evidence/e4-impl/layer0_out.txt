@@ -1,0 +1,181 @@
+HELD      TC-6342 order
+HELD      TC-6342 e4 entry
+HELD      TC-6342 Entry fields
+HELD      TC-6342 stored.roadblock
+HELD      TC-6342 stored.with_no_owner
+HELD      TC-6342 stored.note
+HELD      TC-6342 stored.task
+HELD      TC-6342 stored.followup
+HELD      TC-6342 stored.resolved
+HELD      TC-6343 not_a_list
+HELD      TC-6343 non_dicts
+HELD      TC-6343 bad_kind
+HELD      TC-6343 bad_at
+HELD      TC-6343 no_id
+HELD      TC-6343 duplicate_id
+HELD      TC-6343 over_max_len
+HELD      TC-6343 at_max_len
+HELD      TC-6343 none_project_len
+HELD      TC-6343 non_project_len
+HELD      TC-6344 hostile_fields
+HELD      TC-6344 hostile_fields_text_len
+HELD      TC-6345 open ids
+HELD      TC-6345 open_roadblocks.e4
+HELD      TC-6345 types.e4
+HELD      TC-6345 open_roadblocks.e6
+HELD      TC-6345 types.e6
+HELD      TC-6346 silent_by_today.e4.2026-12-14
+HELD      TC-6346 silent_by_today.e4.2026-12-15
+HELD      TC-6346 silent_by_today.e4.2026-12-16
+HELD      TC-6346 silent_by_today.e4.2026-12-17
+HELD      TC-6346 silent_by_today.e6.2026-12-17
+HELD      TC-6346 silent_by_today.e6.2026-12-18
+HELD      TC-6346 silent_by_today.e6.2026-12-19
+HELD      TC-6346 silent_after_due_followed
+HELD      TC-6347 stage_blocked.s1
+HELD      TC-6347 stage_blocked.s2
+HELD      TC-6347 stage_blocked.s3
+HELD      TC-6347 stage_blocked.s4
+HELD      TC-6347 stage_blocked.sx
+HELD      TC-6347 stage_blocked.None
+HELD      TC-6347 ghost.open_roadblocks
+HELD      TC-6347 ghost.stage_blocked_s3
+HELD      TC-6360 day_label.2026-12-09
+HELD      TC-6360 day_label.2026-12-15
+HELD      TC-6360 day_label.2026-12-17
+HELD      TC-6360 day_label.2026-12-18
+HELD      TC-6360 day_label.2026-12-21
+HELD      TC-6360 day_label.2026-12-22
+HELD      TC-6368 labels.2026-12-09.mon_d
+HELD      TC-6368 labels.2026-12-15.mon_d
+HELD      TC-6368 labels.2026-12-17.mon_d
+HELD      TC-6368 labels.2026-12-18.mon_d
+HELD      TC-6368 labels.2026-12-21.mon_d
+HELD      TC-6368 labels.2026-12-22.mon_d
+HELD      today_label
+HELD      TC-6354..6356 parse['el proveedor no entrega la API']
+HELD      TC-6354..6356 parse['b: api caída @maria next fri +jlo']
+HELD      TC-6354..6356 parse['bloqueo: api caída @maria']
+HELD      TC-6354..6356 parse['nota: acme pide facturación']
+HELD      TC-6354..6356 parse['tarea: revisar contrato']
+HELD      TC-6354..6356 parse['resuelto: servidor de QA reinstalado']
+HELD      TC-6354..6356 parse['resolve: servidor de QA reinstalado']
+HELD      TC-6354..6356 parse['x: no es tipo']
+HELD      TC-6354..6356 parse['t: probar pagos en sandbox fri +jlopez']
+HELD      TC-6354..6356 parse['t: revisar contrato']
+HELD      TC-6354..6356 parse['t: mañana']
+HELD      TC-6354..6356 parse['t: llamar jan 11']
+HELD      TC-6354..6356 parse['t: llamar 9999-12-31']
+HELD      TC-6354..6356 parse['b: con next no fecha @maria']
+HELD      TC-6354..6356 parse['b: con next fri']
+HELD      TC-6354..6356 parse['b: next 2026-12-20 y listo']
+HELD      TC-6354..6356 parse['r:']
+HELD      TC-6354..6356 parse['  b:  api   caída  ']
+HELD      TC-6354..6356 parse['B: mayúscula']
+HELD      TC-6354..6356 parse['n: ácido']
+HELD      TC-6354..6356 parse['n: texto next']
+HELD      TC-6359 duplicate +laura
+HELD      TC-6359 21 stakeholders
+HELD      TC-6352 clean.crlf
+HELD      TC-6352 clean.control
+HELD      TC-6352 clean.tabs
+HELD      TC-6352 clean.unicode
+HELD      TC-6352 clean.long_len
+HELD      TC-6352 clean.long_tail
+HELD      TC-6364 current_stage.2026-11-01
+HELD      TC-6364 current_stage.2026-11-20
+HELD      TC-6364 current_stage.2026-12-05
+HELD      TC-6364 current_stage.2026-12-17
+HELD      TC-6364 current_stage.2026-12-31
+HELD      TC-6364 current_stage.2027-02-01
+HELD      TC-6364/6365 targets.project
+HELD      TC-6364/6365 targets.stage_s2
+HELD      TC-6364/6365 targets.entry_e5
+HELD      TC-6364/6365 targets.entry_e4
+HELD      TC-6364/6365 targets.task_t_sso
+HELD      TC-6364/6365 targets.none
+HELD      TC-6364/6365 targets.unknown_stage
+HELD      TC-6364/6365 targets.task_no_stage
+HELD      TC-6364/6365 targets.task_ghost_stage
+HELD      TC-6364/6365 targets.foreign_entry
+HELD      TC-6379 ghost.target_e6
+HELD      echo.roadblock_owner_mail
+HELD      echo.roadblock_no_owner_default
+HELD      echo.note
+HELD      echo.note_no_email_stakeholder
+HELD      echo.task_with_due
+HELD      echo.task_no_due
+HELD      echo.followup_next
+HELD      echo.followup_no_next
+HELD      echo.followup_followed
+HELD      echo.resolve_stays_blocked
+HELD      echo.resolve_blank_stays_blocked
+HELD      echo.resolve_no_roadblock
+HELD      echo.no_target
+HELD      echo.state_only_cue
+HELD      echo.partial_cue
+HELD      echo.unknown_owner
+HELD      echo.ambiguous_owner
+HELD      echo.many_owners
+HELD      echo.unknown_stake
+HELD      echo.ambiguous_stake
+HELD      echo.resolve_with_stake
+HELD      echo.empty_no_target
+HELD      echo.resolve_none_multi
+HELD      echo.resolve_no_roadblock_e3
+HELD      echo.resolve_no_roadblock_e5
+HELD      echo.b: alone
+HELD      echo.resolve_no_roadblock_none_single
+HELD      echo.empty_single_cue
+HELD      TC-6360 echo.roadblock_default_with_holiday
+HELD      TC-6360 holiday plan next
+HELD      TC-6362 echo.resolve_back_on_track
+HELD      TC-6378 commit_hostile.at_max_echo
+HELD      TC-6378 999 accepted
+HELD      TC-6379 ghost.followup_echo
+HELD      TC-6379 ghost.resolve_echo
+HELD      TC-6379 ghost.roadblock_refused
+HELD      TC-6379 ghost.note_on_task_entry_refused
+HELD      TC-6379 ghost.followup_plan
+HELD      TC-6379 ghost.resolve_plan
+HELD      plans.roadblock_owner (no due)
+HELD      plans.roadblock_owner
+HELD      plans.roadblock_no_owner (no due)
+HELD      plans.roadblock_no_owner
+HELD      plans.note_s2 (no due)
+HELD      plans.note_s2
+HELD      plans.followup (no due)
+HELD      plans.followup
+HELD      plans.followup_no_next (no due)
+HELD      plans.followup_no_next
+HELD      plans.resolved (no due)
+HELD      plans.resolved
+HELD      plans.resolved_blank (no due)
+HELD      plans.resolved_blank
+HELD      plans.task
+HELD      TC-6350 echo_cut.full_len
+HELD      TC-6350 echo_cut.cut_194
+HELD      TC-6350 echo_cut.cut_194_len
+HELD      TC-6350 echo_cut.cut_80
+HELD      TC-6350 echo_cut.cut_80_len
+HELD      TC-6373 outcomes.roadblock_owner
+HELD      TC-6373 outcomes.roadblock_no_owner
+HELD      TC-6373 outcomes.note
+HELD      TC-6373 outcomes.followup_next
+HELD      TC-6373 outcomes.followup_no_next
+HELD      TC-6373 outcomes.resolved
+HELD      TC-6373 outcomes.task
+HELD      hint.pairs
+HELD      TC-6350 hint.plain_194
+HELD      TC-6350 hint.plain_118
+HELD      TC-6350 hint.plain_80
+HELD      placeholder
+HELD      cue
+HELD      messages
+HELD      constants
+HELD      TC-6348 one E row
+HELD      TC-6348 key_row
+HELD      TC-6348 after add_task
+HELD      TC-6348 key_token in primary bar
+
+179/179 held
