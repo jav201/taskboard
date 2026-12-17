@@ -846,6 +846,13 @@
    "message": "Link works on one board — esc leaves the lens first."
   },
   {
+   "keys": "I",
+   "show": "I",
+   "action": "templates",
+   "verb": "Templates",
+   "message": "Templates works on one board — esc leaves the lens first."
+  },
+  {
    "keys": "K,shift+up",
    "show": "K",
    "action": "project_move(-1)",
@@ -860,7 +867,7 @@
    "message": "Project order works on one board — esc leaves the lens first."
   }
  ],
- "board_wide_count": 9,
+ "board_wide_count": 10,
  "board_wide_refusal": {
   "title": "# acme",
   "every_title": "every board",
@@ -872,6 +879,7 @@
    "X": "Purge done works on one board — esc leaves the lens first.",
    "O": "Move to board works on one board — esc leaves the lens first.",
    "L": "Link works on one board — esc leaves the lens first.",
+   "I": "Templates works on one board — esc leaves the lens first.",
    "K,shift+up": "Project order works on one board — esc leaves the lens first.",
    "J,shift+down": "Project order works on one board — esc leaves the lens first."
   }

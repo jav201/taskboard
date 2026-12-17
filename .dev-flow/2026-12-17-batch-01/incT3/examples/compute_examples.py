@@ -534,6 +534,7 @@ BOARD_WIDE = [
     {"keys": "X", "show": "X", "action": "purge_done", "verb": "Purge done"},
     {"keys": "O", "show": "O", "action": "task_move_board", "verb": "Move to board"},
     {"keys": "L", "show": "L", "action": "link", "verb": "Link"},
+    {"keys": "I", "show": "I", "action": "templates", "verb": "Templates"},
     {"keys": "K,shift+up", "show": "K", "action": "project_move(-1)", "verb": "Project order"},
     {"keys": "J,shift+down", "show": "J", "action": "project_move(1)", "verb": "Project order"},
 ]
@@ -541,7 +542,7 @@ for row in BOARD_WIDE:
     row["message"] = board_wide_message(row["verb"])
 BOARD_WIDE_ACTIONS = {k.action for k in km.KEYMAP}
 for row in BOARD_WIDE:
-    if row["keys"] in ("a", "p", "P", "f", "X", "O", "L"):
+    if row["keys"] in ("a", "p", "P", "f", "X", "O", "L", "I"):
         assert row["action"] in BOARD_WIDE_ACTIONS, row["action"]
 
 # ---- missing / unreadable naming --------------------------------------------

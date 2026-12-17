@@ -397,6 +397,47 @@ def test_TC_6017_lens_board_delegates_path_serialized_save_and_save_atomic(tmp_p
 
 
 # =========================================================================== #
+# HLR-5624 / LLR-5624.8 — the link writer refuses a foreign predecessor (TC-6027)
+# =========================================================================== #
+async def test_TC_6027_link_writer_refuses_foreign_predecessor_in_a_lens(tmp_path):
+    """TC-6027 (LLR-5624.8): while a lens is on, `link_tasks` refuses a
+    predecessor that is not a task of the open board (a foreign copy with a
+    `<entry id>:` id) with `board_wide_refusal.messages["L"]` (title `# acme`,
+    markup off), changes no `depends_on`, writes no file and leaves every
+    board byte-identical."""
+    from lens_fixture import app_three
+    app, built = app_three(tmp_path / "writer")
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await pilot.pause()
+        if type(app.screen).__name__ == "BoardsHome":
+            await pilot.press("escape")
+            await pilot.pause()
+        await pilot.press("4")
+        await pilot.pause()
+        app.enter_lens("acme")
+        await pilot.pause()
+        lens = app.board
+        waiter = _task(lens, "t-sso")
+        foreign = _task(lens, "com:t-renov")
+        assert waiter is not None and foreign is not None
+        files_before = {k: Path(p).read_bytes() for k, p in built["paths"].items()}
+        before = len(app._notifications)
+        assert app.link_tasks(waiter, foreign) is False
+        await pilot.pause()
+        notes = [(str(n.message), n.title, n.markup)
+                 for n in list(app._notifications)[before:]]
+        want = EXAMPLES["board_wide_refusal"]["messages"]["L"]
+        assert any(msg == want
+                   and ntitle == EXAMPLES["board_wide_refusal"]["title"]
+                   and markup is False for msg, ntitle, markup in notes), notes
+        assert waiter.depends_on == []
+        assert {k: Path(p).read_bytes() for k, p in built["paths"].items()} == files_before
+        dev_data = json.loads(built["paths"]["dev"].read_text(encoding="utf-8"))
+        assert all("com:" not in str(t.get("depends_on", []))
+                   for t in dev_data["tasks"])
+
+
+# =========================================================================== #
 # HLR-5627 / LLR-5627.1, LLR-5627.3 — the key seat and picker bindings
 # (TC-6003, TC-6005)
 # =========================================================================== #

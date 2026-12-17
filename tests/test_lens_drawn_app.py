@@ -541,6 +541,85 @@ async def test_AT_5636_x_exports_the_lens_deck(tmp_path):
         assert hostile["project"] in html.unescape(page_h)
 
 
+async def test_TC_6067_presentation_curation_refuses_in_a_lens(tmp_path):
+    """TC-6067 (LLR-5635.5): in a presentation opened on a lens, hide
+    (`space`), show all (`a`), the hidden picker (`u`) and reorder
+    (`K`/`J`/`shift+up`/`shift+down`) refuse with the lens message (title
+    `# acme`, markup off), open no picker, write nothing and change no
+    `show_in_present`/`present_rank`; the views and `x` export still work."""
+    app, built = app_three(tmp_path / "present-curate")
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _enter_board(pilot, app, "4")
+        await _pick_tag(pilot, app, "acme", PROBES)
+        await _select(app, pilot, "t-sso")
+        await _press(pilot, "R")
+        assert type(app.screen).__name__ == "PresentScreen"
+        scr = _present_screen(app)
+        files_before = {k: Path(p).read_bytes() for k, p in built["paths"].items()}
+
+        def snap():
+            return (
+                [p.id for p in app.board.projects],
+                [(p.id, p.show_in_present, p.present_rank)
+                 for p in app.board.projects],
+                [(t.id, t.show_in_present) for t in app.board.tasks],
+            )
+
+        state_before = snap()
+        title = "# acme"
+
+        async def refused(key: str, verb: str):
+            before = len(app._notifications)
+            await _press(pilot, key)
+            notes = _notes_since(app, before)
+            want = f"{verb} works on one board — esc leaves the lens first."
+            assert any(msg == want and ntitle == title and markup is False
+                       for msg, ntitle, markup in notes), (key, notes)
+            assert type(app.screen).__name__ == "PresentScreen", key
+            assert not any(type(s).__name__ == "PresentHiddenPicker"
+                           for s in app.screen_stack), key
+            assert snap() == state_before, key
+            assert {k: Path(p).read_bytes()
+                    for k, p in built["paths"].items()} == files_before, key
+
+        for key, verb in (("space", "Hide"), ("a", "Show all"),
+                          ("u", "Hidden list")):
+            await refused(key, verb)
+
+        await _press(pilot, "3")
+        assert scr._all()
+        for key, verb in (("space", "Hide"), ("a", "Show all"),
+                          ("u", "Hidden list"),
+                          ("K", "Presentation order"),
+                          ("J", "Presentation order"),
+                          ("shift+up", "Presentation order"),
+                          ("shift+down", "Presentation order")):
+            await refused(key, verb)
+
+        # views and the export still work
+        await _press(pilot, "1")
+        assert _present_screen(app)._view == 0
+        await _press(pilot, "2")
+        assert _present_screen(app)._view == 1
+        await _press(pilot, "3")
+        assert _present_screen(app)._view == 2
+        await _press(pilot, "tab")
+        assert _present_screen(app)._view == 0
+        await _press(pilot, "shift+tab")
+        assert _present_screen(app)._view == 2
+        await _press(pilot, "x")
+        await _settle(pilot)
+        folder = Path(built["paths"]["dev"]).parent / "reports"
+        out = folder / EXAMPLES["present_headers"]["file_view3"]
+        assert out.exists()
+        page = out.read_text(encoding="utf-8")
+        assert hashlib.sha256(page.encode("utf-8")).hexdigest() == \
+            EXAMPLES["deck"]["sha256_view3"]
+        assert {k: Path(p).read_bytes()
+                for k, p in built["paths"].items() if k != "dev"} == \
+            {k: v for k, v in files_before.items() if k != "dev"}
+
+
 async def test_AT_5637_no_lens_goldens_and_origin_probe(tmp_path):
     """AT-5637: with no lens open the shipped golden files' recorded SHA-256
     values and counts are unchanged (68/68); on a composed lens board every
