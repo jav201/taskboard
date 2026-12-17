@@ -1,7 +1,7 @@
 # Batch end — 2026-12-11-batch-02 (variant A, batch 4: the capture pad, round 2)
 
-**Status: built and validated; waiting for the owner's decision.** Branch `feat/ux-a-batch4-pad`.
-Not pushed.
+**Status: closed; the owner approved push and merge to main (2026-12-17).** Branch
+`feat/ux-a-batch4-pad`.
 
 ## Increments
 
@@ -89,4 +89,12 @@ trace_check: 5 US, 197 active requirements (0 withdrawn), checks run: US, CASE, 
 
 ## Owner decision
 
-Pending (the review page `review.html`).
+`evidence/owner-verdict.json`. The owner did not export `review.html`'s form. He gave this batch's
+decision in item 6 of the next round's form (`prototypes/tags/round.html`, round
+`2026-12-17-tags-round-1`), after the message «continue with the next batch»:
+- **Push and merge: push the branch and merge to main.**
+- **Owner note, verbatim:** «Recuerda que la prioridad por ahora es windows.»
+- **Not answered one by one:** incD1-incD5, `add to:` first, and the echo in the key line. They
+  are taken as accepted with the batch, because the push and merge were approved.
+- **Windows manual checklist** (`review.html`, 6 steps): **not run yet.** It is still owed on his
+  Windows machine.
