@@ -43,3 +43,9 @@ An increment may PROPOSE a change in its E1/E2 output; it never changes an inter
 - `views` reads I-G1-1 and I-G2-1 only.
 - Scope comes from the app's view state: the open board, the batch-5 lens (`lens.origin`) or one
   focused project.
+
+## Amendments after E1 (00-e1-rulings.md)
+- I-G1-1 + R-E1-3: `Stage(id, name, start, end, state, closed)`; `task_stage(project, task)`.
+- I-G2-1 + R-E1-3: `Roadblock(entry, opened, last_note, next, owner, silent_days)`.
+- R-E1-1: the people directory's `email` belongs to incG1 (`people.py` + the `@` form).
+- R-E1-2: `<`/`>` (stage move) belong to incG3 (`keymap.py` + `app.py`).
