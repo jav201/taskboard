@@ -386,7 +386,8 @@ async def test_AT_5604_team_json_project_tags(frozen):
         expected = {
             "Shared": ", ".join(expected_shared),
             "Second": ", ".join(hostile_seven["tags"]),
-            "Existing": "old",
+            # The shipped sync copies the name from team.json; the tags stay old.
+            "Synced Existing": "old",
         }
         for name, prefill in expected.items():
             idx = [p.name for p in app.board.projects].index(name)

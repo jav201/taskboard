@@ -113,10 +113,11 @@ def test_TC_5901_stored_shape_and_round_trip(tmp_path):
     saved2 = json.loads(path2.read_text(encoding="utf-8"))["projects"][0]
     assert not any(key in saved2 for key in with_tags)
 
-    path3 = _write_raw_board(tmp_path / "roundtrip.json",
-                             [{"id": "p3", "name": "Alpha", "color": "sky",
-                               "status": "on_track"}])
+    path3 = tmp_path / "roundtrip.json"
+    Board([Project.from_dict({"id": "p3", "name": "Alpha", "color": "sky",
+                              "status": "on_track"})], [], path3).save()
     before = path3.read_bytes()
+    assert b'"tags"' not in before
     Board.load(path3).save()
     assert path3.read_bytes() == before
 
