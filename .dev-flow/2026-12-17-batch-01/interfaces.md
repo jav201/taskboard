@@ -36,3 +36,12 @@ An increment may PROPOSE a change here in its E1/E2 output; it never changes an 
 
 ## I-T4-1 · drawing (incT4)
 - `views` reads `lens.origin` only; no other module learns about board chips.
+
+## Amendments after E1 (00-e1-rulings.md)
+- I-T3-1 + R-E1-7: the lens label is `("<word> · <B> boards · <P> projects", "lens")`, `<word>` =
+  `# <tag>` or `every board`.
+- I-T3-1 + R-E1-8: `LensBoard.path` is the open board's path; `save`, `save_atomic` and
+  `_serialized` delegate to the open board.
+- I-T3-1 + R-E1-4: phases — each board's last phase maps to the open board's last phase; others by
+  name, unknown names before the open board's last phase.
+- I-T3-2 + R-E1-5: the lens lives in the kanban and the gantt (and `R`); any other view leaves it.

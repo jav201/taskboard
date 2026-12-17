@@ -1,0 +1,668 @@
+{
+ "today_note": "Fixture mirrors prototypes/tags/common.py (2026-12-17).",
+ "phases": [
+  "Backlog",
+  "Next",
+  "Doing",
+  "Review",
+  "Done"
+ ],
+ "picker": {
+  "title": "Filter by tag",
+  "subtitle": "every board, one view",
+  "head": "Filter by tag · every board, one view",
+  "keys_line": "↑↓ move · ↵ filter · esc cancel · tags are set in the project form (P → e)",
+  "rows_open_dev": [
+   {
+    "tag": null,
+    "boards": [
+     "Desarrollo",
+     "Comercial",
+     "Operación"
+    ],
+    "projects": 10,
+    "open": 22
+   },
+   {
+    "tag": "acme",
+    "boards": [
+     "Desarrollo",
+     "Comercial",
+     "Operación"
+    ],
+    "projects": 3,
+    "open": 10
+   },
+   {
+    "tag": "globex",
+    "boards": [
+     "Comercial",
+     "Operación"
+    ],
+    "projects": 2,
+    "open": 3
+   },
+   {
+    "tag": "lanzamiento",
+    "boards": [
+     "Desarrollo",
+     "Comercial"
+    ],
+    "projects": 2,
+    "open": 5
+   }
+  ],
+  "lines_open_dev": [
+   {
+    "tag": null,
+    "line": "  * every board   10 projects · 22 open   ▌Desarrollo  ▌Comercial  ▌Operación"
+   },
+   {
+    "tag": "acme",
+    "line": "▶ # acme           3 projects · 10 open   ▌Desarrollo  ▌Comercial  ▌Operación"
+   },
+   {
+    "tag": "globex",
+    "line": "  # globex         2 projects ·  3 open   ▌Comercial  ▌Operación"
+   },
+   {
+    "tag": "lanzamiento",
+    "line": "  # lanzamiento    2 projects ·  5 open   ▌Desarrollo  ▌Comercial"
+   }
+  ],
+  "rows_open_ops": [
+   {
+    "tag": null,
+    "boards": [
+     "Operación",
+     "Desarrollo",
+     "Comercial"
+    ],
+    "projects": 10,
+    "open": 22
+   },
+   {
+    "tag": "acme",
+    "boards": [
+     "Operación",
+     "Desarrollo",
+     "Comercial"
+    ],
+    "projects": 3,
+    "open": 10
+   },
+   {
+    "tag": "globex",
+    "boards": [
+     "Operación",
+     "Comercial"
+    ],
+    "projects": 2,
+    "open": 3
+   },
+   {
+    "tag": "lanzamiento",
+    "boards": [
+     "Desarrollo",
+     "Comercial"
+    ],
+    "projects": 2,
+    "open": 5
+   }
+  ],
+  "lines_open_ops": [
+   {
+    "tag": null,
+    "line": "  * every board   10 projects · 22 open   ▌Operación  ▌Desarrollo  ▌Comercial"
+   },
+   {
+    "tag": "acme",
+    "line": "▶ # acme           3 projects · 10 open   ▌Operación  ▌Desarrollo  ▌Comercial"
+   },
+   {
+    "tag": "globex",
+    "line": "  # globex         2 projects ·  3 open   ▌Operación  ▌Comercial"
+   },
+   {
+    "tag": "lanzamiento",
+    "line": "  # lanzamiento    2 projects ·  5 open   ▌Desarrollo  ▌Comercial"
+   }
+  ],
+  "initial_cursor": {
+   "no_lens": 1,
+   "current_acme": 1,
+   "current_every": 0,
+   "current_globex": 2,
+   "no_tags": 0
+  },
+  "no_tag_rows": [
+   {
+    "tag": null,
+    "boards": [
+     "No tags"
+    ],
+    "projects": 1,
+    "open": 1
+   }
+  ],
+  "no_tag_lines": [
+   "▶ * every board    1 project ·  1 open   ▌No tags"
+  ]
+ },
+ "lenses": {
+  "acme": {
+   "tag": "acme",
+   "label": "# acme · 3 boards · 3 projects",
+   "label_colour": "lens",
+   "board_count": 3,
+   "boards": [
+    "dev",
+    "com",
+    "ops"
+   ],
+   "project_count": 3,
+   "task_count": 11,
+   "project_ids": [
+    "p-portal",
+    "com:c-acme",
+    "ops:o-acme"
+   ],
+   "task_ids": [
+    "t-sso",
+    "t-carga",
+    "t-metricas",
+    "t-pdf",
+    "t-mockups",
+    "com:t-renov",
+    "com:t-anexo",
+    "com:t-firma",
+    "ops:t-mesa",
+    "ops:t-manual",
+    "ops:t-capac"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  },
+  "acme_open_ops": {
+   "tag": "acme",
+   "label": "# acme · 3 boards · 3 projects",
+   "label_colour": "lens",
+   "board_count": 3,
+   "boards": [
+    "ops",
+    "dev",
+    "com"
+   ],
+   "project_count": 3,
+   "task_count": 11,
+   "project_ids": [
+    "o-acme",
+    "dev:p-portal",
+    "com:c-acme"
+   ],
+   "task_ids": [
+    "t-mesa",
+    "t-manual",
+    "t-capac",
+    "dev:t-sso",
+    "dev:t-carga",
+    "dev:t-metricas",
+    "dev:t-pdf",
+    "dev:t-mockups",
+    "com:t-renov",
+    "com:t-anexo",
+    "com:t-firma"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  },
+  "every": {
+   "tag": null,
+   "label": "every board · 3 boards · 10 projects",
+   "label_colour": "lens",
+   "board_count": 3,
+   "boards": [
+    "dev",
+    "com",
+    "ops"
+   ],
+   "project_count": 10,
+   "task_count": 23,
+   "project_ids": [
+    "p-portal",
+    "p-app",
+    "p-ingest",
+    "p-infra",
+    "com:c-acme",
+    "com:c-q1",
+    "com:c-globex",
+    "ops:o-acme",
+    "ops:o-globex",
+    "ops:o-guardias"
+   ],
+   "task_ids": [
+    "t-sso",
+    "t-carga",
+    "t-metricas",
+    "t-pdf",
+    "t-mockups",
+    "t-inicio",
+    "t-push",
+    "t-tiendas",
+    "t-nocturno",
+    "t-reindex",
+    "t-k8s",
+    "com:t-renov",
+    "com:t-anexo",
+    "com:t-firma",
+    "com:t-landing",
+    "com:t-emails",
+    "com:t-cotiz",
+    "com:t-demo",
+    "ops:t-mesa",
+    "ops:t-manual",
+    "ops:t-capac",
+    "ops:t-kickoff",
+    "ops:t-rol"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  },
+  "lanzamiento": {
+   "tag": "lanzamiento",
+   "label": "# lanzamiento · 2 boards · 2 projects",
+   "label_colour": "lens",
+   "board_count": 2,
+   "boards": [
+    "dev",
+    "com"
+   ],
+   "project_count": 2,
+   "task_count": 5,
+   "project_ids": [
+    "p-app",
+    "com:c-q1"
+   ],
+   "task_ids": [
+    "t-inicio",
+    "t-push",
+    "t-tiendas",
+    "com:t-landing",
+    "com:t-emails"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  },
+  "globex": {
+   "tag": "globex",
+   "label": "# globex · 2 boards · 2 projects",
+   "label_colour": "lens",
+   "board_count": 2,
+   "boards": [
+    "com",
+    "ops"
+   ],
+   "project_count": 2,
+   "task_count": 3,
+   "project_ids": [
+    "com:c-globex",
+    "ops:o-globex"
+   ],
+   "task_ids": [
+    "com:t-cotiz",
+    "com:t-demo",
+    "ops:t-kickoff"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  },
+  "solo": {
+   "tag": "acme",
+   "label": "# acme · 1 board · 1 project",
+   "label_colour": "lens",
+   "board_count": 1,
+   "boards": [
+    "solo"
+   ],
+   "project_count": 1,
+   "task_count": 1,
+   "project_ids": [
+    "p1"
+   ],
+   "task_ids": [
+    "t1"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  },
+  "archived": {
+   "tag": "acme",
+   "label": "# acme · 1 board · 1 project",
+   "label_colour": "lens",
+   "board_count": 1,
+   "boards": [
+    "arch"
+   ],
+   "project_count": 1,
+   "task_count": 1,
+   "project_ids": [
+    "p1"
+   ],
+   "task_ids": [
+    "t1"
+   ],
+   "phases": [
+    "Backlog",
+    "Next",
+    "Doing",
+    "Review",
+    "Done"
+   ]
+  }
+ },
+ "remapped_dep": {
+  "task": "com:t-anexo",
+  "depends_on": [
+   "com:t-renov"
+  ]
+ },
+ "recompose": {
+  "before": [
+   "p-portal",
+   "p-app",
+   "p-ingest",
+   "p-infra"
+  ],
+  "after_swap": [
+   "p-app",
+   "p-portal",
+   "p-ingest",
+   "p-infra"
+  ]
+ },
+ "freshness": {
+  "before": {
+   "projects": 3,
+   "open": 10
+  },
+  "after_tag_acme": {
+   "projects": 4,
+   "open": 12,
+   "lens_label": "# acme · 3 boards · 4 projects",
+   "lens_projects": [
+    "p-portal",
+    "com:c-acme",
+    "com:c-q1",
+    "ops:o-acme"
+   ]
+  },
+  "after_second_change": {
+   "projects": 5,
+   "open": 13,
+   "lens_label": "# acme · 3 boards · 5 projects",
+   "lens_projects": [
+    "p-portal",
+    "com:c-acme",
+    "com:c-q1",
+    "ops:o-acme",
+    "ops:o-guardias"
+   ]
+  }
+ },
+ "tag_rows_archived": [
+  {
+   "tag": null,
+   "boards": [
+    "Archivo"
+   ],
+   "projects": 1,
+   "open": 1
+  },
+  {
+   "tag": "acme",
+   "boards": [
+    "Archivo"
+   ],
+   "projects": 1,
+   "open": 1
+  }
+ ],
+ "origins": {
+  "open_project": {
+   "board_id": "dev",
+   "board_name": "Desarrollo",
+   "board_colour": "sky",
+   "own": true,
+   "original_id": "p-portal"
+  },
+  "foreign_project": {
+   "board_id": "com",
+   "board_name": "Comercial",
+   "board_colour": "lime",
+   "own": false,
+   "original_id": "c-acme"
+  },
+  "foreign_task": {
+   "board_id": "ops",
+   "board_name": "Operación",
+   "board_colour": "violet",
+   "own": false,
+   "original_id": "t-mesa"
+  },
+  "open_task": {
+   "board_id": "dev",
+   "board_name": "Desarrollo",
+   "board_colour": "sky",
+   "own": true,
+   "original_id": "t-sso"
+  },
+  "outside": null
+ },
+ "phase_merge": {
+  "open": [
+   "Backlog",
+   "Next",
+   "Doing",
+   "Review",
+   "Done"
+  ],
+  "others": [
+   [
+    "Backlog",
+    "Doing",
+    "Shipped"
+   ],
+   [
+    "Idea",
+    "Doing",
+    "Done"
+   ]
+  ],
+  "merged": [
+   "Backlog",
+   "Next",
+   "Doing",
+   "Review",
+   "Shipped",
+   "Idea",
+   "Done"
+  ]
+ },
+ "refusal": {
+  "title": "Mesa de ayuda Acme",
+  "board": "Operación",
+  "text": "Mesa de ayuda Acme lives on Operación. ↵ opens it there.",
+  "brackets_text": "[x] Mesa lives on [Ops]. ↵ opens it there."
+ },
+ "edit_keys": [
+  {
+   "keys": "e",
+   "show": "e",
+   "action": "edit",
+   "base": true
+  },
+  {
+   "keys": "d,delete",
+   "show": "d",
+   "action": "delete",
+   "base": true
+  },
+  {
+   "keys": "[",
+   "show": "[",
+   "action": "phase_move(-1)",
+   "base": true
+  },
+  {
+   "keys": "]",
+   "show": "]",
+   "action": "phase_move(1)",
+   "base": true
+  },
+  {
+   "keys": "!",
+   "show": "!",
+   "action": "prio_cycle",
+   "base": true
+  },
+  {
+   "keys": "b",
+   "show": "b",
+   "action": "toggle_blocked",
+   "base": true
+  },
+  {
+   "keys": "+,=",
+   "show": "+",
+   "action": "due_bump(1)",
+   "base": true
+  },
+  {
+   "keys": "-",
+   "show": "-",
+   "action": "due_bump(-1)",
+   "base": true
+  },
+  {
+   "keys": "x",
+   "show": "x",
+   "action": "archive",
+   "base": true
+  },
+  {
+   "keys": "t",
+   "show": "t",
+   "action": "pin_toggle",
+   "base": true
+  },
+  {
+   "keys": "T",
+   "show": "T",
+   "action": "project_pin_toggle",
+   "base": true
+  },
+  {
+   "keys": "M",
+   "show": "M",
+   "action": "milestone_toggle",
+   "base": true
+  },
+  {
+   "keys": "L",
+   "show": "L",
+   "action": "link",
+   "base": true
+  },
+  {
+   "keys": "O",
+   "show": "O",
+   "action": "task_move_board",
+   "base": true
+  },
+  {
+   "keys": "m",
+   "show": "m",
+   "action": "cascade_mode",
+   "base": true
+  },
+  {
+   "keys": "K,shift+up",
+   "show": "K",
+   "action": "project_move(-1)",
+   "base": false
+  },
+  {
+   "keys": "J,shift+down",
+   "show": "J",
+   "action": "project_move(1)",
+   "base": false
+  }
+ ],
+ "edit_key_count": 17,
+ "missing": "Operación: file missing",
+ "unreadable": "Operación: file unreadable",
+ "hostile_tags": [
+  {
+   "stored": 7,
+   "tags": [],
+   "row_count": 1
+  },
+  {
+   "stored": "acme",
+   "tags": [],
+   "row_count": 1
+  },
+  {
+   "stored": null,
+   "tags": [],
+   "row_count": 1
+  },
+  {
+   "stored": {},
+   "tags": [],
+   "row_count": 1
+  }
+ ],
+ "palette": {
+  "tag_lens": "# Tags",
+  "marks_manager": "% Milestone classes",
+  "tag_lens_views": [
+   "kanban",
+   "gantt"
+  ]
+ },
+ "jump": {
+  "board_id": "ops",
+  "task_id": "t-mesa"
+ }
+}
