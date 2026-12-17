@@ -5,7 +5,7 @@ Mirrors the rules this increment requires (the shipped tree has no stages yet):
 * the stored shape: a project's `stages` list of stage objects
   `{id, name, start, end, state}` and a task's `stage` string, both written only
   when there is something to write; a board with none keeps its bytes;
-* `models.project_stages(project)` / `models.task_stage(task[, project])`, the
+* `models.project_stages(project)` / `models.task_stage(project, task)`, the
   one readers, total on any stored value: non-list, non-object entries, bad
   ids, duplicate ids, count cap, control characters, long strings, dates read
   through the shipped `models.parse_iso` and normalised to ISO, an end before a
@@ -28,6 +28,7 @@ project interpreter:
 HOME is forced to a throwaway folder before any `taskboard` import; the
 clipboard is never touched and nothing under `taskboard/` is edited.
 """
+import dataclasses
 import json
 import os
 import re
@@ -42,8 +43,9 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 
 from rich.cells import cell_len                          # noqa: E402
+from rich.text import Text                               # noqa: E402
 
-from taskboard import dates, keymap, modals, models      # noqa: E402
+from taskboard import dates, keymap, modals, models, people  # noqa: E402
 
 TODAY = date(2026, 12, 17)                               # a Thursday
 assert TODAY.weekday() == 3, "TODAY must be a Thursday"
@@ -136,10 +138,28 @@ def normalise_task_stage(value):
     return normalise_stage_id(value)
 
 
+# E3-G1-8: the readers' rejection set — None or a scalar/container is no
+# project/task; any other object reads its attribute, else the legacy extra
+# seat only when the attribute is absent.
+REJECTED = (str, int, float, bool, list, tuple, dict)
+
+
+def project_stages_of(project):
+    """`models.project_stages(project)` (I-G1-1, E3-G1-8)."""
+    if project is None or isinstance(project, REJECTED):
+        return ()
+    if hasattr(project, "stages"):
+        raw = project.stages
+    else:
+        extra = getattr(project, "extra", None)
+        raw = extra.get("stages") if isinstance(extra, dict) else None
+    return normalise_stages(raw)
+
+
 def task_stage_of(project, task):
     """`models.task_stage(project, task)` per R-E1-3: project first; legacy extra
     only when the `stage` attribute is absent; membership checked when `project` is given."""
-    if task is None or isinstance(task, (str, int, float, bool, list, tuple, dict)):
+    if task is None or isinstance(task, REJECTED):
         return None
     if hasattr(task, "stage"):
         raw = task.stage
@@ -150,7 +170,7 @@ def task_stage_of(project, task):
     if sid is None:
         return None
     if project is not None:
-        stages = normalise_stages(getattr(project, "stages", None))
+        stages = project_stages_of(project)
         if sid not in {s["id"] for s in stages}:
             return None
     return sid
@@ -377,6 +397,85 @@ o["task_stage"] = {
     "stage_id_max": STAGE_ID_MAX,
 }
 
+
+# --- E3-G1-1 / R-E3-2: the field is the one store; a save writes the field only
+def task_record(task):
+    """Mirror of `Board._to_dict` for a task's stage: the field written only when
+    set, the other `extra` keys merged, a raw `extra["stage"]` never written."""
+    d = {"id": task.id, "title": task.title}
+    if task.stage is not None:
+        d["stage"] = task.stage
+    for k, v in task.extra.items():
+        if k != "stage":
+            d.setdefault(k, v)
+    return d
+
+
+def task_reload(d):
+    """Mirror of `Task.from_dict` for the stage key (`normalise_stage_id`)."""
+    return _Obj(id=d["id"], title=d["title"], stage=normalise_stage_id(d.get("stage")),
+                extra={k: v for k, v in d.items() if k not in ("id", "title", "stage")})
+
+
+_portal = _Obj(stages=PORTAL_STAGES)
+_field_task = _Obj(id="t9", title="Probar pagos", stage="s3", extra={"people": ["ana.ruiz"]})
+_extra_task = _Obj(id="t8", title="Probar login", stage=None, extra={"stage": "s3"})
+o["task_stage"]["field_writer"] = {
+    "before": task_stage_of(_portal, _field_task),
+    "stored": task_record(_field_task),
+    "after_reload": task_stage_of(_portal, task_reload(task_record(_field_task))),
+}
+o["task_stage"]["extra_writer"] = {
+    "before": task_stage_of(_portal, _extra_task),
+    "stored": task_record(_extra_task),
+    "after_reload": task_stage_of(_portal, task_reload(task_record(_extra_task))),
+}
+assert o["task_stage"]["field_writer"]["before"] == "s3"
+assert o["task_stage"]["field_writer"]["after_reload"] == "s3"
+assert o["task_stage"]["extra_writer"]["before"] is None
+assert "stage" not in o["task_stage"]["extra_writer"]["stored"]
+assert o["task_stage"]["extra_writer"]["after_reload"] is None
+
+# --- E3-G1-8: project_stages' rejection set ----------------------------------
+o["project_stages_read"] = {
+    "rejected": [t.__name__ for t in REJECTED],
+    "none": list(project_stages_of(None)),
+    "dict": list(project_stages_of({})),
+    "int": list(project_stages_of(7)),
+    "with_stages": list(project_stages_of(_Obj(stages=PORTAL_STAGES, extra={}))),
+    "legacy_no_attribute": list(project_stages_of(_LegacyNoAttr({"stages": PORTAL_STAGES}))),
+    "field_empty_legacy_present": list(project_stages_of(
+        _Obj(stages=[], extra={"stages": PORTAL_STAGES}))),
+}
+assert o["project_stages_read"]["legacy_no_attribute"] == PORTAL_STAGES
+assert o["project_stages_read"]["field_empty_legacy_present"] == []
+
+# --- E3-G1-2: the new fields are appended after every shipped field ----------
+_task_shipped = [f.name for f in dataclasses.fields(models.Task)]
+_project_shipped = [f.name for f in dataclasses.fields(models.Project)]
+_TaskG1 = dataclasses.make_dataclass(
+    "TaskG1", [("stage", "str | None", dataclasses.field(default=None))], bases=(models.Task,))
+_ProjectG1 = dataclasses.make_dataclass(
+    "ProjectG1", [("stages", list, dataclasses.field(default_factory=list))],
+    bases=(models.Project,))
+_probe = _TaskG1("multi", None, "Backlog", "high")
+_nc_order = _task_shipped[:_task_shipped.index("phase") + 1] + ["stage"] + \
+    _task_shipped[_task_shipped.index("phase") + 1:]
+o["fields"] = {
+    "task_shipped_last": _task_shipped[-1],
+    "task_proposed_last": [f.name for f in dataclasses.fields(_TaskG1)][-1],
+    "task_shipped_fourth": _task_shipped[3],
+    "project_shipped_last": _project_shipped[-1],
+    "project_proposed_last": [f.name for f in dataclasses.fields(_ProjectG1)][-1],
+    "positional_probe": {"call": 'Task("multi", None, "Backlog", "high")',
+                         "priority": _probe.priority, "stage": _probe.stage},
+    "nc_after_phase_fourth": _nc_order[3],
+    "project_positional_stages": _ProjectG1("Portal", "violet").stages,
+}
+assert o["fields"]["task_proposed_last"] == "stage"
+assert o["fields"]["positional_probe"]["priority"] == "high"
+assert o["fields"]["nc_after_phase_fourth"] == "stage"
+
 # --- the project form's stage editor ----------------------------------------
 first = PORTAL_STAGES[0]
 o["form"] = {
@@ -441,6 +540,30 @@ assert o["form"]["orphan"]["after"] == [
     {"task": "t3", "stage": None}, {"task": "t4", "stage": None},
 ]
 
+# E3-G1-3: an empty editor always sends `"stages": []`; applying it clears every
+# task stage of the project and the board file then holds no "stages" key.
+_clear_ids = [s["id"] for s in normalise_stages(o["form"]["empty_payload"]["stages"])]
+o["form"]["clear_all"] = {
+    "payload": o["form"]["empty_payload"],
+    "stored_project": ({"stages": list(normalise_stages(o["form"]["empty_payload"]["stages"]))}
+                       if normalise_stages(o["form"]["empty_payload"]["stages"]) else {}),
+    "after": [{"task": row["task"], "stage": row["stage"] if row["stage"] in _clear_ids else None}
+              for row in o["form"]["orphan"]["before"]],
+}
+assert all(r["stage"] is None for r in o["form"]["clear_all"]["after"])
+
+# E3-G1-7: a stage row is a Text piece (no markup parser); hostile names stay literal.
+o["form"]["hostile_rows"] = [
+    {"raw": raw,
+     "row_plain": Text(row_text({"name": normalise_stage_name(raw)})).plain,
+     "row_spans": len(Text(row_text({"name": normalise_stage_name(raw)})).spans),
+     "markup_plain": Text.from_markup(raw).plain,
+     "markup_spans": len(Text.from_markup(raw).spans)}
+    for raw in ("[b]x[/b]", "[@click=app.quit]x[/]", "[link=https://example.com]x[/link]")
+]
+assert all(r["row_plain"] == r["raw"] and r["row_spans"] == 0 for r in o["form"]["hostile_rows"])
+assert all(r["markup_plain"] == "x" for r in o["form"]["hostile_rows"])
+
 # --- R-E1-3: Stage.closed read and editor transitions ------------------------
 o["stage_closed"] = {
     "today": TODAY.isoformat(),
@@ -481,6 +604,32 @@ assert o["email"]["control"]["clean"] == "ana@example.com"
 assert len(o["email"]["long"]["clean"]) == EMAIL_MAX
 assert o["email"]["shape"]["clean"] == "ana at example"
 assert o["email"]["spaces"]["clean"] == "" and o["email"]["empty"]["clean"] == ""
+
+
+# E3-G1-5: `people.json` records — `email` written only when non-empty.
+def person_record(p):
+    d = {"id": p.id, "name": p.name, "role": p.role, "note": p.note}
+    if p.email:
+        d["email"] = p.email
+    return d
+
+
+_PersonG1 = dataclasses.make_dataclass(
+    "PersonG1", [("email", str, dataclasses.field(default=""))], bases=(people.Person,))
+_legacy = _PersonG1("ana.ruiz", "Ana Ruiz", "PM", "")
+_with = _PersonG1("luis.mora", "Luis Mora", "", "", clean_email("Ana.Ruiz@example.com"))
+o["email"]["record"] = {
+    "shipped_keys": list(dataclasses.asdict(people.Person("ana.ruiz", "Ana Ruiz", "PM", ""))),
+    "legacy_keys": list(person_record(_legacy)),
+    "legacy_text": json.dumps(person_record(_legacy), indent=2, ensure_ascii=False),
+    "with_email": person_record(_with),
+    "nc_asdict_keys": list(dataclasses.asdict(_legacy)),
+}
+assert o["email"]["record"]["legacy_keys"] == o["email"]["record"]["shipped_keys"]
+assert o["email"]["record"]["legacy_text"] == json.dumps(
+    dataclasses.asdict(people.Person("ana.ruiz", "Ana Ruiz", "PM", "")), indent=2,
+    ensure_ascii=False)
+assert "email" in o["email"]["record"]["nc_asdict_keys"]
 
 out = Path(__file__).with_name("examples.json")
 out.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

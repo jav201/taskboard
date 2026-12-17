@@ -11,8 +11,8 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
 > - Ids: US-5702, HLR-5711..5717 and 5719, LLR-5711.n..5717.n and 5719.n, AT-5711..5717 and
->   5719, TC-6341..6368 and 6372..6376 (HLR-5718, LLR-5718.n, AT-5718 and TC-6369..6371 moved to
->   incG1 by R-E1-1).
+>   5719, TC-6341..6368 and 6372..6380 (HLR-5718, LLR-5718.n, AT-5718 and TC-6369..6371 moved to
+>   incG1 by R-E1-1; TC-6377..6380 added by the E3 corrections).
 > - Base: `b4c8f4b` (the commission's base). Slice line numbers verified on this snapshot tree
 >   (batch 6's tree; batch 5's `models.project_tags` and lens and incG1's stages merge before
 >   this increment is built).
@@ -56,10 +56,12 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 - With an open roadblock selected, a note (`n:`, `nota:` or no kind) is its `followup` entry and
   `r:` appends its `resolved` entry; `r:` without a selected open roadblock is refused.
 - A `t:` entry creates one task in the target stage with the trailing date word as its due
-  (start today, board's first phase, `extra["stage"]`, `extra["people"]`), and records its
-  `task_id` on the entry.
-- Landing: the entry lands on the selected stage/task/entry's stage (or the fixed project/current
-  stage fallback), dated today, with a non-empty unique id.
+  (start today, board's first phase, the `Task.stage` field set to the target stage — R-E3-2,
+  never `extra["stage"]` — and `extra["people"]` only when there are stakeholders), and records
+  its `task_id` on the entry.
+- Landing: the entry lands on the selected stage/task/entry's stage read from incG3's
+  `TaskboardApp.stage_sel` (R-E3-3), or the selected task / focused project / current stage
+  fallback, dated today, with a non-empty unique id.
 - Stakeholders are shown as `Name <email>` with the email read through `people.Person.email`
   as incG1 pins it (never in an owner clause, never sent, making no network call); incG1 owns
   `people.py` and the email's storage rules.
@@ -73,11 +75,12 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 **Not in (commission):**
 - Drawing the gantt/log band, open roadblocks list, AHEAD, THREAD, stage colours or drawing
   entries anywhere (incG3); any view/selection keys that draw stages or entries (incG3). incG2
-  keeps only the session selection seam the pure target resolution reads.
+  reads incG3's one selection `TaskboardApp.stage_sel` (R-E3-3) and defines no selection
+  attribute of its own.
 - The notice at start for roadblocks without follow-up, the `R` presentation show/hide entries
   keys and the HTML export (incG4).
 - Stage creation/editing and stages' stored model (incG1, merged before this increment; incG2
-  reads `models.project_stages` and `models.task_stage` only).
+  reads `models.project_stages` and `models.task_stage(project, task)` only).
 - Editing, deleting, back-dating or moving an entry, the `⇥` entry form, and the tag lens `#`,
   one-project `F` or every-board scope of the log (incG3/later; `round.html` listed the form as
   not shown in the round).
@@ -97,23 +100,30 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
   file, or a teammate's `team.json` project after `Project.from_dict` puts it in
   `project.extra`); *read entries*: the tuple `entries.project_entries(project)` returns.
 - *Project stages / stage of a task*: `models.project_stages(project)` and
-  `models.task_stage(task)` (I-G1-1; incG1 lands them). A stage has `id`, `name`, `start`, `end`,
-  `state`; a passed id that names no stage of its project is no stage.
+  `models.task_stage(project, task)` (I-G1-1 as amended by R-E1-3: `project` first; it reads the
+  task's `Task.stage` field, R-E3-2; incG1 lands them). A stage has `id`, `name`, `start`, `end`,
+  `state`, `closed`; a passed id that names no stage of its project is no stage. A stage deleted
+  in incG1's editor leaves entries carrying its id: their stage *names no stage* (a ghost id).
 - *Current stage of a project* (`examples.json current_stage`): among the project's stages in
   stored order, the last whose readable `start` is on or before today and whose `end` is
   unreadable or on or after today; if none, the first whose readable `start` is after today; if
   none, the last stage; if the project has no stages, none.
 - *Selection*: the pure argument of `strip.echo_entry(board, selection, text, today)`:
-  `None`, `("project", project_id)`, `("stage", project_id, stage_id)`,
-  `("task", task_id)` or `("entry", project_id, entry_id)`. The app builds it from its session
-  state in this order: `selected_entry_id` when it names an entry on the board,
-  `selected_stage_id` when it names a stage on the board, the selected task's id, the focused
-  project's id, else `None`. (incG3 will set `selected_entry_id`/`selected_stage_id` from the
-  drawn log; incG2 initialises both to `None` and resets them on a board switch.)
+  `None`, `("stage", project_id, stage_id)`, `("task", task_id)` or
+  `("entry", project_id, entry_id)` — the forms of incG3's `TaskboardApp.stage_sel` (R-E3-3) —
+  or `("project", project_id)` for the focused-project fallback. The app builds it
+  (`TaskboardApp._entry_selection`, LLR-5717.8) in this order: `stage_sel` when it names an
+  entry, a stage or a task on the open board (read with a `None` default, so incG2 works before
+  incG3 lands; incG2's tests set `app.stage_sel` directly), else the selected task
+  (`selected_task_id`), else the focused project (`focused_project_id`), else `None`. A
+  `stage_sel` naming nothing on the open board (another board's lens row, a stale id) falls
+  through (`selection`). incG2 defines no `selected_entry_id`/`selected_stage_id`.
 - *Target*: `(project, stage, entry | None)` resolved from the selection (`targets`):
   an entry's project and its `stage`, a stage's project and stage, a task's project and
-  `models.task_stage(task)`, a project's `current_stage`, or with no selection the board's single
-  non-archived project's `current_stage`; none when any of these has no readable stage.
+  `models.task_stage(project, task)` with that project, a project's `current_stage`, or with no
+  selection the board's single non-archived project's `current_stage`; none when any of these
+  has no readable stage, except that a selected entry whose stage names no stage of its project
+  targets its project with no stage (`ghost.target_e6`, LLR-5716.4).
 - *An open roadblock*: a `roadblock` entry of the project for which no `resolved` entry of the
   project has `parent` equal to its id.
 - *Entry line*: the cleaned text of the entry strip (`strip.clean_line`, at most
@@ -152,9 +162,15 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 - *Echo*: `strip.Echo(text, ok, plan)` (I-S1-1) returned by the pure
   `strip.echo_entry(board, selection, text, today) -> Echo`; `plan` is a `strip.EntryPlan`
   carrying the fields the commit writes (`plans.*`). An echo with `ok` false has no plan and
-  Enter changes nothing; its text is the refusal or cue. The echo line and the hint row are
-  markup-inert Rich `Text` cut with `…` as last cell to the strip's content width (the add/due
-  strip's `_cut`, `strip.py:322`); `echo_cut.cut_194` is the roadblock echo at 194 columns.
+  Enter changes nothing; its text is the refusal or cue. The refusal precedence is pinned
+  (E3-G2-6): no target (`messages.no_target`) → empty text (`messages.cue`) → the first parse
+  error (owner/stakeholder messages) → the kind refusal (`r:` without a selected open roadblock;
+  a new roadblock/note/task on a target with no stage) → the full log
+  (`messages.entries_full`) → `ok`. The echo line is markup-inert Rich `Text` cut with `…` as
+  last cell to the strip's content width (the add/due strip's `_cut`, `strip.py:322`;
+  `echo_cut.cut_194`, `echo_cut.cut_80`); the hint row is markup-inert
+  `keymap.key_line(hint.pairs, width)`, which fits itself to the width by dropping labels from
+  the right (`hint.plain_80`).
 - *Outcome*: the suffix-less text passed to batch 6's one `_outcome(text, undo=True)` seat
   (`app.py:4528`), which puts it on the status line with ` · u undo`; exact texts in
   `outcomes.*` (`outcomes.status_line` shows the rendered line).
@@ -267,7 +283,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 - **Numeric pass threshold:** all LLR-5717.n thresholds.
 - **Acceptance test(s):** AT-5717.
 - **Negative control:** land the entry on the project's first stage regardless of selection, or
-  create the `t:` task without `extra["stage"]` / its due → TC-6364 / TC-6367 RED.
+  create the `t:` task without its `Task.stage` field set to the target stage / its due →
+  TC-6364 / TC-6367 RED.
 
 ### HLR-5719 — commit, outcomes, undo and a failed save
 - **Traceability:** US-5702 · commission "undo of an entry (one entry); save failure (R-E5-1)" ·
@@ -316,7 +333,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   value read as no entries; a bad or repeated item skipped) and never raise.**
   - Threshold: `hostile_read`: `not_a_list`, `non_dicts`, `bad_kind`, `bad_at`, `no_id` each read
     `[]`; `duplicate_id` keeps only `a|one`; `over_max_len` (1,001 items) is 0; `at_max_len`
-    (1,000 items) is 1,000; `none_project_len` (project `None` or not a `Project`) is 0; 7/7.
+    (1,000 items) is 1,000; `none_project_len` (project `None`) is 0; `non_project_len` (a value
+    that is not a `Project`, `7`) is 0; 10/10.
   - *NC:* iterate a non-list as a list or raise on a missing `at` → the open fails: RED.
     (TC-6343)
 - **LLR-5711.4 — If a stored entry field is not the expected type, holds control characters,
@@ -339,15 +357,18 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   its `id`, `stage`, `text`, `owner`, `stakeholders` and the rest of I-G2-1), `opened`,
   `last_note` (the latest
   `at` among the roadblock and its `followup` children), `next` (the `next` of the latest
-  follow-up carrying one, else the roadblock's own `next`), `owner`, and `silent_days`.
+  follow-up carrying one, else the roadblock's own `next`), `owner`, and `silent_days`, with
+  `opened` and `last_note` ISO date strings and `next` an ISO date string or `None` (the types
+  pinned in I-G2-1, E3-G2-7).
   - Threshold: `open_roadblocks` for the fixture at TODAY has exactly `e4` and `e6` in that
     order: `e4` carries `entry` (`entry.id` `e4`, `entry.text` equal to the fixture roadblock
     and its stakeholder `jlopez`) and `{opened 2026-12-09, last_note 2026-12-14, next
     2026-12-15, owner maria, silent_days 2}` and `e6` carries its `entry` and `{opened
     2026-12-15, last_note 2026-12-16, next 2026-12-18, owner luis, silent_days null}`
-    (`open_roadblocks.e4`, `.e6`); resolved `e3` is absent from the tuple; 3/3.
-  - *NC:* include a resolved roadblock or ignore follow-ups for `last_note`/`next` → the tuple or
-    `e4`'s row changes: RED. (TC-6345)
+    (`open_roadblocks.e4`, `.e6`); resolved `e3` is absent from the tuple; `opened`,
+    `last_note` and `next` of `e4` and `e6` are `str` (`open_roadblocks_types`); 4/4.
+  - *NC:* include a resolved roadblock, ignore follow-ups for `last_note`/`next`, or return
+    `date` objects → the tuple, `e4`'s row or `open_roadblocks_types` changes: RED. (TC-6345)
 - **LLR-5712.2 — Ubiquitous.** The system shall compute `Roadblock.silent_days` as
   `(today - next).days` when `next` is readable and earlier than `today` and `last_note` is
   earlier than `next`, and as `None` otherwise (followed, not due yet, due today, or no readable
@@ -359,11 +380,15 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     becomes 2 (2026-12-17 minus 2026-12-15) while the required value is `null`: RED. (TC-6346)
 - **LLR-5712.3 — Ubiquitous.** The system shall compute
   `entries.stage_blocked(project, stage_id, today)` as true exactly when an open roadblock has
-  that stage id, and false for `None`, an unknown stage id, or no open roadblock, never raising.
+  that stage id and the id names a stage of `models.project_stages(project)`, and false for
+  `None`, an unknown or deleted stage id (even one an open roadblock still carries), or no open
+  roadblock, never raising.
   - Threshold: `stage_blocked`: `s1` false, `s2` false, `s3` true, `s4` false, `sx` false,
-    `null` false; 6/6.
-  - *NC:* return true for every stage while any roadblock is open → `s1` true while fixture
-    `stage_blocked.s1` is false: RED. (TC-6347)
+    `null` false; with stage `s3` deleted (`ghost.deleted_stage`) `ghost.stage_blocked_s3` is
+    false while `e4` and `e6` stay open (`ghost.open_roadblocks`); 7/7.
+  - *NC:* return true for every stage while any roadblock is open, or match the roadblock's stage
+    id without the membership check → `s1` true while fixture `stage_blocked.s1` is false, or
+    `ghost.stage_blocked_s3` true: RED. (TC-6347)
 
 ### 4.3 `E`, the entry strip, cues, cleaning and Windows keys (HLR-5713)
 
@@ -386,17 +411,23 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     home, a modal, the capture view and the Added list opens no strip; 3/3.
   - *NC:* open a `ModalScreen` for the entry line or mount a second strip on a second `E` → RED.
     (TC-6349)
-- **LLR-5713.3 — State.** While the entry strip is open, the system shall draw its echo row and
-  its key-hint row as markup-inert Rich `Text` cut to the strip's content width with `…` as the
-  last cell when wider, showing the cue `messages.cue` when the line has no text (empty or
-  partial, e.g. `b: @maria next fri`) and always the key hint `keymap.key_line(hint.pairs)`
-  (`hint.plain_194`, `hint.plain_118`).
-  - Threshold: empty input and `b: @maria next fri` both show `echo.state_only_cue` /
-    `echo.partial_cue` equal to `messages.cue` with no plan; the hint at 194 and 118 columns
-    equals `hint.plain_194` and `hint.plain_118`; a long roadblock echo at 194 columns equals
-    `echo_cut.cut_194` (`echo_cut.cut_194_len` = 194 cells, `…` last); 4/4.
-  - *NC:* show the cue only on a fully empty line, or draw the hint without its `…` cut → RED.
-    (TC-6350)
+- **LLR-5713.3 — State.** While the entry strip is open, the system shall draw its echo row as
+  markup-inert Rich `Text` cut to the strip's content width with `…` as the last cell when
+  wider — showing, once a target resolves, the cue `messages.cue` when the line has no text
+  (empty or partial, e.g. `b: @maria next fri`), and the no-target refusal before the cue
+  (the precedence of the Definitions' *Echo*) — and its key-hint row as the markup-inert
+  `keymap.key_line(hint.pairs, width)`, which fits itself to the width.
+  - Threshold: with `s3` selected, empty input and `b: @maria next fri` both show
+    `echo.state_only_cue` / `echo.partial_cue` equal to `messages.cue` with no plan; an empty line
+    with no target on the two-project board shows `echo.empty_no_target` (`messages.no_target`)
+    and on the one-project board `echo.empty_single_cue`; the hint at 194, 118 and 80 columns
+    equals `hint.plain_194`, `hint.plain_118` and `hint.plain_80` (`hint.plain_80_len` cells,
+    labels dropped from the right); a long roadblock echo equals `echo_cut.cut_194` at 194
+    columns (`echo_cut.cut_194_len` cells, `…` last) and `echo_cut.cut_80` at 80 columns
+    (`echo_cut.cut_80_len` cells, `…` last); 9/9.
+  - *NC:* show the cue only on a fully empty line, show the cue before the no-target refusal, or
+    draw the echo without its `…` cut → `echo.partial_cue`, `echo.empty_no_target` or
+    `echo_cut.cut_80` differs: RED. (TC-6350)
 - **LLR-5713.4 — State.** While the entry strip has focus, the system shall give `esc`
   close-unchanged, `enter` and `ctrl+m` submit-through-`Input.Submitted`, and every other
   printable key only the strip's own input action, keeping focus on the strip input and
@@ -462,7 +493,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     `parse["t: llamar 9999-12-31"]` text `Llamar 9999-12-31`, due null; 4/4.
   - *NC:* swallow an unreadable `next` word, or abort/refuse the whole line on
     `DateWordError` → RED. (TC-6356)
-- **LLR-5714.4 — Event.** When the line's text is empty, the system shall refuse it with the cue
+- **LLR-5714.4 — Event.** When the line's text is empty and a target resolves (the no-target
+  refusal comes first, LLR-5713.3), the system shall refuse it with the cue
   `messages.cue` (no plan, Enter no effect, strip stays open) unless its kind is `resolved`,
   which it accepts with empty text; a partial line such as `b: @maria next fri` is refused the
   same cue.
@@ -547,31 +579,53 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   or project selected, a note/task entry selected, or a resolved roadblock selected — **then the
   system shall refuse with `messages.resolve_needs_roadblock`, leave Enter with no effect and
   change nothing.**
-  - Threshold: `r: listo` with selection `stage s3`, `entry e3` (resolved), `entry e5` (note)
-    and `None` each yields `echo.resolve_no_roadblock` with `ok` false, no plan and no board
-    write (not even the prototype's single-open-roadblock-in-stage fallback); 4/4.
+  - Threshold: `r: listo` with selection `stage s3` (`echo.resolve_no_roadblock`), `entry e3`
+    (resolved, `echo.resolve_no_roadblock_e3`), `entry e5` (note, `echo.resolve_no_roadblock_e5`)
+    and `None` on the one-project board (`echo.resolve_no_roadblock_none_single`) each equal
+    `messages.resolve_needs_roadblock` with `ok` false, no plan and no board write (not even the
+    prototype's single-open-roadblock-in-stage fallback); `None` on the two-project board gives
+    `echo.resolve_none_multi` (`messages.no_target`: the target refusal comes first); 5/5.
   - *NC:* resolve the stage's only open roadblock without a selection → RED. (TC-6363)
+- **LLR-5716.4 — If the selected entry's stage names no stage of its project (a stage deleted in
+  incG1's editor), then the system shall still target that project with no stage, accepting a
+  note line as the `followup` and an `r:` line as the `resolved` entry of that entry when it is
+  an open roadblock — each written with the roadblock's own stored stage id, the resolve echo
+  carrying no stays-blocked/back-on-track clause — and refusing every other line with
+  `messages.no_target`.**
+  - Threshold: with `ghost.deleted_stage` (`s3`) removed from the project: `ghost.target_e6`
+    (project `p-portal`, stage null, entry `e6`); `n: revisado con luis next mon` on `e6` echoes
+    `ghost.followup_echo` with plan stage `ghost.followup_plan_stage` and parent
+    `ghost.followup_plan_parent`; `r: listo` on `e6` echoes `ghost.resolve_echo` with plan stage
+    `ghost.resolve_plan_stage` and parent `ghost.resolve_plan_parent`, and after its commit `e6`
+    leaves `open_roadblocks`; `b: otro bloqueo` on `e6` echoes `ghost.roadblock_refused` and
+    `n: algo` on the task entry `e7` echoes `ghost.note_on_task_entry_refused` (both
+    `messages.no_target`); 6/6.
+  - *NC:* return no target for a deleted-stage entry (its roadblock can never be followed or
+    resolved), or write the follow-up on another stage → `ghost.followup_echo` is refused or the
+    plan stage differs from `s3`: RED. (TC-6379)
 
 ### 4.7 Landing, task creation and the exact echo (HLR-5717)
 
 - **LLR-5717.1 — Ubiquitous.** The system shall resolve an entry's target project and stage from
   the selection in this order — selected entry's project and stage, selected stage's project
-  and stage, selected task's project and `models.task_stage(task)`, focused project's
-  `current_stage`, else the board's single non-archived project's `current_stage` — using the
-  current-stage rule of the Definitions.
+  and stage, selected task's project and `models.task_stage(project, task)` with that project,
+  focused project's `current_stage`, else the board's single non-archived project's
+  `current_stage` — using the current-stage rule of the Definitions.
   - Threshold: `targets`: `project` → `s3`, `stage_s2` → `s2`, `entry_e5` → `s2`,
-    `entry_e4` → `s3`, `task_t_sso` → `s3`, `unknown_stage` none, `none` none; `current_stage`
+    `entry_e4` → `s3`, `task_t_sso` → `s3` (its `Task.stage` field read by the two-argument
+    reader), `unknown_stage` none, `none` none; `current_stage`
     at `2026-11-01`/`2026-11-20` `s1`, `2026-12-05` `s2`, `2026-12-17` `s3`, `2026-12-31`/
-    `2027-02-01` `s4`; 9/9.
+    `2027-02-01` `s4`; 13/13.
   - *NC:* ignore the selected entry's stage and use its project's current stage, or always use
     the first stage → `entry_e5` or `current_stage["2026-12-17"]` differs: RED. (TC-6364)
 - **LLR-5717.2 — If no target project and stage resolve** — no selection on a multi-project
-  board, an unknown stage id, or a selected task whose `models.task_stage(task)` is `None` —
-  **then the system shall refuse with `messages.no_target`, leaving Enter with no effect and
-  changing nothing.**
-  - Threshold: `targets.none` and `targets.unknown_stage` give `echo.no_target` with `ok` false;
-    a selected task with no stage gives the same message; the board file and entries are
-    unchanged; 3/3.
+  board, an unknown stage id, a selection naming a project not on the open board, or a selected
+  task whose `models.task_stage(project, task)` is `None` — **then the system shall refuse with
+  `messages.no_target`, leaving Enter with no effect and changing nothing.**
+  - Threshold: `targets.none`, `targets.unknown_stage`, `targets.task_no_stage` (stage field
+    `None`), `targets.task_ghost_stage` (stage id `s9`, naming no stage of the project) and
+    `targets.foreign_entry` (project `p-other`) are each null and give `echo.no_target` with
+    `ok` false; the board file and entries are unchanged; 6/6.
   - *NC:* write an entry with `stage = None` instead of refusing → RED. (TC-6365)
 - **LLR-5717.3 — Event.** When an entry is committed, the system shall append it to its target
   project with the target stage, `at` today's ISO date, a non-empty `id` unique among that
@@ -582,18 +636,21 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     in a row receive distinct non-empty ids; the stored object has the ten keys of
     `constants.entry_keys` in order; 3/3.
   - *NC:* omit `stage`, write a past/empty `at`, or reuse an existing id → RED. (TC-6366)
-- **LLR-5717.4 — Event.** When a `t:` line is committed, the system shall create one task in the
-  target project's first phase with title the text, `start_date` today, `due_date` the trailing
-  date read or null, `extra["stage"]` the target stage, `extra["people"]` the stakeholders when
-  any, stamped `created` through `Board.add_task`, and record its id as the new `task` entry's
-  `task_id`.
+- **LLR-5717.4 — Event.** When a `t:` line is committed, the system shall build one `Task` in
+  the target project's first phase with title the text, `start_date` today, `due_date` the
+  trailing date read or null, the `stage` field (keyword `stage=`, R-E3-2) the target stage and
+  `extra["people"]` the stakeholders only when any, record its id as the new `task` entry's
+  `task_id`, and add it through `Board.add_task` (which stamps `created`).
   - Threshold: `plans.task_fields` equals the created task (`title Probar pagos en sandbox`,
     `project_id p-portal`, `phase Backlog`, `start_date 2026-12-17`, `due_date 2026-12-18`,
-    `extra {stage: s3, people: [jlopez]}`); the entry equals `stored.task` except its generated
-    `id`/`task_id` with `task_id == task.id`; the task is in the board file and its `created` is
-    a stamp; 3/3.
-  - *NC:* create the task without `extra["stage"]`, drop its due, or record no `task_id` → RED.
-    (TC-6367)
+    `stage s3`, `extra {people: [jlopez]}`, no `extra["stage"]`); `models.task_stage(project,
+    task)` equals `plans.task_stage.plan_stage` before the save (`plans.task_stage.before_save`)
+    and after the board is reloaded from its file (`plans.task_stage.after_reload`); the entry
+    equals `stored.task` except its generated `id`/`task_id` with `task_id == task.id`; the
+    task in the board file holds `"stage": "s3"` and a `created` stamp; 4/4.
+  - *NC:* write the stage into `extra["stage"]` (incG1's `Board._to_dict` drops it, so the task
+    reads no stage), drop its due, or record no `task_id` → `plans.task_stage.after_reload`
+    differs: RED. (TC-6367)
 - **LLR-5717.5 — State.** While the entry strip holds a valid line, the system shall show the
   exact echo of its kind: roadblock `roadblock «<text>» · in <stage> (<project>) · <owner
   clause> · follow-up <Weekday> <Mon D><default clause><stakeholder clause> · the stage turns
@@ -607,22 +664,56 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     computed string; 6/6.
   - *NC:* show the owner's email in the owner clause, drop the stakeholder's email, or omit the
     ` · in <stage> (<project>)` clause → RED. (TC-6368)
+- **LLR-5717.6 — If the target project's stored `entries` value is not a list or holds more than
+  `constants.entries_max` items when an entry is committed, then the system shall replace that
+  unreadable value with a list holding only the new entry, so the new entry reads back, never
+  raising.**
+  - Threshold: committing onto stored `7` reads `commit_hostile.not_a_list`; onto a 1,001-item
+    list reads `commit_hostile.over_max`; a list within the cap holding non-object items keeps
+    them (stored length `commit_hostile.non_dict_items_stored_len`) and reads
+    `commit_hostile.non_dict_items`; none raises; 3/3.
+  - *NC:* append to the stored value as it is → `7` raises `AttributeError` or the 1,002-item
+    list hides the new entry: RED. (TC-6377)
+- **LLR-5717.7 — If the target project's stored `entries` list already holds
+  `constants.entries_max` items, then the system shall refuse the line with
+  `messages.entries_full`, leaving Enter with no effect and changing nothing.**
+  - Threshold: a 1,000-item stored list and `n: algo` on `s3` → `commit_hostile.at_max_echo`
+    (text `messages.entries_full`, `ok` false); the board bytes, entries and undo stack are
+    unchanged; a 999-item list accepts the line; 3/3.
+  - *NC:* append the 1,001st item → the whole stored value reads as no entries (LLR-5711.3):
+    RED. (TC-6378)
+- **LLR-5717.8 — Ubiquitous.** The system shall build the selection it passes to
+  `strip.echo_entry` from incG3's `TaskboardApp.stage_sel` (R-E3-3, read with a `None` default)
+  when it names an entry, a stage or a task on the open board, else from the selected task
+  (`("task", selected_task_id)`), else from the focused project (`("project",
+  focused_project_id)`), else `None`, defining no selection attribute of its own.
+  - Threshold: `selection.stage_sel_entry_e5` (`stage_sel` wins over a selected task and a
+    focused project), `.stage_sel_stage_s2`, `.stage_sel_task_t_sso`, `.foreign_entry_then_task`
+    (a `stage_sel` naming project `p-other`, not on the open board, falls through to the
+    selected task), `.stale_stage_then_project` (a stale stage id falls through to the focused
+    project) and `.nothing` each give the recorded selection and target stage; `TaskboardApp`
+    has no `selected_entry_id` or `selected_stage_id` attribute; 7/7.
+  - *NC:* read an incG2-defined selection attribute, or let a `stage_sel` naming another
+    board's project win → `foreign_entry_then_task` gives no target: RED. (TC-6380)
 
 ### 4.9 Commit, outcomes, undo and a failed save (HLR-5719)
 
 - **LLR-5719.1 — Event.** When `enter` (or `ctrl+m`) is pressed in the entry strip, the system
-  shall commit the recomputed `EntryPlan` only when the echo is `ok` — applying it to the target
-  project (appending the entry, and for `task` creating the task through `Board.add_task` after
-  appending the entry so one save covers both), saving the board once, closing the strip,
-  refreshing the view and pushing exactly one undo record — while leaving a not-`ok` echo
-  changing nothing, the strip open and focused.
+  shall commit the recomputed `EntryPlan` only when the echo is `ok`, in this order — for a
+  `task`, build the `Task` first and set the entry's `task_id` to its id; append the entry to
+  the target project's entries (LLR-5717.6); then save the board exactly once (for a `task` the
+  save inside `Board.add_task(task)`, never a second `board.save()`; for every other kind one
+  `board.save()`) — and then close the strip, refresh the view and push exactly one undo record,
+  while a not-`ok` echo changes nothing and keeps the strip open and focused.
   - Threshold: `E`, `n: acme pide facturación +laura`, `enter` → one `note` entry in the board
-    file on target `s3` at `2026-12-17`, strip closed, view refreshed, undo stack grows by one;
-    `t:` line creates both the task and its `task` entry with one save; a refused line (cue or
-    refusal message) leaves the board bytes, entries and undo stack unchanged and the strip
-    open; 3/3.
-  - *NC:* close/commit on a refusal, or push two undo records for a `t:` commit → RED.
-    (TC-6372)
+    file on target `s3` at `2026-12-17`, strip closed, view refreshed, undo stack grows by one,
+    `Board.save` called once (a counting spy); a `t:` line creates the task and its `task` entry
+    with `Board.save` called once and the saved entry's `task_id` equal to the saved task's id;
+    a refused line (cue or refusal message) leaves the board bytes, entries and undo stack
+    unchanged and the strip open; 5/5.
+  - *NC:* call `board.save()` after `Board.add_task` (two saves), append the entry before the
+    task id exists (the saved entry holds `task_id` null), close/commit on a refusal, or push two
+    undo records for a `t:` commit → RED. (TC-6372)
 - **LLR-5719.2 — Event.** When an entry is committed, the system shall pass its exact suffix-less
   outcome to `_outcome(outcome, undo=True)` so the status line shows it with ` · u undo` and no
   toast is posted: roadblock `Logged roadblock «<text>» · <stage> is blocked` (+ ` · sin
@@ -632,33 +723,43 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   - Threshold: `outcomes.roadblock_owner`, `outcomes.roadblock_no_owner`, `outcomes.note`,
     `outcomes.followup_next`, `outcomes.followup_no_next`, `outcomes.resolved`,
     `outcomes.task`, and the rendered status lines `outcomes.status_line.roadblock_owner`
-    (`… · u undo`) and `outcomes.status_line.task`; no Textual toast for them; 7/7.
+    (`… · u undo`) and `outcomes.status_line.task`; no Textual toast for them; 10/10.
   - *NC:* post a toast instead of the status line, or double the ` · u undo` suffix → RED.
     (TC-6373)
 - **LLR-5719.3 — Event.** When `u` is pressed with an entry undo record on top of the stack, the
-  system shall remove exactly the entry it recorded (and the task it created for a `task` entry,
-  clearing `selected_task_id` when it named that task), leave every other entry and task
-  unchanged, save the board, pop the record, and put the exact undo confirmation on the status
-  line through `_outcome(text, undo=False)`: `Undone — the entry left <stage>.`, or for a task
-  `Undone — the task and its entry left <stage>.`; a stale record whose project or entry is gone
-  is skipped without writing, continuing down the stack.
+  system shall remove exactly the entry it recorded — deleting the project's `entries` key when
+  the list becomes empty — and for a `task` entry the task it created (through
+  `Board.delete_task`, whose own save is the single save; one `board.save()` for every other
+  kind; clearing `selected_task_id` when it named that task), leave every other entry and task
+  unchanged, pop the record, and put the exact undo confirmation on the status line through
+  `_outcome(text, undo=False)`: `Undone — the entry left <stage>.`, or for a task
+  `Undone — the task and its entry left <stage>.` (`undo.stage_gone` / `undo.task_stage_gone`
+  when the entry's stage names no stage of its project); a stale record whose project or entry
+  is gone, or whose stored `entries` value is no longer a list, is skipped without writing,
+  continuing down the stack.
   - Threshold: after each of a roadblock, note, follow-up, resolved and task commit, one `u`
     removes only that entry (and task); a resolved roadblock is open again and a followed
     roadblock's silence/next reverts; status lines equal `undo.roadblock`, `undo.resolved`,
-    `undo.task` with no ` · u undo`; a record whose entry was removed by hand is skipped with no
-    write; 5/5.
-  - *NC:* remove the last entry regardless of which commit it was, or leave the `t:` task behind
-    → RED. (TC-6374)
+    `undo.task` with no ` · u undo`; with the entry's stage deleted after the commit the status
+    line equals `undo.stage_gone` (`undo.task_stage_gone` for a task); a commit and its undo on a
+    project with no entries leave the board bytes equal to the bytes before the commit (no
+    `"entries": []`); `Board.save` is called once per undo; a record whose entry was removed by
+    hand, and one whose stored value became `7`, are skipped with no write and no raise; 9/9.
+  - *NC:* remove the last entry regardless of which commit it was, leave the `t:` task behind, or
+    keep an empty `"entries": []` after the undo → RED. (TC-6374)
 - **LLR-5719.4 — If the board save fails (`OSError`, `PermissionError` included) when an entry is
-  committed, then the system shall restore the board in memory to its state before Enter (remove
-  the appended entry and any task it created), leave the undo stack as it was before Enter, keep
-  the strip open and focused, show the warning notice `Could not save the board: <reason>`
-  (`messages.save_failure_prefix`) with severity warning and markup off, and never raise out of
-  the handler.**
+  committed, then the system shall restore the board in memory to its state before Enter (the
+  project's stored `entries` value, or its absence, and the task list as they were), leave the
+  undo stack as it was before Enter, keep the strip open and focused, show the warning notice
+  `Could not save the board: <reason>` (`messages.save_failure_prefix`) with severity warning and
+  markup off, and never raise out of the handler; the birth line `Board.add_task` appended to
+  the board's history file before the failed save stays, as the shipped add strip's rollback
+  leaves it (`app.py:5672-5684`).**
   - Threshold: with `Board.save`/`save_atomic` monkeypatched to raise `PermissionError`, a note
     commit and a `t:` commit each leave the board's in-memory entries/tasks and the undo stack
     identical to before Enter, the strip open and focused, one warning notice starting
-    `Could not save the board: `, and the board file unchanged; 2/2.
+    `Could not save the board: `, and the board file unchanged; after the failed `t:` commit the
+    history file holds exactly one birth line for the task id; 3/3.
   - *NC:* leave the appended entry/task in memory or push the undo record before the save → RED.
     (TC-6375)
 - **LLR-5719.5 — If the board save fails (`OSError`, `PermissionError` included) when `u` undoes
@@ -679,9 +780,9 @@ Every AT runs `TaskboardApp` in pytest (`app.run_test`) over boards in `tmp_path
 real keys; `tests/conftest.py` points `Path.home()` at a temporary folder. The frozen clock is
 Thursday 2026-12-17 (`examples.json today`), replacing `date`/`datetime` in `taskboard.app`,
 `taskboard.entries`, `taskboard.strip` and `taskboard.models` as the suite freezes dates.
-Path/cycle selections for stage/entry landings are set through the incG2 selection seam
-(`app.selected_stage_id` / `app.selected_entry_id`, the attributes incG3's view will set) since
-incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `u`).
+Stage/entry/task selections for landings are set through incG3's one selection seam
+`app.stage_sel` (R-E3-3; the tests set it directly until incG3 lands) since incG2 draws no
+log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `u`).
 
 - **AT-5711** — stored entries and the one reader. Write a board with one project and the fixture
   entries (no entries on another project) and load it; add one roadblock through `E`, `b: el
@@ -695,12 +796,16 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
   from incG1): `entries.open_roadblocks(project, TODAY)` returns `e4` then `e6` equal to
   `open_roadblocks.e4`/`.e6`; `stage_blocked` returns `false,false,true,false,false,false` for
   `s1,s2,s3,s4,sx,None` (`stage_blocked`); the `silent_by_today` and
-  `silent_after_due_followed` cases match; then `E`, `r:` on `e6` removes it from open roadblocks
-  and leaves `s3` blocked by `e4`. Covers HLR-5712, LLR-5712.1–.3.
+  `silent_after_due_followed` cases match; `opened`/`last_note`/`next` are strings
+  (`open_roadblocks_types`); with stage `s3` deleted `stage_blocked(project, "s3", TODAY)` is
+  false (`ghost.stage_blocked_s3`); then `E`, `r:` on `e6` removes it from open roadblocks and
+  leaves `s3` blocked by `e4`. Covers HLR-5712, LLR-5712.1–.3.
 - **AT-5713** — the entry strip on `E`. `KEYMAP` has the `E` row and the primary bar shows
   `E Entry`; on the gantt and kanban `E` opens one `WhenStrip` kind `entry`, focused, empty,
-  with placeholder `examples.json placeholder`; the empty echo shows `messages.cue`, the hint
-  equals `hint.plain_194` at 196 and `hint.plain_118` at 118; typing `b: @maria next fri` still
+  with placeholder `examples.json placeholder`; with `s3` selected the empty echo shows
+  `messages.cue`, and with no target on the two-project board `echo.empty_no_target`; the hint
+  equals `hint.plain_194` at 196, `hint.plain_118` at 118 and `hint.plain_80` at 80, and a long
+  roadblock echo equals `echo_cut.cut_194`/`echo_cut.cut_80`; typing `b: @maria next fri` still
   shows the cue; typing a paste of `n: hola\x07\r\nmundo` and a 250-character line cleans to
   `clean.crlf`-style/200 chars; `esc` closes unchanged without focus-exit; `enter` and `ctrl+m`
   submit through `Input.Submitted`; `tab`/`shift+tab` keep focus; `E` while a modal/home/capture/
@@ -722,7 +827,8 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
   is `echo.roadblock_default_with_holiday` (`default_follow` rows); `@nadie`, `@ma`, `@maria
   @luis`, `+nadie`, `+ma` and 21 stakeholders show the exact `messages` refusals and commit
   nothing; duplicate `+laura` stores one. Covers HLR-5715, LLR-5715.1–.3.
-- **AT-5716** — follow-up and resolve on a selected roadblock. Select `e4` (`selected_entry_id`):
+- **AT-5716** — follow-up and resolve on a selected roadblock. Select `e4` (`stage_sel` =
+  `("entry", "p-portal", "e4")`):
   `n: llamada al proveedor next fri` echoes `echo.followup_next`, commits a `followup` entry
   equal to `plans.followup` (generated id), and `open_roadblocks` now gives `e4` next
   `2026-12-18` `silent_days` null; `n: sin fecha` echoes `echo.followup_no_next` and keeps the
@@ -730,22 +836,34 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
   clears clause); `r: servidor de QA reinstalado` echoes `echo.resolve_stays_blocked` and
   commits a `resolved` entry (`plans.resolved`), leaving `e6` out of `open_roadblocks` and `s3`
   blocked by `e4`; a lone-roadblock board gives `echo.resolve_back_on_track`; `r: listo` on
-  `s3` selected (no roadblock) echoes `echo.resolve_no_roadblock` and writes nothing. Covers
-  HLR-5716, LLR-5716.1–.3.
-- **AT-5717** — landing and the task entry. With `t-sso` selected, `entry_e5`, `stage_s2`,
-  focused `p-portal`, and no selection on the one-project board the target stage equals
-  `targets.*`; on a multi-project board with no selection or an unknown stage id `E`, `n: algo`,
-  `enter` shows `echo.no_target` and writes nothing; `nota: acme pide facturación +laura` on
-  `s3` lands `stage s3`, `at 2026-12-17` with a unique id; `t: probar pagos en sandbox fri
-  +jlopez` echoes `echo.task_with_due` and creates the task equal to `plans.task_fields` plus
-  its `task` entry (`stored.task` shape, `task_id == task.id`); `t: revisar contrato` echoes
-  `echo.task_no_due`; note/roadblock/task echoes equal `echo.*`. Covers HLR-5717,
-  LLR-5717.1–.5.
+  `s3` selected (no roadblock), on `e3`, on `e5` and with no selection on a one-project board
+  echoes `messages.resolve_needs_roadblock` and writes nothing; delete stage `s3` in the
+  project form (incG1), select `e6`: `n: revisado con luis next mon` echoes
+  `ghost.followup_echo` and commits a follow-up on stage `s3`, `r: listo` echoes
+  `ghost.resolve_echo` and resolves it, `b: otro bloqueo` echoes `ghost.roadblock_refused`.
+  Covers HLR-5716, LLR-5716.1–.4.
+- **AT-5717** — landing and the task entry. With `t-sso` selected, `stage_sel` on `e5` or
+  `s2`, focused `p-portal`, and no selection on the one-project board the target stage equals
+  `targets.*`; the `selection.*` cases (a `stage_sel` naming another board's project or a
+  stale stage falls through to the selected task / focused project) give their recorded
+  targets; on a multi-project board with no selection, an unknown stage id, a selected task with
+  no stage or a ghost stage id, `E`, `n: algo`, `enter` shows `echo.no_target` and writes
+  nothing; `nota: acme pide facturación +laura` on `s3` lands `stage s3`, `at 2026-12-17` with a
+  unique id; `t: probar pagos en sandbox fri +jlopez` echoes `echo.task_with_due` and creates
+  the task equal to `plans.task_fields` (its `stage` field `s3`) plus its `task` entry
+  (`stored.task` shape, `task_id == task.id`), and after reloading the board
+  `models.task_stage(project, task)` reads `plans.task_stage.after_reload`;
+  `t: revisar contrato` echoes `echo.task_no_due`; note/roadblock/task echoes equal `echo.*`;
+  committing onto a project whose stored `entries` is `7`, a 1,001-item list or a list holding
+  non-object items reads `commit_hostile.*`, and onto a 1,000-item list shows
+  `messages.entries_full` and writes nothing. Covers HLR-5717, LLR-5717.1–.8.
 - **AT-5719** — commit, status line, undo and save failure. Commit a note, a roadblock (owner
   and no owner), a follow-up with/without next, a resolution and a task: each outcome and
   rendered status line equals `outcomes.*`, no toast is created, and each commit adds one undo
-  record; `u` after each removes exactly that entry (and task), restores roadblock state, and
-  shows `undo.roadblock`/`undo.resolved`/`undo.task` with no suffix; a stale record is skipped;
+  record and one `Board.save`; `u` after each removes exactly that entry (and task), restores
+  roadblock state, and shows `undo.roadblock`/`undo.resolved`/`undo.task` with no suffix
+  (`undo.stage_gone` once the entry's stage is deleted); a commit and undo on an entry-less
+  project restore its bytes; a stale record is skipped;
   with `Board.save`/`save_atomic` raising `PermissionError`, a commit leaves memory and stack
   unchanged, the strip open/focused and the notice `Could not save the board: <reason>`; after
   a commit, a failing save on `u` leaves the entry/task in memory, the record re-pushed and the
@@ -758,27 +876,28 @@ incG2 draws no log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `
 |---|---|---|---|---|
 | 1 | entries.py (NEW) | constants + `Entry`, `Roadblock` (I-G2-1) | new module: `ENTRIES_MAX` 1000, `ENTRY_FIELD_MAX` 200, `STAKEHOLDERS_MAX` 20, `ENTRY_KEYS`, `ENTRY_KINDS`, `MESSAGES` (or in strip/app re-exported), dataclasses matching I-G2-1 (`Roadblock` carries `entry: Entry` per R-E1-3) | LLR-5711.2, LLR-5712.1, LLR-5717.3 |
 | 2 | entries.py | `project_entries(project)` (new) | the only reader: total on any stored value, stored order, coercion/caps (`hostile_read`) | LLR-5711.1–.4 |
-| 3 | entries.py | `open_roadblocks(project, today)` (new) | open roadblocks in stored order, each carrying `entry` (the roadblock `Entry`) plus derived `last_note`/`next`/`silent_days` (`open_roadblocks`, `silent_by_today`) | LLR-5712.1, LLR-5712.2 |
-| 4 | entries.py | `stage_blocked(project, stage_id, today)` (new) | true iff an open roadblock has that stage; None/unknown false; total | LLR-5712.3 |
+| 3 | entries.py | `open_roadblocks(project, today)` (new) | open roadblocks in stored order, each carrying `entry` (the roadblock `Entry`) plus derived `last_note`/`next`/`silent_days`, dates as ISO strings (`open_roadblocks`, `silent_by_today`, `open_roadblocks_types`) | LLR-5712.1, LLR-5712.2 |
+| 4 | entries.py | `stage_blocked(project, stage_id, today)` (new) | true iff an open roadblock has that stage and the stage is one of `models.project_stages(project)`; None/unknown/deleted false; total | LLR-5712.3 |
 | 5 | entries.py | `day_label(d)`, `mon_d(d)` (new) | fixed English weekday table + `views.GRID_MONTHS`, no `strftime` | LLR-5715.3, LLR-5717.5 |
 | 6 | entries.py | `parse_entry(text, people, today)` (new) | kind prefix/Spanish/default note; `@owner` unique folded prefix + one-owner limit; `+stakeholders` lookup/dedupe/cap; `next <day>` 2-then-1; task trailing date; text join + first-char upper; exact refusals | LLR-5714.1–.4, LLR-5715.1, LLR-5715.2 |
-| 7 | entries.py | `current_stage(project, today)`, `entry_target(board, selection, today)` (new) | current-stage rule and target resolution order (`targets`, `current_stage`) | LLR-5717.1, LLR-5717.2 |
-| 8 | strip.py | `ENTRY_PLACEHOLDER`, `ENTRY_CUE`, `EntryPlan` dataclass, `echo_entry(board, selection, text, today) -> Echo` (new, near `AddPlan` `strip.py:69` / `echo_add` `:288`) | pure echo/plan for all five kinds, refusals, default follow-up via `dates.add_workdays(today, 2, models.project_calendar(board, project_id))`, exact echoes/outcomes inputs; no board/file write | HLR-5714, HLR-5715, HLR-5716, HLR-5717, LLR-5713.3 |
+| 7 | entries.py | `current_stage(project, today)`, `entry_target(board, selection, today)` (new) | current-stage rule and target resolution order (`targets`, `current_stage`); a task's stage through `models.task_stage(project, task)`; a selected entry on a deleted stage targets its project with no stage (`ghost.target_e6`) | LLR-5716.4, LLR-5717.1, LLR-5717.2 |
+| 8 | strip.py | `ENTRY_PLACEHOLDER`, `ENTRY_CUE`, `EntryPlan` dataclass, `echo_entry(board, selection, text, today) -> Echo` (new, near `AddPlan` `strip.py:69` / `echo_add` `:288`) | pure echo/plan for all five kinds, the pinned refusal precedence (target → cue → parse error → kind → full log), follow-up/resolved plans on the roadblock's own stage, the full-log refusal, default follow-up via `dates.add_workdays(today, 2, models.project_calendar(board, project_id))`, exact echoes/outcomes inputs; no board/file write | HLR-5714, HLR-5715, HLR-5716, HLR-5717, LLR-5713.3, LLR-5716.4, LLR-5717.7 |
 | 9 | strip.py | `WhenStrip.__init__` (`459–475`) | accept `kind="entry"`: placeholder `ENTRY_PLACEHOLDER`, three rows (height 3), `hint_line`, call `app._on_entry_changed` on mount/resize | LLR-5713.2, LLR-5713.3 |
 | 10 | strip.py | `WhenStrip.add_hint` / entry hint hook (`485–489`), `on_mount` (`498–512`), `on_resize` (`563–579`), `on_input_changed` (`582–586`), `on_input_submitted` (`588–593`), `action_submit` (`609–613`), `action_close` (`595–599`) | route kind `entry` to its hint (`keymap.key_line(hint.pairs)`), echo callback, submit and close; keep one strip, shared `clean_line`/`STRIP_MAX_CHARS` | LLR-5713.2–.6 |
 | 11 | strip.py | `_paint_echo` (`533–543`) | entry echo uses the same markup-inert `Text` + `_cut` to content width (`echo_cut`) | LLR-5713.3 |
 | 12 | app.py | `TaskboardApp.action_entry_strip` (new, beside `action_add_task` `5625`) | open one `strip.WhenStrip(self, None, echo=..., kind="entry")` guarded like `action_due`/`action_add_task`; mount after `#viewport`; no modal | LLR-5713.2 |
-| 13 | app.py | `TaskboardApp._entry_selection` (new) + `selected_entry_id`/`selected_stage_id` init (`~2850–2870`), reset on board switch (`3169`) | build the pure selection tuple from session state in the fixed order; None defaults for incG3 | LLR-5717.1 |
+| 13 | app.py | `TaskboardApp._entry_selection` (new) | build the pure selection tuple: incG3's `stage_sel` (read with `getattr(self, "stage_sel", None)`, R-E3-3) when it names an entry/stage/task on the open board, else the selected task, else `focused_project_id`, else None; no selection attribute is added to `__init__`/`switch_board` | LLR-5717.1, LLR-5717.8 |
 | 14 | app.py | `TaskboardApp._on_entry_changed` (new; dispatch from `_on_when_changed` `4425–4431`) | recompute `strip.echo_entry(self.board, self._entry_selection(), text, date.today())`, `widget.paint_echo(echo)`, write nothing | LLR-5713.3, HLR-5714, HLR-5715 |
-| 15 | app.py | `TaskboardApp._commit_entry` (new; dispatch from `_on_when_submitted` `4433–4454` / `action_submit`) | recompute echo; on `ok` false keep strip open/focused; on `ok` apply `EntryPlan` (`entries.py` accessors: append Entry to project `extra["entries"]`, for `task` append entry then `Board.add_task(task)`; save once), push one undo record, close strip via `_close_when_strip` (`4459`), refresh view, `_outcome(outcome, undo=True)` (`4528`); rollback on `OSError`/`PermissionError` per R-E5-1 | LLR-5717.3, LLR-5717.4, LLR-5719.1, LLR-5719.2, LLR-5719.4 |
-| 16 | app.py | `TaskboardApp.action_undo` (`4789–4958`) | new entry-record branch (`"entry"`) before the task fall-through: remove recorded entry (+ task), restore positions on failure, re-push record, save, `_outcome(undo text, undo=False)`, skip stale record without write | LLR-5719.3, LLR-5719.5 |
+| 15 | app.py | `TaskboardApp._commit_entry` (new; dispatch from `_on_when_submitted` `4433–4454` / `action_submit`) | recompute echo; on `ok` false keep strip open/focused; on `ok` snapshot the stored `entries` value and the task list, for `task` build `Task(..., stage=plan.stage)` first and set the entry's `task_id`, append the entry to project `extra["entries"]` (a non-list/over-cap value replaced by `[entry]`), then save once (`Board.add_task(task)`'s own save for a task, else `board.save()`), push one undo record, close strip via `_close_when_strip` (`4459`), refresh view, `_outcome(outcome, undo=True)` (`4528`); rollback on `OSError`/`PermissionError` per R-E5-1 (as the add strip, `5672–5684`) | LLR-5717.3, LLR-5717.4, LLR-5717.6, LLR-5719.1, LLR-5719.2, LLR-5719.4 |
+| 16 | app.py | `TaskboardApp.action_undo` (`4789–4958`) | new entry-record branch (`"entry"`) before the task fall-through: remove the recorded entry (deleting an emptied `entries` key) and for a task remove it through `Board.delete_task` (its save is the one save; else `board.save()`), restore positions on failure, re-push record, `_outcome(undo text, undo=False)` with the stage-gone fallback, skip a stale record (gone entry/project or non-list stored value) without write | LLR-5719.3, LLR-5719.5 |
 | 17 | keymap.py | `KEYMAP` (after `add_task` row `78`; batch 5's merge moves `#`/`%`) | add `Key("E", "E", "entry_strip", "Entry", primary=True, group="task")`; no other key row changes | LLR-5713.1 |
 
 **Count:** 17 slice units in 4 source files (`entries.py` NEW, `strip.py`, `app.py`,
 `keymap.py`; R-E1-1 grants `keymap.py` with the `E` row, and `people.py` left the slice for
 incG1).
 
-`entries.py` reads `models.project_stages`, `models.task_stage` (I-G1-1, landed by incG1),
+`entries.py` reads `models.project_stages`, `models.task_stage(project, task)` (I-G1-1 as
+amended by R-E1-3, landed by incG1),
 `models.project_calendar`/`board_calendar`, `models.parse_iso`, `models.strip_controls`,
 `models._new_id`; it does not change `models.py`. `strip.py` reuses `WhenStripInput`,
 `clean_line`, `STRIP_MAX_CHARS`, `Echo`, `_cut`; no second strip widget and no second cleaning
@@ -792,8 +911,9 @@ exemption.
 
 ## 7. Counts
 
-8 HLR (HLR-5711..5717 and 5719), 33 LLR (LLR-5711.n..5717.n and 5719.n), 8 AT (AT-5711..5717
-and 5719), 33 TC (TC-6341..6368 and 6372..6376; TC-6377..6379 headroom); 41 requirements total;
+8 HLR (HLR-5711..5717 and 5719), 37 LLR (LLR-5711.n..5717.n and 5719.n; LLR-5716.4 and
+LLR-5717.6..5717.8 added by the E3 corrections), 8 AT (AT-5711..5717 and 5719), 37 TC
+(TC-6341..6368 and 6372..6380); 45 requirements total;
 4 source files (`entries.py` NEW, `strip.py`, `app.py`, `keymap.py`; R-E1-1), 17 slice units.
 
 ## 8. Windows key delivery (Textual 8.2.8, venv source)
@@ -844,8 +964,11 @@ silent days, stage_blocked, grammar, echo/plans, target selection) and
 `Board.save`/`save_atomic` monkeypatched); `tests/test_people_directory.py` /
 `tests/test_people_view.py` are incG1's and stay untouched; key-bar snapshots that pin the
 primary layer gain `E Entry` (and are regenerated from the merged batch 5/6 tree, as incS3's
-note requires); the README key table/documentation row for `E` (if the key-seat law's README
-test demands it) is updated in the implementation pass.
+note requires), including `tests/test_status_line.py`'s `app_bindings()` snapshot
+(`examples.json bindings`, `test_status_line.py:1319-1327`) and its key-bar primary/more
+snapshots (`:182-183`, `:1323-1324`); the README key table row for `E` is mandatory (the
+key-seat law's README test, `tests/test_keymap.py:405-431`, fails without it) and is added in
+the implementation pass (E3-G2-20).
 
 ## Questions for the conductor
 

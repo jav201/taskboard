@@ -6,6 +6,10 @@ R-E1-3 (`Stage(id, name, start, end, state, closed)`, `task_stage(project, task)
 computed value below is a value of `incG1/examples/examples.json`. The rulings applied are
 R-E1-1 (people.py + the `@` people form's email, stored/shown/never sent), R-E1-3 (`Stage.closed`
 and `task_stage(project, task)`) and R-E1-4 (Q1, Q3, Q5, Q6, Q7, Q8 accepted as proposed).
+E3 corrections (`00-e3-rulings.md` R-E3-1, R-E3-2; `incG1/e3-corrections.md`): `Task.stage` is the
+one store every writer sets, both new fields are appended after `id`, the readers' rejection set
+is explicit, the form always sends `"stages"`, stage rows are `Text` pieces, the shipped date
+echo keeps running beside the stage handler, and `people.json` writes `email` only when set.
 
 > Unchanged seats kept as guards: `ProjectModal.action_cancel` discards the in-memory draft on
 > escape/Cancel (LLR-5706.3); `PeopleDirectory._saved` already passes the form tuple through
@@ -77,40 +81,44 @@ project_stages
 req: HLR-5701, HLR-5702, HLR-5703, LLR-5701.3, LLR-5701.7, LLR-5702.1, LLR-5702.2, LLR-5702.3, LLR-5702.4, LLR-5702.5, LLR-5702.6, LLR-5702.7, LLR-5702.8, LLR-5702.9
 in: Project? project
 out: tuple[Stage, ...] stages
-func: NEW (I-G1-1): the one reader, total — `()` when project is `None`, not a `Project` or holds no readable value; reads the `stages` attribute, else legacy `extra["stages"]` only when the attribute is absent; returns normalised `Stage` tuples with closed per R-E1-3
+func: NEW (I-G1-1): the one reader, total — `()` when project is in the readers' rejection set (`None`, `str`, `int`, `float`, `bool`, `list`, `tuple`, `dict`) or holds no readable value; any other object reads its `stages` attribute, else legacy `extra["stages"]` only when the attribute is absent; returns normalised `Stage` tuples with closed per R-E1-3
 module: taskboard/models.py
 examples: (TC-6303) `stored_shape.with_stages` project → three stages `Descubrimiento`, `Diseño`, `Integración` with closed `2026-11-27`, `None`, `None`
 examples: (TC-6303) `project_stages(None)` → `()`; a project with `stages` empty and legacy `extra["stages"]` non-empty → `()`
+examples: (TC-6303) `project_stages_read`: `dict` `{}` and `int` `7` → `()`; `legacy_no_attribute` (an object with no `stages` attribute and `extra["stages"]` holding three stages) → the three
 examples: (TC-6315) `hostile.states` project → unknown states read `planned`
 
 task_stage
-req: HLR-5701, HLR-5703, LLR-5701.4, LLR-5703.1, LLR-5703.2, LLR-5703.3
+req: HLR-5701, HLR-5703, LLR-5701.4, LLR-5701.8, LLR-5703.1, LLR-5703.2, LLR-5703.3
 in: Project? project; object? task
 out: str? sid
-func: NEW (I-G1-1 + R-E1-3): takes `project` first; `None` for no task, non-task, no stage or unusable id; reads the `stage` attribute, else legacy `extra["stage"]` only when the attribute is absent; when `project` is not `None` the id must name a stage of `project_stages(project)`
+func: NEW (I-G1-1 + R-E1-3): takes `project` first; `None` for a task in the readers' rejection set, no stage or unusable id; any other object reads its `stage` attribute (the one store, R-E3-2), else legacy `extra["stage"]` only when the attribute is absent; when `project` is not `None` the id must name a stage of `project_stages(project)`
 module: taskboard/models.py
 examples: (TC-6304) `task_stage.valid` → `s1`; `task_stage.cleaned` → `s1`; `task_stage.no_stage` → `None`; `task_stage.non_task` → four `None`
 examples: (TC-6304) `task_stage.unknown.with_project` → `None`; `task_stage.unknown.without_project` with `project` `None` → `ghost`
 examples: (TC-6316) `task_stage.legacy_extra.no_attribute` → `s1`; `task_stage.legacy_extra.none_attribute` → `None`
 examples: (TC-6317) `task_stage.hostile` `" s\x07u n "` → `None`; `"s01"` → `s01`
+examples: (TC-6348) `task_stage.field_writer`: a task built with `stage` `s3` → `before` `s3`, `after_reload` `s3`; `task_stage.extra_writer` (field `None`, `extra["stage"]` `s3`) → `before` `None`, `after_reload` `None`
 
 apply_project_stages
-req: HLR-5706, HLR-5707, LLR-5706.2, LLR-5706.5, LLR-5707.2
+req: HLR-5706, HLR-5707, LLR-5706.2, LLR-5706.5, LLR-5706.6, LLR-5707.2
 in: Board board; Project project; list stages
 out: None
 func: NEW: normalises the stages list onto the project (closed kept only while `done`) and clears `stage` of every task of that project whose id names no saved stage; leaves project fields and other tasks' stages untouched
 module: taskboard/models.py
 examples: (TC-6330) `form.orphan` saved ids `s1`, `s3` → task stages t1 `None`, t2 `s3`, t3 `None`, t4 `None`
 examples: (TC-6341) saved done stage with closed `2026-11-27` and active stage with closed `None` → stored records keep those closed values
+examples: (TC-6351) `form.clear_all.payload` `{"stages": []}` → project stages `()`, task stages `form.clear_all.after` (all `None`), stored project `form.clear_all.stored_project` (no `"stages"` key)
 
 Project
-req: HLR-5701, LLR-5701.1, LLR-5701.3, LLR-5701.5, LLR-5701.6
-in: str name; str color = "violet"; str status = "on_track"; str? start_date = None; str? due_date = None; list[dict] stages = []; dict extra = {}; str id = ""
+req: HLR-5701, LLR-5701.1, LLR-5701.3, LLR-5701.5, LLR-5701.6, LLR-5701.9
+in: str name; str color = "violet"; str status = "on_track"; str? start_date = None; str? due_date = None; dict extra = {}; str id = ""; list[dict] stages = []
 out: Project project
-func: CHANGED (I-G1-1): gains `stages: list[dict]` (default empty) and `"stages"` in `_PROJECT_KEYS`, so a loaded or built project carries normalised stage dicts; written only when non-empty
+func: CHANGED (I-G1-1): gains `stages: list[dict]` (default empty), appended after `id` as the last field so shipped positional calls keep their meaning (E3-G1-2), and `"stages"` in `_PROJECT_KEYS`, so a loaded or built project carries normalised stage dicts; written only when non-empty
 module: taskboard/models.py
 examples: (AT-5701) `Project(name="Portal", stages=stored_shape.with_stages.stages)` → project.stages holds the three stages closed `2026-11-27`, `None`, `None`
 examples: (AT-5701) `Project(name="App móvil")` → project.stages is `[]`; a `team.json` entry for an existing project does not overwrite its stages (LLR-5701.6)
+examples: (TC-6349) `fields.project_proposed_last` `stages` after `fields.project_shipped_last` `id`; positional `Project("Portal", "violet")` → stages `fields.project_positional_stages` `[]`
 
 Project.from_dict
 req: HLR-5701, HLR-5702, LLR-5701.3, LLR-5701.5, LLR-5701.7, LLR-5702.1, LLR-5702.2, LLR-5702.3, LLR-5702.4, LLR-5702.5, LLR-5702.6, LLR-5702.7, LLR-5702.8, LLR-5702.9
@@ -122,33 +130,36 @@ examples: (TC-6305) team.json project `{"id": "p1", "name": "Shared", "stages": 
 examples: (TC-6303) stored `stored_shape.with_stages` → three normalised stages; legacy `extra["stages"]` is read by the reader only when the attribute is absent
 
 Task
-req: HLR-5701, HLR-5703, LLR-5701.2, LLR-5701.4, LLR-5703.1
-in: str title; str? project_id = None; str phase = "Backlog"; str? stage = None; dict extra = {}; str id = ""
+req: HLR-5701, HLR-5703, LLR-5701.2, LLR-5701.4, LLR-5701.8, LLR-5701.9, LLR-5703.1
+in: str title; str? project_id = None; str phase = "Backlog"; str priority = "normal"; dict extra = {}; str id = ""; str? stage = None
 out: Task task
-func: CHANGED (I-G1-1): gains `stage: str | None = None` and `"stage"` in `_TASK_KEYS`; the stage id is written only when set
+func: CHANGED (I-G1-1 + R-E3-2): gains `stage: str | None = None`, appended after `id` as the last field so the shipped positional calls keep `priority` 4th (E3-G1-2), and `"stage"` in `_TASK_KEYS`; the field is the one store every writer sets (incG2's `t:`, incG3's `<`/`>` and undo); the stage id is written only when set
 module: taskboard/models.py
 examples: (AT-5703) `Task("A", stage="s3")` → task.stage `s3`; `Task("B")` → task.stage `None`
 examples: (AT-5703) a task with `project_id` `p1` and stage `s1` → task.stage `s1`
+examples: (TC-6349) `fields.positional_probe` `Task("multi", None, "Backlog", "high")` → priority `high`, stage `None`; `fields.task_proposed_last` `stage` after `fields.task_shipped_last` `id`
 
 Task.from_dict
-req: HLR-5701, HLR-5703, LLR-5701.2, LLR-5701.4, LLR-5703.1, LLR-5703.2, LLR-5703.3
+req: HLR-5701, HLR-5703, LLR-5701.2, LLR-5701.4, LLR-5701.8, LLR-5703.1, LLR-5703.2, LLR-5703.3
 in: dict d
 out: Task task
 func: CHANGED: reads `d.get("stage")` through `normalise_stage_id` into `Task.stage` (total; absent or unusable → `None`); existing fields and rescue rule unchanged
 module: taskboard/models.py
 examples: (TC-6302) task `{"stage": "s3"}` → task.stage `s3`; a task with no stage key → task.stage `None`
 examples: (TC-6317) task `{"stage": " s1\x07 "}` → `s1`; task `{"stage": "s 1"}` → `None`
-examples: (TC-6316) legacy `{"stage": "ghost"}` kept in `extra` when no `stage` field? a task built from `{"id":"t1","title":"A","stage":"ghost"}` → task.stage `ghost`, reader turns it to `None` with its project
+examples: (TC-6318) a task built from `{"id": "t1", "title": "A", "stage": "ghost"}` → task.stage `ghost` (the field, never `extra`); `task_stage(project, task)` reads `None` against a project without `ghost`
+examples: (TC-6348) `task_stage.field_writer.stored` reloaded → task.stage `s3`, read `after_reload` `s3`
 
 Board._to_dict
-req: HLR-5701, HLR-5703, LLR-5701.1, LLR-5701.2, LLR-5703.3, LLR-5706.1, LLR-5706.2
+req: HLR-5701, HLR-5703, LLR-5701.1, LLR-5701.2, LLR-5701.8, LLR-5703.3, LLR-5706.1, LLR-5706.2, LLR-5706.6
 in: object item; bool with_created = False
 out: dict d
 func: CHANGED: drops `"stages"` when empty and `"stage"` when `None`; writes normalised stages/task stage; drops raw `extra["stages"]`/`extra["stage"]` from the serialised copy so a legacy raw value cannot resurrect; existing fields unchanged
 module: taskboard/models.py
 examples: (TC-6301) `stored_shape.with_stages` project → writes `"stages"` list of `stored_shape.stage_record_keys`; a stage-less project writes no `"stages"` key (`stored_shape.without_stages`)
 examples: (TC-6302) task with stage `s3` → `{"stage": "s3"}` (`stored_shape.task_with_stage`); stage-less task → no `"stage"` key (`stored_shape.task_without_stage`)
-examples: (TC-6318) a board holding `"stage": "ghost"` loads, reads `None` (dictator checked) and saves byte-identical
+examples: (TC-6318) a board holding `"stage": "ghost"` loads, reads `None` through `task_stage(project, task)` and saves byte-identical
+examples: (TC-6348) `task_stage.field_writer` → record `task_stage.field_writer.stored` (`"stage"` beside `people`); `task_stage.extra_writer` → record `task_stage.extra_writer.stored` with no `"stage"` key
 
 ProjectModal.__init__
 req: HLR-5704, HLR-5705, HLR-5706, LLR-5704.1, LLR-5704.2, LLR-5704.3, LLR-5704.4, LLR-5704.5, LLR-5704.6, LLR-5705.1, LLR-5705.2, LLR-5705.3, LLR-5705.4, LLR-5706.3, LLR-5706.4, LLR-5706.5
@@ -170,24 +181,25 @@ examples: (TC-6337) `ProjectModal.BINDINGS` → `alt+n` maps to `stage_add` and 
 examples: (TC-6335) `alt+n` delivered as ESC-prefixed `n` adds a draft; `n` and `x` in `#f-stage-name`, `#f-stage-start`, `#f-stage-end` and `#f-name` insert text and change no stage
 
 ProjectModal.compose
-req: HLR-5704, HLR-5708, HLR-5709, LLR-5704.1, LLR-5704.2, LLR-5708.2, LLR-5709.2
+req: HLR-5704, HLR-5708, HLR-5709, LLR-5704.1, LLR-5704.2, LLR-5704.7, LLR-5708.2, LLR-5709.2
 in: ProjectModal self
 out: ComposeResult result
-func: CHANGED: yields the `Stages` label `#f-stages-label` (`stage_label`), `OptionList(id="f-stages")`, `Input` `#f-stage-name` (placeholder `stage name`), `#f-stage-start` (`start`), `#f-stage-end` (`end`), `Select` `#f-stage-state` (`planned`/`active`/`done`) after the Linked dates row and before Save/Cancel, outside `.modal-grid`; box, grid, buttons, shipped ids and key line unchanged
+func: CHANGED: yields the `Stages` label `#f-stages-label` (`stage_label`, a `Text` piece, no markup parser), `OptionList(id="f-stages")`, `Input` `#f-stage-name` (placeholder `stage name`), `#f-stage-start` (`start`), `#f-stage-end` (`end`), `Select` `#f-stage-state` (`planned`/`active`/`done`) after the Linked dates row and before Save/Cancel, outside `.modal-grid`; box, grid, buttons, shipped ids and key line unchanged
 module: taskboard/modals.py
 examples: (TC-6319) `p` and `P`→`e` at 118×30 → label text `stage_label` with width `stage_label_width` `54` inside `modal_content_width` `56`; five stage widget ids with placeholders `stage name`, `start`, `end` and three state options; none inside `.modal-grid`; buttons Save, Cancel, two calendar buttons
 examples: (TC-6338) box outer width `project_box_width` `62`; `.modal-grid` children heights `grid_heights` `[2,3,2,3,2,3,2,3,2,3]`
 examples: (TC-6336) key line equals `project_key_line` `alt+s save   alt+t start   alt+d due   esc cancel` at 118×30 and 80×24
 
 ProjectModal._reload_stages
-req: HLR-5704, LLR-5704.2, LLR-5704.4, LLR-5704.5, LLR-5704.6
+req: HLR-5704, LLR-5704.2, LLR-5704.4, LLR-5704.5, LLR-5704.6, LLR-5704.7
 in: ProjectModal self; int? highlight = None
 out: None
-func: NEW: rebuilds `#f-stages` rows from the draft (cleaned name or `unnamed_row` `(unnamed stage)`), restores the highlight (default first), then shows the highlighted draft's fields or clears them with state `planned`
+func: NEW: rebuilds `#f-stages` rows from the draft as `Option(Text(row))` pieces, never a markup string (cleaned name or `unnamed_row` `(unnamed stage)`), restores the highlight (default first), then shows the highlighted draft's fields or clears them with state `planned`
 module: taskboard/modals.py
 examples: (TC-6320) three-stage draft → rows `Descubrimiento`, `Diseño`, `Integración`, highlight `0`, fields `Descubrimiento`, `2026-11-16`, `2026-11-27`, `done` (`form.prefill`)
 examples: (TC-6320) empty draft → no rows, no highlight, fields `""`, `""`, `""`, state `planned` (`form.prefill.empty_project`)
 examples: (TC-6324) after deleting row 1 → rows `Descubrimiento`, `Integración`, highlight 1 (`Integración`)
+examples: (TC-6350) `form.hostile_rows` names `[b]x[/b]`, `[@click=app.quit]x[/]`, `[link=https://example.com]x[/link]` → each row plain text `row_plain` (the name) with `row_spans` 0; no click action
 
 ProjectModal._show_stage
 req: HLR-5704, LLR-5704.2, LLR-5704.3, LLR-5704.6
@@ -207,13 +219,22 @@ module: taskboard/modals.py
 examples: (TC-6321) highlight moves from row 0 to row 1 → fields `Diseño`, `2026-11-30`, `2026-12-11`, `active`; board bytes unchanged
 
 ProjectModal.on_input_changed
-req: HLR-5704, LLR-5704.3
+req: HLR-5704, HLR-5708, LLR-5704.3, LLR-5708.4
 in: ProjectModal self; object event
 out: None
-func: NEW: for `#f-stage-name`, `#f-stage-start` or `#f-stage-end`, updates the highlighted draft's corresponding raw text (row text follows the name) under the loading guard; other inputs and the board are untouched
+func: NEW: for `#f-stage-name`, `#f-stage-start` or `#f-stage-end`, updates the highlighted draft's corresponding raw text (row text follows the name) under the loading guard; other inputs and the board are untouched; never calls `super()` — Textual's dispatcher also runs `DatePickerMixin.on_input_changed`, so the `#f-start`/`#f-due` echo keeps updating once per change (E3-G1-4, `incG1/evidence/e3-dispatch-probe.txt`)
 module: taskboard/modals.py
 examples: (TC-6321) typing `Diseño 2` in `#f-stage-name` → row 1 text `Diseño 2`, board bytes unchanged; returning to row 0 and back keeps the typed text
 examples: (TC-6321) typing in `#f-name` → no stage draft changes
+examples: (TC-6352) typing `fri` in `#f-start` → the shipped key-line echo, run once, and no stage draft change; typing `Diseño 2` in `#f-stage-name` → row text changes, echo state unchanged
+
+DatePickerMixin.on_input_changed
+req: HLR-5708, LLR-5708.4
+in: DatePickerMixin self; object event
+out: None
+func: UNCHANGED guard: the shipped echo handler still runs for `ProjectModal` beside its stage handler (Textual's dispatcher walks every class of the MRO) and rewrites the `#f-start`/`#f-due` echo once per change (LLR-5541.2)
+module: taskboard/modals.py
+examples: (TC-6352) typing `fri` in `#f-start` on the project dialog with the stage editor → the same key-line echo as the shipped dialog, the handler run once per change
 
 ProjectModal.on_select_changed
 req: HLR-5704, LLR-5704.3
@@ -261,10 +282,10 @@ module: taskboard/modals.py
 examples: (TC-6331) edit the three-stage project, add, rename and delete a stage, press `escape` → board bytes, stages, tasks' stages and undo unchanged; Cancel behaves the same; a new project with a stage cancelled adds none
 
 ProjectModal._save
-req: HLR-5705, HLR-5706, HLR-5708, LLR-5705.1, LLR-5705.2, LLR-5705.3, LLR-5705.4, LLR-5706.1, LLR-5706.2, LLR-5706.3, LLR-5706.4, LLR-5706.5, LLR-5708.2
+req: HLR-5705, HLR-5706, HLR-5708, LLR-5705.1, LLR-5705.2, LLR-5705.3, LLR-5705.4, LLR-5706.1, LLR-5706.2, LLR-5706.3, LLR-5706.4, LLR-5706.5, LLR-5706.6, LLR-5708.2
 in: ProjectModal self
 out: None
-func: CHANGED: after `_read_dates` validates each draft in order — typed name cleaned with strip_controls/whitespace collapse/trim and refused if blank (`A stage needs a name.`) or over 80 (`A stage name takes at most 80 characters.`), start/end only through `dates.read_date_word(today)` with `dates.refusal_notice("stage start"|"stage end", text)`, end before start refused with `A stage cannot end before it starts.` (markup off); keeps the form open, highlights the stage and focuses the offending field; on success stamps closed to TODAY when state becomes `done`, keeps stored closed while done, clears it otherwise, adds the `"stages"` payload (omitted when empty) and dismisses
+func: CHANGED: after `_read_dates` validates each draft in order — typed name cleaned with strip_controls/whitespace collapse/trim and refused if blank (`A stage needs a name.`) or over 80 (`A stage name takes at most 80 characters.`), start/end only through `dates.read_date_word(today)` with `dates.refusal_notice("stage start"|"stage end", text)`, end before start refused with `A stage cannot end before it starts.` (markup off); keeps the form open, highlights the stage and focuses the offending field; on success stamps closed to TODAY when state becomes `done`, keeps stored closed while done, clears it otherwise, always adds the `"stages"` payload (`[]` when the draft is empty; only `Board._to_dict` omits an empty list) and dismisses
 module: taskboard/modals.py
 examples: (TC-6325) `date_words` `fri` → `2026-12-18`, `+3d` → `2026-12-20`, `dec 11` → `2027-12-11`, `eom` → `2026-12-31`, `jan 11` → `2027-01-11`, `today` → `2026-12-17`, `2026-12-01` → `2026-12-01`; a blank field saves `None`; saved stage `form.saved_stage` (closed `None` for active)
 examples: (TC-6326) `banana` in `#f-stage-start` → `date_refusals.start_banana`, form stays open, stage highlighted, `#f-stage-start` focused, board bytes unchanged; `banana` in end → `date_refusals.end_banana`; `mañana` → `start_ime`; `fri\x07` → `start_control`; 100,000 `a` → `start_long`
@@ -272,22 +293,24 @@ examples: (TC-6327) start `2026-12-11`, end `2026-12-01` → `form.refusals.end_
 examples: (TC-6328) blank name → `form.refusals.no_name`; 81 `a` → `form.refusals.name_too_long`; 80 `a` accepted; typed controls name saves `Diseño rapido` (`hostile.controls.stage.name`)
 examples: (TC-6329) saved payload → `form.saved_payload` (closed `2026-11-27` done, `None` active); a new project with no stages → `form.empty_payload` and no `"stages"` key (`stored_shape.without_stages`)
 examples: (TC-6341) `stage_closed.editor` `becomes_done` `2026-12-17`, `leaves_done` `None`, `stays_done` `2026-11-27`, `new_done` `2026-12-17`, `new_planned` `None`
+examples: (TC-6351) every draft deleted on an existing project → form result `form.clear_all.payload` `{"stages": []}`
 
 ProjectPicker._on_edited
-req: HLR-5706, HLR-5707, HLR-5709, LLR-5706.2, LLR-5707.2, LLR-5709.2
+req: HLR-5706, HLR-5707, HLR-5709, LLR-5706.2, LLR-5706.6, LLR-5707.2, LLR-5709.2
 in: ProjectPicker self; Project proj; dict? data
 out: None
-func: CHANGED: snapshots the project's fields, `extra` (`date_links`, `country`), stages and every task's stage; applies payload stages through `apply_project_stages`; wraps `board.save()` in `try/except (OSError, PermissionError)` restoring the snapshot and task stages on failure, showing warning `Could not save the board: <reason>` (title `Project`, markup off), keeping the picker open; success refreshes and reloads; pushes no undo entry
+func: CHANGED: snapshots the project's fields, `extra` (`date_links`, `country`), stages and every task's stage; always pops `stages` (default `[]`) and applies it through `apply_project_stages`, never a raw `setattr`; wraps `board.save()` in `try/except (OSError, PermissionError)` restoring the snapshot and task stages on failure, showing warning `Could not save the board: <reason>` (title `Project`, markup off), keeping the picker open; success refreshes and reloads; pushes no undo entry
 module: taskboard/modals.py
 examples: (TC-6334) `PermissionError(13, "Permission denied")` on `board.save` → project name, stages and tasks' stages restored (t1 keeps `s2`), picker open unchanged, one warning `messages.save_failed` `Could not save the board: [Errno 13] Permission denied`, board bytes and undo unchanged
 examples: (TC-6330) saving an edited three-stage project → `form.orphan.after` t1 `None`, t2 `s3`, t3 `None`, t4 `None`; the renamed stage keeps id `s2` and closed `2026-11-27`; other project fields, board bytes and undo unchanged
 examples: (TC-6339) three-board registry, opening and saving the form → only the open board's bytes change; other boards' bytes, mtimes and folder entries unchanged; opening the form alone writes nothing
+examples: (TC-6351) payload `form.clear_all.payload` → stages `()`, tasks `form.clear_all.after` (all `None`), board file project `form.clear_all.stored_project`, undo unchanged
 
 TaskboardApp._on_project_added
 req: HLR-5706, HLR-5707, LLR-5706.1, LLR-5707.1
 in: TaskboardApp self; dict? data
 out: None
-func: CHANGED: pops `stages`, `date_links` and `country`; builds `Project(**data)` with `stages`; wraps `board.add_project(proj)`/save in `try/except (OSError, PermissionError)`, removing the project from `board.projects` on failure, showing warning `Could not save the board: <reason>` (title `Project`, markup off) and refreshing; pushes no undo entry
+func: CHANGED: pops `stages` (default `[]`), `date_links` and `country`; builds `Project(**data)` with `stages`; wraps `board.add_project(proj)`/save in `try/except (OSError, PermissionError)`, removing the project from `board.projects` on failure, showing warning `Could not save the board: <reason>` (title `Project`, markup off) and refreshing; pushes no undo entry
 module: taskboard/app.py
 examples: (TC-6329) new project with two stages saved → board file holds `form.saved_payload`; no stages → no `"stages"` key (`stored_shape.without_stages`), undo unchanged
 examples: (TC-6333) new project `App móvil` with one stage, save raises `PermissionError(13, "Permission denied")` → project not in `board.projects`, board bytes and undo unchanged, one warning `messages.save_failed`, no traceback
@@ -337,6 +360,15 @@ func: CHANGED: accepts optional `email=""` after `note` and writes the cleaned e
 module: taskboard/people.py
 examples: (TC-6346) `edit("ana.ruiz", "Ana Ruiz", "PM", "", "ana at example")` → stored and reopened email `email.shape.clean`
 examples: (TC-6347) editing with an email → `people.json` holds it; no board or team file holds it
+
+Directory._commit
+req: HLR-5710, LLR-5710.1, LLR-5710.7
+in: Directory self; callable change
+out: object result
+func: CHANGED (E3-G1-5): writes each record through a record builder — `id`, `name`, `role`, `note`, plus `email` only when non-empty — instead of `asdict(p)`; lock, re-read, set-aside and `write_atomic` unchanged
+module: taskboard/people.py
+examples: (TC-6353) a legacy record rewritten by an unrelated add → keys `email.record.legacy_keys` (= `shipped_keys`) and text `email.record.legacy_text`; a person with an email → `email.record.with_email`
+examples: (TC-6353) NC `asdict(p)` → keys `email.record.nc_asdict_keys` (`"email": ""` on every record)
 
 PersonForm.compose
 req: HLR-5710, LLR-5710.4, LLR-5710.5
@@ -412,6 +444,9 @@ Directory.add ──▶ [Data: Person.email]
 Directory.add ──▶ Person
 Directory.edit ──▶ [Data: Person.email]
 Directory.edit ──▶ Person
+Directory.add ──▶ Directory._commit
+Directory.edit ──▶ Directory._commit
+Directory._commit ──▶ [Data: Person.email]
 PersonForm.compose ──▶ [Data: Person.email]
 PersonForm._save ──▶ [Data: Person.email]
 TaskboardApp.PeopleDirectory._saved ──▶ Directory.add
@@ -427,7 +462,7 @@ desc: the project's normalised stage dicts in stored order (`id`, `name`, `start
 
 [Data: Task.stage]
 in: str?
-desc: the task's stage id (a usable stage id or None), kept on `Task.stage`, written only when set; membership in the project's stages is resolved by `task_stage(project, task)`
+desc: the task's stage id (a usable stage id or None), kept on `Task.stage` — the one store every writer sets (R-E3-2) — written only when set; membership in the project's stages is resolved by `task_stage(project, task)`
 
 [Data: ProjectModal.stage_draft]
 in: list[dict]
@@ -435,7 +470,7 @@ desc: the in-memory draft while the project form is open — each item holds id,
 
 [Data: Person.email]
 in: str
-desc: the optional one-line email on a person, stored only in people.json after cleaning and cut to `EMAIL_MAX` 120, shown in `#f-email` as given and never sent or written to a board or team file
+desc: the optional one-line email on a person, stored only in people.json (the key written only when non-empty) after cleaning and cut to `EMAIL_MAX` 120, shown in `#f-email` as given and never sent or written to a board or team file
 
 [Interface: project form stage keys]
 desc: the stage editor's keys on ProjectModal
@@ -449,6 +484,7 @@ offers: (TC-6346) "Email #f-email" → PersonForm._save
 ### Proposed interface changes
 1. `people.Person` gains `email: str = ""`; `Directory.add(name, role="", note="", email="")` and `Directory.edit(handle, name, role, note, email="")` take the optional email after `note`; `modals.PersonForm` returns `(name, role, note, email)` instead of the three-field tuple. This extends canon HLR-2501/LLR-2501.1 and HLR-2504/LLR-2504.3 for R-E1-1 without changing I-G1-1 (its amendments in `interfaces.md` already carry `Stage(... closed)` and `task_stage(project, task)`).
 2. No change to I-G1-1, I-G2-1, I-G3-1 or the stage widgets' ids: the design uses the amended `Stage(id, name, start, end, state, closed)` and `task_stage(project, task)` exactly as pinned.
+3. E3: `interfaces.md` I-G1-1's stale one-argument `task_stage(task)` line now reads `task_stage(project, task)` from the `Task.stage` field (E3-G1-6, R-E3-2); `Task.stage` and `Project.stages` are appended after `id` (E3-G1-2), so siblings construct them by keyword (`Task(..., stage=<id>)`).
 
 ### Requirement coverage
 HLR-5701 → Stage, normalise_stage_date, normalise_stage_entry, normalise_stages, project_stages, task_stage, Project, Project.from_dict, Task, Task.from_dict, Board._to_dict
@@ -458,9 +494,9 @@ HLR-5704 → ProjectModal.__init__, ProjectModal.BINDINGS, ProjectModal.compose,
 HLR-5705 → ProjectModal.__init__, ProjectModal._save
 HLR-5706 → apply_project_stages, Project, ProjectModal.__init__, ProjectModal.action_cancel, ProjectModal._save, ProjectPicker._on_edited, TaskboardApp._on_project_added
 HLR-5707 → apply_project_stages, ProjectPicker._on_edited, TaskboardApp._on_project_added
-HLR-5708 → ProjectModal.BINDINGS, ProjectModal.compose, ProjectModal.action_stage_add, ProjectModal.action_stage_delete, ProjectModal._save
+HLR-5708 → ProjectModal.BINDINGS, ProjectModal.compose, ProjectModal.on_input_changed, DatePickerMixin.on_input_changed, ProjectModal.action_stage_add, ProjectModal.action_stage_delete, ProjectModal._save
 HLR-5709 → ProjectModal.compose, ProjectPicker._on_edited, render_kanban
-HLR-5710 → Person, Directory._read, Directory.add, Directory.edit, PersonForm.compose, PersonForm._save, TaskboardApp.PeopleDirectory._saved
+HLR-5710 → Person, Directory._read, Directory.add, Directory.edit, Directory._commit, PersonForm.compose, PersonForm._save, TaskboardApp.PeopleDirectory._saved
 LLR-5701.1 → normalise_stages, Project, Board._to_dict
 LLR-5701.2 → Task, Task.from_dict, Board._to_dict
 LLR-5701.3 → Stage, normalise_stage_entry, normalise_stages, project_stages, Project, Project.from_dict
@@ -468,6 +504,8 @@ LLR-5701.4 → Task, Task.from_dict, task_stage
 LLR-5701.5 → Project, Project.from_dict
 LLR-5701.6 → Project
 LLR-5701.7 → Stage, normalise_stage_date, normalise_stage_entry, project_stages, Project.from_dict
+LLR-5701.8 → task_stage, Task, Task.from_dict, Board._to_dict
+LLR-5701.9 → Project, Task
 LLR-5702.1 → normalise_stages, project_stages, Project.from_dict
 LLR-5702.2 → normalise_stage_entry, normalise_stages, project_stages, Project.from_dict
 LLR-5702.3 → normalise_stage_id, normalise_stage_entry, project_stages, Project.from_dict
@@ -486,6 +524,7 @@ LLR-5704.3 → ProjectModal.__init__, ProjectModal._show_stage, ProjectModal.on_
 LLR-5704.4 → ProjectModal.__init__, ProjectModal.BINDINGS, ProjectModal.action_stage_add, ProjectModal._focus_stage_field
 LLR-5704.5 → ProjectModal.action_stage_add, ProjectModal._reload_stages
 LLR-5704.6 → ProjectModal.__init__, ProjectModal.BINDINGS, ProjectModal.action_stage_delete, ProjectModal._reload_stages, ProjectModal._show_stage
+LLR-5704.7 → ProjectModal.compose, ProjectModal._reload_stages
 LLR-5705.1 → ProjectModal.__init__, ProjectModal._save
 LLR-5705.2 → ProjectModal.__init__, ProjectModal._save, ProjectModal._focus_stage_field
 LLR-5705.3 → ProjectModal.__init__, ProjectModal._save, ProjectModal._focus_stage_field
@@ -495,16 +534,19 @@ LLR-5706.2 → apply_project_stages, ProjectModal._save, ProjectPicker._on_edite
 LLR-5706.3 → ProjectModal.__init__, ProjectModal.action_cancel, ProjectModal._save
 LLR-5706.4 → ProjectModal.__init__, ProjectModal._save
 LLR-5706.5 → apply_project_stages, ProjectModal.__init__, ProjectModal._save
+LLR-5706.6 → apply_project_stages, Board._to_dict, ProjectModal._save, ProjectPicker._on_edited
 LLR-5707.1 → TaskboardApp._on_project_added
 LLR-5707.2 → apply_project_stages, ProjectPicker._on_edited
 LLR-5708.1 → ProjectModal.BINDINGS, ProjectModal.action_stage_add, ProjectModal.action_stage_delete
 LLR-5708.2 → ProjectModal.BINDINGS, ProjectModal.compose, ProjectModal._save
 LLR-5708.3 → ProjectModal.BINDINGS, ProjectModal.action_stage_add, ProjectModal.action_stage_delete
+LLR-5708.4 → ProjectModal.on_input_changed, DatePickerMixin.on_input_changed
 LLR-5709.1 → render_kanban
 LLR-5709.2 → ProjectModal.compose, ProjectPicker._on_edited
-LLR-5710.1 → Person, Directory._read, Directory.add, Directory.edit
+LLR-5710.1 → Person, Directory._read, Directory.add, Directory.edit, Directory._commit
 LLR-5710.2 → Directory._read, Directory.add, Directory.edit
 LLR-5710.3 → Directory._read, Directory.add, Directory.edit
 LLR-5710.4 → Directory._read, Directory.add, Directory.edit, PersonForm.compose, PersonForm._save
 LLR-5710.5 → Directory.edit, PersonForm.compose, PersonForm._save, TaskboardApp.PeopleDirectory._saved
 LLR-5710.6 → Directory.add, Directory.edit, PersonForm._save, TaskboardApp.PeopleDirectory._saved
+LLR-5710.7 → Directory._commit

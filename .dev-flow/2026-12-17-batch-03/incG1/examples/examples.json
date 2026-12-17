@@ -725,7 +725,108 @@
    "no_attribute": "s1",
    "none_attribute": null
   },
-  "stage_id_max": 64
+  "stage_id_max": 64,
+  "field_writer": {
+   "before": "s3",
+   "stored": {
+    "id": "t9",
+    "title": "Probar pagos",
+    "stage": "s3",
+    "people": [
+     "ana.ruiz"
+    ]
+   },
+   "after_reload": "s3"
+  },
+  "extra_writer": {
+   "before": null,
+   "stored": {
+    "id": "t8",
+    "title": "Probar login"
+   },
+   "after_reload": null
+  }
+ },
+ "project_stages_read": {
+  "rejected": [
+   "str",
+   "int",
+   "float",
+   "bool",
+   "list",
+   "tuple",
+   "dict"
+  ],
+  "none": [],
+  "dict": [],
+  "int": [],
+  "with_stages": [
+   {
+    "id": "s1",
+    "name": "Descubrimiento",
+    "start": "2026-11-16",
+    "end": "2026-11-27",
+    "state": "done",
+    "closed": "2026-11-27"
+   },
+   {
+    "id": "s2",
+    "name": "Diseño",
+    "start": "2026-11-30",
+    "end": "2026-12-11",
+    "state": "active",
+    "closed": null
+   },
+   {
+    "id": "s3",
+    "name": "Integración",
+    "start": "2026-12-07",
+    "end": "2026-12-23",
+    "state": "planned",
+    "closed": null
+   }
+  ],
+  "legacy_no_attribute": [
+   {
+    "id": "s1",
+    "name": "Descubrimiento",
+    "start": "2026-11-16",
+    "end": "2026-11-27",
+    "state": "done",
+    "closed": "2026-11-27"
+   },
+   {
+    "id": "s2",
+    "name": "Diseño",
+    "start": "2026-11-30",
+    "end": "2026-12-11",
+    "state": "active",
+    "closed": null
+   },
+   {
+    "id": "s3",
+    "name": "Integración",
+    "start": "2026-12-07",
+    "end": "2026-12-23",
+    "state": "planned",
+    "closed": null
+   }
+  ],
+  "field_empty_legacy_present": []
+ },
+ "fields": {
+  "task_shipped_last": "id",
+  "task_proposed_last": "stage",
+  "task_shipped_fourth": "priority",
+  "project_shipped_last": "id",
+  "project_proposed_last": "stages",
+  "positional_probe": {
+   "call": "Task(\"multi\", None, \"Backlog\", \"high\")",
+   "priority": "high",
+   "stage": null
+  },
+  "nc_after_phase_fourth": "stage",
+  "project_positional_stages": []
  },
  "form": {
   "prefill": {
@@ -880,7 +981,54 @@
      "stage": null
     }
    ]
-  }
+  },
+  "clear_all": {
+   "payload": {
+    "stages": []
+   },
+   "stored_project": {},
+   "after": [
+    {
+     "task": "t1",
+     "stage": null
+    },
+    {
+     "task": "t2",
+     "stage": null
+    },
+    {
+     "task": "t3",
+     "stage": null
+    },
+    {
+     "task": "t4",
+     "stage": null
+    }
+   ]
+  },
+  "hostile_rows": [
+   {
+    "raw": "[b]x[/b]",
+    "row_plain": "[b]x[/b]",
+    "row_spans": 0,
+    "markup_plain": "x",
+    "markup_spans": 1
+   },
+   {
+    "raw": "[@click=app.quit]x[/]",
+    "row_plain": "[@click=app.quit]x[/]",
+    "row_spans": 0,
+    "markup_plain": "x",
+    "markup_spans": 1
+   },
+   {
+    "raw": "[link=https://example.com]x[/link]",
+    "row_plain": "[link=https://example.com]x[/link]",
+    "row_spans": 0,
+    "markup_plain": "x",
+    "markup_spans": 1
+   }
+  ]
  },
  "stage_closed": {
   "today": "2026-12-17",
@@ -921,6 +1069,35 @@
    "raw": null,
    "clean": ""
   },
-  "legacy_missing": ""
+  "legacy_missing": "",
+  "record": {
+   "shipped_keys": [
+    "id",
+    "name",
+    "role",
+    "note"
+   ],
+   "legacy_keys": [
+    "id",
+    "name",
+    "role",
+    "note"
+   ],
+   "legacy_text": "{\n  \"id\": \"ana.ruiz\",\n  \"name\": \"Ana Ruiz\",\n  \"role\": \"PM\",\n  \"note\": \"\"\n}",
+   "with_email": {
+    "id": "luis.mora",
+    "name": "Luis Mora",
+    "role": "",
+    "note": "",
+    "email": "Ana.Ruiz@example.com"
+   },
+   "nc_asdict_keys": [
+    "id",
+    "name",
+    "role",
+    "note",
+    "email"
+   ]
+  }
  }
 }

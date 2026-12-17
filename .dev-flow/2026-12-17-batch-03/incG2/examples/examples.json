@@ -39,11 +39,14 @@
   "stake_many": "Too many stakeholders — an entry takes at most 20.",
   "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
   "placeholder": "b: el proveedor no entrega la API @maria next fri",
-  "save_failure_prefix": "Could not save the board: "
+  "save_failure_prefix": "Could not save the board: ",
+  "entries_full": "This project's log is full — it keeps at most 1000 entries."
  },
  "undo_texts": {
   "non_task": "Undone — the entry left {stage}.",
-  "task": "Undone — the task and its entry left {stage}."
+  "task": "Undone — the task and its entry left {stage}.",
+  "non_task_gone": "Undone — the entry left the log.",
+  "task_gone": "Undone — the task and its entry left the log."
  },
  "placeholder": "b: el proveedor no entrega la API @maria next fri",
  "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
@@ -244,7 +247,25 @@
   "hostile_fields_text_len": 200,
   "over_max_len": 0,
   "at_max_len": 1000,
-  "none_project_len": 0
+  "none_project_len": 0,
+  "non_project_len": 0
+ },
+ "commit_hostile": {
+  "not_a_list": [
+   "e-new"
+  ],
+  "non_dict_items": [
+   "e1",
+   "e-new"
+  ],
+  "non_dict_items_stored_len": 4,
+  "over_max": [
+   "e-new"
+  ],
+  "at_max_echo": {
+   "text": "This project's log is full — it keeps at most 1000 entries.",
+   "ok": false
+  }
  },
  "open_roadblocks": {
   "e4": {
@@ -312,6 +333,18 @@
   "sx": false,
   "null": false
  },
+ "open_roadblocks_types": {
+  "e4": {
+   "opened": "str",
+   "last_note": "str",
+   "next": "str"
+  },
+  "e6": {
+   "opened": "str",
+   "last_note": "str",
+   "next": "str"
+  }
+ },
  "current_stage": {
   "2026-11-01": "s1",
   "2026-11-20": "s1",
@@ -347,7 +380,53 @@
    "entry": null
   },
   "none": null,
-  "unknown_stage": null
+  "unknown_stage": null,
+  "task_no_stage": null,
+  "task_ghost_stage": null,
+  "foreign_entry": null
+ },
+ "selection": {
+  "stage_sel_entry_e5": {
+   "selection": [
+    "entry",
+    "p-portal",
+    "e5"
+   ],
+   "target_stage": "s2"
+  },
+  "stage_sel_stage_s2": {
+   "selection": [
+    "stage",
+    "p-portal",
+    "s2"
+   ],
+   "target_stage": "s2"
+  },
+  "stage_sel_task_t_sso": {
+   "selection": [
+    "task",
+    "t-sso"
+   ],
+   "target_stage": "s3"
+  },
+  "foreign_entry_then_task": {
+   "selection": [
+    "task",
+    "t-sso"
+   ],
+   "target_stage": "s3"
+  },
+  "stale_stage_then_project": {
+   "selection": [
+    "project",
+    "p-portal"
+   ],
+   "target_stage": "s3"
+  },
+  "nothing": {
+   "selection": null,
+   "target_stage": null
+  }
  },
  "parse": {
   "el proveedor no entrega la API": {
@@ -596,13 +675,44 @@
   "unknown_stake": "+nadie is not in the people directory — add them in People (@).",
   "ambiguous_stake": "+ma matches more than one person — type more of the name.",
   "resolve_with_stake": "resolves «Ambiente de QA caído» · open 2 days · «Listo» · Integración stays blocked (1 more) · stakeholder Laura Méndez <laura.mendez@acme.com>",
+  "empty_no_target": "select a stage, a task or a roadblock first",
+  "resolve_none_multi": "select a stage, a task or a roadblock first",
+  "resolve_no_roadblock_e3": "r resolves the SELECTED roadblock: select it first",
+  "resolve_no_roadblock_e5": "r resolves the SELECTED roadblock: select it first",
+  "resolve_no_roadblock_none_single": "r resolves the SELECTED roadblock: select it first",
+  "empty_single_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
   "resolve_back_on_track": "resolves «Ambiente de QA caído» · open 2 days · Integración back on track",
   "resolve_back_on_track_no_stage": "Integración"
+ },
+ "ghost": {
+  "deleted_stage": "s3",
+  "target_e6": {
+   "project": "p-portal",
+   "stage": null,
+   "entry": "e6"
+  },
+  "open_roadblocks": [
+   "e4",
+   "e6"
+  ],
+  "stage_blocked_s3": false,
+  "followup_echo": "follow-up on «Ambiente de QA caído» · «Revisado con luis» · next follow-up Mon Dec 21",
+  "followup_plan_stage": "s3",
+  "followup_plan_parent": "e6",
+  "resolve_echo": "resolves «Ambiente de QA caído» · open 2 days · «Listo»",
+  "resolve_plan_stage": "s3",
+  "resolve_plan_parent": "e6",
+  "roadblock_refused": "select a stage, a task or a roadblock first",
+  "note_on_task_entry_refused": "select a stage, a task or a roadblock first",
+  "undo_text": "Undone — the entry left the log.",
+  "undo_task_text": "Undone — the task and its entry left the log."
  },
  "echo_cut": {
   "full_len": 259,
   "cut_194": "roadblock «El proveedor no entrega los certificados de la API de pagos ni la documentación técnica del servicio» · in Integración (Portal Acme) · owner María Torres · follow-up Mon Dec 21 · sta…",
-  "cut_194_len": 194
+  "cut_194_len": 194,
+  "cut_80": "roadblock «El proveedor no entrega los certificados de la API de pagos ni la do…",
+  "cut_80_len": 80
  },
  "plans": {
   "roadblock_owner": {
@@ -712,12 +822,17 @@
    "phase": "Backlog",
    "start_date": "2026-12-17",
    "due_date": "2026-12-18",
+   "stage": "s3",
    "extra": {
-    "stage": "s3",
     "people": [
      "jlopez"
     ]
    }
+  },
+  "task_stage": {
+   "before_save": "s3",
+   "after_reload": "s3",
+   "plan_stage": "s3"
   }
  },
  "outcomes": {
@@ -736,7 +851,9 @@
  "undo": {
   "roadblock": "Undone — the entry left Integración.",
   "task": "Undone — the task and its entry left Integración.",
-  "resolved": "Undone — the entry left Integración."
+  "resolved": "Undone — the entry left Integración.",
+  "stage_gone": "Undone — the entry left the log.",
+  "task_stage_gone": "Undone — the task and its entry left the log."
  },
  "hint": {
   "pairs": [
@@ -778,7 +895,9 @@
    ]
   ],
   "plain_194": "b: roadblock   n: note   t: task   r: resolve   @ owner   + stakeholder   next <day>   ↵ log it   esc close",
-  "plain_118": "b: roadblock   n: note   t: task   r: resolve   @ owner   + stakeholder   next <day>   ↵ log it   esc close"
+  "plain_118": "b: roadblock   n: note   t: task   r: resolve   @ owner   + stakeholder   next <day>   ↵ log it   esc close",
+  "plain_80": "b: roadblock   n: note   t: task   r: resolve   @ owner   +   next   ↵   esc",
+  "plain_80_len": 76
  },
  "key_row": {
   "keys": "E",

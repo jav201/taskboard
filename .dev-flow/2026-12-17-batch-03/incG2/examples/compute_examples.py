@@ -83,10 +83,14 @@ MESSAGES = {
            "@owner +stakeholder next <day>",
     "placeholder": "b: el proveedor no entrega la API @maria next fri",
     "save_failure_prefix": "Could not save the board: ",
+    "entries_full": f"This project's log is full — it keeps at most {ENTRIES_MAX} entries.",
 }
 UNDO_TEXTS = {
     "non_task": "Undone — the entry left {stage}.",
     "task": "Undone — the task and its entry left {stage}.",
+    # E3-G2-8: the entry's stage names no stage of its project at undo time
+    "non_task_gone": "Undone — the entry left the log.",
+    "task_gone": "Undone — the task and its entry left the log.",
 }
 
 
@@ -172,8 +176,36 @@ ENTRIES = [
 PROJECT = {"id": "p-portal", "name": "Portal Acme", "stages": STAGES,
            "entries": ENTRIES}
 PROJECTS = [PROJECT, {"id": "p-app", "name": "App móvil", "stages": [], "entries": []}]
-TASKS = {"t-sso": {"id": "t-sso", "project_id": "p-portal", "extra": {"stage": "s3"}},
-         "t-pagos": {"id": "t-pagos", "project_id": "p-portal", "extra": {"stage": "s3"}}}
+# R-E3-2: a task's stage is the `Task.stage` FIELD (incG1); `extra["stage"]` is
+# read only as a legacy value when the attribute is absent.
+TASKS = {"t-sso": SimpleNamespace(id="t-sso", project_id="p-portal", stage="s3", extra={}),
+         "t-pagos": SimpleNamespace(id="t-pagos", project_id="p-portal", stage="s3",
+                                    extra={}),
+         "t-nostage": SimpleNamespace(id="t-nostage", project_id="p-portal", stage=None,
+                                      extra={}),
+         "t-ghost": SimpleNamespace(id="t-ghost", project_id="p-portal", stage="s9",
+                                    extra={})}
+
+
+def task_stage_of(project, task):
+    """Mirror of incG1's `models.task_stage(project, task)` (R-E1-3, R-E3-2):
+    project first; the `stage` field, else legacy `extra["stage"]` only when the
+    attribute is absent; None when the id names no stage of `project`."""
+    if task is None or isinstance(task, (str, int, float, bool, list, tuple, dict)):
+        return None
+    if hasattr(task, "stage"):
+        raw = task.stage
+    else:
+        extra = getattr(task, "extra", None)
+        raw = extra.get("stage") if isinstance(extra, dict) else None
+    if not isinstance(raw, str):
+        return None
+    sid = models.strip_controls(raw).strip()
+    if not sid or len(sid) > 64 or any(ch.isspace() for ch in sid):
+        return None
+    if project is not None and sid not in {st.id for st in (project.get("stages") or [])}:
+        return None
+    return sid
 
 
 def project_entries(project) -> list[dict]:
@@ -258,7 +290,8 @@ def open_roadblocks(project, today: date) -> list[dict]:
 
 
 def stage_blocked(project, stage_id, today: date) -> bool:
-    if stage_id is None:
+    # E3-G2-8/E3-G2-9: a stage id that names no stage of the project is never blocked
+    if stage_id is None or stage_id not in {st.id for st in (project.get("stages") or [])}:
         return False
     return any(r["stage"] == stage_id for r in open_roadblocks(project, today))
 
@@ -299,7 +332,11 @@ def stage_by_id(project, sid):
 
 
 def resolve_target(selection, today: date):
-    """(project, stage, entry|None) or None; mirrors the app's selection order."""
+    """(project, stage, entry|None) or None; mirrors `entries.entry_target`.
+
+    E3-G2-8: a selected entry whose stage names no stage of its project (a stage
+    deleted in incG1's editor) still targets its project with stage None, so a
+    follow-up or resolution on it stays possible; every other line is refused."""
     proj = stage = ent = None
     if isinstance(selection, tuple) and selection:
         if selection[0] == "entry" and len(selection) == 3:
@@ -307,10 +344,10 @@ def resolve_target(selection, today: date):
             if proj is not None:
                 ent = next((e for e in project_entries(proj) if e["id"] == selection[2]),
                            None)
-                if ent is not None:
-                    stage = stage_by_id(proj, ent["stage"])
-                    if stage is None:
-                        return None
+                if ent is None:
+                    return None
+                stage = stage_by_id(proj, ent["stage"])
+                return proj, stage, ent
         elif selection[0] == "stage" and len(selection) == 3:
             proj = find_project(selection[1])
             if proj is not None:
@@ -320,9 +357,9 @@ def resolve_target(selection, today: date):
         elif selection[0] == "task" and len(selection) == 2:
             task = TASKS.get(selection[1])
             if task is not None:
-                proj = find_project(task["project_id"])
+                proj = find_project(task.project_id)
                 if proj is not None:
-                    sid = task["extra"].get("stage")
+                    sid = task_stage_of(proj, task)       # two arguments, project first
                     stage = stage_by_id(proj, sid) if sid else None
                     if stage is None:
                         return None
@@ -342,6 +379,35 @@ def resolve_target(selection, today: date):
     if proj is None or stage is None:
         return None
     return proj, stage, ent
+
+
+def names_on_board(selection) -> bool:
+    """Whether a `stage_sel` value names an entry, stage or task on the open board."""
+    if not isinstance(selection, tuple) or not selection:
+        return False
+    if selection[0] == "task" and len(selection) == 2:
+        return selection[1] in TASKS
+    if selection[0] in ("entry", "stage") and len(selection) == 3:
+        proj = find_project(selection[1])
+        if proj is None:
+            return False
+        if selection[0] == "stage":
+            return stage_by_id(proj, selection[2]) is not None
+        return any(e["id"] == selection[2] for e in project_entries(proj))
+    return False
+
+
+def app_selection(stage_sel, selected_task_id=None, focused_project_id=None):
+    """Mirror of `TaskboardApp._entry_selection` (R-E3-3): incG3's `stage_sel` when
+    it names something on the open board, else the selected task, else the focused
+    project, else None. incG2 defines no selection attribute of its own."""
+    if names_on_board(stage_sel):
+        return stage_sel
+    if selected_task_id in TASKS:
+        return ("task", selected_task_id)
+    if find_project(focused_project_id) is not None:
+        return ("project", focused_project_id)
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -475,7 +541,27 @@ def default_follow(today: date, holiday: date | None = None) -> date:
     return dates.add_workdays(today, DEFAULT_FOLLOW_WD, dates.Calendar(holidays=hol))
 
 
+def log_full(project) -> bool:
+    """E3-G2-5: a stored list already holding `entries_max` items takes no more
+    (one more would make the whole value unreadable to the one reader)."""
+    raw = project.get("entries")
+    return isinstance(raw, list) and len(raw) == ENTRIES_MAX
+
+
+def commit_entries(stored, new_entry):
+    """E3-G2-5: the stored `entries` value after one commit. A non-list or an
+    over-cap list (already unreadable as a whole) is replaced by a list holding
+    only the new entry; any other list gains the entry at its end, its unreadable
+    items kept (the reader skips them)."""
+    if not isinstance(stored, list) or len(stored) > ENTRIES_MAX:
+        return [new_entry]
+    assert len(stored) < ENTRIES_MAX, "the echo refuses a full log before commit"
+    return list(stored) + [new_entry]
+
+
 def echo_entry(raw: str, selection, today: date) -> dict:
+    """Refusal precedence (E3-G2-6), pinned: target -> cue -> parse error ->
+    kind refusal -> full log -> ok."""
     target = resolve_target(selection, today)
     if target is None:
         return {"ok": False, "text": MESSAGES["no_target"], "plan": None}
@@ -487,29 +573,34 @@ def echo_entry(raw: str, selection, today: date) -> dict:
         return {"ok": False, "text": r["errors"][0], "plan": None}
     sel_block = sel_entry if is_open_entry(proj, sel_entry, today) else None
     stake = stake_clause(r["stakeholders"])
-    where = f"{stage.name} ({proj['name']})"
 
     if r["kind"] == "resolved":
         if sel_block is None:
             return {"ok": False, "text": MESSAGES["resolve_needs_roadblock"], "plan": None}
+        if log_full(proj):
+            return {"ok": False, "text": MESSAGES["entries_full"], "plan": None}
         others = [rb for rb in open_roadblocks(proj, today)
                   if rb["stage"] == sel_block["stage"] and rb["id"] != sel_block["id"]]
         days = (today - date.fromisoformat(sel_block["at"])).days
         body = f"resolves «{sel_block['text']}» · open {days} days"
         if r["text"]:
             body += f" · «{r['text']}»"
-        if others:
-            body += f" · {stage.name} stays blocked ({len(others)} more)"
-        else:
-            body += f" · {stage.name} back on track"
+        if stage is not None:              # a deleted stage: no stage clause
+            if others:
+                body += f" · {stage.name} stays blocked ({len(others)} more)"
+            else:
+                body += f" · {stage.name} back on track"
         body += stake
         return {"ok": True, "text": body,
-                "plan": {"kind": "resolved", "project_id": proj["id"], "stage": stage.id,
+                "plan": {"kind": "resolved", "project_id": proj["id"],
+                         "stage": sel_block["stage"],
                          "at": today.isoformat(), "text": r["text"],
                          "owner": None, "next": None, "stakeholders": r["stakeholders"],
                          "parent": sel_block["id"], "task_id": None}}
 
     if r["kind"] == "note" and sel_block is not None:
+        if log_full(proj):
+            return {"ok": False, "text": MESSAGES["entries_full"], "plan": None}
         nxt = r["next"]
         body = (f"follow-up on «{sel_block['text']}» · «{r['text']}» · "
                 + (f"next follow-up {day_label(nxt)}" if nxt else
@@ -520,11 +611,19 @@ def echo_entry(raw: str, selection, today: date) -> dict:
             body += " · clears «no follow-up»"
         body += stake
         return {"ok": True, "text": body,
-                "plan": {"kind": "followup", "project_id": proj["id"], "stage": stage.id,
+                "plan": {"kind": "followup", "project_id": proj["id"],
+                         "stage": sel_block["stage"],
                          "at": today.isoformat(), "text": r["text"], "owner": r["owner"],
                          "next": nxt.isoformat() if nxt else None,
                          "stakeholders": r["stakeholders"], "parent": sel_block["id"],
                          "task_id": None}}
+
+    if stage is None:
+        # a selected entry on a deleted stage: only a follow-up or resolution lands
+        return {"ok": False, "text": MESSAGES["no_target"], "plan": None}
+    if log_full(proj):
+        return {"ok": False, "text": MESSAGES["entries_full"], "plan": None}
+    where = f"{stage.name} ({proj['name']})"
 
     if r["kind"] == "roadblock":
         nxt = r["next"] or default_follow(today)
@@ -671,6 +770,21 @@ exact = many[:ENTRIES_MAX]
 o["hostile_read"]["over_max_len"] = len(project_entries({"entries": many}))
 o["hostile_read"]["at_max_len"] = len(project_entries({"entries": exact}))
 o["hostile_read"]["none_project_len"] = len(project_entries(None))
+o["hostile_read"]["non_project_len"] = len(project_entries(7))     # E3-G2-19
+
+# --- E3-G2-5: committing onto a hostile or full stored value ---------------
+_new = entry("e-new", "s3", "note", "2026-12-17", "Nueva")
+_valid = entry("e1", "s3", "note", "2026-12-16", "Previa")
+o["commit_hostile"] = {
+    "not_a_list": [e["id"] for e in project_entries(
+        {"entries": commit_entries(7, _new)})],
+    "non_dict_items": [e["id"] for e in project_entries(
+        {"entries": commit_entries([7, "x", _valid], _new)})],
+    "non_dict_items_stored_len": len(commit_entries([7, "x", _valid], _new)),
+    "over_max": [e["id"] for e in project_entries(
+        {"entries": commit_entries(many, _new)})],
+    "at_max_echo": None,       # filled below, through the echo
+}
 
 # --- open roadblocks / silent days / stage_blocked -------------------------
 o["open_roadblocks"] = {
@@ -694,6 +808,11 @@ o["silent_after_due_followed"] = next(
     if rb["id"] == "e4")
 o["stage_blocked"] = {sid: stage_blocked(PROJECT, sid, TODAY)
                       for sid in ("s1", "s2", "s3", "s4", "sx", None)}
+# E3-G2-7: the Roadblock dates are ISO strings (`next` str or None)
+o["open_roadblocks_types"] = {
+    rb["id"]: {k: type(rb[k]).__name__ for k in ("opened", "last_note", "next")}
+    for rb in open_roadblocks(PROJECT, TODAY)
+}
 
 # --- current stage and target selection -----------------------------------
 o["current_stage"] = {d: (current_stage(PROJECT, date.fromisoformat(d)).id
@@ -707,11 +826,32 @@ for name, sel in (("project", ("project", "p-portal")),
                   ("entry_e4", ("entry", "p-portal", "e4")),
                   ("task_t_sso", ("task", "t-sso")),
                   ("none", None),
-                  ("unknown_stage", ("stage", "p-portal", "nope"))):
+                  ("unknown_stage", ("stage", "p-portal", "nope")),
+                  ("task_no_stage", ("task", "t-nostage")),
+                  ("task_ghost_stage", ("task", "t-ghost")),
+                  ("foreign_entry", ("entry", "p-other", "e9"))):
     t = resolve_target(sel, TODAY)
     o["targets"][name] = (None if t is None else
                           {"project": t[0]["id"], "stage": t[1].id,
                            "entry": t[2]["id"] if t[2] else None})
+
+# --- R-E3-3: the app's selection from `stage_sel` (E3-G2-2) ----------------
+_sel_cases = {
+    "stage_sel_entry_e5": (("entry", "p-portal", "e5"), "t-sso", "p-portal"),
+    "stage_sel_stage_s2": (("stage", "p-portal", "s2"), None, None),
+    "stage_sel_task_t_sso": (("task", "t-sso"), None, None),
+    "foreign_entry_then_task": (("entry", "p-other", "e9"), "t-sso", None),
+    "stale_stage_then_project": (("stage", "p-portal", "nope"), None, "p-portal"),
+    "nothing": (None, None, None),
+}
+o["selection"] = {}
+for name, (sel, tid, pid) in _sel_cases.items():
+    got = app_selection(sel, tid, pid)
+    t = resolve_target(got, TODAY)
+    o["selection"][name] = {
+        "selection": list(got) if got else None,
+        "target_stage": (t[1].id if t and t[1] else None),
+    }
 
 # --- parsing examples ------------------------------------------------------
 parse_lines = [
@@ -801,7 +941,55 @@ o["echo"] = {
                                   TODAY)["text"],
     "resolve_with_stake": echo_entry("r: listo +laura", ("entry", "p-portal", "e6"),
                                      TODAY)["text"],
+    # E3-G2-6: the pinned precedence (target -> cue -> parse error -> kind refusal)
+    "empty_no_target": echo_entry("", None, TODAY)["text"],
+    "resolve_none_multi": echo_entry("r: listo", None, TODAY)["text"],
+    "resolve_no_roadblock_e3": echo_entry("r: listo", ("entry", "p-portal", "e3"),
+                                          TODAY)["text"],
+    "resolve_no_roadblock_e5": echo_entry("r: listo", ("entry", "p-portal", "e5"),
+                                          TODAY)["text"],
 }
+_single = [PROJECT]
+_PROJECTS_SAVE = PROJECTS
+PROJECTS = _single
+o["echo"]["resolve_no_roadblock_none_single"] = echo_entry("r: listo", None, TODAY)["text"]
+o["echo"]["empty_single_cue"] = echo_entry("", None, TODAY)["text"]
+PROJECTS = _PROJECTS_SAVE
+
+# E3-G2-5: a stored list already at `entries_max` refuses the commit
+_full = {"id": "p-portal", "name": "Portal Acme", "stages": STAGES, "entries": exact}
+PROJECTS = [_full]
+_full_echo = echo_entry("n: algo", ("stage", "p-portal", "s3"), TODAY)
+o["commit_hostile"]["at_max_echo"] = {"text": _full_echo["text"], "ok": _full_echo["ok"]}
+PROJECTS = _PROJECTS_SAVE
+
+# E3-G2-8: stage s3 deleted in incG1's editor; e4/e6 stay open on the ghost id
+_ghost = {"id": "p-portal", "name": "Portal Acme",
+          "stages": [st for st in STAGES if st.id != "s3"], "entries": ENTRIES}
+PROJECTS = [_ghost, PROJECTS[1]]
+_gt = resolve_target(("entry", "p-portal", "e6"), TODAY)
+_g_follow = echo_entry("n: revisado con luis next mon", ("entry", "p-portal", "e6"), TODAY)
+_g_resolve = echo_entry("r: listo", ("entry", "p-portal", "e6"), TODAY)
+o["ghost"] = {
+    "deleted_stage": "s3",
+    "target_e6": {"project": _gt[0]["id"], "stage": _gt[1].id if _gt[1] else None,
+                  "entry": _gt[2]["id"]},
+    "open_roadblocks": [rb["id"] for rb in open_roadblocks(_ghost, TODAY)],
+    "stage_blocked_s3": stage_blocked(_ghost, "s3", TODAY),
+    "followup_echo": _g_follow["text"],
+    "followup_plan_stage": _g_follow["plan"]["stage"],
+    "followup_plan_parent": _g_follow["plan"]["parent"],
+    "resolve_echo": _g_resolve["text"],
+    "resolve_plan_stage": _g_resolve["plan"]["stage"],
+    "resolve_plan_parent": _g_resolve["plan"]["parent"],
+    "roadblock_refused": echo_entry("b: otro bloqueo", ("entry", "p-portal", "e6"),
+                                    TODAY)["text"],
+    "note_on_task_entry_refused": echo_entry("n: algo", ("entry", "p-portal", "e7"),
+                                             TODAY)["text"],
+    "undo_text": UNDO_TEXTS["non_task_gone"],
+    "undo_task_text": UNDO_TEXTS["task_gone"],
+}
+PROJECTS = _PROJECTS_SAVE
 # a lone roadblock in the stage: back on track
 alone = {"id": "p-portal", "name": "Portal Acme", "stages": STAGES,
          "entries": [e for e in ENTRIES if e["id"] in ("e6", "f4")]}
@@ -827,7 +1015,9 @@ long_echo = echo_entry(
     ("stage", "p-portal", "s3"), TODAY)["text"]
 o["echo_cut"] = {"full_len": len(long_echo),
                  "cut_194": strip._cut(long_echo, 194),
-                 "cut_194_len": views.vis(strip._cut(long_echo, 194))}
+                 "cut_194_len": views.vis(strip._cut(long_echo, 194)),
+                 "cut_80": strip._cut(long_echo, 80),           # E3-G2-18
+                 "cut_80_len": views.vis(strip._cut(long_echo, 80))}
 
 # --- plans / stored landing ------------------------------------------------
 def plan_of(raw, selection):
@@ -855,13 +1045,26 @@ o["plans"] = {
     "resolved": plan_resolve,
     "resolved_blank": plan_resolve_blank,
     "task": plan_task,
+    # E3-G2-1 / R-E3-2: the stage is the task's `stage` FIELD (keyword `stage=`),
+    # never `extra["stage"]`; `extra` carries `people` only when there are any
     "task_fields": {
         "title": plan_task["text"], "project_id": plan_task["project_id"],
         "phase": "Backlog", "start_date": TODAY.isoformat(),
-        "due_date": plan_task["due"], "extra": {"stage": plan_task["stage"],
-                                                "people": plan_task["stakeholders"]},
+        "due_date": plan_task["due"], "stage": plan_task["stage"],
+        "extra": ({"people": plan_task["stakeholders"]}
+                  if plan_task["stakeholders"] else {}),
     },
 }
+_built = SimpleNamespace(**o["plans"]["task_fields"])
+_stored = {"stage": _built.stage}                  # `Board._to_dict` writes the field
+_reloaded = SimpleNamespace(stage=_stored.get("stage"), extra={})
+o["plans"]["task_stage"] = {
+    "before_save": task_stage_of(PROJECT, _built),
+    "after_reload": task_stage_of(PROJECT, _reloaded),
+    "plan_stage": plan_task["stage"],
+}
+assert o["plans"]["task_stage"]["before_save"] == plan_task["stage"]
+assert o["plans"]["task_stage"]["after_reload"] == plan_task["stage"]
 
 # --- outcomes and undo confirmations --------------------------------------
 e4_text = next(e["text"] for e in ENTRIES if e["id"] == "e4")
@@ -883,6 +1086,8 @@ o["undo"] = {
     "roadblock": UNDO_TEXTS["non_task"].format(stage="Integración"),
     "task": UNDO_TEXTS["task"].format(stage="Integración"),
     "resolved": UNDO_TEXTS["non_task"].format(stage="Integración"),
+    "stage_gone": UNDO_TEXTS["non_task_gone"],
+    "task_stage_gone": UNDO_TEXTS["task_gone"],
 }
 
 # --- hints -----------------------------------------------------------------
@@ -893,6 +1098,8 @@ o["hint"] = {
     "pairs": hint_pairs,
     "plain_194": key_line(hint_pairs, 194).plain,
     "plain_118": key_line(hint_pairs, 118).plain,
+    "plain_80": key_line(hint_pairs, 80).plain,               # E3-G2-18
+    "plain_80_len": views.vis(key_line(hint_pairs, 80).plain),
 }
 o["key_row"] = {"keys": "E", "show": "E", "action": "entry_strip", "label": "Entry",
                 "universal": False, "priority": False, "views": None, "primary": True,

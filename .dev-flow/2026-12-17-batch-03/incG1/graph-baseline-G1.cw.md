@@ -81,6 +81,15 @@ module: taskboard/modals.py
 examples: (TC-6325) fields `fri` and empty → `("2026-12-18", None)`
 examples: (TC-6326) `banana` in `#f-start` → `None`, one warning notice `Not a date: start "banana" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD`, focus `#f-start`
 
+DatePickerMixin.on_input_changed
+req: HLR-5708, LLR-5708.4
+in: DatePickerMixin self; Input.Changed event
+out: None
+func: the shipped echo handler (LLR-5541.2): an `Input.Changed` from `#f-start` or `#f-due` calls `show_echo()`, every other input returns at once; Textual's dispatcher runs it beside any `on_input_changed` a dialog class defines, so no dialog handler calls `super()` (`taskboard/modals.py:512-526`)
+module: taskboard/modals.py
+examples: (TC-6352) typing `fri` in the project dialog's `#f-start` → the key line shows the date echo; typing in `#f-name` → the echo is unchanged
+examples: (TC-6352) probe `incG1/evidence/e3-dispatch-probe.txt` → a dialog's own `on_input_changed` and the mixin's both run, once each, per change
+
 ProjectModal.__init__
 req: HLR-5704, LLR-5704.1
 in: ProjectModal self; Project? project = None; str? board_hint = None
@@ -179,6 +188,15 @@ module: taskboard/people.py
 examples: (TC-6346) `edit("ana.ruiz", "Ana Ruiz", "PM", "hi")` → stored Person with those four fields, no email
 examples: (TC-6347) editing a person writes only `people.json`, never a board file
 
+Directory._commit
+req: HLR-5710, LLR-5710.7
+in: Directory self; callable change
+out: object result
+func: under the file lock re-reads `people.json`, applies `change`, writes `{"version": 1, "people": [asdict(p) ...]}` with `write_atomic`, then holds the result; every record carries exactly the `Person` fields
+module: taskboard/people.py
+examples: (TC-6353) a legacy record rewritten by an unrelated add → keys `email.record.shipped_keys` (`id`, `name`, `role`, `note`) and text `email.record.legacy_text`
+examples: (TC-6353) the same `asdict` once `Person` gains `email` → keys `email.record.nc_asdict_keys` (an `"email": ""` added to every record)
+
 PersonForm.compose
 req: HLR-5710, LLR-5710.5
 in: PersonForm self
@@ -229,6 +247,9 @@ Board._to_dict ──▶ [Data: Task.extra]
 Directory._read ──▶ [Data: people.json]
 Directory.add ──▶ [Data: people.json]
 Directory.edit ──▶ [Data: people.json]
+Directory.add ──▶ Directory._commit
+Directory.edit ──▶ Directory._commit
+Directory._commit ──▶ [Data: people.json]
 ProjectModal._save ──▶ DatePickerMixin._read_dates
 ProjectPicker._on_edited ──▶ ProjectModal.compose
 TaskboardApp._on_project_added ──▶ Project
