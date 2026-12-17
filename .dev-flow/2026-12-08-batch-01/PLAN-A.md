@@ -247,3 +247,18 @@ Unchanged from the draft, plus: no built-in national holiday table; no `history.
 - **Next after that:** templates grouped by stage per project type, and a retrospective of a
   finished project's log to improve the next estimate.
 - **Brief:** `prototypes/stages/BRIEF.md`. A prototype round comes first.
+
+### Verdict of the stages round (2026-12-17, `prototypes/stages/round.html`)
+
+- **Variant A**, the log under the gantt: stages with their tasks; under them, on the same axis, the
+  log band, the open roadblocks with their follow-up, and the AHEAD line.
+- **The entry line on `E` as shown, with cues.** The owner, verbatim: «Si a la linea de entrada pero
+  con queues para poder llenarla o dejar espacios sin llenar (no siempre se tiene toda la
+  información)».
+  - The conductor reads "queues" as **cues**: the line shows what each field takes, and any field
+    may stay empty. To confirm at E0.
+- **Follow-up** shows in the view and as a notice at start.
+- **Colour:** the whole stage is drawn red while a roadblock is open.
+- **Build together with the Plan** (A9/A10).
+- **New, verbatim:** «En el report (binding R) valdría la pena tener keys para mostrar y ocultar los
+  entries».
