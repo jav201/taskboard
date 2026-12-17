@@ -954,7 +954,10 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                 Binding("tab", "drop_field", "", priority=True, show=False)]
 
     def __init__(self, board: Board, task: Task | None = None,
-                 people: Directory | None = None, marks=None):
+                 people: Directory | None = None, marks=None,
+                 initial_title: str | None = None,
+                 initial_due: str | None = None,
+                 initial_project: str | None = None):
         super().__init__()
         self.board = board
         self._edit_task = task
@@ -962,6 +965,11 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         # the class directory (batch 2026-10-24-batch-01): None or an empty one
         # composes NO class Select — the editor draws as before (HLR-2605)
         self._marks = marks
+        # the add strip's prefill for a NEW task (incS2, LLR-5666.1); every
+        # existing caller is unchanged and passes none of them
+        self.initial_title = initial_title
+        self.initial_due = initial_due
+        self.initial_project = initial_project
         # the Select's value as composed: the saved task is written only when
         # the operator CHANGED it — an untouched edit keeps the task's mark,
         # an id the directory lost included (the Changed message is no oracle:
@@ -1024,7 +1032,12 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         proj_options = [(Text("(none · Inbox)"), NONE_VALUE)] + [
             (Text(p.name), p.id) for p in self.board.projects
         ]
-        proj_value = t.project_id if (t and t.project_id) else NONE_VALUE
+        # the project value is computed ONCE: edit reads the task; a NEW task
+        # seeds the add strip's landing project (E3-S2-17, LLR-5666.1)
+        if t:
+            proj_value = t.project_id if t.project_id else NONE_VALUE
+        else:
+            proj_value = self.initial_project or NONE_VALUE
         # what `Default` resolves to first, then the five names (LLR-5423.1)
         team_options = [(self._team_default_label(proj_value), NONE_VALUE)] + [
             (Text(name), code) for code, name in COUNTRY_NAMES.items()
@@ -1037,7 +1050,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                 # does not exist, and this app does not ship keys off-screen.
                 yield Label(("[b]Edit task[/b]" if t else "[b]New task[/b]")
                             + "  [dim]· ctrl+e emoji[/dim]", classes="modal-title")
-                yield Input(value=(t.title if t else ""), placeholder="what needs doing",
+                title_value = t.title if t else (self.initial_title or "")
+                yield Input(value=title_value, placeholder="what needs doing",
                             id="f-title")
                 # the presentation flag (LLR-1602.3): in the title row because the
                 # chip row's folded form already needs all 80 columns
@@ -1083,7 +1097,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                                 placeholder="start", id="f-start", classes="date-input")
                     yield Button("📅", id="cal-f-start", classes="cal-btn")
                     yield Label("→", classes="task-arrow")
-                    yield Input(value=(t.due_date or "" if t else ""),
+                    due_value = (t.due_date or "") if t else (self.initial_due or "")
+                    yield Input(value=due_value,
                                 placeholder="due", id="f-due", classes="date-input")
                     yield Button("📅", id="cal-f-due", classes="cal-btn")
                     yield Checkbox("blocked", value=bool(t.blocked) if t else False,

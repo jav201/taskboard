@@ -30,9 +30,16 @@ from textual.widgets import Input, Static
 
 from . import dates, models
 from .models import _md, parse_iso, plan_move, project_end, resolve_mode
+from .keymap import key_line
+from .views import GRID_MONTHS
 
 # The one cap shared by every strip kind (I-S1-1 / R-E1-2 / R-E2-1).
 STRIP_MAX_CHARS = 200
+
+# The add strip's exact texts (incS2; Definitions / examples.json).
+ADD_PLACEHOLDER = "Call the printer fri"
+ADD_EMPTY_ECHO = "a title, then a date word if wanted"
+ADD_EMPTY_REFUSAL = "Nothing added: the line has no title."
 
 _LINEBREAKS = re.compile(r"\r\n|\r|\n")
 _WHITESPACE_RUN = re.compile(r"\s+")
@@ -57,6 +64,16 @@ class Echo:
     text: str
     ok: bool
     plan: object | None = None
+
+
+@dataclass
+class AddPlan:
+    """The add strip's commit payload stored in `Echo.plan` (incS2)."""
+
+    title: str
+    due_date: str | None          # ISO YYYY-MM-DD, or None for no due
+    project_id: str | None        # landing project id, None for Inbox
+    phase: str                    # board.phases[0]
 
 
 def clean_line(raw: str) -> str:
@@ -216,6 +233,86 @@ def echo_due(board, task_or_none, text: str, today: date) -> Echo:
     return Echo(body, True, _plan_payload("cascade", field, new, sd, dd, old))
 
 
+def _date_label(d: date) -> str:
+    """`<Mon D>` from the locale-free month table (views.GRID_MONTHS)."""
+    return f"{GRID_MONTHS[d.month - 1]} {d.day}"
+
+
+def read_add_line(text: str, today: date) -> tuple[str, str, date | None]:
+    """Clean and read the add strip's line (incS2, HLR-5662).
+
+    Returns `(cleaned, title, due)`.  The due is the longest trailing date
+    word — two words then one — read only through `dates.read_date_word` and
+    only when at least one word remains before it as the title; a two-word
+    tail that does not read falls back to the last word alone.  `DateWordError`
+    means "not a date word" and leaves the word in the title with no due.
+    There is no second parser and no size/duration concept.
+    """
+    cleaned = clean_line(text)
+    words = cleaned.split()
+    if not words:
+        return cleaned, "", None
+    for tail_len in (2, 1):
+        if len(words) <= tail_len:
+            continue
+        candidate = " ".join(words[-tail_len:])
+        try:
+            due = dates.read_date_word(candidate, today)
+        except dates.DateWordError:
+            continue
+        if due is not None:
+            return cleaned, " ".join(words[:-tail_len]), due
+    return cleaned, cleaned, None
+
+
+def _landing_project(board, task_or_none, focused_project_id: str | None):
+    """The landing project (R-E1-3): focused project when F is on, else the
+    selected task's project when it has one on the board, else Inbox (None)."""
+    if focused_project_id is not None:
+        proj = board.project_by_id(focused_project_id)
+        if proj is not None:
+            return proj
+    if task_or_none is not None and task_or_none.project_id:
+        proj = board.project_by_id(task_or_none.project_id)
+        if proj is not None:
+            return proj
+    return None
+
+
+def echo_add(board, task_or_none, text: str, today: date,
+             focused_project_id: str | None = None) -> Echo:
+    """Pure echo/plan for the add strip (incS2, I-S1-1; HLR-5663).
+
+    Computed without touching the board.  The plan is an `AddPlan` even when
+    `ok` is False (empty line: title `""`, no due, the landing project and
+    phase) per R-E2-2.
+    """
+    _, title, due = read_add_line(text, today)
+    phase = board.phases[0] if board.phases else models.DEFAULT_PHASES[0]
+    proj = _landing_project(board, task_or_none, focused_project_id)
+    plan = AddPlan(title=title,
+                   due_date=due.isoformat() if due is not None else None,
+                   project_id=proj.id if proj is not None else None,
+                   phase=phase)
+    if not title:
+        return Echo(ADD_EMPTY_ECHO, False, plan)
+    project_name = proj.name if proj is not None else "Inbox"
+    body = f"new task {title} · in {project_name} · {phase}"
+    if due is not None:
+        body += f" · due {_date_label(due)}"
+    return Echo(body, True, plan)
+
+
+def add_outcome(board, plan: AddPlan) -> str:
+    """The exact outcome text for a committed add plan, without ` · u undo`."""
+    proj = board.project_by_id(plan.project_id) if plan.project_id else None
+    project_name = proj.name if proj is not None else "Inbox"
+    text = f"Added {plan.title} · in {project_name}"
+    if plan.due_date:
+        text += f" · due {_date_label(date.fromisoformat(plan.due_date))}"
+    return text
+
+
 def _cut(text: str, width: int) -> str:
     """Cut `text` to `width` cells with `…` as the last cell (`views.clip`)."""
     if width <= 0:
@@ -332,12 +429,25 @@ class WhenStrip(Vertical):
         text-wrap: nowrap;
         background: #0b0f17;
     }
+    WhenStrip #when-hint {
+        height: 1;
+        width: 1fr;
+        padding: 0;
+        text-wrap: nowrap;
+        background: #0b0f17;
+    }
     """
 
+    # The shared strip bindings (incS1 due strip + incS2 add strip, R-E3-2):
+    # `tab`/`ctrl+i` reaches the add strip's form callback (a no-op for the due
+    # strip), `escape`/`ctrl+[` closes unchanged, `enter`/`ctrl+m` submits.
+    # The Input's own enter/ctrl+v bindings still handle the focused input.
     BINDINGS = [
-        Binding("escape", "cancel", "Close", priority=True, show=False),
-        Binding("tab", "noop", "", show=False),
+        Binding("escape,ctrl+left_square_brace", "close", "Close",
+                priority=True, show=False),
+        Binding("tab,ctrl+i", "form", "", show=False),
         Binding("shift+tab", "noop", "", show=False),
+        Binding("enter,ctrl+m", "submit", "", show=False),
     ]
 
     def __init__(self, app=None, task=None, *, echo: Echo | None = None,
@@ -348,23 +458,47 @@ class WhenStrip(Vertical):
         self.when_task = task
         self.kind = kind
         self.echo: Echo | None = echo
-        self.when_input = WhenStripInput(id="when-input")
+        self.refusal: str | None = None
+        placeholder = ADD_PLACEHOLDER if kind == "add" else ""
+        self.when_input = WhenStripInput(id="when-input", placeholder=placeholder)
         self.echo_line = Static("", id="when-echo", markup=False)
+        self.hint_line = (Static("", id="when-hint", markup=False)
+                          if kind == "add" else None)
+        if kind == "add":
+            self.styles.height = 3
 
     # -- overridable hooks for the shared base (incS2 extends this widget) ----
     def add_bindings(self) -> list:
-        return []
+        return [
+            Binding("tab,ctrl+i", "form", "", show=False),
+            Binding("escape,ctrl+left_square_brace", "close", "Close",
+                    priority=True, show=False),
+            Binding("enter,ctrl+m", "submit", "", show=False),
+        ]
 
     def add_hint(self) -> str:
-        return ""
+        width = self.echo_width()
+        content_width = max(0, width - 2) if width else None
+        return key_line([("↵", "add"), ("⇥", "form"), ("esc", "close")],
+                        content_width).plain
 
     # -- composition and focus -------------------------------------------------
     def compose(self):
         yield self.when_input
         yield self.echo_line
+        if self.hint_line is not None:
+            yield self.hint_line
 
     def on_mount(self) -> None:
-        self._paint_echo()
+        if self.kind == "add":
+            callback = getattr(self.app, "_on_add_changed", None)
+            if callback is not None:
+                callback(self.when_input.value)
+            else:
+                self._paint_echo()
+            self._paint_hint()
+        else:
+            self._paint_echo()
         self.when_input.cursor_position = len(self.when_input.value)
         try:
             self.screen.set_focus(self.when_input, scroll_visible=False)
@@ -391,22 +525,47 @@ class WhenStrip(Vertical):
             return 0
 
     def _paint_echo(self) -> None:
-        if self.echo is None:
-            return
-        cut = _cut(self.echo.text, self.echo_width())
+        text = self.refusal
+        if text is None:
+            if self.echo is None:
+                return
+            text = self.echo.text
+        cut = _cut(text, self.echo_width())
         try:
             self.echo_line.update(Text(cut), layout=False)
         except Exception:
             pass
 
+    def _paint_hint(self) -> None:
+        if self.hint_line is None:
+            return
+        try:
+            self.hint_line.update(Text(self.add_hint()), layout=False)
+        except Exception:
+            pass
+
     def paint_echo(self, echo: Echo) -> None:
         self.echo = echo
+        self.refusal = None
         self._paint_echo()
 
     def show_refusal(self, text: str) -> None:
-        self.paint_echo(Echo(text, False, None))
+        self.refusal = text
+        self.echo = Echo(text, False, None)
+        self._paint_echo()
 
     def on_resize(self, event) -> None:
+        if self.kind == "add":
+            if self.refusal is not None:
+                self._paint_echo()
+            else:
+                callback = getattr(self.app, "_on_add_changed", None)
+                if callback is not None:
+                    callback(self.when_input.value)
+                else:
+                    self._paint_echo()
+            self._paint_hint()
+            return
         callback = getattr(self.app, "_on_when_changed", None)
         if callback is not None:
             callback(self.when_input.value)
@@ -415,14 +574,37 @@ class WhenStrip(Vertical):
 
     # -- input events / bindings ----------------------------------------------
     def on_input_changed(self, event: Input.Changed) -> None:
-        self.app._on_when_changed(event.value)
+        if self.kind == "add":
+            self.app._on_add_changed(event.value)
+        else:
+            self.app._on_when_changed(event.value)
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
         event.stop()
-        self.app._on_when_submitted(event.value)
+        if self.kind == "add":
+            self.app._commit_add_strip(event.value)
+        else:
+            self.app._on_when_submitted(event.value)
+
+    def action_close(self) -> None:
+        if self.kind == "add":
+            self.app._on_add_cancelled()
+        else:
+            self.app._on_when_cancelled()
 
     def action_cancel(self) -> None:
-        self.app._on_when_cancelled()
+        self.action_close()
+
+    def action_form(self) -> None:
+        if self.kind != "add":
+            return
+        self.app._open_task_modal_from_strip(self.when_input.value)
+
+    def action_submit(self) -> None:
+        if self.kind == "add":
+            self.app._commit_add_strip(self.when_input.value)
+        else:
+            self.app._on_when_submitted(self.when_input.value)
 
     def action_noop(self) -> None:
         pass
