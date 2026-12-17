@@ -6,7 +6,7 @@ Rulings: `.dev-flow/2026-12-17-batch-01/00-e1-rulings.md`, `00-e3-rulings.md`,
 board, E3-T3-17 the `_read_board_path` safe-reader seam, and E3-T3-19 the
 foreign-row jump failure).
 Id patterns for trace_check: `US-5603`, `HLR-562*`, `LLR-562*`, `AT-562*`,
-`TC-59[89]*`, `TC-60[0-2]*`.
+`TC-59[89]*`, `TC-60[0-2]*`. E5 rulings R-E5-1/R-E5-2 add TC-6026–TC-6028.
 
 Every expected value is read from
 `.dev-flow/2026-12-17-batch-01/incT3/examples/examples.json` (regenerated with
@@ -91,10 +91,13 @@ what is asserted.
 | LLR-5624.3/3 | recompose.after_task_ids, recompose.selection | test_TC_5996_editor_reads_open_board_projects_phases_people_marks | full |
 | LLR-5624.4/1 | board_wide_refusal.messages.L | test_TC_5997_link_refused_in_kanban_and_gantt | full |
 | LLR-5624.4/2 | board_wide_refusal.messages.L | test_TC_5997_link_refused_in_kanban_and_gantt | full |
+| LLR-5624.4/3 | board_wide_refusal.messages.L | test_TC_6026_details_modal_L_refused_in_a_lens | full |
 | LLR-5624.5/1 | board_wide_refusal.messages | test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows | full |
 | LLR-5624.5/2 | board_wide_refusal.every_title | test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows | full |
 | LLR-5624.6/1 | lens_undo.after_undo | test_TC_6021_undo_restores_only_open_board_entry_in_lens | full |
 | LLR-5624.6/2 | lens_undo.after_undo | test_TC_6021_undo_restores_only_open_board_entry_in_lens | full |
+| LLR-5624.7/1 | board_wide_refusal.messages.I | test_TC_6028_I_templates_refused_in_a_lens; test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows | full |
+| LLR-5624.8/1 | board_wide_refusal.messages.L | test_TC_6027_link_writer_refuses_foreign_predecessor_in_a_lens | full |
 | HLR-5625/1 | origins, lenses.acme | test_AT_5625_origin_and_no_foreign_writes | full |
 | LLR-5625.1/1 | origins.open_project | test_TC_5998_origin_for_open_foreign_and_outside | full |
 | LLR-5625.1/2 | origins.foreign_project | test_TC_5998_origin_for_open_foreign_and_outside | full |
@@ -248,6 +251,9 @@ what is asserted.
 | TC-6023/1 | lenses.acme, lenses.acme.label | test_TC_6023_team_sync_and_report_use_the_real_open_board | full |
 | TC-6024/1 | unlisted | test_TC_6024_unlisted_open_board_is_prepended_and_unprefixed; test_TC_6024_unlisted_open_board_enters_lens_and_foreign_row_jumps | full |
 | TC-6025/1 | jump_failure | test_TC_6025_jump_failure_keeps_lens_and_names_the_target | full |
+| TC-6026/1 | board_wide_refusal.messages.L | test_TC_6026_details_modal_L_refused_in_a_lens | full |
+| TC-6027/1 | board_wide_refusal.messages.L | test_TC_6027_link_writer_refuses_foreign_predecessor_in_a_lens | full |
+| TC-6028/1 | board_wide_refusal.messages.I | test_TC_6028_I_templates_refused_in_a_lens | full |
 
 ## Amended canon requirements — rows for the amended clause
 

@@ -66,7 +66,8 @@ Prototype evidence: `prototypes/tags/common.py`, `prototypes/tags/v_lens.py`, ca
   `report_deck.py` unless a question in §10 changes this; the present export's existing
   multi-board rendering and escaping are reused.
 - The presentation's views 1/2 header and span row, the rail, the `?` key window, and the
-  presentation's existing keys and hint wordings beyond the chip they open with.
+  presentation's existing keys and hint wordings beyond the chip they open with, except the
+  lens curation refusal (R-E5-3, LLR-5635.5).
 - Moving tasks, editing another board's rows, or writing another board's file (incT3 and the
   batch rule: the open board only). The deck is read-only over the lens, like today's `x`.
 - Markup-census changes: `tests/test_markup_census.py` stays as it is (views.py is the board
@@ -131,6 +132,11 @@ Prototype evidence: `prototypes/tags/common.py`, `prototypes/tags/v_lens.py`, ca
   view 3).
 - *Notices (exact):* `No project to present.` (the shipped refusal of `R`,
   `app.py:3582`).
+- *Presentation curation refusal message (exact)*: `<Verb> works on one board — esc leaves the
+  lens first.` — `<Verb>` is `Hide` for `space`, `Show all` for `a`, `Hidden list` for `u` and
+  `Presentation order` for `K`/`J`/`shift+↑`/`shift+↓`, shown with markup off and title the
+  lens title (`# <tag>` or `every board`); a presentation opened on a lens is read-only
+  curation, so nothing writes `show_in_present` or `present_rank` there (R-E5-3, LLR-5635.5).
 
 TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 
@@ -206,7 +212,9 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Traceability:** US-5604 · COMMISSION incT4 · HLR-1001.2, HLR-2103, I-T3-2.
 - **Statement:** The system shall open the presentation on the lens when `R` is pressed
   while a lens is open, presenting the selected task's project of the lens in views 1/2 and
-  every shown project of the lens in view 3.
+  every shown project of the lens in view 3, and in that presentation refuse its curation
+  keys (`space`, `a`, `u`, `K`/`J`/`shift+↑↓`) with the lens message while the views and `x`
+  export still work (R-E5-3).
 - **Validation:** `test` — the pilot through keys in AT-5635; the view headers at layer 0.
 - **Numeric pass threshold:** all LLR-5635.n thresholds.
 - **Acceptance test(s):** AT-5635.
@@ -478,6 +486,23 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     `examples.json` `empty_present.present_project_id` is `None` (2/2).
   - *NC:* push an empty presentation frame instead of refusing → a `PresentScreen` is on the
     stack: RED. (TC-6046)
+- **LLR-5635.5 — State.** While a lens is presented in any view, the system shall refuse
+  presentation curation on any row — hide (`space`) with `Hide works on one board — esc leaves
+  the lens first.`, show all (`a`) with `Show all works on one board — esc leaves the lens
+  first.`, the hidden picker (`u`) with `Hidden list works on one board — esc leaves the lens
+  first.`, and reorder (`K`/`J`/`shift+↑`/`shift+↓`) with `Presentation order works on one
+  board — esc leaves the lens first.` (markup off, title `# <tag>` or `every board`) — opening
+  no hidden picker, changing no `show_in_present` or `present_rank`, writing no file and
+  keeping the presentation; the three views, view cycling and `x` export still work (R-E5-3).
+  - Threshold: `acme` lens open, `R`: in views 1/2 `space`, `a` and `u` each show their exact
+    message (title `# acme`, markup off) with no hidden picker pushed; in view 3 the same
+    three plus `K`, `J`, `shift+up` and `shift+down` show theirs; after every press the lens
+    project ids/`show_in_present`/`present_rank` and task ids/`show_in_present`, the snapshot
+    of all three board files is unchanged and `PresentScreen` stays; `1`/`2`/`3`/`tab`/
+    `shift+tab` switch views and `x` writes `present-2026-12-17.html` equal to
+    `deck.sha256_view3`; 17/17. (TC-6067)
+  - *NC:* let `space` hide the own task `t-sso` and save through `LensBoard` → the flag
+    changes and DEV's file changes: RED.
 
 ### 4.6 The lens's HTML deck (HLR-5636)
 
@@ -713,8 +738,10 @@ projects (Portal Acme, Contrato Acme, Soporte Acme), `every board` → the ten p
   view 1 header `present_headers.gantt`; `2` → `present_headers.split`; `3` →
   `present_headers.all` with the three labels; select `com:t-renov` and `R` → header
   `present_headers.foreign_gantt`; a lens with no visible project and `R` → the notice
-  `No project to present.` and no presentation.
-  - Covers HLR-5635, LLR-5635.1, LLR-5635.2, LLR-5635.3, LLR-5635.4.
+  `No project to present.` and no presentation; in the lens presentation `space`/`a`/`u`
+  and (view 3) `K`/`J`/`shift+↑↓` refuse with the exact lens messages and change/write
+  nothing while the views and `x` export still work.
+  - Covers HLR-5635, LLR-5635.1–.5.
 - **AT-5636 — `x` exports the lens deck naming each board.** Compose `# acme`, `R`, `3`, `x`
   → `reports/present-2026-12-17.html` exists with boards `Desarrollo`, `Comercial`,
   `Operación` as `deck.lanes`, each slide's sub line and overview heading/cover row naming
@@ -768,8 +795,9 @@ projects (Portal Acme, Contrato Acme, Soporte Acme), `every board` → the ten p
 | 17 | views.py | `kanban_card` (`5878`) | in a priority/horizon lens card, prefix `_origin_mark(origin)` to row 1 (and a space to row 2), laying the card out in `wc - 1` cells | LLR-5631.8, LLR-5637.1, LLR-5638.4 |
 | 18 | views.py | `card_cell` (`408`) | accept an optional board mark and prefix it to the card, laying the card out in `wc - 1` cells | LLR-5631.8, LLR-5637.1, LLR-5638.4 |
 | 19 | views.py | `render_marks` (`2746`, head at `2773`) | change the head text from `# Milestone classes` to `% Milestone classes` (R-E3-3, moved from incT3 E3-T3-6) | LLR-5639.4 |
+| 20 | app.py | `PresentScreen._lens_refusal` (new), `action_hide` / `_hide_all` / `action_show_all` / `action_hidden_picker` / `action_reorder` (`542`–`673`) | while the board is a `LensBoard`, refuse presentation curation (`space`/`a`/`u`/`K`/`J`/`shift+↑↓`) with the exact lens message (title the lens title, markup off), opening no picker and writing `show_in_present`/`present_rank` nowhere; outside a lens unchanged (R-E5-3) | LLR-5635.5 |
 
-**Count:** 19 slice units in 2 source files (`views.py`, `app.py`), inside the increment's
+**Count:** 20 slice units in 2 source files (`views.py`, `app.py`), inside the increment's
 budget of 4. `report_deck.py`, `report_html.py` and `report_workspace.py` need **no** change:
 `report_html.extract` already takes a list of lanes and keys each board as `<key>:<id>`, and
 `report_deck` already escapes every board string with `report._e` (`esc`) and groups the
@@ -826,7 +854,7 @@ Each existing canon requirement this increment touches, with the reason:
   present the selected task's project of the lens (else focused, else the lens's first
   visible project), view 3 presents every shown project of the lens; `R` still opens on view 1
   (`gantt`), refuses with `No project to present.` when no project is visible, and writes
-  nothing. Reason: incT4 HLR-5635 / LLR-5635.1-.4.
+  nothing. Reason: incT4 HLR-5635 / LLR-5635.1-.5 and the R-E5-3 lens curation refusal.
 - **HLR-4501 / LLR-4501.1, LLR-4501.2, LLR-4501.7** (*`x` writes the presentation deck*,
   active) — LLR-4501.1/.2 (file names and location) stand; LLR-4501.7 ("the deck `x` writes
   shall hold the presented board as its only board") is amended: in a lens, the deck holds one
@@ -863,11 +891,12 @@ Each existing canon requirement this increment touches, with the reason:
 
 ## 9. Counts
 
-9 HLR (5631..5639), 36 LLR, 9 AT (5631..5639), 36 TC (6031..6066); 2 source files
-(`views.py`, `app.py`), 19 slice units. 45 requirements in total (within 25–45). The E1
+9 HLR (5631..5639), 37 LLR, 9 AT (5631..5639), 37 TC (6031..6067); 2 source files
+(`views.py`, `app.py`), 20 slice units. 46 requirements in total. The E1
 rulings R-E1-7, R-E1-10 and R-E1-11 amend thresholds and wording only; the E3 corrections
 add four LLRs (LLR-5631.6–.8, LLR-5639.4) and four TCs (TC-6063–TC-6066), and R-E3-3 moves
-the `%` head requirement from incT3 (E3-T3-6; canon LLR-2606.3) to LLR-5639.4.
+the `%` head requirement from incT3 (E3-T3-6; canon LLR-2606.3) to LLR-5639.4. The E5
+ruling R-E5-3 adds LLR-5635.5 / TC-6067 and slice unit 20.
 
 ## 10. Questions for the conductor
 

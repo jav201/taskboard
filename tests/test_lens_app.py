@@ -800,9 +800,42 @@ async def test_TC_5997_link_refused_in_kanban_and_gantt(tmp_path):
             assert isinstance(app.board, _lens_board_cls()), view
 
 
+async def test_TC_6026_details_modal_L_refused_in_a_lens(tmp_path):
+    """TC-6026 (LLR-5624.4): `L` inside TaskDetails opened on an own row of
+    a lens is refused in the kanban and the gantt with
+    `board_wide_refusal.messages["L"]` (title `# acme`, markup off), opens no
+    LinkPicker/GanttLinkMode and leaves every board file byte-identical."""
+    message = EXAMPLES["board_wide_refusal"]["messages"]["L"]
+    title = EXAMPLES["board_wide_refusal"]["title"]
+    app, built = app_three(tmp_path / "detailL")
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _enter_board(pilot, app)
+        await _pick(pilot, app, "acme")
+        await _select(app, pilot, "t-sso")
+        files_before = _files(built["paths"])
+        for view in ("kanban", "gantt"):
+            if view == "gantt":
+                await _press(pilot, "3")
+            await _press(pilot, "enter")
+            assert type(app.screen).__name__ == "TaskDetails", view
+            before = len(app._notifications)
+            await _press(pilot, "L")
+            notes = _notes_since(app, before)
+            assert any(msg == message and ntitle == title and markup is False
+                       for msg, ntitle, markup in notes), (view, notes)
+            assert type(app.screen).__name__ == "TaskDetails", view
+            assert not any(type(s).__name__ in ("LinkPicker", "GanttLinkMode")
+                           for s in app.screen_stack), view
+            assert _files(built["paths"]) == files_before, view
+            assert isinstance(app.board, _lens_board_cls()), view
+            if view == "kanban":
+                await _press(pilot, "escape")
+                assert type(app.screen).__name__ != "TaskDetails"
+
+
 async def test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows(tmp_path):
-    """TC-6020 (LLR-5624.5): each of the 9 board-wide key entries refuses on an
-    own row and on `ops:t-mesa` with its exact message and title `# acme`
+    """TC-6020 (LLR-5624.5): each of the 10 board-wide key entries refuses on
+    an own row and on `ops:t-mesa` with its exact message and title `# acme`
     (and `every board` for the `*` lens), opens no modal, changes nothing."""
     refusal = EXAMPLES["board_wide_refusal"]
     app, built = app_three(tmp_path / "wide")
@@ -825,7 +858,8 @@ async def test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows(tmp_path):
                     (row_id, key, notes)
                 assert type(app.screen).__name__ not in (
                     "TaskModal", "ProjectPicker", "PhaseEditor", "ConfirmModal",
-                    "MoveTarget", "LinkPicker", "GanttLinkMode"), (row_id, key)
+                    "MoveTarget", "LinkPicker", "GanttLinkMode", "TemplatePicker"), \
+                    (row_id, key)
                 assert _lens_state(app) == state_before, (row_id, key)
                 assert len(app._undo_stack) == undo_before, (row_id, key)
                 assert _files(built["paths"]) == files_before, (row_id, key)
@@ -844,6 +878,36 @@ async def test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows(tmp_path):
             want = refusal["messages"][entry["keys"]]
             assert any(msg == want and ntitle == refusal["every_title"]
                        and markup is False for msg, ntitle, markup in notes), (key, notes)
+
+
+async def test_TC_6028_I_templates_refused_in_a_lens(tmp_path):
+    """TC-6028 (LLR-5624.7): `I` (templates) in a lens is refused on an own
+    row and on a foreign row with `Templates works on one board — esc leaves
+    the lens first.` (title `# acme`, markup off), opens no TemplatePicker and
+    leaves every board file byte-identical."""
+    i_entry = next(e for e in BOARD_WIDE if e["keys"] == "I")
+    message = i_entry["message"]
+    assert message == "Templates works on one board — esc leaves the lens first."
+    title = EXAMPLES["board_wide_refusal"]["title"]
+    app, built = app_three(tmp_path / "templates")
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _enter_board(pilot, app)
+        await _pick(pilot, app, "acme")
+        files_before = _files(built["paths"])
+        state_before = _lens_state(app)
+        for row_id in ("t-sso", "ops:t-mesa"):
+            await _select(app, pilot, row_id)
+            before = len(app._notifications)
+            await _press(pilot, "I")
+            notes = _notes_since(app, before)
+            assert any(msg == message and ntitle == title and markup is False
+                       for msg, ntitle, markup in notes), (row_id, notes)
+            assert type(app.screen).__name__ not in ("TemplatePicker", "TemplateEditor"), row_id
+            assert not any(type(s).__name__ in ("TemplatePicker", "TemplateEditor")
+                           for s in app.screen_stack), row_id
+            assert _lens_state(app) == state_before, row_id
+            assert _files(built["paths"]) == files_before, row_id
+            assert _lens_tag(app) == "acme", row_id
 
 
 async def test_TC_6021_undo_restores_only_open_board_entry_in_lens(tmp_path):
@@ -902,7 +966,7 @@ async def test_TC_5999_nothing_writes_another_boards_file_in_a_session(tmp_path)
         await _select(app, pilot, "ops:t-mesa")
         for entry in ROW_EDIT_KEYS:
             await _press(pilot, _row_key(entry))
-        # all 9 board-wide keys on the foreign row and on an own row
+        # all 10 board-wide keys on the foreign row and on an own row
         for entry in BOARD_WIDE:
             await _press(pilot, entry["show"])
         await _select(app, pilot, "t-sso")
@@ -1715,7 +1779,7 @@ async def test_AT_5623_the_label_and_the_phases(tmp_path):
 
 
 async def test_AT_5624_editing_in_a_lens(tmp_path):
-    """AT-5624 (HLR-5624, LLR-5624.1-.6, LLR-5622.5): foreign row refusals,
+    """AT-5624 (HLR-5624, LLR-5624.1-.8, LLR-5622.5): foreign row refusals,
     board-wide refusals, own `]`/`!`/`d`/`u`, and the editor options + save."""
     from taskboard.models import next_priority
     refusal = EXAMPLES["refusal"]
@@ -1745,7 +1809,7 @@ async def test_AT_5624_editing_in_a_lens(tmp_path):
                        for msg, ntitle, _m in _notes_since(app, before)), entry
             assert type(app.screen).__name__ not in (
                 "TaskModal", "ProjectPicker", "PhaseEditor", "ConfirmModal",
-                "MoveTarget", "LinkPicker", "GanttLinkMode")
+                "MoveTarget", "LinkPicker", "GanttLinkMode", "TemplatePicker")
         assert _lens_state(app) == state_before
 
         await _select(app, pilot, "t-sso")

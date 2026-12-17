@@ -8,9 +8,10 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5603, HLR-5621..5629, LLR-5621.n..5629.n, AT-5621..5629, TC-5981..6025.
+> - Ids: US-5603, HLR-5621..5629, LLR-5621.n..5629.n, AT-5621..5629, TC-5981..6028.
 >   (E4 addenda E3-T3-16 and E3-T3-19 add LLR-5622.6/TC-6024 and LLR-5626.5/TC-6025;
->   E3-T3-17 pins the safe-reader seam `lens._read_board_path(path)`.)
+>   E3-T3-17 pins the safe-reader seam `lens._read_board_path(path)`; E5 rulings R-E5-1/R-E5-2
+>   add LLR-5624.7/.8 and TC-6026–TC-6028.)
 > - Base: `dc9f7ed` (the snapshot). Slice line numbers verified on this tree.
 > - Every computed count, picker row, lens label, phase list, origin, refusal text, message and
 >   freshness count is read from `incT3/examples/examples.json`, produced by
@@ -121,12 +122,13 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 - *Layer keys*: the 13 *row edit keys* `e` edit, `d`/`delete` delete, `[` `phase_move(-1)`, `]`
   `phase_move(1)`, `!` `prio_cycle`, `b` `toggle_blocked`, `+`/`=` `due_bump(1)`, `-`
   `due_bump(-1)`, `x` `archive`, `t` `pin_toggle`, `T` `project_pin_toggle`, `M`
-  `milestone_toggle`, `m` `cascade_mode`; and the 9 *board-wide keys* of `examples.json`
+  `milestone_toggle`, `m` `cascade_mode`; and the 10 *board-wide keys* of `examples.json`
   `board_wide`: `a` `add_task` (verb `Add task`), `p` `add_project` (`New project`), `P`
   `manage_projects` (`Projects`), `f` `manage_phases` (`Phases`), `X` `purge_done`
-  (`Purge done`), `O` `task_move_board` (`Move to board`), `L` `link` (`Link`), `K`/`shift+↑`
-  `project_move(-1)` and `J`/`shift+↓` `project_move(1)` (`Project order`). `K`/`J` are not on
-  base `dc9f7ed`; they arrive with incT2, which lands first.
+  (`Purge done`), `O` `task_move_board` (`Move to board`), `L` `link` (`Link`), `I`
+  `templates` (`Templates`), `K`/`shift+↑` `project_move(-1)` and `J`/`shift+↓`
+  `project_move(1)` (`Project order`). `K`/`J` are not on base `dc9f7ed`; they arrive with
+  incT2, which lands first (`I` joins the refused set under R-E5-2/LRR-5624.7).
 - *Edit keys*: the 17 actions of `examples.json` `edit_keys`: the 13 row edit keys (thirteen on
   base) plus the four board-wide edit actions `L`, `O`, `K` and `J`.
 - *Lens labels*: *B* is the number of boards that contribute at least one project to the lens,
@@ -217,8 +219,10 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   save only the open board, read the task editor's project and phase lists, people, marks and
   settings from the open board, refuse every row edit key on another board's row with the one
   exact row message naming that board and saying `↵` opens it there, refuse every board-wide
-  key on any row with the exact board-wide message (title `# <tag>` or `every board`), and
-  undo only open-board entries while a lens is on.
+  key on any row (including `L` inside the details modal and `I`/templates) with the exact
+  board-wide message (title `# <tag>` or `every board`), refuse in every link write a
+  predecessor that is not a task of the open board (a foreign `<entry id>:` id never reaches
+  the open board's file), and undo only open-board entries while a lens is on.
 - **Validation:** `test` — the keys through the pilot; the editor and link picker options.
 - **Numeric pass threshold:** all LLR-5624.n thresholds.
 - **Acceptance test(s):** AT-5624.
@@ -518,28 +522,33 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   - *NC:* build the selects from the lens board's projects or merged phases → `com:c-acme` or
     a foreign phase is an option, or the open board stores a phase it lacks: RED. (TC-5996)
 - **LLR-5624.4 — State.** While a lens is on and `L` is pressed on any row (in the kanban or
-  the gantt), the system shall refuse with the *board-wide refusal message* (`Link`), opening
-  no `LinkPicker` and no `GanttLinkMode` and changing nothing; the shipped link picker/gantt
-  link mode remain outside a lens and are never given the lens board.
+  the gantt) or inside the `TaskDetails` modal opened on an open-board row, the system shall
+  refuse with the *board-wide refusal message* (`Link`), opening no `LinkPicker` and no
+  `GanttLinkMode` and changing nothing; the shipped link picker/gantt link mode remain
+  outside a lens and are never given the lens board (R-E5-1).
   - Threshold: fixture `acme` lens open on Desarrollo: `L` on `t-sso` in the kanban and in the
     gantt shows `board_wide_refusal.messages["L"]` (`Link works on one board — esc leaves the
     lens first.`), no `LinkPicker` or `GanttLinkMode` screen is pushed and files are
-    byte-identical; 2/2.
+    byte-identical (2/2); `enter` on the own row `t-sso` opens `TaskDetails` and `L` inside it
+    in the kanban and in the gantt shows the same exact message with title `# acme`, markup
+    off, opens no `LinkPicker`/`GanttLinkMode` and leaves every board file byte-identical
+    (2/2); 4/4.
   - *NC:* fill the picker from the lens board's tasks → `Renovación anual` or `Mesa de ayuda
-    Acme` is listed or a link to a prefixed copy is made: RED. (TC-5997)
+    Acme` is listed or a link to a prefixed copy is made: RED. (TC-5997, TC-6026)
 - **LLR-5624.5 — State.** While a lens is on, the system shall refuse every *board-wide key*
-  (`a`, `p`, `P`, `f`, `X`, `O`, `L`, `K`/`shift+↑`, `J`/`shift+↓`) on any row, including an
-  open-board row, with exactly the *board-wide refusal message* for its fixed verb, shown with
-  markup off and title the lens title (`# <tag>` or `every board`), changing no task, project
-  or lens, writing no file and keeping the lens.
-  - Threshold: `acme` lens open on Desarrollo, each of the `board_wide_count` 9 key entries of
+  (`a`, `p`, `P`, `f`, `X`, `O`, `L`, `I`, `K`/`shift+↑`, `J`/`shift+↓`) on any row, including
+  an open-board row, with exactly the *board-wide refusal message* for its fixed verb, shown
+  with markup off and title the lens title (`# <tag>` or `every board`), changing no task,
+  project or lens, writing no file and keeping the lens.
+  - Threshold: `acme` lens open on Desarrollo, each of the `board_wide_count` 10 key entries of
     `board_wide` pressed on an own row and on `ops:t-mesa`: the notice text equals
     `board_wide_refusal.messages[keys]` with title `board_wide_refusal.title` (`# acme`), no
     modal or picker opens, and the lens snapshot (task/project state), undo stack and every
-    board file stay unchanged; 18/18 (and 9/9 for the `every board` title
+    board file stay unchanged; 20/20 (and 10/10 for the `every board` title
     `board_wide_refusal.every_title`). (`examples.json`; TC-6020)
-  - *NC:* let `O` open the move flow or `a` open the add form or `K`/`J` move the project in a
-    lens → a modal opens, a file changes, or the lens order changes: RED.
+  - *NC:* let `O` open the move flow, `I` open the template picker, or `a` open the add form
+    or `K`/`J` move the project in a lens → a modal opens, a file changes, or the lens order
+    changes: RED.
 - **LLR-5624.6 — Event.** When `u` (undo) is pressed while a lens is on, the system shall undo
   the most recent open-board entry on the real open board behind the lens (never on the lens
   board's copies), save only the open board, and compose the lens again (LLR-5622.5), leaving
@@ -551,6 +560,28 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
     file changes; 2/2.
   - *NC:* mutate the lens board's task/project lists on `u` → DEV's file keeps `Review` and the
     deleted/open-board entry is lost: RED. (TC-6021)
+- **LLR-5624.7 — Event.** When `I` (templates) is pressed while a lens is on, the system shall
+  refuse with exactly `Templates works on one board — esc leaves the lens first.` (markup off,
+  title the lens title, `# <tag>` or `every board`), opening no `TemplatePicker`/`TemplateEditor`,
+  changing no task, project or lens, writing no file and keeping the lens.
+  - Threshold: `acme` lens open on Desarrollo, `I` on the own row `t-sso` and on the foreign
+    row `ops:t-mesa`: the notice text equals the exact `Templates works on one board — esc
+    leaves the lens first.` with title `# acme`, markup off, no `TemplatePicker` or
+    `TemplateEditor` is pushed or on the stack, the lens snapshot and every board file stay
+    unchanged and the lens stays on; 2/2. (`examples.json` `board_wide` `I` entry; TC-6028)
+  - *NC:* open `TemplatePicker` on the lens board and let a template insert append to the lens
+    and save the open board → a picker opens, tasks appear in the lens only and the open board
+    file changes: RED.
+- **LLR-5624.8 — State.** While a lens is on, the system shall refuse in every link write any
+  predecessor id that is not a task of the open board (including a foreign copy carrying an
+  `<entry id>:` id) with the *board-wide refusal message* (`Link`), so no foreign id can reach
+  the open board's `depends_on` or its file, and returning False without mutating or saving.
+  - Threshold: `acme` lens open on Desarrollo, `link_tasks` on own `t-sso` with the foreign
+    copy `com:t-renov` as predecessor: it returns False, shows `board_wide_refusal.messages["L"]`
+    with title `# acme`, markup off, leaves `t-sso.depends_on` unchanged, every board file
+    byte-identical and the open board's serialized tasks free of `com:` ids in `depends_on`;
+    4/4. (TC-6027)
+  - *NC:* append `pred.id` and save through the lens so `com:t-renov` reaches DEV's file: RED.
 
 ### 4.5 Origin and the no-foreign-write guarantee (HLR-5625)
 
@@ -865,16 +896,20 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
   - select `ops:t-mesa`; each of the 13 row edit keys leaves the lens copy snapshot, undo stack
     and files unchanged and shows `refusal.text` (or `refusal.clipped_text` for
     `refusal.long_title`);
-  - on an own row and on `ops:t-mesa`, each of the 9 board-wide keys (`a,p,P,f,X,O,L,K,J`)
+  - on an own row and on `ops:t-mesa`, each of the 10 board-wide keys (`a,p,P,f,X,O,L,I,K,J`)
     shows its `board_wide_refusal.messages` line with title `# acme`, opens no modal/picker
-    and changes nothing (in the gantt `L` opens no `GanttLinkMode`);
+    and changes nothing (in the gantt `L` opens no `GanttLinkMode`); `I` opens no
+    `TemplatePicker`;
+  - `enter` on the own row `t-sso` opens `TaskDetails`; `L` inside it in the kanban and the
+    gantt shows `board_wide_refusal.messages["L"]` and opens no `LinkPicker`; a link write with
+    the foreign copy `com:t-renov` is refused and no foreign id reaches DEV's file;
   - select `t-sso`; `]` moves Doing→Review and saves DEV only, `!` cycles its priority, `d`
     deletes it after confirm, `u` undoes only the open board's entry and recomposes, all other
     boards' files byte-identical;
   - `e` on `t-sso`: `#f-project` offers only Inbox + DEV's four projects and `#f-phase`
     offers DEV's phases only, people/marks are DEV's; save to `p-app` writes DEV only and
     recomposes the lens to `recompose.after_task_ids` with selection `recompose.selection`.
-  - Covers HLR-5624, LLR-5624.1–.6, LLR-5622.5.
+  - Covers HLR-5624, LLR-5624.1–.8, LLR-5622.5.
 - **AT-5625** — origin and no foreign writes. On the `acme` lens:
   - `origin` returns `origins.open_project`, `origins.foreign_project`, `origins.foreign_task`,
     `origins.open_task`, and `None` outside the lens;
@@ -987,11 +1022,13 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 | 48 | app.py | `TaskboardApp.action_undo` (`4599`) | in a lens, undo only open-board entries on `_lens_home_board`, save open board only and recompose the lens | LLR-5624.6, LLR-5622.5, LLR-5625.2 |
 | 49 | app.py | `TaskboardApp.action_report_export` (`3592`) | while a lens is on, use the real open board behind the lens for the boards list, selected/focused project and reports folder | LLR-5628.6 |
 | 50 | app.py | `TaskboardApp._run_team_sync` / `_team_sync_tick` (`3415`/`3422`) | while a lens is on, sync/apply config on the real open board behind the lens, not the lens | LLR-5628.6, LLR-5625.2 |
+| 51 | app.py | `TaskboardApp.action_templates` (`3888`) | in a lens, `_board_wide_refusal("Templates")` first on any row before `present_project_id`/`TemplatePicker`; outside a lens shipped (R-E5-2) | LLR-5624.5, LLR-5624.7 |
+| 52 | app.py / modals.py | `TaskboardApp.open_link_picker` (`4438`) / `_on_link_picked` (`4442`) / `link_tasks` (`4465`) and `TaskDetails.action_link` (`3620`) | refuse `L` inside `TaskDetails` in a lens with `_board_wide_refusal("Link")`; `open_link_picker`/`_on_link_picked` resolve `_real_board()`; `link_tasks` refuses a predecessor id that is not a task of the open board and writes nothing (R-E5-1) | LLR-5624.4, LLR-5624.8 |
 
-**Count:** 51 slice units in 4 source files (`lens.py` new, `modals.py`, `keymap.py`,
+**Count:** 53 slice units in 4 source files (`lens.py` new, `modals.py`, `keymap.py`,
 `app.py`), at the cap of 4. Unit 37 is incT2's code, not on the base; its guard lands with
 incT3 after incT2 (commission: incT2 lands first). Unit 10 is a verification (no lens change;
-`L` is refused before it). `views.py` is not touched: the head uses `Board.label` through the
+`L` is refused before it). Units 51–52 added for the E5 rulings R-E5-1/R-E5-2. `views.py` is not touched: the head uses `Board.label` through the
 shipped `_head`/`board_chip`; the lens chip's drawing is incT4's (I-T4-1); the manager head
 `# Milestone classes` and `?` help `# manage the classes` stay in `views.py` here and move to
 `%` in incT4 (R-E3-3; see `e3-corrections.md`). No change to `models.py` (tags are read through
@@ -1001,10 +1038,11 @@ keeps its scrolling/width CSS in `modals.py`'s `DEFAULT_CSS`).
 
 ## 7. Counts
 
-9 HLR (HLR-5621..5629), 45 LLR, 9 AT (AT-5621..5629), 45 TC (TC-5981..6025); 4 source files,
-51 slice units (one, unit 37, on incT2's base after it lands; unit 16a added for R-E1-5; units
+9 HLR (HLR-5621..5629), 47 LLR, 9 AT (AT-5621..5629), 48 TC (TC-5981..6028); 4 source files,
+53 slice units (one, unit 37, on incT2's base after it lands; unit 16a added for R-E1-5; units
 39–50 added for the E3 corrections; E4 addenda add LLR-5622.6/TC-6024 and LLR-5626.5/TC-6025
-and pin the `_read_board_path` seam in unit 3).
+and pin the `_read_board_path` seam in unit 3; E5 rulings R-E5-1/R-E5-2 add LLR-5624.7/.8 and
+TC-6026–TC-6028, and units 51–52).
 
 ## 8. Amended or superseded canon requirements
 

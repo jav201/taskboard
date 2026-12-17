@@ -29,6 +29,8 @@ asserted.
 | HLR-5634/2 | present_frame_no_chip | test_TC_6062_lens_chip_never_reaches_the_frame_or_export; test_AT_5634_the_lens_chip_in_the_head_row_and_key_line | full |
 | HLR-5635/1 | present_headers.gantt, present_headers.all | test_TC_6043_r_opens_lens_view1_and_view3_headers; test_TC_6044_view12_project_ids_foreign_header_and_no_mark; test_TC_6045_view3_presents_every_shown_project; test_AT_5635_r_presents_the_lens | full |
 | HLR-5635/2 | empty_present.present_project_id | test_TC_6046_empty_lens_refuses_with_the_exact_notice; test_AT_5635_r_presents_the_lens | full |
+| HLR-5635/3 | presentation curation refusal message | test_TC_6067_presentation_curation_refuses_in_a_lens | full |
+| LLR-5635.5/1 | presentation curation refusal message | test_TC_6067_presentation_curation_refuses_in_a_lens | full |
 | HLR-5636/1 | deck.lanes, deck.slides, present_headers.file_view3 | test_TC_6047_deck_lanes_order_names_and_reports_folder; test_TC_6048_deck_slide_sub_lines_name_their_board; test_TC_6049_deck_overview_and_cover_group_by_origin_board; test_AT_5636_x_exports_the_lens_deck | full |
 | HLR-5636/2 | deck.view1_lanes, deck.excluded_projects_absent | test_TC_6050_deck_view12_holds_only_presented_project_and_lane; test_TC_6051_deck_holds_only_the_lens_projects; test_AT_5636_x_exports_the_lens_deck | full |
 | HLR-5636/3 | hostile.deck_raw_script, hostile.deck_escaped_board | test_TC_6052_deck_escapes_hostile_board_and_project; test_AT_5636_x_exports_the_lens_deck | full |
@@ -134,6 +136,7 @@ asserted.
 | AT-5635/2 | present_headers.split, present_headers.all | test_AT_5635_r_presents_the_lens | full |
 | AT-5635/3 | present_headers.foreign_gantt | test_AT_5635_r_presents_the_lens | full |
 | AT-5635/4 | empty_present.present_project_id | test_AT_5635_r_presents_the_lens | full |
+| AT-5635/5 | presentation curation refusal message | test_TC_6067_presentation_curation_refuses_in_a_lens | full |
 | AT-5636/1 | deck.slides, deck.overview_boards, deck.cover_rows | test_AT_5636_x_exports_the_lens_deck | full |
 | AT-5636/2 | present_headers.file_view3, deck.sha256_view3 | test_AT_5636_x_exports_the_lens_deck | full |
 | AT-5636/3 | present_headers.file_view12, deck.view1_slide_boards | test_AT_5636_x_exports_the_lens_deck | full |
@@ -184,6 +187,7 @@ asserted.
 | TC-6064/1 | kanban_modes.matrix[196..80] | test_TC_6064_kanban_matrix_marks_every_project_row | full |
 | TC-6065/1 | kanban_modes.lanes[196..80] | test_TC_6065_kanban_lanes_project_labels_carry_board_mark | full |
 | TC-6066/1 | kanban_modes.priority/horizon | test_TC_6066_priority_and_horizon_cards_carry_board_marks | full |
+| TC-6067/1 | presentation curation refusal message, views, deck.sha256_view3 | test_TC_6067_presentation_curation_refuses_in_a_lens | full |
 
 ## Amended canon requirements — rows for the amended clause
 

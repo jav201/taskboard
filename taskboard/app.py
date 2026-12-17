@@ -337,28 +337,17 @@ class PresentScreen(ModalScreen[None]):
         no key but `esc`/`q` acts there, since nothing would show what it did."""
         return (self.size.width or 0) < PRESENT_MIN_WIDTH
 
-    def _curation_notice(self, item) -> bool:
-        """A presentation curation key on a foreign lens row is refused: the
-        lens never edits another board (E3-T4-8, LLR-5637.1)."""
+    def _lens_refusal(self, verb: str) -> bool:
+        """A presentation curation key on a lens is refused: the lens is
+        read-only curation here (R-E5-3, LLR-5635.5). Returns True when refused."""
         if not isinstance(self._board, LensBoard):
             return False
-        rec = origin(self._board, item)
-        if rec is None or rec.own:
-            return False
-        name = getattr(item, "title", None) or getattr(item, "name", None) or ""
         title_fn = getattr(self.app, "_lens_title", None)
         title = title_fn() if callable(title_fn) else "Present"
         self.app.notify(
-            f"{clip(str(name), 40)} lives on {rec.board_name}. "
-            "The lens changes only the open board.",
-            title=title, severity="warning", timeout=6, markup=False)
+            f"{verb} works on one board — esc leaves the lens first.",
+            title=title, severity="warning", markup=False)
         return True
-
-    def _curate_own(self, item) -> bool:
-        """Whether a presentation curation change may touch `item` (a foreign
-        lens copy is read-only here)."""
-        rec = origin(self._board, item)
-        return rec is None or rec.own
 
     def _hidden_count(self) -> int:
         """What `u` would list as hidden: the project's hidden tasks (views 1/2);
@@ -545,6 +534,8 @@ class PresentScreen(ModalScreen[None]):
         toggles the cursor project, the cursor staying on it."""
         if self._narrow():
             return
+        if self._lens_refusal("Hide"):
+            return
         if self._all():
             self._hide_all()
             return
@@ -556,8 +547,6 @@ class PresentScreen(ModalScreen[None]):
         task = self._board.task_by_id(cur)
         if task is None:
             return
-        if self._curation_notice(task):
-            return
         task.show_in_present = False
         self._board.save()
         rest = ids[:i] + ids[i + 1:]
@@ -566,12 +555,14 @@ class PresentScreen(ModalScreen[None]):
         self._paint()
 
     def _hide_all(self) -> None:
+        if self._lens_refusal("Hide"):
+            return
         if self._all_cur is None:
             return
         kind, oid = self._all_cur
         if self._on_rail():
             proj = self._board.project_by_id(oid)
-            if proj is None or self._curation_notice(proj):
+            if proj is None:
                 return
             proj.show_in_present = not proj.show_in_present
             self._board.save()
@@ -582,7 +573,7 @@ class PresentScreen(ModalScreen[None]):
             return
         i = stops.index(self._all_cur)
         item = self._board.project_by_id(oid) if kind == "proj" else self._board.task_by_id(oid)
-        if item is None or self._curation_notice(item):
+        if item is None:
             return
         item.show_in_present = False
         self._board.save()
@@ -598,15 +589,12 @@ class PresentScreen(ModalScreen[None]):
         nothing hidden, nothing written."""
         if self._narrow():
             return
+        if self._lens_refusal("Show all"):
+            return
         if self._all():
             projects = [p for p in present_order(self._board) if not p.show_in_present]
             tasks = [t for p in present_order(self._board)
                      for t in present_hidden(self._board, p.id)]
-            if isinstance(self._board, LensBoard):
-                # a foreign copy is not the presentation's to change; with no
-                # own hidden item nothing is written (E3-T4-8)
-                projects = [p for p in projects if self._curate_own(p)]
-                tasks = [t for t in tasks if self._curate_own(t)]
             if not projects and not tasks:
                 return
             for item in projects + tasks:
@@ -619,8 +607,6 @@ class PresentScreen(ModalScreen[None]):
             self._paint()
             return
         hidden = present_hidden(self._board, self._project_id)
-        if isinstance(self._board, LensBoard):
-            hidden = [t for t in hidden if self._curate_own(t)]
         if not hidden:
             return
         for t in hidden:
@@ -634,14 +620,16 @@ class PresentScreen(ModalScreen[None]):
         """`shift+↑` / `shift+↓` — view 3 only: the cursor's project one place up /
         down in the presentation order (among every project on the rail, among
         the shown on the timeline), every visible project's place renumbered;
-        nothing at either end. On a lens, only the open board's own projects
-        are renumbered, from their relative lens order (E3-T4-8)."""
-        if self._narrow() or not self._all():
+        nothing at either end. In a lens every curation key is refused
+        (R-E5-3, LLR-5635.5)."""
+        if self._narrow():
+            return
+        if self._lens_refusal("Presentation order"):
+            return
+        if not self._all():
             return
         proj = self._cursor_project()
         if proj is None:
-            return
-        if self._curation_notice(proj):
             return
         order = present_order(self._board)
         ids = [p.id for p in order]
@@ -655,10 +643,6 @@ class PresentScreen(ModalScreen[None]):
         if not 0 <= j < len(ids):
             return
         ids.insert(j, ids.pop(i))
-        if isinstance(self._board, LensBoard):
-            by_id = {p.id: p for p in order}
-            ids = [pid for pid in ids
-                   if (o := origin(self._board, by_id[pid])) is not None and o.own]
         set_present_order(self._board, ids)
         self._board.save()
         self._paint()
@@ -683,6 +667,8 @@ class PresentScreen(ModalScreen[None]):
         """`u` — the list of hidden items (`PresentHiddenPicker`); the frame
         repaints when it closes."""
         if self._narrow():
+            return
+        if self._lens_refusal("Hidden list"):
             return
         rows = present_hidden_rows(self._board, self._project_id, self._all())
         self.app.push_screen(PresentHiddenPicker(self._board, rows), lambda _: self._paint())
@@ -3892,7 +3878,10 @@ class TaskboardApp(App):
         focused project when set) as ONE undo step. `New template...` routes to
         the scratch editor instead (HLR-1501). Resolves the target project
         exactly like `action_present`; no resolvable project -> the
-        `No project to insert into.` toast."""
+        `No project to insert into.` toast. In a lens `I` is refused on any
+        row before the picker opens (R-E5-2, LLR-5624.7)."""
+        if self._board_wide_refusal("Templates"):
+            return
         project_id = present_project_id(self.board, self.selected_task_id,
                                         self.focused_project_id)
         if project_id is None:
@@ -4436,13 +4425,17 @@ class TaskboardApp(App):
             self.open_link_picker(task)
 
     def open_link_picker(self, waiter: Task, after=None) -> None:
-        self.push_screen(LinkPicker(self.board, waiter),
+        if self._board_wide_refusal("Link"):
+            return
+        board = self._real_board()
+        self.push_screen(LinkPicker(board, waiter),
                          lambda result: self._on_link_picked(waiter, result, after))
 
     def _on_link_picked(self, waiter: Task, result, after=None) -> None:
         if result:
             kind, value = result
-            pred = self.board.task_by_id(value)
+            board = self._real_board()
+            pred = board.task_by_id(value)
             if kind == "link" and pred is not None:
                 self.link_tasks(waiter, pred)
             elif kind == "unlink" and pred is not None:
@@ -4465,8 +4458,17 @@ class TaskboardApp(App):
     def link_tasks(self, waiter: Task, pred: Task) -> bool:
         """Add the link `waiter` waits on `pred` — refused with the reason when it
         is the task itself, a closed task or a loop (named by its path). One
-        undo step. Titles are board text: raw, markup OFF (S1)."""
-        why = link_refusal(self.board, waiter, pred)
+        undo step. Titles are board text: raw, markup OFF (S1). Defence in
+        depth: a predecessor id that is not a task of the open board is refused
+        and never written (R-E5-1, LLR-5624.8)."""
+        if self._real_board().task_by_id(pred.id) is None:
+            if self._lens_on():
+                self._board_wide_refusal("Link")
+            else:
+                self.notify(f"{clip(pred.title, 40)} is not a task of this board.",
+                            title="Links", severity="warning", markup=False)
+            return False
+        why = link_refusal(self._real_board(), waiter, pred)
         if why is not None:
             self.notify(why, title="Links", severity="warning", markup=False)
             return False

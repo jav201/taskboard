@@ -3618,6 +3618,8 @@ class TaskDetails(ModalScreen[None]):
             self.app.jump_to(event.option.id[2:])
 
     def action_link(self) -> None:
+        if self.app._board_wide_refusal("Link"):
+            return
         self.app.open_link_picker(self._detail_task, after=self._repaint)
 
     def action_open_raw(self) -> None:
