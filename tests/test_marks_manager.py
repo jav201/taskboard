@@ -281,7 +281,7 @@ async def test_TC_2606_the_manager_lists_every_class_with_counts_and_the_key_row
             assert n in painted and s in painted, (n, painted)
         assert "↑↓ move   ␣ hide/show   n new   e edit   esc close" in painted
         assert "only this" not in painted and "delete" not in painted
-        assert "# Milestone classes" in painted and "marks.json" in painted
+        assert "% Milestone classes" in painted and "marks.json" in painted
         # the chosen row is the first, marked ▶
         row = _prow(rows, "Delivery")
         assert "▶" in "".join(ch for ch, _ in row)
