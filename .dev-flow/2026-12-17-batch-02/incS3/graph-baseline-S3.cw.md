@@ -20,10 +20,10 @@ keymap.key_bar_plain
 req: LLR-5671.5, LLR-5679.1
 in: int width; str view; str layer = "more"
 out: str plain
-func: exactly what the key bar shows at `width` cells: the shipped `fit_bar` degradation and overflow count; unchanged by incS3
+func: exactly what the key bar shows at `width` cells: the shipped `fit_bar` degradation and overflow count; unchanged by incS3 (the incS3 examples and thresholds are on the post-incS1 tree, where incS1's `d`/`w`/`W` rows and `del` delete show)
 module: taskboard/keymap.py
-examples: (TC-6214) width `116`, view `swimlanes`, layer `primary` → `? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  d  L  O  ⇥  H  ↓  ↑`
-examples: (TC-6214) width `116`, view `swimlanes`, layer `more` → `?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  ⇥  H  ↓  ↑ +2`
+examples: (TC-6214) width `116`, view `swimlanes`, layer `primary` → `? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑`
+examples: (TC-6214) width `116`, view `swimlanes`, layer `more` → `?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W +6`
 
 views.vis
 req: LLR-5675.5, LLR-5679.2

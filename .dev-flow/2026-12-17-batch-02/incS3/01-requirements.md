@@ -42,6 +42,9 @@ Shared interfaces: `.dev-flow/2026-12-17-batch-02/interfaces.md` (I-S3-1 pinned)
 - Every shipped main-screen outcome listed in the table below moves from `notify` to
   `say_outcome`; its old toast is removed. The capture view's outcomes stay notices
   (Q1).
+- The incS1 outcome seat: incS3 replaces incS1's `_outcome(text, undo=True)` body with
+  `say_outcome(text, undo)`; incS1's message carries no ` · u undo` and its `undo` flag adds
+  it (R-E3-3, E3-S3-1).
 - The canon rows and tests that pin the moved outcomes as toasts are amended (the
   "Amended or superseded canon requirements" section below).
 - Windows: no key binding, keymap or key bar change; the `…` mark and cell measurement are
@@ -118,7 +121,8 @@ Shared interfaces: `.dev-flow/2026-12-17-batch-02/interfaces.md` (I-S3-1 pinned)
 | 4660–4662 | `Template insert undone — <n> task(s) removed` | main-screen undo confirmation — moves (LLR-5678.1) |
 | 4675–4676 | `Undone — <task title> is back as it was.` | main-screen undo confirmation — moves (LLR-5678.1) |
 | 4681 | `Nothing to undo.` (severity `information`, main screen) | refusal — stays a notice (LLR-5674.2) |
-| 4241, 4520, 4526 | `nothing to remove — the selection waits on no task`, `m re-applies the last date move — nothing to re-apply` (information) | refusals/no-ops — stay notices (LLR-5674.2) |
+| 4520, 4526 | `m re-applies the last date move — nothing to re-apply` (severity `information`) | refusal/no-op — stays a notice (LLR-5674.2) |
+| 4241 | `nothing to remove — the selection waits on no task` (severity `warning`, title `Links`) | warning refusal — stays a notice (LLR-5674.1/.2) |
 | 3709, 4322, others without undo | `Inserted '<name>' — <N> tasks into <project>`, `Moved <task> to <board> …`, other informational texts | notices not carrying `u undo` — stay notices (Q4) |
 
 TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
@@ -281,11 +285,14 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   - *NC:* draw the suffix in the accent `#2dd4bf` → an accent span appears in the status
     line → RED. (TC-6184)
 - **LLR-5671.5 — State.** While the status line is shown, the system shall keep the ribbon
-  clock row and the key bar row as shipped: the clock's plain text equals
-  `examples.json` `clock.plain` (71 cells at 118 columns) and the key bar equals the shipped
-  `keymap.key_bar_plain` at content width 116 in both layers.
+  clock row and the key bar row as shipped on the post-incS1 tree: with `ribbon.datetime`
+  frozen at 2026-12-11 12:34:56 (UTC 18:34:56) the clock's plain text equals
+  `examples.json` `clock.plain` (71 cells at 118 columns), and the key bar equals the shipped
+  `keymap.key_bar_plain` at content width 116 in both layers on the post-incS1 tree
+  (`examples.json` `keybar`; incS3 adds no key row or bar change).
   - Threshold: clock plain text and cell width equal `clock.plain`/`clock.width_cells`
-    (71); key bar primary/more equal `examples.json` `keybar.primary`/`keybar.more`; 2/2.
+    (71); key bar primary/more equal `examples.json` `keybar.primary`/`keybar.more`
+    (post-incS1 tree, `keybar.tree == "post-incS1"`); 2/2.
   - *NC:* drop a city from the clock or change a key bar entry → the copied strings differ
     → RED. (TC-6185)
 
@@ -316,6 +323,17 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   - Threshold: after calling `say_outcome` at 118 columns, the app's toast list has no new
     entry and the status line holds the outcome; 1/1.
   - *NC:* also call `notify(text)` for the outcome → a Toast exists → RED. (TC-6189)
+- **LLR-5672.5 — Event.** When incS1's `_outcome(text, undo=True)` seat is called with a
+  strip clear, direct-set or `w` outcome, the system shall replace its body with
+  `say_outcome(text, undo)` so the message (which carries no ` · u undo`) is drawn with
+  exactly one ` · u undo` on the status line and no Toast.
+  - Threshold: at 118 columns, a strip clear (`▌Send invoice due cleared (was Dec 30)`), a
+    direct set (`▌Write notes due Dec 11`) and a `w` outcome (incS1
+    `week.week_later.toast_118`'s message without its suffix) each leave exactly one
+    ` · u undo` on `#statusline`, no second suffix, and no Toast; 3/3.
+  - *NC:* leave the message with its own ` · u undo` and append the suffix again → the
+    line reads `… · u undo · u undo`, or the old notify remains → a Toast exists → RED.
+    (TC-6216)
 
 ### 4.3 Lifetime and clearing (HLR-5673)
 
@@ -327,12 +345,14 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     3/3.
   - *NC:* expire the outcome on a 10 s timer or clear it on a cursor/view key → the line is
     blank after the step → RED. (TC-6190)
-- **LLR-5673.2 — Event.** When the operator opens another board, the system shall clear the
-  status line outcome.
+- **LLR-5673.2 — Event.** When the operator switches to another board, the system shall clear
+  the status line outcome on a successful open and restore the prior outcome unchanged when
+  the board's link migration fails and the previous board is restored.
   - Threshold: show an outcome on board A, switch to board B → the status line is blank;
-    switch back to A → still blank; 2/2.
-  - *NC:* keep the outcome across `switch_board` → board A's text and ` · u undo` remain on
-    board B → RED. (TC-6191)
+    switch back to A → still blank; show an outcome on A, switch to B whose link migration
+    fails → the status line is unchanged (still A's outcome with its suffix); 3/3.
+  - *NC:* keep the outcome across a successful `switch_board` → board A's text and
+    ` · u undo` remain on board B → RED. (TC-6191, TC-6217)
 - **LLR-5673.3 — Event.** When `u` is pressed, the system shall replace or clear the status
   line outcome according to the undo's result: a successful undo with a confirmation draws
   that confirmation with no suffix; a silent date-move undo clears the line; a refusal
@@ -357,10 +377,11 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 - **LLR-5674.2 — State.** While a notification reports a refused or no-op action, the
   system shall show it as a notice through `notify` even when its severity is `information`,
   drawing nothing on the status line for it.
-  - Threshold: the three shipped information refusals/no-ops — `Nothing to undo.` (main
-    screen, line 4681), `m re-applies the last date move — nothing to re-apply` (lines
-    4520/4526), `nothing to remove — the selection waits on no task` (line 4241) — each
-    appears as a notice and leaves the status line unchanged; 3/3.
+  - Threshold: the two shipped information refusals/no-ops — `Nothing to undo.` (main
+    screen, line 4681) and `m re-applies the last date move — nothing to re-apply` (lines
+    4520/4526) — and the shipped `Links` warning refusal `nothing to remove — the selection
+    waits on no task` (line 4241, severity `warning`) each appears as a notice and leaves the
+    status line unchanged; 3/3.
   - *NC:* treat every `information` notification as an outcome → `Nothing to undo.` leaves
     the toast list and lands on the status line → RED. (TC-6194)
 - **LLR-5674.3 — State.** While the capture view is open, the system shall show its dump,
@@ -455,14 +476,20 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
   date save that moves another task, the system shall put the cascade outcome on the status
   line with `undo=True`: the shipped ladder's lead, cascade clause, project-slip and ends
   segments and its trailing `m` key, without the `u undo` key, and the suffix ` · u undo`
-  appended after them.
+  appended after them, with the ladder measured against the status-line outcome room
+  (screen width - 11, i.e. content width - 9) so it degrades before the formatter cuts.
   - Threshold: the solo `+` example in `examples.json` `outcomes.cascade`: the shipped
     text is `outcomes.cascade.shipped`, the outcome text passed is `outcomes.cascade.text`
     (no `u undo` in it) and the status line at 118 columns equals
     `outcomes.cascade.line`, ending ` · m change for this move · u undo`; no `Move` toast
-    exists; 1/1.
+    exists; the two-cell-band cascade example `outcomes.cascade_band` at 118 and 80 columns
+    equals `outcomes.cascade_band["118"].line`/`["80"].line` (the ladder takes the shorter
+    rung of 94/65 text cells and ends with its full `m change · u undo`, not the old rung
+    of 108/70 cells cut mid-word); 3/3.
   - *NC:* leave `_cascade_toast` on `notify` → a `Move` Toast exists and the status line is
-    blank → RED. (TC-6205)
+    blank → RED; or measure the ladder against the screen width instead of the outcome room
+    → the 2-cell-band rung is cut by `format_outcome` mid-word and loses its
+    `m change · u undo` tail → RED. (TC-6205, TC-6218)
 - **LLR-5677.2 — Event.** When `]` moves a task to the board's last phase, the system shall
   put the shipped outcome on the status line with `undo=True`: `<title> done · kept on the
   gantt` when the gantt keeps its row, `<clip40> reached · <glyph><chip>` when it is a
@@ -476,8 +503,10 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 - **LLR-5677.3 — Event.** When `M` sets or clears a milestone, the system shall put
   `<clip40> is a task again` (cleared) or `<clip40> is a milestone · <glyph> <Mon D><moved><late>
   · <where>` (set) on the status line with `undo=True`, and no notice.
-  - Threshold: `examples.json` `outcomes.milestone_clear` and `outcomes.milestone_set`
-    followed by ` · u undo` are the status-line texts; no `Milestone` toast exists; 2/2.
+  - Threshold: `examples.json` `outcomes.milestone_clear`, `outcomes.milestone_set`,
+    `outcomes.milestone_set_moved` (start was <Mon D>) and `outcomes.milestone_set_late`
+    (late `▲` chip) followed by ` · u undo` are the status-line texts; no `Milestone` toast
+    exists; 4/4.
   - *NC:* leave the `is a milestone` notification at line 4113 on `notify` → a toast
     appears and the line stays blank → RED. (TC-6207)
 - **LLR-5677.4 — Event.** When `L` adds or removes a link, the system shall put
@@ -535,10 +564,13 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 
 - **LLR-5679.1 — Ubiquitous.** The system shall add no binding to `TaskboardApp.BINDINGS`,
   no row to `KEYMAP`, and no change to the key bar text in either layer for any view, so the
-  status line is read-only and `u`/`alt+u` remain the undo keys.
+  status line is read-only and `u`/`alt+u` remain the undo keys; the assertion is measured
+  against the post-incS1 tree (incS1's `d`/`w`/`W` rows and `del` delete show), unchanged by
+  incS3.
   - Threshold: `keymap.key_bar_plain` at width 116 for `swimlanes` primary and more equals
-    `examples.json` `keybar.primary`/`keybar.more`; `app_bindings()` exposes the shipped key
-    set and the status line has no bindings; 2/2.
+    `examples.json` `keybar.primary`/`keybar.more` (post-incS1 tree); `app_bindings()` equals
+    `examples.json` `bindings` (the post-incS1 key set) and the status line has no bindings;
+    2/2.
   - *NC:* add a `u` or `ctrl+u` binding for the status line → the binding set/key bar
     snapshot differs → RED. (TC-6214)
 - **LLR-5679.2 — Ubiquitous.** The system shall cut with the single-cell Unicode character
@@ -556,34 +588,38 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 
 Every AT runs `TaskboardApp` in pytest (`app.run_test`) over boards in `tmp_path`, pressing
 the real keys. Dates are frozen to Friday 2026-12-11 where an outcome carries a date or
-milestone chip (the way existing app tests freeze `date`/`datetime`). The status line is
-read from `#statusline` (`StatusLine`) plain text and spans; toasts from
-`app.screen.query("Toast")`.
+milestone chip (the way existing app tests freeze `date`/`datetime`); the clock assertion
+freezes `ribbon.datetime` at 2026-12-11 12:34:56 (UTC 18:34:56), matching `examples.json`
+`clock`. The status line is read from `#statusline` (`StatusLine`) plain text and spans;
+toasts from `app.screen.query("Toast")`.
 
-- **AT-5671** — the seat, the rows and the untouched neighbours. At 194×29 (the half split),
-  118×30, 196×30 and 80×24: `#statusbar` holds three rows (`height` 3), `#ribbon` row 0,
-  `#statusline` row 1, `#keybar` row 2; the status line's content width is 194/192/116/78 and
-  its height is 1; blank on launch with the viewport holding 26 rows at 194×29
-  (`examples.json` `statusbar`); the clock's plain text and key bar in both layers equal
-  `examples.json` `clock`/`keybar`; outcome text is `#e6edf3`, suffix `#8b98a5`, no reserved
-  hue. Covers HLR-5671, LLR-5671.1–.5.
+- **AT-5671** — the seat, the rows and the untouched neighbours. At 196×30, 194×29 (the half
+  split), 118×30 and 80×24 (content widths 194/192/116/78): `#statusbar` holds three rows
+  (`height` 3), `#ribbon` row 0, `#statusline` row 1, `#keybar` row 2; the status line's
+  content width is 194/192/116/78 and its height is 1; blank on launch with the viewport
+  holding 26 rows at 194×29 (`examples.json` `statusbar`); at 118×30 the clock's plain text
+  (with `ribbon.datetime` frozen as above) and the key bar in both layers equal
+  `examples.json` `clock`/`keybar` (post-incS1 tree); outcome text is `#e6edf3`, suffix
+  `#8b98a5`, no reserved hue. Covers HLR-5671, LLR-5671.1–.5.
 - **AT-5672** — `say_outcome`. Call `app.say_outcome("Build component library done · kept
   on the gantt")` at 118×30 → the status line reads `examples.json`
   `short.lines["118"]` and no Toast appears; call `app.say_outcome(text, undo=False)` →
-  `text` alone; call again with a second text → only the second remains. Covers HLR-5672,
-  LLR-5672.1–.4.
+  `text` alone; call again with a second text → only the second remains; call through incS1's
+  `_outcome` with a strip clear/direct/`w` message (no suffix) → exactly one ` · u undo` and
+  no Toast. Covers HLR-5672, LLR-5672.1–.5.
 - **AT-5673** — the outcome stays, then clears. Show an outcome; move the cursor, switch to
   view 4 and let more than 10 s of ticks fire → the line is unchanged; switch to another
-  board → blank and still blank on returning; show an outcome then press `u` over a
-  single-task entry → the undo confirmation replaces it with no suffix; over a cascade → the
-  line is blank; with an empty stack → blank and `Nothing to undo.` is a notice. Covers
-  HLR-5673, LLR-5673.1–.3.
+  board → blank and still blank on returning; show an outcome and switch to a board whose
+  link migration fails → the previous board returns with the line unchanged; show an outcome
+  then press `u` over a single-task entry → the undo confirmation replaces it with no suffix;
+  over a cascade → the line is blank; with an empty stack → blank and `Nothing to undo.` is
+  a notice. Covers HLR-5673, LLR-5673.1–.3.
 - **AT-5674** — notices stay notices. With an outcome shown, trigger a warning refusal (`x`
-  on a task with an open waiter), the three information refusals (`u` with an empty stack,
-  `m` with nothing to re-apply, `x` on the chain map with no incoming link), a `Ready`
-  notice, and a capture dump/append/undo (`n`, `alt+d`, `alt+u`) → each is a Toast with its
-  shipped text, the status line is unchanged, and no capture outcome lands on the status
-  line. Covers HLR-5674, LLR-5674.1–.4.
+  on a task with an open waiter), the two information refusals (`u` with an empty stack,
+  `m` with nothing to re-apply), the `Links` warning refusal (`x` on the chain map with no
+  incoming link), a `Ready` notice, and a capture dump/append/undo (`n`, `alt+d`, `alt+u`) →
+  each is a Toast with its shipped text, the status line is unchanged, and no capture outcome
+  lands on the status line. Covers HLR-5674, LLR-5674.1–.4.
 - **AT-5675** — widths and resize. Return one short, one long (undo true), one long
   (undo false) and the CJK outcome at 196, 194, 118 and 80 columns → each line equals its
   `examples.json` value (`short`, `long`, `long_no_undo`, `wide`), the cell widths are the
@@ -595,29 +631,31 @@ read from `#statusline` (`StatusLine`) plain text and spans; toasts from
   literally (no style from tags, no action), the second as `Fix bug now`, both on one row,
   and the markup census passes with the new status-line sink and no user-text exemption.
   Covers HLR-5676, LLR-5676.1–.3.
-- **AT-5677** — every moved outcome. Drive `+` (cascade), `]` on the gantt (kept / reached)
-  and on the grouped kanban (counted in the ✓ rail), `M` (set and clear), `L` (link add and
-  remove), and start-up migrations/offer (`Links migrated`, `Milestones: N converted`) →
-  each produces the exact status-line text of `examples.json` `outcomes` with
-  ` · u undo`, zero toasts for those outcomes, and `Ready` notices (if any) still toasts.
-  Covers HLR-5677, LLR-5677.1–.6.
+- **AT-5677** — every moved outcome. Drive `+` (cascade, including the two-cell-band
+  examples at 118 and 80 columns), `]` on the gantt (kept / reached), `]` on the grouped
+  kanban (counted in the ✓ rail), `M` (set — including a fixture whose start differs from
+  its due (`outcomes.milestone_set_moved`) and a late-chip fixture
+  (`outcomes.milestone_set_late`) — and clear), `L` (link add and remove), and start-up
+  migrations/offer (`Links migrated`, `Milestones: N converted`) → each produces the exact
+  status-line text of `examples.json` `outcomes` with ` · u undo`, zero toasts for those
+  outcomes, and `Ready` notices (if any) still toast. Covers HLR-5677, LLR-5677.1–.6.
 - **AT-5678** — what `u` shows. Undo a single-task entry (`t` then `u`), a milestone
   conversion, a link migration and a template insert → the status line shows the four
   confirmation texts of `outcomes.undo_*` with no suffix and no `Undo` toast; undo a
   cascade → the line is blank and silent; with an empty stack `u` clears the line and posts
   `Nothing to undo.` as a notice. Covers HLR-5678, LLR-5678.1–.3.
 - **AT-5679** — Windows-ready rendering and no keys. At 118×30 `app_bindings()` and the key
-  bar in both layers equal the shipped set (primary/more exactly `examples.json` `keybar`),
-  and pressing `u` still reaches the shipped undo action; the CJK outcome at 80 columns
-  equals `wide.line_80` (78 cells, `…` last before the suffix) and the control outcome
-  equals `control.line` with no control byte and one row; no new key or binding exists on
-  the status line. Covers HLR-5679, LLR-5679.1–.2.
+  bar in both layers equal the post-incS1 set (primary/more exactly `examples.json`
+  `keybar`, bindings `examples.json` `bindings`), and pressing `u` still reaches the shipped
+  undo action; the CJK outcome at 80 columns equals `wide.line_80` (78 cells, `…` last before
+  the suffix) and the control outcome equals `control.line` with no control byte and one row;
+  no new key or binding exists on the status line. Covers HLR-5679, LLR-5679.1–.2.
 
 ## 6. Slice of functions to change (verified at file:line on `a5fb5e6`)
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | ribbon.py | `format_outcome(text, undo, width) -> Text` (new, near `_c` `ribbon.py:20`) | new pure line formatter: clean controls/newline, measure `views.vis`, cut outcome with `views.clip` keeping suffix whole, assemble ink/mut `Text` pieces without parser | LLR-5671.4, LLR-5675.1–.5, LLR-5676.1–.2, LLR-5679.2 |
+| 1 | ribbon.py | `format_outcome(text, undo, width) -> Text` (new, near `_c` `ribbon.py:20`) | new pure line formatter: `width` is the status line's content width (screen width - 2: 194/192/116/78); clean controls/newline, measure `views.vis`, cut outcome with `views.clip` to `width - 9` when `undo` is true and to `width` otherwise, keeping suffix whole, assemble ink/mut `Text` pieces without parser | LLR-5671.4, LLR-5675.1–.5, LLR-5676.1–.2, LLR-5679.2 |
 | 2 | ribbon.py | `StatusLine` (new class after `Ribbon` `ribbon.py:63`) | new `Static` one-row widget: `DEFAULT_CSS` (height 1, padding 0 1, statusbar background), holds `(text, undo)`, `on_mount`/`on_resize` repaint the stored outcome through `format_outcome` at the current content width | LLR-5671.1–.4, LLR-5672.1–.3, LLR-5673.1, LLR-5675.4 |
 | 3 | ribbon.py | `StatusLine.show(text, undo)` (new) | set the stored outcome and paint it; replaces the previous | LLR-5672.1–.3, LLR-5672.4, LLR-5675.1–.3 |
 | 4 | ribbon.py | `StatusLine.clear()` (new) | clear the stored outcome and paint the blank row | LLR-5671.3, LLR-5673.2–.3, LLR-5678.2–.3 |
@@ -625,7 +663,7 @@ read from `#statusline` (`StatusLine`) plain text and spans; toasts from
 | 6 | app.py | `TaskboardApp.compose` (`2933–2938`) | yield `StatusLine(id="statusline")` between `Ribbon` and `KeyBar` | LLR-5671.1–.2 |
 | 7 | app.py | `TaskboardApp.say_outcome(text, undo=True)` (new, near the clock methods `app.py:3501`) | the one I-S3-1 seat: find `#statusline` if mounted and call `show(text, undo)`; no `notify` | HLR-5672, LLR-5672.1–.4 |
 | 8 | app.py | `TaskboardApp._clear_outcome()` (new) | clear `#statusline` if mounted, for board switch and undo clears | LLR-5673.2–.3, LLR-5678.2–.3 |
-| 9 | app.py | `TaskboardApp.switch_board` (`3155`) | clear the status line outcome when switching to another board (before the new board's start outcomes) | LLR-5673.2, LLR-2202.1 amendment |
+| 9 | app.py | `TaskboardApp.switch_board` (`3155`) | clear the status line outcome when switching to another board (before the new board's start outcomes); remember the stored `(text, undo)` before clearing and restore it unchanged on the rollback path when `_open_board()` fails (link-migration error) | LLR-5673.2, LLR-2202.1 amendment |
 | 10 | app.py | `TaskboardApp._on_offer_answered` (`3230`) | replace the conversion `notify` at `3247` with `say_outcome(f"Milestones: {n} converted{late} · backup {result.backup}", undo=True)`; keep the `0 converted` and `Not now` notices | LLR-5677.5, LLR-5674.4 |
 | 11 | app.py | `TaskboardApp._migrate_links` (`3257`) | replace the migration `notify` at `3286` with `say_outcome(f"Links migrated: {n} task… · backup {result.backup}", undo=True)`; keep error notices | LLR-5677.5, LLR-5674.1 |
 | 12 | app.py | `TaskboardApp.action_phase_move` (`4001`) | replace the `counted in the ✓ rail` `notify` at `4037` with `say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)` | LLR-5677.2 |
@@ -633,11 +671,12 @@ read from `#statusline` (`StatusLine`) plain text and spans; toasts from
 | 14 | app.py | `TaskboardApp.action_milestone_toggle` (`4087`) | replace `4106` and `4113` with `say_outcome(..., undo=True)`; keep the refusal notice at `4099` | LLR-5677.3, LLR-5674.1 |
 | 15 | app.py | `TaskboardApp.link_tasks` (`4203`) | replace `4217` with `say_outcome(f"{clip(waiter.title, 40)} waits on {clip(pred.title, 40)}", undo=True)`; keep the refusal notice | LLR-5677.4 |
 | 16 | app.py | `TaskboardApp.unlink_tasks` (`4221`) | replace `4229` with `say_outcome(f"{clip(waiter.title, 40)} no longer waits on {clip(pred.title, 40)}", undo=True)` | LLR-5677.4 |
-| 17 | app.py | `TaskboardApp._cascade_toast` (`4396`) | drop the `u undo` segment from the keys tail (keep the ladder segments and the `m` key, `m change for this move`/`m change`/empty); return the plain text for `say_outcome` | LLR-5677.1, LLR-604.2/LLR-5015.5 amendments |
-| 18 | app.py | `TaskboardApp._apply_cascade` (`4485`) | replace the `self.notify(self._cascade_toast(...), title="Move", markup=False)` at `4507` with `self.say_outcome(self._cascade_toast(...), undo=True)` | LLR-5677.1, LLR-5677.6 |
+| 17 | app.py | `TaskboardApp._cascade_toast` (`4396`) | drop the `u undo` segment from the keys tail (keep the ladder segments and the `m` key, `m change for this move`/`m change`/empty); measure the ladder against the status-line outcome room (screen width - 11 = content width - 9) rather than the screen width, so a rung degrades before `format_outcome` cuts; return the plain text for `say_outcome` | LLR-5677.1, LLR-604.2/LLR-5015.5/LLR-701.3 amendments |
+| 18 | app.py | `TaskboardApp._apply_cascade` (`4485`) | replace the `self.notify(self._cascade_toast(...), title="Move", markup=False)` at `4507` with `self.say_outcome(self._cascade_toast(...), undo=True)` (on the post-incS1 tree incS1's `_outcome` routes it; its body becomes `say_outcome` in unit 20) | LLR-5677.1, LLR-5677.6 |
 | 19 | app.py | `TaskboardApp.action_undo` (`4599`) | replace `4621`, `4634`, `4660`, `4675` with `say_outcome(..., undo=False)`; clear on the `cascade` branch; on the end `Nothing to undo.` leave the notice at `4681` and clear the line | LLR-5678.1–.3, LLR-5673.3, LLR-5674.2 |
+| 20 | app.py | `TaskboardApp._outcome` (incS1's seat, new in incS1; body replaced) | replace the body with `self.say_outcome(text, undo)`; the seat receives the message WITHOUT ` · u undo` and `undo=True` lets `say_outcome` append exactly one suffix; no toast remains for strip clear/direct/`w` outcomes | LLR-5672.5, R-E3-3 |
 
-**Count:** 19 slice units in 2 source files (`ribbon.py`, `app.py`), inside the increment's
+**Count:** 20 slice units in 2 source files (`ribbon.py`, `app.py`), inside the increment's
 budget of 4. `CaptureView` (`app.py:1871–2683`), `ReviewList`, `taskboard/taskboard.tcss`
 and `taskboard/keymap.py` are unchanged. The markup census's automatic sink walk picks up
 the new `StatusLine` `update` site (a `Text` built by `format_outcome`, hence inert without
@@ -652,8 +691,8 @@ at the narrow width; the own row costs one viewport row at 194×29 (27 → 26, `
 
 ## 7. Counts
 
-9 HLR, 35 LLR, 9 AT, 35 TC (TC-6181..6215); 2 source files (`ribbon.py`, `app.py`), 19 slice
-units; 44 requirements total.
+9 HLR, 36 LLR, 9 AT, 38 TC (TC-6181..6218); 2 source files (`ribbon.py`, `app.py`), 20 slice
+units; 45 requirements total.
 
 ## Amended or superseded canon requirements
 
@@ -675,8 +714,10 @@ observable channel changes while its text stays):
 | LLR-605.3 / HLR-605 | milestone-offer conversion toast and the milestone-undo toast amended to `say_outcome` (undo=True/undo=False); failure stays error notice; `0 converted` / `Not now` stay notices | outcomes moved |
 | HLR-1103 / LLR-1103.1 | "toast ONE line naming the task" amended to "put one line on the status line naming the task", through `say_outcome(..., undo=False)`; the other branches' silence/outcomes follow LLR-5678 | undo confirmation moved |
 | LLR-5015.2 / LLR-5015.3 / LLR-5015.5 | the move-message placement amended to the status line; LLR-5015.5's "toast row ≤ width via fit" superseded for the final line by LLR-5675.2–.3 (status line content width and suffix kept whole) | same message, new seat and cut |
-| LLR-701.3 | the toast ladder's width pin amended: the ladder still degrades, and the rendered status-line line obeys the content-width cut of LLR-5675.2 at 196/194/118/80 (below-80 arms remain covered by the ladder/cutter) | toast→status line |
-| LLR-2202.1 / HLR-2202 | `switch_board`'s cleared per-board state gains the status line outcome (cleared before the new board's start outcomes) | status line lifetime |
+| LLR-701.3 | the toast ladder's width pin amended: the ladder measures against the status-line outcome room (`screen width - 11`, i.e. content width - 9) so it degrades before `format_outcome` cuts, and the rendered status-line line obeys the content-width cut of LLR-5675.2 at 196/194/118/80 (below-80 arms remain covered by the ladder/cutter; two-cell-band examples at 118 and 80) | toast→status line; E3-S3-2 |
+| LLR-2202.1 / HLR-2202 | `switch_board`'s cleared per-board state gains the status line outcome (cleared before the new board's start outcomes); on a failed `_open_board` rollback (link-migration error) the prior outcome is restored unchanged | status line lifetime; E3-S3-4 |
+| incS1 `_outcome` seat (LLR-5655.1–.3 / LLR-5656.1–.3, I-S3-1) | incS1's `_outcome(text, undo=True)` receives the message WITHOUT ` · u undo`; `undo` adds it; incS3 replaces the body with `say_outcome(text, undo)`; incS1 `toasts.*`/`week.*` examples re-baselined to ` · m … · u undo` and its tests added to the re-baseline list | R-E3-3, E3-S3-1 |
+| incS1 `KEYMAP` / `app_bindings()` (LLR-202.1, LLR-5651.1–.2) | the key-bar and `app_bindings()` snapshots in incS3 are taken on the post-incS1 tree (`d`/`w`/`W` rows, delete shown `del`), unchanged by incS3 | E3-S3-5; merged tree |
 | LLR-401.1 / LLR-401.2 | unchanged text; `tests/test_markup_census.py` gains the new status-line sink and must pass without a new EXEMPT row (the value is a `Text` built by `format_outcome`) | new markup sink |
 | LLR-4404.7, LLR-5513.7, LLR-4405.7/.15, LLR-5514.8 and the capture warnings | unchanged: the capture view's outcomes/refusals stay notices (Q1) | capture screen has no clock row; out of scope |
 
@@ -690,7 +731,11 @@ toast assertions in AT-607/608/609/611, TC-631/632/633/634/635/636/637/701/702; 
 (TC-616/AT-605 arms), `tests/test_milestones.py` (milestone set/clear),
 `tests/test_milestone_marks.py` (set/reached), `tests/test_gantt_milestones.py` (reached),
 `tests/test_project_finish.py` (`Move` toast reader), `tests/test_working_days_app.py`
-(`Move` toast reader), and `tests/test_markup_census.py` (new sink). New tests:
+(`Move` toast reader), `tests/test_counters.py` (TC-5577 and TC-5579: re-point
+`_toggle_toast` at `#statusline` text, keeping the `▲5wd`/`▲7d` assertions), incS1's tests
+(`tests/test_strip.py` for the re-baselined `toasts.*`/`week.*` order, and
+`tests/test_keymap.py` for the `delete`/`del` + `d`/`w`/`W` seat), and
+`tests/test_markup_census.py` (new sink). New tests:
 `tests/test_status_line.py` for the line formatter, `say_outcome`, clearing and widths.
 Capture tests (`test_capture_view.py`, `test_capture_append.py`, `test_capture_links.py`)
 keep their notices unchanged.

@@ -1,7 +1,7 @@
 {
  "today": "2026-12-11",
  "today_weekday": "Friday",
- "max_text": 200,
+ "strip_max_chars": 200,
  "date_words": {
   "fri": {
    "date": "2026-12-18",
@@ -50,6 +50,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "due",
+   "plan": {
+    "kind": "cascade",
+    "field": "due",
+    "target_iso": "2026-12-18",
+    "sd": 0,
+    "dd": 8,
+    "old_iso": "2026-12-10"
+   },
    "moved": {
     "t-design": [
      "2026-12-08",
@@ -79,6 +87,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "due",
+   "plan": {
+    "kind": "cascade",
+    "field": "due",
+    "target_iso": "2026-12-18",
+    "sd": 0,
+    "dd": 8,
+    "old_iso": "2026-12-10"
+   },
    "moved": {
     "m-lead": [
      null,
@@ -112,6 +128,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "due",
+   "plan": {
+    "kind": "cascade",
+    "field": "due",
+    "target_iso": "2026-12-14",
+    "sd": 0,
+    "dd": 4,
+    "old_iso": "2026-12-10"
+   },
    "moved": {
     "t-design": [
      "2026-12-08",
@@ -141,6 +165,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "start",
+   "plan": {
+    "kind": "cascade",
+    "field": "start",
+    "target_iso": "2026-12-18",
+    "sd": 9,
+    "dd": 0,
+    "old_iso": "2026-12-09"
+   },
    "moved": {
     "t-startonly": [
      "2026-12-18",
@@ -158,6 +190,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "start",
+   "plan": {
+    "kind": "cascade",
+    "field": "start",
+    "target_iso": "2026-12-18",
+    "sd": 7,
+    "dd": 0,
+    "old_iso": null
+   },
    "moved": {
     "t-solo": [
      "2026-12-18",
@@ -175,6 +215,14 @@
    "ok": true,
    "plan_kind": "clear",
    "field": "due",
+   "plan": {
+    "kind": "clear",
+    "field": "due",
+    "target_iso": null,
+    "sd": 0,
+    "dd": 0,
+    "old_iso": "2026-12-30"
+   },
    "moved": {
     "t-clear": [
      null,
@@ -187,6 +235,14 @@
    "ok": true,
    "plan_kind": "clear",
    "field": "start",
+   "plan": {
+    "kind": "clear",
+    "field": "start",
+    "target_iso": null,
+    "sd": 0,
+    "dd": 0,
+    "old_iso": "2026-12-08"
+   },
    "moved": {
     "t-design": [
      null,
@@ -198,6 +254,7 @@
    "text": "due of Design system · now Dec 10 · type a date word, none clears it, or start <date word> sets the start",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -205,6 +262,7 @@
    "text": "due of Design system: Dec 10 (unchanged) · ↵ keeps it",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -212,6 +270,7 @@
    "text": "due of Write notes: none (unchanged) · ↵ keeps it",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -219,6 +278,7 @@
    "text": "Not a date: due \"blob\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -226,6 +286,7 @@
    "text": "Not a date: start \"blob\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "start",
    "moved": null
   },
@@ -233,6 +294,7 @@
    "text": "Not a date: due \"start\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -240,6 +302,7 @@
    "text": "Not a date: due \"clear\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -247,6 +310,15 @@
    "text": "A milestone has one date, its due — type the date word alone",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
+   "field": "start",
+   "moved": null
+  },
+  "milestone_start_none": {
+   "text": "A milestone has one date, its due — type the date word alone",
+   "ok": false,
+   "plan_kind": null,
+   "plan": null,
    "field": "start",
    "moved": null
   },
@@ -254,6 +326,7 @@
    "text": "due Dec 1 is before the start of Design system (Dec 8) · ↵ does nothing",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "due",
    "moved": null
   },
@@ -261,6 +334,7 @@
    "text": "start Dec 30 is after the due of Design system (Dec 10) · ↵ does nothing",
    "ok": false,
    "plan_kind": null,
+   "plan": null,
    "field": "start",
    "moved": null
   },
@@ -269,6 +343,14 @@
    "ok": true,
    "plan_kind": "set",
    "field": "due",
+   "plan": {
+    "kind": "set",
+    "field": "due",
+    "target_iso": "2026-12-11",
+    "sd": 0,
+    "dd": 0,
+    "old_iso": null
+   },
    "moved": {
     "t-solo": [
      null,
@@ -281,6 +363,14 @@
    "ok": true,
    "plan_kind": "set",
    "field": "start",
+   "plan": {
+    "kind": "set",
+    "field": "start",
+    "target_iso": "2026-12-11",
+    "sd": 0,
+    "dd": 0,
+    "old_iso": null
+   },
    "moved": {
     "t-solo": [
      "2026-12-11",
@@ -293,6 +383,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "due",
+   "plan": {
+    "kind": "cascade",
+    "field": "due",
+    "target_iso": "2026-12-18",
+    "sd": 0,
+    "dd": 8,
+    "old_iso": "2026-12-10"
+   },
    "moved": {
     "t-long": [
      "2026-12-08",
@@ -312,6 +410,14 @@
    "ok": true,
    "plan_kind": "cascade",
    "field": "due",
+   "plan": {
+    "kind": "cascade",
+    "field": "due",
+    "target_iso": "2026-12-18",
+    "sd": 0,
+    "dd": 8,
+    "old_iso": "2026-12-10"
+   },
    "moved": {
     "t-long": [
      "2026-12-08",
@@ -328,9 +434,9 @@
   }
  },
  "toasts": {
-  "due_fri_118": "▌Desig… due Dec 18 (+6 wd) · pushed 3 +5 wd each · Client +9 wd past ◆ · ends Dec 24 → Dec 31 · u undo · m",
+  "due_fri_118": "▌Desig… due Dec 18 (+6 wd) · pushed 3 +5 wd each · Client +9 wd past ◆ · ends Dec 24 → Dec 31 · m · u undo",
   "due_fri_80": "▌Desig… due Dec 18 (+6 wd) · pushed 3 +5 wd each · Client +9 wd past ◆ · ends D…",
-  "start_fri_118": "▌Outline the work starts Dec 18 (+7 wd) · u undo · m change for this move",
+  "start_fri_118": "▌Outline the work starts Dec 18 (+7 wd) · m change for this move · u undo",
   "clear_due": "▌Send invoice due cleared (was Dec 30) · u undo",
   "clear_start": "▌Design system start cleared (was Dec 8) · u undo",
   "direct_due_today": "▌Write notes due Dec 11 · u undo",
@@ -345,6 +451,14 @@
     "ok": true,
     "plan_kind": "cascade",
     "field": "due",
+    "plan": {
+     "kind": "cascade",
+     "field": "due",
+     "target_iso": "2026-12-18",
+     "sd": 0,
+     "dd": 8,
+     "old_iso": "2026-12-10"
+    },
     "moved": {
      "t-design": [
       "2026-12-08",
@@ -379,6 +493,14 @@
     "ok": true,
     "plan_kind": "cascade",
     "field": "due",
+    "plan": {
+     "kind": "cascade",
+     "field": "due",
+     "target_iso": "2026-12-18",
+     "sd": 0,
+     "dd": 8,
+     "old_iso": "2026-12-10"
+    },
     "moved": {
      "t-design": [
       "2026-12-08",
@@ -407,105 +529,42 @@
   },
   "crlf": {
    "raw": "fri\r\njunk",
-   "cleaned": "fri",
+   "cleaned": "fri junk",
    "echo": {
-    "text": "due of Design system: Dec 10 → Dec 18 (+6 wd) · pushes Build portal pages, QA, Launch · ends Dec 24 → Dec 31 · ↵ sets it",
-    "ok": true,
-    "plan_kind": "cascade",
+    "text": "Not a date: due \"fri junk\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+    "ok": false,
+    "plan_kind": null,
+    "plan": null,
     "field": "due",
-    "moved": {
-     "t-design": [
-      "2026-12-08",
-      "2026-12-18"
-     ],
-     "t-build": [
-      "2026-12-21",
-      "2026-12-25"
-     ],
-     "t-qa": [
-      "2026-12-28",
-      "2026-12-30"
-     ],
-     "t-launch": [
-      "2026-12-31",
-      "2026-12-31"
-     ]
-    },
-    "delta": [
-     0,
-     8
-    ],
-    "lead_wd": 6
+    "moved": null
    },
-   "echo_is_due_fri": true
+   "echo_is_due_fri": false
   },
   "lf": {
    "raw": "fri\njunk",
-   "cleaned": "fri",
+   "cleaned": "fri junk",
    "echo": {
-    "text": "due of Design system: Dec 10 → Dec 18 (+6 wd) · pushes Build portal pages, QA, Launch · ends Dec 24 → Dec 31 · ↵ sets it",
-    "ok": true,
-    "plan_kind": "cascade",
+    "text": "Not a date: due \"fri junk\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+    "ok": false,
+    "plan_kind": null,
+    "plan": null,
     "field": "due",
-    "moved": {
-     "t-design": [
-      "2026-12-08",
-      "2026-12-18"
-     ],
-     "t-build": [
-      "2026-12-21",
-      "2026-12-25"
-     ],
-     "t-qa": [
-      "2026-12-28",
-      "2026-12-30"
-     ],
-     "t-launch": [
-      "2026-12-31",
-      "2026-12-31"
-     ]
-    },
-    "delta": [
-     0,
-     8
-    ],
-    "lead_wd": 6
+    "moved": null
    },
-   "echo_is_due_fri": true
+   "echo_is_due_fri": false
   },
   "cr": {
    "raw": "fri\rjunk",
-   "cleaned": "fri",
+   "cleaned": "fri junk",
    "echo": {
-    "text": "due of Design system: Dec 10 → Dec 18 (+6 wd) · pushes Build portal pages, QA, Launch · ends Dec 24 → Dec 31 · ↵ sets it",
-    "ok": true,
-    "plan_kind": "cascade",
+    "text": "Not a date: due \"fri junk\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+    "ok": false,
+    "plan_kind": null,
+    "plan": null,
     "field": "due",
-    "moved": {
-     "t-design": [
-      "2026-12-08",
-      "2026-12-18"
-     ],
-     "t-build": [
-      "2026-12-21",
-      "2026-12-25"
-     ],
-     "t-qa": [
-      "2026-12-28",
-      "2026-12-30"
-     ],
-     "t-launch": [
-      "2026-12-31",
-      "2026-12-31"
-     ]
-    },
-    "delta": [
-     0,
-     8
-    ],
-    "lead_wd": 6
+    "moved": null
    },
-   "echo_is_due_fri": true
+   "echo_is_due_fri": false
   },
   "long": {
    "raw_len": 250,
@@ -515,6 +574,7 @@
     "text": "Not a date: due — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
     "ok": false,
     "plan_kind": null,
+    "plan": null,
     "field": "due",
     "moved": null
    }
@@ -526,6 +586,7 @@
     "text": "Not a date: due \"mañana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
     "ok": false,
     "plan_kind": null,
+    "plan": null,
     "field": "due",
     "moved": null
    },
@@ -537,6 +598,7 @@
     "text": "Not a date: due \"+9999d\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
     "ok": false,
     "plan_kind": null,
+    "plan": null,
     "field": "due",
     "moved": null
    },
@@ -570,7 +632,7 @@
      "2026-12-30"
     ]
    },
-   "toast_118": "▌Desig… due Dec 17 (+5 wd) · pushed 3 +4 wd each · Client +8 wd past ◆ · ends Dec 24 → Dec 30 · u undo · m",
+   "toast_118": "▌Desig… due Dec 17 (+5 wd) · pushed 3 +4 wd each · Client +8 wd past ◆ · ends Dec 24 → Dec 30 · m · u undo",
    "toast_80": "▌Desig… due Dec 17 (+5 wd) · pushed 3 +4 wd each · Client +8 wd past ◆ · ends D…"
   },
   "week_earlier": {
@@ -587,8 +649,8 @@
      "2026-12-03"
     ]
    },
-   "toast_118": "▌Design system due Dec 3 (-5 wd) · u undo · m change for this move",
-   "toast_80": "▌Design system due Dec 3 (-5 wd) · u undo · m change for this move"
+   "toast_118": "▌Design system due Dec 3 (-5 wd) · m change for this move · u undo",
+   "toast_80": "▌Design system due Dec 3 (-5 wd) · m change for this move · u undo"
   },
   "week_later_dueonly": {
    "task": "t-dueonly",
@@ -604,7 +666,7 @@
      "2026-12-25"
     ]
    },
-   "toast_118": "▌Review the work due Dec 25 (+5 wd) · Client +5 wd past ◆ · ends Dec 24 → Dec 25 · u undo · m change for this move",
+   "toast_118": "▌Review the work due Dec 25 (+5 wd) · Client +5 wd past ◆ · ends Dec 24 → Dec 25 · m change for this move · u undo",
    "toast_80": "▌Revie… due Dec 25 (+5 wd) · Client +5 wd past ◆ · ends Dec 24 → Dec 25 · u und…"
   },
   "week_later_startonly": {
@@ -621,8 +683,8 @@
      null
     ]
    },
-   "toast_118": "▌Outline the work starts Dec 16 (+5 wd) · u undo · m change for this move",
-   "toast_80": "▌Outline the work starts Dec 16 (+5 wd) · u undo · m change for this move"
+   "toast_118": "▌Outline the work starts Dec 16 (+5 wd) · m change for this move · u undo",
+   "toast_80": "▌Outline the work starts Dec 16 (+5 wd) · m change for this move · u undo"
   },
   "week_later_milestone": {
    "task": "t-launch",
@@ -638,7 +700,7 @@
      "2026-12-31"
     ]
    },
-   "toast_118": "▌Launch due Dec 31 (+5 wd) · Client A portal +9 wd past ◆ · ends Dec 24 → Dec 31 · u undo · m change for this move",
+   "toast_118": "▌Launch due Dec 31 (+5 wd) · Client A portal +9 wd past ◆ · ends Dec 24 → Dec 31 · m change for this move · u undo",
    "toast_80": "▌Launch due Dec 31 (+5 wd) · Client +9 wd past ◆ · ends Dec 24 → Dec 31 · u und…"
   },
   "refusal": "A week shift needs a task with dates."
@@ -671,6 +733,7 @@
   },
   "due_before_start": "due Dec 1 is before the start of Design system (Dec 8) · ↵ does nothing",
   "start_after_due": "start Dec 30 is after the due of Design system (Dec 10) · ↵ does nothing",
-  "milestone_start": "A milestone has one date, its due — type the date word alone"
+  "milestone_start": "A milestone has one date, its due — type the date word alone",
+  "milestone_start_none": "A milestone has one date, its due — type the date word alone"
  }
 }

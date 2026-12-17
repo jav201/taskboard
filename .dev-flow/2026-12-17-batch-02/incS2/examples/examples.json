@@ -6,6 +6,8 @@
  "empty_echo": "a title, then a date word if wanted",
  "empty_refusal": "Nothing added: the line has no title.",
  "key_hint": "↵ add   ⇥ form   esc close",
+ "key_hint_width_80": 78,
+ "key_hint_80": "↵ add   ⇥ form   esc close",
  "task_defaults": {
   "project_id": null,
   "phase": "Backlog",
@@ -1001,6 +1003,142 @@
    "ok": false,
    "outcome": null,
    "prefill_due": ""
+  }
+ },
+ "markup": {
+  "line": "Call [red] the printer fri",
+  "case": {
+   "raw": "Call [red] the printer fri",
+   "cleaned": "Call [red] the printer fri",
+   "title": "Call [red] the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call [red] the printer · in Inbox · Backlog · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call [red] the printer · in Inbox · due Dec 18",
+   "prefill_due": "2026-12-18"
+  }
+ },
+ "echo_cut": {
+  "widths": [
+   196,
+   194,
+   118,
+   80
+  ],
+  "cases": {
+   "long_title": {
+    "text": "new task Call the printer about the quarterly report and the stationery order detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detai · in Inbox · Backlog",
+    "cell_width": 230,
+    "cuts": {
+     "196": "new task Call the printer about the quarterly report and the stationery order detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detai…",
+     "194": "new task Call the printer about the quarterly report and the stationery order detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail detail det…",
+     "118": "new task Call the printer about the quarterly report and the stationery order detail detail detail detail detail deta…",
+     "80": "new task Call the printer about the quarterly report and the stationery order d…"
+    },
+    "cut_widths": {
+     "196": 196,
+     "194": 194,
+     "118": 118,
+     "80": 80
+    }
+   },
+   "cjk": {
+    "text": "new task 做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做 · in Inbox · Backlog",
+    "cell_width": 270,
+    "cuts": {
+     "196": "new task 做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做…",
+     "194": "new task 做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做…",
+     "118": "new task 做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做…",
+     "80": "new task 做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做做…"
+    },
+    "cut_widths": {
+     "196": 196,
+     "194": 194,
+     "118": 118,
+     "80": 80
+    }
+   },
+   "long_project": {
+    "text": "new task Call the printer · in Oficina central xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · Backlog · due Dec 18",
+    "cell_width": 240,
+    "cuts": {
+     "196": "new task Call the printer · in Oficina central xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+     "194": "new task Call the printer · in Oficina central xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+     "118": "new task Call the printer · in Oficina central xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+     "80": "new task Call the printer · in Oficina central xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+    },
+    "cut_widths": {
+     "196": 196,
+     "194": 194,
+     "118": 118,
+     "80": 80
+    }
+   }
+  }
+ },
+ "key_bar": {
+  "tree": "post-incS1",
+  "views": {
+   "swimlanes": {
+    "196": {
+     "primary": {
+      "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  e Edit  del Del  d Due  L Link  O  ⇥  H  ↓  ↑",
+      "a_key": true,
+      "a_add": true
+     }
+    },
+    "194": {
+     "primary": {
+      "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  e Edit  del Del  d Due  L Link  O  ⇥  H  ↓  ↑",
+      "a_key": true,
+      "a_add": true
+     }
+    },
+    "118": {
+     "primary": {
+      "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑",
+      "a_key": true,
+      "a_add": false
+     },
+     "more": {
+      "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W  ⇥ +5",
+      "a_key": true,
+      "a_add": false
+     }
+    }
+   },
+   "kanban": {
+    "196": {
+     "primary": {
+      "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  e Edit  del Del  d Due  L Link  O  ⇥  H  ↓  ↑",
+      "a_key": true,
+      "a_add": true
+     }
+    },
+    "194": {
+     "primary": {
+      "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  e Edit  del Del  d Due  L Link  O  ⇥  H  ↓  ↑",
+      "a_key": true,
+      "a_add": true
+     }
+    },
+    "118": {
+     "primary": {
+      "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑",
+      "a_key": true,
+      "a_add": false
+     },
+     "more": {
+      "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W  s +11",
+      "a_key": true,
+      "a_add": false
+     }
+    }
+   }
   }
  }
 }

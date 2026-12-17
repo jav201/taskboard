@@ -51,7 +51,7 @@ os.environ["USERPROFILE"] = os.environ["HOME"]
 ROOT = Path(__file__).resolve().parents[4]          # the repository root
 sys.path.insert(0, str(ROOT))
 
-from taskboard import dates, views                        # noqa: E402
+from taskboard import dates, keymap, views                # noqa: E402
 from taskboard.keymap import key_line                     # noqa: E402
 from taskboard.modals import NONE_VALUE                   # noqa: E402
 from taskboard.models import (Board, DEFAULT_PHASES, Project, Task, strip_controls)  # noqa: E402
@@ -78,6 +78,39 @@ def clean_line(text: str) -> str:
     first = strip_controls(first)
     first = " ".join(first.split())
     return first[:STRIP_MAX_CHARS]
+
+
+def cut(text: str, width: int) -> str:
+    """The cell-width cut of incS1's WhenStrip.on_resize: `…` is the last
+    cell when the text is wider than `width` cells."""
+    from rich.cells import cell_len, set_cell_size
+    if cell_len(text) <= width:
+        return text
+    return set_cell_size(text, width - 1) + "…"
+
+
+def post_incs1_keymap() -> tuple:
+    """The KEYMAP after incS1 (R-E3-3: key-bar snapshots are taken on the
+    post-incS1 tree, not on the batch base): the delete row loses its `d`
+    alias, a `d Due` row sits beside it in the task group, and the `w`/`W`
+    rows sit in the date group, as incS1's slice table pins."""
+    six = ("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")
+    rows = []
+    for k in keymap.KEYMAP:
+        if k.keys == "d,delete" and k.action == "delete":
+            rows.append(keymap.Key("delete", "del", "delete", "Del",
+                                   primary=True, group="task"))
+            rows.append(keymap.Key("d", "d", "due", "Due", primary=True,
+                                   group="task", views=six))
+        elif k.action == "chain_toggle":
+            rows.append(k)
+            rows.append(keymap.Key("w", "w", "week_later", "Week later",
+                                   group="date", views=six))
+            rows.append(keymap.Key("W", "W", "week_earlier", "Week earlier",
+                                   group="date", views=six))
+        else:
+            rows.append(k)
+    return tuple(rows)
 
 
 def read_add_line(text: str, today: date) -> tuple[str, str, date | None]:
@@ -163,6 +196,8 @@ o: dict = {
     "empty_echo": EMPTY_ECHO,
     "empty_refusal": EMPTY_REFUSAL,
     "key_hint": key_line([("↵", "add"), ("⇥", "form"), ("esc", "close")]).plain,
+    "key_hint_width_80": 78,
+    "key_hint_80": key_line([("↵", "add"), ("⇥", "form"), ("esc", "close")], 78).plain,
     "task_defaults": {
         "project_id": Task("x").project_id,
         "phase": DEFAULT_PHASES[0],
@@ -349,6 +384,61 @@ o["empty"] = {
     "spaces": case("   "),
     "controls_only": case("\x07\x1b"),
 }
+
+# the live echo/outcome with a markup-looking title: painted literally
+MARKUP_LINE = "Call [red] the printer fri"
+o["markup"] = {
+    "line": MARKUP_LINE,
+    "case": case(MARKUP_LINE),
+}
+
+# the add echo line cut to the strip width at 196/194/118/80 with the `…`
+# rule (views.set_cell_size) for a long title, CJK text and a long project name
+LONG_PROJECT = Project(name="Oficina central " + "x" * 170, id="p-long")
+LONG_BOARD = Board([LONG_PROJECT], [],
+                   path=Path(tempfile.mkdtemp(prefix="incs2-long-board-")) / "board.json")
+echo_cut_cases = {
+    "long_title": echo_for(
+        "Call the printer about the quarterly report and the stationery order " + "detail " * 25,
+        TODAY),
+    "cjk": echo_for("做" * 120, TODAY),
+    "long_project": echo_for("Call the printer fri", TODAY,
+                             board=LONG_BOARD, focused_project_id="p-long"),
+}
+from rich.cells import cell_len as _cell_len
+echo_cut = {"widths": [196, 194, 118, 80], "cases": {}}
+for name, c in echo_cut_cases.items():
+    text = c["echo"]
+    assert _cell_len(text) > 196, (name, _cell_len(text))
+    echo_cut["cases"][name] = {
+        "text": text,
+        "cell_width": _cell_len(text),
+        "cuts": {str(w): cut(text, w) for w in echo_cut["widths"]},
+        "cut_widths": {str(w): _cell_len(cut(text, w)) for w in echo_cut["widths"]},
+    }
+o["echo_cut"] = echo_cut
+
+# key-bar snapshots on the post-incS1 tree (R-E3-3), not the batch base;
+# computed with keymap.key_bar_plain after applying incS1's KEYMAP rows
+_base_keymap = keymap.KEYMAP
+keymap.KEYMAP = post_incs1_keymap()
+o["key_bar"] = {"tree": "post-incS1", "views": {}}
+for view in ("swimlanes", "kanban"):
+    view_snap = {}
+    for width, layers in ((196, ("primary",)), (194, ("primary",)),
+                          (118, ("primary", "more"))):
+        width_snap = {}
+        for layer in layers:
+            entries, _dropped = keymap.fit_bar(width, view, layer)
+            width_snap[layer] = {
+                "plain": keymap.key_bar_plain(width, view, layer),
+                "a_key": any(show == "a" for show, _label in entries),
+                "a_add": any(show == "a" and label == "Add"
+                             for show, label in entries),
+            }
+        view_snap[str(width)] = width_snap
+    o["key_bar"]["views"][view] = view_snap
+keymap.KEYMAP = _base_keymap
 
 # keep the JSON readable and small; long strings are represented by their
 # lengths/heads/tails in `size`, never repeated whole

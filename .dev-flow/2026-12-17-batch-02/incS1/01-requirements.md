@@ -10,7 +10,8 @@ LLR-5541.x..5546.x).
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5651, HLR-5651..5659, LLR-5651.n..5659.n, AT-5651..5659, TC-6101..6136.
+> - Ids: US-5651, HLR-5651..5659, LLR-5651.n..5659.n, AT-5651..5659, TC-6101..6137
+>   (TC-6138..6139 are headroom).
 > - Base: `a5fb5e6`. Slice line numbers verified on this snapshot tree.
 > - Every computed date, day count, moved map, echo, cut and toast below is read from
 >   `incS1/examples/examples.json`, produced by `examples/compute_examples.py` with the
@@ -41,8 +42,8 @@ LLR-5541.x..5546.x).
   place and Enter does nothing then.
 - `w` / `W`: the selected task's dates seven calendar days later / earlier through the same
   cascade, with the outcome message and `u undo`; refusal when no date.
-- Hostile typed input: very long text, control characters, a pasted newline / CRLF (Windows),
-  IME / non-ASCII, and a date word out of range.
+- Hostile typed input: very long text, control characters, a pasted newline / CRLF (Windows,
+  read as a space), IME / non-ASCII, and a date word out of range.
 - FIXED 7: `models.apply_plan` writes a start on a task that had none.
 - Windows key delivery recorded for `d`, `w`, `W`, `esc`, `enter` inside the one-line input
   (and `Delete` on the main screen), against Textual 8.2.8's Windows driver source.
@@ -61,12 +62,16 @@ LLR-5541.x..5546.x).
   cursor names; none when `selected_task_id` names no task.
 - *Task view*: the views where a task can be selected: `swimlanes`, `agenda`, `gantt`, `kanban`,
   `focus`, `chainmap`.
-- *When strip*: the one-line strip widget of I-S1-1, mounted at the bottom of the main screen
-  above `#statusbar` (above the ribbon and key bar), never a `ModalScreen`; its one-line
-  `Input` holds the typed text and its echo line shows the pure echo under/after it.
-- *Strip text*: the cleaned text of the input, by the one cleaning rule (LLR-5657.1–.3): take
-  only the text before the first CRLF, LF or CR; remove every control character (Unicode
-  category `Cc`, tab included); then cut to `STRIP_MAX` = `examples.json max_text`
+- *When strip*: the one-line strip widget of I-S1-1, mounted on demand by `action_due` between
+  `#viewport` and `#statusbar` (above the ribbon and key bar) and removed by `_close_when_strip`,
+  never a `ModalScreen`; `compose` yields no strip when it is closed; its one-line `Input`
+  (`WhenStripInput`) holds the typed text and its one-row echo `Static` shows the pure echo
+  under/after it.
+- *Strip text*: the cleaned text of the input, by the one shared cleaning rule (R-E2-1,
+  LLR-5657.1–.3) applied in the input subclass `WhenStripInput` to typed text, bracketed paste
+  (`events.Paste`) and `ctrl+v`: replace every CR, LF or CRLF with one space, apply
+  `models.strip_controls`, collapse every whitespace run (tab included) to one space, strip
+  outer whitespace, then cut to `STRIP_MAX_CHARS` = `examples.json strip_max_chars`
   characters. The input displays the cleaned text and the echo reads the cleaned text.
 - *Field word*: after removing outer whitespace from the strip text: if the first
   whitespace-separated word is `start` (any case) and there is non-empty text after it, the
@@ -82,10 +87,17 @@ LLR-5541.x..5546.x).
 - *Echo*: the value of the pure `strip.echo_due(board, task_or_none, text, today) -> Echo` of
   I-S1-1, `Echo(text: str, ok: bool, plan: object | None)`: `ok` is true exactly when the
   cleaned text resolves to a change Enter commits (a set, a cascade move or a clear), and
-  `plan` is then the commit payload; empty, unchanged, clear-absent, ordering, milestone and
-  parser refusals have `ok` false and `plan` none.
-- *Echo line*: the `Echo.text` painted as plain text (never markup) in the strip; if wider than
-  the screen's width, cut to that width with `…` as its last cell (`views.set_cell_size` rule).
+  `plan` is then the `WhenPlan(kind: "cascade" | "set" | "clear", field: "due" | "start",
+  target_iso: str | None, sd: int, dd: int, old_iso: str | None)` commit payload computed by
+  `echo_due` with the same `today`/base rule as the preview (`examples.json
+  echo.due_fri.plan`, `echo.due_clear.plan`, `echo.direct_due_today.plan`); `_commit_when`
+  dispatches on `kind` and passes the payload's stored `sd`/`dd` to `_apply_cascade`; empty,
+  unchanged, clear-absent, ordering, milestone and parser refusals have `ok` false and `plan`
+  none.
+- *Echo line*: the `Echo.text` painted as a markup-inert Rich `Text(Echo.text)` (never the
+  markup parser) in a one-row `Static` with height 1, `no_wrap` and no horizontal padding; if
+  wider than the strip's actual content width, cut to that width with `…` as its last cell
+  (`views.set_cell_size` rule).
 - *Change echo*: `<field> of <title>: <old> → <new> (<±N> wd)<push><ends> · ↵ sets it`, where
   `<old>` is `<Mon D>` or `none`, `<new>` is `<Mon D>`, `<±N>` is `plan.lead_wd` formatted with
   sign (`+N` / `-N`), `<push>` is the push clause and `<ends>` the ends clause. Exact examples:
@@ -113,20 +125,26 @@ LLR-5541.x..5546.x).
   (full or short per its 32-character and control-character rule); exact examples
   `examples.json echo.refused.text`, `echo.refused_start.text`, `echo.start_alone.text`,
   `echo.clear_word_refused.text`, `hostile.ime.echo.text`, `hostile.out_of_range.echo.text`.
-- *Move outcome*: the string the shipped `app.TaskboardApp._cascade_toast` builds for that task
-  and `models.Plan` at the screen width (its ladder and `u undo` included); exact examples
-  `examples.json toasts.due_fri_118`, `toasts.start_fri_118`, `week.week_later.toast_118`,
+- *Move outcome*: the suffix-less message (the shipped `app.TaskboardApp._cascade_toast` text
+  with its ` · u undo` segment removed) passed to `_outcome(text, undo=True)`, which appends
+  ` · u undo` at the end (title `Move`); exact final examples `examples.json
+  toasts.due_fri_118`, `toasts.start_fri_118`, `week.week_later.toast_118`,
   `week.week_earlier.toast_118`, `week.week_later_dueonly.toast_118`,
   `week.week_later_startonly.toast_118`, `week.week_later_milestone.toast_118`.
-- *Clear outcome*: `▌<title> due cleared (was <Mon D>) · u undo` or
-  `▌<title> start cleared (was <Mon D>) · u undo`, `<title>` clipped to 40 cells
-  (`views.clip`); exact examples `examples.json toasts.clear_due`, `toasts.clear_start`.
-- *Direct-set outcome*: `▌<title> due <Mon D> · u undo` or `▌<title> starts <Mon D> · u undo`,
-  `<title>` clipped to 40; exact examples `examples.json toasts.direct_due_today`,
+- *Clear outcome*: the suffix-less `▌<title> due cleared (was <Mon D>)` or
+  `▌<title> start cleared (was <Mon D>)` passed to `_outcome` (title `When`), which appends
+  ` · u undo`; `<title>` clipped to 40 cells (`views.clip`); exact final examples
+  `examples.json toasts.clear_due`, `toasts.clear_start`.
+- *Direct-set outcome*: the suffix-less `▌<title> due <Mon D>` or `▌<title> starts <Mon D>`
+  passed to `_outcome` (title `When`), which appends ` · u undo`; `<title>` clipped to 40;
+  exact final examples `examples.json toasts.direct_due_today`,
   `toasts.direct_start_today`.
-- *One outcome seat*: the single call site where incS1 shows an outcome — today
-  `self.notify(message, markup=False)` exactly where incS3 will call
-  `say_outcome(message, undo=True)` (I-S3-1); refusals and warnings never use it (they use
+- *One outcome seat*: the single call site `_outcome(text, undo=True, title="Move")` where
+  incS1 shows an outcome — it receives a message WITHOUT ` · u undo`, appends ` · u undo`
+  exactly when `undo` is true, and today calls `self.notify(message, title=title,
+  markup=False)` exactly where incS3 will call `say_outcome(text, undo=undo)` (I-S3-1; incS3
+  replaces its body and ignores the toast title). Cascade move outcomes use title `Move`;
+  clear and direct-set outcomes use title `When`; refusals and warnings never use it (they use
   `notify` with `severity="warning"`, `markup=False`).
 
 ## 2. Source user story
@@ -167,7 +185,8 @@ LLR-5541.x..5546.x).
 - **Statement:** The system shall read the strip's field word only through
   `dates.read_date_word`, select the due field by default and the start field by a leading
   `start` word, clear a field on `none`, show `dates.refusal_notice` in place for a refused
-  word, and refuse an ordering conflict or a `start` word on a milestone in place.
+  word, and refuse in place an ordering conflict on a non-milestone and any `start` word on a
+  milestone (including `start none`).
 - **Validation:** `test` — the pure echo at layer 0; the strip's echo line through the pilot.
 - **Numeric pass threshold:** all LLR-5653.n thresholds.
 - **Acceptance test(s):** AT-5652, AT-5654.
@@ -214,16 +233,18 @@ LLR-5541.x..5546.x).
 
 ### HLR-5657 — hostile typed input is cleaned and bounded
 - **Traceability:** US-5651 · commission "Hostile input" and "Windows first".
-- **Statement:** The system shall clean and bound typed and pasted strip text — first line
-  only for CRLF/LF/CR, control characters removed, cut to `STRIP_MAX` (`examples.json max_text`) — and show the refusal
-  notice in place, with Enter doing nothing, for a character outside printable ASCII (an IME
-  composition) or a date word outside the 20-year bound.
+- **Statement:** The system shall clean and bound typed and pasted strip text in the input
+  subclass — replace CR, LF or CRLF with one space, apply `models.strip_controls`, collapse
+  every whitespace run (tab included) to one space, strip outer whitespace, cut to
+  `STRIP_MAX_CHARS` (`examples.json strip_max_chars`) — and show the refusal notice in place,
+  with Enter doing nothing, for a character outside printable ASCII (an IME composition) or a
+  date word outside the 20-year bound.
 - **Validation:** `test` — the cleaning rule and echo at layer 0; pasted/keyed input through
   the pilot.
 - **Numeric pass threshold:** all LLR-5657.n thresholds.
 - **Acceptance test(s):** AT-5657.
-- **Negative control:** keep a pasted CRLF or a 250-character paste in the input → TC-6127 /
-  TC-6129 RED.
+- **Negative control:** keep a pasted CRLF as a line break or keep a 250-character paste in
+  the input → TC-6127 / TC-6129 RED.
 
 ### HLR-5658 — `models.apply_plan` writes a start on a task that had none (FIXED 7)
 - **Traceability:** commission incS1 (FIXED 7) · PLAN-A A5 `models.py` line · LLR-604.1.
@@ -241,13 +262,16 @@ LLR-5541.x..5546.x).
 - **Traceability:** US-5651 · commission "Windows first" · Textual 8.2.8 Windows driver.
 - **Statement:** The system shall deliver `d`, `w`, `W` as text into the focused strip input on
   Windows Terminal without firing a main-screen action, close the strip on `esc` without firing
-  the view's focus-exit, submit it on `enter`, and keep `Delete` deleting on the main screen.
+  the view's focus-exit, submit it on `enter`, keep `Delete` deleting on the main screen, and
+  while the strip is mounted block Textual focus traversal (`focus_next`, `focus_previous`,
+  `tab`, `shift+tab`) so focus stays on the strip.
 - **Validation:** `test` — the pilot with the terminal key names; a Windows CI run; the
   recorded Textual source evidence in §8.
 - **Numeric pass threshold:** all LLR-5659.n thresholds.
 - **Acceptance test(s):** AT-5659.
 - **Negative control:** let the app's `d`/`w`/`W` or `enter` binding act while the Input has
-  focus → TC-6133 / TC-6135 RED.
+  focus, or let `focus_next` move focus off the strip on Tab → TC-6133 / TC-6135 /
+  TC-6137 RED.
 
 ## 4. Low-level requirements
 
@@ -333,16 +357,19 @@ LLR-5541.x..5546.x).
     differs: RED. (TC-6109)
 - **LLR-5653.5 — If a resolved due is before the task's stored start or a resolved start is
   after its stored due, and the task is not a milestone, then the system shall show the
-  ordering refusal in place and leave Enter with no effect.**
+  ordering refusal in place and leave Enter with no effect; the ordering check is skipped for
+  a milestone and applies to due words only on a non-milestone.**
   - Threshold: due word resolving before the stored start shows `ordering.due_before_start`;
     start word resolving after the stored due shows `ordering.start_after_due`; 2/2.
   - *NC:* commit the crossing date or omit the ordering refusal → RED. (TC-6110)
-- **LLR-5653.6 — If the `start` word is typed for a milestone, then the system shall show the
-  milestone start refusal in place and leave Enter with no effect.**
-  - Threshold: `start fri` on a milestone shows `echo.milestone_start.text`, no board change;
-    1/1.
-  - *NC:* treat the `start` word as a due word on a milestone → the milestone moves: RED.
-    (TC-6111)
+- **LLR-5653.6 — If the `start` word (any word, including `none`) is typed for a milestone,
+  then the system shall show the milestone start refusal in place and leave Enter with no
+  effect, before empty/clear/date handling.**
+  - Threshold: `start fri` on a milestone shows `echo.milestone_start.text` and `start none`
+    on a milestone shows `echo.milestone_start_none.text` and `ordering.milestone_start_none`,
+    no board change; 2/2.
+  - *NC:* treat the `start` word as a due word on a milestone, or let `start none` clear the
+    milestone's start → the milestone moves or loses its start: RED. (TC-6111)
 - **LLR-5653.7 — Event.** When the cleaned text is empty, or its date equals the stored date in
   that field, or `none` names an already-absent field, the system shall resolve to no change
   and show the empty/unchanged echo in place.
@@ -391,12 +418,14 @@ LLR-5541.x..5546.x).
     computes).
   - *NC:* call `models.apply_plan` while computing the echo → the task dates change before
     Enter: RED. (TC-6117)
-- **LLR-5654.6 — If the echo line is wider than the screen's width, then the system shall cut
-  it to that width with `…` as its last cell.**
+- **LLR-5654.6 — If the echo line is wider than the strip's actual content width, then the
+  system shall cut it to that width with `…` as its last cell in a one-row markup-inert
+  `Static` (height 1, `no_wrap`, no horizontal padding) fed only Rich `Text(Echo.text)`.**
   - Threshold: at width `echo.long_cut_118.width` the echo equals `echo.long_cut_118.cut`; at
-    width `echo.long_cut_80.width` it equals `echo.long_cut_80.cut`; 2/2.
-  - *NC:* draw the whole echo line uncut → its width exceeds the screen width: RED.
-    (TC-6118)
+    width `echo.long_cut_80.width` it equals `echo.long_cut_80.cut`; a task title
+    `[b]x[/b]` renders literally in the echo line (no style, no action); 3/3.
+  - *NC:* draw the whole echo line uncut → its width exceeds the screen width; or pass the
+    echo through the markup parser → `[b]x[/b]` is styled: RED. (TC-6118)
 
 ### 4.5 Enter: commit, clear and no-change (HLR-5655)
 
@@ -406,27 +435,31 @@ LLR-5541.x..5546.x).
   more than one task moves), refresh, close the strip, and show the move outcome at the one
   outcome seat with `u undo`; one `u` shall restore every moved date.
   - Threshold: `d` + `fri` on the due task + Enter → dates equal `echo.due_fri.moved`, outcome
-    equals `toasts.due_fri_118`, strip closed, undo stack +1, one `u` restores all moved
-    dates; `start fri` on the start-side task → `echo.start_fri.moved` and
-    `toasts.start_fri_118`; 2/2.
+    equals `toasts.due_fri_118` (title `Move`), strip closed, undo stack +1, one `u` restores
+    all moved dates; `start fri` on the start-side task → `echo.start_fri.moved` and
+    `toasts.start_fri_118`; the preview's `WhenPlan` equals `echo.due_fri.plan` and the
+    committed `sd`/`dd` match it; 2/2.
   - *NC:* write the due directly without the cascade (linked tasks do not move, no cascade
     undo entry) → the moved map is not `echo.due_fri.moved`: RED. (TC-6119)
 - **LLR-5655.2 — Event.** When Enter is pressed on a resolved date that differs from an absent
-  field but has zero delta (the date `today`), the system shall write that date directly, move
-  no linked task, push ONE undo entry restoring the task's dates, save, refresh, close the
-  strip and show the direct-set outcome.
+  field but has zero delta (the date `today`), the system shall take the pre-mutation snapshot,
+  write that date directly, move no linked task, push that ONE undo entry restoring the task's
+  dates, save, refresh, close the strip and show the direct-set outcome.
   - Threshold: `today` on the undated task's due → due stored as the resolved date, no other
-    task moves, outcome `toasts.direct_due_today`, one `u` restores `None`; `start today` →
-    start stored, outcome `toasts.direct_start_today`; 2/2.
+    task moves, outcome `toasts.direct_due_today` (title `When`), the pushed snapshot holds the
+    pre-commit pair (`Write notes` start/due both `None`), one `u` restores `None`; `start
+    today` → start stored, outcome `toasts.direct_start_today`; the preview plan equals
+    `echo.direct_due_today.plan`; 2/2.
   - *NC:* call `plan_move` with delta 0 and rely on `apply_plan` alone → the date is not
     written: RED. (TC-6120)
 - **LLR-5655.3 — Event.** When Enter is pressed on `none` clearing a stored date, the system
-  shall clear only that field, leave the other date and every other task unchanged, push ONE
-  undo entry restoring the task's dates, save, refresh, close the strip and show the clear
-  outcome with `u undo`; one `u` restores the date.
-  - Threshold: `none` on a due task → due None, start unchanged, outcome
-    `toasts.clear_due`, one `u` restores the stored due; `start none` → start None, due
-    unchanged, outcome `toasts.clear_start`; 2/2.
+  shall take the pre-mutation snapshot, clear only that field, leave the other date and every
+  other task unchanged, push that ONE undo entry restoring the task's dates, save, refresh,
+  close the strip and show the clear outcome with `u undo`; one `u` restores the date.
+  - Threshold: `none` on a due task → due None, start unchanged, outcome `toasts.clear_due`
+    (title `When`), the pushed snapshot holds the pre-commit pair (`Send invoice` due
+    `2026-12-30`), one `u` restores the stored due; `start none` → start None, due unchanged,
+    outcome `toasts.clear_start`; the preview plan equals `echo.due_clear.plan`; 2/2.
   - *NC:* clear both dates (or leave the due and only close the strip) → RED. (TC-6121)
 - **LLR-5655.4 — Event.** When Enter is pressed while the echo is a no-change (empty,
   unchanged date, or clearing an absent field), the system shall close the strip, change
@@ -475,27 +508,30 @@ LLR-5541.x..5546.x).
 
 ### 4.7 Hostile typed input (HLR-5657)
 
-- **LLR-5657.1 — If the cleaned text is longer than `max_text` characters, then the system
-  shall keep only its first `max_text` characters and no more.**
+- **LLR-5657.1 — If the cleaned text is longer than `STRIP_MAX_CHARS` characters, then the
+  system shall keep only its first `STRIP_MAX_CHARS` characters and no more.**
   - Threshold: a raw paste of `hostile.long.raw_len` characters is held as
-    `hostile.long.cleaned_len` characters (the `max_text` value) and its echo is
-    `hostile.long.echo.text` (the short refusal notice); 1/1.
-  - *NC:* keep all 250 characters in the input → the value length exceeds `max_text`: RED.
-    (TC-6127)
+    `hostile.long.cleaned_len` characters (the `examples.json strip_max_chars` value) and its
+    echo is `hostile.long.echo.text` (the short refusal notice); 1/1.
+  - *NC:* keep all 250 characters in the input → the value length exceeds `STRIP_MAX_CHARS`:
+    RED. (TC-6127)
 - **LLR-5657.2 — If typed or pasted text holds a control character other than a line break,
-  then the system shall insert and read the text with every control character removed.**
+  then the system shall insert and read the text with every control character removed by
+  `models.strip_controls` and whitespace runs (tab included) collapsed to one space.**
   - Threshold: `fri` followed by BEL and `fri` followed by tab each clean to `fri`
     (`hostile.control.cleaned`, `hostile.control_tab.cleaned`) and echo `echo.due_fri.text`;
     2/2.
   - *NC:* keep the BEL in the text → `read_date_word` refuses control text and the echo differs
     from `echo.due_fri.text`: RED. (TC-6128)
-- **LLR-5657.3 — If pasted text holds CRLF, LF or CR, then the system shall insert only the
-  text before the first line break and no line-break character.**
-  - Threshold: `fri\r\njunk`, `fri\njunk` and `fri\rjunk` each clean to `fri`
+- **LLR-5657.3 — If typed or pasted text holds CRLF, LF or CR, then the system shall read
+  each line break as one space and apply the shared rule (`models.strip_controls`,
+  whitespace runs collapsed with tab as whitespace, outer whitespace stripped, cut to
+  `STRIP_MAX_CHARS`), so no line break survives.**
+  - Threshold: `fri\r\njunk`, `fri\njunk` and `fri\rjunk` each clean to `fri junk`
     (`hostile.crlf.cleaned`, `hostile.lf.cleaned`, `hostile.cr.cleaned`) and echo
-    `echo.due_fri.text`; 3/3.
-  - *NC:* insert the newline (or refuse the whole paste) → the text holds a line break or is
-    not `fri`: RED. (TC-6129)
+    `hostile.crlf.echo.text` (the refusal of `fri junk`: `ok` false, Enter does nothing); 3/3.
+  - *NC:* take only the first line (`fri`) or insert the newline (or refuse the whole paste)
+    → the text is not `fri junk` or the echo is not `hostile.crlf.echo.text`: RED. (TC-6129)
 - **LLR-5657.4 — If typed text holds a character outside printable ASCII (an IME composition
   or an accented letter), then the system shall show the refusal notice in place and leave
   Enter with no effect.**
@@ -551,6 +587,14 @@ LLR-5541.x..5546.x).
   - Threshold: `delete` opens `Delete '<title>'?`; `d` opens the strip with no confirmation;
     2/2.
   - *NC:* restore `d` as a delete alias → `d` opens the confirmation: RED. (TC-6136)
+- **LLR-5659.5 — State.** While a WhenStrip is mounted, the system shall block Textual focus
+  traversal (`focus_next`, `focus_previous`, `tab`, `shift+tab`) in `check_action` and on the
+  strip so focus stays on the strip input, only strip keys act, and `escape` still closes it.
+  - Threshold: strip open and focused on gantt, agenda and chainmap (where no seat `tab` row
+    exists), press `tab` then `shift+tab` → focus stays on the strip `Input`, strip still
+    mounted, board unchanged; `escape` then closes the strip; 3/3.
+  - *NC:* let `App.focus_next` move focus to another focusable widget (e.g. an `OptionList`)
+    → focus leaves the strip and `escape` no longer closes it: RED. (TC-6137)
 
 ## 5. Acceptance tests (black-box, through keys)
 
@@ -586,7 +630,8 @@ and its echo through the strip's echo text; `Delete` is pressed as the key `dele
   `echo.refused.text`; Enter keeps the strip open, writes no board file and shows no outcome;
   `start blob` → `echo.refused_start.text`; a due before the start → `ordering.due_before_start`;
   a start after the due → `ordering.start_after_due`; `start fri` on a milestone →
-  `echo.milestone_start.text`; `esc` closes.
+  `echo.milestone_start.text`; `start none` on a milestone → `echo.milestone_start_none.text`;
+  `esc` closes.
   - Covers LLR-5653.4, LLR-5653.5, LLR-5653.6, LLR-5655.5.
 - **AT-5655** — no-change Enter closes unchanged. `d` + Enter on empty; `d` + the stored ISO
   date + Enter; `d` + `none` on an undated task + Enter → each closes the strip, leaves the
@@ -601,11 +646,14 @@ and its echo through the strip's echo text; `Delete` is pressed as the key `dele
   nothing.
   - Covers HLR-5656, LLR-5656.1, LLR-5656.2, LLR-5656.3 (and key rows from LLR-5651.2).
 - **AT-5657** — hostile typed input. Paste a 250-character string → the input holds
-  `max_text` characters and the echo is `hostile.long.echo.text`; paste `fri\r\njunk` → the
-  input holds `fri` and the echo is `echo.due_fri.text`; type `fri\x07` and `fri\t` → `fri` and
-  the same echo; type `mañana` → `hostile.ime.echo.text`, Enter does nothing; type `+9999d` →
-  `hostile.out_of_range.echo.text`, Enter does nothing; `esc` closes.
-  - Covers HLR-5657, LLR-5657.1, LLR-5657.2, LLR-5657.3, LLR-5657.4, LLR-5657.5.
+  `strip_max_chars` (`STRIP_MAX_CHARS`) characters and the echo is `hostile.long.echo.text`;
+  paste `fri\r\njunk` → the input holds `fri junk` and the echo is `hostile.crlf.echo.text`
+  (`ok` false, Enter does nothing); type `fri\x07` and `fri\t` → `fri` and the same
+  `echo.due_fri.text`; type `mañana` → `hostile.ime.echo.text`, Enter does nothing; type
+  `+9999d` → `hostile.out_of_range.echo.text`, Enter does nothing; a task title `[b]x[/b]`
+  renders literally in the echo line (no style, no action); `esc` closes.
+  - Covers HLR-5657, LLR-5657.1, LLR-5657.2, LLR-5657.3, LLR-5657.4, LLR-5657.5 (and
+    LLR-5654.6 markup-inert echo line).
 - **AT-5658** — FIXED 7. At layer 0 `models.plan_move` + `models.apply_plan` on the `fixed7`
   board writes `fixed7.fixed_expected` (start and due) and skips a vanished task; through the
   strip, `start fri` on the undated task writes the start equal to `echo.start_on_empty.moved`
@@ -615,28 +663,30 @@ and its echo through the strip's echo text; `Delete` is pressed as the key `dele
 - **AT-5659** — Windows key delivery in the one-line input. Focus the strip: pressing `d`,
   `w` and `W` inserts those characters and runs no board action; `esc` closes the strip on
   gantt and kanban without focus-exit; `enter` submits and commits without opening
-  `TaskDetails` (and `ctrl+m` does the same); on the main screen `delete` opens the delete
-  confirmation while `d` opens the strip. The Textual source evidence is the §8 record.
-  - Covers HLR-5659, LLR-5659.1, LLR-5659.2, LLR-5659.3, LLR-5659.4.
+  `TaskDetails` (and `ctrl+m` does the same); on gantt, agenda and chainmap pressing `tab`
+  and `shift+tab` while the strip is focused keeps focus on the strip and does not mount or
+  move any board action, and `esc` still closes it; on the main screen `delete` opens the
+  delete confirmation while `d` opens the strip. The Textual source evidence is the §8 record.
+  - Covers HLR-5659, LLR-5659.1, LLR-5659.2, LLR-5659.3, LLR-5659.4, LLR-5659.5.
 
 ## 6. Slice of functions to change (verified at file:line on this tree)
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | strip.py | `Echo`, `STRIP_MAX`, `clean_text(raw)` (new) | new: `Echo(text, ok, plan)` (I-S1-1), `STRIP_MAX` (`max_text`), one cleaning rule — first line (CRLF/LF/CR), remove control characters (Cc), cut to `STRIP_MAX` | LLR-5654.1, LLR-5654.4, LLR-5657.1–.3 |
+| 1 | strip.py | `Echo`, `WhenPlan`, `STRIP_MAX_CHARS`, `clean_line(raw)` (new) | new: `Echo(text, ok, plan)` (I-S1-1), `WhenPlan(kind, field, target_iso, sd, dd, old_iso)` commit payload (E3-S1-7), `STRIP_MAX_CHARS` (`strip_max_chars`), one shared cleaning rule — CR/LF/CRLF → one space, `models.strip_controls`, collapse whitespace runs (tab included), strip outer, cut to `STRIP_MAX_CHARS` (R-E2-1) | LLR-5654.1, LLR-5654.4, LLR-5655.1–.3, LLR-5657.1–.3 |
 | 2 | strip.py | `parse_when(raw)` (new) | new: cleaned field/word parse — plain word due, leading `start` word start (case ignored, non-empty rest), `none` clear, bare `start` due word; returns `("empty"|"clear"|"date", field, word)` | LLR-5653.1–.3, LLR-5653.7, LLR-5657.1–.3 |
-| 3 | strip.py | `echo_due(board, task_or_none, text, today) -> Echo` (new) | new pure preview: `dates.read_date_word` only, `dates.refusal_notice` only, `plan_move`/`resolve_mode`/`project_end` only; ordering, milestone, empty, unchanged, clear, direct-set and change texts; push and ends clauses; `ok`/`plan` per I-S1-1; no writes | LLR-5653.1–.7, LLR-5654.1–.6, LLR-5657.4–.5, LLR-5658.1 |
-| 4 | strip.py | `WhenStrip` widget (new) | new: the one docked strip (Input + echo `Static`), empty/focused on open, cursor at end; input subclass sanitizes insert/paste (first line, controls, cut to `STRIP_MAX`) on both bracketed paste and `ctrl+v`; priority `escape` cancel; `Input.Changed` → echo; `Input.Submitted` → commit; `on_resize` re-cuts echo; one strip guard | LLR-5652.1–.3, LLR-5654.6, LLR-5657.1–.4, LLR-5659.1–.3 |
+| 3 | strip.py | `echo_due(board, task_or_none, text, today) -> Echo` (new) | new pure preview: `dates.read_date_word` only, `dates.refusal_notice` only, `plan_move`/`resolve_mode`/`project_end` only; milestone `start` refusal immediately after `parse_when` (before empty/clear/date handling, so `start none` is refused), ordering refusal only on non-milestones, empty, unchanged, clear, direct-set and change texts; push and ends clauses; `ok`/`plan` (`WhenPlan`) per I-S1-1 computed with the same `today`/base rule; no writes | LLR-5653.1–.7, LLR-5654.1–.6, LLR-5657.4–.5, LLR-5658.1 |
+| 4 | strip.py | `WhenStrip` and `WhenStripInput` widgets (new) | new: the one docked strip (`WhenStripInput` + echo `Static`), empty/focused on open, cursor at end; cleaning lives in the input subclass `WhenStripInput` on typed text, bracketed paste (`events.Paste` via `on_paste` override) and `ctrl+v` (R-E3-2), applying `clean_line`; echo line a one-row markup-inert `Static` (height 1, `no_wrap`, no horizontal padding) fed Rich `Text(Echo.text)`; priority `escape` cancel; `Input.Changed` → echo; `Input.Submitted` → commit; `on_resize` re-cuts echo to actual content width; one strip guard; shared base with overridable paste/hint/bindings hooks for incS2 | LLR-5652.1–.3, LLR-5654.6, LLR-5657.1–.4, LLR-5659.1–.3, LLR-5659.5 |
 | 5 | keymap.py | `KEYMAP` delete row (`keymap.py:80`) | change `Key("d,delete", "d", "delete", "Del", primary=True, group="task")` to `Key("delete", "del", "delete", "Del", primary=True, group="task")` — no `d` delete alias | LLR-5651.1, LLR-5659.4 |
 | 6 | keymap.py | `KEYMAP` new `d` row (beside line 80) | add `Key("d", "d", "due", "Due", primary=True, group="task", views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap"))` — `action_due` opens the strip | LLR-5651.2, LLR-5652.1 |
 | 7 | keymap.py | `KEYMAP` new `w`/`W` rows (in the date group near line 109) | add `Key("w", "w", "week_later", "Week later", group="date", views=(the six task views))` and `Key("W", "W", "week_earlier", "Week earlier", group="date", views=(the six task views))` | LLR-5651.2, LLR-5656.1–.3, LLR-5659.1 |
 | 8 | models.py | `apply_plan` (`models.py:2610`, guard `:2617`) | change `if t.start_date is not None and s:` to `if s:` so a planned start is written on a task whose stored `start_date` is None (FIXED 7); the due write and vanished-task skip stay | LLR-5658.1 |
-| 9 | app.py | `TaskboardApp.compose` (`app.py:2933-2938`) | yield the `WhenStrip` seat between `#viewport` and `#statusbar` (the bottom strip, never a modal); import from `.strip` | LLR-5652.1, LLR-5652.3 |
-| 10 | app.py | `TaskboardApp.check_action` (`app.py:2894-2931`) | while a strip is open, return `False` for every `SEAT_ACTIONS` action (and the view focus/arrow/tab bindings) so the strip's own `escape`/`enter` and the Input's printable keys are the only keys; no board action fires behind the strip | LLR-5652.3, LLR-5659.1–.4 |
-| 11 | app.py | `TaskboardApp.action_due` (new, beside `action_due_bump` `app.py:4363`) | new: guard no selected task (nothing opens), open the strip for the selected task empty/focused at end, paint the empty echo; set the strip's current task id | LLR-5651.2, LLR-5652.1–.2, LLR-5653.7 |
+| 9 | app.py | `TaskboardApp.compose` (`app.py:2933-2938`) | unchanged: yields `#viewport` and `#statusbar` only, no strip widget in the tree; the one strip is mounted on demand (unit 11), never a modal | LLR-5652.1, LLR-5652.3 |
+| 10 | app.py | `TaskboardApp.check_action` (`app.py:2894-2931`) | while a strip is mounted, return `False` for every `SEAT_ACTIONS` action, the view focus/arrow/tab bindings, and Textual focus traversal (`focus_next`, `focus_previous`) so the strip's own `escape`/`enter` and the Input's printable keys are the only keys; no board action or focus move fires behind the strip (E3-S1-6) | LLR-5652.3, LLR-5659.1–.5 |
+| 11 | app.py | `TaskboardApp.action_due` (new, beside `action_due_bump` `app.py:4363`) | new: guard no selected task (nothing opens), mount one `WhenStrip` between `#viewport` and `#statusbar` for the selected task empty/focused at end, paint the empty echo; set the strip's current task id | LLR-5651.2, LLR-5652.1–.2, LLR-5653.7 |
 | 12 | app.py | strip callbacks `_on_when_changed`, `_on_when_submitted`, `_on_when_cancelled`, `_close_when_strip` (new, near `action_due`) | on change compute `strip.echo_due(self.board, task, text, date.today())` and update the echo cut to screen width; on submit commit only when `echo.ok` (per HLR-5655), else no-op/refusal; on cancel close unchanged and return focus to the board | LLR-5652.3, LLR-5653.2–.7, LLR-5654.1–.6, LLR-5655.1–.5, LLR-5659.1–.3 |
-| 13 | app.py | `_commit_when` (new) and `_apply_cascade` (`app.py:4485-4507`) | new: for a cascade echo call `_apply_cascade(task, sd, dd)` (the one cascade seat: plan, snapshot, apply, one undo entry, save, refresh, move outcome); for a direct zero-delta set or a clear, write the field, push ONE `_snapshot(task)` undo entry, save, refresh; no direct write for a cascade change | LLR-5655.1–.3, LLR-5656.1–.2 |
-| 14 | app.py | one outcome seat `_outcome(text, undo=True)` (new; today `notify(text, markup=False)`) and `_apply_cascade`'s outcome line (`app.py:4507`) | route every strip/`w`/`W` outcome through one seat: today `notify` exactly where incS3 will call `say_outcome(text, undo=True)` (I-S3-1); clear/direct outcomes include ` · u undo`; refusals/warnings use `notify(..., severity="warning", markup=False)` outside the seat | LLR-5655.1–.3, LLR-5656.1–.3 |
+| 13 | app.py | `_commit_when` (new) and `_apply_cascade` (`app.py:4485-4507`) | new: dispatch on the `WhenPlan` payload (`kind` cascade/set/clear; field, target_iso, sd, dd, old_iso); for a cascade echo call `_apply_cascade(task, plan.sd, plan.dd)` (the one cascade seat: plan, snapshot, apply, one undo entry, save, refresh, move outcome); for a direct zero-delta set or a clear, take `snap = self._snapshot(task)` BEFORE touching `start_date`/`due_date`, mutate, append `snap`, save, refresh (E3-S1-2); no direct write for a cascade change; test asserts preview plan and committed dates match and the snapshot holds the pre-commit pair | LLR-5655.1–.3, LLR-5656.1–.2 |
+| 14 | app.py | one outcome seat `_outcome(text, undo=True, title="Move")` (new; today `notify(message, title=title, markup=False)`) and `_apply_cascade`'s outcome line (`app.py:4507`) | route every strip/`w`/`W` outcome through one seat: it receives a message WITHOUT ` · u undo` and appends ` · u undo` when `undo` is true (R-E3-3); cascade move title `Move` (shipped tests unchanged), clear/direct title `When`; today `notify` exactly where incS3 will call `say_outcome(text, undo=undo)` (I-S3-1); refusals/warnings use `notify(..., severity="warning", markup=False)` outside the seat | LLR-5655.1–.3, LLR-5656.1–.3 |
 | 15 | app.py | `TaskboardApp.action_week_later`, `TaskboardApp.action_week_earlier` (new, beside `action_due_bump` `app.py:4363`) | new: on selected task with a readable date, compute `sd`/`dd` (±7 for each present date; milestone ignores `sd`), call `_apply_cascade(task, sd, dd)`; with no selection or no date, change nothing, write nothing, show warning `A week shift needs a task with dates.` (`markup=False`) | LLR-5656.1–.3, LLR-5659.1 |
 | 16 | app.py | `TaskboardApp.refresh_view` (`app.py:4701`) / strip repaint hook | leave the strip echo recomputed/cut to the new screen width when the view repaints while a strip is open (the strip's `on_resize` calls the same echo callback); board rendering untouched | LLR-5654.6 |
 
@@ -652,8 +702,8 @@ single-task snapshot restores a clear or a direct set. `views._md` (via `models.
 
 ## 7. Counts
 
-9 HLR (HLR-5651..5659), 36 LLR (LLR-5651.1..5659.4), 9 AT (AT-5651..5659), 36 TC
-(TC-6101..6136; TC-6137..6139 are headroom); 4 source files, 16 slice units.
+9 HLR (HLR-5651..5659), 37 LLR (LLR-5651.1..5659.5), 9 AT (AT-5651..5659), 37 TC
+(TC-6101..6137; TC-6138..6139 are headroom); 4 source files, 16 slice units.
 
 ## 8. Windows key delivery (Textual 8.2.8, venv source)
 
@@ -698,11 +748,28 @@ on `STD_INPUT_HANDLE`, console mode `ENABLE_VIRTUAL_TERMINAL_INPUT` (`win32.py:1
   restores it with the shipped notification; no new undo wording is introduced.
 - **HLR-5122 / LLR-5122.1–.4 — unchanged.** `+`/`-` still bump by one working day; `w`/`W` are
   new keys with their own requirements (seven calendar days).
-- **No `REQUIREMENTS.md` row pins the `d,delete` binding or the `d` key.** The pins that do are
-  `tests/test_keymap.py:123-127` (`"d,delete" in bound`) and `:421` (README key table spelling
-  `"d,delete": "d"`) plus the README table; E2 re-baselines those to `delete`/`del` and adds
-  the `d`/`w`/`W` rows. This increment amends no other canon row; `action_delete`
-  (`app.py:5489`) and its `ConfirmModal` wording are untouched (`LLR-504.1` unchanged).
+- **One outcome seat — R-E3-3.** `_outcome(text, undo=True, title="Move")` receives the
+  message without ` · u undo` and appends it when `undo` is true; cascade move outcomes keep
+  title `Move` (so shipped `Move` toast tests stay unchanged) and clear/direct-set outcomes
+  use title `When`; incS3 replaces `_outcome`'s body with `say_outcome(text, undo=undo)` and
+  incS2 calls `_outcome` only.
+- **incS3 key bar fixture — cross-increment re-baseline (E3-S1-5).** incS3's LLR-5679.1,
+  LLR-5671.5 and AT-5679 copy `keybar.primary`/`keybar.more` computed from the pre-incS1
+  KEYMAP. incS1 adds `d Due`, renames delete to `del`, and adds `w`/`W` in the date group, so
+  incS3's key-bar fixture and threshold must be regenerated against the post-incS1 KEYMAP (or
+  its LLR-5679.1 wording changed from "shipped" to "current seat"); whichever increment merges
+  second applies it (recorded in `steps.log`).
+- **No `REQUIREMENTS.md` row pins the `d,delete` binding or the `d` key.** The pins that do
+  are `tests/test_keymap.py:123-127` (`"d,delete" in bound`) and `:421` (README key table
+  spelling `"d,delete": "d"`), README.md:159 (`d / Delete` row), and the shipped main-screen
+  delete/key-bar tests: `tests/test_links.py:522` (presses `d` on the main screen for the
+  delete confirm), `tests/test_markup_sites.py:262` (delete-task arm `["d"]`), and
+  `tests/test_colour_budget_app.py:467-521` (`KEYBAR_BASE` freezing the old `d` delete key and
+  no `w`/`W`/`del`). The re-baseline changes `d` to `delete` in those two main-screen delete
+  tests, updates/re-baselines `KEYBAR_BASE` and the README key table rows, and adds `d`/`w`/`W`/
+  `del` assertions; modal-internal `d` bindings (project/phase pickers) stay untouched. This
+  increment amends no other canon row; `action_delete` (`app.py:5489`) and its `ConfirmModal`
+  wording are untouched (`LLR-504.1` unchanged).
 
 ## Questions for the conductor
 
@@ -731,19 +798,20 @@ on `STD_INPUT_HANDLE`, console mode `ENABLE_VIRTUAL_TERMINAL_INPUT` (`win32.py:1
    working days are meant, the `week` examples and LLR-5656.1/.2 change.
 5. **Clear and direct-set outcomes.** Clearing a date cannot ride `plan_move` (it never clears
    a date), and an absent field given `today` has zero delta so `plan_move` returns no move;
-   both are direct writes with one `_snapshot(task)` undo entry and the outcome texts
-   `▌<title> due cleared (was <Mon D>) · u undo` / `▌<title> due <Mon D> · u undo` (start
-   variants `start cleared` / `starts`). Proposed: keep these texts; confirm they are
-   acceptable before incS3 moves them to the status line.
+   both snapshot the task before mutating, write directly with one `_snapshot(task)` undo
+   entry, and pass a suffix-less outcome to `_outcome` (which appends ` · u undo`):
+   `▌<title> due cleared (was <Mon D>)` / `▌<title> due <Mon D>` (start variants `start
+   cleared` / `starts`). Proposed: keep these texts; confirm they are acceptable before
+   incS3 moves them to the status line.
 6. **Scope of the three new key rows.** I scoped `d`, `w`, `W` to the six task views
    (`swimlanes`, `agenda`, `gantt`, `kanban`, `focus`, `chainmap`), like `L`/`O`/`M`, so they
    are not advertised on `flow`, `standup`, `people`, `setup` where no task is selected. The
    brief only says "where a task is selected". Proposed: keep the view scope; the conductor
    may prefer global rows guarded silently.
-7. **`STRIP_MAX` = `max_text` (200) characters.** The brief asks for a size rule but gives no number; `max_text`
+7. **`STRIP_MAX_CHARS` = `strip_max_chars` (200) characters.** The brief asks for a size rule but gives no number; `strip_max_chars`
    covers every date-word form (the largest sensible word is an ISO date, 10 characters) and
-   matches the `32`-character full-refusal threshold with room to spare. Proposed: keep `max_text`;
-   the value lives in `examples.json max_text` and one constant in `strip.py`.
+   matches the `32`-character full-refusal threshold with room to spare. Proposed: keep `strip_max_chars`;
+   the value lives in `examples.json strip_max_chars` and one constant `STRIP_MAX_CHARS` in `strip.py`.
 8. **`Delete` has no fallback key on Windows.** After removing `d` as the delete alias, the
    delete key is the only delete binding. I found no second delete key in the seat and did not
    invent one; the §8 record says "none". Proposed: accept no fallback (the owner's Windows

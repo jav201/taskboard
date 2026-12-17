@@ -3,8 +3,11 @@
 Mirrors the intended contract for `taskboard/strip.py` (I-S1-1) and the
 shipped models/dates/views seats, without editing anything under `taskboard/`:
 
-* the typed text cleaning: first line only (CRLF, LF, CR), every other
-  control character removed, cut to `STRIP_MAX` (200) characters;
+* the typed text cleaning (R-E2-1 / E3-S1-1): every CR, LF or CRLF read as
+  one space, `models.strip_controls` applied, every whitespace run (tab
+  included) collapsed to one space, outer whitespace stripped, cut to
+  `STRIP_MAX_CHARS` (200) characters; the input subclass `WhenStripInput`
+  applies it to typed text, bracketed paste and `ctrl+v` (R-E3-2);
 * the field word: a leading `start` word (any case, whitespace after it)
   selects the start field; a plain date word selects the due field;
   `none` (any case, outer spaces ignored) clears the selected field;
@@ -61,14 +64,16 @@ from taskboard.views import clip                           # noqa: E402
 
 TODAY = date(2026, 12, 11)
 assert TODAY.weekday() == 4, "TODAY must be a Friday"
-STRIP_MAX = 200
+STRIP_MAX_CHARS = 200
 
 
-def clean_text(raw: str) -> str:
-    """The one cleaning rule: first line, controls removed, cut to STRIP_MAX."""
-    line = re.split(r"\r\n|\n|\r", raw, maxsplit=1)[0] if raw else ""
-    no_controls = "".join(ch for ch in line if unicodedata.category(ch) != "Cc")
-    return no_controls[:STRIP_MAX]
+def clean_line(raw: str) -> str:
+    """R-E2-1 / E3-S1-1: CR, LF or CRLF read as one space; controls removed
+    through `models.strip_controls`; whitespace runs collapsed (tab included);
+    outer whitespace stripped; cut to STRIP_MAX_CHARS."""
+    spaced = re.sub(r"\r\n|\r|\n", " ", raw) if raw else ""
+    no_controls = models.strip_controls(spaced)
+    return " ".join(no_controls.split())[:STRIP_MAX_CHARS]
 
 
 def cut(text: str, width: int) -> str:
@@ -83,7 +88,7 @@ def fmt_end(d: date | None) -> str:
 
 def parse_when(raw: str) -> tuple[str, str, str]:
     """(kind, field, word): kind is empty | clear | date."""
-    s = clean_text(raw).strip()
+    s = clean_line(raw).strip()
     if not s:
         return "empty", "due", ""
     if s.casefold() == "none":
@@ -98,8 +103,17 @@ def parse_when(raw: str) -> tuple[str, str, str]:
     return "date", field, word
 
 
+def plan_payload(kind: str, field: str, target: date | None,
+                 sd: int, dd: int, old: date | None) -> dict:
+    """The WhenPlan commit payload (E3-S1-7): preview and commit share it."""
+    return {"kind": kind, "field": field,
+            "target_iso": target.isoformat() if target is not None else None,
+            "sd": sd, "dd": dd,
+            "old_iso": old.isoformat() if old is not None else None}
+
+
 def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
-    """Stand-in for strip.echo_due: returns {text, ok, plan_kind, ...}."""
+    """Stand-in for strip.echo_due: returns {text, ok, plan_kind, plan, ...}."""
     kind, field, word = parse_when(raw)
     title = task.title
     stored_start = parse_iso(task.start_date)
@@ -108,8 +122,13 @@ def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
     old_s = _md(old) if old is not None else "none"
 
     def unchanged(text: str) -> dict:
-        return {"text": text, "ok": False, "plan_kind": None,
+        return {"text": text, "ok": False, "plan_kind": None, "plan": None,
                 "field": field, "moved": None}
+
+    # E3-S1-8: ANY `start` word on a milestone is refused here, before empty,
+    # clear or date handling; a bare `start` is a due word, not the start field.
+    if field == "start" and task.milestone:
+        return unchanged("A milestone has one date, its due — type the date word alone")
 
     if kind == "empty":
         text = (f"due of {title} · now {_md(stored_due) if stored_due else 'none'}"
@@ -120,8 +139,6 @@ def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
         if old is None:
             return unchanged(f"{field} of {title}: none (unchanged) · ↵ keeps it")
         ends_before = project_end(board, task.project_id)
-        override = (None if stored_start is None else stored_start.isoformat(), None) \
-            if field == "due" else None
         ends_after = project_end(
             board, task.project_id,
             {task.id: (stored_start, None)}) if field == "due" else ends_before
@@ -129,6 +146,7 @@ def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
                 if ends_before != ends_after else "")
         text = f"{field} of {title}: {old_s} → none · pushes nothing{ends} · ↵ clears it"
         return {"text": text, "ok": True, "plan_kind": "clear", "field": field,
+                "plan": plan_payload("clear", field, None, 0, 0, old),
                 "moved": {task.id: (stored_start.isoformat() if stored_start else None, None)}
                 if field == "due" else {task.id: (None, stored_due.isoformat() if stored_due else None)}}
 
@@ -137,19 +155,16 @@ def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
         when = read_date_word(word, today)
     except DateWordError:
         return {"text": refusal_notice(field, word), "ok": False,
-                "plan_kind": None, "field": field, "moved": None}
+                "plan_kind": None, "plan": None, "field": field, "moved": None}
 
-    if field == "start" and task.milestone:
-        return {"text": "A milestone has one date, its due — type the date word alone",
-                "ok": False, "plan_kind": None, "field": field, "moved": None}
     if field == "due" and not task.milestone and stored_start is not None and when < stored_start:
         return {"text": f"due {_md(when)} is before the start of {title} "
                         f"({_md(stored_start)}) · ↵ does nothing",
-                "ok": False, "plan_kind": None, "field": field, "moved": None}
+                "ok": False, "plan_kind": None, "plan": None, "field": field, "moved": None}
     if field == "start" and not task.milestone and stored_due is not None and when > stored_due:
         return {"text": f"start {_md(when)} is after the due of {title} "
                         f"({_md(stored_due)}) · ↵ does nothing",
-                "ok": False, "plan_kind": None, "field": field, "moved": None}
+                "ok": False, "plan_kind": None, "plan": None, "field": field, "moved": None}
 
     if when == old:
         return unchanged(f"{field} of {title}: {_md(when)} (unchanged) · ↵ keeps it")
@@ -172,6 +187,7 @@ def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
         text = (f"{field} of {title}: {old_s} → {_md(when)} (+0 wd)"
                 f" · pushes nothing{ends} · ↵ sets it")
         return {"text": text, "ok": True, "plan_kind": "set", "field": field,
+                "plan": plan_payload("set", field, when, 0, 0, old),
                 "moved": moved}
 
     plan = plan_move(board, task.id, sd, dd, resolve_mode(board, task.id), today)
@@ -192,6 +208,7 @@ def echo_due(board: Board, task: Task, raw: str, today: date) -> dict:
     moved = {tid: (s.isoformat() if s else None, d.isoformat() if d else None)
              for tid, (s, d) in plan.moved.items()}
     return {"text": text, "ok": True, "plan_kind": "cascade", "field": field,
+            "plan": plan_payload("cascade", field, new, sd, dd, old),
             "moved": moved, "delta": (sd, dd), "lead_wd": plan.lead_wd}
 
 
@@ -261,7 +278,13 @@ def fake_self(width: int):
 
 
 def cascade_toast(tid: str, plan, sd: int, width: int = 118) -> str:
-    return app_module.TaskboardApp._cascade_toast(fake_self(width), task(tid), plan, sd)
+    """The final outcome through `_outcome(text, undo=True)` (R-E3-3): the
+    shipped ladder text without ` · u undo` is the base message and the seat
+    appends the suffix at the end (title `Move`)."""
+    raw = app_module.TaskboardApp._cascade_toast(fake_self(width), task(tid), plan, sd)
+    if " · u undo" in raw:
+        return raw.replace(" · u undo", "", 1) + " · u undo"
+    return raw
 
 
 def week_plan(tid: str, delta: int):
@@ -279,7 +302,7 @@ def week_plan(tid: str, delta: int):
 o: dict = {
     "today": TODAY.isoformat(),
     "today_weekday": TODAY.strftime("%A"),
-    "max_text": STRIP_MAX,
+    "strip_max_chars": STRIP_MAX_CHARS,
     "date_words": {},
     "echo": {},
     "toasts": {},
@@ -312,6 +335,7 @@ o["echo"]["refused_start"] = echo("t-design", "start blob")
 o["echo"]["start_alone"] = echo("t-design", "start")
 o["echo"]["clear_word_refused"] = echo("t-design", "clear")
 o["echo"]["milestone_start"] = echo("t-launch", "start fri")
+o["echo"]["milestone_start_none"] = echo("t-launch", "start none")
 o["echo"]["due_before_start"] = echo("t-design", "2026-12-01")
 o["echo"]["start_after_due"] = echo("t-design", "start 2026-12-30")
 o["echo"]["direct_due_today"] = echo("t-solo", "today")
@@ -330,6 +354,7 @@ o["ordering"] = {
     "due_before_start": echo("t-design", "2026-12-01")["text"],
     "start_after_due": echo("t-design", "start 2026-12-30")["text"],
     "milestone_start": echo("t-launch", "start fri")["text"],
+    "milestone_start_none": echo("t-launch", "start none")["text"],
 }
 
 # --- hostile typed input: cleaning, size, controls, newline/CRLF, IME, range ---
@@ -338,20 +363,20 @@ for label, raw in (("control", "fri\x07"),
                    ("crlf", "fri\r\njunk"),
                    ("lf", "fri\njunk"),
                    ("cr", "fri\rjunk")):
-    cleaned = clean_text(raw)
+    cleaned = clean_line(raw)
     o["hostile"][label] = {
         "raw": raw, "cleaned": cleaned,
         "echo": echo("t-design", raw),
         "echo_is_due_fri": echo("t-design", raw)["text"] == o["echo"]["due_fri"]["text"],
     }
 long_raw = "x" * 250
-long_clean = clean_text(long_raw)
+long_clean = clean_line(long_raw)
 o["hostile"]["long"] = {
     "raw_len": len(long_raw), "cleaned_len": len(long_clean),
     "cleaned": long_clean, "echo": echo("t-design", long_raw),
 }
 o["hostile"]["ime"] = {
-    "raw": "mañana", "cleaned": clean_text("mañana"),
+    "raw": "mañana", "cleaned": clean_line("mañana"),
     "echo": echo("t-design", "mañana"),
     "refusal": refusal_notice("due", "mañana"),
 }
@@ -414,16 +439,23 @@ o["fixed7"] = {
 }
 
 # --- exact outcomes of clear, direct set, and week refusal ---
+def _outcome(text: str, undo: bool = True) -> str:
+    """R-E3-3: callers pass the suffix-less message; undo adds ` · u undo`."""
+    return text + (" · u undo" if undo else "")
+
+
 def outcome_clear(tid: str, field: str) -> str:
     t = task(tid)
     old = parse_iso(t.due_date if field == "due" else t.start_date)
-    return f"▌{clip(t.title, 40)} {field} cleared (was {_md(old)}) · u undo"
+    base = f"▌{clip(t.title, 40)} {field} cleared (was {_md(old)})"
+    return _outcome(base)
 
 
 def outcome_direct(tid: str, field: str, when: date) -> str:
     t = task(tid)
     word = "due" if field == "due" else "starts"
-    return f"▌{clip(t.title, 40)} {word} {_md(when)} · u undo"
+    base = f"▌{clip(t.title, 40)} {word} {_md(when)}"
+    return _outcome(base)
 
 
 o["toasts"]["clear_due"] = outcome_clear("t-clear", "due")

@@ -15,13 +15,13 @@ ribbon.format_outcome
 req: HLR-5671, HLR-5675, HLR-5676, HLR-5679, LLR-5671.4, LLR-5675.1, LLR-5675.2, LLR-5675.3, LLR-5675.5, LLR-5676.1, LLR-5676.2, LLR-5676.3, LLR-5679.2
 in: str text; bool undo; int width
 out: Text line
-func: NEW: cleans `text` through `models.strip_controls` and replaces every remaining tab or newline with one space; measures with `views.vis`; when undo is true keeps ` · u undo` whole and cuts the outcome with `views.clip` to `width - 9` cells, else cuts the clean text with `views.clip` to `width`; assembles one markup-inert Rich `Text` with the outcome in `#e6edf3` (`ink`) and the suffix in `#8b98a5` (`mut`), no parser, no accent/over/soon span, never more than one row
+func: NEW: `width` is the status line's content width (screen width - 2: 194 at 196, 192 at 194, 116 at 118, 78 at 80); cleans `text` through `models.strip_controls` and replaces every remaining tab or newline with one space; measures with `views.vis`; when undo is true keeps ` · u undo` whole and cuts the outcome with `views.clip` to `width - 9` cells, else cuts the clean text with `views.clip` to `width`; assembles one markup-inert Rich `Text` with the outcome in `#e6edf3` (`ink`) and the suffix in `#8b98a5` (`mut`), no parser, no accent/over/soon span, never more than one row
 module: taskboard/ribbon.py
 examples: (TC-6197) text `Build component library done · kept on the gantt`, undo True, width `116` → `Build component library done · kept on the gantt · u undo` (cell width `57`, no `…`; same at widths `194`, `192`, `78`)
-examples: (TC-6198) long text, undo True, width `185` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly… · u undo` (cells `194`, ends ` · u undo`)
-examples: (TC-6198) long text, undo True, width `183` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarter… · u undo` (cells `192`, ends ` · u undo`)
-examples: (TC-6198) long text, undo True, width `107` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and dist… · u undo` (cells `116`, ends ` · u undo`)
-examples: (TC-6198) long text, undo True, width `69` → `Rebuild the invoicing export pipeline for the regional offices acros… · u undo` (cells `78`, ends ` · u undo`)
+examples: (TC-6198) long text, undo True, width `194` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly… · u undo` (cells `194`, ends ` · u undo`)
+examples: (TC-6198) long text, undo True, width `192` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarter… · u undo` (cells `192`, ends ` · u undo`)
+examples: (TC-6198) long text, undo True, width `116` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and dist… · u undo` (cells `116`, ends ` · u undo`)
+examples: (TC-6198) long text, undo True, width `78` → `Rebuild the invoicing export pipeline for the regional offices acros… · u undo` (cells `78`, ends ` · u undo`)
 examples: (TC-6199) long no-undo text, undo False, width `194` → `Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly…` (cells `194`)
 examples: (TC-6199) long no-undo text, undo False, width `192` → `Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarter…` (cells `192`)
 examples: (TC-6199) long no-undo text, undo False, width `116` → `Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and dist…` (cells `116`)
@@ -90,11 +90,11 @@ TaskboardApp.compose
 req: HLR-5671, LLR-5671.1, LLR-5671.2, LLR-5671.5, LLR-5679.1
 in: TaskboardApp self
 out: ComposeResult
-func: CHANGED: yields `Ribbon(id="ribbon")`, then the new `StatusLine(id="statusline")`, then `KeyBar(id="keybar")` inside `#statusbar`; the ribbon clock and key bar rows are unchanged and no binding, `KEYMAP` row or key bar text changes for any view
+func: CHANGED: yields `Ribbon(id="ribbon")`, then the new `StatusLine(id="statusline")`, then `KeyBar(id="keybar")` inside `#statusbar`; the ribbon clock and key bar rows stay as on the post-incS1 tree (incS1's `d`/`w`/`W` rows and `del` delete show) and incS3 adds no binding, `KEYMAP` row or key bar text change for any view
 module: taskboard/app.py
 examples: (TC-6181) app at 194×29 → `#statusbar` 3 rows, `ribbon.y < statusline.y`, `statusline.y == ribbon.y + 1`, `keybar.y == statusline.y + 1`
-examples: (TC-6185) at 118 columns → clock plain ` 12:34:56 · Fri 11 Dec 2026 · W50 · Mexico City 12:34 · New York 13:34 ` (`71` cells), key bar primary equals `? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  d  L  O  ⇥  H  ↓  ↑` and more equals `?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  ⇥  H  ↓  ↑ +2`
-examples: (TC-6214) `app_bindings()` exposes the shipped key set, the status line has no bindings, key bar primary/more at width `116` equal examples.json `keybar.primary`/`keybar.more`
+examples: (TC-6185) at 118 columns with `ribbon.datetime` frozen at 2026-12-11 12:34:56 (UTC 18:34:56) → clock plain ` 12:34:56 · Fri 11 Dec 2026 · W50 · Mexico City 12:34 · New York 13:34 ` (`71` cells), key bar primary equals `? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑` and more equals `?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W +6` (post-incS1 tree, examples.json `keybar`)
+examples: (TC-6214) `app_bindings()` equals examples.json `bindings` (post-incS1 key set), the status line has no bindings, key bar primary/more at width `116` equal examples.json `keybar.primary`/`keybar.more`
 
 TaskboardApp.say_outcome
 req: HLR-5672, HLR-5673, HLR-5674, HLR-5678, HLR-5679, LLR-5672.1, LLR-5672.2, LLR-5672.3, LLR-5672.4, LLR-5674.1, LLR-5674.2, LLR-5674.3, LLR-5674.4, LLR-5678.1, LLR-5678.3, LLR-5679.1
@@ -127,9 +127,10 @@ TaskboardApp.switch_board
 req: HLR-5673, LLR-5673.2
 in: TaskboardApp self; str bid
 out: None
-func: CHANGED: clears the status line outcome through `_clear_outcome()` when switching to another board, before the new board's own start outcomes
+func: CHANGED: remembers the stored `(text, undo)` and clears the status line outcome through `_clear_outcome()` when switching to another board, before the new board's own start outcomes; when `_open_board()` returns False (link-migration error) restores the prior outcome unchanged through `StatusLine.show(text, undo)` on the rollback path
 module: taskboard/app.py
 examples: (TC-6191) outcome on board A, switch to board B → status line blank; switch back to board A → still blank
+examples: (TC-6217) outcome on board A, switch to board B whose link migration fails → board A returns with the status line unchanged (same outcome and suffix)
 
 TaskboardApp._on_offer_answered
 req: HLR-5677, HLR-5674, LLR-5677.5, LLR-5677.6, LLR-5674.1, LLR-5674.4
@@ -176,6 +177,8 @@ func: CHANGED: replaces the `notify` at 4106 and 4113 with `say_outcome(..., und
 module: taskboard/app.py
 examples: (TC-6207) clearing milestone `Rate limiting` → status line `Rate limiting is a task again · u undo`, no Toast
 examples: (TC-6207) setting milestone `Rate limiting` with due 2026-12-11 → status line `Rate limiting is a milestone · ◆ Dec 11 · shown on the gantt · u undo`, no Toast
+examples: (TC-6207) setting milestone with start 2026-12-09 and due 2026-12-11 → status line `Rate limiting is a milestone · ◆ Dec 11 · start was Dec 9 · shown on the gantt · u undo`, no Toast
+examples: (TC-6207) setting milestone with start 2026-12-01 and late due 2026-12-03 → status line `Rate limiting is a milestone · ◆ Dec 3 · start was Dec 1 · ▲8d · shown on the gantt · u undo`, no Toast
 examples: (TC-6193) no-date refusal → warning Toast, status line unchanged
 
 TaskboardApp.link_tasks
@@ -199,16 +202,26 @@ TaskboardApp._cascade_toast
 req: HLR-5677, LLR-5677.1, LLR-604.2, LLR-5015.5
 in: TaskboardApp self; Task task; object plan; int sd = 0
 out: str text
-func: CHANGED: drops the `u undo` segment from the keys tail; keeps the ladder's lead, cascade clause, project-slip and ends segments and the trailing `m change for this move` / `m change` / empty key, returning plain text for `say_outcome` to append ` · u undo` after the `m` key
+func: CHANGED: drops the `u undo` segment from the keys tail; keeps the ladder's lead, cascade clause, project-slip and ends segments and the trailing `m change for this move` / `m change` / empty key; measures the ladder against the status-line outcome room (screen width - 11 = content width - 9) rather than the screen width so a rung degrades before `format_outcome` cuts; returns plain text for `say_outcome` to append ` · u undo` after the `m` key
 module: taskboard/app.py
 examples: (TC-6205) solo `+` on `Build component library` → `▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · m change for this move` (examples.json `outcomes.cascade.text`; shipped was `▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · u undo · m change for this move`)
 examples: (TC-6205) the same text through the suffix at 118 columns → `▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · m change for this move · u undo` (examples.json `outcomes.cascade.line`)
+examples: (TC-6218) two-cell-band cascade at 118 columns → `▌TTTTTTTTTTTTTTTTT due Dec 11 (+1 wd) · pushed DDDDDDDDDDDDDDDDDDDDDDDDD +1 wd each · m change · u undo` (`103` cells; the old rung `117` cells would be cut mid-word)
+examples: (TC-6218) two-cell-band cascade at 80 columns → `▌TTTTTTTTTTT… due Dec 11 (+1 wd) · pushed 1 +1 wd each · m change · u undo` (`74` cells; the old rung `79` cells would be cut mid-word)
+
+TaskboardApp._outcome
+req: HLR-5672, LLR-5672.5
+in: TaskboardApp self; str text; bool undo = True
+out: None
+func: CHANGED (post-incS1, R-E3-3): replaces incS1's `_outcome` body with `self.say_outcome(text, undo)`; the message arrives WITHOUT ` · u undo` and `undo=True` lets `say_outcome` append exactly one suffix; strip clear/direct/`w` outcomes no longer post a Toast
+module: taskboard/app.py
+examples: (TC-6216) strip clear message `▌Send invoice due cleared (was Dec 30)`, undo True at 118 → status line `▌Send invoice due cleared (was Dec 30) · u undo` (one suffix), no Toast; direct `▌Write notes due Dec 11` and a `w` message same
 
 TaskboardApp._apply_cascade
 req: HLR-5677, LLR-5677.1, LLR-5677.6, LLR-5674.4
 in: TaskboardApp self; Task task; int sd; int dd; str? mode = None; bool say_solo = True
 out: None
-func: CHANGED: replaces `self.notify(self._cascade_toast(...), title="Move", markup=False)` at 4507 with `self.say_outcome(self._cascade_toast(...), undo=True)`; no `Move` toast exists for the outcome, other notices such as `Ready` stay notices
+func: CHANGED: replaces `self.notify(self._cascade_toast(...), title="Move", markup=False)` at 4507 with the outcome through `_outcome` (incS1's seat, whose body is `say_outcome` in unit 20) with `undo=True` — on the batch base this is `self.say_outcome(self._cascade_toast(...), undo=True)`; no `Move` toast exists for the outcome, other notices such as `Ready` stay notices
 module: taskboard/app.py
 examples: (TC-6205) solo `+` at 118 columns → status line `▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · m change for this move · u undo`, no `Move` Toast
 examples: (TC-6196) a `Ready` notice raised after the outcome → Toast with its shipped text, status line byte-identical
@@ -259,6 +272,7 @@ TaskboardApp.compose ──▶ StatusLine
 TaskboardApp.say_outcome ──▶ StatusLine.show
 TaskboardApp._clear_outcome ──▶ StatusLine.clear
 TaskboardApp.switch_board ──▶ TaskboardApp._clear_outcome
+TaskboardApp.switch_board ──▶ StatusLine.show
 TaskboardApp.action_undo ──▶ TaskboardApp.say_outcome
 TaskboardApp.action_undo ──▶ TaskboardApp._clear_outcome
 TaskboardApp._on_offer_answered ──▶ TaskboardApp.say_outcome
@@ -268,7 +282,8 @@ TaskboardApp._notify_folded ──▶ TaskboardApp.say_outcome
 TaskboardApp.action_milestone_toggle ──▶ TaskboardApp.say_outcome
 TaskboardApp.link_tasks ──▶ TaskboardApp.say_outcome
 TaskboardApp.unlink_tasks ──▶ TaskboardApp.say_outcome
-TaskboardApp._apply_cascade ──▶ TaskboardApp.say_outcome
+TaskboardApp._apply_cascade ──▶ TaskboardApp._outcome
+TaskboardApp._outcome ──▶ TaskboardApp.say_outcome
 TaskboardApp._apply_cascade ──▶ TaskboardApp._cascade_toast
 TaskboardApp._cascade_toast ──▶ views.vis
 TaskboardApp._apply_cascade ──▶ [Data: TaskboardApp._undo_stack]
@@ -282,7 +297,7 @@ TaskboardApp.unlink_tasks ──▶ [Data: TaskboardApp._undo_stack]
  ## Requirement coverage
 
 > HLR-5671 → ribbon.format_outcome, StatusLine, TaskboardApp.CSS, TaskboardApp.compose
-> HLR-5672 → StatusLine, StatusLine.show, TaskboardApp.say_outcome
+> HLR-5672 → StatusLine, StatusLine.show, TaskboardApp.say_outcome, TaskboardApp._outcome
 > HLR-5673 → StatusLine.show, StatusLine.clear, TaskboardApp._clear_outcome, TaskboardApp.switch_board, TaskboardApp.action_undo
 > HLR-5674 → TaskboardApp.say_outcome, TaskboardApp._on_offer_answered, TaskboardApp._migrate_links, TaskboardApp.action_milestone_toggle, TaskboardApp.link_tasks, TaskboardApp.action_undo, TaskboardApp._apply_cascade
 > HLR-5675 → ribbon.format_outcome, StatusLine, StatusLine.on_resize
@@ -299,6 +314,7 @@ TaskboardApp.unlink_tasks ──▶ [Data: TaskboardApp._undo_stack]
 > LLR-5672.2 → TaskboardApp.say_outcome, StatusLine.show, ribbon.format_outcome
 > LLR-5672.3 → TaskboardApp.say_outcome, StatusLine.show
 > LLR-5672.4 → TaskboardApp.say_outcome, StatusLine.show
+> LLR-5672.5 → TaskboardApp._outcome, TaskboardApp.say_outcome, StatusLine.show
 > LLR-5673.1 → StatusLine.show, StatusLine
 > LLR-5673.2 → TaskboardApp.switch_board, TaskboardApp._clear_outcome, StatusLine.clear
 > LLR-5673.3 → TaskboardApp.action_undo, TaskboardApp._clear_outcome, TaskboardApp.say_outcome

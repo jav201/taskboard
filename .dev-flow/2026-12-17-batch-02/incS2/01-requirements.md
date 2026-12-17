@@ -8,8 +8,9 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5652, HLR-5661..5669, LLR-5661.n..5669.n, AT-5661..5669, TC-6141..6175.
-> - Base: `a5fb5e6`. Slice line numbers verified on the snapshot tree.
+> - Ids: US-5652, HLR-5661..5669, LLR-5661.n..5669.n, AT-5661..5669, TC-6141..6176.
+> - Base: `a5fb5e6` for the slice line numbers; incS2 builds on incS1 (R-E3-3), so the
+>   key-bar snapshots are computed on the post-incS1 KEYMAP.
 > - Every computed date, day label, echo, outcome, prefill, size cut and key hint is read from
 >   `incS2/examples/examples.json`, produced by `examples/compute_examples.py` (run with
 >   `/home/javierg/github/taskboard/.venv/bin/python` from the snapshot root; the script forces
@@ -29,11 +30,12 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   `dates.read_date_word` and only when there is a title before it; a two-word tail that does not
   read falls back to the last word alone; no size/duration word.
 - The live echo before Enter, computed without touching the board (I-S1-1's `echo_add`), naming
-  the title, the landing project and phase, and the due it read (R-E1-3), and the exact texts it
-  shows.
+  the title, the landing project and phase, and the due it read (R-E1-3), painted as
+  markup-inert `Text` on one row cut to the strip width, and the exact texts it shows.
 - Enter: one created task (the landing project per R-E1-3, the board's first phase, due from the
   trailing date word, `created` stamped through `Board.add_task`), one undo entry that `u`
-  reverses, the new task selected, the outcome message through I-S3-1's seat, and the strip
+  reverses (skipping a stale entry whose task left the board), the new task selected, the
+  outcome message through incS1's one `_outcome` seat, and the strip
   closed. An empty title refuses in place; `esc` closes unchanged.
 - `⇥` (`tab`) opens `TaskModal` as a New task editor prefilled with the parsed title, the due
   date read and the landing project, keeping every shipped field default, widget id and key
@@ -41,19 +43,26 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   entry).
 - Hostile typed/pasted input: control characters, pasted line breaks (CR, LF, CRLF — read as a
   space, R-E1-2), an over-long line or paste, a trailing date word out of the reader's 20-year
-  bound, and printable Unicode/IME characters.
+  bound, and printable Unicode/IME characters; the cleaning lives in incS1's strip input
+  (`WhenStripInput`) and covers typed text, bracketed paste (`events.Paste`) and `ctrl+v`
+  (R-E3-2).
 - Windows-first key delivery: `a`, `⇥` (`tab`), `esc` and `enter` reach the strip on Windows
   Terminal as Textual key events (evidence and fallbacks in §6), without the shipped priority
   `tab` layout toggle or the view's `focus_exit` stealing them.
 - The canon rows amended and the tests re-baselined (§Amended…, §Tests…).
 
 **Not in:**
-- The strip's base mechanics (I-S1-1, incS1): the docked input widget, its docking above the
-  status line/key bar, one strip at a time, the Esc/Enter seat, the `Echo(text, ok, plan)`
-  contract, the date refusal seat, and `d`/`w`/`W`/`models.apply_plan`. incS2 supplies the
-  `add` kind, its rules, callbacks, form fall-through and undo.
-- The status line and the ` · u undo` suffix (incS3, I-S3-1). Until incS3 lands, incS2 calls
-  `notify` exactly where it would call `say_outcome` (one seat).
+- The strip's base mechanics (I-S1-1, incS1): the docked input widget (`WhenStrip`) and its
+  input subclass (`WhenStripInput`), its docking above the status line/key bar, one strip at a
+  time, the Esc/Enter seat, the `Echo(text, ok, plan)` contract, the date refusal seat, the
+  input's typed/paste cleaning (`clean_line`, `STRIP_MAX_CHARS` on typed text, `events.Paste`
+  and `ctrl+v`; incS2 relies on it and adds no second widget or paste override, R-E3-2), and
+  `d`/`w`/`W`/`models.apply_plan`. incS2 supplies the `add` kind, its rules, callbacks, form
+  fall-through and undo.
+- The status line and the ` · u undo` suffix (incS3, I-S3-1). incS2 calls incS1's one outcome
+  seat `_outcome(text, undo=...)` only, with the outcome text without ` · u undo` (markup off
+  inside `_outcome`; `undo=True` adds the suffix, `undo=False` does not). Until incS3 lands,
+  `_outcome` calls `notify(..., markup=False)`; incS3 replaces its body with `say_outcome`.
 - A `@project` word in the add strip: the line is title + trailing date word only; an `@…` word
   stays part of the title (the prototype's `@portal` parsing is not adopted; the landing project
   comes from the focused project, the selected task's project, or the Inbox per R-E1-3 — see
@@ -69,15 +78,18 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   `taskboard/inbox.py` (outside incS2's three-file cap).
 
 **Definitions.**
-- *The add strip*: the one-line docked input of kind `add` created by incS1's `strip.py`
-  (I-S1-1), placed at the bottom of the main screen above the status line/key bar, never a
-  modal; one strip at a time; `esc` closes it unchanged; Enter commits.
+- *The add strip*: the one-line docked input of kind `add` run by incS1's `WhenStrip` /
+  `WhenStripInput` in `strip.py` (I-S1-1), placed at the bottom of the main screen above the
+  status line/key bar, never a modal and never a second strip widget; one strip at a time;
+  `esc` closes it unchanged; Enter commits.
 - *The line* / `<clean_line>`: the strip's text reduced by this one shared rule (R-E1-2): read a
   pasted CR, LF or CRLF as a space, apply the shipped `models.strip_controls` (C0/C1 and DEL
   removed; tab and newline kept by that rule), collapse every whitespace run to one space and
   strip outer whitespace, then cut to the first `STRIP_MAX_CHARS` (`= 200`, `examples.json`
   `strip_max_chars`, the one shared constant in `strip.py`). A tab inside the line is whitespace
-  (one space after the collapse); no line break survives the rule.
+  (one space after the collapse); no line break survives the rule. The cleaning lives in
+  incS1's `WhenStripInput` and covers typed text, bracketed paste (`events.Paste`) and `ctrl+v`;
+  incS2 relies on that input and adds no paste override of its own (R-E3-2).
 - *Words*: `<clean_line>.split()`; *the title* is the words before the trailing date word(s) (or
   all of them); a word is non-empty by construction.
 - *Trailing date word*: the longest trailing date word, of two words then one, tried only when at
@@ -102,19 +114,25 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   due's ISO `YYYY-MM-DD` string or `None`, `project_id` the landing project's id (`None` for
   Inbox) and `phase` `board.phases[0]`.
 - *Echo texts (exact)*, the `Echo.text` for the add strip (`<project>` is the project's name or
-  `Inbox`; `<phase>` is `board.phases[0]`):
+  `Inbox`; `<phase>` is `board.phases[0]`), painted as markup-inert `Text` (never markup) on one
+  row cut to the strip's content width with `…` as its last cell (`examples.json` `echo_cut` at
+  196/194/118/80):
   - non-empty line, no due: `new task <title> · in <project> · <phase>` (`ok` true) —
     `examples.json` `cases`;
   - non-empty line, due: `new task <title> · in <project> · <phase> · due <Mon D>` (`ok` true) —
     `examples.json` `cases`;
   - empty / whitespace-only / controls-only line: `examples.json` `empty_echo` (`ok` false);
-  - after Enter on an empty title, in place: `examples.json` `empty_refusal` (`ok` false).
-- *Outcome text (exact)*, the text handed to I-S3-1's outcome seat on Enter: `Added <title> · in
-  <project>` with no due, `Added <title> · in <project> · due <Mon D>` with a due
-  (`examples.json` `cases[...].outcome`), markup off; the ` · u undo` suffix and its status-line
-  painting are incS3's (I-S3-1).
-- *Undo text (exact)*, the one notice after `u` removes a strip-added task: `Undone — <title>
-  left the board.` (markup off, title `Undo`, as the shipped undo notices use).
+  - after Enter on an empty title, in place: `examples.json` `empty_refusal` (`ok` false),
+    shown by the strip's refusal path and cleared on the next change or close.
+- *Outcome text (exact)*, the text handed to incS1's one `_outcome` seat on Enter: `Added <title>
+  · in <project>` with no due, `Added <title> · in <project> · due <Mon D>` with a due
+  (`examples.json` `cases[...].outcome`), without ` · u undo` in the passed text (markup off
+  inside `_outcome`; `undo=True` adds ` · u undo`); the ` · u undo` suffix and its status-line
+  painting are incS3's (I-S3-1), which replaces `_outcome`'s body with `say_outcome`.
+- *Undo text (exact)*, the one outcome text after `u` removes a strip-added task:
+  `Undone — <title> left the board.` handed to `_outcome(..., undo=False)` (markup off, title
+  `Undo`, as the shipped undo notices use); a stale entry whose task is no longer on the board
+  is skipped with no write and no notice.
 - *The placeholder*: `examples.json` `placeholder` (a sample title plus a date word).
 - *The add key hint*: `keymap.key_line([("↵", "add"), ("⇥", "form"), ("esc", "close")]).plain`
   — `examples.json` `key_hint`.
@@ -151,7 +169,7 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - **Statement:** The system shall read the line as its title plus an optional trailing date word
   as the due — the longest trailing date word, of two words then one, only when at least one
   word remains before it as the title and only when it reads as a date through the one date-word
-  reader — and shall read no size/duration word and no date word before the line's end.
+  reader — while reading no size/duration word and no date word before the line's end.
 - **Validation:** `test` — the pure add-strip reader/echo at layer 0; the echo through the pilot.
 - **Numeric pass threshold:** all LLR-5662.n thresholds.
 - **Acceptance test(s):** AT-5662.
@@ -162,7 +180,8 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - **Traceability:** US-5652 · I-S1-1 · PLAN-A §2 A6 · VERDICT P3 · R-E1-3.
 - **Statement:** The system shall show, under the add strip's typed text and before Enter, the
   exact echo of the title, the landing project and phase and the due it read (or its prompt when
-  the line has no title), recomputed on every change without touching the board.
+  the line has no title), painted as markup-inert `Text` on one row cut to the strip width,
+  recomputed on every change without touching the board.
 - **Validation:** `test` — `echo_add` at layer 0 and the echoed text through the pilot.
 - **Numeric pass threshold:** all LLR-5663.n thresholds.
 - **Acceptance test(s):** AT-5663.
@@ -185,9 +204,9 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 ### HLR-5665 — an empty title refuses in place; `esc` closes unchanged
 - **Traceability:** US-5652 · I-S1-1 · VERDICT D6.
-- **Statement:** The system shall refuse an empty title in place on Enter, creating nothing and
-  keeping the strip open, and shall close the add strip on `esc` without creating a task or
-  changing the board.
+- **Statement:** The system shall refuse an empty title in place on Enter (creating nothing,
+  keeping the strip open and showing the refusal in place) and close the add strip on `esc`
+  without creating a task or changing the board.
 - **Validation:** `test` — real keys through the pilot; the board bytes before/after.
 - **Numeric pass threshold:** all LLR-5665.n thresholds.
 - **Acceptance test(s):** AT-5665.
@@ -212,7 +231,7 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - **Traceability:** US-5652 · VERDICT D6 · canon HLR-1103/LLR-1103.1 · `test_undo_covers_archive_
   and_delete_but_not_modal_add` (`tests/test_app.py:3922`, AMD-05).
 - **Statement:** The system shall make each add-strip commit exactly one undo entry that `u`
-  reverses by removing the task it created, and shall leave the `TaskModal` add path's save with
+  reverses by removing the task it created, while leaving the `TaskModal` add path's save with
   no undo entry.
 - **Validation:** `test` — `u` through the pilot; two adds and the board file; the modal add
   path's `u`.
@@ -224,9 +243,9 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 ### HLR-5668 — hostile typed and pasted input is read safely
 - **Traceability:** US-5652 · COMMISSION Rules (Hostile input; Windows first) ·
   `models.strip_controls`, `dates.read_date_word` · R-E1-2.
-- **Statement:** The system shall read hostile typed or pasted text safely — removing control
+- **Statement:** The system shall read hostile typed or pasted text safely by removing control
   characters, reading a pasted CR, LF or CRLF as a space, capping the length, treating an
-  out-of-range trailing date word as no due in the title — and shall keep printable Unicode/IME
+  out-of-range trailing date word as no due in the title, and keeping printable Unicode/IME
   text literally.
 - **Validation:** `test` — `clean_line`/`echo_add` at layer 0 and pasted events through the
   pilot; the board file after commit.
@@ -239,8 +258,8 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - **Traceability:** US-5652 · COMMISSION Rules (Windows first) · I-S1-1 ·
   `keymap.KEYMAP` (`keymap.py:78,142`), `app.check_action` (`app.py:2894`).
 - **Statement:** The system shall deliver `a`, `⇥` (`tab`), `esc`, `enter`, printable
-  characters and pasted text to the add strip on Windows Terminal and Linux, keeping the keymap
-  row for `a` unchanged, and shall not let `tab` change the view's layout or `esc` clear the
+  characters and pasted text to the add strip on Windows Terminal and Linux while keeping the
+  keymap row for `a` unchanged and not letting `tab` change the view's layout or `esc` clear the
   view's search/focus while the strip is open.
 - **Validation:** `test` — the keys through the pilot; the Windows-delivered key tokens parsed
   by Textual; the keymap guard.
@@ -256,10 +275,12 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - **LLR-5661.1 — Event.** When `a` is pressed on the main screen (no modal, home, capture view
   or Added list on the screen stack) and the setup view is not shown, the system shall open the
   add strip focused with an empty line, show the placeholder (`examples.json` `placeholder`),
-  push no screen, and keep one strip at a time.
-  - Threshold: at 118×30 with no screen over the main screen, `a` → the docked add strip is
-    mounted above the status line/key bar, its input has focus and value `""`, placeholder is
-    `examples.json` `placeholder`, `len(app.screen_stack) == 1`; a second `a` typed into the
+  paint the initial empty echo (`examples.json` `empty_echo`) in place, push no screen, and keep
+  one strip at a time.
+  - Threshold: at 118×30 with no screen over the main screen, `a` → the docked add strip of
+    incS1's `WhenStrip` is mounted above the status line/key bar, its input has focus and value
+    `""`, placeholder is `examples.json` `placeholder`, the echo line's plain text is
+    `examples.json` `empty_echo`, `len(app.screen_stack) == 1`; a second `a` typed into the
     focused strip inserts `a` and does not open another strip or push a screen; 2/2.
   - *NC:* push `TaskModal` on `a` → no strip is mounted: RED. (TC-6141)
 - **LLR-5661.2 — State.** While the setup view is shown, the system shall keep `a` as the
@@ -282,10 +303,11 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   (`examples.json` `key_hint`), built by `keymap.key_line` from the add strip's keys, and no
   other key hint for the strip.
   - Threshold: at 118×30 the add strip's hint row's plain text equals `examples.json`
-    `key_hint`; at 80×24 its plain text equals `keymap.key_line(pairs, <the strip's measured
-    content width>).plain` with every key glyph of `↵`, `⇥` and `esc` present; 2/2.
+    `key_hint`; at 80×24 its plain text equals `examples.json` `key_hint_80`
+    (`keymap.key_line(pairs, 78).plain` at the 78-cell content width `examples.json`
+    `key_hint_width_80`) with every key glyph of `↵`, `⇥` and `esc` present; 2/2.
   - *NC:* drop the `⇥ form` pair from the hint → the hint misses `⇥ form` and differs from
-    `examples.json` `key_hint`: RED. (TC-6144)
+    `examples.json` `key_hint` and `key_hint_80`: RED. (TC-6144)
 
 ### 4.2 Reading the line (HLR-5662)
 
@@ -354,12 +376,23 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     (TC-6151)
 - **LLR-5663.4 — Event.** When the add strip's text changes, the system shall recompute the
   echo from the whole `<clean_line>` without writing the board, changing the selection, or
-  pushing an undo entry.
+  pushing an undo entry, paint `Echo.text` as markup-inert `Text` cut to the strip's width, and
+  clear any in-place refusal.
   - Threshold: typing `Call the printer fri` key by key → after the last key the echo equals
-    `examples.json` `cases["Call the printer fri"].echo`; the board file's bytes, the task count,
-    `selected_task_id` and `len(app._undo_stack)` are unchanged from before `a`; 2/2.
+    `examples.json` `cases["Call the printer fri"].echo`; `Call [red] the printer fri` paints
+    the literal `examples.json` `markup.case.echo` with no markup span; after an empty Enter
+    refusal, the next typed character clears the refusal; the board file's bytes, the task
+    count, `selected_task_id` and `len(app._undo_stack)` are unchanged from before `a`; 3/3.
   - *NC:* create the task while typing (or write the board on each change) → the task count or
     the board bytes change before Enter: RED. (TC-6152)
+- **LLR-5663.5 — If the add echo line is wider than the strip's content width, then the system
+  shall cut it to that width on one row with `…` as its last cell, reusing incS1's resize cut.**
+  - Threshold: at widths 196, 194, 118 and 80 (`examples.json` `echo_cut.widths`), the echo
+    line for the long-title, CJK and long-project cases equals `echo_cut.cases[...].cuts[...]`
+    with cell width at most the width (`echo_cut.cases[...].cut_widths[...]`); 12/12 (4 widths
+    × 3 cases).
+  - *NC:* draw the whole echo line uncut → its cell width (`echo_cut.cases[...].cell_width`)
+    exceeds the screen width: RED. (TC-6176)
 
 ### 4.4 Enter creates the task (HLR-5664)
 
@@ -401,12 +434,13 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     the strip differs: RED. (TC-6155)
 - **LLR-5664.4 — Event.** When Enter commits a line with a title, the system shall hand the
   exact outcome text `Added <title> · in <project>` (no due) or `Added <title> · in <project> ·
-  due <Mon D>` (with a due) to I-S3-1's outcome seat, markup off (until incS3: `notify` at that
-  one seat).
+  due <Mon D>` (with a due) to incS1's one `_outcome(outcome_text, undo=True)` seat, without
+  ` · u undo` in the passed text, markup off inside `_outcome` (until incS3 replaces
+  `_outcome`'s body with `say_outcome`; incS2 calls `_outcome` only).
   - Threshold: `Call the printer` Enter → the outcome message is `examples.json`
     `cases["Call the printer"].outcome`; `Call the printer fri` Enter → the outcome message is
-    `examples.json` `cases["Call the printer fri"].outcome`; both are shown with markup off
-    (a title holding `[red]` shows literally); 2/2.
+    `examples.json` `cases["Call the printer fri"].outcome`; `Call [red] the printer fri` Enter →
+    `examples.json` `markup.case.outcome` shown literally with markup off; 3/3.
   - *NC:* say the wrong text (`Added 1 task`) or omit the due or ` · in <project>` segment → the
     message differs: RED. (TC-6156)
 
@@ -414,12 +448,13 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 - **LLR-5665.1 — Event.** When Enter is pressed on a line whose `<clean_line>` is empty, the
   system shall create no task, write no board, push no undo entry, keep the add strip open and
-  show `Nothing added: the line has no title.` (`examples.json` `empty_refusal`) in place,
-  leaving the strip usable for a following line.
+  show `Nothing added: the line has no title.` (`examples.json` `empty_refusal`) in place through
+  the strip's refusal display path (cleared on the next change or close), leaving the strip
+  usable for a following line.
   - Threshold: `a`, Enter on the empty strip → the message in place equals `examples.json`
     `empty_refusal`, no screen is pushed, the strip remains, board bytes and task count are
-    unchanged, `len(app._undo_stack)` unchanged; then typing `Call the printer` and Enter
-    creates the task; the same for `"   "` and `"\x07\x1b"`; 3/3.
+    unchanged, `len(app._undo_stack)` unchanged; then typing `Call the printer` clears the
+    refusal and Enter creates the task; the same for `"   "` and `"\x07\x1b"`; 3/3.
   - *NC:* save the emptied line as TaskModal's `Untitled` task or close the strip with a toast
     only → a task is added or the strip closes: RED. (TC-6157)
 - **LLR-5665.2 — Event.** When `esc` is pressed while the add strip is open, the system shall
@@ -448,7 +483,7 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     task in `Portal` and `F` off → `#f-project.value` equals
     `landing["selected"].prefill.project_value`; with `F` on focused `Casa` → `#f-project.value`
     equals `landing["focused"].prefill.project_value`; the add strip is closed in every arm;
-    5/5.
+    6/6.
   - *NC:* open `TaskModal` with empty fields, in Edit mode (`task` non-`None`), or ignoring the
     landing project → `#f-title`, `#f-due` or `#f-project` differs / the title does not read
     `New task`: RED. (TC-6159)
@@ -509,14 +544,20 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   - *NC:* push the entry twice per commit or push none → the stack length differs: RED.
     (TC-6164)
 - **LLR-5667.2 — Event.** When `u` is pressed with the add strip's created-task entry on top,
-  the system shall remove that task from the board, save the board, leave every other task
-  unchanged, clear the selection from the removed id and show `Undone — <title> left the
-  board.` (markup off, title `Undo`).
+  the system shall look the task up by id, remove it from the board, save the board, leave every
+  other task unchanged, clear the selection from the removed id and hand `Undone — <title> left
+  the board.` to `_outcome(..., undo=False)` (markup off, title `Undo`); if the id is no longer
+  on the board, skip that stale entry with no write and no notice, continuing down the stack (an
+  empty stack still says `Nothing to undo.`).
   - Threshold: two commits `Call the printer` and `Call the bank`; `u` → only `Call the bank` is
-    gone from the board and file, `Call the printer` stays, the notice reads `Undone — Call the
+    gone from the board and file, `Call the printer` stays, the outcome reads `Undone — Call the
     bank left the board.`, `selected_task_id !=` the removed id; a second `u` removes `Call the
-    printer`; a third `u` says `Nothing to undo.`; 2/2.
-  - *NC:* pop the entry and leave the task in the board/file → the task stays: RED. (TC-6165)
+    printer`; a third `u` says `Nothing to undo.`; a stale created entry whose task was removed
+    from the board before `u` is skipped: no write, bytes unchanged, no `Undone` notice, and an
+    empty stack then says `Nothing to undo.`; 3/3.
+  - *NC:* pop the entry and leave the task in the board/file, or raise/falsely announce `Undone
+    — <title> left the board.` for a missing id → the task stays or the false notice appears:
+    RED. (TC-6165)
 - **LLR-5667.3 — State.** While the task is saved from the `TaskModal` opened by `⇥`, the
   system shall leave the undo stack unchanged, so `u` says `Nothing to undo.` and the task
   stays (the shipped modal add).
@@ -542,7 +583,9 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   - Threshold: `examples.json` `hostile.crlf` and `hostile.lf` both give the `cleaned`, `title`,
     `due` and `echo` of those entries (due `null`); `hostile.leading_break` (`\r\nCall the
     printer`) gives its entry's `cleaned`, `title` and `echo`; `hostile.tab` gives its entry's
-    title and due; 3/3.
+    title and due; the same CRLF paste delivered through `ctrl+v` with a monkeypatched
+    `app.clipboard` returning `hostile.crlf.raw` (never the OS clipboard) gives strip value
+    `hostile.crlf.cleaned`, and Enter saves title `hostile.crlf.title`; 4/4.
   - *NC:* keep the newline in the line or drop the text after it → the title holds a line break
     or misses the later words: RED. (TC-6168)
 - **LLR-5668.3 — If the cleaned line exceeds `STRIP_MAX_CHARS` characters, then the system
@@ -576,13 +619,18 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 ### 4.9 Key reach and routing (HLR-5669)
 
 - **LLR-5669.1 — State.** While the add strip has focus, the system shall consume every
-  printable key (including `a`) as line text, inserting it into the line with no second strip
-  and no board action.
-  - Threshold: `a` opens the strip; typing `a`, `b`, `a` makes the line `aba`, echo equals
-    `examples.json` `cases["aba"].echo`, one strip mounted, screen stack depth 1, board tasks
-    unchanged; 1/1.
-  - *NC:* let the app's `a` binding run while the strip has focus → the line loses the typed
-    `a` or a second strip/modal opens: RED. (TC-6172)
+  printable key (including `a`) as line text (printable-key protection comes from `Input`'s
+  `check_consume_key`, with `check_action` as the seat gate), inserting it into the line with no
+  second strip and no board action, and keep every `SEAT_ACTIONS` action including `cursor` and
+  `hmove` released while any strip is open.
+  - Threshold: `a` opens the strip; while it is open `check_action("add_task", ())`,
+    `check_action("cursor", (1,))` and `check_action("hmove", (-1,))` are False; pressing `down`,
+    `j` and `h` with the strip open leaves `selected_task_id`, task dates and the view state
+    unchanged; typing `a`, `b`, `a` makes the line `aba`, echo equals `examples.json`
+    `cases["aba"].echo`, one strip mounted, screen stack depth 1, board tasks unchanged; 4/4.
+  - *NC:* drop the `add_task` release so `check_action("add_task", ())` returns True while the
+    strip is open (or let `cursor`/`hmove` act behind it) → the direct `check_action` assertion
+    or the `down`/`j`/`h` arm fails: RED. (TC-6172)
 - **LLR-5669.2 — Event.** When `tab` (`⇥`) is pressed while the add strip has focus, the system
   shall open the prefilled `TaskModal` (LLR-5666.1) without running the service's priority `tab`
   layout toggle or any other board action.
@@ -604,8 +652,11 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   view, shown on the primary key bar) with no keymap row added for the strip's `tab`, `esc` or
   `enter`.
   - Threshold: `KEYMAP` holds exactly one row with show `a`; its fields are action `add_task`,
-    label `Add`, primary True, views `None`; `key_bar_plain` at 118 columns in swimlanes and
-    kanban still names `a Add`; `KEYMAP` holds no row whose action is a strip action; 2/2.
+    label `Add`, primary True, views `None`; `KEYMAP` holds no row whose action is a strip
+    action; on the post-incS1 tree (R-E3-3) `key_bar_plain` for swimlanes and kanban equals
+    `examples.json` `key_bar.views[view]`: at 118 both layers show the bare `a` key
+    (`a_key` true, `a_add` false) and at 196 and 194 primary they name `a Add` (`a_add` true);
+    4/4.
   - *NC:* move `a` to a new action or add a `⇥ form` row to `KEYMAP` → the row/bar differs:
     RED. (TC-6175)
 
@@ -618,13 +669,15 @@ driven) `taskboard.modals` with a `_Today` returning the frozen date, the way
 `tests/test_modal_keys.py` freezes it. Keys are pressed as Textual key names — `a`, `tab`,
 `escape`, `enter`, and the printable characters of the line (`space` for a space) — the names the
 Windows driver's delivered characters map to (§6). Pasted input is posted as Textual's paste
-event (`events.Paste`) without touching the OS clipboard; no test calls xclip/xsel/wl-paste or
+event (`events.Paste`), and the `ctrl+v` path is exercised with a monkeypatched `app.clipboard`
+returning the text without touching the OS clipboard; no test calls xclip/xsel/wl-paste or
 any clipboard API. The pure rules are also asserted at layer 0 on `strip.echo_add` and
 `strip.clean_line`.
 
 - **AT-5661** — opening, setup and the seat. On a seeded board at 118×30: `a` opens the docked
-  add strip focused, empty, with `examples.json` `placeholder` and `key_hint`, no screen pushed;
-  `0` enters setup, `a` on proyectos row 0 opens a `TextPrompt` and no strip; with the Added
+  add strip focused, empty, with `examples.json` `placeholder`, `key_hint` and the initial
+  `empty_echo` in place, no screen pushed; `0` enters setup, `a` on proyectos row 0 opens a
+  `TextPrompt` and no strip; with the Added
   list open `a` leaves the list and task count unchanged; `check_action("add_task", ())` is
   False with `AddedList` and `CaptureView` on the stack and True on the bare main screen; `a`
   with `TaskModal` or `ConfirmModal` on the stack leaves the screen stack and task count
@@ -641,8 +694,10 @@ any clipboard API. The pure rules are also asserted at layer 0 on `strip.echo_ad
 - **AT-5663** — the live echo. Type `Call the printer fri` key by key: the echo equals
   `cases["Call the printer fri"].echo` and the board bytes, task count, selection and undo
   stack are unchanged before Enter; `Call the printer` gives `cases[...].echo`; the empty strip
-  gives `examples.json` `empty_echo`.
-  - Covers HLR-5663, LLR-5663.1, LLR-5663.2, LLR-5663.3, LLR-5663.4.
+  gives `examples.json` `empty_echo`; `Call [red] the printer fri` paints `markup.case.echo`
+  literally; the long-title, CJK and long-project echo lines equal `examples.json` `echo_cut`
+  at 196/194/118/80 on one row with `…` as last cell.
+  - Covers HLR-5663, LLR-5663.1, LLR-5663.2, LLR-5663.3, LLR-5663.4, LLR-5663.5.
 - **AT-5664** — Enter creates. Board with phases `["Idea", "Doing", "Done"]` and a selected task
   in the project `Portal` in `Doing`: `a`, `Call the printer fri`, Enter → one new task with
   `cases["Call the printer fri"].title` and `.due`, project `landing["selected"].project_id`
@@ -664,23 +719,30 @@ any clipboard API. The pure rules are also asserted at layer 0 on `strip.echo_ad
   - Covers HLR-5666, LLR-5666.1, LLR-5666.2, LLR-5666.3, LLR-5666.4, LLR-5666.5.
 - **AT-5667** — undo. `a`, `Call the printer`, Enter; `a`, `Call the bank`, Enter; `u` removes
   `Call the bank` with `Undone — Call the bank left the board.`; `u` removes `Call the printer`;
-  `u` says `Nothing to undo.`; the two-add undo stack lengths are one per commit; the modal path
-  `a`, `Call the printer`, `tab`, `alt+s` leaves `u` saying `Nothing to undo.` and the task
-  stays.
+  `u` says `Nothing to undo.`; the two-add undo stack lengths are one per commit; a stale
+  created entry whose task was removed from the board before `u` is skipped with no write and
+  no notice; the modal path `a`, `Call the printer`, `tab`, `alt+s` leaves `u` saying `Nothing
+  to undo.` and the task stays.
   - Covers HLR-5667, LLR-5667.1, LLR-5667.2, LLR-5667.3.
 - **AT-5668** — hostile input. Post `events.Paste` with `examples.json` `hostile.control`,
-  `hostile.crlf` and a 10,000-character paste; type `Llamar a Lucía` and `Comprar 🎂`; the echo
+  `hostile.crlf` and a 10,000-character paste; exercise the CRLF paste through `ctrl+v` with a
+  monkeypatched `app.clipboard`; type `Llamar a Lucía` and `Comprar 🎂`; the echo
   and Enter result match `examples.json` `hostile` / `size` / `out_of_range` / `unicode`:
   controls removed, pasted CR/LF/CRLF read as a space, title capped to `strip_max_chars`,
   out-of-range trailing words kept in the title with no due and no refusal, Unicode kept; the
   saved board file holds no control character or line break in the title; no traceback.
   - Covers HLR-5668, LLR-5668.1, LLR-5668.2, LLR-5668.3, LLR-5668.4, LLR-5668.5, LLR-5666.5.
 - **AT-5669** — key reach and routing. In kanban with a live `/` filter and a project focus:
-  `a`, type `aba` → line `aba`, no board action; `a`, `Call the printer fri`, `tab` → `TaskModal`
+  `a`, type `aba` → line `aba`, no board action; while the strip is open `check_action` is
+  False for `add_task`, `cursor` and `hmove` and pressing `down`/`j`/`h` changes no selection,
+  dates or view state; `a`, `Call the printer fri`, `tab` → `TaskModal`
   opens and `escape` returns with `kanban_presentation` still `grouped`; `a`, `escape` leaves
   `search_query` and `focused_project_id` unchanged; `KEYMAP`'s `a` row is unchanged and the
-  bar shows `a Add`; the Windows driver's delivered characters (`a`, `\t`, `\x1b`, `\r`) parsed
-  by Textual's `XTermParser` yield keys `a`, `tab`, `escape`, `enter`.
+  post-incS1 bar snapshots equal `examples.json` `key_bar` (at 118 the bare `a` key in both
+  layers, `a Add` at 196/194 primary); the Windows driver's delivered characters are parsed by
+  Textual's `XTermParser` in separate feeds: `a\t` yields `a` and `tab`, `\r` yields `enter`,
+  and `\x1b` yields `escape` through `_sequence_to_key_events("\x1b")` (or feeding `\x1b` alone
+  and advancing/awaiting `ESCAPE_DELAY`), never ESC and Enter in one synchronous feed.
   - Covers HLR-5669, LLR-5669.1, LLR-5669.2, LLR-5669.3, LLR-5669.4.
 
 ## 6. Windows key delivery (required record)
@@ -704,14 +766,22 @@ venv (`/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual
   `ctrl+v → paste` (`:140`); bracketed paste arrives as `events.Paste` (`_xterm_parser.py:29-31,
   201-210, 267-269`) and `Input._on_paste` inserts only the first line (`:756-764`), while
   `Input.action_paste` inserts the clipboard text whole (`:1129`, newlines included — hence
-  LLR-5668.2); the strip's own paste handling/clean rule therefore reads every pasted CR, LF or
-  CRLF as one space rather than letting the Input drop the later lines (R-E1-2).
+  LLR-5668.2). IncS1's `WhenStripInput` owns the override that runs `clean_line` on typed text,
+  bracketed paste (`_on_paste`) and `ctrl+v` (`action_paste`); incS2 relies on it and defines
+  no second input or paste override (R-E3-2), so every pasted CR, LF or CRLF is read as one
+  space instead of the Input dropping the later lines.
 - App priority bindings are checked before the focused widget (`app.py:4136` →
   `app._check_bindings(..., priority=True)` at `app.py:3966-3988`); `KEYMAP`'s `tab` is a
   priority binding (`keymap.py:142`), so without releasing the seat the layout would toggle
   while the strip is focused; `KEYMAP`'s `escape` is scoped to kanban/gantt/setup
   (`keymap.py:137`), and a focused strip's own `tab`/`escape` bindings plus `check_action` keep
-  those board actions off (LLR-5669.2/.3).
+  those board actions off (LLR-5669.2/.3). `check_action` releases every `SEAT_ACTIONS` action
+  including the priority `cursor`/`hmove` rows while any strip is open (LLR-5669.1).
+- AT-5669 checks the Windows-delivered tokens in separate feeds: `a\t` yields `a` and `tab`,
+  `\r` yields `enter`, and the ESC emission is checked through
+  `XTermParser._sequence_to_key_events("\x1b")` → `escape` (or by feeding `\x1b` alone and
+  advancing/awaiting `constants.ESCAPE_DELAY` = 0.1 s); ESC and Enter are never fed as one
+  synchronous string (`feed("a\t\x1b\r")` yields only `a` and `tab`).
 
 | key | Windows Terminal delivery | Textual result | evidence | fallback |
 |---|---|---|---|---|
@@ -719,7 +789,7 @@ venv (`/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual
 | `⇥` (`tab`) | U+0009 in `UnicodeChar` | `tab` (`ANSI_SEQUENCES_KEYS["\x09"] → Keys.Tab`; `ASCII_KEY_NAMES["\t"] = "tab"`) | `drivers/win32.py:268-286`, `_ansi_sequences.py:32`, `keys.py:273`, `keymap.py:142`, `app.py:3966-3988,4136` | `ctrl+i` (the `KEY_ALIASES` alias of `tab`, `keys.py:250`), bound alongside `tab` on the strip's form action if a terminal sends it distinctly |
 | `esc` | U+001B in `UnicodeChar` | `escape` after the ESC timeout (`events.Key("escape", "\x1b")`) | `drivers/win32.py:268-286`, `_xterm_parser.py:230-236`, `_ansi_sequences.py:50` | `ctrl+[` (`ctrl+left_square_brace`, the `KEY_ALIASES` alias, `keys.py:252`), bound alongside `escape` on the strip's close action if delivered distinctly |
 | `enter` | U+000D in `UnicodeChar` | `enter` (`Keys.Enter`) → `Input` submit | `drivers/win32.py:268-286`, `_ansi_sequences.py:22`, `widgets/_input.py:121` | `ctrl+m` (the `KEY_ALIASES` alias, `keys.py:251`), bound alongside `enter` if delivered distinctly |
-| paste / CRLF / long paste | bracketed paste enables `\x1b[200~…\x1b[201~`; `ctrl+v` clipboard text may hold CRLF | `events.Paste` or `action_paste`, then the strip's clean rule (controls removed, CR/LF/CRLF read as a space, cap) | `drivers/windows_driver.py:78-83,101`, `_xterm_parser.py:29-31,201-210,267-269`, `widgets/_input.py:756-764,1129` | none: the clean rule runs on every change/read (`strip.clean_line`) |
+| paste / CRLF / long paste | bracketed paste enables `\x1b[200~…\x1b[201~`; `ctrl+v` clipboard text may hold CRLF | `events.Paste` or `action_paste`, then incS1's `WhenStripInput` cleaning (`clean_line`: controls removed, CR/LF/CRLF read as a space, cap) | `drivers/windows_driver.py:78-83,101`, `_xterm_parser.py:29-31,201-210,267-269`, `widgets/_input.py:756-764,1129` | none: the clean rule runs in the `WhenStripInput` subclass on typed text, `events.Paste` and `ctrl+v` (R-E3-2) |
 | IME composition | committed characters arrive as `UnicodeChar` values (the monitor feeds the joined UTF-16 text to the parser) | printable Unicode characters inserted literally | `drivers/win32.py:268-286`, `_xterm_parser.py:430-462`, `widgets/_input.py:743-753` | none: printable Unicode is kept (LLR-5668.5) |
 
 On Linux (kitty → herdr, latam keyboard) the same key names arrive through the Linux driver's
@@ -734,23 +804,25 @@ xterm parser; no platform branch is added by incS2.
 | 3 | strip.py | `AddPlan` (new dataclass) | `title`, `due_date` (ISO or None), `project_id` (landing project id, `None` for Inbox), `phase` (`board.phases[0]`) | LLR-5662.1, LLR-5664.1, LLR-5664.2 |
 | 4 | strip.py | `read_add_line(text, today)` (new helper) | parse `<clean_line>` with `dates.read_date_word` only; longest trailing date word, 2 words then 1, fallback; date-only line is title (R-E1-4) | LLR-5662.1–.4, LLR-5668.4 |
 | 5 | strip.py | `echo_add(board, task_or_none, text, today) -> Echo` (new, I-S1-1) | pure echo/plan for kind `add`; exact texts incl. ` · in <project> · <phase>`; landing project/phase (R-E1-3); empty prompt/refusal; focused project id supplied (E2 proposed optional parameter) | LLR-5663.1–.4 |
-| 6 | strip.py | the strip widget's key/paste handling for kind `add` (incS1's widget, I-S1-1) | `tab` binding/action → form callback; `tab`/`esc`/`enter` handled on the strip; pasted text cleaned through `clean_line` (line breaks as spaces); the add key hint (`keymap.key_line`) | LLR-5661.4, LLR-5668.2, LLR-5669.1–.3 |
-| 7 | app.py | `TaskboardApp.action_add_task` (`5342`) | setup branch stays; otherwise open the add strip (kind `add`, `echo_add`, submit/tab/cancel callbacks) instead of pushing `TaskModal` | LLR-5661.1, LLR-5661.2 |
-| 8 | app.py | `TaskboardApp._commit_add_strip(text)` (new, beside `action_add_task`) | on Enter: build `Task` from `AddPlan` (landing project, first phase, defaults), push one undo entry, `board.add_task`, select, refresh, close strip, outcome text through the I-S3-1 seat | LLR-5664.1–.4, LLR-5665.1, LLR-5667.1 |
+| 6 | strip.py | `WhenStrip` / `WhenStripInput` extensions for kind `add` (incS1's widget/input, I-S1-1; never a second widget or input) | `tab` binding/action → form callback; `tab`/`esc`/`enter` handled on incS1's `WhenStrip`; add key hint (`keymap.key_line`); echo line painted as markup-inert `Text` cut to content width reusing incS1's `on_resize` cut; strip refusal display path (`empty_refusal`, cleared on change/close); typed/`ctrl+v`/`events.Paste` cleaning relies on incS1's `WhenStripInput`/`clean_line` (no incS2 paste override) | LLR-5661.4, LLR-5663.4, LLR-5663.5, LLR-5665.1, LLR-5668.1–.3, LLR-5669.1–.3 |
+| 7 | app.py | `TaskboardApp.action_add_task` (`5342`) | setup branch stays; otherwise open incS1's add strip (kind `add`, `echo_add`, `_on_add_changed`, submit/tab/cancel callbacks) with the initial `empty_echo` painted, instead of pushing `TaskModal` | LLR-5661.1, LLR-5661.2 |
+| 8 | app.py | `TaskboardApp._commit_add_strip(text)` (new, beside `action_add_task`) | on Enter: build `Task` from `AddPlan` (landing project, first phase, defaults), push one undo entry, `board.add_task`, select, refresh, close strip, hand the outcome text (no ` · u undo`) to incS1's one `_outcome(..., undo=True)` seat (markup off inside it; never a second outcome/notify call); empty line uses `WhenStrip` refusal display | LLR-5664.1–.4, LLR-5665.1, LLR-5667.1 |
 | 9 | app.py | `TaskboardApp._open_task_modal_from_strip(text)` (new) | on `tab`: clean/parse, close strip, `_refresh_directories`, push `TaskModal(board, None, people=..., marks=..., initial_title=..., initial_due=..., initial_project=...)` with `_on_task_added` | LLR-5666.1–.5 |
-| 10 | app.py | `TaskboardApp.action_undo` (`4599`) | new branch for the created-task entry: remove task, save, clear selection, notify `Undone — <title> left the board.`; the existing single-task/cascade/milestones/migration/templates branches untouched | LLR-5667.1–.3 |
-| 11 | app.py | `TaskboardApp.check_action` (`2894`) | release the seat's priority actions (notably `tab`/`toggle_presentation` and the view's `escape`/`focus_exit`) while a strip is open; keep the existing modal/home/capture/Added-list gating | LLR-5661.3, LLR-5669.1–.3 |
+| 10 | app.py | `TaskboardApp.action_undo` (`4599`) | new branch for the created-task entry: look up `board.task_by_id(id)`; if `None` `continue` (skip stale, no write, no false notice); else remove task, save, clear selection, hand `Undone — <title> left the board.` to `_outcome(..., undo=False)`; the existing single-task/cascade/milestones/migration/templates branches untouched | LLR-5667.1–.3 |
+| 11 | app.py | `TaskboardApp.check_action` (`2894`) | release every `SEAT_ACTIONS` action including priority `cursor`/`hmove` (and `tab`/`toggle_presentation`, `escape`/`focus_exit`) while any strip is open, shared with incS1; keep the existing modal/home/capture/Added-list gating | LLR-5661.3, LLR-5669.1–.3 |
 | 12 | modals.py | `TaskModal.__init__` (`956`) | add optional `initial_title: str | None = None, initial_due: str | None = None, initial_project: str | None = None` (new task only; existing `board, task, people, marks` callers unchanged) | LLR-5666.1 |
 | 13 | modals.py | `TaskModal.compose` (`1017`) | when `self._edit_task is None`, seed `#f-title` from `initial_title` (empty when None), `#f-due` from `initial_due` (empty when None) and `#f-project` from `initial_project` (`NONE_VALUE` when None); keep the `New task` label, all widget ids, payload keys, bindings and defaults | LLR-5666.1–.5 |
+| 14 | app.py | `TaskboardApp._on_add_changed(text)` (new, beside `_commit_add_strip`) | `Input.Changed` callback: computes `echo_add(board, selected_task, text, today, focused_project_id=...)`, stores the Echo, paints `Echo.text` as markup-inert `Text` cut to the strip content width, clears any in-place refusal; also called on open to paint the initial `empty_echo`; writes no board | LLR-5661.1, LLR-5663.3, LLR-5663.4, LLR-5663.5 |
 
-**Count:** 13 slice units in 3 source files (`strip.py`, `app.py`, `modals.py`), inside the
-increment's cap of 4. `strip.py` is incS1's new file (I-S1-1); incS2's units there extend the
-pinned seat and propose `STRIP_MAX_CHARS`, `clean_line`, `AddPlan`, `echo_add` and the `tab`
-callback/key hint. R-E1-3's focused-project arm needs the focused project id at echo/prefill
-time; E2's proto graph records the proposed optional parameters (`echo_add(...,
-focused_project_id=None)`, `TaskModal(..., initial_project=None)`) while keeping I-S1-1's pinned
-call shape. No change is needed to `keymap.py` (`a` keeps
-`Key("a", "a", "add_task", "Add", primary=True, group="task")`, `keymap.py:78`; no row is added),
+**Count:** 14 slice units in 3 source files (`strip.py`, `app.py`, `modals.py`), inside the
+increment's cap of 4. `strip.py` is incS1's new file (I-S1-1); incS2 extends incS1's pinned
+`WhenStrip`/`WhenStripInput` seat and adds `STRIP_MAX_CHARS`, `clean_line`, `AddPlan`, `echo_add`,
+the `tab` callback/key hint/refusal display and the add echo paint. R-E1-3's focused-project arm
+needs the focused project id at echo/prefill time; E2's proto graph records the proposed
+optional parameters (`echo_add(..., focused_project_id=None)`, `TaskModal(...,
+initial_project=None)`) while keeping I-S1-1's pinned call shape. No change is needed to
+`keymap.py` (`a` keeps `Key("a", "a", "add_task", "Add", primary=True, group="task")`,
+`keymap.py:78`; no row is added),
 `models.py` (`Board.add_task` already saves, appends the history birth record, stamps `created`
 when `None` — `models.py:1445-1454`, LLR-4301.5; `Task` defaults and `_to_dict` need no change),
 `views.py`, `inbox.py`, the setup actions (`action_setup_add` `app.py:5053` stays), or
@@ -762,8 +834,8 @@ when `None` — `models.py:1445-1454`, LLR-4301.5; `Task` defaults and `_to_dict
 
 ## 8. Counts
 
-9 HLR, 35 LLR, 9 AT, 35 TC (TC-6141..6175); 3 source files (`strip.py`, `app.py`, `modals.py`),
-13 slice units. 44 requirements (HLR + LLR), within the 25–45 target and below 80.
+9 HLR, 36 LLR, 9 AT, 36 TC (TC-6141..6176); 3 source files (`strip.py`, `app.py`, `modals.py`),
+14 slice units. 45 requirements (HLR + LLR), within the 25–45 target and below 80.
 
 ## Amended or superseded canon requirements
 
@@ -790,8 +862,9 @@ Touched and confirmed unchanged (no edit to the canon row needed):
   added or moved (LLR-5669.4; pinned by `tests/test_keymap.py`, unchanged).
 - **LLR-4303.21 / LLR-4303.22 / LLR-4401.11 / LLR-4401.12** — modal/home/capture/Added-list seat
   gating is kept; `a` opens no strip behind them (LLR-5661.3).
-- **HLR-1103 / LLR-1103.1** — the new creation-undo branch notifies one plain line naming the
-  task (LLR-5667.2); the existing single-task branch and the other branches are untouched.
+- **HLR-1103 / LLR-1103.1** — the new creation-undo branch hands one plain line naming the task
+  to `_outcome(..., undo=False)` (LLR-5667.2) and skips a stale entry with no write or notice;
+  the existing single-task branch and the other branches are untouched.
 - **HLR-5506 / LLR-5506.1 / capture key rows** — capture view, presentation and review-list `a`
   meanings are untouched (the capture view holds the seat; no `inbox.py` change).
 
@@ -820,7 +893,9 @@ base tree shows additional sites, listed so E2 does not miss them.
   `a`, `tab`): `tests/test_added_list.py:1146` (TC_4341; line 1168 is the Added-list seat test
   and stays); `tests/test_capture_view.py:376` (TC_4411); `tests/test_date_echo.py:127` and
   `tests/test_date_echo_app.py:110` (`_open_task` helpers); `tests/test_date_words_dialogs.py:80`
-  (`_open_task`); `tests/test_emoji_picker.py:105,127,145,167`; `tests/test_milestones.py:313`;
+  (`_open_task`); `tests/test_emoji_picker.py:105,127,145,167`; `tests/test_marks_manager.py:415`
+  (`test_TC_2606_hash_over_a_modal_does_nothing`, main-screen `a` asserting `TaskModal`);
+  `tests/test_milestones.py:313`;
   `tests/test_present_hide.py:325` (the presentation-screen `a` sites at 222, 228, 378 are
   unchanged); `tests/test_task_created.py:126,535`; `tests/test_team_country.py:339,369,377,
   389,450,475`; `tests/test_team_country_app.py:133`.
@@ -828,7 +903,7 @@ base tree shows additional sites, listed so E2 does not miss them.
   `tests/test_setup_calendar_app.py:105`, `tests/test_setup_help.py:375`,
   `tests/test_markup_sites.py:489`), presentation `a` tests (`tests/test_present_*`), seat
   refusal tests (`tests/test_added_list.py:1168`, `tests/test_all_agenda.py:139`,
-  `tests/test_marks_manager.py:415,433`, `tests/test_people_view.py:264`), typed-filter/prompt
+  `tests/test_marks_manager.py:433`, `tests/test_people_view.py:264`), typed-filter/prompt
   `a` sites (`tests/test_gantt_link.py:183`, `tests/test_link_picker.py:205`,
   `tests/test_legend.py:381`, `tests/test_people_directory.py:274`,
   `tests/test_people_search.py:162`, `tests/test_people_view.py:226`,
@@ -854,19 +929,31 @@ base tree shows additional sites, listed so E2 does not miss them.
 - Prefill takes the parsed title (the date word removed), the resolved due as ISO `YYYY-MM-DD`
   (empty when none) and the landing project; the form opens in New task mode; cancelling it
   leaves the strip closed; saving it records no undo (R-E1-3, R-E1-6 Q5).
-- Exact texts are pinned in Definitions and computed in `examples.json`: placeholder, key hint,
-  echo `new task <title> · in <project> · <phase>` with ` · due <Mon D>`, empty prompt/refusal,
-  outcome `Added <title> · in <project>` with ` · due <Mon D>`, undo notice (R-E1-3, R-E1-5,
-  R-E1-6 Q6).
+- Exact texts are pinned in Definitions and computed in `examples.json`: placeholder, key hint
+  (`key_hint`, `key_hint_80` at the 78-cell 80×24 content width), echo `new task <title> · in
+  <project> · <phase>` with ` · due <Mon D>` and its width cuts (`echo_cut`), empty
+  prompt/refusal, outcome `Added <title> · in <project>` with ` · due <Mon D>` (including the
+  markup-looking title `markup`), undo text (R-E1-3, R-E1-5, R-E1-6 Q6).
 - `STRIP_MAX_CHARS` = `examples.json` `strip_max_chars` = 200 is the shared cap in `strip.py`,
   with one `clean_line` rule (controls removed, pasted CR/LF/CRLF read as a space) shared by the
-  `d` and `add` strips; incS2 uses these, not `INK_MAX_LINE` (R-E1-2, R-E1-6 Q7). I-S1-1 is
-  extended to pin the strip's `tab` callback, the add key hint and the seat release while a
-  strip is open; E2's proto graph records the optional `focused_project_id` and
+  `d` and `add` strips; incS2 uses these, not `INK_MAX_LINE` (R-E1-2, R-E1-6 Q7). R-E3-2 keeps
+  the cleaning and paste override in incS1's `WhenStripInput` (typed text, bracketed paste,
+  `ctrl+v`); incS2 extends incS1's `WhenStrip` only and never defines a second widget/input.
+  I-S1-1 is extended to pin the strip's `tab` callback, the add key hint and the seat release
+  while a strip is open; E2's proto graph records the optional `focused_project_id` and
   `initial_project` parameters R-E1-3 needs.
+- The outcome text goes to incS1's one `_outcome(text, undo=...)` seat (markup off inside it;
+  `undo=True` adds ` · u undo`, `undo=False` does not); incS2 calls `_outcome` only and incS3
+  replaces its body with `say_outcome` (R-E3-3). The echo is painted as markup-inert `Text` cut
+  to the strip width; an empty refusal is shown by the strip's refusal path and cleared on the
+  next change or close (E3-S2-4/.5).
 - The undo entry is a new app-only branch in `TaskboardApp.action_undo` (no `models.py` change),
-  removing the created id and notifying `Undone — <title> left the board.` (markup off, title
+  removing the created id when found, skipping a stale missing id with no write or notice, and
+  handing `Undone — <title> left the board.` to `_outcome(..., undo=False)` (markup off, title
   `Undo`); the `⇥` modal save keeps AMD-05's non-undoable modal add (R-E1-6 Q8).
+- Key-bar snapshots are taken on the post-incS1 tree, not the batch base (R-E3-3): at 118 both
+  layers show the bare `a` key and `a Add` appears in the primary layer at 194/196
+  (`examples.json` `key_bar`).
 - Every base-tree test that opens `TaskModal` through main-screen `a` is re-baselined with `a`,
   `tab` in the same pass (§Tests this changes; R-E1-6 Q9).
 
