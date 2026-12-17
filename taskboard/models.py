@@ -2614,7 +2614,7 @@ def apply_plan(board: Board, plan: Plan) -> None:
         t = board.task_by_id(tid)
         if t is None:
             continue
-        if t.start_date is not None and s:
+        if s:
             t.start_date = s.isoformat()
         if d:
             t.due_date = d.isoformat()
