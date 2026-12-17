@@ -21,6 +21,18 @@ presentation (`R`) and its HTML deck:
   whitespace run flattened to one space before a line is composed;
 * the HTML deck escapes every board-derived field with `report._e`
   (`html.escape(..., quote=True)`);
+* E3 (2026-12-17): `Roadblock.opened`/`last_note` are ISO date strings and
+  `next` an ISO string or None (I-G2-1 as amended under R-E3-1 for E3-G2-7);
+  the tail reads `next` through the shipped total `models.parse_iso` and
+  formats it through `views.GRID_MONTHS` (an unparsable one draws no date); every frame line (LOG rule, entry
+  row, elision) is painted as `_pad(_literal(clipped plain), width)` through
+  `views.to_text`, so it is exactly the frame/timeline width (`_present_finish`
+  asserts it); the notice reads other boards through a no-write reader (one
+  `read_text`, `clean_strings(json.loads(...))`, never `Board.load`/
+  `peek_board`), probed on throwaway files beside the shipped `peek_board`;
+* the narrow-hint re-baseline (`tests/test_present_narrow.py`) is measured from
+  the shipped `PresentScreen._keys_hint` (self-checked against the test's own
+  THRESHOLDS literal) and from the incG4 mirror;
 * the amended hint rows mirror `app.PresentScreen._keys_hint` with the new
   `e entries` token inserted after the `a show all`/`a all` group and `e`
   added to the compact wording, fitted in display cells (`views.vis`) by the
@@ -33,10 +45,13 @@ TODAY is Thursday 2026-12-17, the round's date. Nothing under `taskboard/` or
 """
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
+import shutil
 import sys
+import types
 sys.dont_write_bytecode = True
 import tempfile
 from dataclasses import asdict, dataclass
@@ -52,7 +67,7 @@ sys.path.insert(0, str(ROOT))
 from rich.text import Text                                    # noqa: E402
 import textual.widgets._toast as _toast_mod                   # noqa: E402
 
-from taskboard import keymap, models, report, views          # noqa: E402
+from taskboard import boards, keymap, models, report, views  # noqa: E402
 from taskboard.models import strip_controls                  # noqa: E402
 
 TODAY = date(2026, 12, 17)                 # a Thursday (the round's date)
@@ -89,9 +104,9 @@ class Entry(NamedTuple):
 class Roadblock(NamedTuple):
     """I-G2-1 as amended by R-E1-3: the entry plus the five derived fields."""
     entry: Entry
-    opened: date
-    last_note: date
-    next: str | None
+    opened: str                      # ISO date (I-G2-1 amended, R-E3-1 / E3-G2-7)
+    last_note: str                   # ISO date
+    next: str | None                 # ISO date or None, as stored
     owner: str | None
     silent_days: int | None
 
@@ -206,12 +221,16 @@ def flatten(value: object) -> str:
 
 
 def pd(iso: str | None) -> date | None:
-    return date.fromisoformat(iso) if iso else None
+    """The shipped total parse: a blank or unreadable value is None."""
+    return models.parse_iso(iso)
+
+
+def mon_d_date(d: date) -> str:
+    return f"{views.GRID_MONTHS[d.month - 1]} {d.day}"
 
 
 def mon_d(iso: str) -> str:
-    d = date.fromisoformat(iso)
-    return f"{views.GRID_MONTHS[d.month - 1]} {d.day}"
+    return mon_d_date(date.fromisoformat(iso))
 
 
 def stage_name(project: ProjectFx, sid: str | None) -> str:
@@ -249,7 +268,7 @@ def open_roadblocks(project: ProjectFx, today: date) -> list[Roadblock]:
             continue
         followups = _entries_by_parent(project, e.id, "followup")
         last = max([pd(e.at)] + [pd(f.at) for f in followups])
-        out.append(Roadblock(e, pd(e.at), last, e.next, e.owner, info["silent_days"]))
+        out.append(Roadblock(e, e.at, last.isoformat(), e.next, e.owner, info["silent_days"]))
     return out
 
 
@@ -359,16 +378,20 @@ def entry_glyph(project: ProjectFx, e: Entry, today: date) -> str:
 
 
 def entry_tail(project: ProjectFx, e: Entry, today: date) -> str:
+    """The tail reads the I-G2-1 `Roadblock` of an open roadblock (its `next` an
+    ISO string, parsed with the total `parse_iso`); a resolved roadblock, and an
+    open one whose `next` is None or unreadable, has only its owner."""
     if e.kind != "roadblock":
         return ""
-    info = roadblock_info(project, e, today)
-    owner = f"@{flatten(e.owner)}" if e.owner else "sin responsable"
+    rb = next((r for r in open_roadblocks(project, today) if r.entry.id == e.id), None)
+    handle = rb.owner if rb is not None else e.owner
+    owner = f"@{flatten(handle)}" if handle else "sin responsable"
     tail = f" · {owner}"
-    if info["open"]:
-        if info["silent_days"] is not None:
-            tail += f" · NO FOLLOW-UP · {info['silent_days']}d"
-        elif info["next"]:
-            tail += f" · next {mon_d(info['next'])}"
+    if rb is not None:
+        if rb.silent_days is not None:
+            tail += f" · NO FOLLOW-UP · {rb.silent_days}d"
+        elif (nxt := models.parse_iso(rb.next)) is not None:
+            tail += f" · next {mon_d_date(nxt)}"
     return tail
 
 
@@ -396,6 +419,13 @@ def log_rule(width: int) -> str:
     return head + "─" * (width - views.vis(head))
 
 
+def paint(line: str, width: int) -> str:
+    """A frame line as painted: the plain (already clipped) text made literal
+    markup with `views._literal`, padded with `views._pad` to `width`, read back
+    through the one Text seam `views.to_text`."""
+    return views.to_text([views._pad(views._literal(line), width)], 1, width).plain
+
+
 def log_block(rows: list[str], width: int) -> list[str]:
     if not rows:
         return []
@@ -411,10 +441,12 @@ PROJECT_ROWS = [entry_plain(PORTAL, e, TODAY) for e in sorted_entries(PORTAL)]
 ENTRY_VIEWS = {}
 for w in WIDTHS:
     clipped = [views.clip(r, w) for r in PROJECT_ROWS]
-    block = log_block(clipped, w)
+    block = [paint(line, w) for line in log_block(clipped, w)]
     ENTRY_VIEWS[str(w)] = {
         "rows": clipped,
         "block": block,
+        "block_cells": [views.vis(line) for line in block],
+        "every_line_is_width": all(views.vis(line) == w for line in block),
         "rule": log_rule(w),
         "elision": block[-1] if len(clipped) > PRESENT_ENTRY_MAX else None,
     }
@@ -444,10 +476,13 @@ VIEW3 = {}
 for w in WIDTHS:
     tw = w - views.PRESENT_RAIL_W - 1 if w >= views.PRESENT_RAIL_MIN else w
     rows = view3_rows(SMALL_BOARD, tw)
+    block = [paint(line, tw) for line in log_block(rows, tw)]
     VIEW3[str(w)] = {
         "timeline_width": tw,
         "rows": rows,
-        "block": log_block(rows, tw),
+        "block": block,
+        "block_cells": [views.vis(line) for line in block],
+        "every_line_is_width": all(views.vis(line) == tw for line in block),
         "rule": log_rule(tw),
     }
 
@@ -491,6 +526,46 @@ MARKUP = {
     "rich_escaped": __import__("rich.markup", fromlist=["escape"]).escape(flatten(HOSTILE_TEXT)),
     "raw_script_in_escaped": "<script>" in report._e(_hostile_deck),
     "raw_bracket_in_escaped": "<b>" in report._e(_hostile_deck),
+    "row_painted_118": paint(views.clip(_hostile_row, 118), 118),
+    "row_painted_118_equals_padded_clip": paint(views.clip(_hostile_row, 118), 118)
+    == views.clip(_hostile_row, 118) + " " * (118 - views.vis(views.clip(_hostile_row, 118))),
+}
+
+# backslashes: `\[`, `\\` and a trailing `\` (a stage name ending in one), painted
+# through `_literal` (the house rule) against bare `rich.markup.escape` (E3-G4-6)
+from rich.markup import escape as _rich_escape                # noqa: E402
+BS_TEXT = "C:\\[tmp] x\\\\y fin\\"
+_bs_stages = tuple(s if s.id != "s3" else s._replace(name="QA\\") for s in PORTAL.stages)
+_bs_project = ProjectFx("bp", "Portal Acme", _bs_stages, (
+    E("bp-e1", "s3", "note", "2026-12-09", BS_TEXT),
+))
+_bs_row = entry_plain(_bs_project, _bs_project.entries[0], TODAY)
+
+
+def _painted_with(builder, line: str, width: int) -> str:
+    return views.to_text([views._pad(builder(line), width)], 1, width).plain
+
+
+_BS_WIDTHS = range(12, views.vis(_bs_row) + 6)
+_lit_ok, _esc_bad = [], []
+for _w in _BS_WIDTHS:
+    _cl = views.clip(_bs_row, _w)
+    _want = _cl + " " * (_w - views.vis(_cl))
+    if _painted_with(views._literal, _cl, _w) == _want:
+        _lit_ok.append(_w)
+    if _painted_with(_rich_escape, _cl, _w) != _want:
+        _esc_bad.append(_w)
+MARKUP["backslash"] = {
+    "text": BS_TEXT,
+    "stage": "QA\\",
+    "row_plain": _bs_row,
+    "row_cells": views.vis(_bs_row),
+    "widths": [min(_BS_WIDTHS), max(_BS_WIDTHS)],
+    "widths_count": len(_BS_WIDTHS),
+    "literal_exact_count": len(_lit_ok),
+    "escape_misprinted_widths": _esc_bad,
+    "painted_at_row_cells": _painted_with(views._literal, _bs_row, views.vis(_bs_row)),
+    "escape_painted_at_row_cells": _painted_with(_rich_escape, _bs_row, views.vis(_bs_row)),
 }
 
 CONTROL_TEXT = "Fix\r\nbug\x07\tnow"
@@ -595,6 +670,89 @@ for view in ("gantt", "split", "all"):
             "ends_keys": text.plain.endswith("  ? keys"),
         }
 
+# the narrow-hint re-baseline (tests/test_present_narrow.py, E3-G4-4): the first
+# width each wording is CHOSEN at, per view and hidden count, measured over
+# widths 1-140 like TC-1904; the test's own convention is max(36, first - 8)
+# (`  ? keys` takes 8 cells off the room), `esc` dropped when another wording
+# also starts at 36. Self-check: the same measure over the SHIPPED
+# `PresentScreen._keys_hint` reproduces the test's THRESHOLDS literal.
+from taskboard.app import PresentScreen                                    # noqa: E402
+
+_HELP_CELLS = views.vis("  ? keys")
+
+
+def _first_chosen(hint_fn, view: str, hidden: int, wordings: dict) -> dict:
+    first = {}
+    for w in range(PRESENT_MIN_WIDTH, 141):
+        tail = f" · u {hidden} hidden" if hidden else ""
+        plain = hint_fn(view, w, hidden).plain
+        chosen = None
+        for tier in ("long", "middle", "short", "compact"):
+            if plain == wordings[tier] + tail + "  ? keys":
+                chosen = tier
+                break
+        if chosen is None:
+            chosen = "esc"
+        first.setdefault(chosen, w)
+    table = {t: max(PRESENT_MIN_WIDTH, f - _HELP_CELLS) if t != "esc" else f
+             for t, f in first.items()}
+    if "esc" in table and any(v == table["esc"] for t, v in table.items() if t != "esc"):
+        del table["esc"]
+    return dict(sorted(table.items(), key=lambda kv: kv[1]))
+
+
+_N2, _N1 = "1 gantt  2 split  3 all  ", "1 gantt 2 split 3 all "
+
+
+def _wordings_from(rows) -> dict:
+    tiers = ("long", "middle", "short", "compact", "esc")
+    return {t: (_N2 if gap == "  " else _N1) + keys for t, (gap, keys) in zip(tiers, rows)}
+
+
+def _shipped_hint(view: str, w: int, hidden: int) -> Text:
+    fake = types.SimpleNamespace(_view=("gantt", "split", "all").index(view),
+                                 _all=lambda: view == "all")
+    return PresentScreen._keys_hint(fake, w, hidden, w - 2)
+
+
+def _incg4_rows(view: str):
+    split = view == "split"
+    return (("  ", ("pgdn notes · " if split else "")
+             + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave"),
+            ("  ", ("pgdn · " if split else "")
+             + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc"),
+            (" ", ("pgdn · " if split else "") + "⇥ · ←→ · ␣ hide · a all · e entries · x export · esc"),
+            (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ e x esc"),
+            (" ", "esc"))
+
+
+def _shipped_rows(view: str):
+    split = view == "split"
+    return (("  ", ("pgdn notes · " if split else "")
+             + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"),
+            ("  ", ("pgdn · " if split else "")
+             + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc"),
+            (" ", ("pgdn · " if split else "") + "⇥ · ←→ · ␣ hide · a all · x export · esc"),
+            (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ x esc"),
+            (" ", "esc"))
+
+
+_narrow_src = (ROOT / "tests" / "test_present_narrow.py").read_text(encoding="utf-8")
+_THRESH_LIT = next(ast.literal_eval(n.value) for n in ast.parse(_narrow_src).body
+                   if isinstance(n, ast.Assign)
+                   and any(getattr(t, "id", None) == "THRESHOLDS" for t in n.targets))
+_shipped_table = {(v, h): _first_chosen(_shipped_hint, v, h, _wordings_from(_shipped_rows(v)))
+                  for v in ("gantt", "split") for h in (0, 1, 3, 10)}
+assert _shipped_table == _THRESH_LIT, ("shipped measure != test literal", _shipped_table)
+_incg4_table = {(v, h): _first_chosen(lambda vv, ww, hh: keys_hint(vv, ww, hh), v, h,
+                                      _wordings_from(_incg4_rows(v)))
+                for v in ("gantt", "split") for h in (0, 1, 3, 10)}
+HINTS["narrow_rebaseline"] = {
+    "self_check_shipped_equals_test_literal": _shipped_table == _THRESH_LIT,
+    "wordings": {v: _wordings_from(_incg4_rows(v)) for v in ("gantt", "split")},
+    "thresholds": {f"{v},{h}": t for (v, h), t in _incg4_table.items()},
+}
+
 # ---- the key seat ----------------------------------------------------------- #
 BOUND = set()
 for _row in keymap.PRESENT_KEYS:
@@ -609,6 +767,134 @@ KEYS = {
          "binds": [list(b) for b in row.binds]}
         for row in keymap.PRESENT_KEYS
     ],
+}
+
+# ---- the no-write read of another board (E3-G4-1, E3-G4-10, E3-G4-14) ------- #
+def read_board_quiet(path) -> tuple:
+    """The notice's reader: one `read_text`, the load door's `clean_strings`
+    over `json.loads`, projects through `Project.from_dict`; never `Board.load`
+    or `peek_board`, so nothing is ever written. FileNotFoundError is `file
+    missing`; any other OSError, a decode/type/recursion error or a non-object
+    is `file unreadable`."""
+    p = Path(path)
+    try:
+        raw = models.clean_strings(json.loads(p.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        return None, "file missing"
+    except (OSError, ValueError, TypeError, RecursionError):
+        return None, "file unreadable"
+    if not isinstance(raw, dict):
+        return None, "file unreadable"
+    stored = raw.get("projects")
+    projects = []
+    for d in stored if isinstance(stored, list) else []:
+        if isinstance(d, dict):
+            try:
+                projects.append(models.Project.from_dict(d))
+            except Exception:           # an unreadable project holds no readable entry
+                pass
+    return models.Board(projects, [], p), ""
+
+
+def _nest(depth: int, leaf, kind: str):
+    v = leaf
+    for _ in range(depth):
+        v = {"x": v} if kind == "dict" else [v]
+    return v
+
+
+def _files(folder: Path) -> list[str]:
+    return sorted(q.name for q in folder.iterdir())
+
+
+_probe = Path(tempfile.mkdtemp(prefix="incg4-readonly-"))
+_quiet, _shipped = _probe / "quiet", _probe / "shipped"
+_quiet.mkdir()
+_shipped.mkdir()
+_good_project = {"id": "p-portal", "name": "Portal Acme",
+                 "entries": [{"id": "e4", "kind": "roadblock", "at": "2026-12-09",
+                              "text": "El proveedor no entrega la API de pagos"}]}
+_deep1000 = {"projects": [], "tasks": [], "extra_deep": _nest(1000, "x", "dict")}
+_deep40 = {"projects": [dict(_good_project, deep=_nest(40, "x", "list"))], "tasks": []}
+for folder in (_quiet, _shipped):
+    (folder / "deep1000.json").write_text(json.dumps(_deep1000), encoding="utf-8")
+    (folder / "deep40.json").write_text(json.dumps(_deep40), encoding="utf-8")
+    (folder / "calidad.json").write_text("{ not json", encoding="utf-8")
+    (folder / "array.json").write_text("[1, 2]", encoding="utf-8")
+_locked = _quiet / "locked"
+_locked.mkdir()
+(_locked / "board.json").write_text(json.dumps({"projects": [], "tasks": []}), encoding="utf-8")
+_before = _files(_quiet)
+_states = {}
+for name in ("deep1000.json", "deep40.json", "calidad.json", "array.json", "legal.json"):
+    board, state = read_board_quiet(_quiet / name)
+    _states[name] = state
+_deep40_board, _ = read_board_quiet(_quiet / "deep40.json")
+os.chmod(_locked, 0)
+try:
+    _locked_state = read_board_quiet(_locked / "board.json")[1]
+    _locked_exists = (_locked / "board.json").exists()
+finally:
+    os.chmod(_locked, 0o700)
+_after = _files(_quiet)
+_shipped_before = _files(_shipped)
+_peeked = boards.peek_board(_shipped / "deep1000.json")
+_shipped_after = _files(_shipped)
+READONLY = {
+    "states": _states,
+    "deep40_projects": [pr.name for pr in _deep40_board.projects],
+    "deep40_entries_kept": len(_deep40_board.projects[0].extra.get("entries", [])),
+    "locked_state": _locked_state,
+    "locked_path_exists_says": _locked_exists,
+    "files_before": _before,
+    "files_after": _after,
+    "new_files": sorted(set(_after) - set(_before)),
+    "shipped_peek_board": {
+        "file_unreadable": bool(_peeked.load_report.get("file_unreadable")),
+        "files_before": _shipped_before,
+        "files_after": _shipped_after,
+        "new_files": sorted(set(_shipped_after) - set(_shipped_before)),
+    },
+}
+shutil.rmtree(_probe, ignore_errors=True)
+
+# ---- the notice with only bad boards (E3-G4-11) ------------------------------ #
+_only_bad = notice_source(tuple(lane for lane in LANES if lane[3] is None), TODAY)
+ONLY_BAD = {"rows": _only_bad["rows"], "bad": _only_bad["bad"],
+            "count": len(_only_bad["rows"]), "shows": len(_only_bad["rows"]) > 0}
+
+# ---- the tail's next date (E3-G4-7) ------------------------------------------ #
+NEXTLESS = ProjectFx("nx", "Portal Acme", PORTAL.stages, (
+    E("nx-e1", "s3", "roadblock", "2026-12-16", "Falta el certificado SSL", "luis", None),
+))
+_e6 = next(e for e in PORTAL.entries if e.id == "e6")
+_rb6 = next(r for r in open_roadblocks(PORTAL, TODAY) if r.entry.id == "e6")
+NEXTBAD = ProjectFx("nb", "Portal Acme", PORTAL.stages, (
+    E("nb-e1", "s3", "roadblock", "2026-12-16", "Falta el certificado SSL", "luis", "2026-13-45"),
+))
+try:
+    _bad_tail, _bad_raised = entry_tail(NEXTBAD, NEXTBAD.entries[0], TODAY), None
+except Exception as exc:                       # the threshold says it never raises
+    _bad_tail, _bad_raised = None, type(exc).__name__
+try:                                           # the NC: treat the ISO text as a date
+    mon_d_date(_rb6.next)
+    _as_date_raises = None
+except Exception as exc:
+    _as_date_raises = type(exc).__name__
+TAILS = {
+    "roadblock_next_type": type(_rb6.next).__name__,
+    "roadblock_opened_type": type(_rb6.opened).__name__,
+    "roadblock_last_note_type": type(_rb6.last_note).__name__,
+    "next_date": {"entry": "e6", "next": _rb6.next,
+                  "tail": entry_tail(PORTAL, _e6, TODAY)},
+    "next_none": {"entry": "nx-e1",
+                  "next": open_roadblocks(NEXTLESS, TODAY)[0].next,
+                  "tail": entry_tail(NEXTLESS, NEXTLESS.entries[0], TODAY)},
+    "next_bad": {"entry": "nb-e1",
+                 "next": open_roadblocks(NEXTBAD, TODAY)[0].next,
+                 "tail": _bad_tail,
+                 "raised": _bad_raised},
+    "nc_as_date_raises": _as_date_raises,
 }
 
 # ---- timestamps and widths used in the text --------------------------------- #
@@ -638,6 +924,8 @@ OUT = {
         "title_one": notice_title(1),
         "unreadable": {"unreadable": "Calidad: file unreadable",
                        "missing": "Legal: file missing"},
+        "only_bad": ONLY_BAD,
+        "readonly": READONLY,
     },
     "entries": {
         "max_rows": PRESENT_ENTRY_MAX,
@@ -651,6 +939,7 @@ OUT = {
                    "followup": "•"},
         "owner_none": "sin responsable",
         "no_follow_up": "NO FOLLOW-UP",
+        "tails": TAILS,
         "sample_rows": {
             "note": PROJECT_ROWS[0],
             "roadblock_resolved": PROJECT_ROWS[1],

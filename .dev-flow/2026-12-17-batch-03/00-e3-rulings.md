@@ -49,3 +49,25 @@ Four MiniMax-M4 reviewers ran in parallel, one per increment. The reviews are in
   - Today it writes a `.corrupt` backup beside a board that is already corrupt.
   - This is pre-existing and protective, but it is a write.
   - It is recorded for the batch end and the backlog, so it is not lost.
+
+## R-E3-5. Tasks with no stage in the stage gantt (incG3's corrector found that R-E1-2's `>` cannot be reached)
+
+- When a project with stages holds tasks that have no stage, incG3 draws them in a group
+  `no stage`, after the project's stages, with the same row grammar as a stage's tasks.
+- `>` on such a task puts it in the project's first stage. `<` refuses.
+- A project with no stages draws as today. The byte-identical requirement for a board without
+  stages stands.
+
+## R-E3-6. Test-case ids renumbered (E3 found an overlap)
+
+- incG1 ran past its TC block (6301–6340) into incG2's (6341–6380). incG1's TC-6341 to TC-6353 are
+  renumbered to TC-6501 to TC-6513 before E4. No test exists yet.
+- incG3's new cases use TC-6480 to TC-6491, which overlap nothing.
+
+## R-E3-7. Accepted from the correctors
+
+- incG3 grows to 58 requirements. That is above the 25–45 guide and under the cap of 80. The
+  splits came from making every requirement have one `shall`.
+- incG4's Roadblock dates are ISO strings read through `parse_iso`, matching the I-G2-1 amendment.
+- The incG2 seam, `E` on another board's row in a lens, places nothing for now. It is listed for
+  E4 as an addendum. The lens refuses edit keys on another board's rows anyway.

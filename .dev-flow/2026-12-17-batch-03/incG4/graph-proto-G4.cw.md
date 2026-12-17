@@ -5,11 +5,15 @@ follow-up notice and the presentation entries block / `e`/`E` toggle / HTML deck
 TODAY Thursday 2026-12-17. Every computed value quoted below (notice lines, titles, toast widths,
 LOG block rows, timeline width, glyphs, tails, deck rows and escaped items, markup/control/wide
 rows, hint rows, key sets) is in `incG4/examples/examples.json`, produced by
-`examples/compute_examples.py` (re-run after R-E1-3; hash unchanged). Shared interfaces are read
+`examples/compute_examples.py` (re-run after R-E1-3; re-run after the E3 corrections of
+`e3-corrections.md`: padded frame lines, `Roadblock` dates as ISO strings, `_literal` painting, the
+no-write read probe and the narrow-hint re-baseline). Shared interfaces are read
 exactly as amended: I-G1-1 with `Stage(id, name, start, end, state, closed)` and
 `project_stages(project)`, I-G2-1 with `project_entries(project)` and
 `open_roadblocks(project, today)` returning `Roadblock(entry, opened, last_note, next, owner,
-silent_days)`, and I-G3-1's view scope. No shared interface change is proposed.
+silent_days)` (`opened`/`last_note` ISO strings, `next` an ISO string or None, as amended under
+R-E3-1 for E3-G2-7), and I-G3-1's view scope. No shared interface change is
+proposed; incG4 reads neither `Task.stage` nor `stage_sel` (R-E3-2, R-E3-3).
 
 ## Nodes
 
@@ -21,6 +25,26 @@ func: CHANGED: also sets `self._followup_noticed = False`, the session-only flag
 module: taskboard/app.py
 examples: (AT-5731) a fresh TaskboardApp on Fixture G → `_followup_noticed` `False`
 examples: (AT-5731) after the first board start on Fixture G → `_followup_noticed` `True`, warning title `2 roadblocks without follow-up`
+
+read_board_quiet
+req: HLR-5733, HLR-5738, LLR-5733.1, LLR-5733.2, LLR-5733.3, LLR-5738.5
+in: Path path
+out: tuple(Board? board, str state)
+func: NEW pure no-write read (R-E3-4): one `Path.read_text`, `models.clean_strings(json.loads(...))`, each stored project object through `Project.from_dict` into an unsaved `Board(projects, [], path)`; `FileNotFoundError` → `(None, "file missing")`; any other `OSError` (`PermissionError` included), a decode/type/recursion error or a non-object → `(None, "file unreadable")`; never calls `Board.load` or `peek_board`, so it seeds, saves, quarantines and creates nothing
+module: taskboard/app.py
+examples: (TC-6460) a valid-JSON board nested 1,000 objects deep → `(None, "file unreadable")`; the folder's files before and after are the same, `notice.readonly.new_files` `[]` (the shipped `peek_board` on the same file writes `deep1000.json.corrupt`)
+examples: (TC-6427) a missing `legal.json` → `(None, "file missing")`, no file created
+examples: (TC-6429) `{ not json` and `[1, 2]` → `(None, "file unreadable")`
+examples: (TC-6465) a board in a mode-000 folder → `(None, "file unreadable")` while `Path.exists()` says `False`
+examples: (TC-6452) a project holding a list nested 40 deep beside one entry → the board with `Portal Acme` and its 1 entry, state `""`
+
+notice_lanes
+req: HLR-5733, LLR-5733.1, LLR-5733.2, LLR-5733.3
+in: TaskboardApp app
+out: list[tuple[str, str, Board?, str]] lanes
+func: NEW: the notice's lanes in `board_lanes`' order — every active registry entry in registry order (the open board as the app holds it, every other one through `read_board_quiet`), then an unlisted `--open` board last; `board_lanes`/`peek_board` stay as shipped for the agenda `A`, the list `N` and the lens
+module: taskboard/app.py
+examples: (TC-6427) Fixture G on disk → lanes Desarrollo (open board), Comercial, Operación, then `Calidad` `file unreadable` and `Legal` `file missing`; every board file and `boards.json` byte-identical, no file created
 
 followup_notice_lines
 req: HLR-5732, HLR-5733, HLR-5738, LLR-5731.1, LLR-5732.1, LLR-5732.2, LLR-5732.3, LLR-5733.2, LLR-5733.3, LLR-5733.4, LLR-5733.5, LLR-5738.3, LLR-5738.4, LLR-5738.5
@@ -41,12 +65,14 @@ TaskboardApp._notify_followups
 req: HLR-5731, HLR-5733, HLR-5739, LLR-5731.1, LLR-5731.3, LLR-5733.1, LLR-5733.2, LLR-5733.3, LLR-5739.3
 in: TaskboardApp self
 out: None
-func: NEW: returns at once when `_followup_noticed` is true; sets it true; builds lanes with `board_lanes(self)` (open board as held, other active boards read-only through `peek_board`, missing/unreadable as states), calls `followup_notice_lines(lanes, date.today(), self.size.width)`, and calls `notify(title, message, severity="warning", timeout=60, markup=False)` only when count > 0; writes no board file
+func: NEW: returns at once when `_followup_noticed` is true; sets it true; builds lanes with `notice_lanes(self)` (open board as held, other active boards through the no-write `read_board_quiet`, never `board_lanes`/`peek_board`; missing/unreadable as states), calls `followup_notice_lines(lanes, date.today(), self.size.width)`, and calls `notify(title, message, severity="warning", timeout=60, markup=False)` only when count > 0; writes no board file
 module: taskboard/app.py
 examples: (AT-5731) Fixture G at 196 columns and count `2` → one warning Toast titled `2 roadblocks without follow-up`, timeout 60, markup off
 examples: (AT-5731) a second call after the first evaluation → no Toast (`_followup_noticed` already `True`)
 examples: (AT-5731) a board with no silent roadblock → count `0`, no follow-up Toast
 examples: (TC-6427) Fixture G with Legal missing → lanes name `Legal: file missing` read-only, no Legal file created, every board file and `boards.json` byte-identical
+examples: (TC-6460) an active board nested 1,000 deep → message line `<name>: file unreadable`, no `.corrupt` sidecar or other file in any board folder
+examples: (TC-6464) only the unreadable Calidad and missing Legal boards, no silent roadblock → count `0`, no Toast, nothing written
 
 TaskboardApp._open_board
 req: HLR-5731, HLR-5739, LLR-5731.1, LLR-5731.2, LLR-5731.3, LLR-5739.3
@@ -54,7 +80,7 @@ in: TaskboardApp self; bool at_mount = False
 out: bool ok
 func: CHANGED: after `_offer_milestones()` and before `_started_board =`, calls `_notify_followups()` once when this start begins and `BoardsHome` is not on the screen stack; never while the home is pushed; the shipped start steps stay
 module: taskboard/app.py
-examples: (AT-5731) Fixture G with 3 active boards at start → the home is pushed, no Toast titled `2 roadblocks without follow-up` exists before `enter` and no other board file is opened; after `enter` the notice shows once
+examples: (AT-5731) Fixture G with 3 active boards at start → the home is pushed, no Toast titled `2 roadblocks without follow-up` exists before `enter` and `_notify_followups`/`notice_lanes` are not called (the home's own `peek_board` card reads are shipped); after `enter` the notice shows once
 examples: (AT-5731) leaving the home, switching `B` to Comercial, then Operación, then Desarrollo → exactly one follow-up Toast in the session
 examples: (AT-5731) a start on a board with no silent roadblock → no follow-up Toast, shipped start flow unchanged
 examples: (AT-5731) `B` later in the session → the notice is not shown again
@@ -72,11 +98,20 @@ PresentScreen.action_entries
 req: HLR-5734, HLR-5736, HLR-5739, LLR-5734.1, LLR-5734.2, LLR-5736.2, LLR-5739.2
 in: PresentScreen self
 out: None
-func: NEW: no-op below `PRESENT_MIN_WIDTH` (36); toggles `_entries`, resets `_scroll = 0`, repaints `_frame_text`; writes no board field and adds no cursor stop
+func: NEW: no-op below `PRESENT_MIN_WIDTH` (36); toggles `_entries`, resets `_scroll = 0`, repaints through the shipped `_paint()` (which updates `#present-frame` with `_frame_text` and `#present-hint`); writes no board field and adds no cursor stop
 module: taskboard/app.py
 examples: (AT-5734) Fixture G at 118×30 view 1: `e` hides the LOG block, `e` shows `entries.views.118.block` again, `E` hides and `E` shows; board file bytes unchanged
 examples: (AT-5734) at 30 columns `e` → frame stays the narrow `widen to 36+ columns`, nothing changes
+examples: (TC-6432) view 2 with the notes scrolled down (`_scroll` > 0), `e` → `_scroll` `0`, the painted frame starts at the notes' top
 examples: (AT-5734) cursor on `Pasarela de pagos` in view 1 and on `Portal Acme` in view 3 → cursor ids unchanged across the toggle, `↑`/`↓` move only between task/project stops, board bytes unchanged
+
+PresentScreen._paint
+req: HLR-5734, LLR-5734.1
+in: PresentScreen self
+out: None
+func: UNCHANGED (shipped, `app.py:319`): the screen's one repaint — updates `#present-frame` with `_frame_text()` and `#present-hint` with the hint row; `action_entries` ends with it as `action_hide` does
+module: taskboard/app.py
+examples: (TC-6432) after `action_entries` on Fixture G view 1 at 118×30 → `#present-frame` shows the frame without the LOG block and the hint row is repainted
 
 PresentScreen._render_all
 req: HLR-5735, HLR-5736, LLR-5735.2, LLR-5735.4, LLR-5736.1
@@ -100,13 +135,14 @@ PresentScreen._keys_hint
 req: HLR-5734, HLR-5739, LLR-5734.4, LLR-5739.3
 in: PresentScreen self; int w; int hidden; int room
 out: Text hint
-func: CHANGED: wordings insert `· e entries` after `a show all` / `a all` and `e` in the compact wording (`⇥ ←→ ␣ e x esc`, `⇥ ←→ ↑↓ ␣ K J enter a e x esc`); keeps the first-fits rule in display cells, the `  ? keys` tail, chip precedence and `esc leave` below 36 columns
+func: CHANGED: wordings insert `· e entries` after `a show all` / `a all` and `e` in the compact wording (`⇥ ←→ ␣ e x esc`, `⇥ ←→ ↑↓ ␣ K J enter a e x esc`); keeps the first-fits rule in display cells, the `  ? keys` tail, chip precedence and `esc leave` below 36 columns; the pinned `tests/test_present_narrow.py` WORDINGS/THRESHOLDS are re-baselined to `hints.narrow_rebaseline`
 module: taskboard/app.py
 examples: (AT-5734) gantt at 118 → plain `1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave  ? keys`, ends `  ? keys`
 examples: (AT-5734) split at 118 → plain `1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc  ? keys`
 examples: (AT-5734) all at 118 → plain `1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · e entries · x · esc  ? keys`
 examples: (AT-5734) gantt at 80 → plain `1 gantt 2 split 3 all ⇥ ←→ ␣ e x esc  ? keys`
 examples: (AT-5734) at 30 columns → plain `esc leave`
+examples: (TC-1904 re-baseline) gantt with 0 hidden → first widths `hints.narrow_rebaseline.thresholds["gantt,0"]` (`compact` 38, `short` 76, `middle` 92, `long` 103), measured as the shipped table was (`self_check_shipped_equals_test_literal` true)
 
 PresentScreen.action_export
 req: HLR-5737, LLR-5737.1, LLR-5737.2, LLR-5737.3, LLR-5737.4
@@ -124,12 +160,12 @@ keymap.PRESENT_KEYS
 req: HLR-5734, HLR-5739, LLR-5734.3, LLR-5734.5, LLR-5739.1, LLR-5739.2
 in: none
 out: tuple[PresentKey, ...] keys
-func: CHANGED: adds one `PresentKey` row with binds `(("e", "entries"), ("E", "entries"))`, show `e E`, label `show / hide the entries`, group `CURATE`, view `None`; feeds `present_bindings()` / `PresentScreen.BINDINGS` (all priority) and the `?` window; every existing row stays
+func: CHANGED: adds one `PresentKey` row with binds `(("e", "entries"), ("E", "entries"))`, show `e E`, label `show / hide the entries`, group `CURATE`, view `None`; feeds `present_bindings()` / `PresentScreen.BINDINGS` (all priority) and the `?` window; every existing row stays; the TC-4926 oracle `tests/milestone_row_present_base.json` (`bindings`, `keys_lines`) is re-baselined with the row
 module: taskboard/keymap.py
 examples: (AT-5734) `?` window in gantt, split and all → the row `  e E       show / hide the entries` in `CURATE`, live every view, beside every row of `keys.present_key_rows_before`
 examples: (TC-6436) the seat → `keys.new` `["e","E"]`, `keys.free` `["e","E"]`, all 28 `keys.bound_before` keys still bound, and `present_bindings()` gains `("e", "entries")` and `("E", "entries")` all priority
 examples: (AT-5739) Windows Terminal delivery → `e` yields `events.Key("e", "e")` and `E` yields `events.Key("E", "E")`, matching the seat with no modifier; `e` is the letter fallback
-examples: (AT-5739) no new app-level binding, key-bar text or existing presentation key changes
+examples: (AT-5739) no new app-level binding or key-bar token and no existing presentation key changes, relative to the merged incG1–incG3 tree (incG2's `E`, incG3's `<`/`>` are theirs)
 
 views.present_entry_glyph
 req: HLR-5735, HLR-5738, LLR-5735.3, LLR-5738.5
@@ -144,35 +180,38 @@ views.present_entry_tail
 req: HLR-5735, HLR-5738, LLR-5735.3, LLR-5738.3, LLR-5738.4
 in: Project project; Entry entry; date today
 out: str tail
-func: NEW pure plain tail: non-roadblock `""`; roadblock ` · <owner text>` (`@<handle>` or `sin responsable`) then ` · NO FOLLOW-UP · <N>d` when open and `silent_days` is not None, else ` · next <Mon D>` when open and `next` is set; board strings flattened; `<Mon D>` from `views.GRID_MONTHS`
+func: NEW pure plain tail: non-roadblock `""`; roadblock ` · <owner text>` (`@<handle>` or `sin responsable`) then, for an open roadblock read through `open_roadblocks`, ` · NO FOLLOW-UP · <N>d` when `silent_days` is not None, else ` · next <Mon D>` when `Roadblock.next` (an ISO `str | None`, I-G2-1 amended) parses through the shipped total `parse_iso`, formatted from that date through `views.GRID_MONTHS`; a `next` that is None or unparsable adds nothing and never raises; board strings flattened
 module: taskboard/views.py
 examples: (TC-6439) silent roadblock `e4` → ` · @maria · NO FOLLOW-UP · 2d`
 examples: (AT-5735) open roadblock `e6` next 2026-12-18 → ` · @luis · next Dec 18`
 examples: (TC-6439) roadblock `o-e2` with owner null → ` · sin responsable`
 examples: (TC-6439) resolved roadblock `e3` → ` · @ana`; note `e1`, follow-up `e3f1`, resolved `e3r` → `""`
+examples: (TC-6463) open roadblock `nx-e1` whose `Roadblock.next` is None → ` · @luis` (`entries.tails.next_none`); `e6` with `Roadblock.next` `"2026-12-18"` → ` · @luis · next Dec 18`; `nb-e1` with `Roadblock.next` `"2026-13-45"` → ` · @luis`, nothing raised (`entries.tails.next_bad`)
 
 views.present_entry_row
-req: HLR-5735, HLR-5738, LLR-5735.3, LLR-5735.5, LLR-5736.1, LLR-5738.2, LLR-5738.3, LLR-5738.4
+req: HLR-5735, HLR-5738, LLR-5735.3, LLR-5735.5, LLR-5735.6, LLR-5736.1, LLR-5738.2, LLR-5738.3, LLR-5738.4
 in: Project project; Entry entry; date today; int width; bool project_suffix = False
 out: str row
-func: NEW pure frame row markup: `  <Mon D>  <glyph> <text> · <stage>` + optional ` · <project>` + `<tail>`; every board string flattened (`strip_controls` + whitespace), stage name from I-G1-1 `project_stages(project)` else `no stage`, plain line clipped with `views.clip` (glyph boundary, `…` last) then Rich-escaped for the views seat; `NO FOLLOW-UP · <N>d` wrapped reverse `over`; `project_suffix` keyword-only
+func: NEW pure frame row markup: `  <Mon D>  <glyph> <text> · <stage>` + optional ` · <project>` + `<tail>`; every board string flattened (`strip_controls` + whitespace), stage name from I-G1-1 `project_stages(project)` else `no stage`, plain line clipped with `views.clip` (glyph boundary, `…` last), then made literal markup with `views._literal` (never bare `rich.markup.escape`), the whole `NO FOLLOW-UP · <N>d` token wrapped reverse `over` only when the clip leaves it whole (no partial style), and padded with `views._pad` to exactly `width`; `project_suffix` keyword-only
 module: taskboard/views.py
-examples: (AT-5735) Portal Acme `e1` at width 118 → plain `  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento`
+examples: (AT-5735) Portal Acme `e1` at width 118 → plain `  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento` padded with spaces to 118 cells
 examples: (AT-5735) Portal Acme `e4` at width 118 → plain `  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d`
 examples: (AT-5735) Portal Acme `e4` at width 80 → plain `  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO …`
 examples: (AT-5735) Portal Acme `e6` → plain `  Dec 15  ▲ Ambiente de QA caído · Integración · @luis · next Dec 18`
 examples: (TC-6441) CJK note at width 80 → plain `  Dec 9  ● 修正支付网关的错误并通知供应商，确认每一笔退款到账后再关闭该事件 · I…` (80 cells, 48 codepoints, ends `…`); at 118 → 89 cells, no cut
 examples: (TC-6450) control text `Fix\r\nbug\x07\tnow` → plain `  Dec 9  ● Fix bug now · Integración`, no control byte
+examples: (TC-6462) backslash text `C:\[tmp] x\\y fin\` with stage `QA\` → painted exactly, padded, at every width 12–40 (`literal_exact_count` 29 of 29); bare `escape` misprints at `markup.backslash.escape_misprinted_widths`, at 35 painting `QA\\`
 examples: (TC-6449) hostile text → plain `  Dec 9  ▲ [b]Fix[/b] [@click=app.quit]now[/] <script>alert("x")</script> & "q" · Integración · @ma<script>ria · NO FOLLOW-UP · 2d` and at 118 clipped `  Dec 9  ▲ [b]Fix[/b] [@click=app.quit]now[/] <script>alert("x")</script> & "q" · Integración · @ma<script>ria · NO F…`, painted literally with no action and no MarkupError
 
 views.present_entries_block
-req: HLR-5735, HLR-5736, HLR-5738, LLR-5735.1, LLR-5735.2, LLR-5735.4, LLR-5735.5, LLR-5736.1, LLR-5738.2, LLR-5738.4, LLR-5738.5
+req: HLR-5735, HLR-5736, HLR-5738, LLR-5735.1, LLR-5735.2, LLR-5735.4, LLR-5735.5, LLR-5735.6, LLR-5736.1, LLR-5738.2, LLR-5738.4, LLR-5738.5
 in: Board board; tuple[str, ...] project_ids; date today; int width; bool project_suffix
 out: list[str] lines
-func: NEW pure: for `project_ids` in order reads I-G2-1 `project_entries(project)`, sorts each project's entries by `at` ascending (stored order on equal dates), builds `present_entry_row` lines; rule `── LOG · the entries on the same days ` padded with `─` to width (clipped when narrower); at most `PRESENT_ENTRY_MAX = 5` rows then `  … +<K> more entries` clipped; returns `[]` when the scope has no entries; `project_suffix` keyword-only
+func: NEW pure: for `project_ids` in order reads I-G2-1 `project_entries(project)`, sorts each project's entries by `at` ascending (stored order on equal dates), builds `present_entry_row` lines; rule `── LOG · the entries on the same days ` padded with `─` to width (clipped when narrower); at most `PRESENT_ENTRY_MAX = 5` rows then `  … +<K> more entries` clipped and padded with `views._pad`; every line exactly `width` cells (so `_present_finish`'s assertion holds); returns `[]` when the scope has no entries; `project_suffix` keyword-only
 module: taskboard/views.py
 examples: (AT-5735) Fixture G Portal Acme at width 118, project_ids `("p-portal",)`, project_suffix `False` → seven lines: rule starting `── LOG · the entries on the same days `, five rows of `entries.views.118.block` (`  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento` through `  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d`), then `  … +6 more entries`
 examples: (AT-5735) Fixture G Portal Acme at width 80 → block equals `entries.views.80.block` (the Dec 9 row ends `NO …`)
+examples: (TC-6461) every block at 196, 194, 118 and 80 → `entries.views.<w>.block_cells` all `<w>`; view 3 → `entries.view3.<w>.block_cells` all the timeline width (93 at 118)
 examples: (AT-5735) Fixture P view 3 at width 93, project_ids `("sp1","sp2")`, project_suffix `True` → `entries.view3.118.block`: Portal Acme rows then App móvil rows, with ` · Portal Acme` / ` · App móvil` suffixes
 examples: (AT-5735) Fixture P view 3 at width 80 → `entries.view3.80.block`
 examples: (AT-5736) a project with no entries or a hidden scope → `[]`, no rule, no row, no elision
@@ -190,13 +229,14 @@ examples: (TC-6450) control text `Fix\r\nbug\x07\tnow` → deck row holds `Fix b
 examples: (TC-6452) hostile stored entries → only valid entries yield rows, huge strings stay one plain row, no raise
 
 views.render_present
-req: HLR-5735, HLR-5736, LLR-5735.1, LLR-5735.4, LLR-5736.1, LLR-5736.2, LLR-5738.2
+req: HLR-5735, HLR-5736, LLR-5735.1, LLR-5735.4, LLR-5735.6, LLR-5736.1, LLR-5736.2, LLR-5738.2
 in: Board board; str? project_id; str? cursor_id; date today; int width; int height; str view = "gantt"; int scroll = 0; bool entries = True
 out: Text frame
 func: CHANGED: resolves the project (first-visible fallback as shipped); when `entries` and it has entries, inserts `present_entries_block(board, (proj.id,), today, width, project_suffix=False)` after the `─` separator and before the briefs/notes; hidden or no entries leaves the frame byte-identical to the shipped view; no cursor stop added
 module: taskboard/views.py
 examples: (AT-5735) Fixture G Portal Acme view gantt at 118×30, entries `True` → LOG block equals `entries.views.118.block` under the `─` separator
 examples: (AT-5736) Fixture G view gantt at 118×30, entries `False` → byte-identical to the shipped frame, no `── LOG`
+examples: (TC-6461) Fixture G views gantt and split with entries `True` at 196, 194, 118 and 80 → every frame line is the width; `_present_finish` raises no `AssertionError`
 examples: (AT-5736) a project with no entries, entries `True` → shipped frame, no `── LOG` and no reserved row
 examples: (TC-6442) views split and gantt with entries hidden at 118×30 → no `── LOG` line and no entry text
 
@@ -210,7 +250,7 @@ examples: (AT-5735) Fixture P two shown projects at 118×30 with the 5-line `ent
 examples: (AT-5736) entries hidden or absent → `entries_rows` `0`, shipped fold and stops unchanged
 
 views._all_timeline
-req: HLR-5735, HLR-5736, HLR-5738, LLR-5735.2, LLR-5735.4, LLR-5736.1, LLR-5736.2, LLR-5738.2
+req: HLR-5735, HLR-5736, HLR-5738, LLR-5735.2, LLR-5735.4, LLR-5735.6, LLR-5736.1, LLR-5736.2, LLR-5738.2
 in: Board board; int width; int height; date today; tuple? cur; frozenset folded; bool rail_focus; bool entries = True
 out: tuple(list lines, list stops, tuple? drawn)
 func: CHANGED: when `entries`, builds `present_entries_block(board, tuple(p.id for p in plan), today, width, project_suffix=True)` over every shown project in `present_order`, reserves its rows in `_all_layout`, and appends it after the last project row inside the timeline width (no rail); hidden or no entries unchanged
@@ -221,13 +261,14 @@ examples: (AT-5735) App móvil hidden → its rows are absent from the block
 examples: (AT-5736) entries `False` → no `── LOG`, shipped timeline rows
 
 views.render_present_all
-req: HLR-5735, HLR-5736, LLR-5735.2, LLR-5736.1
+req: HLR-5735, HLR-5736, LLR-5735.2, LLR-5735.6, LLR-5736.1
 in: Board board; tuple? cursor; date today; int width; int height; frozenset folded = frozenset(); bool rail_focus = False; bool entries = True
 out: PresentAll all
 func: CHANGED: passes `entries` to `_all_timeline`; at 100+ columns timeline width is `width - PRESENT_RAIL_W - 1` (93 at 118) and `timeline` is the frame without the rail; below 100 no rail; below 36 the narrow frame is unchanged
 module: taskboard/views.py
 examples: (AT-5735) Fixture P at 118×30, entries `True` → `timeline_w` `93`, `timeline` holds `entries.view3.118.block`, every block line present with no `+N more rows not shown` overwrite
 examples: (AT-5735) Fixture P at 80×24, entries `True` → timeline width `80`, block equals `entries.view3.80.block`
+examples: (TC-6461) Fixture P with entries `True` at 196, 194, 118 and 80 → every timeline line is the timeline width, `_present_finish` passes
 examples: (AT-5736) Fixture P with entries `False` → shipped PresentAll, no `── LOG`
 
 report_deck._entries
@@ -272,7 +313,7 @@ sequence:
 in: bool
 desc: presentation entries shown/hidden; True when a presentation opens, toggled by e/E, session-only, never written to the board
 sequence:
-  toggle: PresentScreen.__init__ → PresentScreen.action_entries wins → PresentScreen._frame_text
+  toggle: PresentScreen.__init__ → PresentScreen.action_entries wins → PresentScreen._paint
 
 [Data: Deck entries map]
 in: dict[str, list[str]]
@@ -285,13 +326,13 @@ sequence:
 desc: stages: models.project_stages(project) total -> tuple[Stage, ...]; Stage(id, name, start, end, state, closed); task_stage(project, task) -> str | None (R-E1-3)
 
 [Interface: I-G2-1]
-desc: entries: entries.project_entries(project) total -> tuple[Entry, ...]; Entry(id, stage, kind, at, text, owner, next, stakeholders, parent, task_id); entries.open_roadblocks(project, today) -> tuple[Roadblock, ...] with Roadblock(entry, opened, last_note, next, owner, silent_days) (R-E1-3)
+desc: entries: entries.project_entries(project) total -> tuple[Entry, ...]; Entry(id, stage, kind, at, text, owner, next, stakeholders, parent, task_id); entries.open_roadblocks(project, today) -> tuple[Roadblock, ...] with Roadblock(entry, opened: str, last_note: str, next: str | None, owner, silent_days), ISO dates (R-E1-3; R-E3-1 for E3-G2-7)
 
 [Interface: I-G3-1]
 desc: drawing scope from the app view state (open board, batch-5 lens or one focused project); views reads I-G1-1 and I-G2-1 only
 
 [I/O: Board files]
-desc: active board files; read read-only for the notice and deck proxy (board_lanes/peek_board, no seed, no save, no sidecar); the presentation entries toggle writes no board field
+desc: active board files; the notice reads every other active board through `read_board_quiet` (no seed, no save, no `.corrupt` sidecar, no file of any kind — never `peek_board`, which as shipped quarantines a deep-nesting valid-JSON board); the deck proxy reads only the open board; the presentation entries toggle writes no board field
 
 [Outside: key e]
 desc: printable letter e, case-preserved by Textual's Windows driver, bound to PresentScreen.action_entries
@@ -316,7 +357,9 @@ TaskboardApp.__init__ ──▶ [Data: TaskboardApp._followup_noticed]
 TaskboardApp._notify_followups ──▶ [Data: TaskboardApp._followup_noticed]
 TaskboardApp._open_board ──▶ TaskboardApp._notify_followups
 TaskboardApp._notify_followups ──▶ followup_notice_lines
-[I/O: Board files] ──▶ TaskboardApp._notify_followups
+TaskboardApp._notify_followups ──▶ notice_lanes
+notice_lanes ──▶ read_board_quiet
+[I/O: Board files] ──▶ read_board_quiet
 [Data: PresentScreen._entries] ──▶ PresentScreen.__init__
 PresentScreen.__init__ ──▶ [Data: PresentScreen._entries]
 PresentScreen.action_entries ──▶ [Data: PresentScreen._entries]
@@ -326,7 +369,8 @@ PresentScreen.action_entries ──▶ [Data: PresentScreen._entries]
 PresentScreen._frame_text ──▶ PresentScreen._render_all
 PresentScreen._frame_text ──▶ views.render_present
 PresentScreen._render_all ──▶ views.render_present_all
-PresentScreen.action_entries ──▶ PresentScreen._frame_text
+PresentScreen.action_entries ──▶ PresentScreen._paint
+PresentScreen._paint ──▶ PresentScreen._frame_text
 PresentScreen.action_export ──▶ views.present_entries_data
 PresentScreen.action_export ──▶ [Data: Deck entries map]
 [Data: Deck entries map] ──▶ report_deck.render
@@ -350,12 +394,12 @@ when: presentation open at 36+ columns
 
 > HLR-5731 → TaskboardApp.__init__, TaskboardApp._notify_followups, TaskboardApp._open_board
 > HLR-5732 → followup_notice_lines
-> HLR-5733 → followup_notice_lines, TaskboardApp._notify_followups
-> HLR-5734 → PresentScreen.__init__, PresentScreen.action_entries, PresentScreen._keys_hint, keymap.PRESENT_KEYS
+> HLR-5733 → followup_notice_lines, TaskboardApp._notify_followups, read_board_quiet, notice_lanes
+> HLR-5734 → PresentScreen.__init__, PresentScreen.action_entries, PresentScreen._paint, PresentScreen._keys_hint, keymap.PRESENT_KEYS
 > HLR-5735 → PresentScreen._render_all, PresentScreen._frame_text, views.present_entry_glyph, views.present_entry_tail, views.present_entry_row, views.present_entries_block, views.render_present, views._all_layout, views._all_timeline, views.render_present_all
 > HLR-5736 → PresentScreen.__init__, PresentScreen.action_entries, PresentScreen._render_all, PresentScreen._frame_text, views.present_entries_block, views.render_present, views._all_layout, views._all_timeline, views.render_present_all
 > HLR-5737 → PresentScreen.action_export, views.present_entries_data, report_deck._entries, report_deck._project_slide, report_deck.render
-> HLR-5738 → followup_notice_lines, views.present_entry_glyph, views.present_entry_tail, views.present_entry_row, views.present_entries_block, views.present_entries_data, views._all_timeline, report_deck._entries, report_deck._project_slide, report_deck.render
+> HLR-5738 → read_board_quiet, followup_notice_lines, views.present_entry_glyph, views.present_entry_tail, views.present_entry_row, views.present_entries_block, views.present_entries_data, views._all_timeline, report_deck._entries, report_deck._project_slide, report_deck.render
 > HLR-5739 → TaskboardApp._notify_followups, TaskboardApp._open_board, PresentScreen.action_entries, PresentScreen._keys_hint, keymap.PRESENT_KEYS
 > LLR-5731.1 → TaskboardApp.__init__, followup_notice_lines, TaskboardApp._notify_followups, TaskboardApp._open_board
 > LLR-5731.2 → TaskboardApp.__init__, TaskboardApp._open_board
@@ -363,12 +407,12 @@ when: presentation open at 36+ columns
 > LLR-5732.1 → followup_notice_lines
 > LLR-5732.2 → followup_notice_lines
 > LLR-5732.3 → followup_notice_lines
-> LLR-5733.1 → TaskboardApp._notify_followups
-> LLR-5733.2 → followup_notice_lines, TaskboardApp._notify_followups
-> LLR-5733.3 → followup_notice_lines, TaskboardApp._notify_followups
+> LLR-5733.1 → TaskboardApp._notify_followups, read_board_quiet, notice_lanes
+> LLR-5733.2 → followup_notice_lines, TaskboardApp._notify_followups, read_board_quiet, notice_lanes
+> LLR-5733.3 → followup_notice_lines, TaskboardApp._notify_followups, read_board_quiet, notice_lanes
 > LLR-5733.4 → followup_notice_lines
 > LLR-5733.5 → followup_notice_lines
-> LLR-5734.1 → PresentScreen.__init__, PresentScreen.action_entries
+> LLR-5734.1 → PresentScreen.__init__, PresentScreen.action_entries, PresentScreen._paint
 > LLR-5734.2 → PresentScreen.__init__, PresentScreen.action_entries
 > LLR-5734.3 → keymap.PRESENT_KEYS
 > LLR-5734.4 → PresentScreen._keys_hint
@@ -378,6 +422,7 @@ when: presentation open at 36+ columns
 > LLR-5735.3 → views.present_entry_glyph, views.present_entry_tail, views.present_entry_row
 > LLR-5735.4 → PresentScreen._render_all, PresentScreen._frame_text, views.present_entries_block, views.render_present, views._all_timeline
 > LLR-5735.5 → views.present_entry_row, views.present_entries_block
+> LLR-5735.6 → views.present_entry_row, views.present_entries_block, views.render_present, views._all_timeline, views.render_present_all
 > LLR-5736.1 → PresentScreen.__init__, PresentScreen._render_all, PresentScreen._frame_text, views.present_entry_row, views.present_entries_block, views.render_present, views._all_layout, views._all_timeline, views.render_present_all
 > LLR-5736.2 → PresentScreen.__init__, PresentScreen.action_entries, PresentScreen._frame_text, views.render_present, views._all_layout, views._all_timeline
 > LLR-5737.1 → PresentScreen.action_export, views.present_entries_data, report_deck._entries, report_deck._project_slide, report_deck.render
@@ -388,7 +433,7 @@ when: presentation open at 36+ columns
 > LLR-5738.2 → views.present_entry_row, views.present_entries_block, views.render_present, views._all_timeline
 > LLR-5738.3 → followup_notice_lines, views.present_entry_tail, views.present_entry_row, views.present_entries_data
 > LLR-5738.4 → followup_notice_lines, views.present_entry_tail, views.present_entry_row, views.present_entries_block
-> LLR-5738.5 → followup_notice_lines, views.present_entry_glyph, views.present_entries_block, views.present_entries_data
+> LLR-5738.5 → read_board_quiet, followup_notice_lines, views.present_entry_glyph, views.present_entries_block, views.present_entries_data
 > LLR-5739.1 → keymap.PRESENT_KEYS
 > LLR-5739.2 → keymap.PRESENT_KEYS, PresentScreen.action_entries
 > LLR-5739.3 → TaskboardApp._notify_followups, TaskboardApp._open_board, PresentScreen._keys_hint

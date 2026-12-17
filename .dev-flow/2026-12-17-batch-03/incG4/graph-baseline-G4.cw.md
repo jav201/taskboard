@@ -2,8 +2,9 @@
 
 The current code in incG4's slice, before incG1–incG3 land: the start path that will carry the
 follow-up notice, the presentation screen and view renderers, the presentation key seat, and the
-HTML deck renderer. Supporting seats the new code builds on (`board_lanes`, `present_deck_boards`,
-`strip_controls`, `vis`, `clip`, `_e`) are included. TODAY Thursday 2026-12-17.
+HTML deck renderer. Supporting seats the new code builds on (`board_lanes`, `peek_board`,
+`present_deck_boards`, `strip_controls`, `vis`, `clip`, `_e`, `PresentScreen._paint`) are
+included. E3 (`e3-corrections.md`): `peek_board` as shipped is not write-free (E3-G4-1). TODAY Thursday 2026-12-17.
 
 ## Nodes
 
@@ -27,9 +28,18 @@ board_lanes
 req: LLR-5733.1, LLR-5733.2, LLR-5733.3
 in: TaskboardApp app
 out: tuple(list lanes, list ids)
-func: every active board as `(name, colour, board | None, state)` in registry order, the open board as the app holds it, others read once through `peek_board` (no seed, no save, no sidecar), states `file missing` / `file unreadable`, the unlisted `--open` board last
+func: every active board as `(name, colour, board | None, state)` in registry order, the open board as the app holds it, others read once through `peek_board` (no seed, no save — but `peek_board` → `Board.load` writes a `<board>.corrupt` sidecar beside a valid-JSON board nested deeper than `clean_strings` follows), states `file missing` (by `Path.exists()`, which also says False for a permission-denied path) / `file unreadable`, the unlisted `--open` board last; what the agenda `A`, the list `N` and the lens read — the notice uses its own no-write lanes instead (R-E3-4)
 module: taskboard/app.py
 examples: (TC-6427) Fixture G with Legal missing → the last lane reads `Legal` state `file missing`, and no Legal board file is created
+examples: (TC-6465) a board in a mode-000 folder → `Path.exists()` `False`, so the lane reads `file missing`, not `file unreadable` (`notice.readonly.locked_path_exists_says`)
+
+peek_board
+req: LLR-5733.1
+in: Path path
+out: Board board
+func: the shipped peek (`boards.py:614`): an empty unsaved board when the path does not exist; a `file_unreadable` board when the text does not parse to a JSON object; otherwise `Board.load(path)`, whose `clean_strings` raises `RecursionError` on a deep-nesting valid-JSON board and then QUARANTINES it — `_quarantine_corrupt_file` copies it to `<board>.corrupt`; a write the start notice must not make (R-E3-4; recorded for the batch end and the backlog, unchanged here)
+module: taskboard/boards.py
+examples: (TC-6460) a valid-JSON board nested 1,000 objects deep → `load_report["file_unreadable"]` `True` and the folder gains `deep1000.json.corrupt` (`notice.readonly.shipped_peek_board.new_files`)
 
 PresentScreen.__init__
 req: HLR-5734, HLR-5736
@@ -38,6 +48,14 @@ out: None
 func: stores the board, project, cursor, today, `_view = 0`, `_scroll = 0`, `_all_cur = None`, `_folded = set()` and `_rail = False`; no `_entries` state today
 module: taskboard/app.py
 examples: (AT-5734) a fresh PresentScreen on Fixture G's Portal Acme → `_view` `0`, `_scroll` `0`, no `_entries` attribute
+
+PresentScreen._paint
+req: HLR-5734
+in: PresentScreen self
+out: None
+func: the shipped repaint (`app.py:319`): resolves view 3's drawn cursor, then updates `#present-frame` with `_frame_text()` and `#present-hint` with the hint row; `action_hide` ends with it
+module: taskboard/app.py
+examples: (AT-5734) `␣` on Fixture G view 1 at 118×30 → `action_hide` toggles the task and `_paint()` repaints the frame and the hint
 
 PresentScreen._render_all
 req: HLR-5735
@@ -174,7 +192,7 @@ examples: (AT-5737) `d` from `report_html.extract` on Fixture G view 1 → the p
 ## Entities
 
 [I/O: Board files]
-desc: each active board's JSON file, read once read-only for the notice and the deck proxy (`board_lanes`/`peek_board`, no seed, no save, no sidecar); the presentation writes only its shipped `show_in_present` flags and order through `board.save()`
+desc: each active board's JSON file, read by the agenda, the list and the lens through `board_lanes`/`peek_board` (no seed, no save, but a `.corrupt` sidecar beside a deep-nesting valid-JSON board); the presentation writes only its shipped `show_in_present` flags and order through `board.save()`
 
 [Data: PresentScreen._view]
 in: int
@@ -195,4 +213,7 @@ views._all_layout ──▶ views.vis
 views._all_timeline ──▶ views.clip
 PresentScreen._keys_hint ──▶ views.vis
 [I/O: Board files] ──▶ board_lanes
+board_lanes ──▶ peek_board
+[I/O: Board files] ──▶ peek_board
+PresentScreen._paint ──▶ PresentScreen._frame_text
 [Data: PresentScreen._view] ──▶ PresentScreen._frame_text

@@ -16,6 +16,8 @@ JSON this script writes, never typed by hand.
 from __future__ import annotations
 
 import atexit
+import contextlib
+import copy
 import json
 import os
 import shutil
@@ -687,22 +689,316 @@ for name in ("project", "lens_acme", "all", "retro"):
                 info[st["id"]] = {"start_cell": a, "end_cell": b, "overrun_cells": over}
         stage_cells[name][str(w)] = info
 
+# ---- E3 corrections (00-e3-rulings.md R-E3-3; E3-G3-1, -2, -3, -5, -6, -7, -9, -12) ---------
+# R-E3-3: `TaskboardApp.stage_sel` is ("stage", project_id, stage_id) | ("task", task_id) |
+# ("entry", project_id, entry_id) | None -- no board id, no project form. The ids are the ids
+# of the board in scope: batch 5's LensBoard prefixes another board's project and task ids
+# with `<registry entry id>:` (ref-batch5/taskboard/lens.py compose) and shares the project's
+# stages and entries (copy.copy), so stage and entry ids stay as stored.  `retro` is reached in
+# the real app through `* every board` and then F on Campaña Q4, so it is a lens scope too.
+LENS_SCOPES = ("lens_acme", "all", "retro")
+
+
+def sel_of(name: str, key):
+    """The prototype's board-qualified key -> the R-E3-3 `stage_sel` form (None: not selectable)."""
+    def lid(bid: str, iid: str) -> str:
+        return iid if (name not in LENS_SCOPES or bid == app.board_id) else f"{bid}:{iid}"
+    kind = key[0]
+    if kind == "stage":
+        return ["stage", lid(key[1], key[2]), key[3]]
+    if kind == "task":
+        return ["task", lid(key[1], key[2])]
+    if kind == "entry":
+        return ["entry", lid(key[1], key[2]), key[3]]
+    return None                      # a project span row is drawn but is not selectable
+
+
+@contextlib.contextmanager
+def task_filter(query):
+    """The `/` search on the stage gantt (E3-G3-2): only the TASK rows are filtered, by the
+    shipped `views.matches`; scope, axis, stages, LOG and lower half stay unfiltered."""
+    if not query:
+        yield
+        return
+    q = query.lower()
+    orig = va.stage_tasks
+
+    def filt(board, p, sid):
+        return [t for t in orig(board, p, sid) if views.matches(t, board, q)]
+    va.stage_tasks = filt
+    try:
+        yield
+    finally:
+        va.stage_tasks = orig
+
+
+def layout(name: str, w: int, h: int, sel=None, query=None) -> dict:
+    """The stage frame's geometry: the chosen fold, the drawn gantt rows and the row ->
+    selection map that `views.stage_gantt` returns (R-E3-3).  With a query the frame is drawn
+    `h - 2` rows tall and every row index shifts by the two search-bar rows (shipped rule)."""
+    _scs, active, finished, single, retro = parts(name)
+    app.sel = sel
+    hh = h - 2 if query else h
+    shift = 2 if query else 0
+    lw, cw, fw = views.gantt_columns(w)
+    ax = cm.axis_for(active, fw)
+    log = va._log_rows(app, active, ax, lw, cw, w)
+    opens = [(sc, e) for sc in active for e in cm.entries_of(sc.p) if cm.is_open(e)]
+    opens.sort(key=lambda x: (cm.follow_state(x[1])[0] != "silent", -cm.follow_state(x[1])[1]))
+    if retro:
+        sc0 = active[0]
+        facts_n = len(cm.retro_facts(sc0.board, sc0.p))
+        blocks = [(sc0, e) for e in cm.entries_of(sc0.p) if cm.is_block(e)]
+        low = 1 + facts_n + len(blocks)
+        if hh >= 45:
+            es = sorted(cm.entries_of(sc0.p), key=lambda e: e["date"])
+            low += 2 + len(es) + sum(len(e.get("follow", [])) for e in es) \
+                + sum(1 for e in es if e.get("resolved"))
+    else:
+        low = 1 + max(1, len(opens)) + 1
+        if hh >= 45:
+            low += 1 + len(va._thread(app, active, w))
+        low += len(finished)
+    if query:
+        q = query.lower()
+        row_active = [sc for sc in active
+                      if any(views.matches(t, sc.board, q) for st in cm.stages_of(sc.p)
+                             for t in cm.stage_tasks(sc.board, sc.p, st["id"]))]
+    else:
+        row_active = active
+    room = hh - (3 + 1 + (1 + len(log))) - low
+    chosen, rows, keys = 4, [], []
+    with task_filter(query):
+        for fold in (0, 1, 2, 3, 4):
+            keys = []
+            rows = va._gantt_rows(app, row_active, ax, lw, cw, w, fold, keys)
+            if len(rows) <= room:
+                chosen = fold
+                break
+    spare = room - len(rows)
+    gap1 = 1 if spare >= 1 else 0
+    gap2 = 1 if spare >= 2 else 0
+    geo = []
+    for i, k in enumerate(keys):
+        s = sel_of(name, k)
+        if s is not None:
+            geo.append([shift + 3 + i, s])
+    lower = shift + 3 + len(rows) + gap1 + 1 + len(log) + gap2
+    if retro:
+        first = lower + 1 + facts_n
+        geo += [[first + i, sel_of(name, ("entry", sc.bid, sc.p.id, e["id"]))]
+                for i, (sc, e) in enumerate(blocks)]
+    else:
+        geo += [[lower + 1 + i, sel_of(name, ("entry", sc.bid, sc.p.id, e["id"]))]
+                for i, (sc, e) in enumerate(opens)]
+    app.sel = None
+    return {"chosen": chosen, "rows": [plain(r).rstrip() for r in rows], "row_count": len(rows),
+            "log_rows": len(log), "roadblock_rows": 0 if retro else len(opens),
+            "frame_height": hh, "stage_rows": geo}
+
+
+# the row -> selection map and the selectable-row counts (R-E3-3: no project form)
 key_counts: dict = {}
+stage_rows: dict = {}
 for name in ("project", "board", "lens_acme", "all", "retro"):
     key_counts[name] = {}
+    stage_rows[name] = {}
     for size, (w, h, _sh) in SIZES.items():
-        _scs, active, _finished, _single, retro = parts(name)
-        app.sel = None
-        lw, cw, fw = views.gantt_columns(w)
-        ax = cm.axis_for(active, fw)
-        fold = folds[name][size]["chosen"]
-        keys: list = []
-        va._gantt_rows(app, active, ax, lw, cw, w, fold, keys)
-        if retro:
-            keys += [e["id"] for e in cm.entries_of(active[0].p) if cm.is_block(e)]
-        else:
-            keys += [e["id"] for sc in active for e in cm.entries_of(sc.p) if cm.is_open(e)]
-        key_counts[name][size] = len(keys)
+        lay = layout(name, w, h)
+        assert lay["chosen"] == folds[name][size]["chosen"], (name, size, lay["chosen"])
+        key_counts[name][size] = len(lay["stage_rows"])
+        stage_rows[name][size] = lay["stage_rows"]
+
+
+def _keys(name: str, size: str) -> list:
+    return [k for _r, k in stage_rows[name][size]]
+
+
+def _heal(name: str, size: str, sel: list):
+    """LLR-5729.1's heal: a drawn key stays; a task -> its stage row when drawn; a stage (or a
+    task whose stage row is hidden) -> the first drawn stage row of its project; else None."""
+    keys = _keys(name, size)
+    if sel in keys:
+        return sel
+    if sel[0] == "task":
+        for sc in parts(name)[1]:
+            t = sc.board.task_by_id(sel[1].split(":")[-1])
+            if t is not None and t.project_id == sc.p.id:
+                cand = sel_of(name, ("stage", sc.bid, sc.p.id, t.extra.get("stage")))
+                if cand in keys:
+                    return cand
+                sel = cand
+                break
+    if sel[0] == "stage":
+        return next((k for k in keys if k[0] == "stage" and k[1] == sel[1]), None)
+    return None
+
+
+def _pick(name: str, size: str, kind: str, last_id: str):
+    return next(k for k in _keys(name, size) if k[0] == kind and k[-1] == last_id)
+
+
+_retro_first_block = next(e["id"] for e in cm.entries_of(parts("retro")[1][0].p) if cm.is_block(e))
+selection = {
+    "forms": ["stage", "task", "entry"],
+    "walk_project_196x62_first4": _keys("project", "196x62")[:4],
+    # `E` on the stage gantt opens incG2's strip on `stage_sel` as it stands (R-E3-3)
+    "e_targets": {
+        "stage_s3": _pick("project", "196x62", "stage", "s3"),
+        "open_e4": _pick("project", "196x62", "entry", "e4"),
+        "lens_task_t_mesa": _pick("lens_acme", "196x62", "task", "ops:t-mesa"),
+        "lens_stage_o2": _pick("lens_acme", "196x62", "stage", "o2"),
+        "lens_entry_o_e2": _pick("lens_acme", "196x62", "entry", "o-e2"),
+        "closed_retro": _pick("retro", "196x62", "entry", _retro_first_block),
+    },
+    "heal": {
+        "task_t_pagos_80x24": _heal("project", "80x24", ["task", "t-pagos"]),
+        "stage_s1_all_194x29_fold4": _heal("all", "194x29", ["stage", "p-portal", "s1"]),
+        "entry_gone": _heal("project", "196x62", ["entry", "p-portal", "e3"]),
+    },
+}
+
+# `/` search (E3-G3-2): the scope is the unfiltered board; only task rows (and the row of a
+# project with no matching task) are filtered; the frame is two rows shorter
+search: dict = {}
+for name in ("project", "board"):
+    lay = layout(name, 196, SIZES["196x62"][1], query="sso")
+    q = "sso"
+    total = len(app.board.visible_tasks(False))
+    hits = len([t for t in app.board.visible_tasks(False) if views.matches(t, app.board, q)])
+    search[name] = {"query": q, "rows": lay["rows"], "row_count": lay["row_count"],
+                    "chosen": lay["chosen"], "frame_height": lay["frame_height"],
+                    "log_rows": lay["log_rows"], "roadblock_rows": lay["roadblock_rows"],
+                    "first_selectable_row": lay["stage_rows"][0] if lay["stage_rows"] else None,
+                    "hits": hits, "total": total}
+lay = layout("project", 196, SIZES["196x62"][1], query="zzqx")
+search["no_match"] = {"query": "zzqx", "row_count": lay["row_count"], "log_rows": lay["log_rows"],
+                      "roadblock_rows": lay["roadblock_rows"],
+                      "selectable": len(lay["stage_rows"])}
+
+# `_literal_cell` (E3-G3-9): models.strip_controls, tab/newline as one space, `views.fit` on the
+# PLAIN text, then the shipped `views._literal` -- never rich.markup.escape
+from rich.markup import escape as _escape  # noqa: E402
+from taskboard import models as _models  # noqa: E402
+
+
+def literal_cell(text: str, width: int) -> str:
+    clean = _models.strip_controls(text).replace("\t", " ").replace("\n", " ")
+    return views._literal(views.fit(clean, width))
+
+
+def painted(markup: str, width: int) -> str:
+    return views.to_text([markup], 1, width).plain.rstrip()
+
+
+def tail_backslashes(s: str) -> int:
+    return len(s) - len(s.rstrip("\\"))
+
+
+HOSTILE = "[Ops] «[b]x[/b]» \\"
+# the prototype's trap: `seg(fit(...).rstrip())` escapes AFTER the cut and the strip, so a
+# trailing backslash reaches `rich.markup.escape` and paints twice; `views._literal` paints it once
+_lit_tight = painted(views._literal(views.fit(HOSTILE, 40).rstrip()), 40)
+_esc_tight = painted(_escape(views.fit(HOSTILE, 40).rstrip()), 40)
+literal = {
+    "hostile": HOSTILE,
+    "painted_40": painted(literal_cell(HOSTILE, 40), 40),
+    "painted_literal_stripped_40": _lit_tight,
+    "painted_escape_stripped_40": _esc_tight,
+    "trailing_backslashes_literal": tail_backslashes(_lit_tight),
+    "trailing_backslashes_escape": tail_backslashes(_esc_tight),
+    "controls_in": "Mesa\x07 de\x1b[31m ayuda\tAcme\nOps",
+    "controls_painted_40": painted(literal_cell("Mesa\x07 de\x1b[31m ayuda\tAcme\nOps", 40), 40),
+    "long_400_cut_40": painted(literal_cell("a" * 400, 40), 40),
+}
+
+# hostile sizes (E3-G3-12): a roadblock holding 999 follow-ups (1,000 entries, incG2's
+# ENTRIES_MAX) for THREAD, and a finished project holding 500 resolved roadblocks (500 + 500
+# resolution entries = 1,000) for the RETRO rows and THE LOG, READ BACK
+THREAD_FOLLOW_MAX = 8
+RETRO_ROWS_MAX = 20
+READ_BACK_MAX = 60
+
+
+def more_line(k: int) -> str:
+    return f"   … +{k} more"
+
+
+set_scope("project")
+_hs = parts("project")[1][0]
+_e4 = next(e for e in cm.entries_of(_hs.p) if e["id"] == "e4")
+_h_rb = copy.deepcopy(_e4)
+_h_rb["follow"] = [{"date": _e4["follow"][0]["date"], "text": f"seguimiento {i + 1}"}
+                   for i in range(999)]
+_hp = copy.copy(_hs.p)
+_hp.extra = dict(_hs.p.extra)
+_hp.extra["entries"] = [_h_rb]
+_hsc = cm.Scoped(_hs.bid, _hs.bname, _hs.bcolour, _hs.board, _hp)
+_thread_full = [plain(x).rstrip() for x in va._thread(app, [_hsc], 196)]
+_nf = len(_h_rb["follow"])
+_k = max(0, _nf - THREAD_FOLLOW_MAX)
+_thread_cut = (_thread_full[:2] + ([more_line(_k)] if _k else [])
+               + _thread_full[2 + _k:])
+set_scope("retro")
+_rs = parts("retro")[1][0]
+_q2 = next(e for e in cm.entries_of(_rs.p) if cm.is_block(e))
+_many = []
+for i in range(500):
+    b = copy.deepcopy(_q2)
+    b["id"] = f"h{i + 1}"
+    b["text"] = f"bloqueo {i + 1}"
+    b["follow"] = []
+    _many.append(b)
+_rp = copy.copy(_rs.p)
+_rp.extra = dict(_rs.p.extra)
+_rp.extra["entries"] = _many
+_rsc = cm.Scoped(_rs.bid, _rs.bname, _rs.bcolour, _rs.board, _rp)
+_retro_rows_full = [block_row_plain(_rsc, e, 194, owner_w=8, retro=True) for e in _many]
+_read_back_full = []
+for e in sorted(_many, key=lambda e: e["date"]):
+    st = cm.stage_by_id(_rp, e.get("stage"))
+    _read_back_full.append(("   " + views.fit(cm.wmd(cm.pd(e["date"])), 11) + " ▲ " + e["text"]
+                            + "  · " + st["name"]).rstrip())
+    if e.get("resolved"):
+        r = e["resolved"]
+        _read_back_full.append(("   " + views.fit(cm.wmd(cm.pd(r["date"])), 11)
+                                + "   ✓ " + r["text"]).rstrip())
+
+
+def capped(lines: list, cap: int) -> list:
+    return lines if len(lines) <= cap else lines[:cap] + [more_line(len(lines) - cap)]
+
+
+caps = {
+    "thread_follow_max": THREAD_FOLLOW_MAX,
+    "retro_rows_max": RETRO_ROWS_MAX,
+    "read_back_max": READ_BACK_MAX,
+    "thread": {"entries": 1 + _nf, "followups": _nf, "lines_uncapped": len(_thread_full),
+               "lines": len(_thread_cut), "more": more_line(_k), "more_at": 2,
+               "first_kept": _thread_cut[3], "last_followup": _thread_cut[2 + THREAD_FOLLOW_MAX]},
+    "retro": {"entries": 2 * len(_many), "roadblocks": len(_many),
+              "rows_uncapped": len(_retro_rows_full),
+              "rows": len(capped(_retro_rows_full, RETRO_ROWS_MAX)),
+              "rows_more": capped(_retro_rows_full, RETRO_ROWS_MAX)[-1],
+              "read_back_uncapped": len(_read_back_full),
+              "read_back": len(capped(_read_back_full, READ_BACK_MAX)),
+              "read_back_more": capped(_read_back_full, READ_BACK_MAX)[-1]},
+    "fixture_unchanged": {"thread_e4": len(threads["project"]["196x62"]["sel_none"]),
+                          "read_back": len(retro_log_back), "retro_rows": len(retro_blocks)},
+}
+set_scope("project")
+
+# the stage move's undo entry, save failure and refusal outside the stage gantt
+# (E3-G3-3, -5, -6; R-E3-2: the move writes the `Task.stage` FIELD)
+stage_move["undo_entry"] = {
+    "back_from_s3": {"task_id": "t-pagos", "fields": {"stage": stage_move["back_from_s3"]["from"]}},
+    "from_none": {"task_id": "t-carga", "fields": {"stage": stage_move["from_none"]["forward"]["from"]}},
+}
+stage_move["save_failure"] = {
+    "reason": str(PermissionError(13, "Permission denied")),
+    "message": f"Could not save the board: {PermissionError(13, 'Permission denied')}",
+}
+stage_move["no_stages"] = {"message": "This task's project has no stages."}
 
 out = {
     "today": TODAY.isoformat(),
@@ -725,6 +1021,11 @@ out = {
     "stage_info": stage_info,
     "stage_cells": stage_cells,
     "key_counts": key_counts,
+    "stage_rows": stage_rows,
+    "selection": selection,
+    "search": search,
+    "literal": literal,
+    "caps": caps,
     "retro_log_back_count": len(retro_log_back),
     "overrun": overrun,
     "retro": retro_info,

@@ -156,6 +156,64 @@
     "unreadable": {
       "unreadable": "Calidad: file unreadable",
       "missing": "Legal: file missing"
+    },
+    "only_bad": {
+      "rows": [],
+      "bad": [
+        "Calidad: file unreadable",
+        "Legal: file missing"
+      ],
+      "count": 0,
+      "shows": false
+    },
+    "readonly": {
+      "states": {
+        "deep1000.json": "file unreadable",
+        "deep40.json": "",
+        "calidad.json": "file unreadable",
+        "array.json": "file unreadable",
+        "legal.json": "file missing"
+      },
+      "deep40_projects": [
+        "Portal Acme"
+      ],
+      "deep40_entries_kept": 1,
+      "locked_state": "file unreadable",
+      "locked_path_exists_says": false,
+      "files_before": [
+        "array.json",
+        "calidad.json",
+        "deep1000.json",
+        "deep40.json",
+        "locked"
+      ],
+      "files_after": [
+        "array.json",
+        "calidad.json",
+        "deep1000.json",
+        "deep40.json",
+        "locked"
+      ],
+      "new_files": [],
+      "shipped_peek_board": {
+        "file_unreadable": true,
+        "files_before": [
+          "array.json",
+          "calidad.json",
+          "deep1000.json",
+          "deep40.json"
+        ],
+        "files_after": [
+          "array.json",
+          "calidad.json",
+          "deep1000.json",
+          "deep1000.json.corrupt",
+          "deep40.json"
+        ],
+        "new_files": [
+          "deep1000.json.corrupt"
+        ]
+      }
     }
   },
   "entries": {
@@ -191,15 +249,25 @@
         ],
         "block": [
           "── LOG · the entries on the same days ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento",
-          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana",
-          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño",
-          "  Dec 8  ✓ Aprobados con cambios · Diseño",
-          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d",
-          "  … +6 more entries"
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento                                                                                                                                      ",
+          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana                                                                                                                                              ",
+          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño                                                                                                                                      ",
+          "  Dec 8  ✓ Aprobados con cambios · Diseño                                                                                                                                                           ",
+          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       ",
+          "  … +6 more entries                                                                                                                                                                                 "
         ],
+        "block_cells": [
+          196,
+          196,
+          196,
+          196,
+          196,
+          196,
+          196
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-        "elision": "  … +6 more entries"
+        "elision": "  … +6 more entries                                                                                                                                                                                 "
       },
       "194": {
         "rows": [
@@ -217,15 +285,25 @@
         ],
         "block": [
           "── LOG · the entries on the same days ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento",
-          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana",
-          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño",
-          "  Dec 8  ✓ Aprobados con cambios · Diseño",
-          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d",
-          "  … +6 more entries"
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento                                                                                                                                    ",
+          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana                                                                                                                                            ",
+          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño                                                                                                                                    ",
+          "  Dec 8  ✓ Aprobados con cambios · Diseño                                                                                                                                                         ",
+          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     ",
+          "  … +6 more entries                                                                                                                                                                               "
         ],
+        "block_cells": [
+          194,
+          194,
+          194,
+          194,
+          194,
+          194,
+          194
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-        "elision": "  … +6 more entries"
+        "elision": "  … +6 more entries                                                                                                                                                                               "
       },
       "118": {
         "rows": [
@@ -243,15 +321,25 @@
         ],
         "block": [
           "── LOG · the entries on the same days ────────────────────────────────────────────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento",
-          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana",
-          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño",
-          "  Dec 8  ✓ Aprobados con cambios · Diseño",
-          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d",
-          "  … +6 more entries"
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento                                                        ",
+          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana                                                                ",
+          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño                                                        ",
+          "  Dec 8  ✓ Aprobados con cambios · Diseño                                                                             ",
+          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         ",
+          "  … +6 more entries                                                                                                   "
         ],
+        "block_cells": [
+          118,
+          118,
+          118,
+          118,
+          118,
+          118,
+          118
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ────────────────────────────────────────────────────────────────────────────────",
-        "elision": "  … +6 more entries"
+        "elision": "  … +6 more entries                                                                                                   "
       },
       "80": {
         "rows": [
@@ -269,15 +357,25 @@
         ],
         "block": [
           "── LOG · the entries on the same days ──────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento",
-          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana",
-          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño",
-          "  Dec 8  ✓ Aprobados con cambios · Diseño",
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento                  ",
+          "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana                          ",
+          "  Dec 4  • Llamada con Laura: cambios menores al menú · Diseño                  ",
+          "  Dec 8  ✓ Aprobados con cambios · Diseño                                       ",
           "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO …",
-          "  … +6 more entries"
+          "  … +6 more entries                                                             "
         ],
+        "block_cells": [
+          80,
+          80,
+          80,
+          80,
+          80,
+          80,
+          80
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ──────────────────────────────────────────",
-        "elision": "  … +6 more entries"
+        "elision": "  … +6 more entries                                                             "
       }
     },
     "view3": {
@@ -291,11 +389,19 @@
         ],
         "block": [
           "── LOG · the entries on the same days ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme",
-          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d",
-          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil",
-          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil"
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme                                                                                               ",
+          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d                                                                ",
+          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil                                                                                                        ",
+          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil                                                                                                                       "
         ],
+        "block_cells": [
+          171,
+          171,
+          171,
+          171,
+          171
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
       },
       "194": {
@@ -308,11 +414,19 @@
         ],
         "block": [
           "── LOG · the entries on the same days ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme",
-          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d",
-          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil",
-          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil"
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme                                                                                             ",
+          "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d                                                              ",
+          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil                                                                                                      ",
+          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil                                                                                                                     "
         ],
+        "block_cells": [
+          169,
+          169,
+          169,
+          169,
+          169
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
       },
       "118": {
@@ -325,11 +439,19 @@
         ],
         "block": [
           "── LOG · the entries on the same days ───────────────────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme",
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme                 ",
           "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO…",
-          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil",
-          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil"
+          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil                          ",
+          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil                                         "
         ],
+        "block_cells": [
+          93,
+          93,
+          93,
+          93,
+          93
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ───────────────────────────────────────────────────────"
       },
       "80": {
@@ -342,11 +464,19 @@
         ],
         "block": [
           "── LOG · the entries on the same days ──────────────────────────────────────────",
-          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme",
+          "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento · Portal Acme    ",
           "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme …",
-          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil",
-          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil"
+          "  Dec 3  ● Se eligió Flutter para las dos tiendas · MVP · App móvil             ",
+          "  Dec 10  ✓ Apple aprobó la cuenta · MVP · App móvil                            "
         ],
+        "block_cells": [
+          80,
+          80,
+          80,
+          80,
+          80
+        ],
+        "every_line_is_width": true,
         "rule": "── LOG · the entries on the same days ──────────────────────────────────────────"
       }
     },
@@ -361,6 +491,28 @@
     },
     "owner_none": "sin responsable",
     "no_follow_up": "NO FOLLOW-UP",
+    "tails": {
+      "roadblock_next_type": "str",
+      "roadblock_opened_type": "str",
+      "roadblock_last_note_type": "str",
+      "next_date": {
+        "entry": "e6",
+        "next": "2026-12-18",
+        "tail": " · @luis · next Dec 18"
+      },
+      "next_none": {
+        "entry": "nx-e1",
+        "next": null,
+        "tail": " · @luis"
+      },
+      "next_bad": {
+        "entry": "nb-e1",
+        "next": "2026-13-45",
+        "tail": " · @luis",
+        "raised": null
+      },
+      "nc_as_date_raises": "AttributeError"
+    },
     "sample_rows": {
       "note": "  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento",
       "roadblock_resolved": "  Dec 2  ✓ Acme no aprueba los mockups · Diseño · @ana",
@@ -414,7 +566,35 @@
     "deck_item": "<li class=\"entry\">Dec 9 · ▲ [b]Fix[/b] [@click=app.quit]now[/] &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;q&quot; · Integración · @ma&lt;script&gt;ria · NO FOLLOW-UP · 2d</li>",
     "rich_escaped": "\\[b]Fix\\[/b] \\[@click=app.quit]now\\[/] <script>alert(\"x\")</script> & \"q\"",
     "raw_script_in_escaped": false,
-    "raw_bracket_in_escaped": false
+    "raw_bracket_in_escaped": false,
+    "row_painted_118": "  Dec 9  ▲ [b]Fix[/b] [@click=app.quit]now[/] <script>alert(\"x\")</script> & \"q\" · Integración · @ma<script>ria · NO F…",
+    "row_painted_118_equals_padded_clip": true,
+    "backslash": {
+      "text": "C:\\[tmp] x\\\\y fin\\",
+      "stage": "QA\\",
+      "row_plain": "  Dec 9  ● C:\\[tmp] x\\\\y fin\\ · QA\\",
+      "row_cells": 35,
+      "widths": [
+        12,
+        40
+      ],
+      "widths_count": 29,
+      "literal_exact_count": 29,
+      "escape_misprinted_widths": [
+        16,
+        17,
+        18,
+        19,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ],
+      "painted_at_row_cells": "  Dec 9  ● C:\\[tmp] x\\\\y fin\\ · QA\\",
+      "escape_painted_at_row_cells": "  Dec 9  ● C:\\[tmp] x\\\\y fin\\ · QA\\\\"
+    }
   },
   "control": {
     "text": "'Fix\\r\\nbug\\x07\\tnow'",
@@ -514,6 +694,83 @@
         "plain": "1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a e x esc  ? keys",
         "cells": 59,
         "ends_keys": true
+      }
+    },
+    "narrow_rebaseline": {
+      "self_check_shipped_equals_test_literal": true,
+      "wordings": {
+        "gantt": {
+          "long": "1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave",
+          "middle": "1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc",
+          "short": "1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · e entries · x export · esc",
+          "compact": "1 gantt 2 split 3 all ⇥ ←→ ␣ e x esc",
+          "esc": "1 gantt 2 split 3 all esc"
+        },
+        "split": {
+          "long": "1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave",
+          "middle": "1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc",
+          "short": "1 gantt 2 split 3 all pgdn · ⇥ · ←→ · ␣ hide · a all · e entries · x export · esc",
+          "compact": "1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ e x esc",
+          "esc": "1 gantt 2 split 3 all esc"
+        }
+      },
+      "thresholds": {
+        "gantt,0": {
+          "esc": 36,
+          "compact": 38,
+          "short": 76,
+          "middle": 92,
+          "long": 103
+        },
+        "gantt,1": {
+          "esc": 36,
+          "compact": 51,
+          "short": 89,
+          "middle": 105,
+          "long": 116
+        },
+        "gantt,3": {
+          "esc": 36,
+          "compact": 51,
+          "short": 89,
+          "middle": 105,
+          "long": 116
+        },
+        "gantt,10": {
+          "esc": 36,
+          "compact": 52,
+          "short": 90,
+          "middle": 106,
+          "long": 117
+        },
+        "split,0": {
+          "esc": 36,
+          "compact": 43,
+          "short": 83,
+          "middle": 99,
+          "long": 116
+        },
+        "split,1": {
+          "esc": 36,
+          "compact": 56,
+          "short": 96,
+          "middle": 112,
+          "long": 129
+        },
+        "split,3": {
+          "esc": 36,
+          "compact": 56,
+          "short": 96,
+          "middle": 112,
+          "long": 129
+        },
+        "split,10": {
+          "esc": 36,
+          "compact": 57,
+          "short": 97,
+          "middle": 113,
+          "long": 130
+        }
       }
     }
   },
