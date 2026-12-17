@@ -519,7 +519,7 @@ async def test_TC_517_delete_is_judged_again_after_its_confirm(tmp_path):
         await pilot.press("4")
         await pilot.pause()
         app.selected_task_id = "to4"                  # nobody waits on it
-        await pilot.press("d")
+        await pilot.press("delete")
         await pilot.pause()
         assert len(app.screen_stack) == 2
         app.board.task_by_id("to5").depends_on.append("to4")   # arrives meanwhile
