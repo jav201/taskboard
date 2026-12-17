@@ -45,6 +45,7 @@ from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITI
                      is_open, link_candidates, link_conflicts, loopers_of,
                      open_dependents, project_archive_refusal, project_calendar,
                      grab_clipboard_image, grab_clipboard_text, parse_iso,
+                     parse_tag_field, project_tags, tag_use_label,
                      stash_clipboard_text,
                      resolve_city, save_pil_image, templates)
 from .boards import clean_name, move_plan, move_project, peek_board, slug
@@ -1601,12 +1602,18 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                 Binding("ctrl+e", "pick_emoji", "Emoji", priority=True),
                 *FORM_KEYS, *DATE_KEYS]
 
-    def __init__(self, project: Project | None = None, board_hint: str | None = None):
+    DEFAULT_CSS = """
+    #f-tags-label { width: 100%; height: auto; }
+    """
+
+    def __init__(self, project: Project | None = None, board_hint: str | None = None,
+                 tags_in_use=()):
         super().__init__()
         self.project = project
         # the caller-computed `calendar_names(board)` (R-E3-7, I-C3-2): the
         # `(board: …)` hint's names part, or `no national holidays` when none on.
         self.board_hint = board_hint or ""
+        self.tags_in_use = tags_in_use
 
     def compose(self) -> ComposeResult:
         p = self.project
@@ -1619,6 +1626,9 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                         + "  [dim]· ctrl+e emoji[/dim]", classes="modal-title")
             yield Label("Name")
             yield Input(value=(p.name if p else ""), placeholder="project name", id="f-name")
+            yield Label(Text(tag_use_label(self.tags_in_use)), id="f-tags-label")
+            yield Input(value=(", ".join(project_tags(p)) if p else ""),
+                        placeholder="acme, lanzamiento", id="f-tags")
             with Grid(classes="modal-grid"):
                 yield Label("Color")
                 yield Select([(Text(col), col) for col in PROJECT_COLORS],
@@ -1695,6 +1705,12 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
         if dates is None:      # a refused date: the dialog stays open, nothing saved
             return
         start_date, due_date = dates
+        tags_field = self.query_one("#f-tags", Input)
+        tags, notice = parse_tag_field(tags_field.value)
+        if notice is not None:
+            self.notify(notice, severity="warning", markup=False)
+            tags_field.focus()
+            return
         data = {
             "name": self._val("f-name") or "Untitled",
             "color": self._val("f-color"),
@@ -1704,6 +1720,7 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
             "due_date": due_date,
             "date_links": self._val("f-date-links"),
             "country": country_code(self._val("f-team")),   # the code, or None for Board
+            "tags": list(tags),
         }
         self.dismiss(data)
 
@@ -1794,8 +1811,10 @@ class ProjectPicker(ModalScreen[None]):
         proj = self._current()
         if proj is None:
             return
-        self.app.push_screen(ProjectModal(proj, board_hint=calendar_names(self.board)),
-                             lambda data, p=proj: self._on_edited(p, data))
+        self.app.push_screen(
+            ProjectModal(proj, board_hint=calendar_names(self.board),
+                         tags_in_use=self.app.tags_in_use(self.board)),
+            lambda data, p=proj: self._on_edited(p, data))
 
     def _on_edited(self, proj: Project, data: dict | None) -> None:
         if not data:
