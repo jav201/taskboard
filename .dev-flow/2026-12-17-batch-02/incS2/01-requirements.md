@@ -74,8 +74,9 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   actions, the capture view and presentation `a` meanings, and the mouse.
 - OS clipboard reads or writes; paste arrives only through Textual's Input events (bracketed
   paste or `ctrl+v`), and tests never touch the clipboard.
-- Changes to `taskboard/models.py`, `taskboard/keymap.py`, `taskboard/views.py` or
-  `taskboard/inbox.py` (outside incS2's three-file cap).
+- Changes to `taskboard/ribbon.py` (incS3's status line, I-S3-1; present in this
+  integrated worktree), `taskboard/models.py`, `taskboard/keymap.py`,
+  `taskboard/views.py` or `taskboard/inbox.py` (outside incS2's three-file cap).
 
 **Definitions.**
 - *The add strip*: the one-line docked input of kind `add` run by incS1's `WhenStrip` /

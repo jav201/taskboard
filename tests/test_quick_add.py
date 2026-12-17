@@ -175,6 +175,13 @@ def _notice(app, message: str):
     return matches[-1]
 
 
+def _status(app) -> str:
+    """incS3: main-screen outcomes live on the status line (I-S3-1)."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _spy_outcome(app):
     calls = []
     orig = app._outcome
@@ -773,8 +780,7 @@ async def test_TC_6156_LLR_5664_4_outcome_text(frozen, tmp_path):
             await pilot.pause()
             expected = ex("cases", line, "outcome")
             _assert_outcome(calls, expected, undo=True)
-            note = _notice(app, expected + " · u undo")
-            assert note.markup is False
+            assert _status(app) == expected + " · u undo"
     board = _board(tmp_path / "markup.json", with_tasks=False)
     app = _app(board)
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
@@ -786,10 +792,9 @@ async def test_TC_6156_LLR_5664_4_outcome_text(frozen, tmp_path):
         await pilot.pause()
         expected = ex("markup", "case", "outcome")
         _assert_outcome(calls, expected, undo=True)
-        note = _notice(app, expected + " · u undo")
-        assert note.markup is False
+        assert _status(app) == expected + " · u undo"
         assert ex("markup", "line").split()[0:2] == ["Call", "[red]"]
-        assert "[red]" in str(note.message)
+        assert "[red]" in _status(app)
 
 
 # =========================================================================== #
@@ -913,6 +918,33 @@ async def test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal(frozen, tmp
         assert len(list(app.query(mod.WhenStrip))) == 0
         assert app.screen.query_one("#f-project", Select).value == \
             ex("landing", "focused", "prefill", "project_value")
+
+
+async def test_LLR_2503_2_tab_modal_keeps_the_people_directory(frozen, tmp_path):
+    """LLR-2503.2 (amended): the prefilled TaskModal opened from the add strip's
+    `⇥` gets `self.people`, so `@` in its notes opens the mention picker."""
+    board = _board(tmp_path / "board.json", with_tasks=False)
+    app = _app(board)
+    app.people.add("Ana Ruiz", "ops")
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        strip, inp, echo_widget, mod = await _open_strip(pilot, app)
+        await _type(pilot, "Call the printer")
+        await pilot.press("tab")
+        await pilot.pause()
+        scr = app.screen
+        assert isinstance(scr, modals.TaskModal)
+        notes = scr.query_one("#f-notes", TextArea)
+        notes.focus()
+        notes.move_cursor(notes.document.end)
+        await pilot.pause()
+        for key in ("at", "a", "n"):
+            await pilot.press(key)
+        await pilot.pause(0.2)
+        drop = scr.query_one("#mdrop", modals.MentionDrop)
+        assert drop.display
+        listing = str(drop.query_one("#md-list", Static).render())
+        assert "Ana Ruiz" in listing
 
 
 async def test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line(frozen, tmp_path):
@@ -1176,8 +1208,7 @@ async def test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale(frozen, tmp_
         expected = "Undone — Call the bank left the board."
         _assert_outcome(calls, expected, undo=False)
         assert calls[-1]["title"] == "Undo"
-        note = _notice(app, expected)
-        assert note.markup is False and str(note.title) == "Undo"
+        assert _status(app) == expected
         assert app.selected_task_id != ids["Call the bank"]
         await pilot.press("u")
         await pilot.pause()
@@ -1933,7 +1964,7 @@ async def test_AT_5667_undo(frozen, tmp_path):
         assert app.board.task_by_id(ids["Call the printer"]) is not None
         expected = "Undone — Call the bank left the board."
         _assert_outcome(calls, expected, undo=False)
-        _notice(app, expected)
+        assert _status(app) == expected
         await pilot.press("u")
         await pilot.pause()
         assert app.board.task_by_id(ids["Call the printer"]) is None
