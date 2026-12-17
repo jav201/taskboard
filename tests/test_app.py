@@ -120,6 +120,8 @@ async def test_add_task_modal_appears(tmp_path):
     async with app.run_test() as pilot:
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "ZZZTASK"
         await save_open_modal(app, pilot)
         assert any(t.title == "ZZZTASK" for t in app.board.tasks)
@@ -132,6 +134,8 @@ async def test_edit_task(tmp_path):
     async with app.run_test() as pilot:
         # add first so we have a known selected task
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "ORIGTASK"
         await save_open_modal(app, pilot)
@@ -148,6 +152,8 @@ async def test_archive_and_show_archived_toggle(tmp_path):
     app = make_app(tmp_path)
     async with app.run_test() as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "ARCHME"
         await save_open_modal(app, pilot)
@@ -625,6 +631,8 @@ async def test_at_002_multiple_urls_black_box(tmp_path, monkeypatch):
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "MULTIURL"
         app.screen.query_one("#f-urls", TextArea).text = (
             "https://one.example.com\n"
@@ -767,6 +775,8 @@ async def test_at_003_images_black_box(tmp_path, monkeypatch):
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "IMGTASK"
         app.screen.query_one("#f-images", TextArea).text = "\n".join(refs)
         await save_open_modal(app, pilot)
@@ -798,6 +808,8 @@ async def test_markup_injection_is_escaped(tmp_path):
     app = make_app(tmp_path)
     async with app.run_test(size=(120, 60)) as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "[red]boom[/red]"
         await save_open_modal(app, pilot)
@@ -865,6 +877,8 @@ async def test_clipboard_paste_saves_and_appends(tmp_path, monkeypatch):
                             lambda: PILImage.new("RGB", (20, 12), (10, 20, 30)))
         await pilot.press("a")                     # open new-task modal
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "SHOT"
         app.screen.query_one("#paste-img", Button).press()
         await pilot.pause()
@@ -931,6 +945,8 @@ async def test_task_notes_persist_through_reload(tmp_path):
     app = make_app(tmp_path)
     async with app.run_test() as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "NOTETASK"
         app.screen.query_one("#f-notes", TextArea).text = "remember the LUKS passphrase"
@@ -1036,6 +1052,8 @@ async def test_ctrl_v_pastes_into_focused_input(tmp_path, monkeypatch):
     async with app.run_test() as pilot:
         await pilot.press("a")                       # open TaskModal
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         inp = app.screen.query_one("#f-title", Input)
         inp.focus()
         await pilot.pause()
@@ -1051,6 +1069,8 @@ async def test_ctrl_v_pastes_into_focused_textarea(tmp_path, monkeypatch):
     async with app.run_test() as pilot:
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         ta = app.screen.query_one("#f-notes", TextArea)
         ta.focus()
         await pilot.pause()
@@ -1065,6 +1085,8 @@ async def test_ctrl_v_empty_clipboard_is_noop(tmp_path, monkeypatch):
     app = make_app(tmp_path)
     async with app.run_test() as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         inp = app.screen.query_one("#f-title", Input)
         inp.focus()
@@ -1126,6 +1148,8 @@ async def test_calendar_button_writes_date_into_field(tmp_path):
     app = make_app(tmp_path)
     async with app.run_test() as pilot:
         await pilot.press("a")                       # TaskModal
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#cal-f-start", Button).press()
         await pilot.pause()
@@ -1519,6 +1543,8 @@ async def test_modal_sets_phase_and_blocked_and_persists(tmp_path):
     app = TaskboardApp(board_path=board_path)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "PHASETASK"
         app.screen.query_one("#f-phase", Select).value = "Doing"
@@ -3968,6 +3994,8 @@ async def test_undo_covers_archive_and_delete_but_not_modal_add(tmp_path):
         seen = []
         app.notify = lambda *a, **k: seen.append(k.get("title", ""))
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         app.screen.query_one("#f-title", Input).value = "MODALTASK"
         await save_open_modal(app, pilot)

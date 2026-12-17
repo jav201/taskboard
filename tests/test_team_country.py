@@ -338,6 +338,8 @@ async def test_TC_5621_the_task_team_select_lists_default_then_the_five_names(fr
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         assert [str(p) for p, _ in sel._options] == TASK_OPTIONS
 
@@ -368,6 +370,8 @@ async def test_TC_5623_the_task_option_names_the_board(frozen, tmp_path):
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         assert _first_option(app.screen.query_one("#f-team", Select)) == DEFAULT_BOARD
         assert not app.screen.query("#team-hint")
     app2 = _app(tmp_path / "b", [_project("P1", "P1")], [],
@@ -375,6 +379,8 @@ async def test_TC_5623_the_task_option_names_the_board(frozen, tmp_path):
     async with app2.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         assert _first_option(app2.screen.query_one("#f-team", Select)) == DEFAULT_BOARD
         assert not app2.screen.query("#team-hint")
@@ -387,6 +393,8 @@ async def test_TC_5624_saving_a_country_stores_the_code(frozen, tmp_path):
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         sel.value = _option_value(sel, "India")
@@ -449,6 +457,8 @@ async def test_TC_5627_the_task_option_updates_when_the_project_changes(frozen, 
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         assert _first_option(sel) == DEFAULT_BOARD
         # the operator's own choice survives the rewrite
@@ -473,6 +483,8 @@ async def test_TC_5628_the_team_select_sits_in_the_title_row_with_no_hint_label(
     async with app.run_test(size=(120, 36), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         for _ in range(3):
             await pilot.pause()
         scr = app.screen

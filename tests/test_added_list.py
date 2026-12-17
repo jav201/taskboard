@@ -1143,7 +1143,7 @@ async def test_TC_4341_added_list_is_refused_under_a_modal(home):
     async with app.run_test(size=W118) as pilot:
         await _leave_home(pilot, app)
         assert app.check_action("added_list", ()) is True
-        await press(pilot, "a")
+        await press(pilot, "a", "tab")
         assert names(app) == ["Screen", "TaskModal"]
         assert app.check_action("added_list", ()) is False
         await press(pilot, "N")
