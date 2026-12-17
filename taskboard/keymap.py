@@ -77,7 +77,11 @@ KEYMAP: tuple[Key, ...] = (
     Key("enter", "↵", "details", "Details", primary=True, group="task"),
     Key("a", "a", "add_task", "Add", primary=True, group="task"),
     Key("e", "e", "edit", "Edit", primary=True, group="task"),
-    Key("d,delete", "d", "delete", "Del", primary=True, group="task"),
+    Key("delete", "del", "delete", "Del", primary=True, group="task"),
+    # `d` — the one-line when strip for the selected task (incS1, HLR-5651):
+    # the due field by default, `start <date word>` for the start field.
+    Key("d", "d", "due", "Due", primary=True, group="task",
+        views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")),
     # `L` — "this task waits on…": the picker, or the link mode in the gantt
     # (batch 2026-10-04-batch-01, LLR-502.1). Only where a task is selected.
     Key("L", "L", "link", "Link", primary=True, group="task",
@@ -109,6 +113,13 @@ KEYMAP: tuple[Key, ...] = (
     # -- date -----------------------------------------------------------------
     Key("+,=", "+", "due_bump(1)", "Due+", group="date"),
     Key("-", "-", "due_bump(-1)", "Due-", group="date"),
+    # `w` / `W` — the selected task's dates one week later / earlier through
+    # the cascade (incS1, HLR-5656); scoped like `L`/`O` to where a task can
+    # be selected.
+    Key("w", "w", "week_later", "Week later", group="date",
+        views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")),
+    Key("W", "W", "week_earlier", "Week earlier", group="date",
+        views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")),
     # `m` — re-apply the last date move under the next mode (B2b, LLR-604.4):
     # the chain's rule is per project, the override is per move. (Was reserved
     # for this batch since the milestone key landed.)

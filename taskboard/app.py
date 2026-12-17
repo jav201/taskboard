@@ -22,7 +22,7 @@ from textual.keys import format_key
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
-from . import dates, history, report_html, report_deck
+from . import dates, history, report_html, report_deck, strip
 from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
@@ -94,7 +94,7 @@ VIEW_KEYS = {"1": "swimlanes", "2": "agenda", "3": "gantt", "4": "kanban",
              "9": "people", "0": "setup"}
 
 
-class BoardView(Static):
+class BoardView(Static, can_focus=True):
     """The main board surface; re-renders the active view whenever it resizes."""
 
     # The idle floor: no link tracking repaint on hover, no drag selection
@@ -2855,6 +2855,8 @@ class TaskboardApp(App):
         self.show_archived = False
         self.search_query: str | None = None   # session-level filter (LLR-003.2)
         self.selected_task_id: str | None = None
+        self._when_strip = None            # the one open WhenStrip or None
+        self._when_task_id: str | None = None   # the task the strip opened for
         # the report `H` just wrote and when `o` stops opening it: (path, deadline)
         self._report_offer: tuple[Path, float] | None = None
         # the gantt group the selection is in, and the one before it: the
@@ -2905,6 +2907,14 @@ class TaskboardApp(App):
             # Inc K, ARCH-3 / LLR-4401.19: under the home the open board is mounted
             # but not started, and a dump would save it before `_open_board`'s backup;
             # the home's own `n` is "new board" and answers first.
+            return False
+        if (getattr(self, "_when_strip", None) is not None
+                and (action in SEAT_ACTIONS
+                     or action in ("focus_next", "focus_previous",
+                                   "escape", "tab", "shift+tab"))):
+            # while the when strip is mounted only its own keys act: no key of
+            # the seat and no Textual focus traversal (tab/shift+tab) fires
+            # behind it (E3-S1-6; LLR-5659.1-.5).
             return False
         if action in ("agenda_all", "people_directory", "marks_manager", "added_list",
                       "capture"):
@@ -4377,6 +4387,153 @@ class TaskboardApp(App):
         target = add_workdays(base, delta, cal)
         self._apply_cascade(task, 0, (target - base).days)
 
+    # ---- the when strip and the week shift (incS1, HLR-5651..5659) ----------
+    def action_due(self) -> None:
+        """`d` — open the one-line when strip for the selected task."""
+        if getattr(self, "_when_strip", None) is not None:
+            return
+        task = self.selected_task
+        if task is None:
+            return
+        echo = strip.echo_due(self.board, task, "", date.today())
+        widget = strip.WhenStrip(self, task, echo=echo)
+        self._when_strip = widget
+        self._when_task_id = task.id
+        self.mount(widget, after="#viewport")
+
+    def _on_when_changed(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None:
+            return
+        task = self.board.task_by_id(getattr(self, "_when_task_id", None))
+        echo = strip.echo_due(self.board, task, text, date.today())
+        widget.paint_echo(echo)
+
+    def _on_when_submitted(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None:
+            return
+        task = self.board.task_by_id(getattr(self, "_when_task_id", None))
+        if task is None:
+            return
+        echo = strip.echo_due(self.board, task, text, date.today())
+        widget.paint_echo(echo)
+        if echo.ok:
+            if self._commit_when(task, echo):
+                self._close_when_strip()
+            return
+        kind = strip.parse_when(text)[0]
+        if kind == "empty" or echo.text.endswith(" (unchanged) · ↵ keeps it"):
+            self._close_when_strip()
+            return
+        # a refusal (parser, ordering, milestone): stay open and focused, no write
+        try:
+            self.screen.set_focus(widget.when_input, scroll_visible=False)
+        except Exception:
+            widget.when_input.focus()
+
+    def _on_when_cancelled(self) -> None:
+        self._close_when_strip()
+
+    def _close_when_strip(self) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None:
+            return
+        self._when_strip = None
+        self._when_task_id = None
+        try:
+            widget.when_input.value = ""
+            widget.when_input.cursor_position = 0
+        except Exception:
+            pass
+        try:
+            widget.remove()
+        except Exception:
+            pass
+        board = self.query_one("#board", BoardView)
+        try:
+            self.screen.set_focus(board, scroll_visible=False)
+        except Exception:
+            board.focus()
+
+    def _commit_when(self, task: Task, echo: strip.Echo) -> bool:
+        """Dispatch on the `WhenPlan` payload: cascade, direct set or clear."""
+        plan = echo.plan
+        if not isinstance(plan, strip.WhenPlan):
+            return False
+        if plan.kind == "cascade":
+            self._apply_cascade(task, plan.sd, plan.dd)
+            return True
+        snap = self._snapshot(task)          # BEFORE touching the dates (E3-S1-2)
+        old_date = parse_iso(plan.old_iso)
+        target = parse_iso(plan.target_iso)
+        if plan.kind == "set":
+            if target is None:
+                return False
+            if plan.field == "start":
+                task.start_date = plan.target_iso
+            else:
+                task.due_date = plan.target_iso
+        elif plan.kind == "clear":
+            if plan.field == "start":
+                task.start_date = None
+            else:
+                task.due_date = None
+        else:
+            return False
+        self._undo_stack.append(snap)
+        try:
+            self.board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            for f, v in snap["fields"].items():
+                setattr(task, f, list(v) if f == "depends_on" else v)
+            if self._undo_stack and self._undo_stack[-1] is snap:
+                self._undo_stack.pop()
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+            return False
+        self.refresh_view()
+        if plan.kind == "clear":
+            was = _md(old_date) if old_date is not None else "none"
+            base = (f"▌{clip(task.title, 40)} {plan.field} cleared "
+                    f"(was {was})")
+        else:
+            word = "due" if plan.field == "due" else "starts"
+            shown = _md(target) if target is not None else "none"
+            base = f"▌{clip(task.title, 40)} {word} {shown}"
+        self._outcome(base, title="When")
+        return True
+
+    def _outcome(self, text: str, undo: bool = True, title: str = "Move") -> None:
+        """The ONE outcome seat (I-S3-1 / R-E3-3): `text` arrives WITHOUT
+        ` · u undo`; `undo` appends it; incS3 replaces this body with
+        `say_outcome(text, undo=undo)`."""
+        message = text + (" · u undo" if undo else "")
+        self.notify(message, title=title, markup=False)
+
+    def _week_shift(self, delta: int) -> None:
+        task = self.selected_task
+        if task is None:
+            self.notify("A week shift needs a task with dates.", title="Week",
+                        severity="warning", markup=False)
+            return
+        s = parse_iso(task.start_date)
+        d = parse_iso(task.due_date)
+        if s is None and d is None:
+            self.notify("A week shift needs a task with dates.", title="Week",
+                        severity="warning", markup=False)
+            return
+        sd = delta if s is not None else 0
+        dd = delta if d is not None else 0
+        self._apply_cascade(task, sd, dd)
+
+    def action_week_later(self) -> None:
+        self._week_shift(7)
+
+    def action_week_earlier(self) -> None:
+        self._week_shift(-7)
+
     # ---- moving linked dates (batch 2026-10-06-batch-01) --------------------
     CASCADE_VERB = {"flag": "flagged", "push_delta": "pushed", "together": "moved",
                     "push": "pushed"}   # strict push: accepted, never offered
@@ -4504,7 +4661,10 @@ class TaskboardApp(App):
             self.board.save()
         self.refresh_view()
         if say_solo or len(plan.moved) > 1 or plan.new_conflicts:
-            self.notify(self._cascade_toast(task, plan, sd), title="Move", markup=False)
+            base = self._cascade_toast(task, plan, sd)
+            if " · u undo" in base:
+                base = base.replace(" · u undo", "", 1)
+            self._outcome(base, title="Move")
 
     def action_cascade_mode(self) -> None:
         """`m` — re-apply the last date move under the next mode (LLR-604.4):
@@ -4730,6 +4890,8 @@ class TaskboardApp(App):
         self._scroll_selected_into_view()
         self._heal_selection_after_repaint()
         self._last_render_date = date.today()
+        if getattr(self, "_when_strip", None) is not None:
+            self._on_when_changed(self._when_strip.when_input.value)  # type: ignore[union-attr]
 
     def _heal_selection_after_repaint(self) -> None:
         """The resize heal in one pass (LLR-1105.1): re-verify the selection
