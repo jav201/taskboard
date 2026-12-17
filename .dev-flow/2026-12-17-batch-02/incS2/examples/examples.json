@@ -1,7 +1,7 @@
 {
  "today": "2026-12-11",
  "today_weekday": "Friday",
- "strip_max_chars": 2000,
+ "strip_max_chars": 200,
  "placeholder": "Call the printer fri",
  "empty_echo": "a title, then a date word if wanted",
  "empty_refusal": "Nothing added: the line has no title.",
@@ -19,6 +19,56 @@
   "blocked": false,
   "milestone": false,
   "show_in_present": true
+ },
+ "landing": {
+  "inbox": {
+   "line": "Call the printer fri",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "project_value": "__none__",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 18",
+   "outcome": "Added Call the printer · in Inbox · due Dec 18",
+   "prefill": {
+    "title": "Call the printer",
+    "due_field": "2026-12-18",
+    "project_id": null,
+    "project_value": "__none__",
+    "project_label": "Inbox"
+   }
+  },
+  "selected": {
+   "line": "Call the printer fri",
+   "project_id": "p-portal",
+   "project": "Portal",
+   "phase": "Backlog",
+   "project_value": "p-portal",
+   "echo": "new task Call the printer · in Portal · Backlog · due Dec 18",
+   "outcome": "Added Call the printer · in Portal · due Dec 18",
+   "prefill": {
+    "title": "Call the printer",
+    "due_field": "2026-12-18",
+    "project_id": "p-portal",
+    "project_value": "p-portal",
+    "project_label": "Portal"
+   }
+  },
+  "focused": {
+   "line": "Call the printer fri",
+   "project_id": "p-casa",
+   "project": "Casa",
+   "phase": "Backlog",
+   "project_value": "p-casa",
+   "echo": "new task Call the printer · in Casa · Backlog · due Dec 18",
+   "outcome": "Added Call the printer · in Casa · due Dec 18",
+   "prefill": {
+    "title": "Call the printer",
+    "due_field": "2026-12-18",
+    "project_id": "p-casa",
+    "project_value": "p-casa",
+    "project_label": "Casa"
+   }
+  }
  },
  "trailing_word": {
   "fri": {
@@ -58,13 +108,24 @@
    "due_label": "Jan 5"
   }
  },
+ "trailing_phrase": {
+  "jan 11": {
+   "due": "2027-01-11",
+   "due_label": "Jan 11"
+  },
+  "11 jan": {
+   "due": "2027-01-11",
+   "due_label": "Jan 11"
+  }
+ },
  "date_label": {
   "2026-12-12": "Dec 12",
   "2026-12-14": "Dec 14",
   "2026-12-18": "Dec 18",
   "2026-12-25": "Dec 25",
   "2026-12-31": "Dec 31",
-  "2027-01-05": "Jan 5"
+  "2027-01-05": "Jan 5",
+  "2027-01-11": "Jan 11"
  },
  "cases": {
   "Call the printer": {
@@ -73,9 +134,12 @@
    "title": "Call the printer",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer",
+   "outcome": "Added Call the printer · in Inbox",
    "prefill_due": ""
   },
   "Call   the  printer": {
@@ -84,9 +148,12 @@
    "title": "Call the printer",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer",
+   "outcome": "Added Call the printer · in Inbox",
    "prefill_due": ""
   },
   "Call the printer fri": {
@@ -95,9 +162,12 @@
    "title": "Call the printer",
    "due": "2026-12-18",
    "due_label": "Dec 18",
-   "echo": "new task Call the printer · due Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 18",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 18",
+   "outcome": "Added Call the printer · in Inbox · due Dec 18",
    "prefill_due": "2026-12-18"
   },
   "Call the printer mon": {
@@ -106,9 +176,12 @@
    "title": "Call the printer",
    "due": "2026-12-14",
    "due_label": "Dec 14",
-   "echo": "new task Call the printer · due Dec 14",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 14",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 14",
+   "outcome": "Added Call the printer · in Inbox · due Dec 14",
    "prefill_due": "2026-12-14"
   },
   "Call the printer tomorrow": {
@@ -117,9 +190,12 @@
    "title": "Call the printer",
    "due": "2026-12-12",
    "due_label": "Dec 12",
-   "echo": "new task Call the printer · due Dec 12",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 12",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 12",
+   "outcome": "Added Call the printer · in Inbox · due Dec 12",
    "prefill_due": "2026-12-12"
   },
   "Call the printer +3d": {
@@ -128,9 +204,12 @@
    "title": "Call the printer",
    "due": "2026-12-14",
    "due_label": "Dec 14",
-   "echo": "new task Call the printer · due Dec 14",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 14",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 14",
+   "outcome": "Added Call the printer · in Inbox · due Dec 14",
    "prefill_due": "2026-12-14"
   },
   "Call the printer +2w": {
@@ -139,9 +218,12 @@
    "title": "Call the printer",
    "due": "2026-12-25",
    "due_label": "Dec 25",
-   "echo": "new task Call the printer · due Dec 25",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 25",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 25",
+   "outcome": "Added Call the printer · in Inbox · due Dec 25",
    "prefill_due": "2026-12-25"
   },
   "Call the printer eom": {
@@ -150,9 +232,12 @@
    "title": "Call the printer",
    "due": "2026-12-31",
    "due_label": "Dec 31",
-   "echo": "new task Call the printer · due Dec 31",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 31",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 31",
+   "outcome": "Added Call the printer · in Inbox · due Dec 31",
    "prefill_due": "2026-12-31"
   },
   "Call the printer 2027-01-05": {
@@ -161,9 +246,12 @@
    "title": "Call the printer",
    "due": "2027-01-05",
    "due_label": "Jan 5",
-   "echo": "new task Call the printer · due Jan 5",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Jan 5",
    "ok": true,
-   "outcome": "Added Call the printer · due Jan 5",
+   "outcome": "Added Call the printer · in Inbox · due Jan 5",
    "prefill_due": "2027-01-05"
   },
   "Call the printer ASAP": {
@@ -172,9 +260,12 @@
    "title": "Call the printer ASAP",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer ASAP",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer ASAP · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer ASAP",
+   "outcome": "Added Call the printer ASAP · in Inbox",
    "prefill_due": ""
   },
   "Call the printer 5": {
@@ -183,9 +274,12 @@
    "title": "Call the printer 5",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer 5",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer 5 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer 5",
+   "outcome": "Added Call the printer 5 · in Inbox",
    "prefill_due": ""
   },
   "Call the printer 3d": {
@@ -194,20 +288,82 @@
    "title": "Call the printer 3d",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer 3d",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer 3d · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer 3d",
+   "outcome": "Added Call the printer 3d · in Inbox",
    "prefill_due": ""
   },
   "Call the printer jan 11": {
    "raw": "Call the printer jan 11",
    "cleaned": "Call the printer jan 11",
-   "title": "Call the printer jan 11",
+   "title": "Call the printer",
+   "due": "2027-01-11",
+   "due_label": "Jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Jan 11",
+   "ok": true,
+   "outcome": "Added Call the printer · in Inbox · due Jan 11",
+   "prefill_due": "2027-01-11"
+  },
+  "Llamar al proveedor jan 11": {
+   "raw": "Llamar al proveedor jan 11",
+   "cleaned": "Llamar al proveedor jan 11",
+   "title": "Llamar al proveedor",
+   "due": "2027-01-11",
+   "due_label": "Jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar al proveedor · in Inbox · Backlog · due Jan 11",
+   "ok": true,
+   "outcome": "Added Llamar al proveedor · in Inbox · due Jan 11",
+   "prefill_due": "2027-01-11"
+  },
+  "Llamar al proveedor 11 jan": {
+   "raw": "Llamar al proveedor 11 jan",
+   "cleaned": "Llamar al proveedor 11 jan",
+   "title": "Llamar al proveedor",
+   "due": "2027-01-11",
+   "due_label": "Jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar al proveedor · in Inbox · Backlog · due Jan 11",
+   "ok": true,
+   "outcome": "Added Llamar al proveedor · in Inbox · due Jan 11",
+   "prefill_due": "2027-01-11"
+  },
+  "Call the printer at fri": {
+   "raw": "Call the printer at fri",
+   "cleaned": "Call the printer at fri",
+   "title": "Call the printer at",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer at · in Inbox · Backlog · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer at · in Inbox · due Dec 18",
+   "prefill_due": "2026-12-18"
+  },
+  "jan 11": {
+   "raw": "jan 11",
+   "cleaned": "jan 11",
+   "title": "jan 11",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task jan 11 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer jan 11",
+   "outcome": "Added jan 11 · in Inbox",
    "prefill_due": ""
   },
   "fri": {
@@ -216,9 +372,12 @@
    "title": "fri",
    "due": null,
    "due_label": null,
-   "echo": "new task fri",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task fri · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added fri",
+   "outcome": "Added fri · in Inbox",
    "prefill_due": ""
   },
   "2026-12-18": {
@@ -227,9 +386,12 @@
    "title": "2026-12-18",
    "due": null,
    "due_label": null,
-   "echo": "new task 2026-12-18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task 2026-12-18 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added 2026-12-18",
+   "outcome": "Added 2026-12-18 · in Inbox",
    "prefill_due": ""
   },
   "+3d": {
@@ -238,9 +400,12 @@
    "title": "+3d",
    "due": null,
    "due_label": null,
-   "echo": "new task +3d",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task +3d · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added +3d",
+   "outcome": "Added +3d · in Inbox",
    "prefill_due": ""
   },
   "fri call the printer": {
@@ -249,9 +414,12 @@
    "title": "fri call the printer",
    "due": null,
    "due_label": null,
-   "echo": "new task fri call the printer",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task fri call the printer · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added fri call the printer",
+   "outcome": "Added fri call the printer · in Inbox",
    "prefill_due": ""
   },
   "Call fri the printer": {
@@ -260,9 +428,12 @@
    "title": "Call fri the printer",
    "due": null,
    "due_label": null,
-   "echo": "new task Call fri the printer",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call fri the printer · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call fri the printer",
+   "outcome": "Added Call fri the printer · in Inbox",
    "prefill_due": ""
   },
   "Llamar a Lucía": {
@@ -271,9 +442,12 @@
    "title": "Llamar a Lucía",
    "due": null,
    "due_label": null,
-   "echo": "new task Llamar a Lucía",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar a Lucía · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Llamar a Lucía",
+   "outcome": "Added Llamar a Lucía · in Inbox",
    "prefill_due": ""
   },
   "Comprar 🎂": {
@@ -282,9 +456,12 @@
    "title": "Comprar 🎂",
    "due": null,
    "due_label": null,
-   "echo": "new task Comprar 🎂",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Comprar 🎂 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Comprar 🎂",
+   "outcome": "Added Comprar 🎂 · in Inbox",
    "prefill_due": ""
   },
   "Llamar a Lucía mañana": {
@@ -293,9 +470,12 @@
    "title": "Llamar a Lucía mañana",
    "due": null,
    "due_label": null,
-   "echo": "new task Llamar a Lucía mañana",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar a Lucía mañana · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Llamar a Lucía mañana",
+   "outcome": "Added Llamar a Lucía mañana · in Inbox",
    "prefill_due": ""
   },
   "aba": {
@@ -304,9 +484,12 @@
    "title": "aba",
    "due": null,
    "due_label": null,
-   "echo": "new task aba",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task aba · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added aba",
+   "outcome": "Added aba · in Inbox",
    "prefill_due": ""
   }
  },
@@ -317,9 +500,12 @@
    "title": "fri",
    "due": null,
    "due_label": null,
-   "echo": "new task fri",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task fri · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added fri",
+   "outcome": "Added fri · in Inbox",
    "prefill_due": ""
   },
   "2026-12-18": {
@@ -328,9 +514,12 @@
    "title": "2026-12-18",
    "due": null,
    "due_label": null,
-   "echo": "new task 2026-12-18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task 2026-12-18 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added 2026-12-18",
+   "outcome": "Added 2026-12-18 · in Inbox",
    "prefill_due": ""
   },
   "+3d": {
@@ -339,9 +528,26 @@
    "title": "+3d",
    "due": null,
    "due_label": null,
-   "echo": "new task +3d",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task +3d · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added +3d",
+   "outcome": "Added +3d · in Inbox",
+   "prefill_due": ""
+  },
+  "jan 11": {
+   "raw": "jan 11",
+   "cleaned": "jan 11",
+   "title": "jan 11",
+   "due": null,
+   "due_label": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task jan 11 · in Inbox · Backlog",
+   "ok": true,
+   "outcome": "Added jan 11 · in Inbox",
    "prefill_due": ""
   }
  },
@@ -352,9 +558,12 @@
    "title": "Call the printer 5",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer 5",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer 5 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer 5",
+   "outcome": "Added Call the printer 5 · in Inbox",
    "prefill_due": ""
   },
   "Call the printer 3d": {
@@ -363,9 +572,12 @@
    "title": "Call the printer 3d",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer 3d",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer 3d · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer 3d",
+   "outcome": "Added Call the printer 3d · in Inbox",
    "prefill_due": ""
   }
  },
@@ -376,9 +588,12 @@
    "title": "fri call the printer",
    "due": null,
    "due_label": null,
-   "echo": "new task fri call the printer",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task fri call the printer · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added fri call the printer",
+   "outcome": "Added fri call the printer · in Inbox",
    "prefill_due": ""
   },
   "Call fri the printer": {
@@ -387,9 +602,12 @@
    "title": "Call fri the printer",
    "due": null,
    "due_label": null,
-   "echo": "new task Call fri the printer",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call fri the printer · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call fri the printer",
+   "outcome": "Added Call fri the printer · in Inbox",
    "prefill_due": ""
   }
  },
@@ -397,13 +615,60 @@
   "Call the printer jan 11": {
    "raw": "Call the printer jan 11",
    "cleaned": "Call the printer jan 11",
-   "title": "Call the printer jan 11",
-   "due": null,
-   "due_label": null,
-   "echo": "new task Call the printer jan 11",
+   "title": "Call the printer",
+   "due": "2027-01-11",
+   "due_label": "Jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Jan 11",
    "ok": true,
-   "outcome": "Added Call the printer jan 11",
-   "prefill_due": ""
+   "outcome": "Added Call the printer · in Inbox · due Jan 11",
+   "prefill_due": "2027-01-11"
+  },
+  "Llamar al proveedor jan 11": {
+   "raw": "Llamar al proveedor jan 11",
+   "cleaned": "Llamar al proveedor jan 11",
+   "title": "Llamar al proveedor",
+   "due": "2027-01-11",
+   "due_label": "Jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar al proveedor · in Inbox · Backlog · due Jan 11",
+   "ok": true,
+   "outcome": "Added Llamar al proveedor · in Inbox · due Jan 11",
+   "prefill_due": "2027-01-11"
+  },
+  "Llamar al proveedor 11 jan": {
+   "raw": "Llamar al proveedor 11 jan",
+   "cleaned": "Llamar al proveedor 11 jan",
+   "title": "Llamar al proveedor",
+   "due": "2027-01-11",
+   "due_label": "Jan 11",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar al proveedor · in Inbox · Backlog · due Jan 11",
+   "ok": true,
+   "outcome": "Added Llamar al proveedor · in Inbox · due Jan 11",
+   "prefill_due": "2027-01-11"
+  }
+ },
+ "two_word_fallback": {
+  "Call the printer at fri": {
+   "raw": "Call the printer at fri",
+   "cleaned": "Call the printer at fri",
+   "title": "Call the printer at",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer at · in Inbox · Backlog · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer at · in Inbox · due Dec 18",
+   "prefill_due": "2026-12-18"
   }
  },
  "unicode": {
@@ -413,9 +678,12 @@
    "title": "Llamar a Lucía",
    "due": null,
    "due_label": null,
-   "echo": "new task Llamar a Lucía",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar a Lucía · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Llamar a Lucía",
+   "outcome": "Added Llamar a Lucía · in Inbox",
    "prefill_due": ""
   },
   "Comprar 🎂": {
@@ -424,9 +692,12 @@
    "title": "Comprar 🎂",
    "due": null,
    "due_label": null,
-   "echo": "new task Comprar 🎂",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Comprar 🎂 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Comprar 🎂",
+   "outcome": "Added Comprar 🎂 · in Inbox",
    "prefill_due": ""
   },
   "Llamar a Lucía mañana": {
@@ -435,9 +706,12 @@
    "title": "Llamar a Lucía mañana",
    "due": null,
    "due_label": null,
-   "echo": "new task Llamar a Lucía mañana",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Llamar a Lucía mañana · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Llamar a Lucía mañana",
+   "outcome": "Added Llamar a Lucía mañana · in Inbox",
    "prefill_due": ""
   }
  },
@@ -448,9 +722,12 @@
    "title": "Call the printer",
    "due": "2026-12-18",
    "due_label": "Dec 18",
-   "echo": "new task Call the printer · due Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 18",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 18",
+   "outcome": "Added Call the printer · in Inbox · due Dec 18",
    "prefill_due": "2026-12-18",
    "raw_codepoints": [
     67,
@@ -482,9 +759,12 @@
    "title": "Call the printer",
    "due": "2026-12-18",
    "due_label": "Dec 18",
-   "echo": "new task Call the printer · due Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 18",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 18",
+   "outcome": "Added Call the printer · in Inbox · due Dec 18",
    "prefill_due": "2026-12-18",
    "raw_codepoints": [
     67,
@@ -512,35 +792,44 @@
   },
   "crlf": {
    "raw": "Call the printer fri\r\nsecond line",
-   "cleaned": "Call the printer fri",
-   "title": "Call the printer",
-   "due": "2026-12-18",
-   "due_label": "Dec 18",
-   "echo": "new task Call the printer · due Dec 18",
+   "cleaned": "Call the printer fri second line",
+   "title": "Call the printer fri second line",
+   "due": null,
+   "due_label": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer fri second line · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 18",
-   "prefill_due": "2026-12-18"
+   "outcome": "Added Call the printer fri second line · in Inbox",
+   "prefill_due": ""
   },
   "lf": {
    "raw": "Call the printer fri\nsecond line",
-   "cleaned": "Call the printer fri",
-   "title": "Call the printer",
-   "due": "2026-12-18",
-   "due_label": "Dec 18",
-   "echo": "new task Call the printer · due Dec 18",
-   "ok": true,
-   "outcome": "Added Call the printer · due Dec 18",
-   "prefill_due": "2026-12-18"
-  },
-  "first_line_empty": {
-   "raw": "\r\nCall the printer",
-   "cleaned": "",
-   "title": "",
+   "cleaned": "Call the printer fri second line",
+   "title": "Call the printer fri second line",
    "due": null,
    "due_label": null,
-   "echo": "a title, then a date word if wanted",
-   "ok": false,
-   "outcome": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer fri second line · in Inbox · Backlog",
+   "ok": true,
+   "outcome": "Added Call the printer fri second line · in Inbox",
+   "prefill_due": ""
+  },
+  "leading_break": {
+   "raw": "\r\nCall the printer",
+   "cleaned": "Call the printer",
+   "title": "Call the printer",
+   "due": null,
+   "due_label": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog",
+   "ok": true,
+   "outcome": "Added Call the printer · in Inbox",
    "prefill_due": ""
   },
   "tab": {
@@ -549,46 +838,49 @@
    "title": "Call the printer",
    "due": "2026-12-18",
    "due_label": "Dec 18",
-   "echo": "new task Call the printer · due Dec 18",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer · in Inbox · Backlog · due Dec 18",
    "ok": true,
-   "outcome": "Added Call the printer · due Dec 18",
+   "outcome": "Added Call the printer · in Inbox · due Dec 18",
    "prefill_due": "2026-12-18"
   }
  },
  "size": {
-  "keep_1999": {
-   "raw_len": 1999,
-   "cleaned_len": 1999,
-   "title_len": 1995,
+  "keep_199": {
+   "raw_len": 199,
+   "cleaned_len": 199,
+   "title_len": 195,
    "title_head": "aaaaaaaaaaaa",
    "title_tail": "aaaaaaaaaaaa",
    "due": "2026-12-18",
    "due_label": "Dec 18",
-   "echo_len": 2017,
+   "echo_len": 238,
    "echo_ok": true,
    "echo_has_due": true
   },
-  "cut_2004": {
-   "raw_len": 2004,
-   "cleaned_len": 2000,
-   "title_len": 2000,
+  "cut_204": {
+   "raw_len": 204,
+   "cleaned_len": 200,
+   "title_len": 200,
    "title_head": "aaaaaaaaaaaa",
    "title_tail": "aaaaaaaaaaaa",
    "due": null,
    "due_label": null,
-   "echo_len": 2009,
+   "echo_len": 230,
    "echo_ok": true,
    "echo_has_due": false
   },
   "paste_10000": {
    "raw_len": 10000,
-   "cleaned_len": 2000,
-   "title_len": 2000,
+   "cleaned_len": 200,
+   "title_len": 200,
    "title_head": "bbbbbbbbbbbb",
    "title_tail": "bbbbbbbbbbbb",
    "due": null,
    "due_label": null,
-   "echo_len": 2009,
+   "echo_len": 230,
    "echo_ok": true,
    "echo_has_due": false
   }
@@ -600,9 +892,12 @@
    "title": "Call the printer +9999d",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer +9999d",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer +9999d · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer +9999d",
+   "outcome": "Added Call the printer +9999d · in Inbox",
    "prefill_due": ""
   },
   "Call the printer 2049-01-01": {
@@ -611,28 +906,57 @@
    "title": "Call the printer 2049-01-01",
    "due": null,
    "due_label": null,
-   "echo": "new task Call the printer 2049-01-01",
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
+   "echo": "new task Call the printer 2049-01-01 · in Inbox · Backlog",
    "ok": true,
-   "outcome": "Added Call the printer 2049-01-01",
+   "outcome": "Added Call the printer 2049-01-01 · in Inbox",
    "prefill_due": ""
   }
  },
  "prefill": {
   "Call the printer fri": {
    "title": "Call the printer",
-   "due_field": "2026-12-18"
+   "due_field": "2026-12-18",
+   "project_id": null,
+   "project_value": "__none__",
+   "project_label": "Inbox"
   },
   "Call the printer": {
    "title": "Call the printer",
-   "due_field": ""
+   "due_field": "",
+   "project_id": null,
+   "project_value": "__none__",
+   "project_label": "Inbox"
   },
   "fri": {
    "title": "fri",
-   "due_field": ""
+   "due_field": "",
+   "project_id": null,
+   "project_value": "__none__",
+   "project_label": "Inbox"
   },
   "": {
    "title": "",
-   "due_field": ""
+   "due_field": "",
+   "project_id": null,
+   "project_value": "__none__",
+   "project_label": "Inbox"
+  },
+  "Call the printer fri second line": {
+   "title": "Call the printer fri second line",
+   "due_field": "",
+   "project_id": null,
+   "project_value": "__none__",
+   "project_label": "Inbox"
+  },
+  "Call the printer +9999d": {
+   "title": "Call the printer +9999d",
+   "due_field": "",
+   "project_id": null,
+   "project_value": "__none__",
+   "project_label": "Inbox"
   }
  },
  "empty": {
@@ -642,6 +966,9 @@
    "title": "",
    "due": null,
    "due_label": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
    "echo": "a title, then a date word if wanted",
    "ok": false,
    "outcome": null,
@@ -653,6 +980,9 @@
    "title": "",
    "due": null,
    "due_label": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
    "echo": "a title, then a date word if wanted",
    "ok": false,
    "outcome": null,
@@ -664,6 +994,9 @@
    "title": "",
    "due": null,
    "due_label": null,
+   "project_id": null,
+   "project": "Inbox",
+   "phase": "Backlog",
    "echo": "a title, then a date word if wanted",
    "ok": false,
    "outcome": null,

@@ -19,3 +19,6 @@ An increment may PROPOSE a change here in its E1/E2 output; it never changes an 
 ## Amendments after E1 (00-e1-rulings.md)
 - I-S1-1 + R-E1-2: `strip.STRIP_MAX_CHARS = 200` and one `clean_line` (controls removed, CR/LF/CRLF
   → space) shared by every strip kind.
+- I-S1-1 + R-E2-2: `echo_add(board, task_or_none, text, today, focused_project_id=None) -> Echo`
+  whose `plan` is an `AddPlan(title, due_date, project_id, phase)` even when `ok` is False;
+  `TaskModal(..., initial_project=None)` beside `initial_title`/`initial_due`.

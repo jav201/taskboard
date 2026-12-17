@@ -24,21 +24,24 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   the placeholder and key hint in the Definitions; the setup view keeps its own `a`
   (`action_setup_add`), and the shipped seat law keeps `a` from opening the strip behind a
   modal, the home, the capture view or the Added list.
-- The line's reading: the title, and an optional TRAILING date word as the due — only the last
-  whitespace-separated word, only when it reads as a date through `dates.read_date_word`, only
-  when there is a title before it; no size/duration word.
-- The live echo before Enter, computed without touching the board (I-S1-1's `echo_add`), and the
-  exact texts it shows.
-- Enter: one created task (project/phase per the shipped `TaskModal` defaults, due from the
+- The line's reading: the title, and an optional TRAILING date word as the due — the longest
+  trailing date word, of two words then one, only when it reads as a date through
+  `dates.read_date_word` and only when there is a title before it; a two-word tail that does not
+  read falls back to the last word alone; no size/duration word.
+- The live echo before Enter, computed without touching the board (I-S1-1's `echo_add`), naming
+  the title, the landing project and phase, and the due it read (R-E1-3), and the exact texts it
+  shows.
+- Enter: one created task (the landing project per R-E1-3, the board's first phase, due from the
   trailing date word, `created` stamped through `Board.add_task`), one undo entry that `u`
   reverses, the new task selected, the outcome message through I-S3-1's seat, and the strip
   closed. An empty title refuses in place; `esc` closes unchanged.
-- `⇥` (`tab`) opens `TaskModal` as a New task editor prefilled with the parsed title and the due
-  date read, keeping every shipped field default, widget id and key binding; cancelling it
-  creates nothing; saving it uses the shipped modal add path (no undo entry).
-- Hostile typed/pasted input: control characters, pasted line breaks (CR, LF, CRLF), an over-long
-  line or paste, a trailing date word out of the reader's 20-year bound, and printable
-  Unicode/IME characters.
+- `⇥` (`tab`) opens `TaskModal` as a New task editor prefilled with the parsed title, the due
+  date read and the landing project, keeping every shipped field default, widget id and key
+  binding; cancelling it creates nothing; saving it uses the shipped modal add path (no undo
+  entry).
+- Hostile typed/pasted input: control characters, pasted line breaks (CR, LF, CRLF — read as a
+  space, R-E1-2), an over-long line or paste, a trailing date word out of the reader's 20-year
+  bound, and printable Unicode/IME characters.
 - Windows-first key delivery: `a`, `⇥` (`tab`), `esc` and `enter` reach the strip on Windows
   Terminal as Textual key events (evidence and fallbacks in §6), without the shipped priority
   `tab` layout toggle or the view's `focus_exit` stealing them.
@@ -52,10 +55,11 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - The status line and the ` · u undo` suffix (incS3, I-S3-1). Until incS3 lands, incS2 calls
   `notify` exactly where it would call `say_outcome` (one seat).
 - A `@project` word in the add strip: the line is title + trailing date word only; an `@…` word
-  stays part of the title (the prototype's `@portal` parsing is not adopted; project/phase come
-  from the shipped `TaskModal` defaults — see Questions).
-- A size/duration word, multi-word date words (`jan 11`, `11 jan`), or `none`/`no date` (the
-  last-token rule is literal; see Questions).
+  stays part of the title (the prototype's `@portal` parsing is not adopted; the landing project
+  comes from the focused project, the selected task's project, or the Inbox per R-E1-3 — see
+  Definitions).
+- A size/duration word, a trailing date word longer than two words, or `none`/`no date` (the
+  trailing-date rule is bounded to the longest of two words then one; see Definitions).
 - The TaskModal edit path (`e`), the TaskModal add path's fields/defaults/key bindings/widget
   ids, the project form, the keymap rows (`a` keeps its row; no new KEYMAP entry), the setup
   actions, the capture view and presentation `a` meanings, and the mouse.
@@ -68,48 +72,57 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 - *The add strip*: the one-line docked input of kind `add` created by incS1's `strip.py`
   (I-S1-1), placed at the bottom of the main screen above the status line/key bar, never a
   modal; one strip at a time; `esc` closes it unchanged; Enter commits.
-- *The line* / `<clean_line>`: the strip's text reduced by this one rule: take the text before
-  the first CR, LF or CRLF (a paste's later lines are dropped); apply the shipped
-  `models.strip_controls` (C0/C1 and DEL removed; tab and newline kept by that rule); collapse
-  every whitespace run to one space and strip outer whitespace; cut to the first
-  `STRIP_MAX_CHARS` characters (`examples.json` `strip_max_chars`, proposed shared constant in
-  `strip.py`). A tab inside the first line is whitespace (one space after the collapse).
-- *Words*: `<clean_line>.split()`; *the title* is the words before the trailing date word (or
+- *The line* / `<clean_line>`: the strip's text reduced by this one shared rule (R-E1-2): read a
+  pasted CR, LF or CRLF as a space, apply the shipped `models.strip_controls` (C0/C1 and DEL
+  removed; tab and newline kept by that rule), collapse every whitespace run to one space and
+  strip outer whitespace, then cut to the first `STRIP_MAX_CHARS` (`= 200`, `examples.json`
+  `strip_max_chars`, the one shared constant in `strip.py`). A tab inside the line is whitespace
+  (one space after the collapse); no line break survives the rule.
+- *Words*: `<clean_line>.split()`; *the title* is the words before the trailing date word(s) (or
   all of them); a word is non-empty by construction.
-- *Trailing date word*: the last word of `<clean_line>`, tried only when `<clean_line>` has at
-  least two words; it is a date word only when `dates.read_date_word(word, TODAY)` returns a
-  date. A `dates.DateWordError` means "not a date word"; there is no second parser and no
-  size/duration concept. `read_date_word`'s 20-year bound (`dates.LIMIT_DAYS`) applies.
+- *Trailing date word*: the longest trailing date word, of two words then one, tried only when at
+  least one word remains before it as the title; each candidate (`" ".join(tail)`) is a date word
+  only when `dates.read_date_word(candidate, TODAY)` returns a date. A two-word tail that does
+  not read falls back to the last word alone. A `dates.DateWordError` means "not a date word";
+  there is no second parser and no size/duration concept. `read_date_word`'s 20-year bound
+  (`dates.LIMIT_DAYS`) applies.
 - *TODAY*: the app's date at runtime; every threshold here uses Friday `examples.json` `today`.
 - *`<Mon D>`*: the three-letter month name from the app's locale-free table, `views.GRID_MONTHS`,
   and the day without a leading zero — `views.GRID_MONTHS[m - 1] + " " + str(d.day)`, never
   `strftime("%b")`; values in `examples.json` `date_label`.
 - *New-task defaults*: the values the shipped `TaskModal` composes for a new task, read from
-  `examples.json` `task_defaults`: `project_id` `None` (the Select's `(none · Inbox)`),
-  `phase` the board's first phase (`models.DEFAULT_PHASES[0]`, the Select's default), `priority`
-  `normal`, no `start_date`, empty `notes`/`urls`/`images`, flags `archived`/`pinned`/`blocked`/
-  `milestone` off, `show_in_present` on; `created` is stamped by `Board.add_task`
-  (LLR-4301.5).
+  `examples.json` `task_defaults` and `landing`: the project is the landing project (the focused
+  project when `F` is on; otherwise the selected task's project when a task is selected and has
+  one; otherwise the Inbox, `project_id` `None`), `phase` the board's first phase
+  (`models.DEFAULT_PHASES[0]`, the Select's default), `priority` `normal`, no `start_date`,
+  empty `notes`/`urls`/`images`, flags `archived`/`pinned`/`blocked`/`milestone` off,
+  `show_in_present` on; `created` is stamped by `Board.add_task` (LLR-4301.5).
 - *The add plan*: the `plan` field of I-S1-1's `Echo(text, ok, plan)` for kind `add`, computed
   without touching the board: `AddPlan(title, due_date, project_id, phase)` with `due_date` the
-  due's ISO `YYYY-MM-DD` string or `None`, `project_id` `None` and `phase` `board.phases[0]`.
-- *Echo texts (exact)*, the `Echo.text` for the add strip:
-  - non-empty line, no due: `new task <title>` (`ok` true) — `examples.json` `cases`;
-  - non-empty line, due: `new task <title> · due <Mon D>` (`ok` true) — `examples.json` `cases`;
+  due's ISO `YYYY-MM-DD` string or `None`, `project_id` the landing project's id (`None` for
+  Inbox) and `phase` `board.phases[0]`.
+- *Echo texts (exact)*, the `Echo.text` for the add strip (`<project>` is the project's name or
+  `Inbox`; `<phase>` is `board.phases[0]`):
+  - non-empty line, no due: `new task <title> · in <project> · <phase>` (`ok` true) —
+    `examples.json` `cases`;
+  - non-empty line, due: `new task <title> · in <project> · <phase> · due <Mon D>` (`ok` true) —
+    `examples.json` `cases`;
   - empty / whitespace-only / controls-only line: `examples.json` `empty_echo` (`ok` false);
   - after Enter on an empty title, in place: `examples.json` `empty_refusal` (`ok` false).
-- *Outcome text (exact)*, the text handed to I-S3-1's outcome seat on Enter: `Added <title>` with
-  no due, `Added <title> · due <Mon D>` with a due (`examples.json` `cases[...].outcome`), markup
-  off; the ` · u undo` suffix and its status-line painting are incS3's (I-S3-1).
+- *Outcome text (exact)*, the text handed to I-S3-1's outcome seat on Enter: `Added <title> · in
+  <project>` with no due, `Added <title> · in <project> · due <Mon D>` with a due
+  (`examples.json` `cases[...].outcome`), markup off; the ` · u undo` suffix and its status-line
+  painting are incS3's (I-S3-1).
 - *Undo text (exact)*, the one notice after `u` removes a strip-added task: `Undone — <title>
   left the board.` (markup off, title `Undo`, as the shipped undo notices use).
 - *The placeholder*: `examples.json` `placeholder` (a sample title plus a date word).
 - *The add key hint*: `keymap.key_line([("↵", "add"), ("⇥", "form"), ("esc", "close")]).plain`
   — `examples.json` `key_hint`.
-- *The prefill*: `TaskModal` opened for a NEW task with `#f-title` holding `<title>` and
-  `#f-due` holding the due's ISO `YYYY-MM-DD` spelling, or empty when there is no due
-  (`examples.json` `prefill`); it stays the New task editor (`New task` title, `task=None`), not
-  an edit of any task, with every other field at the new-task defaults.
+- *The prefill*: `TaskModal` opened for a NEW task with `#f-title` holding `<title>`, `#f-due`
+  holding the due's ISO `YYYY-MM-DD` spelling, or empty when there is no due, and `#f-project`
+  holding the landing project (`(none · Inbox)` when it is the Inbox) (`examples.json` `prefill`
+  / `landing`); it stays the New task editor (`New task` title, `task=None`), not an edit of any
+  task, with every other field at the new-task defaults.
 - *`tab` / `⇥` and `esc`*: Textual key names `tab` and `escape` (on Windows Terminal delivered
   from U+0009 and U+001B; §6); `enter` is U+000D.
 
@@ -134,9 +147,10 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 ### HLR-5662 — the line is a title plus an optional trailing date word
 - **Traceability:** US-5652 · PLAN-A §2 A6 · VERDICT P3/D6 · `dates.read_date_word` · R-D6
-  (`dates.py`).
+  (`dates.py`) · R-E1-4.
 - **Statement:** The system shall read the line as its title plus an optional trailing date word
-  as the due — only the last word, only when it reads as a date through the one date-word
+  as the due — the longest trailing date word, of two words then one, only when at least one
+  word remains before it as the title and only when it reads as a date through the one date-word
   reader — and shall read no size/duration word and no date word before the line's end.
 - **Validation:** `test` — the pure add-strip reader/echo at layer 0; the echo through the pilot.
 - **Numeric pass threshold:** all LLR-5662.n thresholds.
@@ -145,26 +159,29 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   printer` gets a due → TC-6148 RED.
 
 ### HLR-5663 — the echo before Enter shows the title and the due it read
-- **Traceability:** US-5652 · I-S1-1 · PLAN-A §2 A6 · VERDICT P3.
+- **Traceability:** US-5652 · I-S1-1 · PLAN-A §2 A6 · VERDICT P3 · R-E1-3.
 - **Statement:** The system shall show, under the add strip's typed text and before Enter, the
-  exact echo of the title and the due it read (or its prompt when the line has no title),
-  recomputed on every change without touching the board.
+  exact echo of the title, the landing project and phase and the due it read (or its prompt when
+  the line has no title), recomputed on every change without touching the board.
 - **Validation:** `test` — `echo_add` at layer 0 and the echoed text through the pilot.
 - **Numeric pass threshold:** all LLR-5663.n thresholds.
 - **Acceptance test(s):** AT-5663.
 - **Negative control:** echo the empty line as `new task ` with `ok` true → TC-6151 RED.
 
 ### HLR-5664 — Enter creates the task
-- **Traceability:** US-5652 · VERDICT D6 · I-S3-1 · I-S1-1 · canon HLR-4301/LLR-4301.5.
+- **Traceability:** US-5652 · VERDICT D6 · I-S3-1 · I-S1-1 · canon HLR-4301/LLR-4301.5 · R-E1-3,
+  R-E1-5.
 - **Statement:** The system shall create one task on Enter from a line with a title — with the
-  title, the due read, the shipped new-task defaults, `created` stamped, one undo entry, the new
-  task selected after, its outcome message, and the strip closed.
+  title, the due read, the landing project, the board's first phase and the shipped new-task
+  defaults, `created` stamped, one undo entry, the new task selected after, its outcome message,
+  and the strip closed.
 - **Validation:** `test` — the strip commit through the pilot; the board file on disk; the undo
   stack.
 - **Numeric pass threshold:** all LLR-5664.n thresholds.
 - **Acceptance test(s):** AT-5664.
-- **Negative control:** land the task in the selected card's project/column phase instead of the
-  shipped defaults: the task carries a project or a non-first phase → TC-6154 RED.
+- **Negative control:** land the task in the Inbox ignoring the focused project or the selected
+  task's project, or copy the kanban column's phase → the task's project or phase differs →
+  TC-6154 RED.
 
 ### HLR-5665 — an empty title refuses in place; `esc` closes unchanged
 - **Traceability:** US-5652 · I-S1-1 · VERDICT D6.
@@ -179,17 +196,17 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 ### HLR-5666 — `⇥` opens `TaskModal` prefilled with what was typed
 - **Traceability:** US-5652 · PLAN-A §2 A6 · `modals.TaskModal` (`modals.py:956`) ·
-  canon HLR-001/LLR-001.3, HLR-2407/LLR-2407.1, LLR-2503.2, LLR-2706.3.
+  canon HLR-001/LLR-001.3, HLR-2407/LLR-2407.1, LLR-2503.2, LLR-2706.3 · R-E1-3.
 - **Statement:** The system shall close the add strip and open the shipped New task
-  `TaskModal` on `⇥`, prefilled with the title and the due the line read, keeping every other
-  new-task default, widget id and key binding; cancelling it creates nothing, and saving it
-  creates the task through the shipped modal add path with no undo entry.
+  `TaskModal` on `⇥`, prefilled with the title, the due the line read and the landing project,
+  keeping every other new-task default, widget id and key binding; cancelling it creates nothing,
+  and saving it creates the task through the shipped modal add path with no undo entry.
 - **Validation:** `test` — the prefilled widgets and key line through the pilot; the saved task
   on disk; the undo stack.
 - **Numeric pass threshold:** all LLR-5666.n thresholds.
 - **Acceptance test(s):** AT-5666.
 - **Negative control:** open `TaskModal` ignoring the prefill: `#f-title` and `#f-due` are
-  empty → TC-6159 RED.
+  empty, or `#f-project` misses the landing project → TC-6159 RED.
 
 ### HLR-5667 — the strip add is one undo step; the modal add stays outside undo
 - **Traceability:** US-5652 · VERDICT D6 · canon HLR-1103/LLR-1103.1 · `test_undo_covers_archive_
@@ -206,10 +223,11 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 ### HLR-5668 — hostile typed and pasted input is read safely
 - **Traceability:** US-5652 · COMMISSION Rules (Hostile input; Windows first) ·
-  `models.strip_controls`, `dates.read_date_word`.
+  `models.strip_controls`, `dates.read_date_word` · R-E1-2.
 - **Statement:** The system shall read hostile typed or pasted text safely — removing control
-  characters, keeping only the first line, capping the length, treating an out-of-range trailing
-  date word as no due in the title — and shall keep printable Unicode/IME text literally.
+  characters, reading a pasted CR, LF or CRLF as a space, capping the length, treating an
+  out-of-range trailing date word as no due in the title — and shall keep printable Unicode/IME
+  text literally.
 - **Validation:** `test` — `clean_line`/`echo_add` at layer 0 and pasted events through the
   pilot; the board file after commit.
 - **Numeric pass threshold:** all LLR-5668.n thresholds.
@@ -271,30 +289,37 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 ### 4.2 Reading the line (HLR-5662)
 
-- **LLR-5662.1 — Event.** When `<clean_line>` has at least two words and its last word reads as
-  a date word through the shipped date-word reader for TODAY, the system shall take that word's
-  date as the due and the words before it as the title.
+- **LLR-5662.1 — Event.** When `<clean_line>` has at least one word before its trailing date
+  word and the longest trailing date word — of two words, then one word — reads as a date word
+  through the shipped date-word reader for TODAY, the system shall take that longer word's date
+  as the due and the words before it as the title; a two-word tail that does not read falls back
+  to the last word alone.
   - Threshold: at TODAY, the lines `Call the printer fri`, `Call the printer tomorrow`,
     `Call the printer +3d`, `Call the printer eom`, `Call the printer 2027-01-05` give the
     title/due of `examples.json` `cases[...]` (every due equal to `trailing_word[...]["due"]`);
-    5/5; the forms `mon` and `+2w` equally (`trailing_word`); no other spelling is a due.
-  - *NC:* skip the last-word read, leaving the date word in the title → title
-    `Call the printer fri`, no due: RED. (TC-6145)
-- **LLR-5662.2 — Event.** When `<clean_line>`'s last word is not a date word, the system shall
-  keep the whole line as the title and store no due; a trailing number or bare size-like word
-  is not a size or a duration.
+    5/5; the forms `mon` and `+2w` equally (`trailing_word`); `Llamar al proveedor jan 11`,
+    `Llamar al proveedor 11 jan` and `Call the printer jan 11` give the title/due of
+    `cases[...]` / `multiword_date[...]` (due equal to `trailing_phrase[...]["due"]`);
+    `Call the printer at fri` falls back to the last word and gives `two_word_fallback[...]`
+    (title and due per that entry); 3/3; no other spelling is a due.
+  - *NC:* skip the trailing-date read, leaving the date word in the title, or read only the last
+    word so `Llamar al proveedor jan 11` gets no due → title/due differ: RED. (TC-6145)
+- **LLR-5662.2 — Event.** When `<clean_line>`'s last word is not a date word (after a failing
+  two-word tail falls back to it), the system shall keep the whole line as the title and store no
+  due; a trailing number or bare size-like word is not a size or a duration.
   - Threshold: `Call the printer ASAP`, `Call the printer 5`, `Call the printer 3d` each read
     as `examples.json` `cases[...]`: title is the whole line, due `null`; 3/3 (`size_words`).
   - *NC:* read a trailing number (`5`) as a duration or drop it from the title → the title is
     not the whole line: RED. (TC-6146)
-- **LLR-5662.3 — State.** While the line consists of a single word that reads as a date word,
-  the system shall take that word as the title and store no due.
-  - Threshold: `fri`, `2026-12-18`, `+3d` each give `examples.json` `date_only[...]`: title =
-    the word, due `null`, `ok` true, echo `new task <word>`; 3/3.
+- **LLR-5662.3 — State.** While the line has no word before its date-word tail (a single word
+  that reads as a date word, or a two-word date phrase), the system shall take the whole line as
+  the title and store no due.
+  - Threshold: `fri`, `2026-12-18`, `+3d` and `jan 11` each give `examples.json` `date_only[...]`:
+    title = the line, due `null`, `ok` true, echo = `date_only[...].echo`; 4/4.
   - *NC:* read the single word as a due with an empty title (then refuse or create an empty
     title) → `fri` is not the title: RED. (TC-6147)
 - **LLR-5662.4 — Event.** When a date word appears anywhere in `<clean_line>` other than its
-  last word, the system shall ignore it as a date and keep it in the title.
+  trailing one or two words, the system shall ignore it as a date and keep it in the title.
   - Threshold: `fri call the printer` and `Call fri the printer` both give `examples.json`
     `not_trailing[...]`: due `null`, title the whole line; 2/2.
   - *NC:* parse any word of the line as a date word → `Call fri the printer` gets a due: RED.
@@ -303,20 +328,23 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 ### 4.3 The echo before Enter (HLR-5663)
 
 - **LLR-5663.1 — State.** While the add strip holds a non-empty line with a title and no due,
-  the system shall show exactly `new task <title>` as its echo (`ok` true).
+  the system shall show exactly `new task <title> · in <project> · <phase>` as its echo (`ok`
+  true), `<project>` the landing project's name (or `Inbox`) and `<phase>` the board's first
+  phase.
   - Threshold: `Call the printer` and `Call   the  printer` give the same value,
     `examples.json` `cases["Call the printer"].echo` (whitespace runs collapsed once;
     `cases["Call   the  printer"].echo` equals it); 2/2.
-  - *NC:* pad or drop the word `new task` → the echo differs from `examples.json`
-    `cases["Call the printer"].echo`: RED. (TC-6149)
+  - *NC:* pad or drop the word `new task`, or omit the ` · in <project> · <phase>` segment → the
+    echo differs from `examples.json` `cases["Call the printer"].echo`: RED. (TC-6149)
 - **LLR-5663.2 — State.** While the add strip holds a non-empty line with a due, the system
-  shall show exactly `new task <title> · due <Mon D>` as its echo (`ok` true), `<Mon D>` from
-  the app's locale-free month table and the resolved date's day.
+  shall show exactly `new task <title> · in <project> · <phase> · due <Mon D>` as its echo (`ok`
+  true), `<Mon D>` from the app's locale-free month table and the resolved date's day.
   - Threshold: `Call the printer fri`, `Call the printer tomorrow`,
     `Call the printer 2027-01-05` give `examples.json` `cases[...].echo` (each equal to
-    `new task <title> · due <due_label>`, the label in `date_label`); 3/3.
-  - *NC:* show the raw typed word (`due fri`) or a locale `strftime("%b")` label → the echo
-    differs: RED. (TC-6150)
+    `new task <title> · in <project> · <phase> · due <due_label>`, the label in `date_label`);
+    3/3.
+  - *NC:* show the raw typed word (`due fri`) or a locale `strftime("%b")` label, or omit the
+    project/phase segment → the echo differs: RED. (TC-6150)
 - **LLR-5663.3 — State.** While the add strip's line is empty, whitespace-only or controls-only
   (`<clean_line>` empty), the system shall show exactly `a title, then a date word if wanted`
   as its echo with `ok` false.
@@ -345,19 +373,24 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     `Call the printer` → `due_date` `None`; 2/2.
   - *NC:* store the raw date word in `due_date` or leave `created` `None` → the task's due or
     stamp differs: RED. (TC-6153)
-- **LLR-5664.2 — State.** The task Enter creates shall carry the shipped new-task defaults:
-  no project (`project_id` `None`), the board's first phase, priority `normal`, no start, empty
-  notes/urls/images, every flag at its default and `show_in_present` on (`examples.json`
-  `task_defaults`), never the selected card's project, the focused project, the band or the
-  kanban column.
-  - Threshold: the board above has a project `P` and a selected task in `P` in phase `Doing`;
-    `a`, `Call the printer fri`, Enter → the new task's `project_id` is
-    `examples.json` `task_defaults.project_id` (`None`), `phase` is the board's first phase
-    (`examples.json` `task_defaults.phase` on a default board; `Idea` on the fixture board),
-    `priority` `normal`, `start_date` `None`, `notes` `""`, `urls` `[]`, `images` `[]`,
-    `archived`/`pinned`/`blocked`/`milestone` false and `show_in_present` true; 2/2.
-  - *NC:* copy the selected card's project, the focused project, or the kanban column's phase →
-    the new task's `project_id`/`phase` differs: RED. (TC-6154)
+- **LLR-5664.2 — State.** The task Enter creates shall carry the landing project (the focused
+  project when `F` is on; otherwise the selected task's project when a task is selected and has
+  one; otherwise the Inbox), the board's first phase, and the shipped new-task defaults: priority
+  `normal`, no start, empty notes/urls/images, every flag at its default and `show_in_present` on
+  (`examples.json` `task_defaults` and `landing`), never a non-first phase, the kanban column's
+  phase, the gantt band or the focused project when `F` is off.
+  - Threshold: on the fixture board with projects `Portal` and `Casa` and a selected task in
+    `Portal` in phase `Doing`: `a`, `Call the printer fri`, Enter with `F` off → the new task's
+    `project_id` equals `examples.json` `landing["selected"].project_id` (`Portal`), `phase`
+    equals the board's first phase (`Idea` on the custom-phase fixture board; `Backlog` =
+    `landing["selected"].phase` on the examples board), `priority` `normal`, `start_date`
+    `None`, `notes` `""`, `urls` `[]`, `images` `[]`, `archived`/`pinned`/`blocked`/`milestone` false and `show_in_present` true;
+    with `F` on focused `Casa` → `project_id` equals `landing["focused"].project_id` (`Casa`);
+    with no selected task and `F` off → `project_id` equals `landing["inbox"].project_id`
+    (`None`), `phase` the board's first phase (`examples.json` `task_defaults.phase` on a
+    default board; `Idea` on the fixture board); 3/3.
+  - *NC:* land in the Inbox ignoring the focused project or the selected task's project, or copy
+    the kanban column's phase → the new task's `project_id`/`phase` differs: RED. (TC-6154)
 - **LLR-5664.3 — Event.** When Enter commits a line with a title, the system shall close the add
   strip, select the created task and save the board, so the created task is drawn selected and
   the board file holds it.
@@ -367,14 +400,15 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
   - *NC:* leave the selection on the previous task or the strip open → `selected_task_id` or
     the strip differs: RED. (TC-6155)
 - **LLR-5664.4 — Event.** When Enter commits a line with a title, the system shall hand the
-  exact outcome text `Added <title>` (no due) or `Added <title> · due <Mon D>` (with a due) to
-  I-S3-1's outcome seat, markup off (until incS3: `notify` at that one seat).
+  exact outcome text `Added <title> · in <project>` (no due) or `Added <title> · in <project> ·
+  due <Mon D>` (with a due) to I-S3-1's outcome seat, markup off (until incS3: `notify` at that
+  one seat).
   - Threshold: `Call the printer` Enter → the outcome message is `examples.json`
     `cases["Call the printer"].outcome`; `Call the printer fri` Enter → the outcome message is
     `examples.json` `cases["Call the printer fri"].outcome`; both are shown with markup off
     (a title holding `[red]` shows literally); 2/2.
-  - *NC:* say the wrong text (`Added 1 task`) or omit the due segment → the message differs:
-    RED. (TC-6156)
+  - *NC:* say the wrong text (`Added 1 task`) or omit the due or ` · in <project>` segment → the
+    message differs: RED. (TC-6156)
 
 ### 4.5 Empty refusal and `esc` (HLR-5665)
 
@@ -401,37 +435,49 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
 
 - **LLR-5666.1 — Event.** When `tab` (`⇥`) is pressed while the add strip is open, the system
   shall close the strip and open `TaskModal` as the New task editor with `#f-title` holding the
-  parsed title and `#f-due` holding the ISO due date (empty when there is no due), per
-  `examples.json` `prefill[...]`.
+  parsed title, `#f-due` holding the ISO due date (empty when there is no due) and `#f-project`
+  holding the landing project, per `examples.json` `prefill[...]` / `landing`.
   - Threshold: `Call the printer fri`, `tab` → `TaskModal` on the stack, its label `New task`,
-    `#f-title.value` equals `examples.json` `prefill["Call the printer fri"].title` and
-    `#f-due.value` equals `prefill["Call the printer fri"].due_field`; `Call the printer`,
-    `tab` → title `prefill["Call the printer"].title`, due
-    `prefill["Call the printer"].due_field`; `fri`, `tab` → title `prefill["fri"].title`, due
-    `prefill["fri"].due_field` (the single date word is the title); empty line, `tab` → title
-    and due per `prefill[""]`; the add strip is closed in every arm; 4/4.
-  - *NC:* open `TaskModal` with empty fields or in Edit mode (`task` non-`None`) → `#f-title`
-    or `#f-due` differs / the title does not read `New task`: RED. (TC-6159)
+    `#f-title.value` equals `examples.json` `prefill["Call the printer fri"].title`,
+    `#f-due.value` equals `prefill["Call the printer fri"].due_field` and `#f-project.value`
+    equals `prefill["Call the printer fri"].project_value`; `Call the printer`, `tab` → title
+    `prefill["Call the printer"].title`, due `prefill["Call the printer"].due_field`, project
+    `prefill["Call the printer"].project_value`; `fri`, `tab` → title `prefill["fri"].title`,
+    due `prefill["fri"].due_field`, project `prefill["fri"].project_value` (the single date word
+    is the title); empty line, `tab` → title, due and project per `prefill[""]`; with a selected
+    task in `Portal` and `F` off → `#f-project.value` equals
+    `landing["selected"].prefill.project_value`; with `F` on focused `Casa` → `#f-project.value`
+    equals `landing["focused"].prefill.project_value`; the add strip is closed in every arm;
+    5/5.
+  - *NC:* open `TaskModal` with empty fields, in Edit mode (`task` non-`None`), or ignoring the
+    landing project → `#f-title`, `#f-due` or `#f-project` differs / the title does not read
+    `New task`: RED. (TC-6159)
 - **LLR-5666.2 — State.** While the prefilled `TaskModal` is open, the system shall keep every
-  other field at the shipped new-task default (`examples.json` `task_defaults`), all 18 widget
-  ids, its payload keys and its key bindings, and its key line unchanged (canon LLR-001.3,
-  HLR-2407/LLR-2407.1).
-  - Threshold: opened from `Call the printer fri`: `#f-project.value` is the `(none · Inbox)`
-    option, `#f-phase.value` is the board's first phase, `#f-priority.value` `normal`,
-    `#f-start` `""`, `#f-present` checked, `#f-blocked`/`#f-archived`/`#f-pinned`/`#f-milestone`
-    unchecked, `#f-notes`/`#f-urls`/`#f-images` empty; the widget id set equals canon
-    LLR-001.3's 18 plus the controls shipped at base; the last row's key line is byte-identical
-    to the shipped `TaskModal` key line at base at 118×30 and 80×24; 2/2.
-  - *NC:* default the prefilled modal to a project or drop a widget id/key binding → the field,
-    id set or key line differs: RED. (TC-6160)
+  other field at the shipped new-task default (`examples.json` `task_defaults`; `#f-project`
+  holding the landing project), all 18 widget ids, its payload keys and its key bindings, and its
+  key line unchanged (canon LLR-001.3, HLR-2407/LLR-2407.1).
+  - Threshold: opened from `Call the printer fri` on the fixture board with no focused/selected
+    project: `#f-project.value` is `examples.json` `prefill["Call the printer fri"].project_value`
+    (the `(none · Inbox)` option), `#f-phase.value` is the board's first phase, `#f-priority.value`
+    `normal`, `#f-start` `""`, `#f-present` checked,
+    `#f-blocked`/`#f-archived`/`#f-pinned`/`#f-milestone` unchecked,
+    `#f-notes`/`#f-urls`/`#f-images` empty; opened with `F` on focused `Casa`, `#f-project.value`
+    equals `landing["focused"].prefill.project_value`; the widget id set equals canon LLR-001.3's
+    18 plus the controls shipped at base; the last row's key line is byte-identical to the
+    shipped `TaskModal` key line at base at 118×30 and 80×24; 2/2.
+  - *NC:* default the prefilled modal to a project other than the landing project or drop a
+    widget id/key binding → the field, id set or key line differs: RED. (TC-6160)
 - **LLR-5666.3 — Event.** When the prefilled `TaskModal` is saved with `alt+s` without edits,
-  the system shall create one task with the prefilled title and due and the new-task defaults,
-  select it, save the board, and push no undo entry (the shipped modal add path).
+  the system shall create one task with the prefilled title, due and landing project and the
+  new-task defaults, select it, save the board, and push no undo entry (the shipped modal add
+  path).
   - Threshold: `Call the printer fri`, `tab`, `alt+s` → one new task whose `title` equals
     `examples.json` `prefill["Call the printer fri"].title` and whose `due_date` equals
-    `prefill["Call the printer fri"].due_field`, project `None`, first phase, selected,
-    persisted in the board file; `len(app._undo_stack)` unchanged from before `a`; then `u`
-    shows `Nothing to undo.` and the task stays; 2/2.
+    `prefill["Call the printer fri"].due_field`, `project_id` equals
+    `landing["selected"].project_id` when a task in `Portal` is selected (and `None`/Inbox in
+    the default arm), phase the board's first phase, selected, persisted in the board file;
+    `len(app._undo_stack)` unchanged from before `a`; then `u` shows `Nothing to undo.` and the
+    task stays; 2/2.
   - *NC:* save the modal through the strip's undo-pushing commit → `u` removes the task or the
     stack grows: RED. (TC-6161)
 - **LLR-5666.4 — Event.** When `esc` is pressed in the prefilled `TaskModal`, the system shall
@@ -443,13 +489,14 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     strip is open: RED. (TC-6162)
 - **LLR-5666.5 — If the line holds control characters, pasted line breaks or more than
   `STRIP_MAX_CHARS` characters when `tab` is pressed, then the system shall prefill `#f-title`
-  with the same cleaned, capped title Enter would create and `#f-due` with the same due, never
-  a control character, line break or character past the cap.**
+  with the same cleaned, capped title Enter would create, `#f-due` with the same due and
+  `#f-project` with the same landing project, never a control character, line break or character
+  past the cap.**
   - Threshold: via the pure reader and the pasted-input arms of LLR-5668: the control paste
-    prefills title and due from `examples.json` `hostile.control.title` / `.due`; the CRLF paste
-    prefills `prefill[<hostile.crlf.cleaned>].title` / `.due_field`; the 10,000-character paste
-    prefills a title of `examples.json` `size.paste_10000.title_len` characters and due `""`;
-    3/3.
+    prefills title and due from `examples.json` `hostile.control.title` / `.due` and the
+    prefill's project; the CRLF paste prefills `prefill[<hostile.crlf.cleaned>].title`,
+    `.due_field` and `.project_value`; the 10,000-character paste prefills a title of
+    `examples.json` `size.paste_10000.title_len` characters and due `""`; 3/3.
   - *NC:* pass the raw strip value into the modal → `#f-title` holds `\x07` or a newline:
     RED. (TC-6163)
 
@@ -490,19 +537,19 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     codepoint < 0x20; 2/2.
   - *NC:* keep the BEL/ESC in the title → the title holds `\x07`/`\x1b`: RED. (TC-6167)
 - **LLR-5668.2 — If the pasted text holds a line break (CR, LF or CRLF), then the system shall
-  keep only the text before the first line break as the line, so neither the strip's value nor
-  the saved title holds a line break.**
+  read each pasted line break as one space before collapsing whitespace, so neither the strip's
+  value nor the saved title holds a line break.**
   - Threshold: `examples.json` `hostile.crlf` and `hostile.lf` both give the `cleaned`, `title`,
-    `due` and `echo` of those entries (`cases["Call the printer fri"].echo`);
-    `hostile.first_line_empty` (`\r\nCall the printer`) cleans to `""` and gives the empty
-    echo/refusal path; `hostile.tab` gives its entry's title and due; 3/3.
-  - *NC:* keep the second line or the newline in the line → the title holds `second line` or a
-    line break: RED. (TC-6168)
+    `due` and `echo` of those entries (due `null`); `hostile.leading_break` (`\r\nCall the
+    printer`) gives its entry's `cleaned`, `title` and `echo`; `hostile.tab` gives its entry's
+    title and due; 3/3.
+  - *NC:* keep the newline in the line or drop the text after it → the title holds a line break
+    or misses the later words: RED. (TC-6168)
 - **LLR-5668.3 — If the cleaned line exceeds `STRIP_MAX_CHARS` characters, then the system
   shall keep only the first `STRIP_MAX_CHARS` characters and read, echo, commit and prefill from
   those.**
-  - Threshold: `examples.json` `size.keep_1999` reads whole: title length equals its
-    `title_len`, due equals its `due`, `echo_has_due` true; `size.cut_2004` cuts to
+  - Threshold: `examples.json` `size.keep_199` reads whole: title length equals its
+    `title_len`, due equals its `due`, `echo_has_due` true; `size.cut_204` cuts to
     `cleaned_len` = `examples.json` `strip_max_chars`, title length equals `title_len`, due
     `null`; `size.paste_10000` cuts to `cleaned_len` = `strip_max_chars`, title length equals
     `title_len`, due `null`, echo length equals `echo_len`; 3/3.
@@ -585,10 +632,11 @@ any clipboard API. The pure rules are also asserted at layer 0 on `strip.echo_ad
   - Covers HLR-5661, LLR-5661.1, LLR-5661.2, LLR-5661.3, LLR-5661.4.
 - **AT-5662** — reading the line. With TODAY frozen: type `Call the printer fri`, then (fresh
   strip) `Call the printer 5`, `fri`, `Call fri the printer`, `Call the printer +3d`,
-  `Call the printer eom`; each echo and parsed title/due match `examples.json` `cases[...]` /
-  `date_only[...]` / `size_words[...]` / `not_trailing[...]`; Enter on `Call the printer fri`
-  makes a task with `cases["Call the printer fri"].title` and `.due`, Enter on `fri` makes a
-  task with `date_only["fri"].title` and due `date_only["fri"].due`.
+  `Call the printer eom`, `Llamar al proveedor jan 11`, `Call the printer at fri`; each echo and
+  parsed title/due match `examples.json` `cases[...]` / `date_only[...]` / `size_words[...]` /
+  `not_trailing[...]` / `multiword_date[...]` / `two_word_fallback[...]`; Enter on
+  `Call the printer fri` makes a task with `cases["Call the printer fri"].title` and `.due`,
+  Enter on `fri` makes a task with `date_only["fri"].title` and due `date_only["fri"].due`.
   - Covers HLR-5662, LLR-5662.1, LLR-5662.2, LLR-5662.3, LLR-5662.4.
 - **AT-5663** — the live echo. Type `Call the printer fri` key by key: the echo equals
   `cases["Call the printer fri"].echo` and the board bytes, task count, selection and undo
@@ -596,23 +644,23 @@ any clipboard API. The pure rules are also asserted at layer 0 on `strip.echo_ad
   gives `examples.json` `empty_echo`.
   - Covers HLR-5663, LLR-5663.1, LLR-5663.2, LLR-5663.3, LLR-5663.4.
 - **AT-5664** — Enter creates. Board with phases `["Idea", "Doing", "Done"]` and a selected task
-  in a project in `Doing`: `a`, `Call the printer fri`, Enter → one new task with
-  `cases["Call the printer fri"].title` and `.due`, project `task_defaults.project_id`, phase
-  `Idea` (the fixture board's first phase), `task_defaults.priority`, other defaults from
-  `task_defaults`, `created` stamped; strip closed; new task selected; outcome message equals
-  `cases["Call the printer fri"].outcome`; board file holds it; `Call the printer` Enter gives
-  due `cases["Call the printer"].due` and `cases["Call the printer"].outcome`.
+  in the project `Portal` in `Doing`: `a`, `Call the printer fri`, Enter → one new task with
+  `cases["Call the printer fri"].title` and `.due`, project `landing["selected"].project_id`
+  (`Portal`), phase `Idea` (the fixture board's first phase), `task_defaults.priority`, other
+  defaults from `task_defaults`, `created` stamped; strip closed; new task selected; outcome
+  message equals `cases["Call the printer fri"].outcome`; board file holds it; `Call the printer`
+  Enter gives due `cases["Call the printer"].due` and `cases["Call the printer"].outcome`.
   - Covers HLR-5664, LLR-5664.1, LLR-5664.2, LLR-5664.3, LLR-5664.4.
 - **AT-5665** — empty refusal and `esc`. `a`, Enter → `examples.json` `empty_refusal` in place,
   strip open, no task/undo/write; then type `Call the printer` and Enter → task created; `a`,
   type text, `escape` → strip closed, no task, board bytes and selection unchanged.
   - Covers HLR-5665, LLR-5665.1, LLR-5665.2.
 - **AT-5666** — `⇥` opens the prefilled form. `a`, `Call the printer fri`, `tab` → `TaskModal`
-  New task with `#f-title` and `#f-due` per `examples.json` `prefill["Call the printer fri"]`,
-  other defaults per `task_defaults`, all ids and key line intact; `alt+s` creates the task with
-  that title/due and pushes no undo entry (`u` says `Nothing to undo.`); a second run `escape`
-  cancels with no write and the strip closed; the empty line and `fri` arms match the same
-  `prefill` keys.
+  New task with `#f-title`, `#f-due` and `#f-project` per `examples.json`
+  `prefill["Call the printer fri"]` / `landing`, other defaults per `task_defaults`, all ids and
+  key line intact; `alt+s` creates the task with that title/due/landing project and pushes no
+  undo entry (`u` says `Nothing to undo.`); a second run `escape` cancels with no write and the
+  strip closed; the empty line and `fri` arms match the same `prefill` keys.
   - Covers HLR-5666, LLR-5666.1, LLR-5666.2, LLR-5666.3, LLR-5666.4, LLR-5666.5.
 - **AT-5667** — undo. `a`, `Call the printer`, Enter; `a`, `Call the bank`, Enter; `u` removes
   `Call the bank` with `Undone — Call the bank left the board.`; `u` removes `Call the printer`;
@@ -623,9 +671,9 @@ any clipboard API. The pure rules are also asserted at layer 0 on `strip.echo_ad
 - **AT-5668** — hostile input. Post `events.Paste` with `examples.json` `hostile.control`,
   `hostile.crlf` and a 10,000-character paste; type `Llamar a Lucía` and `Comprar 🎂`; the echo
   and Enter result match `examples.json` `hostile` / `size` / `out_of_range` / `unicode`:
-  controls removed, first line only, title capped to `strip_max_chars`, out-of-range trailing
-  words kept in the title with no due and no refusal, Unicode kept; the saved board file holds
-  no control character or line break in the title; no traceback.
+  controls removed, pasted CR/LF/CRLF read as a space, title capped to `strip_max_chars`,
+  out-of-range trailing words kept in the title with no due and no refusal, Unicode kept; the
+  saved board file holds no control character or line break in the title; no traceback.
   - Covers HLR-5668, LLR-5668.1, LLR-5668.2, LLR-5668.3, LLR-5668.4, LLR-5668.5, LLR-5666.5.
 - **AT-5669** — key reach and routing. In kanban with a live `/` filter and a project focus:
   `a`, type `aba` → line `aba`, no board action; `a`, `Call the printer fri`, `tab` → `TaskModal`
@@ -656,7 +704,8 @@ venv (`/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual
   `ctrl+v → paste` (`:140`); bracketed paste arrives as `events.Paste` (`_xterm_parser.py:29-31,
   201-210, 267-269`) and `Input._on_paste` inserts only the first line (`:756-764`), while
   `Input.action_paste` inserts the clipboard text whole (`:1129`, newlines included — hence
-  LLR-5668.2).
+  LLR-5668.2); the strip's own paste handling/clean rule therefore reads every pasted CR, LF or
+  CRLF as one space rather than letting the Input drop the later lines (R-E1-2).
 - App priority bindings are checked before the focused widget (`app.py:4136` →
   `app._check_bindings(..., priority=True)` at `app.py:3966-3988`); `KEYMAP`'s `tab` is a
   priority binding (`keymap.py:142`), so without releasing the seat the layout would toggle
@@ -670,7 +719,7 @@ venv (`/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual
 | `⇥` (`tab`) | U+0009 in `UnicodeChar` | `tab` (`ANSI_SEQUENCES_KEYS["\x09"] → Keys.Tab`; `ASCII_KEY_NAMES["\t"] = "tab"`) | `drivers/win32.py:268-286`, `_ansi_sequences.py:32`, `keys.py:273`, `keymap.py:142`, `app.py:3966-3988,4136` | `ctrl+i` (the `KEY_ALIASES` alias of `tab`, `keys.py:250`), bound alongside `tab` on the strip's form action if a terminal sends it distinctly |
 | `esc` | U+001B in `UnicodeChar` | `escape` after the ESC timeout (`events.Key("escape", "\x1b")`) | `drivers/win32.py:268-286`, `_xterm_parser.py:230-236`, `_ansi_sequences.py:50` | `ctrl+[` (`ctrl+left_square_brace`, the `KEY_ALIASES` alias, `keys.py:252`), bound alongside `escape` on the strip's close action if delivered distinctly |
 | `enter` | U+000D in `UnicodeChar` | `enter` (`Keys.Enter`) → `Input` submit | `drivers/win32.py:268-286`, `_ansi_sequences.py:22`, `widgets/_input.py:121` | `ctrl+m` (the `KEY_ALIASES` alias, `keys.py:251`), bound alongside `enter` if delivered distinctly |
-| paste / CRLF / long paste | bracketed paste enables `\x1b[200~…\x1b[201~`; `ctrl+v` clipboard text may hold CRLF | `events.Paste` or `action_paste`, then the strip's clean rule (first line, controls removed, cap) | `drivers/windows_driver.py:78-83,101`, `_xterm_parser.py:29-31,201-210,267-269`, `widgets/_input.py:756-764,1129` | none: the clean rule runs on every change/read (`strip.clean_line`) |
+| paste / CRLF / long paste | bracketed paste enables `\x1b[200~…\x1b[201~`; `ctrl+v` clipboard text may hold CRLF | `events.Paste` or `action_paste`, then the strip's clean rule (controls removed, CR/LF/CRLF read as a space, cap) | `drivers/windows_driver.py:78-83,101`, `_xterm_parser.py:29-31,201-210,267-269`, `widgets/_input.py:756-764,1129` | none: the clean rule runs on every change/read (`strip.clean_line`) |
 | IME composition | committed characters arrive as `UnicodeChar` values (the monitor feeds the joined UTF-16 text to the parser) | printable Unicode characters inserted literally | `drivers/win32.py:268-286`, `_xterm_parser.py:430-462`, `widgets/_input.py:743-753` | none: printable Unicode is kept (LLR-5668.5) |
 
 On Linux (kitty → herdr, latam keyboard) the same key names arrive through the Linux driver's
@@ -680,49 +729,53 @@ xterm parser; no platform branch is added by incS2.
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | strip.py (new in incS1; incS2 extends, I-S1-1) | `STRIP_MAX_CHARS` (new constant) | the cap in `examples.json` `strip_max_chars`; the one strip cap incS1 and incS2 share | LLR-5668.3, LLR-5666.5 |
-| 2 | strip.py | `clean_line(text)` (new) | the one-line clean rule: first line only, `models.strip_controls`, whitespace collapse, cap | LLR-5668.1, LLR-5668.2, LLR-5668.3, LLR-5662.1 |
-| 3 | strip.py | `AddPlan` (new dataclass) | `title`, `due_date` (ISO or None), `project_id` None, `phase` (`board.phases[0]`) | LLR-5662.1, LLR-5664.1, LLR-5664.2 |
-| 4 | strip.py | `read_add_line(text, today)` (new helper) | parse `<clean_line>` with `dates.read_date_word` only; trailing last word; single word is title | LLR-5662.1–.4, LLR-5668.4 |
-| 5 | strip.py | `echo_add(board, task_or_none, text, today) -> Echo` (new, I-S1-1) | pure echo/plan for kind `add`; exact texts; empty prompt/refusal | LLR-5663.1–.4 |
-| 6 | strip.py | the strip widget's key handling for kind `add` (incS1's widget, I-S1-1) | `tab` binding/action → form callback; `tab`/`esc`/`enter` handled on the strip; the add key hint (`keymap.key_line`) | LLR-5661.4, LLR-5669.1–.3 |
+| 1 | strip.py (new in incS1; incS2 extends, I-S1-1) | `STRIP_MAX_CHARS` (new constant) | `= 200`, the cap in `examples.json` `strip_max_chars`; the one strip cap incS1 and incS2 share (R-E1-2) | LLR-5668.3, LLR-5666.5 |
+| 2 | strip.py | `clean_line(text)` (new) | the one shared clean rule: `models.strip_controls`, a pasted CR/LF/CRLF read as a space, whitespace collapse, cap (R-E1-2) | LLR-5668.1, LLR-5668.2, LLR-5668.3, LLR-5662.1 |
+| 3 | strip.py | `AddPlan` (new dataclass) | `title`, `due_date` (ISO or None), `project_id` (landing project id, `None` for Inbox), `phase` (`board.phases[0]`) | LLR-5662.1, LLR-5664.1, LLR-5664.2 |
+| 4 | strip.py | `read_add_line(text, today)` (new helper) | parse `<clean_line>` with `dates.read_date_word` only; longest trailing date word, 2 words then 1, fallback; date-only line is title (R-E1-4) | LLR-5662.1–.4, LLR-5668.4 |
+| 5 | strip.py | `echo_add(board, task_or_none, text, today) -> Echo` (new, I-S1-1) | pure echo/plan for kind `add`; exact texts incl. ` · in <project> · <phase>`; landing project/phase (R-E1-3); empty prompt/refusal; focused project id supplied (E2 proposed optional parameter) | LLR-5663.1–.4 |
+| 6 | strip.py | the strip widget's key/paste handling for kind `add` (incS1's widget, I-S1-1) | `tab` binding/action → form callback; `tab`/`esc`/`enter` handled on the strip; pasted text cleaned through `clean_line` (line breaks as spaces); the add key hint (`keymap.key_line`) | LLR-5661.4, LLR-5668.2, LLR-5669.1–.3 |
 | 7 | app.py | `TaskboardApp.action_add_task` (`5342`) | setup branch stays; otherwise open the add strip (kind `add`, `echo_add`, submit/tab/cancel callbacks) instead of pushing `TaskModal` | LLR-5661.1, LLR-5661.2 |
-| 8 | app.py | `TaskboardApp._commit_add_strip(text)` (new, beside `action_add_task`) | on Enter: build `Task` from `AddPlan` (defaults), push one undo entry, `board.add_task`, select, refresh, close strip, outcome text through the I-S3-1 seat | LLR-5664.1–.4, LLR-5665.1, LLR-5667.1 |
-| 9 | app.py | `TaskboardApp._open_task_modal_from_strip(text)` (new) | on `tab`: clean/parse, close strip, `_refresh_directories`, push `TaskModal(board, None, people=..., marks=..., initial_title=..., initial_due=...)` with `_on_task_added` | LLR-5666.1–.5 |
+| 8 | app.py | `TaskboardApp._commit_add_strip(text)` (new, beside `action_add_task`) | on Enter: build `Task` from `AddPlan` (landing project, first phase, defaults), push one undo entry, `board.add_task`, select, refresh, close strip, outcome text through the I-S3-1 seat | LLR-5664.1–.4, LLR-5665.1, LLR-5667.1 |
+| 9 | app.py | `TaskboardApp._open_task_modal_from_strip(text)` (new) | on `tab`: clean/parse, close strip, `_refresh_directories`, push `TaskModal(board, None, people=..., marks=..., initial_title=..., initial_due=..., initial_project=...)` with `_on_task_added` | LLR-5666.1–.5 |
 | 10 | app.py | `TaskboardApp.action_undo` (`4599`) | new branch for the created-task entry: remove task, save, clear selection, notify `Undone — <title> left the board.`; the existing single-task/cascade/milestones/migration/templates branches untouched | LLR-5667.1–.3 |
 | 11 | app.py | `TaskboardApp.check_action` (`2894`) | release the seat's priority actions (notably `tab`/`toggle_presentation` and the view's `escape`/`focus_exit`) while a strip is open; keep the existing modal/home/capture/Added-list gating | LLR-5661.3, LLR-5669.1–.3 |
-| 12 | modals.py | `TaskModal.__init__` (`956`) | add optional `initial_title: str | None = None, initial_due: str | None = None` (new task only; existing `board, task, people, marks` callers unchanged) | LLR-5666.1 |
-| 13 | modals.py | `TaskModal.compose` (`1017`) | when `self._edit_task is None`, seed `#f-title` from `initial_title` (empty when None) and `#f-due` from `initial_due` (empty when None); keep the `New task` label, all widget ids, payload keys, bindings and defaults | LLR-5666.1–.5 |
+| 12 | modals.py | `TaskModal.__init__` (`956`) | add optional `initial_title: str | None = None, initial_due: str | None = None, initial_project: str | None = None` (new task only; existing `board, task, people, marks` callers unchanged) | LLR-5666.1 |
+| 13 | modals.py | `TaskModal.compose` (`1017`) | when `self._edit_task is None`, seed `#f-title` from `initial_title` (empty when None), `#f-due` from `initial_due` (empty when None) and `#f-project` from `initial_project` (`NONE_VALUE` when None); keep the `New task` label, all widget ids, payload keys, bindings and defaults | LLR-5666.1–.5 |
 
 **Count:** 13 slice units in 3 source files (`strip.py`, `app.py`, `modals.py`), inside the
 increment's cap of 4. `strip.py` is incS1's new file (I-S1-1); incS2's units there extend the
 pinned seat and propose `STRIP_MAX_CHARS`, `clean_line`, `AddPlan`, `echo_add` and the `tab`
-callback/key hint (Questions). No change is needed to `keymap.py` (`a` keeps
+callback/key hint. R-E1-3's focused-project arm needs the focused project id at echo/prefill
+time; E2's proto graph records the proposed optional parameters (`echo_add(...,
+focused_project_id=None)`, `TaskModal(..., initial_project=None)`) while keeping I-S1-1's pinned
+call shape. No change is needed to `keymap.py` (`a` keeps
 `Key("a", "a", "add_task", "Add", primary=True, group="task")`, `keymap.py:78`; no row is added),
 `models.py` (`Board.add_task` already saves, appends the history birth record, stamps `created`
 when `None` — `models.py:1445-1454`, LLR-4301.5; `Task` defaults and `_to_dict` need no change),
 `views.py`, `inbox.py`, the setup actions (`action_setup_add` `app.py:5053` stays), or
-`TaskModal._save` (`modals.py:1554`: it already reads `#f-title` or `Untitled` and reads
-`#f-due` through `read_date_word`, which accepts the ISO prefill). The modal add path in
+`TaskModal._save` (`modals.py:1554`: it already reads `#f-title` or `Untitled`, reads
+`#f-due` through `read_date_word`, which accepts the ISO prefill, and reads `#f-project` into
+`project_id`). The modal add path in
 `_on_task_added` (`app.py:5350`) records no undo entry today and keeps that behavior
 (LLR-5667.3).
 
 ## 8. Counts
 
 9 HLR, 35 LLR, 9 AT, 35 TC (TC-6141..6175); 3 source files (`strip.py`, `app.py`, `modals.py`),
-13 slice units. 43 requirements (HLR + LLR), within the 25–45 target and below 80.
+13 slice units. 44 requirements (HLR + LLR), within the 25–45 target and below 80.
 
 ## Amended or superseded canon requirements
 
 | Id | canon today | change | reason |
 |---|---|---|---|
 | LLR-4301.2 | "When a task is added through the task editor (`a`, a title, `alt+s`), the system shall set its `created` to a stamp." | amend to: "When a task is added through the add strip (`a`, a line, Enter) or the task editor (`a`, `⇥` or `e`, a title, `alt+s`), the system shall set its `created` to a stamp." | `a` now opens the add strip; Enter creates a persisted task (LLR-5664.1) through `Board.add_task` (LLR-4301.5 already stamps it); the canon's named path must include the strip and the `⇥` editor open so no creation path lacks a stamp. |
-| LLR-2503.2 | "TaskModal.__init__ shall take people: Directory \| None = None (the app passes self.people for a and e); …" | amend the parenthetical to "(the app passes self.people when `TaskModal` opens from the add strip's `⇥` and for `e`); TaskModal.__init__ shall also take optional `initial_title` and `initial_due` defaulting to None for a new task." | `a` no longer opens `TaskModal` directly; the add editor opens from `⇥`, and incS2 adds the two optional prefill keywords (LLR-5666.1), preserving every existing call. |
+| LLR-2503.2 | "TaskModal.__init__ shall take people: Directory \| None = None (the app passes self.people for a and e); …" | amend the parenthetical to "(the app passes self.people when `TaskModal` opens from the add strip's `⇥` and for `e`); TaskModal.__init__ shall also take optional `initial_title`, `initial_due` and `initial_project` defaulting to None for a new task." | `a` no longer opens `TaskModal` directly; the add editor opens from `⇥`, and incS2 adds the optional prefill keywords (LLR-5666.1; `initial_project` per R-E1-3), preserving every existing call. |
 
 Touched and confirmed unchanged (no edit to the canon row needed):
 - **HLR-001 / LLR-001.1 / LLR-001.3 / LLR-001.4** — the prefilled modal is the same full-screen
-  editor with the same 18 ids, payload keys, key bindings, key line and layout; only the title
-  and due inputs start seeded (LLR-5666.2).
+  editor with the same 18 ids, payload keys, key bindings, key line and layout; only the title,
+  due and project inputs start seeded (LLR-5666.2).
 - **HLR-2407 / LLR-2407.1 / tests/test_modal_keys.py** — TaskModal's button keys, key line and
   inventory law are unchanged; only the AT-2407 invocation changes (`a` → `a`, `tab`), listed
   below.
@@ -786,78 +839,37 @@ base tree shows additional sites, listed so E2 does not miss them.
 
 ## Decisions recorded
 
-- Project/phase: the strip creates with `project_id` `None` (TaskModal's `(none · Inbox)`) and
-  `phase` `board.phases[0]` (TaskModal's phase default), never the selected card's project, the
-  focused project, the gantt band or the kanban column — the commission asked for this decision
-  from the shipped `TaskModal` defaults; confirmed in Questions.
-- A line that is only a date word (`fri`) is the title, with no due, so a task always has a
-  non-empty title unless the line is empty; confirmed in Questions.
-- The last word is literal (one whitespace-separated token); multi-word date words (`jan 11`)
-  are not read as due under the commission's "only the last word"; confirmed in Questions.
+- Project/phase (R-E1-3): the strip creates in the landing project — the focused project when `F`
+  is on, otherwise the selected task's project when a task is selected and has one, otherwise
+  the Inbox — and in `board.phases[0]`, never the gantt band or the kanban column; the echo names
+  the project and phase, the outcome names the project, and `⇥` prefills the landing project.
+- A line that is only a date word (`fri`) or a two-word date phrase (`jan 11`) is the title, with
+  no due, so a task always has a non-empty title unless the line is empty (R-E1-6 Q2).
+- The trailing date is the longest trailing date word, of two words then one, both through
+  `dates.read_date_word`; a two-word tail that does not read falls back to the last word alone;
+  `Llamar al proveedor jan 11` gets a due on Jan 11 (R-E1-4).
 - An out-of-range trailing date word is not a date word (`DateWordError`), so it stays in the
   title with no due and no refusal; a refusal would need a second syntactic parser, forbidden by
-  the one-parser rule; confirmed in Questions.
-- Prefill takes the parsed title (the date word removed) and the resolved due as ISO
-  `YYYY-MM-DD`; the form opens in New task mode; cancelling it leaves the strip closed; saving
-  it records no undo; confirmed in Questions.
+  the one-parser rule (R-E1-6 Q4).
+- Prefill takes the parsed title (the date word removed), the resolved due as ISO `YYYY-MM-DD`
+  (empty when none) and the landing project; the form opens in New task mode; cancelling it
+  leaves the strip closed; saving it records no undo (R-E1-3, R-E1-6 Q5).
 - Exact texts are pinned in Definitions and computed in `examples.json`: placeholder, key hint,
-  echo forms, empty refusal, outcome forms, undo notice.
-- `STRIP_MAX_CHARS` = `examples.json` `strip_max_chars` is proposed as the shared cap in
-  `strip.py`; I-S1-1 should be extended to pin the strip's `tab` callback, the add key hint and
-  the seat release while a strip is open (Questions).
+  echo `new task <title> · in <project> · <phase>` with ` · due <Mon D>`, empty prompt/refusal,
+  outcome `Added <title> · in <project>` with ` · due <Mon D>`, undo notice (R-E1-3, R-E1-5,
+  R-E1-6 Q6).
+- `STRIP_MAX_CHARS` = `examples.json` `strip_max_chars` = 200 is the shared cap in `strip.py`,
+  with one `clean_line` rule (controls removed, pasted CR/LF/CRLF read as a space) shared by the
+  `d` and `add` strips; incS2 uses these, not `INK_MAX_LINE` (R-E1-2, R-E1-6 Q7). I-S1-1 is
+  extended to pin the strip's `tab` callback, the add key hint and the seat release while a
+  strip is open; E2's proto graph records the optional `focused_project_id` and
+  `initial_project` parameters R-E1-3 needs.
+- The undo entry is a new app-only branch in `TaskboardApp.action_undo` (no `models.py` change),
+  removing the created id and notifying `Undone — <title> left the board.` (markup off, title
+  `Undo`); the `⇥` modal save keeps AMD-05's non-undoable modal add (R-E1-6 Q8).
+- Every base-tree test that opens `TaskModal` through main-screen `a` is re-baselined with `a`,
+  `tab` in the same pass (§Tests this changes; R-E1-6 Q9).
 
 ## Questions for the conductor
 
-Every decision the commission did not settle from the commission, interfaces and code, with
-the proposed answer. The requirements above implement the proposed answers; an answer that
-differs changes the named LLRs.
-
-1. **Which project and phase receive the task?** Proposed: the shipped `TaskModal` defaults —
-   `project_id` `None` (`(none · Inbox)`) and `phase` `board.phases[0]` (with priority
-   `normal`, no start, `show_in_present` on, `created` stamped by `Board.add_task`). Not the
-   selected card's project, the focused project, the gantt band or the kanban column.
-   Requirements: LLR-5664.1/.2, definitions ("New-task defaults").
-2. **A line that is only a date word (`fri`, `+3d`, `2026-12-18`).** Proposed: it is the title,
-   with no due (LLR-5662.3), so the empty-title refusal stays reserved for empty/controls-only
-   lines.
-3. **"Only the last word" and `jan 11`.** Proposed: a literal last whitespace-separated token
-   (LLR-5662.1/.2); therefore `Call the printer jan 11` is all title with no due (computed in
-   `examples.json` `multiword_date`). If the conductor wants the two-word forms `jan 11` /
-   `11 jan`, the rule must try the longest trailing 1–2 (or 1–3) words through
-   `dates.read_date_word`; that is an interface/requirement change to LLR-5662.1 and §1.
-4. **A trailing date word out of the 20-year bound** (e.g. `+9999d`, `2049-01-01`). Proposed:
-   it is a `DateWordError`, so it is not a due; it stays in the title with no refusal
-   (LLR-5668.4). Refusing it would need a second syntactic test, against the one-parser rule.
-5. **`⇥` prefill content and cancel behaviour.** Proposed: `#f-title` is the parsed title (the
-   date word removed), `#f-due` is the resolved due in ISO `YYYY-MM-DD` (empty when none); the
-   modal is the New task editor with every other default; the strip closes when the modal
-   opens; `esc` in the modal cancels without writing and leaves the strip closed; a modal save
-   creates the task through the shipped path with no undo entry (LLR-5666.1–.5, LLR-5667.3).
-   Confirm the due spelling (ISO vs the typed word) and that a cancelled form does not bring
-   the strip back.
-6. **The exact texts.** Proposed and pinned in Definitions/`examples.json`: the placeholder
-   (`examples.json` `placeholder`); the key hint (`examples.json` `key_hint`); echo
-   `new task <title>` / `new task <title> · due <Mon D>`; the empty prompt
-   (`examples.json` `empty_echo`); the empty refusal (`examples.json` `empty_refusal`); outcome
-   `Added <title>` / `Added <title> · due <Mon D>`; undo notice `Undone — <title> left the
-   board.`. Please confirm or supply the owner's wording (the prototype used `new task <title> ·
-   in <project> · <phase> · due …`, which this strip trims to title + due because project/phase
-   are defaults).
-7. **The shared strip cap and I-S1-1 extension.** Proposed: `strip.STRIP_MAX_CHARS` =
-   `examples.json` `strip_max_chars` (matching the app's one-line text cap `INK_MAX_LINE`), one
-   `clean_line` rule shared by the `d` and `add` strips, and I-S1-1 pinned to:
-   `Echo`/`echo_add(board, task_or_none, text, today) -> Echo` with the add plan `AddPlan(title,
-   due_date, project_id, phase)`; the strip widget binding `tab` → a form callback for kind
-   `add`; the add key hint; and the app's release of seat priority bindings while a strip is
-   open. incS2 extends `strip.py` as the commission allows; if incS1's strip already fixes a
-   different cap, hint text or `tab` seat, the conductor should amend `interfaces.md` so both
-   increments share one value and one seat.
-8. **The undo entry shape and notice.** Proposed: a new app-only undo-entry branch in
-   `TaskboardApp.action_undo` (no `models.py` change, keeping the 3-file cap) that removes the
-   created id and notifies `Undone — <title> left the board.` (markup off, title `Undo`). The
-   `⇥` modal save keeps AMD-05's non-undoable modal add (pinned by
-   `tests/test_app.py:3922`). Confirm the notice wording if the owner wants one.
-9. **The tests beyond the three the commission names.** The base tree has further tests that
-   open `TaskModal` through main-screen `a` (list in §Tests this changes). Proposed: E2
-   re-baselines them all with `a`, `tab` in the same pass; the named three are a subset, not
-   the whole set. Confirm scope or add them to incS2's test budget.
+None — every E1 question was answered in `00-e1-rulings.md` (R-E1-2 … R-E1-6).

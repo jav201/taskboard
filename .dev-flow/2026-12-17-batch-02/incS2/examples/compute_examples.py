@@ -1,23 +1,33 @@
 """Compute the quick-add examples quoted in incS2/01-requirements.md.
 
-Mirrors the incS2 add-strip rules (US-5652 / HLR-5661..5669):
+Mirrors the incS2 add-strip rules (US-5652 / HLR-5661..5669) with the E1
+rulings applied (R-E1-2, R-E1-3, R-E1-4, R-E1-5):
 
-* the line is one line: the text before the first CR, LF or CRLF, cleaned with
-  the shipped `models.strip_controls`, whitespace runs collapsed to one space,
-  cut to the first STRIP_MAX_CHARS (2000) characters;
-* only the last whitespace-separated word is a date-word candidate, and only
-  when there is at least one word before it; the candidate is read with the
-  shipped `dates.read_date_word(word, today)` and nothing else; a
-  `dates.DateWordError` leaves the word in the title and gives no due; a line
-  that is one date word is the title, with no due;
-* the echo is `new task <title>` or `new task <title> · due <Mon D>`, with
-  `<Mon D>` built from the shipped `views.GRID_MONTHS` (never `strftime("%b")`)
-  and `<Mon D>` of the resolved date; an empty line echoes the prompt text;
-* the outcome is `Added <title>` or `Added <title> · due <Mon D>`;
-* `⇥` prefills TaskModal with the parsed title and the ISO due date
-  (`YYYY-MM-DD`), empty when there is no due;
+* the line is cleaned by the one `clean_line` rule: a pasted CR, LF or CRLF is
+  read as a space, the shipped `models.strip_controls` removes the control
+  characters, whitespace runs collapse to one space, outer whitespace is
+  stripped, and the result is cut to the first STRIP_MAX_CHARS (200)
+  characters (R-E1-2);
+* the trailing date word is the longest trailing date word, of 2 words then 1,
+  tried only when at least one word remains before it as the title; both go
+  through the shipped `dates.read_date_word(candidate, today)` and nothing
+  else; a two-word tail that does not read falls back to the last word alone;
+  a `dates.DateWordError` leaves the word in the title and gives no due; a line
+  that is only a date word (or a two-word date phrase) is the title, no due
+  (R-E1-4);
+* the landing project is the focused project when one is set, else the selected
+  task's project when the task has one, else Inbox; the phase is `board.phases[0]`
+  (R-E1-3);
+* the echo is `new task <title> · in <project> · <phase>`, then
+  ` · due <Mon D>` when a due was read, with `<Mon D>` built from the shipped
+  `views.GRID_MONTHS` (never `strftime("%b")`); an empty line echoes the prompt
+  text (R-E1-3);
+* the outcome is `Added <title> · in <project>`, then ` · due <Mon D>` when a
+  due was set (R-E1-5);
+* `⇥` prefills TaskModal with the parsed title, the ISO due date
+  (`YYYY-MM-DD`, empty when none) and the landing project (R-E1-3);
 * the created task's defaults are read from the shipped `models.Task` and
-  `models.DEFAULT_PHASES`.
+  `models.DEFAULT_PHASES` (the project comes from the landing rule).
 
 TODAY is the frozen Friday 2026-12-11. Every date, label, echo, outcome,
 prefill, cut length and key hint here is computed, never typed by hand. The
@@ -43,10 +53,11 @@ sys.path.insert(0, str(ROOT))
 
 from taskboard import dates, views                        # noqa: E402
 from taskboard.keymap import key_line                     # noqa: E402
-from taskboard.models import (DEFAULT_PHASES, Task, strip_controls)  # noqa: E402
+from taskboard.modals import NONE_VALUE                   # noqa: E402
+from taskboard.models import (Board, DEFAULT_PHASES, Project, Task, strip_controls)  # noqa: E402
 
 TODAY = date(2026, 12, 11)                 # a Friday (the frozen TODAY)
-STRIP_MAX_CHARS = 2000                     # proposed shared strip cap
+STRIP_MAX_CHARS = 200                      # R-E1-2, the shared strip cap
 assert TODAY.weekday() == 4, "TODAY must be a Friday"
 
 PLACEHOLDER = "Call the printer fri"
@@ -60,47 +71,88 @@ def mon_d(d: date) -> str:
 
 
 def clean_line(text: str) -> str:
-    """The one-line rule: first line only, controls removed (`strip_controls`),
-    whitespace runs collapsed, outer whitespace stripped, cut to the cap."""
-    first = re.split(r"\r\n|\r|\n", text, maxsplit=1)[0]
+    """R-E1-2: pasted CR, LF or CRLF read as a space, controls removed
+    (`strip_controls`), whitespace runs collapsed, outer whitespace stripped,
+    cut to the cap."""
+    first = re.sub(r"\r\n|\r|\n", " ", text)
     first = strip_controls(first)
     first = " ".join(first.split())
     return first[:STRIP_MAX_CHARS]
 
 
 def read_add_line(text: str, today: date) -> tuple[str, str, date | None]:
-    """(cleaned line, title, due) for an add-strip line."""
+    """(cleaned line, title, due) for an add-strip line: the longest trailing
+    date word, 2 words then 1, through `dates.read_date_word` only."""
     cleaned = clean_line(text)
     if not cleaned:
         return cleaned, "", None
     words = cleaned.split()
-    if len(words) >= 2:
-        try:
-            due = dates.read_date_word(words[-1], today)
-        except dates.DateWordError:
-            due = None
-        if due is not None:
-            return cleaned, " ".join(words[:-1]), due
+    for n in (2, 1):
+        if len(words) > n:
+            tail = " ".join(words[-n:])
+            try:
+                due = dates.read_date_word(tail, today)
+            except dates.DateWordError:
+                due = None
+            if due is not None:
+                return cleaned, " ".join(words[:-n]), due
     return cleaned, " ".join(words), None
 
 
-def echo_for(text: str, today: date) -> dict:
+def landing(board: Board, task_or_none: Task | None, focused_project_id: str | None):
+    """R-E1-3: (project_id, project label, phase): focused project, else the
+    selected task's project when it has one, else Inbox; the first phase."""
+    pid = None
+    if focused_project_id is not None and board.project_by_id(focused_project_id) is not None:
+        pid = focused_project_id
+    elif (task_or_none is not None and task_or_none.project_id is not None
+          and board.project_by_id(task_or_none.project_id) is not None):
+        pid = task_or_none.project_id
+    proj = board.project_by_id(pid)
+    return pid, (proj.name if proj else "Inbox"), board.phases[0]
+
+
+# a fixed board and two projects for the landing examples (inputs, not computed)
+FIXTURE_BOARD = Board(
+    [Project(name="Portal", id="p-portal"), Project(name="Casa", id="p-casa")],
+    [], path=Path(tempfile.mkdtemp(prefix="incs2-board-")) / "board.json")
+SELECTED_IN_PORTAL = Task("Existing task", project_id="p-portal")
+
+
+def echo_for(text: str, today: date, board: Board = FIXTURE_BOARD,
+             task_or_none: Task | None = None,
+             focused_project_id: str | None = None) -> dict:
     cleaned, title, due = read_add_line(text, today)
+    pid, project, phase = landing(board, task_or_none, focused_project_id)
     if not title:
         return {"raw": text, "cleaned": cleaned, "title": "", "due": None,
-                "due_label": None, "echo": EMPTY_ECHO, "ok": False,
+                "due_label": None, "project_id": pid, "project": project,
+                "phase": phase, "echo": EMPTY_ECHO, "ok": False,
                 "outcome": None, "prefill_due": ""}
     due_iso = due.isoformat() if due else None
     due_label = mon_d(due) if due else None
-    echo = f"new task {title}" + (f" · due {due_label}" if due else "")
-    outcome = f"Added {title}" + (f" · due {due_label}" if due else "")
+    echo = f"new task {title} · in {project} · {phase}"
+    if due:
+        echo += f" · due {due_label}"
+    outcome = f"Added {title} · in {project}"
+    if due:
+        outcome += f" · due {due_label}"
     return {"raw": text, "cleaned": cleaned, "title": title, "due": due_iso,
-            "due_label": due_label, "echo": echo, "ok": True,
+            "due_label": due_label, "project_id": pid, "project": project,
+            "phase": phase, "echo": echo, "ok": True,
             "outcome": outcome, "prefill_due": due_iso or ""}
 
 
-def case(text: str) -> dict:
-    return echo_for(text, TODAY)
+def case(text: str, **kw) -> dict:
+    return echo_for(text, TODAY, **kw)
+
+
+def prefill_for(text: str, **kw) -> dict:
+    c = case(text, **kw)
+    return {"title": c["title"], "due_field": c["prefill_due"],
+            "project_id": c["project_id"],
+            "project_value": NONE_VALUE if c["project_id"] is None else c["project_id"],
+            "project_label": c["project"]}
 
 
 o: dict = {
@@ -127,6 +179,30 @@ o: dict = {
     },
 }
 
+# R-E1-3: the landing project priority — focused project, else the selected
+# task's project, else Inbox — and the board's first phase, with the echo and
+# outcome the line `Call the printer fri` shows in each arm.
+LINE = "Call the printer fri"
+o["landing"] = {}
+for name, kw in (
+    ("inbox", {"task_or_none": None, "focused_project_id": None}),
+    ("selected", {"task_or_none": SELECTED_IN_PORTAL, "focused_project_id": None}),
+    ("focused", {"task_or_none": SELECTED_IN_PORTAL, "focused_project_id": "p-casa"}),
+):
+    c = case(LINE, **kw)
+    pid, project, phase = landing(FIXTURE_BOARD, kw["task_or_none"],
+                                  kw["focused_project_id"])
+    o["landing"][name] = {
+        "line": LINE,
+        "project_id": pid,
+        "project": project,
+        "phase": phase,
+        "project_value": NONE_VALUE if pid is None else pid,
+        "echo": c["echo"],
+        "outcome": c["outcome"],
+        "prefill": prefill_for(LINE, **kw),
+    }
+
 # every single trailing token the requirements use, resolved with the shipped
 # date-word reader (and asserted to be one token)
 trailing_words = ("fri", "mon", "today", "tomorrow", "+3d", "+2w", "eom",
@@ -138,9 +214,18 @@ for word in trailing_words:
     assert d is not None
     o["trailing_word"][word] = {"due": d.isoformat(), "due_label": mon_d(d)}
 
+# R-E1-4: two-word trailing date words, both read through `read_date_word`
+o["trailing_phrase"] = {}
+for phrase in ("jan 11", "11 jan"):
+    assert len(phrase.split()) == 2
+    d = dates.read_date_word(phrase, TODAY)
+    assert d is not None
+    o["trailing_phrase"][phrase] = {"due": d.isoformat(), "due_label": mon_d(d)}
+
 o["date_label"] = {iso: mon_d(date.fromisoformat(iso))
                    for iso in ("2026-12-12", "2026-12-14", "2026-12-18",
-                               "2026-12-25", "2026-12-31", "2027-01-05")}
+                               "2026-12-25", "2026-12-31", "2027-01-05",
+                               "2027-01-11")}
 
 # the normal parse/echo cases the LLRs cite
 normal_lines = (
@@ -157,6 +242,10 @@ normal_lines = (
     "Call the printer 5",
     "Call the printer 3d",
     "Call the printer jan 11",
+    "Llamar al proveedor jan 11",
+    "Llamar al proveedor 11 jan",
+    "Call the printer at fri",
+    "jan 11",
     "fri",
     "2026-12-18",
     "+3d",
@@ -170,12 +259,15 @@ normal_lines = (
 o["cases"] = {line: case(line) for line in normal_lines}
 
 # the explicitly named buckets the requirements cite
-o["date_only"] = {line: case(line) for line in ("fri", "2026-12-18", "+3d")}
+o["date_only"] = {line: case(line) for line in ("fri", "2026-12-18", "+3d", "jan 11")}
 o["size_words"] = {line: case(line) for line in
                    ("Call the printer 5", "Call the printer 3d")}
 o["not_trailing"] = {line: case(line) for line in
                      ("fri call the printer", "Call fri the printer")}
-o["multiword_date"] = {"Call the printer jan 11": case("Call the printer jan 11")}
+o["multiword_date"] = {line: case(line) for line in
+                       ("Call the printer jan 11", "Llamar al proveedor jan 11",
+                        "Llamar al proveedor 11 jan")}
+o["two_word_fallback"] = {"Call the printer at fri": case("Call the printer at fri")}
 o["unicode"] = {line: case(line) for line in
                 ("Llamar a Lucía", "Comprar 🎂", "Llamar a Lucía mañana")}
 
@@ -184,7 +276,7 @@ raw_control = "Call\x07 the printer fri"
 raw_control_esc = "Call\x1b the printer fri"
 raw_crlf = "Call the printer fri\r\nsecond line"
 raw_lf = "Call the printer fri\nsecond line"
-raw_first_empty = "\r\nCall the printer"
+raw_leading_break = "\r\nCall the printer"
 raw_tab = "Call\tthe printer fri"
 o["hostile"] = {
     "control": {**case(raw_control), "raw_codepoints": [ord(c) for c in raw_control]},
@@ -192,12 +284,12 @@ o["hostile"] = {
                     "raw_codepoints": [ord(c) for c in raw_control_esc]},
     "crlf": case(raw_crlf),
     "lf": case(raw_lf),
-    "first_line_empty": case(raw_first_empty),
+    "leading_break": case(raw_leading_break),
     "tab": case(raw_tab),
 }
 
-# the size thresholds: 1999 fits whole (date read), 2004 cuts to 2000 (no date),
-# a 10,000-char paste cuts to 2000
+# the size thresholds around the shared cap (200): 199 fits whole (date read),
+# 204 cuts to 200 (no date), a 10,000-char paste cuts to 200
 def size_case(text: str) -> dict:
     cleaned, title, due = read_add_line(text, TODAY)
     echo = echo_for(text, TODAY)
@@ -215,15 +307,15 @@ def size_case(text: str) -> dict:
     }
 
 
-keep_1999 = "a" * 1995 + " fri"
-cut_2004 = "a" * 2000 + " fri"
+keep_199 = "a" * 195 + " fri"
+cut_204 = "a" * 200 + " fri"
 paste_10000 = "b" * 10000
-assert len(keep_1999) == 1999 and len(cut_2004) == 2004
-assert read_add_line(keep_1999, TODAY)[2] is not None
-assert read_add_line(cut_2004, TODAY)[2] is None
+assert len(keep_199) == 199 and len(cut_204) == 204
+assert read_add_line(keep_199, TODAY)[2] is not None
+assert read_add_line(cut_204, TODAY)[2] is None
 o["size"] = {
-    "keep_1999": size_case(keep_1999),
-    "cut_2004": size_case(cut_2004),
+    "keep_199": size_case(keep_199),
+    "cut_204": size_case(cut_204),
     "paste_10000": size_case(paste_10000),
 }
 
@@ -240,16 +332,16 @@ for raw in ("Call the printer +9999d", "Call the printer 2049-01-01"):
         raise AssertionError(f"{token!r} was expected to be out of range")
     o["out_of_range"][raw] = case(raw)
 
-# `⇥` prefills: title and ISO due (empty when none)
-o["prefill"] = {
-    key: {"title": c["title"], "due_field": c["prefill_due"]}
-    for key, c in (
-        ("Call the printer fri", case("Call the printer fri")),
-        ("Call the printer", case("Call the printer")),
-        ("fri", case("fri")),
-        ("", case("")),
-    )
-}
+# `⇥` prefills: title, ISO due (empty when none) and the landing project
+prefill_keys = (
+    "Call the printer fri",
+    "Call the printer",
+    "fri",
+    "",
+    o["hostile"]["crlf"]["cleaned"],
+    o["out_of_range"]["Call the printer +9999d"]["cleaned"],
+)
+o["prefill"] = {key: prefill_for(key) for key in dict.fromkeys(prefill_keys)}
 
 # the empty echo / refusal (both empty and whitespace-only clean to empty)
 o["empty"] = {
