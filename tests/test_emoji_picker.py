@@ -214,6 +214,9 @@ async def test_both_editors_say_the_key_exists(tmp_path):
         for key, screen_type in (("a", TaskModal), ("p", ProjectModal)):
             await pilot.press(key)
             await pilot.pause()
+            if key == "a":                        # the add strip opens first
+                await pilot.press("tab")
+                await pilot.pause()
             assert isinstance(app.screen, screen_type)
             title = str(app.screen.query_one(".modal-title").content)
             assert "ctrl+e" in title, f"{screen_type.__name__} hides the key: {title!r}"

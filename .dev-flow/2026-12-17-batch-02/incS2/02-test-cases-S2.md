@@ -157,3 +157,14 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5669.4/2 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
 | LLR-5669.4/3 | `key_bar.views.swimlanes.118` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
 | LLR-5669.4/4 | `key_bar.views.kanban.196` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
+| HLR-001/1 | `task_defaults`, `prefill` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | full |
+| HLR-1103/1 | `cases["Call the bank"].outcome` | `test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale` | full |
+| HLR-2407/1 | `key_hint` | `test_AT_2407_alt_s_saves_and_letters_type` | full |
+| HLR-4301/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
+| HLR-5404/1 | `date prompt` | `test_TC_6142_LLR_5661_2_setup_keeps_its_own_a` | full |
+| HLR-5506/1 | `capture seat` | `test_TC_6143_LLR_5661_3_seat_gating_with_screens` | full |
+| LLR-202.1/1 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
+| LLR-2503.2/1 | `prefill["Call the printer fri"]` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
+| LLR-2706.3/1 | `directory re-read` | `test_AT_2706_the_directories_stay_fresh` | full |
+| LLR-4301.2/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
+| LLR-4303.21/1 | `Added list seat` | `test_TC_4341_added_list_is_refused_under_a_modal` | full |

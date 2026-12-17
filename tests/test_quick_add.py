@@ -551,11 +551,12 @@ async def test_TC_6152_LLR_5663_4_live_echo_inert_and_markup_inert(frozen, tmp_p
         assert painted == expected
         content = getattr(echo_widget, "content", None)
         plain = content.plain if hasattr(content, "plain") else str(content)
-        assert ex("markup", "line") in plain
+        marked_title = ex("markup", "case", "title")
+        assert marked_title in plain
         if hasattr(content, "spans"):
-            at = plain.index(ex("markup", "line"))
+            at = plain.index(marked_title)
             for span in content.spans:
-                if span.start < at + len(ex("markup", "line")) and span.end > at:
+                if span.start < at + len(marked_title) and span.end > at:
                     style = str(span.style).lower()
                     assert not any(w in style for w in ("bold", "link", "click", "action")), \
                         f"markup styled the echoed title: {style}"
