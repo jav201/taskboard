@@ -65,8 +65,9 @@ Shared interfaces: `.dev-flow/2026-12-17-batch-02/interfaces.md` (I-S3-1 pinned)
   loaded after `CSS_PATH` by Textual 8.2.8).
 
 Merged-tree note: the working tree this increment ships on also carries the earlier increments'
-source files `taskboard/strip.py` (incS1/incS2) and `taskboard/modals.py` (incS2); incS3 does
-not change either file (the trace_check SLICE boundary is the batch base `0b09a31`).
+source files `taskboard/strip.py` (incS1/incS2), `taskboard/modals.py` (incS2) and
+`taskboard/models.py` (incS1's FIXED 7 `apply_plan`); incS3 does not change those files (the
+trace_check SLICE boundary is the batch base `3e5cfa0`).
 
 **Definitions.**
 - *Status line*: the one-row `StatusLine(id="statusline")` widget between the ribbon clock

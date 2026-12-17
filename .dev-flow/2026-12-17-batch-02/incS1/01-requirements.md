@@ -716,6 +716,10 @@ and its echo through the strip's echo text; `Delete` is pressed as the key `dele
 | 15 | app.py | `TaskboardApp.action_week_later`, `TaskboardApp.action_week_earlier` (new, beside `action_due_bump` `app.py:4363`) | new: on selected task with a readable date, compute `sd`/`dd` (±7 for each present date; milestone ignores `sd`), call `_apply_cascade(task, sd, dd)`; with no selection or no date, change nothing, write nothing, show warning `A week shift needs a task with dates.` (`markup=False`) | LLR-5656.1–.3, LLR-5659.1 |
 | 16 | app.py | `TaskboardApp.refresh_view` (`app.py:4701`) / strip repaint hook | leave the strip echo recomputed/cut to the new screen width when the view repaints while a strip is open (the strip's `on_resize` calls the same echo callback); board rendering untouched | LLR-5654.6 |
 
+Merged-tree note: the working tree this increment ships on also carries the later increments'
+source files `taskboard/modals.py` (incS2) and `taskboard/ribbon.py` (incS3); incS1 does not
+change either file (the trace_check SLICE boundary is the batch base `3e5cfa0`).
+
 **Count:** 16 slice units in 4 source files (`strip.py` new, `app.py`, `keymap.py`,
 `models.py), inside the increment's budget of 4. `action_delete` (`app.py:5489`) is unchanged:
 the shipped delete path and its `ConfirmModal` are kept; only the key seat's binding changes
