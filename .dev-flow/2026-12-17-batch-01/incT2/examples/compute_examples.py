@@ -109,6 +109,8 @@ def ids(board: Board) -> list[str]:
 # the ruled move (I-T2-1), mirrored locally until Board.move_project ships
 # --------------------------------------------------------------------------- #
 def move_project(board: Board, project_id, delta: int) -> bool:
+    if delta not in (-1, 1):
+        return False
     project = next((p for p in board.projects if p.id == project_id), None)
     if project is None or project.archived:
         return False
@@ -247,6 +249,37 @@ o["undo"]["stale"] = {
 assert o["undo"]["stale"]["after_change"] == ["p-app", "p-portal", "p-old", "p-infra", "p-new"]
 assert o["undo"]["stale"]["restored"] == ["p-portal", "p-app", "p-old", "p-infra", "p-new"]
 
+# duplicate project ids: restore is identity/positional (per-id queues), never
+# a `{p.id: p}` map that would collapse the two distinct objects
+dp = [Project(name="Dup A", id="p-dup"), Project(name="Two", id="p-2"),
+      Project(name="Dup B", id="p-dup"), Project(name="Three", id="p-3")]
+bd = Board(dp, [], TMP / "dup.json")
+dup_recorded = ids(bd)
+assert move_project(bd, "p-dup", 1)
+bd.projects = [p for p in bd.projects if p.id != "p-2"]
+bd.projects.append(Project(name="New", id="p-new"))
+dup_after_change = ids(bd)
+dup_after_names = [p.name for p in bd.projects]
+queues: dict[str, list[Project]] = {}
+for p in bd.projects:
+    queues.setdefault(p.id, []).append(p)
+ordered: list[Project] = []
+for pid in dup_recorded:
+    if queues.get(pid):
+        ordered.append(queues[pid].pop(0))
+used = {id(p) for p in ordered}
+ordered += [p for p in bd.projects if id(p) not in used]
+bd.projects = ordered
+o["undo"]["duplicate_ids"] = {
+    "recorded": dup_recorded,
+    "after_change": dup_after_change,
+    "after_change_names": dup_after_names,
+    "restored": ids(bd),
+    "restored_names": [p.name for p in bd.projects],
+}
+assert o["undo"]["duplicate_ids"]["restored_names"] == [
+    "Dup A", "Dup B", "Three", "New"]
+
 # --- archived project place ------------------------------------------------ #
 b = make_board()
 assert move_project(b, "p-app", -1)
@@ -350,6 +383,9 @@ o["refusals"] = {
 }
 o["hostile_ids"] = [refusal(x, -1) for x in (None, 7, ["x"], {"x": 1}, "missing", "p-old")]
 assert all(not r["ok"] and r["unchanged"] for r in o["hostile_ids"])
+# delta contract (E3-T2-13): only -1 and +1 move; any other delta is a no-op
+o["hostile_deltas"] = [refusal("p-app", 0), refusal("p-app", 2)]
+assert all(not r["ok"] and r["unchanged"] for r in o["hostile_deltas"])
 assert not o["refusals"]["top"]["ok"] and o["refusals"]["top"]["unchanged"]
 assert not o["refusals"]["bottom"]["ok"] and o["refusals"]["bottom"]["unchanged"]
 assert not o["refusals"]["inbox"]["ok"] and not o["refusals"]["missing"]["ok"]

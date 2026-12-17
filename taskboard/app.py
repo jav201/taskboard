@@ -2888,7 +2888,7 @@ class TaskboardApp(App):
         "details", "edit", "delete", "archive", "purge_done", "present",
         "toggle_archived", "open_url", "open_images", "clocks", "templates",
         "phase_move", "prio_cycle", "toggle_blocked", "link",
-        "kanban_sort", "kanban_group", "collapse_toggle",
+        "kanban_sort", "kanban_group", "collapse_toggle", "project_move",
         "focus_cycle", "focus_exit", "due_bump", "undo", "standup",
         "toggle_presentation", "cursor", "hmove",
         "pin_toggle", "project_pin_toggle", "milestone_toggle"})
@@ -4663,6 +4663,41 @@ class TaskboardApp(App):
                             f"{'s' if n != 1 else ''} removed",
                             title="Undo", severity="information", markup=False)
                 return
+            if "project_order" in entry:
+                # one project move is ONE step (HLR-5615): restore the recorded
+                # project ids over the current objects (per-id queues, so a
+                # duplicate id restores positionally; missing skipped, new ones
+                # after in their current order), save atomically, and roll back
+                # in memory (keeping the consumed entry) if the write fails.
+                before = list(self.board.projects)
+                recorded = list(entry["project_order"])
+                by_id: dict[object, list[Project]] = {}
+                for p in self.board.projects:
+                    by_id.setdefault(p.id, []).append(p)
+                taken: dict[object, int] = {}
+                restored: list[Project] = []
+                for pid in recorded:
+                    rows = by_id.get(pid)
+                    i = taken.get(pid, 0)
+                    if rows is not None and i < len(rows):
+                        restored.append(rows[i])
+                        taken[pid] = i + 1
+                placed = {id(p) for p in restored}
+                restored.extend(p for p in self.board.projects
+                                if id(p) not in placed)
+                self.board.projects[:] = restored
+                try:
+                    self.board.save_atomic()
+                except OSError as exc:
+                    self.board.projects[:] = before
+                    self._undo_stack.append(entry)
+                    self.notify(f"The project order could not be saved: {exc}.",
+                                title="Order", severity="warning", markup=False)
+                    return
+                self.refresh_view()
+                self.notify("Project order undone — the projects are back as they were.",
+                            title="Undo", severity="information", markup=False)
+                return
             task = self.board.task_by_id(entry["task_id"])
             if task is None:
                 gone = entry.get("task")
@@ -5256,6 +5291,57 @@ class TaskboardApp(App):
         modes = ("project", "priority", "horizon")
         self.kanban_group = modes[(modes.index(self.kanban_group) + 1) % len(modes)]
         self.refresh_view()
+
+    def action_project_move(self, delta: int) -> None:
+        """`K`/`shift+up` and `J`/`shift+down` — move the selected card's project
+        one place up/down in `board.projects` (HLR-5611..5619). Kanban only, and
+        only where project bands are drawn (refused in a priority/horizon
+        grouping unless the matrix layout is showing). One undo entry per move,
+        saved atomically; a refused or failed save changes nothing."""
+        if self.view_mode != "kanban":
+            return
+        if (self.kanban_presentation != "matrix"
+                and self.kanban_group in ("priority", "horizon")):
+            self.notify("Project order moves in the project grouping — press g.",
+                        title="Order", severity="warning", markup=False)
+            return
+        task = self.selected_task
+        if task is None:
+            self.notify("No card selected.", title="Order",
+                        severity="warning", markup=False)
+            return
+        proj = self.board.project_by_id(task.project_id)
+        if proj is None:
+            self.notify("Inbox tasks have no project to move.", title="Order",
+                        severity="warning", markup=False)
+            return
+        shown = clip(proj.name, 40)
+        if proj.archived:
+            self.notify(f"{shown} is archived — an archived project keeps its place.",
+                        title="Order", severity="warning", markup=False)
+            return
+        before = list(self.board.projects)
+        if not self.board.move_project(proj.id, delta):
+            text = (f"{shown} is already first." if delta == -1
+                    else f"{shown} is already last.")
+            self.notify(text, title="Order", severity="warning", markup=False)
+            return
+        entry = {"project_order": [p.id for p in before]}
+        self._undo_stack.append(entry)
+        try:
+            self.board.save_atomic()
+        except OSError as exc:
+            self.board.projects[:] = before
+            self._undo_stack.pop()
+            self.notify(f"The project order could not be saved: {exc}.",
+                        title="Order", severity="warning", markup=False)
+            return
+        self.refresh_view()
+        direction = "up" if delta == -1 else "down"
+        self.notify(f"{shown} moved {direction} — the kanban and the gantt keep "
+                    "this order; the presentation's ranked projects keep their "
+                    "rank (K J there) · u undo",
+                    title="Order", severity="information", markup=False)
 
     def action_collapse_toggle(self) -> None:
         """`z` — collapse THE LAST phase column to one `✓ N` summary row, or

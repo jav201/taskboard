@@ -128,6 +128,38 @@
     "p-infra",
     "p-new"
    ]
+  },
+  "duplicate_ids": {
+   "recorded": [
+    "p-dup",
+    "p-2",
+    "p-dup",
+    "p-3"
+   ],
+   "after_change": [
+    "p-dup",
+    "p-dup",
+    "p-3",
+    "p-new"
+   ],
+   "after_change_names": [
+    "Dup A",
+    "Dup B",
+    "Three",
+    "New"
+   ],
+   "restored": [
+    "p-dup",
+    "p-dup",
+    "p-3",
+    "p-new"
+   ],
+   "restored_names": [
+    "Dup A",
+    "Dup B",
+    "Three",
+    "New"
+   ]
   }
  },
  "archived_places": {
@@ -395,6 +427,34 @@
   {
    "project_id": "p-old",
    "delta": -1,
+   "ok": false,
+   "order": [
+    "p-portal",
+    "p-app",
+    "p-old",
+    "p-ingest",
+    "p-infra"
+   ],
+   "unchanged": true
+  }
+ ],
+ "hostile_deltas": [
+  {
+   "project_id": "p-app",
+   "delta": 0,
+   "ok": false,
+   "order": [
+    "p-portal",
+    "p-app",
+    "p-old",
+    "p-ingest",
+    "p-infra"
+   ],
+   "unchanged": true
+  },
+  {
+   "project_id": "p-app",
+   "delta": 2,
    "ok": false,
    "order": [
     "p-portal",

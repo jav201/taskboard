@@ -59,7 +59,8 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
 **Definitions.**
 - *Open board*: the board the app has open (`app.board`); it is the only board read or written.
 - *Project order*: the order of entries in `board.projects` (the file order). *Move up* is
-  delta −1; *move down* is delta +1.
+  delta −1; *move down* is delta +1. A `delta` other than −1 or +1 is a no-op (`False`, order
+  unchanged).
 - *Non-archived project*: a project whose `archived` flag is not true. `v` (show archived) shows
   archived tasks/projects in views; it does not add archived projects to the move universe.
 - *Selected card*: the task `app.selected_task_id` names, whichever kanban presentation draws
@@ -388,13 +389,19 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
     `p-old` is no longer at index 2: RED. (TC-5956)
 - **LLR-5615.3 — If** the board's projects differ from those recorded in the project-order
   undo entry, **then the system shall restore the remaining recorded projects in their
-  recorded order, followed by any project not recorded in its current order.**
+  recorded order, followed by any project not recorded in its current order.** Restoring
+  matches projects by identity/position (per-id queues of the objects, or an index permutation
+  over the pre-undo list), never a `{p.id: p}` map, so duplicate project ids keep every object.
   - Threshold: `undo.stale.recorded` = `orders.initial`; after `p-app` up, `p-ingest` deleted
     and `p-new` appended, the board is `undo.stale.after_change` = `["p-app","p-portal",
     "p-old","p-infra","p-new"]`; `u` gives `undo.stale.restored` = `["p-portal","p-app",
-    "p-old","p-infra","p-new"]`; 1/1.
+    "p-old","p-infra","p-new"]`; on the duplicate-id board `undo.duplicate_ids` (recorded
+    `["p-dup","p-2","p-dup","p-3"]`, `after_change` `["p-dup","p-dup","p-3","p-new"]`) `u`
+    gives `restored` ids `["p-dup","p-dup","p-3","p-new"]` and `restored_names` =
+    `["Dup A","Dup B","Three","New"]`; 2/2.
   - *NC:* build the restored list only from the recorded ids → `p-new` disappears from
-    `board.projects`: RED. (TC-5957)
+    `board.projects`, or restore through a `{p.id: p}` map → the duplicate-id board loses
+    `Dup A` (`["Dup B","Dup B","Three","New"]`): RED. (TC-5957)
 - **LLR-5615.4 — Event.** When a project-order undo completes, the system shall show
   `Project order undone — the projects are back as they were.`
   - Threshold: `u` after a move → one notice with `messages.undo`, `markup=False`; the
@@ -500,23 +507,32 @@ Commission: `.dev-flow/2026-12-17-batch-01/COMMISSION.md` (incT2); pinned interf
   - *NC:* call `Board.save()` in place of `Board.save_atomic()` → the atomic-writer spy records
     zero calls for the move: RED. (TC-5967)
 - **LLR-5618.2 — If** the board file cannot be written when a move or its undo runs, **then
-  the system shall restore the order in memory held before the key, keep any undo entry the
-  key consumed, and show `The project order could not be saved: <reason>.`**
+  the system shall restore the order in memory held before the key (matching the exact
+  pre-key objects by identity/position, never a `{p.id: p}` map, so duplicate project ids keep
+  every object), keep any undo entry the key consumed, and show `The project order could not
+  be saved: <reason>.`**
   - Threshold: with `taskboard.models.write_atomic` raising `PermissionError("denied")`,
     `K` on `p-app` leaves `board.projects` = `orders.initial`, the file bytes unchanged, the
     stack length unchanged and shows `messages.save_failed` = `The project order could not be
     saved: denied.`; with an undo entry and the same failure, the board stays at
-    `undo.after_first`, the entry stays on the stack and the same notice appears; 2/2.
+    `undo.after_first`, the entry stays on the stack and the same notice appears; on the
+    duplicate-id board `undo.duplicate_ids` with an undo entry and the same failure, the board
+    keeps `after_change` ids and `after_change_names` = `["Dup A","Dup B","Three","New"]` and
+    the entry stays on the stack; 3/3.
   - *NC:* keep the swapped order in memory after the failure (or let the exception escape) →
-    the order differs / the action raises instead of notifying: RED. (TC-5968)
+    the order differs / the action raises instead of notifying, or roll the failed undo back
+    through a `{p.id: p}` map → the duplicate-id board loses `Dup A`: RED. (TC-5968)
 - **LLR-5618.3 — If** a move is requested with a project id that names no project, names an
-  archived project, or is not a project id string, **then the system shall report no move and
-  leave `board.projects` unchanged, never raising.**
+  archived project, or is not a project id string, or with a delta other than −1 or +1,
+  **then the system shall report no move and leave `board.projects` unchanged, never raising.**
   - Threshold: `hostile_ids` — `null`, `7`, `["x"]`, `{"x": 1}`, `"missing"` and `"p-old"` —
     each gives `ok: false`, `order` = `orders.initial`, `unchanged: true`;
-    `refusals.archived_down` and `refusals.missing` likewise; 8/8.
+    `refusals.archived_down` and `refusals.missing` likewise; `hostile_deltas` — `delta` `0`
+    and `delta` `2` on `p-app` — each gives `ok: false`, `order` = `orders.initial`,
+    `unchanged: true`; 10/10.
   - *NC:* index `board.projects` with the raw argument or test `archived` without checking the
-    lookup → `7` or `["x"]` raises / mutates: RED. (TC-5969)
+    lookup → `7` or `["x"]` raises / mutates, or treat `delta` `2` as a move → `hostile_deltas`
+    order changes: RED. (TC-5969)
 - **LLR-5618.4 — Ubiquitous.** The system shall show a project's stored name literally
   (clipped to 40 cells with `views.clip`) in every project-order notice, never parsing markup.
   - Threshold: project named `[b]App[/b]` → outcome notice equals `literal.outcome`
