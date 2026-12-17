@@ -1,8 +1,10 @@
 """The people directory and the `@` mentions (batch 2026-10-21-batch-01).
 
 One directory for every board, `people.json` beside the boards registry
-(`~/.taskboard/people.json`): a person is a handle, a name, a role and an
-optional one-line note. The handle is the person's stable id and the form a
+(`~/.taskboard/people.json`): a person is a handle, a name, a role, an
+optional one-line note and an optional email (batch 2026-12-17-batch-03, R-E1-1:
+stored and shown as given, never sent, never written to a board or team file).
+The handle is the person's stable id and the form a
 mention takes in the notes — `@ana.ruiz` — derived from the name when the
 person is added and never changed, so renaming someone changes only how their
 mentions are drawn. A note's people are read from its text; nothing else holds
@@ -21,7 +23,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 
 from .boards import file_lock, keep_aside
@@ -31,6 +33,7 @@ PEOPLE_NAME = "people.json"
 NAME_MAX = 60
 ROLE_MAX = 60
 NOTE_MAX = 200
+EMAIL_MAX = 120
 
 #: a handle: lowercase letters and digits in words joined by `.`, `_` or `-` (one
 #: spelling, so a handle is always a mention; code review CR-4)
@@ -49,6 +52,8 @@ class Person:
     name: str
     role: str = ""
     note: str = ""
+    # an optional contact text, any shape kept as cleaned text (R-E1-1); never sent
+    email: str = ""
 
 
 def fold(s: str) -> str:
@@ -189,7 +194,8 @@ class Directory:
                 continue
             seen.add(pid)
             out.append(Person(pid, name, _clean(item.get("role"), ROLE_MAX),
-                              _clean(item.get("note"), NOTE_MAX)))
+                              _clean(item.get("note"), NOTE_MAX),
+                              _clean(item.get("email"), EMAIL_MAX)))
         return out
 
     def get(self, handle: str) -> Person | None:
@@ -229,7 +235,7 @@ class Directory:
             fresh = {p.id: p for p in (people if people is not None
                                        else list(self.people.values()))}
             result = change(fresh)
-            data = {"version": 1, "people": [asdict(p) for p in fresh.values()]}
+            data = {"version": 1, "people": [_record(p) for p in fresh.values()]}
             write_atomic(self.path, json.dumps(data, indent=2, ensure_ascii=False))
         self._hold(list(fresh.values()))
         self._stamped()
@@ -250,7 +256,7 @@ class Directory:
             pass
         return keep_aside(self.path) is not None
 
-    def add(self, name: str, role: str = "", note: str = "") -> Person:
+    def add(self, name: str, role: str = "", note: str = "", email: str = "") -> Person:
         """A new person: the handle comes from the name (`Ana Ruiz` → `ana.ruiz`,
         `ana.ruiz2` when taken — in the file or here). Raises `ValueError` for a
         name with nothing left once cleaned, `OSError` when it cannot be saved."""
@@ -260,14 +266,16 @@ class Directory:
 
         def change(fresh: dict[str, Person]) -> Person:
             p = Person(handle_for(name, set(fresh) | set(self.people)), name,
-                       _clean(role, ROLE_MAX), _clean(note, NOTE_MAX))
+                       _clean(role, ROLE_MAX), _clean(note, NOTE_MAX),
+                       _clean(email, EMAIL_MAX))
             fresh[p.id] = p
             return p
         return self._commit(change)
 
-    def edit(self, handle: str, name: str, role: str, note: str) -> Person:
-        """A person's name, role and note; the handle never changes. A person the
-        file no longer holds is written back. Raises like `add`."""
+    def edit(self, handle: str, name: str, role: str, note: str,
+             email: str = "") -> Person:
+        """A person's name, role, note and email; the handle never changes. A
+        person the file no longer holds is written back. Raises like `add`."""
         name = _clean(name, NAME_MAX)
         if not name:
             raise ValueError("a person needs a name")
@@ -275,10 +283,21 @@ class Directory:
             raise ValueError(f"not a handle: {handle!r}")
 
         def change(fresh: dict[str, Person]) -> Person:
-            p = Person(handle, name, _clean(role, ROLE_MAX), _clean(note, NOTE_MAX))
+            p = Person(handle, name, _clean(role, ROLE_MAX), _clean(note, NOTE_MAX),
+                       _clean(email, EMAIL_MAX))
             fresh[handle] = p
             return p
         return self._commit(change)
+
+
+def _record(p: Person) -> dict:
+    """A person as `people.json` holds them: `id`, `name`, `role`, `note`, and
+    `email` only when set, so a record without one keeps its keys and bytes
+    (E3-G1-5, LLR-5710.7)."""
+    d = {"id": p.id, "name": p.name, "role": p.role, "note": p.note}
+    if p.email:
+        d["email"] = p.email
+    return d
 
 
 def handle_for(name: str, taken) -> str:
