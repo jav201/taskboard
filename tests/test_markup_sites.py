@@ -259,8 +259,8 @@ async def test_AT_401_board_text_is_painted_exactly(tmp_path, monkeypatch):
     today = date.today().isoformat()
     for p in PAYLOADS:
         arms += [
-            (f"delete-task confirm d [{p!r}]", lambda p=p: _box_arm(
-                _one(d(), title=p), ["d"], "#confirm-box", f"Delete '{p}'?", "ConfirmModal")),
+            (f"delete-task confirm delete [{p!r}]", lambda p=p: _box_arm(
+                _one(d(), title=p), ["delete"], "#confirm-box", f"Delete '{p}'?", "ConfirmModal")),
             (f"archive toast x [{p!r}]", lambda p=p: _toast_arm(
                 _one(d(), title=p), ["x"], "Archive", f'"{p}" archived')),
             (f"pin toast T [{p!r}]", lambda p=p: _toast_arm(

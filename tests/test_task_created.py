@@ -296,7 +296,7 @@ async def test_TC_4310_undo_restores_a_deleted_task_with_its_created(tmp_path, m
         await pilot.pause()
         for tid in ("ta1", "ta2"):
             app.selected_task_id = tid
-            await press(pilot, "d", "y")
+            await press(pilot, "delete", "y")
             assert app.board.task_by_id(tid) is None
             await press(pilot, "u")
             assert app.board.task_by_id(tid) is not None
