@@ -374,3 +374,42 @@ LLR-2102.1 probe: `stages` / `stage` dropped from _PROJECT_KEYS / _TASK_KEYS: SU
 LLR-2102.1 probe: `stages` / `stage` dropped from _PROJECT_KEYS / _TASK_KEYS: KILLED (exit 1) target (files whole) in tests/test_stages_model.py tests/test_stage_editor_app.py tests/test_stage_save_app.py tests/test_people_email.py [mutated: taskboard/models.py]
     FAILED tests/test_stages_model.py::test_llr_2102_1_stages_and_stage_are_known_keys_never_kept_in_extra
     1 failed, 73 passed in 106.87s (0:01:46)
+
+== ruled re-run (conductor ruling, Claude subagent): the five real survivors (HLR-5702, HLR-5703, HLR-5705, HLR-5710, LLR-5701.3) after TC-6507/TC-6303 were strengthened and three HLR NC lines retargeted (5 runs; scratch /tmp/incG1-sec-DjJI06/tree; the first-pass verdicts above stand) ==
+baseline: taskboard imported from /tmp/incG1-sec-DjJI06/tree/taskboard/__init__.py
+baseline (pristine) -k tc_6307 or tc_6308 or tc_6305 or at_5702 in tests/test_stages_model.py tests/test_stage_editor_app.py: exit 0
+    ........                                                                 [100%]
+    8 passed, 41 deselected in 9.37s
+baseline (pristine) -k tc_6317 or tc_6318 in tests/test_stages_model.py: exit 0
+    ..                                                                       [100%]
+    2 passed, 26 deselected in 0.20s
+baseline (pristine) -k tc_6326 or tc_6328 or at_5705 in tests/test_stage_editor_app.py: exit 0
+    ...                                                                      [100%]
+    3 passed, 18 deselected in 20.37s
+baseline (pristine) -k tc_6507 or tc_6505 in tests/test_people_email.py: exit 0
+    ..                                                                       [100%]
+    2 passed, 8 deselected in 2.22s
+baseline (pristine) -k tc_6303 in tests/test_stages_model.py: exit 0
+    .                                                                        [100%]
+    1 passed, 27 deselected in 0.20s
+HLR-5702 raise on a bad (non-object) entry (ruled re-run): KILLED (exit 1) target -k tc_6307 or tc_6308 or tc_6305 or at_5702 in tests/test_stages_model.py tests/test_stage_editor_app.py [mutated: taskboard/models.py]
+    FAILED tests/test_stages_model.py::test_tc_6308_non_object_entries_are_ignored
+    FAILED tests/test_stage_editor_app.py::test_at_5702_a_hostile_board_opens_the_form_with_safe_stages
+    3 failed, 5 passed, 41 deselected in 1.55s
+HLR-5703 a non-string stored stage returned as text (ruled re-run): KILLED (exit 1) target -k tc_6317 or tc_6318 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6317_a_stored_task_stage_is_cleaned_as_a_stage_id
+    1 failed, 1 passed, 26 deselected in 0.25s
+HLR-5705 a refused (blank) stage name silently dropped, the rest saved (ruled re-run): KILLED (exit 1) target -k tc_6326 or tc_6328 or at_5705 in tests/test_stage_editor_app.py [mutated: taskboard/modals.py]
+    FAILED tests/test_stage_editor_app.py::test_tc_6328_a_blank_or_long_name_is_refused_and_a_typed_one_cleaned
+    FAILED tests/test_stage_editor_app.py::test_at_5705_date_words_state_and_refusals
+    2 failed, 1 passed, 18 deselected in 19.19s
+HLR-5710 the email written into team.json by the push (ruled re-run): KILLED (exit 1) target -k tc_6507 or tc_6505 in tests/test_people_email.py [mutated: taskboard/team_sync.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_people_email.py::test_tc_6507_the_email_never_leaves_people_json
+    1 failed, 1 passed, 8 deselected in 2.25s
+LLR-5701.3 project_stages returns the stored dicts as-is (unnormalised) (ruled re-run): KILLED (exit 1) target -k tc_6303 in tests/test_stages_model.py [mutated: taskboard/models.py]
+    =========================== short test summary info ============================
+    FAILED tests/test_stages_model.py::test_tc_6303_project_stages_reads_normalised_stages_and_rejects_non_projects
+    1 failed, 27 deselected in 0.24s
+section counts: KILLED 5 — total 5

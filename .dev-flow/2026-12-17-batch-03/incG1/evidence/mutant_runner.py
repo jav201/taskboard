@@ -474,6 +474,28 @@ SECTIONS = {
             (MODELS, '              "stage",                 # the task\'s stage id (incG1, R-E3-2)\n', "")],
          "", INCG1),
     ],
+    # `--section ruled-rerun`: the conductor's ruling on the five real survivors. The
+    # first-pass mutant of each, UNCHANGED, re-run against the tests its NC now names:
+    # TC-6507 strengthened (it scans `team.json` too), TC-6303 strengthened (unnormalised
+    # stored dicts straight to the reader), and the HLR-5702/5703/5705 NC lines amended
+    # in `01-requirements.md` to name the tests that see the defect.
+    "ruled-rerun": [
+        (f"{n} (ruled re-run)", FIRST[n][0], k, tf) for n, k, tf in (
+            ("HLR-5702 raise on a bad (non-object) entry",
+             "tc_6307 or tc_6308 or tc_6305 or at_5702", [M, E]),
+            ("HLR-5703 a non-string stored stage returned as text", "tc_6317 or tc_6318", [M]),
+            ("HLR-5705 a refused (blank) stage name silently dropped, the rest saved",
+             "tc_6326 or tc_6328 or at_5705", [E]),
+            ("HLR-5710 the email written into team.json by the push", "tc_6507 or tc_6505", [P]),
+            ("LLR-5701.3 project_stages returns the stored dicts as-is (unnormalised)",
+             "tc_6303", [M]))],
+}
+# A section listed here gets its own header line and a pristine baseline of its targets
+# (taskboard imported from the scratch tree, every target green) before its mutants.
+SECTION_HEADERS = {
+    "ruled-rerun": "== ruled re-run (conductor ruling, Claude subagent): the five real survivors"
+                   " (HLR-5702, HLR-5703, HLR-5705, HLR-5710, LLR-5701.3) after TC-6507/TC-6303"
+                   " were strengthened and three HLR NC lines retargeted",
 }
 
 
@@ -545,8 +567,26 @@ def run_section(section: str) -> int:
             print("  ", line)
         return 2
     prepare_tree()
-    lines = ["", f"=== appended section `{section}` ({len(mutants)} runs; scratch {TREE};"
-             " the first-pass verdicts above stand) ==="]
+    if section in SECTION_HEADERS:
+        lines = ["", f"{SECTION_HEADERS[section]} ({len(mutants)} runs; scratch {TREE};"
+                 " the first-pass verdicts above stand) =="]
+        probe = subprocess.run([PY, "-c", "import taskboard; print(taskboard.__file__)"],
+                               cwd=TREE, capture_output=True, text=True, env=_env())
+        where = probe.stdout.strip()
+        lines.append(f"baseline: taskboard imported from {where}")
+        if not where.startswith(str(TREE)):
+            raise SystemExit(f"taskboard is not imported from the scratch tree: {where!r}")
+        for _name, _r, k, testfiles in mutants:
+            code, tail = run_pytest(k, testfiles, timeout=1800)
+            lines.append(f"baseline (pristine) -k {k} in {' '.join(testfiles)}: exit {code}")
+            lines.extend(f"    {t}" for t in tail.splitlines())
+            if code != 0:
+                print("\n".join(lines))
+                raise SystemExit("pristine baseline RED: the section is void")
+    else:
+        lines = ["", f"=== appended section `{section}` ({len(mutants)} runs; scratch {TREE};"
+                 " the first-pass verdicts above stand) ==="]
+    counts: dict[str, int] = {}
     for name, replacements, k, testfiles in mutants:
         touched = sorted({path for path, _o, _n in replacements})
         pristine = {p: (TREE / p).read_text(encoding="utf-8") for p in touched}
@@ -572,6 +612,10 @@ def run_section(section: str) -> int:
                      f" [mutated: {', '.join(touched)}]")
         lines.extend(f"    {t}" for t in tail.splitlines())
         print(lines[-1 - len(tail.splitlines())], flush=True)
+        counts[verdict] = counts.get(verdict, 0) + 1
+    if section in SECTION_HEADERS:
+        lines.append("section counts: " + ", ".join(f"{v} {n}" for v, n in sorted(counts.items()))
+                     + f" — total {len(mutants)}")
     with OUT.open("a", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     print("\n".join(lines))

@@ -174,7 +174,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Numeric pass threshold:** all LLR-5702.n thresholds.
 - **Acceptance test(s):** AT-5702.
 - **Negative control:** iterate a non-list as a list of entries or raise on a bad entry; the
-  hostile board does not open or its project is rescued → TC-6307 RED.
+  hostile board does not open or its project is rescued → TC-6307 RED (a non-list iterated) /
+  TC-6308, TC-6305, AT-5702 RED (a raise on a bad entry; E4 ruling: TC-6307 cannot see it).
 
 ### HLR-5703 — a task's stage and unknown stage ids
 - **Traceability:** US-5701 · I-G1-1 · R-E1-3 · HLR-402.
@@ -186,7 +187,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Numeric pass threshold:** all LLR-5703.n thresholds.
 - **Acceptance test(s):** AT-5703.
 - **Negative control:** return a non-string stored stage as text or treat an unknown id as a
-  stage: the reader returns `"7"`/`"ghost"` instead of `None` → TC-6316 RED.
+  stage: the reader returns `"7"`/`"ghost"` instead of `None` → TC-6317 RED (`"7"`) /
+  TC-6318 RED (`"ghost"`) (E4 ruling: TC-6316 holds neither).
 
 ### HLR-5704 — the stage editor in the project form
 - **Traceability:** US-5701 · commission incG1 · prototype `common.py`'s stages.
@@ -212,7 +214,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Numeric pass threshold:** all LLR-5705.n thresholds.
 - **Acceptance test(s):** AT-5705.
 - **Negative control:** silently drop a refused stage date or name and save the rest; the form
-  dismisses and the board changes → TC-6326 RED.
+  dismisses and the board changes → TC-6326 RED (a refused date) / TC-6328, AT-5705 RED (a
+  refused name; E4 ruling: TC-6326 cannot see it).
 
 ### HLR-5706 — saving the form writes the stages and clears orphans
 - **Traceability:** US-5701 · commission incG1 · I-G1-1 · R-E1-3.

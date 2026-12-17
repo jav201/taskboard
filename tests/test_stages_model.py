@@ -121,8 +121,11 @@ def test_tc_6303_project_stages_reads_normalised_stages_and_rejects_non_projects
     """TC-6303 (LLR-5701.3, `project_stages_read`): the three-stage project → the three;
     `None`, `{}`, `7` and every type of the rejection set → `()`; an object with no
     `stages` attribute reads its legacy `extra["stages"]`; a present, empty field never
-    resurrects the legacy value. NC: rejecting every non-`Project`, or reading the
-    legacy seat while the field is present."""
+    resurrects the legacy value; unnormalised stored dicts (`hostile.controls`,
+    `hostile.duplicates`) handed straight to the reader's three seats — the field, any
+    object's attribute, the legacy `extra` — read normalised, first id kept. NC: rejecting
+    every non-`Project`, reading the legacy seat while the field is present, or returning
+    the stored dicts as-is (E4 survivor LLR-5701.3)."""
     want = ex("project_stages_read", "with_stages")
     assert stages_of(_portal()) == want
     assert stages_of(_from_raw(PORTAL)) == want
@@ -140,6 +143,15 @@ def test_tc_6303_project_stages_reads_normalised_stages_and_rejects_non_projects
     assert stages_of(duck) == want
     assert stages_of(Project(name="P", id="p9", stages=[], extra={"stages": list(PORTAL)})) \
         == ex("project_stages_read", "field_empty_legacy_present")
+    # the reader normalises by itself: no `from_dict` / `Board.load` between the stored
+    # dicts and `project_stages`
+    controls, dups = ex("hostile", "controls"), ex("hostile", "duplicates")
+    for raw, clean in (([controls["raw"]], [controls["stage"]]), (dups["raw"], dups["stages"])):
+        assert stages_of(Project(name="P", id="p9", stages=raw)) == clean     # the field
+        raw_duck = _Legacy({})
+        raw_duck.stages = raw                                                 # an attribute
+        assert stages_of(raw_duck) == clean
+        assert stages_of(_Legacy({"stages": raw})) == clean                   # the legacy seat
 
 
 # =========================================================================== #
