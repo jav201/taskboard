@@ -262,3 +262,25 @@ Unchanged from the draft, plus: no built-in national holiday table; no `history.
 - **Build together with the Plan** (A9/A10).
 - **New, verbatim:** «En el report (binding R) valdría la pena tener keys para mostrar y ocultar los
   entries».
+
+## Added by the owner on 2026-12-17: project postmortem metrics, as batch 9 (after the Plan)
+
+The owner, verbatim: «también podrías perfilar un compilado de métricas al final de cada proyecto,
+cada acción cuenta así cada postmortem tiene datos para revisarse.» His choice: «Todo junto en un
+lote 9». The extended action log and the report go in one batch, after batch 8 (the Plan). Until
+then, `history.jsonl` keeps recording phase moves only.
+
+- **Every action is logged.** `history.jsonl` grows beyond phase moves:
+  - date changes;
+  - blocked on and off;
+  - log entries and their follow-ups;
+  - reassignments (project, stage, board);
+  - stage changes.
+- **When a project closes, a metrics compilation is built (screen + HTML):**
+  - planned against actual, per stage;
+  - roadblocks: count, days open, days without follow-up, by owner;
+  - entries by kind over time;
+  - tasks added after the start (the unforeseen);
+  - date slips (how many times, how many days);
+  - phase lead times.
+- **It feeds the Plan's sizing ladder:** the sizes come from finished stages.
