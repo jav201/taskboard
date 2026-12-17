@@ -217,7 +217,7 @@ def initial_cursor(rows: list[dict], current: str | None) -> int:
     return 0
 
 
-def compose(srcs: list[tuple], open_id: str, tag: str | None) -> dict:
+def compose(srcs: list[tuple], open_id: str | None, tag: str | None) -> dict:
     """Compose the lens (I-T3-1): the open board's objects real, the other
     boards' copies with `<entry id>:<id>` ids."""
     projects, tasks, origins = [], [], {}
@@ -572,6 +572,35 @@ PALETTE = {
     "help_view_keys": {"kanban": ["# Tags"], "gantt": ["# Tags"]},
 }
 
+# ---- E4 addenda: an unlisted open board and a jump failure -------------------
+UNLISTED_BOARD = make_board("unlisted", [
+    ("p-u", "Solo unlisted", "lime", ["acme"], [("t-u", "Unlisted task", "Doing")]),
+])
+LISTED_BOARD_U = make_board("listed", [
+    ("p-l", "Listed project", "sky", ["acme"], [("t-l", "Listed task", "Doing")]),
+])
+UNLISTED_SOURCE_ORDER = [(None, "unlisted", "pink", UNLISTED_BOARD),
+                         ("listed", "Listed board", "sky", LISTED_BOARD_U)]
+UNLISTED_LENS = compose(UNLISTED_SOURCE_ORDER, None, "acme")
+UNLISTED_EXAMPLE = {
+    "label": UNLISTED_LENS["label"],
+    "label_colour": UNLISTED_LENS["label_colour"],
+    "boards": UNLISTED_LENS["boards"],
+    "project_ids": UNLISTED_LENS["project_ids"],
+    "task_ids": UNLISTED_LENS["task_ids"],
+    "origins": {
+        "open": UNLISTED_LENS["_origins"][("project", "p-u")],
+        "foreign": UNLISTED_LENS["_origins"][("project", "listed:p-l")],
+    },
+    "jump": {"board_id": "listed", "task_id": "t-l"},
+}
+# E3-T3-19: the target board of a foreign-row `↵` disappears or becomes
+# unreadable between compose and the key.
+JUMP_FAILURE = {
+    "missing": f"{'Operación'}: file missing",
+    "unreadable": f"{'Operación'}: file unreadable",
+}
+
 o = {
     "today_note": TODAY_NOTE,
     "phases": PHASES,
@@ -664,6 +693,8 @@ o = {
     "hostile_tags": HOSTILE_TAGS,
     "palette": PALETTE,
     "jump": {"board_id": "ops", "task_id": "t-mesa"},
+    "unlisted": UNLISTED_EXAMPLE,
+    "jump_failure": JUMP_FAILURE,
 }
 
 out = Path(__file__).with_name("examples.json")
