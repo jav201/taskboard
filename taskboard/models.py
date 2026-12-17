@@ -836,7 +836,7 @@ def _extra_keys(d: dict, known: set[str]) -> dict:
 
 
 _PROJECT_KEYS = {"id", "name", "color", "status", "archived", "pinned", "start_date",
-                 "due_date", "extra", "show_in_present", "present_rank"}
+                 "due_date", "extra", "show_in_present", "present_rank", "tags"}
 _TASK_KEYS = {"id", "title", "project_id", "phase", "blocked", "priority", "start_date",
               "due_date", "notes", "urls", "images", "archived", "pinned", "extra",
               "phase_changed", "depends_on", "milestone", "mark", "show_in_present",
@@ -960,6 +960,120 @@ def _coerce_title(value) -> str:
         return "Untitled"
 
 
+TAG_MAX_LEN = 24
+TAGS_MAX = 8
+NOTICE_ECHO_MAX = 32
+_TAG_SPLIT = re.compile(r"[,\s]+")
+_TAG_NOTICE_TAIL = "use letters, digits, hyphen or underscore (1-24 characters)."
+_TAG_REFUSAL_SHORT = f"Not a tag — {_TAG_NOTICE_TAIL}"
+_TAGS_TOO_MANY = "Too many tags — a project takes at most 8."
+
+
+def _tag_char_kind(ch: str) -> int:
+    """0 for an allowed separator (`-`/`_`), 1 for a letter or decimal digit,
+    2 for anything else — the tag alphabet of LLR-5602.3."""
+    if ch in "-_":
+        return 0
+    cat = unicodedata.category(ch)
+    if cat.startswith("L") or cat == "Nd":
+        return 1
+    return 2
+
+
+def _is_valid_tag(tag: str) -> bool:
+    if not tag or len(tag) > TAG_MAX_LEN:
+        return False
+    kinds = [_tag_char_kind(ch) for ch in tag]
+    if kinds[0] != 1 or kinds[-1] != 1:
+        return False
+    return all(kind != 2 for kind in kinds)
+
+
+def normalise_tag_entry(entry) -> str | None:
+    """One tag entry → its canonical tag or None. Order: strip controls, NFC,
+    trim, drop one leading `#`, lower-case, validate 1..TAG_MAX_LEN characters.
+    Total: never raises."""
+    if not isinstance(entry, str):
+        return None
+    text = unicodedata.normalize("NFC", strip_controls(entry)).strip()
+    if text.startswith("#"):
+        text = text[1:]
+    text = text.lower()
+    return text if _is_valid_tag(text) else None
+
+
+def normalise_tags(value) -> tuple[str, ...]:
+    """Total read of any stored tags value: a non-list is empty, non-string
+    entries (nested lists included) are ignored, a string entry is cleaned and
+    split on commas/whitespace before each token is canonicalised; duplicates
+    are dropped (first kept), order kept, at most TAGS_MAX tags."""
+    if not isinstance(value, list):
+        return ()
+    tags: list[str] = []
+    seen: set[str] = set()
+    for entry in value:
+        if not isinstance(entry, str):
+            continue
+        cleaned = unicodedata.normalize("NFC", strip_controls(entry))
+        for token in _TAG_SPLIT.split(cleaned):
+            if not token:
+                continue
+            tag = normalise_tag_entry(token)
+            if tag is None or tag in seen:
+                continue
+            seen.add(tag)
+            tags.append(tag)
+            if len(tags) >= TAGS_MAX:
+                return tuple(tags)
+    return tuple(tags)
+
+
+def tag_refusal(entry) -> str:
+    """The refusal notice for one invalid entry: the full form echoes the
+    trimmed entry when it is at most NOTICE_ECHO_MAX characters and holds no
+    control character, else the short form."""
+    text = entry if isinstance(entry, str) else ("" if entry is None else str(entry))
+    shown = text.strip()
+    if len(shown) <= NOTICE_ECHO_MAX and not any(
+            unicodedata.category(ch) == "Cc" for ch in text):
+        return f'Not a tag: "{shown}" — {_TAG_NOTICE_TAIL}'
+    return _TAG_REFUSAL_SHORT
+
+
+def parse_tag_field(text) -> tuple[tuple[str, ...], str | None]:
+    """The project form's reading of `#f-tags`: strip controls, NFC, split on
+    commas/whitespace, each token through `normalise_tag_entry`; empty tokens
+    and a piece exactly `#` are ignored; the first invalid token gives
+    `((), tag_refusal(token))`, more than TAGS_MAX distinct tags gives the
+    too-many notice; otherwise the deduped tags and None. Never raises."""
+    if not isinstance(text, str):
+        return ((), None)
+    cleaned = unicodedata.normalize("NFC", strip_controls(text))
+    tags: list[str] = []
+    seen: set[str] = set()
+    for token in _TAG_SPLIT.split(cleaned):
+        if not token or token.strip() == "#":
+            continue
+        tag = normalise_tag_entry(token)
+        if tag is None:
+            return ((), tag_refusal(token))
+        if tag not in seen:
+            seen.add(tag)
+            tags.append(tag)
+    if len(tags) > TAGS_MAX:
+        return ((), _TAGS_TOO_MANY)
+    return (tuple(tags), None)
+
+
+def tag_use_label(pairs) -> str:
+    """The `Tags` label's plain text: `Tags  · in use: <tag> <count>` pieces
+    joined by ` · ` in the order given, or `Tags  · in use: none` when empty."""
+    items = [(tag, count) for tag, count in (pairs or ())]
+    if not items:
+        return "Tags  · in use: none"
+    return "Tags  · in use: " + " · ".join(f"{tag} {count}" for tag, count in items)
+
+
 @dataclass
 class Project:
     name: str
@@ -974,6 +1088,7 @@ class Project:
     # only as a non-boolean integer. Both written only off their default.
     show_in_present: bool = True
     present_rank: int | None = None
+    tags: list[str] = field(default_factory=list)
     extra: dict = field(default_factory=dict)
     id: str = field(default_factory=_new_id)
 
@@ -996,8 +1111,28 @@ class Project:
             show_in_present=d.get("show_in_present") is not False,
             present_rank=(rank if isinstance(rank := d.get("present_rank"), int)
                           and not isinstance(rank, bool) else None),
+            tags=list(normalise_tags(d.get("tags"))),
             extra=_extra_keys(d, _PROJECT_KEYS),
         )
+
+
+def project_tags(project) -> tuple[str, ...]:
+    """The one reader (I-T1-1): normalised tags in stored order, no
+    duplicates; `()` for None, for a value with no readable tags (`{}`, `7`),
+    or for an absent/unreadable value. The legacy `extra["tags"]` is read only
+    when the `tags` attribute is absent, never when the field is present and
+    empty. Total; never raises."""
+    if project is None:
+        return ()
+    try:
+        if hasattr(project, "tags"):
+            return normalise_tags(getattr(project, "tags"))
+        extra = getattr(project, "extra", None)
+        if isinstance(extra, dict) and "tags" in extra:
+            return normalise_tags(extra.get("tags"))
+    except Exception:
+        return ()
+    return ()
 
 
 @dataclass
@@ -1225,6 +1360,12 @@ class Board:
         extra = d.pop("extra", {})
         if not with_created:
             extra.pop("created", None)   # the raw non-str value stays out of the push too
+        if isinstance(item, Project):
+            extra.pop("tags", None)      # a raw legacy value must not resurrect
+            d.pop("tags", None)
+            tags = project_tags(item)
+            if tags:
+                d["tags"] = list(tags)
         return {**extra, **d}
 
     def _serialized(self) -> str:
@@ -1338,6 +1479,27 @@ class Board:
 
     def visible_projects(self, show_archived: bool) -> list[Project]:
         return [p for p in self.projects if show_archived or not p.archived]
+
+    def move_project(self, project_id: object, delta: int) -> bool:
+        """Move a non-archived project one place up/down among the non-archived
+        projects by swapping entries in `self.projects` (I-T2-1). Archived
+        projects never move and keep their indices; missing, archived or
+        non-string ids and a delta outside (-1, 1) are a no-op (`False`). The
+        caller saves."""
+        if not isinstance(project_id, str) or delta not in (-1, 1):
+            return False
+        idx = next((i for i, p in enumerate(self.projects)
+                    if p.id == project_id), None)
+        if idx is None or self.projects[idx].archived:
+            return False
+        j = idx + delta
+        while 0 <= j < len(self.projects):
+            if not self.projects[j].archived:
+                self.projects[idx], self.projects[j] = (
+                    self.projects[j], self.projects[idx])
+                return True
+            j += delta
+        return False
 
     def visible_tasks(self, show_archived: bool) -> list[Task]:
         return [t for t in self.tasks if show_archived or not t.archived]

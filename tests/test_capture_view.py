@@ -467,7 +467,8 @@ async def test_TC_4415_the_other_n_keys_keep_their_meaning(home):
         await fx.press(pilot, "escape")
         await fx.press(pilot, "escape")
         await pilot.pause(0.1)
-        for opener, form in (("@", "PersonForm"), ("#", "MarkForm")):
+        # `%` opens the marks manager (batch 5 incT3 LLR-5627.2; `#` is the tag picker now).
+        for opener, form in (("@", "PersonForm"), ("%", "MarkForm")):
             await fx.press(pilot, opener)
             await pilot.pause(0.2)
             await fx.press(pilot, "n")

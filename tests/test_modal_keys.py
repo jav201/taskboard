@@ -287,6 +287,7 @@ INVENTORY: dict[str, dict[str, str]] = {
     "ReportExport": {},    # the `H` export (batch 2026-10-29-batch-01, LLR-3107.2): keys only
     "ColourPalette": {},   # the notes' colour palette (batch 2026-11-01-v3-incC, TC-4278): keys only
     "ReviewList": {},      # the capture view's batch review on alt+a (Inc K, P-V-5): keys only
+    "TagPicker": {},       # the `#` tag picker (batch 2026-12-17-batch-01, incT3): keys only, four priority keys
 }
 
 
@@ -431,7 +432,7 @@ async def test_AT_2604_the_marks_manager_and_its_form_obey_the_modal_key_law(hom
     async with app.run_test(size=size) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert type(app.screen).__name__ == "MarksManager"
         painted = await _screen(pilot, w, h)
         rows = painted.splitlines()

@@ -68,6 +68,14 @@ def _band(rows: list[str], name: str) -> str:
     return next(r for r in rows if f"─▌{name}" in r)
 
 
+def _status_row(app) -> int:
+    """The status line's reserved row (batch 6 incS3, HLR-5671 / LLR-5671.3, R-E1-7),
+    MEASURED on the running app. It takes one row from the board, so a frame these ATs
+    were written for keeps its board rows only when the terminal grows by it
+    (re-baseline 2026-12-17; the scenes and every assertion unchanged)."""
+    return app.query_one("#statusline").region.height
+
+
 class _Today(date):
     @classmethod
     def today(cls):
@@ -179,6 +187,7 @@ async def test_AT_802_the_rule_switch_cycles_and_bumps_follow_it(tmp_path):
     path, _b = _milestones(tmp_path)
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
     async with app.run_test(size=(118, 32), notifications=True) as pilot:
+        await pilot.resize_terminal(118, 32 + _status_row(app))   # the 118x32 board frame
         await pilot.press("6")
         await pilot.pause()
         app.selected_task_id = "td4"
@@ -240,6 +249,7 @@ async def test_AT_802_the_rule_switch_cycles_and_bumps_follow_it(tmp_path):
 
     app3 = TaskboardApp(board_path=str(path3), team_sync_interval=1e9)
     async with app3.run_test(size=(118, 32), notifications=True) as pilot:
+        await pilot.resize_terminal(118, 32 + _status_row(app3))  # the 118x32 board frame
         await pilot.press("6")
         await pilot.pause()
         band = _band(_painted(app3), "Data Warehouse")
@@ -337,13 +347,15 @@ async def test_AT_801c_a_resize_heals_the_selection_in_one_refresh(tmp_path, fro
     b.save()
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
     async with app.run_test(size=(80, 24), notifications=True) as pilot:
+        status = _status_row(app)
+        await pilot.resize_terminal(80, 24 + status)   # the 80x24 board frame
         await pilot.press("6")
         await pilot.pause()
         app.selected_task_id = "ta4"        # API's chain, drawn at 80x24
         app.refresh_view()
         await pilot.pause()
         assert "ta4" in app._line_map, app._line_map
-        await pilot.resize_terminal(80, 18)  # too short for the API Platform band
+        await pilot.resize_terminal(80, 18 + status)  # too short for the API Platform band
         await pilot.pause()
         assert "ta4" not in app._line_map, app._line_map   # the smaller frame folded it out
         assert app.selected_task_id is not None and app.selected_task_id != "ta4"

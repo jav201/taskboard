@@ -1610,7 +1610,7 @@ async def test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged(frozen, tmp_path)
     assert any(k.action == "toggle_presentation" and k.keys == "tab" for k in KEYMAP)
     assert any(k.action == "focus_exit" and k.keys == "escape" for k in KEYMAP)
     assert any(k.action == "details" and k.keys == "enter" for k in KEYMAP)
-    assert len(KEYMAP) == 67
+    assert len(KEYMAP) == 70          # merged batch 5/6 seat: base 64 + 6 new keys
     assert not [k for k in KEYMAP if "ctrl+i" in k.keys or "ctrl+m" in k.keys
                 or "ctrl+[" in k.keys or "left_square_brace" in k.keys]
     for view, by_width in ex("key_bar", "views").items():

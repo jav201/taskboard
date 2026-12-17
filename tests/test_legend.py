@@ -621,7 +621,7 @@ def test_TC_2607_help_names_the_classes_the_manager_and_the_class_filter():
         assert "/#cls" in text, mode
         assert "# manage the classes" in text, mode
     entry = next(k for k in KEYMAP if k.action == "marks_manager")
-    assert entry.show == "#"                       # `?` lists the manager
+    assert entry.show == "%"                       # `?` lists the manager on `%`
     import tempfile
     with tempfile.TemporaryDirectory() as d:
         b = _fx_board(Path(d))
@@ -727,7 +727,7 @@ async def test_AT_2605_hide_and_the_legend(fx_home):
         assert _hexes2(srow, "▲")[0] == FX_HEX["cyan"]      # the shapes in their colours
         assert _hexes2(srow, "⬢")[0] == FX_HEX["amber"]
         # ---- hide Payment through the manager ----
-        await pilot.press("number_sign")
+        await pilot.press("percent_sign")
         await pilot.pause()
         await pilot.press("down")                    # delivery -> payment
         await pilot.press("space")
@@ -766,7 +766,7 @@ async def test_AT_2605_hide_and_the_legend(fx_home):
         await pilot.press("escape")                  # leave the presentation
         await pilot.pause()
         # ---- unhide: the class is back ----
-        await pilot.press("number_sign")
+        await pilot.press("percent_sign")
         await pilot.pause()
         await pilot.press("down")
         await pilot.press("space")
@@ -786,7 +786,7 @@ async def test_AT_2605_hide_and_the_legend(fx_home):
         await pilot.press("escape")
         await pilot.press("3")
         await pilot.pause()
-        await pilot.press("number_sign")
+        await pilot.press("percent_sign")
         await pilot.pause()
         await pilot.press("down")
         await pilot.press("space")

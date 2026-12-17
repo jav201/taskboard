@@ -141,12 +141,21 @@ KEYMAP: tuple[Key, ...] = (
     # scoping as its sort/group siblings, but it needs no selection and fires
     # from anywhere in the view (§6.5 AMD-02).
     Key("z", "z", "collapse_toggle", "Collapse", views=("kanban",), group="kanban"),
+    # `K`/`J` move the selected card's project one place up/down in the board's
+    # file order (`project_move`); `shift+up`/`shift+down` are the secondary
+    # aliases (Windows first: the letters are the guaranteed delivery).
+    Key("K,shift+up", "K", "project_move(-1)", "Proj↑", views=("kanban",), group="kanban"),
+    Key("J,shift+down", "J", "project_move(1)", "Proj↓", views=("kanban",), group="kanban"),
     # `F` focuses ONE project (kanban and gantt); the escape companion leaves
     # it — and is a guarded no-op with no focus active, so it never eats
     # another screen's escape (§6.5 AMD-03).
     Key("F", "F", "focus_cycle", "Focus", views=("kanban", "gantt"), group="kanban"),
     Key("escape", "esc", "focus_exit", "Focus off", views=("kanban", "gantt", "setup"), group="kanban"),
     Key("/", "/", "search", "Search", views=("kanban", "gantt"), group="kanban"),
+    # `#` — the tag picker of every board (I-T3-2, LLR-5627.1): kanban/gantt,
+    # on the bar; `%` below opens/closes the milestone classes everywhere.
+    Key("number_sign", "#", "tag_lens", "Tags", primary=True,
+        views=("kanban", "gantt"), group="kanban"),
     # Tab does something in kanban, focus and swimlanes, so it is claimed in
     # all three — the action itself (toggle_presentation) decides which view
     # state to cycle.
@@ -179,9 +188,10 @@ KEYMAP: tuple[Key, ...] = (
     # `@` — the people directory's view (batch 2026-10-21-batch-01, the round's item 1):
     # global, off the bar, like `A`; named apart from view 9's team `People` (D4)
     Key("at", "@", "people_directory", "People directory", group="misc", bar=False),
-    # `#` — the milestone classes (batch 2026-10-24-batch-01, HLR-2606): global,
-    # off the bar, like `@`; the manager's own key line names its keys
-    Key("number_sign", "#", "marks_manager", "Milestone classes", group="misc", bar=False),
+    # `%` — the milestone classes (I-T3-2, LLR-5627.1; amended HLR-2606): global,
+    # off the bar, like `@`; the manager's own key line names its keys. `#` is
+    # the tag picker in the kanban and gantt above.
+    Key("percent_sign", "%", "marks_manager", "Milestone classes", group="misc", bar=False),
     # `I` — insert a process template (batch 2026-10-07-batch-07, HLR-1301):
     # global, palette-only, like `R` (shifted, not scoped to a view).
     Key("I", "I", "templates", "Templates", group="misc", bar=False),

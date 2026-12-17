@@ -477,8 +477,10 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # recorded fit is in `.dev-flow/2026-11-01-v3-incX/e3-addenda.md` (ruling 15).
         # hotfix 2026-11-05 added `O` (task → other board) and `C` (chain off/on)
         # to the primary layer: "Quit" sheds its word too and every key remains.
-        # incS1 (batch 2026-12-17-batch-02) adds `d` Due and renames delete to `del`.
-        "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  C  H  ↓  ↑",
+        # incS1 (batch 2026-12-17-batch-02) adds `d` Due and renames delete to
+        # `del`; incT3 (batch 2026-12-17-batch-01) adds `#` Tags (LLR-5627.1):
+        # every key remains, computed from the merged KEYMAP.
+        "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  C  #  H  ↓  ↑",
     ("gantt", 118, "more"):
         # batch 2026-10-04-batch-02 added `M` (Milestone); batch 2026-10-06-batch-01
         # added `m` (Chain) to the more layer — both keep every key
@@ -492,10 +494,12 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # hotfix 2026-11-05 added `O` after `T` and `C` after `m`: three more keys
         # overflow — `H`, `↓` and the count grows to `+5` (law-driven: the seat's
         # own fit: words were already all gone).
-        # incS1 (batch 2026-12-17-batch-02) adds `d` Due, `w`/`W` and renames delete
-        # to `del`: three more keys overflow (F, esc, /) and the count is `+8`.
+        # incS1 (batch 2026-12-17-batch-02) adds `d` Due, `w`/`W` and renames
+        # delete to `del`; incT3 (batch 2026-12-17-batch-01) adds `#` Tags
+        # (LLR-5627.1): five more keys overflow and the count is `+9`,
+        # computed from the merged KEYMAP.
         "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O"
-        "  M  [  ]  !  b  +  -  w  W  m  C +8",
+        "  M  [  ]  !  b  +  -  w  W  m  C +9",
 }
 
 

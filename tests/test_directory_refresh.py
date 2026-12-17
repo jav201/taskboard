@@ -189,7 +189,7 @@ async def test_AT_2706_the_directories_stay_fresh(home):
         await _press(pilot, "at")
         assert "Zoe Quill" in await screen_text(pilot, 118, 30)
         await _press(pilot, "escape")              # back to the home
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert "Launch" in await screen_text(pilot, 118, 30)
         await _press(pilot, "escape", "escape")    # the home → the board (the start runs)
         app.selected_task_id = app.board.tasks[0].id

@@ -272,7 +272,7 @@ async def gantt(home, size=(118, 30), sel="tstore", hidden=(), **kw):
 
 
 async def hide_class(pilot, cid):
-    await pilot.press("number_sign")
+    await pilot.press("percent_sign")
     await pilot.pause()
     for _ in range([c[0] for c in CLASSES].index(cid)):
         await pilot.press("down")
