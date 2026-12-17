@@ -478,7 +478,7 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # hotfix 2026-11-05 added `O` (task → other board) and `C` (chain off/on)
         # to the primary layer: "Quit" sheds its word too and every key remains.
         # incS1 (batch 2026-12-17-batch-02) adds `d` Due and renames delete to `del`.
-        "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  d  del  L  O  C  H  ↓  ↑",
+        "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  C  H  ↓  ↑",
     ("gantt", 118, "more"):
         # batch 2026-10-04-batch-02 added `M` (Milestone); batch 2026-10-06-batch-01
         # added `m` (Chain) to the more layer — both keep every key
@@ -494,8 +494,8 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # own fit: words were already all gone).
         # incS1 (batch 2026-12-17-batch-02) adds `d` Due, `w`/`W` and renames delete
         # to `del`: three more keys overflow (F, esc, /) and the count is `+8`.
-        "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  d  del  L  x  X  v  u  t  T  O"
-        "  M  [  ]  !  b  w  W  +  -  m  C +8",
+        "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O"
+        "  M  [  ]  !  b  +  -  w  W  m  C +8",
 }
 
 

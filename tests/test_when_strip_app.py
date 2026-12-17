@@ -21,6 +21,7 @@ from textual.widgets import Input, Static
 
 from taskboard.app import TaskboardApp
 from taskboard.models import Board
+from taskboard.views import clip as _clip
 
 import when_strip_fixture as fx
 
@@ -202,8 +203,7 @@ async def test_TC_6104_LLR_5652_2_no_selection_opens_nothing(frozen, tmp_path):
         app = _app(board)
         async with app.run_test(size=(118, 30), notifications=True) as pilot:
             await _boot(pilot, app)
-            app.selected_task_id = None
-            app.refresh_view()
+            app.selected_task_id = None        # no refresh: it re-selects
             await pilot.pause()
             before = app.board.path.read_bytes()
             app.clear_notifications()
@@ -362,7 +362,7 @@ async def test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start(frozen, tm
             await pilot.pause()
             strip, inp, echo_widget, mod = _probe(app)
             await _type(pilot, raw)
-            assert _painted(app, echo_widget) == expected["text"]
+            assert _painted(app, echo_widget) == _clip(expected["text"], 118)
             preview = mod.echo_due(app.board, app.board.task_by_id(tid), raw, fx.TODAY)
             _assert_plan(preview.plan, expected["plan"])
             undo_before = len(app._undo_stack)
@@ -506,7 +506,11 @@ async def test_TC_6138_E3_S1_14_direct_set_save_failure_rolls_back(frozen, tmp_p
         assert app.board.path.read_bytes() == before_bytes
         notes = [n for n in app._notifications if n.markup is False]
         assert notes, "a failed board write showed no plain-text notice"
-        assert not [n for n in app._notifications if str(n.title) in ("When", "Move")]
+        assert any(n.severity == "warning" for n in notes), \
+            "a failed board write was not a warning"
+        assert not [n for n in app._notifications
+                    if " · u undo" in str(n.message)], \
+            "a failed board write was shown as an outcome"
 
 
 async def test_TC_6139_E3_S1_14_clear_save_failure_rolls_back(frozen, tmp_path, monkeypatch):
@@ -542,7 +546,11 @@ async def test_TC_6139_E3_S1_14_clear_save_failure_rolls_back(frozen, tmp_path, 
         assert app.board.path.read_bytes() == before_bytes
         notes = [n for n in app._notifications if n.markup is False]
         assert notes, "a failed board write showed no plain-text notice"
-        assert not [n for n in app._notifications if str(n.title) in ("When", "Move")]
+        assert any(n.severity == "warning" for n in notes), \
+            "a failed board write was not a warning"
+        assert not [n for n in app._notifications
+                    if " · u undo" in str(n.message)], \
+            "a failed board write was shown as an outcome"
 
 
 async def test_TC_6122_LLR_5655_4_no_change_enter_closes_unchanged(frozen, tmp_path):
@@ -689,7 +697,7 @@ async def test_TC_6128_LLR_5657_2_app_paste_control_cleaned(frozen, tmp_path):
                     await pilot.press("ctrl+v")
                 await pilot.pause()
                 assert inp.value == cleaned, (key, path, inp.value)
-                assert _painted(app, echo_widget) == expected_echo
+                assert _painted(app, echo_widget) == _clip(expected_echo, 118)
                 assert expected_echo == fx.ex("echo", "due_fri", "text")
                 await pilot.press("escape")
                 await pilot.pause()

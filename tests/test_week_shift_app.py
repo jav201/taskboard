@@ -35,7 +35,8 @@ async def _boot(pilot, app) -> None:
 
 async def _select(pilot, app, tid: str | None) -> None:
     app.selected_task_id = tid
-    app.refresh_view()
+    if tid is not None:             # refresh re-selects the first task on None
+        app.refresh_view()
     await pilot.pause()
 
 

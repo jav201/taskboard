@@ -171,7 +171,7 @@ async def test_AT_2406_a_confirmation_is_one_written_key(home, size):
         await _press(pilot, "escape")
         task = app.selected_task
         assert task is not None
-        await _press(pilot, "d")
+        await _press(pilot, "delete")
         assert isinstance(app.screen, ConfirmModal)
         await _press(pilot, "y")
         assert app.board.task_by_id(task.id) is None

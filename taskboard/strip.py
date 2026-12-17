@@ -234,6 +234,14 @@ class WhenStripInput(Input):
     `STRIP_MAX_CHARS` characters.
     """
 
+    BINDINGS = [
+        # Textual 8.2.8 aliases `ctrl+m` to `enter` for display, not for
+        # binding dispatch; bind it explicitly so the Windows CR path
+        # submits the strip through the Input's own submit event
+        # (LLR-5659.3).
+        Binding("ctrl+m", "submit", "Submit", show=False),
+    ]
+
     def __init__(self, **kwargs) -> None:
         kwargs.setdefault("compact", True)
         super().__init__(**kwargs)

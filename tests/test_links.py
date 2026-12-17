@@ -460,7 +460,7 @@ async def test_AT_505_work_others_wait_on_is_not_put_away(tmp_path):
         await pilot.pause()
         raw = path.read_bytes()                   # after the start's own saves
         app.selected_task_id = "ta3"
-        for key in ("x", "d"):
+        for key in ("x", "delete"):
             app.clear_notifications()
             await pilot.press(key)
             await pilot.pause()
