@@ -294,3 +294,34 @@ NC-LLR-5659.4      TC_6136    tests/test_when_strip_app.py       KILLED
 NC-LLR-5659.5      TC_6137    tests/test_when_strip_app.py       KILLED
 
 TOTALS  KILLED=45  SURVIVED=1  TIMEOUT=0  NO-TESTS=0  mutants=46
+
+== ruled re-run (worker, MiniMax-M4): NC-LLR-5659.1 survived the first pass because TC-6133 did not check that the d/w/W seat actions are refused while the strip is mounted. The mutant's WhenStripInput._on_key half is neutralised by Textual MRO dispatch (the base Input._on_key still runs and stops printable keys, so d/w/W still insert); its check_action half removed the strip guard, which TC-6133 could not see. TC-6133 now asserts check_action(seat action) is False for each key in d/w/W while the strip is mounted. Same mutant, filtered runner over the strengthened tree:
+mutant-run: 1 mutants from the planned HLR/LLR negative controls (incS1, batch 2026-12-17-batch-02)
+
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch: /home/javierg/.hermes/cache/scratch/s1-surv-ruling.zjyRX8
+per-mutant timeout: 300 s
+
+baseline (pristine scratch tree)
+  tests/test_when_strip.py: GREEN (exit 0)
+    .......................                                                  [100%]
+    23 passed in 0.51s
+  tests/test_when_strip_app.py: GREEN (exit 0)
+    ........................                                                 [100%]
+    24 passed in 30.64s
+  tests/test_week_shift_app.py: GREEN (exit 0)
+    ...                                                                      [100%]
+    3 passed in 2.68s
+
+NC-LLR-5659.1: KILLED (exit 1) target -k TC_6133 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6133_LLR_5659_1_typed_d_w_W_insert_text_no_action
+    1 failed, 23 deselected in 0.77s
+
+TABLE
+mutant             target     test file                          verdict
+NC-LLR-5659.1      TC_6133    tests/test_when_strip_app.py       KILLED
+
+TOTALS  KILLED=1  SURVIVED=0  TIMEOUT=0  NO-TESTS=0  mutants=1
+
+verdict after the ruling: KILLED. Battery: 46/46 killed.
