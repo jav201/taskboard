@@ -18,7 +18,7 @@ and re-run with a throwaway `HOME` to regenerate `examples/examples.json`. Count
   task-editor stakeholder attachment as incG2; files list becomes `models.py`, `modals.py`,
   `app.py`, `people.py`; Definitions gain *Email*; new **HLR-5710** and **LLR-5710.1**–**.6**
   (store/load/legacy missing, control/whitespace cleaning, length cut, non-address shape kept,
-  `PersonForm` `#f-email` shown/saved, local-only never sent) with **TC-6342**–**TC-6347**;
+  `PersonForm` `#f-email` shown/saved, local-only never sent) with **TC-6502**–**TC-6507**;
   new **AT-5710**; slice rows 15 (people.py `EMAIL_MAX`, `Person`, `Directory._read`/`add`/`edit`)
   and 16 (`PersonForm.compose`/`_save`, labelled `Email` `#f-email`, four-field tuple);
   canon amendments added for `HLR-2501`/`LLR-2501.1` and `HLR-2504`/`LLR-2504.3`.
@@ -43,7 +43,7 @@ and re-run with a throwaway `HOME` to regenerate `examples/examples.json`. Count
   membership skip; **LLR-5701.5** adds `closed` `null`; **LLR-5703.3** threshold wording uses
   `project` supplied vs `project=None`; **LLR-5706.1**/.2 mention `closed`; **LLR-5706.5** (new)
   writes/keeps/clears `closed` on state transitions; new **LLR-5701.7** reading `closed`
-  (strict ISO only while `done`). New TCs: **TC-6340** (LLR-5701.7) and **TC-6341**
+  (strict ISO only while `done`). New TCs: **TC-6340** (LLR-5701.7) and **TC-6501**
   (LLR-5706.5); AT-5701 covers LLR-5701.7, AT-5706 covers LLR-5706.5. Slice rows 1, 3, 7, 8, 12
   reference `closed` / the new signature.
 - LLR ids: LLR-5701.1, LLR-5701.3, LLR-5701.4, LLR-5701.5, LLR-5701.7, LLR-5703.3, LLR-5706.1,
@@ -66,4 +66,4 @@ and re-run with a throwaway `HOME` to regenerate `examples/examples.json`. Count
 ## Counts correction
 
 - `## 8. Counts`: "10 HLR (5701..5710), 47 LLR (5701.1..5710.6), 10 AT (AT-5701..5710), 47 TC
-  (TC-6301..TC-6347); 4 source files, 16 slice units. Every LLR has one exact negative control."
+  (TC-6301..TC-6507); 4 source files, 16 slice units. Every LLR has one exact negative control."

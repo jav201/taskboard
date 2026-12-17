@@ -87,8 +87,8 @@ in: DatePickerMixin self; Input.Changed event
 out: None
 func: the shipped echo handler (LLR-5541.2): an `Input.Changed` from `#f-start` or `#f-due` calls `show_echo()`, every other input returns at once; Textual's dispatcher runs it beside any `on_input_changed` a dialog class defines, so no dialog handler calls `super()` (`taskboard/modals.py:512-526`)
 module: taskboard/modals.py
-examples: (TC-6352) typing `fri` in the project dialog's `#f-start` → the key line shows the date echo; typing in `#f-name` → the echo is unchanged
-examples: (TC-6352) probe `incG1/evidence/e3-dispatch-probe.txt` → a dialog's own `on_input_changed` and the mixin's both run, once each, per change
+examples: (TC-6512) typing `fri` in the project dialog's `#f-start` → the key line shows the date echo; typing in `#f-name` → the echo is unchanged
+examples: (TC-6512) probe `incG1/evidence/e3-dispatch-probe.txt` → a dialog's own `on_input_changed` and the mixin's both run, once each, per change
 
 ProjectModal.__init__
 req: HLR-5704, LLR-5704.1
@@ -158,8 +158,8 @@ in: str id; str name; str role = ""; str note = ""
 out: Person person
 func: current dataclass: handle `id`, `name`, `role` and `note`; no `email` field today
 module: taskboard/people.py
-examples: (TC-6342) `Person("ana.ruiz", "Ana Ruiz", "PM", "")` → fields id `ana.ruiz`, name `Ana Ruiz`, role `PM`, note `""`; no `email` attribute
-examples: (TC-6342) a legacy people.json entry `{"id": "ana.ruiz", "name": "Ana Ruiz"}` → Person without `email`
+examples: (TC-6502) `Person("ana.ruiz", "Ana Ruiz", "PM", "")` → fields id `ana.ruiz`, name `Ana Ruiz`, role `PM`, note `""`; no `email` attribute
+examples: (TC-6502) a legacy people.json entry `{"id": "ana.ruiz", "name": "Ana Ruiz"}` → Person without `email`
 
 Directory._read
 req: HLR-5710, LLR-5710.1
@@ -167,8 +167,8 @@ in: Path path
 out: list[Person]? people
 func: reads and `clean_strings` the JSON; requires an object holding a `people` list; skips non-objects, a bad or repeated handle and a nameless entry; builds `Person(pid, name, _clean(role, 60), _clean(note, 200))`; no email is read today
 module: taskboard/people.py
-examples: (TC-6342) entry `{"id": "ana.ruiz", "name": "Ana Ruiz", "role": "PM", "note": "hi"}` → Person with note `hi`, no `email`
-examples: (TC-6342) entry with `"email": "Ana.Ruiz@example.com"` → today the email is dropped from the Person
+examples: (TC-6502) entry `{"id": "ana.ruiz", "name": "Ana Ruiz", "role": "PM", "note": "hi"}` → Person with note `hi`, no `email`
+examples: (TC-6502) entry with `"email": "Ana.Ruiz@example.com"` → today the email is dropped from the Person
 
 Directory.add
 req: HLR-5710, LLR-5710.1
@@ -176,8 +176,8 @@ in: Directory self; str name; str role = ""; str note = ""
 out: Person person
 func: cleans name/role/note with `_clean` (caps 60/60/200), refuses an empty name with `ValueError`, derives the handle and writes the Person under the lock as a read-modify-write; no email parameter today
 module: taskboard/people.py
-examples: (TC-6342) `add("Ana Ruiz", "PM")` → Person id `ana.ruiz`, name `Ana Ruiz`, role `PM`, note `""`; two arguments stay valid
-examples: (TC-6342) adding with a third note argument writes only `id`, `name`, `role`, `note`
+examples: (TC-6502) `add("Ana Ruiz", "PM")` → Person id `ana.ruiz`, name `Ana Ruiz`, role `PM`, note `""`; two arguments stay valid
+examples: (TC-6502) adding with a third note argument writes only `id`, `name`, `role`, `note`
 
 Directory.edit
 req: HLR-5710, LLR-5710.1
@@ -185,8 +185,8 @@ in: Directory self; str handle; str name; str role; str note
 out: Person person
 func: cleans name/role/note, refuses an empty name or bad handle with `ValueError`, writes the Person for the handle under the lock (the handle never changes); no email parameter today
 module: taskboard/people.py
-examples: (TC-6346) `edit("ana.ruiz", "Ana Ruiz", "PM", "hi")` → stored Person with those four fields, no email
-examples: (TC-6347) editing a person writes only `people.json`, never a board file
+examples: (TC-6506) `edit("ana.ruiz", "Ana Ruiz", "PM", "hi")` → stored Person with those four fields, no email
+examples: (TC-6507) editing a person writes only `people.json`, never a board file
 
 Directory._commit
 req: HLR-5710, LLR-5710.7
@@ -194,8 +194,8 @@ in: Directory self; callable change
 out: object result
 func: under the file lock re-reads `people.json`, applies `change`, writes `{"version": 1, "people": [asdict(p) ...]}` with `write_atomic`, then holds the result; every record carries exactly the `Person` fields
 module: taskboard/people.py
-examples: (TC-6353) a legacy record rewritten by an unrelated add → keys `email.record.shipped_keys` (`id`, `name`, `role`, `note`) and text `email.record.legacy_text`
-examples: (TC-6353) the same `asdict` once `Person` gains `email` → keys `email.record.nc_asdict_keys` (an `"email": ""` added to every record)
+examples: (TC-6513) a legacy record rewritten by an unrelated add → keys `email.record.shipped_keys` (`id`, `name`, `role`, `note`) and text `email.record.legacy_text`
+examples: (TC-6513) the same `asdict` once `Person` gains `email` → keys `email.record.nc_asdict_keys` (an `"email": ""` added to every record)
 
 PersonForm.compose
 req: HLR-5710, LLR-5710.5
@@ -203,8 +203,8 @@ in: PersonForm self
 out: ComposeResult result
 func: yields the title, `#f-name`, `#f-role`, `#f-note` under the labels Name, Role, Note, Save/Cancel buttons and the key line `↵ / alt+s save   ⇥ next field   esc cancel`; no email field today
 module: taskboard/modals.py
-examples: (TC-6346) new person form → `#f-name`, `#f-role`, `#f-note`; no `#f-email`
-examples: (TC-6346) edit form for Ana → inputs prefilled with name, role, note; no email value shown
+examples: (TC-6506) new person form → `#f-name`, `#f-role`, `#f-note`; no `#f-email`
+examples: (TC-6506) edit form for Ana → inputs prefilled with name, role, note; no email value shown
 
 PersonForm._save
 req: HLR-5710, LLR-5710.5
@@ -212,8 +212,8 @@ in: PersonForm self
 out: None
 func: reads and strips `#f-name`, `#f-role`, `#f-note`; an empty name notifies `A person needs a name.` (warning) and focuses `#f-name`; else dismisses the three-field tuple `(name, role, note)`
 module: taskboard/modals.py
-examples: (TC-6346) name `Ana Ruiz`, role `PM`, note `hi` → dismisses `("Ana Ruiz", "PM", "hi")` (three fields)
-examples: (TC-6346) blank name → stays open, notice `A person needs a name.`, focus `#f-name`
+examples: (TC-6506) name `Ana Ruiz`, role `PM`, note `hi` → dismisses `("Ana Ruiz", "PM", "hi")` (three fields)
+examples: (TC-6506) blank name → stays open, notice `A person needs a name.`, focus `#f-name`
 
 TaskboardApp.PeopleDirectory._saved
 req: HLR-5710, LLR-5710.5
@@ -221,8 +221,8 @@ in: TaskboardApp.PeopleDirectory self; str? handle
 out: callable done
 func: returns the callback that calls `people.add(*fields)` for a new person or `people.edit(handle, *fields)` for an edit, notifies `The directory was not saved: <reason>` on OSError/ValueError, re-orders and repaints
 module: taskboard/app.py
-examples: (TC-6346) form result `("Ana Ruiz", "PM", "", "ana@example.com")` → with the current three-parameter `add`, today the fourth element raises `TypeError`; with `email=""` added it reaches `Directory.add`
-examples: (TC-6347) saving a person changes no board file
+examples: (TC-6506) form result `("Ana Ruiz", "PM", "", "ana@example.com")` → with the current three-parameter `add`, today the fourth element raises `TypeError`; with `email=""` added it reaches `Directory.add`
+examples: (TC-6507) saving a person changes no board file
 
 ## Entities
 

@@ -34,7 +34,8 @@ examples: (TC-6406) query `zzqx` matching no task → still the stage frame: `0`
 examples: (TC-6384) no staged project at 118×30 → the shipped frame byte-identical
 
 stage_gantt
-req: HLR-5721, HLR-5728, HLR-5729, LLR-5721.1, LLR-5727.6, LLR-5728.1, LLR-5728.2, LLR-5728.3, LLR-5728.4, LLR-5728.6, LLR-5729.1, LLR-5729.3
+req: HLR-5721, HLR-5728, HLR-5729, LLR-5721.1, LLR-5721.7, LLR-5727.6, LLR-5728.1, LLR-5728.2, LLR-5728.3, LLR-5728.4, LLR-5728.6, LLR-5729.1, LLR-5729.3
+examples: (TC-6492) a staged project with stages `Diseño`, `Integración` and one open task `Inventario` with no stage → after the `Integración` rows a row `no stage` and under it the row `Inventario`; `>` on `Inventario` → its stage is `Diseño` (the first by start)
 in: Board board; StageScope scope; tuple? sel; date today; int width; int height; str? search_query = None; dict? line_map = None
 out: tuple(Text frame, dict rows)
 func: NEW: builds the stage frame — head `◆ GANTT · STAGES` with focus suffix and scope chip, right summary, two-row ruler, gantt rows at the chosen fold 0–4 (only task rows filtered by `views.matches` under a query), LOG rule and rows, lower half (OPEN ROADBLOCKS + AHEAD, or RETRO), finished lines, THREAD at ≥45 rows, pinned legend, spare blank rows; every stored string through `_literal_cell`; every line exactly the width; keeps every row when height overflows (viewport scrolls); returns the `Text` and the row map (frame line index → `stage_sel` key of each selectable row, R-E3-3) and writes the drawn task rows into `line_map`
@@ -482,6 +483,7 @@ when: TaskboardApp.view_mode is "gantt" and a task is selected
 > LLR-5721.3 → _stage_gantt_rows
 > LLR-5721.4 → render_gantt, render_view, TaskboardApp.refresh_view, TaskboardApp._select_first
 > LLR-5721.5 → _stage_axis, _goal_of
+> LLR-5721.7 → stage_gantt (the `no stage` group, R-E3-5), TaskboardApp.action_stage_move
 > LLR-5721.6 → _stage_scope, TaskboardApp._stage_scope, TaskboardApp.refresh_view, TaskboardApp.action_cursor, TaskboardApp._select_first, TaskboardApp.action_focus_cycle, TaskboardApp.action_focus_exit
 > LLR-5722.1 → _stage_state, _stage_chip, _stage_gantt_rows
 > LLR-5722.2 → _stage_cells

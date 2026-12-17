@@ -276,7 +276,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Acceptance test(s):** AT-5710.
 - **Negative control:** write the email into `team.json` or a board file, or refuse/drop a
   non-address value: a board/team file holds the email or the person's email is lost instead
-  of kept → TC-6347 / TC-6345 RED.
+  of kept → TC-6507 / TC-6505 RED.
 
 ## 4. Low-level requirements
 
@@ -361,7 +361,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     is `None` and whose `extra["stage"]` is `s3` reads `before` `null`, writes `stored` with no
     `"stage"` key and reads `after_reload` `null`; 6/6.
   - *NC:* serialise the raw `extra["stage"]` or read it while the field is present → the
-    `extra_writer` record holds `"stage"` or reads `s3`: RED. (TC-6348)
+    `extra_writer` record holds `"stage"` or reads `s3`: RED. (TC-6508)
 - **LLR-5701.9 — Ubiquitous.** The system shall append `Project.stages` and `Task.stage` after
   every existing dataclass field (after `id`), so a shipped positional `Project` or `Task` call
   keeps binding its arguments to the same fields and reads no stage.
@@ -372,7 +372,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     "violet")` reads stages `project_positional_stages` (`[]`); 4/4.
   - *NC:* place `stage` right after `phase` → the fourth positional field becomes
     `fields.nc_after_phase_fourth` (`stage`), the probe reads stage `high` and priority
-    `normal`: RED. (TC-6349)
+    `normal`: RED. (TC-6509)
 
 ### 4.2 Hostile stored stages (HLR-5702)
 
@@ -540,7 +540,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     text is `row_plain` (the name exactly) with `row_spans` (0) spans, and a click on the row runs
     no action; the `Stages` label's plain text is `stage_label`; 4/4.
   - *NC:* hand the row text to `Option(str)` or the markup parser → the row reads
-    `markup_plain` (`x`) with `markup_spans` (1) span: RED. (TC-6350)
+    `markup_plain` (`x`) with `markup_spans` (1) span: RED. (TC-6510)
 
 ### 4.5 Dates, state and names (HLR-5705)
 
@@ -643,7 +643,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     `leaves_done` (`null`), `stays_done` (`2026-11-27`), `new_done` (`2026-12-17`) and
     `new_planned` (`null`); the saved stage records hold those values; 5/5.
   - *NC:* keep `closed` after the state leaves `done` or stamp a new date on a stage already
-    `done` → `leaves_done` or `stays_done` differs: RED. (TC-6341)
+    `done` → `leaves_done` or `stays_done` differs: RED. (TC-6501)
 - **LLR-5706.6 — Event.** When `alt+s` saves an existing project whose stage draft is empty,
   the system shall send `"stages": []` in the form result and apply it through
   `models.apply_project_stages`, removing every stage of the project and clearing the stage of
@@ -654,7 +654,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     record matches `stored_project` (no `"stages"` key), the tasks read `after` (all `null`), and
     the undo stack is unchanged; 4/4.
   - *NC:* omit the `"stages"` key when the draft is empty and apply stages only when the key is
-    present → the three stages and `t2`'s `s3` stay in memory and on disk: RED. (TC-6351)
+    present → the three stages and `t2`'s `s3` stay in memory and on disk: RED. (TC-6511)
 
 ### 4.7 Save failure (HLR-5707)
 
@@ -731,7 +731,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     `tests/test_date_echo.py` stay green; 3/3.
   - *NC:* define `ProjectModal.on_input_changed` so the mixin's handler no longer runs, or also
     call `super().on_input_changed(event)` → the `#f-start` echo stays stale or runs twice per
-    change: RED. (TC-6352)
+    change: RED. (TC-6512)
 
 ### 4.9 Scope guards (HLR-5709)
 
@@ -765,25 +765,25 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     in `people.json`; a `people.json` entry without `email` loads `email.legacy_missing` (`""`);
     2/2 (`examples.json` `email`).
   - *NC:* drop the email on write or refuse a legacy record without it → the stored email is
-    empty or the person is skipped: RED. (TC-6342)
+    empty or the person is skipped: RED. (TC-6502)
 - **LLR-5710.2 — If a stored or typed email holds control characters or extra whitespace, then
   the system shall clean it — the shipped `models.strip_controls` applied, every whitespace run
   collapsed to one space and outer whitespace trimmed — and store that text.**
   - Threshold: `email.control.raw` → `email.control.clean` (`ana@example.com`);
     `email.spaces.raw` (`"   "`) → `""`; `email.empty.raw` (`null`) → `""`; 3/3.
   - *NC:* keep the control byte or the line break → the stored email differs from
-    `email.control.clean`: RED. (TC-6343)
+    `email.control.clean`: RED. (TC-6503)
 - **LLR-5710.3 — If an email is longer than `email_max` (120, `examples.json` `email_max`)
   characters, then the system shall cut it to `email_max` characters and trim it again.**
   - Threshold: `email.long.raw` (130 `a`) → `email.long.clean` (120 `a`); 1/1.
   - *NC:* keep the full 130 characters → the stored email is longer than `email_max`: RED.
-    (TC-6344)
+    (TC-6504)
 - **LLR-5710.4 — If an email's shape is not an address, then the system shall keep it as cleaned
   text and show it as given, never refusing or dropping it.**
   - Threshold: `email.shape.raw` (`ana at example`) → stored and shown
     `email.shape.clean` (`ana at example`); 1/1.
   - *NC:* refuse the form or drop the value → the person's email is lost or the form stays
-    open: RED. (TC-6345)
+    open: RED. (TC-6505)
 - **LLR-5710.5 — State.** While the `@` people form (`modals.PersonForm`) is open, the system
   shall show the person's stored email as given in the labelled `#f-email` field and save the
   typed value with the other fields on `alt+s` / `enter` / Save; editing an existing person
@@ -791,7 +791,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   - Threshold: editing `Ana Ruiz` whose email is `email.valid.clean` shows `#f-email` equal to
     it; saving `email.shape.raw` stores `email.shape.clean` and reopening shows that text; 2/2.
   - *NC:* omit `#f-email` or show it empty when a stored email exists → the field's value
-    differs from the stored email: RED. (TC-6346)
+    differs from the stored email: RED. (TC-6506)
 - **LLR-5710.6 — State.** While the people directory is used, the system shall keep every
   email only in `people.json`: no board file, `team.json` or team sync record holds it and
   nothing is sent anywhere.
@@ -799,7 +799,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     board file's bytes and `team.json` (team sync push output) hold none of its text, and no
     network or clipboard call is made; 2/2.
   - *NC:* carry the email into a board file or the team sync push → `team.json` or a board file
-    contains the address: RED. (TC-6347)
+    contains the address: RED. (TC-6507)
 - **LLR-5710.7 — Event.** When `people.json` is rewritten by any add or edit, the system shall
   build each person's record with the keys `id`, `name`, `role` and `note` and add the `email`
   key only when that person's email is non-empty, so a legacy record keeps its keys and bytes.
@@ -809,7 +809,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     `with_email`; the shipped exact-record tests (`tests/test_people_directory.py`,
     `tests/test_people_view.py`, `tests/test_people_picker.py`) keep passing; 3/3.
   - *NC:* serialise with `asdict(p)` → the legacy record gains `"email": ""`
-    (`email.record.nc_asdict_keys`): RED. (TC-6353)
+    (`email.record.nc_asdict_keys`): RED. (TC-6513)
 
 ## 5. Acceptance tests (black-box, through keys)
 
@@ -974,10 +974,10 @@ No new main-screen key is introduced by incG1; `KEYMAP` is unchanged.
 
 ## 8. Counts
 
-10 HLR (5701..5710), 53 LLR (5701.1..5710.7), 10 AT (AT-5701..5710), 53 TC (TC-6301..TC-6353);
+10 HLR (5701..5710), 53 LLR (5701.1..5710.7), 10 AT (AT-5701..5710), 53 TC (TC-6301..TC-6513);
 4 source files, 16 slice units. Every LLR has one exact negative control. E3 added LLR-5701.8
-(TC-6348), LLR-5701.9 (TC-6349), LLR-5704.7 (TC-6350), LLR-5706.6 (TC-6351), LLR-5708.4
-(TC-6352) and LLR-5710.7 (TC-6353).
+(TC-6508), LLR-5701.9 (TC-6509), LLR-5704.7 (TC-6510), LLR-5706.6 (TC-6511), LLR-5708.4
+(TC-6512) and LLR-5710.7 (TC-6513).
 
 ## Amended or superseded canon requirements
 

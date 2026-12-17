@@ -420,6 +420,16 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 
 ### 4.2 The stage colour rule and the overrun (HLR-5722)
 
+- **LLR-5721.7 — State.** While a staged project in the scope holds open tasks whose stage is
+  none (`task_stage(project, task)` is None), the system shall draw a group headed `no stage` after
+  that project's last stage row, holding those tasks' rows in the same row grammar as a stage's
+  tasks (R-E3-5, so `>` can reach them, LLR-5729.5).
+  - Threshold: on a fixture project with two stages and one open task with no stage, the frame
+    holds a `no stage` row after the second stage's rows and the task's row under it, and `>` on
+    that row moves the task to the first stage; a project with no stages draws no such row; 3/3.
+    (TC-6492, TC-6493)
+  - *NC:* leave the unstaged tasks out of the body → the `no stage` row and the task row are
+    absent and `>` cannot be reached: RED. (TC-6492)
 - **LLR-5722.1 — State.** While a stage row is drawn, the system shall draw its glyph and chip
   from its display state: `✓` in `done` and chip `✓` in `done` (done), `▲` in `over` (blocked or
   late), `○` in `dim` (upcoming), `●` in the project hue (on track); chip `<md end>` in `over`
@@ -1189,7 +1199,7 @@ and LLR-5721.4 pins the shipped frame's bytes on a scope with no staged project.
 5726.1–.5, 5727.1–.10, 5728.1–.6, 5729.1–.9), 9 AT (AT-5721..5729), 52 TC (one per LLR —
 TC-6381..TC-6414, TC-6418 (LLR-5728.3), TC-6419 (LLR-5729.9), TC-6420 and TC-6480..TC-6491 —
 plus TC-6415 (LLR-5721.4), TC-6416 (LLR-5722.3) and TC-6417 (LLR-5724.4)); 3 source files, 29
-slice units (26 in source). Total requirements (HLR + LLR) = 58: E3 took it from 44 — 10 LLRs
+slice units (26 in source). Total requirements (HLR + LLR) = 59 (R-E3-5 added LLR-5721.7): E3 took it from 44 — 10 LLRs
 split out of multi-clause LLRs (E3-G3-13; LLR-5729.8 out of LLR-5729.5 for E3-G3-3) and 4 added
 (LLR-5726.5, LLR-5727.10: E3-G3-12; LLR-5729.6: E3-G3-6; LLR-5729.7: E3-G3-5) — above the 25–45
 guide and below the 80 cap; flagged for the conductor.
