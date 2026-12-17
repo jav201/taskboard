@@ -1,0 +1,251 @@
+mutant-run: 50 mutants from the planned E4 negative controls
+
+HLR-5631-NC: KILLED (exit 1) target -k test_TC_6031_band_chip_fact_and_styles
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6031_band_chip_fact_and_styles - Ass...
+    1 failed, 34 deselected in 0.59s
+
+LLR-5631.1-NC: KILLED (exit 1) target -k test_TC_6031_band_chip_fact_and_styles
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6031_band_chip_fact_and_styles - Ass...
+    1 failed, 34 deselected in 0.34s
+
+LLR-5631.2-NC: KILLED (exit 1) target -k test_TC_6032_board_name_cut_to_14_cells
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6032_board_name_cut_to_14_cells - As...
+    1 failed, 34 deselected in 0.34s
+
+LLR-5631.3-NC: KILLED (exit 1) target -k test_TC_6033_band_rule_widths_at_all_four_widths
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6033_band_rule_widths_at_all_four_widths
+    1 failed, 34 deselected in 0.35s
+
+LLR-5631.4-NC: KILLED (exit 1) target -k test_TC_6034_long_band_keeps_chip_and_drops_facts_first
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6034_long_band_keeps_chip_and_drops_facts_first
+    1 failed, 34 deselected in 0.37s
+
+LLR-5631.5-NC: KILLED (exit 1) target -k test_TC_6035_high_band_keeps_no_board_chip
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6035_high_band_keeps_no_board_chip
+    1 failed, 34 deselected in 0.35s
+
+LLR-5631.6-NC: KILLED (exit 1) target -k test_TC_6064_kanban_matrix_marks_every_project_row
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6064_kanban_matrix_marks_every_project_row
+    1 failed, 34 deselected in 0.33s
+
+LLR-5631.7-NC: KILLED (exit 1) target -k test_TC_6065_kanban_lanes_project_labels_carry_board_mark
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6065_kanban_lanes_project_labels_carry_board_mark
+    1 failed, 34 deselected in 0.33s
+
+LLR-5631.8-NC: KILLED (exit 1) target -k test_TC_6066_priority_and_horizon_cards_carry_board_marks
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6066_priority_and_horizon_cards_carry_board_marks
+    1 failed, 34 deselected in 0.34s
+
+HLR-5632-NC: KILLED (exit 1) target -k test_TC_6036_gantt_mark_labels_and_colours
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6036_gantt_mark_labels_and_colours
+    1 failed, 34 deselected in 0.35s
+
+LLR-5632.1-NC: KILLED (exit 1) target -k test_TC_6036_gantt_mark_labels_and_colours
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6036_gantt_mark_labels_and_colours
+    1 failed, 34 deselected in 0.37s
+
+LLR-5632.2-NC: KILLED (exit 1) target -k test_TC_6037_gantt_label_runs_in_one_fewer_cell_and_sheds
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6037_gantt_label_runs_in_one_fewer_cell_and_sheds
+    1 failed, 34 deselected in 0.36s
+
+HLR-5633-NC: KILLED (exit 1) target -k test_TC_6038_present_view3_labels_and_marker_colours
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6038_present_view3_labels_and_marker_colours
+    1 failed, 34 deselected in 0.41s
+
+LLR-5633.1-NC: KILLED (exit 1) target -k test_TC_6038_present_view3_labels_and_marker_colours
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6038_present_view3_labels_and_marker_colours
+    1 failed, 34 deselected in 0.41s
+
+LLR-5633.2-NC: KILLED (exit 1) target -k test_TC_6039_present_label_shed_and_long_labels
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6039_present_label_shed_and_long_labels
+    1 failed, 34 deselected in 0.66s
+
+HLR-5634-NC: KILLED (exit 1) target -k test_TC_6040_lens_chip_markup_text_and_label_tuple
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6040_lens_chip_markup_text_and_label_tuple
+    1 failed, 34 deselected in 0.33s
+
+LLR-5634.1-NC: KILLED (exit 1) target -k test_TC_6040_lens_chip_markup_text_and_label_tuple
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6040_lens_chip_markup_text_and_label_tuple
+    1 failed, 34 deselected in 0.38s
+
+LLR-5634.2-NC1: KILLED (exit 1) target -k test_TC_6041_lens_chip_in_kanban_and_gantt_heads_and_fallback
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6041_lens_chip_in_kanban_and_gantt_heads_and_fallback
+    1 failed, 34 deselected in 0.37s
+
+LLR-5634.2-NC2: KILLED (exit 1) target -k test_TC_6009_switch_views_leaves_lens_setup_stages_open_board
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_app.py::test_TC_6009_switch_views_leaves_lens_setup_stages_open_board
+    1 failed, 44 deselected in 7.06s
+
+LLR-5634.3-NC: KILLED (exit 1) target -k test_TC_6042_present_key_line_opens_with_lens_chip
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6042_present_key_line_opens_with_lens_chip
+    1 failed, 34 deselected in 0.26s
+
+LLR-5634.4-NC: KILLED (exit 1) target -k test_TC_6062_lens_chip_never_reaches_the_frame_or_export
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6062_lens_chip_never_reaches_the_frame_or_export
+    1 failed, 34 deselected in 0.38s
+
+HLR-5635-NC: KILLED (exit 1) target -k test_TC_6043_r_opens_lens_view1_and_view3_headers
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6043_r_opens_lens_view1_and_view3_headers
+    1 failed, 34 deselected in 0.33s
+
+LLR-5635.1-NC: KILLED (exit 1) target -k test_TC_6043_r_opens_lens_view1_and_view3_headers
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6043_r_opens_lens_view1_and_view3_headers
+    1 failed, 34 deselected in 0.36s
+
+LLR-5635.2-NC: KILLED (exit 1) target -k test_TC_6044_view12_project_ids_foreign_header_and_no_mark
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6044_view12_project_ids_foreign_header_and_no_mark
+    1 failed, 34 deselected in 0.32s
+
+LLR-5635.3-NC: KILLED (exit 1) target -k test_TC_6045_view3_presents_every_shown_project
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6045_view3_presents_every_shown_project
+    1 failed, 34 deselected in 0.33s
+
+LLR-5635.4-NC: KILLED (exit 1) target -k test_TC_6046_empty_lens_refuses_with_the_exact_notice
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn_app.py::test_TC_6046_empty_lens_refuses_with_the_exact_notice
+    1 failed, 10 deselected in 1.03s
+
+HLR-5636-NC: KILLED (exit 1) target -k test_TC_6047_deck_lanes_order_names_and_reports_folder
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6047_deck_lanes_order_names_and_reports_folder
+    1 failed, 34 deselected in 0.36s
+
+LLR-5636.1-NC1: KILLED (exit 1) target -k test_TC_6047_deck_lanes_order_names_and_reports_folder
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6047_deck_lanes_order_names_and_reports_folder
+    1 failed, 34 deselected in 0.22s
+
+LLR-5636.1-NC2: KILLED (exit 1) target -k test_TC_6047_deck_lanes_order_names_and_reports_folder
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6047_deck_lanes_order_names_and_reports_folder
+    1 failed, 34 deselected in 0.32s
+
+LLR-5636.2-NC: KILLED (exit 1) target -k test_TC_6048_deck_slide_sub_lines_name_their_board
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6048_deck_slide_sub_lines_name_their_board
+    1 failed, 34 deselected in 0.34s
+
+LLR-5636.3-NC: KILLED (exit 1) target -k test_TC_6049_deck_overview_and_cover_group_by_origin_board
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6049_deck_overview_and_cover_group_by_origin_board
+    1 failed, 34 deselected in 0.34s
+
+LLR-5636.4-NC: KILLED (exit 1) target -k test_TC_6050_deck_view12_holds_only_presented_project_and_lane
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6050_deck_view12_holds_only_presented_project_and_lane
+    1 failed, 34 deselected in 0.33s
+
+LLR-5636.5-NC: KILLED (exit 1) target -k test_TC_6051_deck_holds_only_the_lens_projects
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6051_deck_holds_only_the_lens_projects
+    1 failed, 34 deselected in 0.34s
+
+LLR-5636.6-NC: KILLED (exit 1) target -k test_TC_6052_deck_escapes_hostile_board_and_project
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6052_deck_escapes_hostile_board_and_project
+    1 failed, 34 deselected in 0.24s
+
+HLR-5637-NC: KILLED (exit 1) target -k test_TC_6054_no_lens_goldens_unchanged
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6054_no_lens_goldens_unchanged - Ass...
+    1 failed, 34 deselected in 0.48s
+
+LLR-5637.1-NC: KILLED (exit 1) target -k test_TC_6053_origin_probe_and_views_calls_origin_at_every_seat
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6053_origin_probe_and_views_calls_origin_at_every_seat
+    1 failed, 34 deselected in 0.46s
+
+LLR-5637.2-NC: KILLED (exit 1) target -k test_TC_6054_no_lens_goldens_unchanged
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6054_no_lens_goldens_unchanged - Ass...
+    1 failed, 34 deselected in 0.37s
+
+HLR-5638-NC: KILLED (exit 1) target -k test_TC_6055_hostile_board_project_and_tag_paint_literally
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6055_hostile_board_project_and_tag_paint_literally
+    1 failed, 34 deselected in 0.35s
+
+LLR-5638.1-NC1: KILLED (exit 1) target -k test_TC_6055_hostile_board_project_and_tag_paint_literally
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6055_hostile_board_project_and_tag_paint_literally
+    1 failed, 34 deselected in 0.36s
+
+LLR-5638.1-NC2: KILLED (exit 1) target -k test_TC_6057_load_rule_strips_controls_and_whitespace_flattens
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6057_load_rule_strips_controls_and_whitespace_flattens
+    1 failed, 34 deselected in 0.36s
+
+LLR-5638.2-NC: KILLED (exit 1) target -k test_TC_6056_board_chip_cut_measures_in_cells
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6056_board_chip_cut_measures_in_cells
+    1 failed, 34 deselected in 0.37s
+
+LLR-5638.3-NC1: KILLED (exit 1) target -k test_TC_6057_load_rule_strips_controls_and_whitespace_flattens
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6057_load_rule_strips_controls_and_whitespace_flattens
+    1 failed, 34 deselected in 0.26s
+
+LLR-5638.3-NC2: KILLED (exit 1) target -k test_TC_6057_load_rule_strips_controls_and_whitespace_flattens
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6057_load_rule_strips_controls_and_whitespace_flattens
+    1 failed, 34 deselected in 0.45s
+
+LLR-5638.4-NC: KILLED (exit 1) target -k test_TC_6058_unknown_and_hostile_colours_draw_violet
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6058_unknown_and_hostile_colours_draw_violet
+    1 failed, 34 deselected in 0.65s
+
+HLR-5639-NC1: KILLED (exit 1) target -k test_TC_6059_r_key_seat_windows_path_and_palette_fallback
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn_app.py::test_TC_6059_r_key_seat_windows_path_and_palette_fallback
+    1 failed, 10 deselected in 0.32s
+
+LLR-5639.1-NC: KILLED (exit 1) target -k test_TC_6059_r_key_seat_windows_path_and_palette_fallback
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn_app.py::test_TC_6059_r_key_seat_windows_path_and_palette_fallback
+    1 failed, 10 deselected in 0.23s
+
+HLR-5639-NC2: KILLED (exit 1) target -k test_TC_6063_marks_manager_head_names_percent
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6063_marks_manager_head_names_percent
+    1 failed, 34 deselected in 0.35s
+
+LLR-5639.4-NC: KILLED (exit 1) target -k test_TC_6063_marks_manager_head_names_percent
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6063_marks_manager_head_names_percent
+    1 failed, 34 deselected in 0.34s
+
+LLR-5639.2-NC: KILLED (exit 1) target -k test_TC_6060_presentation_view_keys_and_tab_bindings
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6060_presentation_view_keys_and_tab_bindings
+    1 failed, 34 deselected in 0.25s
+
+LLR-5639.3-NC: KILLED (exit 1) target -k test_TC_6061_export_is_bound_to_x_alone
+    =========================== short test summary info ============================
+    FAILED tests/test_lens_drawn.py::test_TC_6061_export_is_bound_to_x_alone - As...
+    1 failed, 34 deselected in 0.23s
