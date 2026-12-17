@@ -221,7 +221,7 @@ the lens face; `tests/band_shed_*.json` and
 | LLR-4654.1/1 | goldens.present | test_TC_6054_no_lens_goldens_unchanged | full |
 | HLR-4502/1 | deck.slides, deck.excluded_projects_absent | test_TC_6051_deck_holds_only_the_lens_projects | full |
 | LLR-4502.1/1 | deck.excluded_projects_absent | test_TC_6051_deck_holds_only_the_lens_projects | full |
-| HLR-3106.1/1 | hostile.deck_raw_script | test_TC_6052_deck_escapes_hostile_board_and_project; test_AT_5638_hostile_and_wide_text | full |
+| HLR-3106/1 | hostile.deck_raw_script | test_TC_6052_deck_escapes_hostile_board_and_project; test_AT_5638_hostile_and_wide_text | full |
 | LLR-3106.1/1 | hostile.deck_raw_script | test_TC_6052_deck_escapes_hostile_board_and_project; test_AT_5638_hostile_and_wide_text | full |
 | HLR-2606/1 | marks_head | test_TC_6063_marks_manager_head_names_percent; test_AT_5639_key_delivery_and_marks_head | full |
 | LLR-2606.3/1 | marks_head | test_TC_6063_marks_manager_head_names_percent; test_AT_5639_key_delivery_and_marks_head | full |
