@@ -76,6 +76,10 @@ KEYMAP: tuple[Key, ...] = (
     # -- task -----------------------------------------------------------------
     Key("enter", "↵", "details", "Details", primary=True, group="task"),
     Key("a", "a", "add_task", "Add", primary=True, group="task"),
+    # `E` — the entry log's one line (batch 2026-12-17-batch-03 incG2,
+    # LLR-5713.1): the `entry` kind of the one strip, live in every view;
+    # lowercase `e` stays Edit.
+    Key("E", "E", "entry_strip", "Entry", primary=True, group="task"),
     Key("e", "e", "edit", "Edit", primary=True, group="task"),
     Key("delete", "del", "delete", "Del", primary=True, group="task"),
     # `d` — the one-line when strip for the selected task (incS1, HLR-5651):
