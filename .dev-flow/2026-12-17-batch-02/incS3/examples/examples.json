@@ -153,9 +153,9 @@
   "milestone_clear": "Rate limiting is a task again",
   "link_added": "Launch new homepage waits on Crash reporting",
   "link_removed": "Launch new homepage no longer waits on Crash reporting",
-  "links_migrated": "Links migrated: 6 tasks · backup board.json.links.bak",
-  "links_migrated_one": "Links migrated: 1 task · backup board.json.links.bak",
-  "milestones_converted": "Milestones: 2 converted · 1 no longer eligible · backup board.json.milestones.bak",
+  "links_migrated": "Links migrated: 6 tasks · backup board.json.pre-links-migration",
+  "links_migrated_one": "Links migrated: 1 task · backup board.json.pre-links-migration",
+  "milestones_converted": "Milestones: 2 converted · 1 no longer eligible · backup board.json.pre-milestones",
   "undo_single": "Undone — Write the migration guide is back as it was.",
   "undo_milestones": "Milestone conversion undone — the tasks are back as they were",
   "undo_migration": "Links migration undone — the old links now read as waits.",
@@ -165,7 +165,7 @@
   "tree": "post-incS1",
   "width": 116,
   "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑",
-  "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W +6"
+  "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +6"
  },
  "bindings": [
   {
@@ -373,12 +373,6 @@
    "priority": false
   },
   {
-   "keys": "m",
-   "action": "cascade_mode",
-   "label": "Chain",
-   "priority": false
-  },
-  {
    "keys": "w",
    "action": "week_later",
    "label": "Week later",
@@ -388,6 +382,12 @@
    "keys": "W",
    "action": "week_earlier",
    "label": "Week earlier",
+   "priority": false
+  },
+  {
+   "keys": "m",
+   "action": "cascade_mode",
+   "label": "Chain",
    "priority": false
   },
   {

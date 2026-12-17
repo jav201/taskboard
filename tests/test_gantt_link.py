@@ -132,6 +132,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the link outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 async def _link_mode(pilot, app, waiter="tw5"):
     await pilot.press("3")
     app.clear_notifications()
@@ -363,8 +370,8 @@ async def test_AT_503_link_in_the_gantt(tmp_path):
         await pilot.pause()
         saved = {t["id"]: t for t in json.loads(path.read_text(encoding="utf-8"))["tasks"]}
         assert pred.id in saved["tw5"]["depends_on"]
-        assert any(f"Launch new homepage waits on {pred.title} · u undo" in t
-                   for t in _toasts(app)), _toasts(app)
+        assert _status(app) == f"Launch new homepage waits on {pred.title} · u undo"
+        assert not any("waits on" in t for t in _toasts(app))
         scr = await _link_mode(pilot, app)
         while scr.candidate.task.id != pred.id:
             await pilot.press("down")
@@ -373,6 +380,9 @@ async def test_AT_503_link_in_the_gantt(tmp_path):
         await pilot.pause()
         saved = {t["id"]: t for t in json.loads(path.read_text(encoding="utf-8"))["tasks"]}
         assert pred.id not in saved["tw5"]["depends_on"]
+        assert _status(app) == (f"Launch new homepage no longer waits on "
+                                f"{pred.title} · u undo")
+        assert not any("no longer waits" in t for t in _toasts(app))
         before = path.read_bytes()
         await _link_mode(pilot, app)
         await pilot.press("down", "escape")

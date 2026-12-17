@@ -15,7 +15,7 @@ ribbon.format_outcome
 req: HLR-5671, HLR-5675, HLR-5676, HLR-5679, LLR-5671.4, LLR-5675.1, LLR-5675.2, LLR-5675.3, LLR-5675.5, LLR-5676.1, LLR-5676.2, LLR-5676.3, LLR-5679.2
 in: str text; bool undo; int width
 out: Text line
-func: NEW: `width` is the status line's content width (screen width - 2: 194 at 196, 192 at 194, 116 at 118, 78 at 80); cleans `text` through `models.strip_controls` and replaces every remaining tab or newline with one space; measures with `views.vis`; when undo is true keeps ` · u undo` whole and cuts the outcome with `views.clip` to `width - 9` cells, else cuts the clean text with `views.clip` to `width`; assembles one markup-inert Rich `Text` with the outcome in `#e6edf3` (`ink`) and the suffix in `#8b98a5` (`mut`), no parser, no accent/over/soon span, never more than one row
+func: NEW: `width` is the status line's content width (screen width - 2: 194 at 196, 192 at 194, 116 at 118, 78 at 80), and `width <= 0` yields a blank `Text` with no suffix; cleans `text` through `models.strip_controls` and replaces every remaining tab or newline with one space; measures with `views.vis`; when undo is true keeps ` · u undo` whole and cuts the outcome with `views.clip` to `width - 9` cells, else cuts the clean text with `views.clip` to `width`; assembles one markup-inert Rich `Text` with the outcome in `#e6edf3` (`ink`) and the suffix in `#8b98a5` (`mut`), no parser, no accent/over/soon span, never more than one row
 module: taskboard/ribbon.py
 examples: (TC-6197) text `Build component library done · kept on the gantt`, undo True, width `116` → `Build component library done · kept on the gantt · u undo` (cell width `57`, no `…`; same at widths `194`, `192`, `78`)
 examples: (TC-6198) long text, undo True, width `194` → `Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly… · u undo` (cells `194`, ends ` · u undo`)
@@ -35,15 +35,16 @@ examples: (TC-6215) wide line at width `78` → `views.vis` `78`, cell before ` 
 
 StatusLine
 req: HLR-5671, HLR-5672, HLR-5673, HLR-5675, HLR-5676, HLR-5679, LLR-5671.1, LLR-5671.2, LLR-5671.3, LLR-5671.4, LLR-5672.1, LLR-5672.2, LLR-5672.3, LLR-5673.1, LLR-5675.4, LLR-5675.5, LLR-5676.2, LLR-5679.1
-in: str text = ""; bool undo = False
+in: id; classes
 out: StatusLine widget
-func: NEW: one-row `Static` with `DEFAULT_CSS` height 1, `padding: 0 1` and the `#0b0f17` statusbar background; keeps the stored outcome `(text, undo)` and paints it through `format_outcome` at its current content width on mount and paint, blank while nothing is set; has no bindings and its `update` receives a Rich `Text`, so the markup census holds without an EXEMPT row
+func: NEW: one-row `Static` whose constructor takes only `id`/`classes` (no text value), with `DEFAULT_CSS` height 1, `padding: 0 1` and the `#0b0f17` statusbar background; keeps the stored outcome `(text, undo)` and paints it through `format_outcome` at `self.content_size.width or max(0, self.size.width - 2)` on mount and resize (blank while nothing is set); has no bindings and its `update` receives a Rich `Text`, so the markup census holds without an EXEMPT row
 module: taskboard/ribbon.py
 examples: (TC-6182) content width at screen widths 196, 194, 118, 80 → `194`, `192`, `116`, `78` cells (examples.json `widths.*.content`)
 examples: (TC-6183) launch at 194×29 with no outcome → plain text empty, content height `1`, viewport `26` rows (`statusbar.viewport_rows_after`)
 examples: (TC-6181) at 194×29 and 118×30 → statusbar height `3` (`statusbar.height_after`), `#ribbon` row 0, `#statusline` row 1, `#keybar` row 2
 examples: (TC-6203) markup census over `taskboard/` → no unsafe sink/parser site, the StatusLine update site is safe with no EXEMPT row
 examples: (TC-6214) the status line has no bindings; key bar primary/more at content width `116` equal examples.json `keybar.primary`/`keybar.more`
+examples: (TC-6219) start-up `Links migrated` outcome painted at the real content width after mount/resize (not blank / bare suffix); `format_outcome(..., width <= 0)` is blank
 
 StatusLine.show
 req: HLR-5672, HLR-5673, LLR-5672.1, LLR-5672.2, LLR-5672.3, LLR-5672.4, LLR-5673.1, LLR-5675.1, LLR-5675.2, LLR-5675.3
@@ -93,7 +94,7 @@ out: ComposeResult
 func: CHANGED: yields `Ribbon(id="ribbon")`, then the new `StatusLine(id="statusline")`, then `KeyBar(id="keybar")` inside `#statusbar`; the ribbon clock and key bar rows stay as on the post-incS1 tree (incS1's `d`/`w`/`W` rows and `del` delete show) and incS3 adds no binding, `KEYMAP` row or key bar text change for any view
 module: taskboard/app.py
 examples: (TC-6181) app at 194×29 → `#statusbar` 3 rows, `ribbon.y < statusline.y`, `statusline.y == ribbon.y + 1`, `keybar.y == statusline.y + 1`
-examples: (TC-6185) at 118 columns with `ribbon.datetime` frozen at 2026-12-11 12:34:56 (UTC 18:34:56) → clock plain ` 12:34:56 · Fri 11 Dec 2026 · W50 · Mexico City 12:34 · New York 13:34 ` (`71` cells), key bar primary equals `? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑` and more equals `?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W +6` (post-incS1 tree, examples.json `keybar`)
+examples: (TC-6185) at 118 columns with `ribbon.datetime` frozen at 2026-12-11 12:34:56 (UTC 18:34:56) → clock plain ` 12:34:56 · Fri 11 Dec 2026 · W50 · Mexico City 12:34 · New York 13:34 ` (`71` cells), key bar primary equals `? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  e  del  d  L  O  ⇥  H  ↓  ↑` and more equals `?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +6` (post-incS1 tree, examples.json `keybar`)
 examples: (TC-6214) `app_bindings()` equals examples.json `bindings` (post-incS1 key set), the status line has no bindings, key bar primary/more at width `116` equal examples.json `keybar.primary`/`keybar.more`
 
 TaskboardApp.say_outcome
@@ -138,7 +139,7 @@ in: TaskboardApp self; list? chosen
 out: None
 func: CHANGED: replaces the conversion `notify` at 3247 with `say_outcome(f"Milestones: {n} converted{late} · backup {result.backup}", undo=True)`; keeps the error notice, the `0 converted` notice and the `Not now` notice as notices; no `Milestones` toast for a conversion
 module: taskboard/app.py
-examples: (TC-6209) 2 converted, 1 no longer eligible → status line `Milestones: 2 converted · 1 no longer eligible · backup board.json.milestones.bak · u undo`, no Toast
+examples: (TC-6209) 2 converted, 1 no longer eligible → status line `Milestones: 2 converted · 1 no longer eligible · backup board.json.pre-milestones · u undo`, no Toast
 examples: (TC-6194) 0 converted, 1 ineligible → `Milestones: 0 converted · 1 no longer eligible` stays a Toast, status line unchanged
 examples: (TC-6193) offer error → error Toast, status line unchanged; `Not now — this offer won't show again; M makes any task a milestone.` stays an information Toast
 
@@ -148,8 +149,8 @@ in: TaskboardApp self; bool at_switch = False
 out: bool ok
 func: CHANGED: replaces the migration `notify` at 3286 with `say_outcome(f"Links migrated: {n} task{'s' if n != 1 else ''} · backup {result.backup}", undo=True)`; keeps the at-switch error notice and the exit error message
 module: taskboard/app.py
-examples: (TC-6209) 6 changed tasks → status line `Links migrated: 6 tasks · backup board.json.links.bak · u undo`, no Toast
-examples: (TC-6209) 1 changed task → status line `Links migrated: 1 task · backup board.json.links.bak · u undo`, no Toast
+examples: (TC-6209) 6 changed tasks → status line `Links migrated: 6 tasks · backup board.json.pre-links-migration · u undo`, no Toast
+examples: (TC-6209) 1 changed task → status line `Links migrated: 1 task · backup board.json.pre-links-migration · u undo`, no Toast
 examples: (TC-6193) migration error → error notice stays a Toast, status line unchanged
 
 TaskboardApp.action_phase_move
@@ -216,6 +217,7 @@ out: None
 func: CHANGED (post-incS1, R-E3-3): replaces incS1's `_outcome` body with `self.say_outcome(text, undo)`; the message arrives WITHOUT ` · u undo` and `undo=True` lets `say_outcome` append exactly one suffix; strip clear/direct/`w` outcomes no longer post a Toast
 module: taskboard/app.py
 examples: (TC-6216) strip clear message `▌Send invoice due cleared (was Dec 30)`, undo True at 118 → status line `▌Send invoice due cleared (was Dec 30) · u undo` (one suffix), no Toast; direct `▌Write notes due Dec 11` and a `w` message same
+examples: (TC-6211, E3-S3-7) incS2 quick-add created confirmation `Undone — <title> left the board.` with undo=False → status line `Undone — <title> left the board.`, no `u undo`, no Toast
 
 TaskboardApp._apply_cascade
 req: HLR-5677, LLR-5677.1, LLR-5677.6, LLR-5674.4
@@ -236,6 +238,7 @@ examples: (TC-6211) undo single-task entry `Write the migration guide` → statu
 examples: (TC-6211) undo milestone-conversion entry → status line `Milestone conversion undone — the tasks are back as they were`
 examples: (TC-6211) undo link-migration entry → status line `Links migration undone — the old links now read as waits.`
 examples: (TC-6211) undo template-insert entry of 2 tasks → status line `Template insert undone — 2 tasks removed`
+examples: (TC-6211, E3-S3-7) undo the incS2 quick-add creation entry → status line `Undone — <title> left the board.` (no `u undo`, no `Undo` Toast; arrives through the swapped `_outcome` seat)
 examples: (TC-6212) undo a cascade entry → status line blank, dates restored, no new Toast
 examples: (TC-6213) empty undo stack → status line blank while `Nothing to undo.` is a Toast
 examples: (TC-6192) outcome shown then `u` over a single-task entry → `Undone — Write the migration guide is back as it was.` with no suffix; over a cascade → blank; empty stack → blank plus notice
@@ -252,7 +255,10 @@ sequence:
   resize: StatusLine.on_resize → format_outcome
 
 [Interface: statusline]
-desc: `StatusLine(id="statusline")` between `Ribbon` and `KeyBar` inside `#statusbar`; read-only, height 1, `padding: 0 1`, no bindings
+desc: `StatusLine(id="statusline")` between `Ribbon` and `KeyBar` inside `#statusbar`; read-only, height 1, `padding: 0 1`, no bindings; constructor takes only `id`/`classes`
+
+[Interface: statusbar]
+desc: `Vertical(id="statusbar")` docked bottom, height 3 via `TaskboardApp.CSS` (loaded after `taskboard.tcss`), background `#0b0f17`; `#ribbon` row 0, `#statusline` row 1, `#keybar` row 2 — supersedes the baseline height-2 description (E3-S3-14)
 
 ## Edges
 

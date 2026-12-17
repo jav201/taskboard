@@ -52,7 +52,7 @@ from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkM
                      TemplateEditor, TemplatePicker, TextPrompt,
                      _byte_offsets, ink_highlights)
 from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
-from .ribbon import Ribbon
+from .ribbon import Ribbon, StatusLine
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
                         probe_setup_health)
 from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agenda,
@@ -2800,6 +2800,9 @@ class TaskboardApp(App):
     """Frameless kanban desktop widget."""
 
     CSS_PATH = "taskboard.tcss"
+    CSS = """
+    #statusbar { height: 3; }
+    """
     TITLE = "taskboard"
 
     # GENERATED, never hand-written: the same KEYMAP that draws the key bar.
@@ -2943,8 +2946,9 @@ class TaskboardApp(App):
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="viewport"):
             yield BoardView(id="board")
-        with Vertical(id="statusbar"):     # ribbon (top row) + key bar (bottom row)
+        with Vertical(id="statusbar"):     # ribbon + status line + key bar
             yield Ribbon(id="ribbon")
+            yield StatusLine(id="statusline")
             yield KeyBar(id="keybar")
 
     def on_mount(self) -> None:
@@ -3184,6 +3188,8 @@ class TaskboardApp(App):
                 "_gantt_previous", "team_state", "view_mode", "_setup_state",
                 "_last_history_error")
         before = {k: getattr(self, k) for k in keep}
+        lines = self.query("#statusline")
+        prior_outcome = lines.first(StatusLine).outcome if lines else None
         board = Board.load(entry.path)
         if self._team_timer is not None:
             self._team_timer.stop()
@@ -3202,6 +3208,7 @@ class TaskboardApp(App):
         self._last_history_error = None
         self._label_board()
         self._refresh_keybar()
+        self._clear_outcome()
         if not self._open_board():
             # its migration failed: the board that was open comes back as it was
             # — its undo stack, search and setup staging too — without its start
@@ -3212,6 +3219,10 @@ class TaskboardApp(App):
             self._refresh_keybar()
             self.refresh_view()
             self._start_team_daemon()
+            if prior_outcome is not None:
+                lines = self.query("#statusline")
+                if lines:
+                    lines.first(StatusLine).show(*prior_outcome)
             return
         self.registry.touch(bid, datetime.now())
         # the board is open; only its record as the last one may not be (code review N1)
@@ -3254,8 +3265,8 @@ class TaskboardApp(App):
                             "due_date": ch["due_before"]}}
                 for ch in result.changes]})
             n = len(result.changes)
-            self.notify(f"Milestones: {n} converted{late} · backup {result.backup} · u undo",
-                        title="Milestones", timeout=30, markup=False)
+            self.say_outcome(f"Milestones: {n} converted{late} · backup {result.backup}",
+                             undo=True)
         elif late:
             self.notify(f"Milestones: 0 converted{late}", title="Milestones", timeout=30,
                         markup=False)
@@ -3293,10 +3304,8 @@ class TaskboardApp(App):
                  "fields": {"blocked": ch.before[0], "depends_on": list(ch.before[1])}}
                 for ch in result.changes]})
             n = len(result.changes)
-            self.notify(f"Links migrated: {n} task{'s' if n != 1 else ''} · "
-                        f"backup {result.backup} · u undo",
-                        title="Dependencies", severity="information", timeout=30,
-                        markup=False)
+            self.say_outcome(f"Links migrated: {n} task{'s' if n != 1 else ''} · "
+                             f"backup {result.backup}", undo=True)
         return True
 
     def _announce_working_days(self) -> None:
@@ -3530,6 +3539,21 @@ class TaskboardApp(App):
         ribbon = ribbons.first(Ribbon)
         ribbon.clock1_key, ribbon.clock2_key = self.board.get_clocks()
         ribbon.update_clock()
+
+    def say_outcome(self, text: str, undo: bool = True) -> None:
+        """The one status-line outcome seat (I-S3-1): one outcome at a time,
+        the ` · u undo` suffix when `undo` is true, replacing the previous one;
+        never posts a toast. Refusals, warnings and unlisted notices stay on
+        `notify`."""
+        lines = self.query("#statusline")
+        if lines:
+            lines.first(StatusLine).show(text, undo)
+
+    def _clear_outcome(self) -> None:
+        """Clear the status line outcome (board switch and undo clears)."""
+        lines = self.query("#statusline")
+        if lines:
+            lines.first(StatusLine).clear()
 
     def action_legend(self) -> None:
         """`?` — the per-view help modal: usage, legend, example and keys.
@@ -4043,9 +4067,7 @@ class TaskboardApp(App):
                 self._notify_folded(task)
             elif was is not None and self.selected_task_id != task.id:
                 # only done work leaves the nav: the task was counted
-                # board text: shown raw with markup OFF, never escaped (C-17)
-                self.notify(f"{task.title} done · counted in the ✓ rail · u undo",
-                            markup=False)
+                self.say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)
             self._say_ready(waiting, task)
 
     def _say_ready(self, waiting_before: set[str], task: Task) -> None:
@@ -4079,10 +4101,10 @@ class TaskboardApp(App):
             if g is not None and any(t is task for t in g.rows):
                 # a reached milestone stays drawn among its group's rows (D-606, D-614)
                 glyph, _style, chip = milestone_mark(task, board, date.today())
-                self.notify(f"{clip(task.title, 40)} reached · {glyph}{chip} · u undo",
-                            markup=False)
+                self.say_outcome(f"{clip(task.title, 40)} reached · {glyph}{chip}",
+                                 undo=True)
                 return
-        self.notify(f"{task.title} done · kept on the gantt · u undo", markup=False)
+        self.say_outcome(f"{task.title} done · kept on the gantt", undo=True)
 
     def action_prio_cycle(self) -> None:
         """`!` — cycle the selected task's priority low→normal→high→low."""
@@ -4113,16 +4135,15 @@ class TaskboardApp(App):
         self.refresh_view()
         name = clip(task.title, 40)
         if not task.milestone:
-            self.notify(f"{name} is a task again · u undo", title="Milestone", markup=False)
+            self.say_outcome(f"{name} is a task again", undo=True)
             return
         day = parse_iso(task.due_date)
         moved = (f" · start was {_md(old_start)}"
                  if old_start is not None and old_start != day else "")
         glyph, _style, chip = milestone_mark(task, self.board, date.today())
         late = f" · {chip}" if chip.startswith("▲") else ""
-        self.notify(f"{name} is a milestone · {glyph} {_md(day)}{moved}{late} · "
-                    f"{self._milestone_where(task)} · u undo",
-                    title="Milestone", markup=False)
+        self.say_outcome(f"{name} is a milestone · {glyph} {_md(day)}{moved}{late} · "
+                         f"{self._milestone_where(task)}", undo=True)
 
     def _milestone_where(self, task: Task) -> str:
         """Where a milestone shows: on its project's kanban band only when that
@@ -4224,8 +4245,8 @@ class TaskboardApp(App):
         waiter.depends_on = [*waiter.depends_on, pred.id]
         self.board.save()
         self.refresh_view()
-        self.notify(f"{clip(waiter.title, 40)} waits on {clip(pred.title, 40)} · u undo",
-                    title="Links", markup=False)
+        self.say_outcome(f"{clip(waiter.title, 40)} waits on {clip(pred.title, 40)}",
+                         undo=True)
         return True
 
     def unlink_tasks(self, waiter: Task, pred: Task) -> None:
@@ -4236,8 +4257,8 @@ class TaskboardApp(App):
         waiter.depends_on = [x for x in waiter.depends_on if x != pred.id]
         self.board.save()
         self.refresh_view()
-        self.notify(f"{clip(waiter.title, 40)} no longer waits on {clip(pred.title, 40)} "
-                    "· u undo", title="Links", markup=False)
+        self.say_outcome(f"{clip(waiter.title, 40)} no longer waits on "
+                         f"{clip(pred.title, 40)}", undo=True)
 
     def _chainmap_unlink(self) -> None:
         """`x` on the chain map (LLR-801.2): remove the selected task's FIRST
@@ -4507,10 +4528,8 @@ class TaskboardApp(App):
 
     def _outcome(self, text: str, undo: bool = True, title: str = "Move") -> None:
         """The ONE outcome seat (I-S3-1 / R-E3-3): `text` arrives WITHOUT
-        ` · u undo`; `undo` appends it; incS3 replaces this body with
-        `say_outcome(text, undo=undo)`."""
-        message = text + (" · u undo" if undo else "")
-        self.notify(message, title=title, markup=False)
+        ` · u undo`; `undo` appends it. The status line replaces the toast."""
+        self.say_outcome(text, undo)
 
     def _week_shift(self, delta: int) -> None:
         task = self.selected_task
@@ -4555,7 +4574,7 @@ class TaskboardApp(App):
         law is that no toast parses markup (TC-401), so the prototype frame's
         colours stay out — the text the contract pins is the whole toast. The
         dependents sort tolerates a planned `None` due (code review 1-1)."""
-        width = self.screen.size.width
+        width = self.screen.size.width - 11   # status-line outcome room (content - 9)
         deps = sorted((t for t in plan.moved if t != task.id
                        and plan.moved[t] != (None, None)),   # an undated dependent
                       key=lambda t: (plan.moved[t][1] is None, plan.moved[t][1] or date.min))
@@ -4627,8 +4646,7 @@ class TaskboardApp(App):
             if ends_seg:
                 segs.append(ends_seg)
             label = ("change for this move", "change", "")[keys]
-            segs.append(" · ".join(f"{k} {v}" if v else k for k, v in
-                                   [("u", "undo"), ("m", label)]))
+            segs.append(f"m {label}" if label else "m")
             return " · ".join(segs)
 
         ladder = [(None, 12, True, 0), (None, 12, False, 0), (None, 12, False, 1),
@@ -4661,10 +4679,7 @@ class TaskboardApp(App):
             self.board.save()
         self.refresh_view()
         if say_solo or len(plan.moved) > 1 or plan.new_conflicts:
-            base = self._cascade_toast(task, plan, sd)
-            if " · u undo" in base:
-                base = base.replace(" · u undo", "", 1)
-            self._outcome(base, title="Move")
+            self._outcome(self._cascade_toast(task, plan, sd))
 
     def action_cascade_mode(self) -> None:
         """`m` — re-apply the last date move under the next mode (LLR-604.4):
@@ -4794,8 +4809,8 @@ class TaskboardApp(App):
                             setattr(t, f, v)
                 self.board.save()
                 self.refresh_view()
-                self.notify("Milestone conversion undone — the tasks are back as they were",
-                            title="Undo", severity="information", markup=False)
+                self.say_outcome("Milestone conversion undone — the tasks are back as they were",
+                                 undo=False)
                 return
             if "migration" in entry:
                 # the whole link migration is ONE step; the mark stays, so it
@@ -4807,8 +4822,8 @@ class TaskboardApp(App):
                             setattr(t, f, list(v) if f == "depends_on" else v)
                 self.board.save()
                 self.refresh_view()
-                self.notify("Links migration undone — the old links now read as waits.",
-                            title="Undo", severity="information", markup=False)
+                self.say_outcome("Links migration undone — the old links now read as waits.",
+                                 undo=False)
                 return
             if "cascade" in entry:
                 # one date move is ONE step — every moved task's dates come back
@@ -4823,6 +4838,7 @@ class TaskboardApp(App):
                 else:
                     self.board.save()
                 self.refresh_view()
+                self._clear_outcome()
                 return
             if "templates" in entry:
                 # one insert is ONE step — every created task goes together
@@ -4833,9 +4849,8 @@ class TaskboardApp(App):
                 self.selected_task_id = None
                 self.board.save()
                 self.refresh_view()
-                self.notify(f"Template insert undone — {n} task"
-                            f"{'s' if n != 1 else ''} removed",
-                            title="Undo", severity="information", markup=False)
+                self.say_outcome(f"Template insert undone — {n} task"
+                                 f"{'s' if n != 1 else ''} removed", undo=False)
                 return
             task = self.board.task_by_id(entry["task_id"])
             if task is None:
@@ -4848,13 +4863,13 @@ class TaskboardApp(App):
             else:
                 for f, v in entry["fields"].items():
                     setattr(task, f, v)
-            self.notify(f"Undone — {task.title} is back as it was.",
-                        title="Undo", severity="information", markup=False)
+            self.say_outcome(f"Undone — {task.title} is back as it was.", undo=False)
             self.board.save()
             self.selected_task_id = task.id
             self.refresh_view()
             return
-        self.notify("Nothing to undo.", title="Undo", severity="information")
+        self._clear_outcome()
+        self.notify("Nothing to undo.", title="Undo", severity="information", markup=False)
 
     # ---- rendering ---------------------------------------------------------
     def _view_board(self) -> Board:

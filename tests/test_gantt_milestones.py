@@ -298,6 +298,13 @@ def _toasts(app):
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the reached outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 async def _select(app, pilot, tid: str) -> None:
     """Walk the view with the real arrow keys until `tid` is the selection — the
     direction read off the shipped nav seat, the move made by a key press."""
@@ -412,9 +419,10 @@ async def test_AT_602_milestones_read_as_dates_reached_ones_quiet_the_ruler_mark
         for _ in range(4):
             await pilot.press("right_square_bracket")
             await pilot.pause()
-        said = _toasts(app)
-        assert sum("Launch new homepage reached · ◇✓" in x for x in said) == 1, said
-        assert not any("folded" in x for x in said)
+        said = _status(app)
+        assert "Launch new homepage reached · ◇✓" in said, said
+        assert "folded" not in said
+        assert not any("reached" in x for x in _toasts(app))
         assert "◇✓" in "".join(ch for ch, _ in _row(_painted(app), " ◇ Launch new homepage"))
     app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
     async with app.run_test(size=(80, 24)) as pilot:

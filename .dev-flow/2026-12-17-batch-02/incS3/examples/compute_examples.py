@@ -60,7 +60,7 @@ from taskboard import models                                  # noqa: E402
 from taskboard import ribbon as ribbon_module                 # noqa: E402
 from taskboard import views                                   # noqa: E402
 from taskboard.models import (Board, Project, Task, plan_move,  # noqa: E402
-                              strip_controls)
+                              strip_controls, MIGRATION_BACKUP, MILESTONE_BACKUP)
 
 TODAY = date(2026, 12, 11)                 # a Friday (the frozen TODAY)
 assert TODAY.weekday() == 4, "TODAY must be a Friday"
@@ -307,9 +307,10 @@ phase_counted_text = f"{task.title} done · counted in the ✓ rail"
 phase_reached_text = f"{views.clip(mtask_done.title, 40)} reached · {glyph_done}{chip_done}"
 link_added_text = "Launch new homepage waits on Crash reporting"
 link_removed_text = "Launch new homepage no longer waits on Crash reporting"
-links_migrated_text = "Links migrated: 6 tasks · backup board.json.links.bak"
-links_migrated_one_text = "Links migrated: 1 task · backup board.json.links.bak"
-milestones_converted_text = "Milestones: 2 converted · 1 no longer eligible · backup board.json.milestones.bak"
+links_migrated_text = f"Links migrated: 6 tasks · backup board.json{MIGRATION_BACKUP}"
+links_migrated_one_text = f"Links migrated: 1 task · backup board.json{MIGRATION_BACKUP}"
+milestones_converted_text = (f"Milestones: 2 converted · 1 no longer eligible · "
+                             f"backup board.json{MILESTONE_BACKUP}")
 undo_single_text = "Undone — Write the migration guide is back as it was."
 undo_milestones_text = "Milestone conversion undone — the tasks are back as they were"
 undo_migration_text = "Links migration undone — the old links now read as waits."
@@ -330,17 +331,22 @@ def _post_incs1_keymap(rows):
                                   primary=True, group="task"))
             out.append(keymap.Key("d", "d", "due", "Due", primary=True,
                                   group="task", views=_SIX_VIEWS))
+        elif k.action == "cascade_mode":
+            # incS1's two week rows sit just before `m` in the merged seat
+            out.append(keymap.Key("w", "w", "week_later", "Week later",
+                                  group="date", views=_SIX_VIEWS))
+            out.append(keymap.Key("W", "W", "week_earlier", "Week earlier",
+                                  group="date", views=_SIX_VIEWS))
+            out.append(k)
         else:
             out.append(k)
-            if k.action == "cascade_mode":
-                out.append(keymap.Key("w", "w", "week_later", "Week later",
-                                      group="date", views=_SIX_VIEWS))
-                out.append(keymap.Key("W", "W", "week_earlier", "Week earlier",
-                                      group="date", views=_SIX_VIEWS))
     return tuple(out)
 
 
-keymap.KEYMAP = _post_incs1_keymap(keymap.KEYMAP)
+if not any(k.action == "week_later" for k in keymap.KEYMAP):
+    # The batch base predates incS1; on the merged tree (R-E3-3 order) the seat
+    # already carries incS1's rows, so apply the model only when absent.
+    keymap.KEYMAP = _post_incs1_keymap(keymap.KEYMAP)
 keybar_width = widths["118"]["content"]
 keybar_primary = keymap.key_bar_plain(keybar_width, "swimlanes", "primary")
 keybar_more = keymap.key_bar_plain(keybar_width, "swimlanes", "more")

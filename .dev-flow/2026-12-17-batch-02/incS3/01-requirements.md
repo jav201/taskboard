@@ -228,8 +228,9 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 - **Traceability:** US-5653 · HLR-1103 · LLR-505.3 · LLR-605.3.
 - **Statement:** The system shall put each successful `u` undo's shipped confirmation text on
   the status line without ` · u undo` — the single-task, milestone-conversion,
-  link-migration and template-insert confirmations — and shall clear the status line for a
-  silent date-move undo and for a `Nothing to undo.` refusal, leaving that refusal a notice.
+  link-migration, template-insert and quick-add creation confirmations — and shall clear the
+  status line for a silent date-move undo and for a `Nothing to undo.` refusal, leaving that
+  refusal a notice.
 - **Validation:** `test` — the pilot presses `u` over each entry type; status line and
   toasts.
 - **Numeric pass threshold:** all LLR-5678.n thresholds.
@@ -428,11 +429,14 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     the content width → RED. (TC-6199)
 - **LLR-5675.4 — Event.** When the terminal is resized while an outcome is shown, the
   system shall redraw that outcome cut to the new content width without a new outcome being
-  set.
+  set, and at a content width <= 0 the formatter draws a blank `Text` (no suffix) before the
+  widget paints the stored outcome at its real width after mount/resize.
   - Threshold: the long outcome shown at 196, resized to 80 → the line equals
-    `examples.json` `long.lines["80"]`; resized to 118 → equals `long.lines["118"]`; 2/2.
+    `examples.json` `long.lines["80"]`; resized to 118 → equals `long.lines["118"]`; a
+    start-up `Links migrated` outcome is painted at the real content width after mount and
+    resize (not blank or a bare suffix); then `format_outcome(..., width=0)` is blank; 3/3.
   - *NC:* keep the cut made at the old width → the line is wider/shorter than the new
-    content width or differs from the expected line → RED. (TC-6200)
+    content width or differs from the expected line → RED. (TC-6200, TC-6219)
 - **LLR-5675.5 — Ubiquitous.** The system shall measure outcome text in display cells with
   `views.vis` (Rich `cell_len`), count a wide glyph as 2 cells and a combining mark as 0,
   cut only on a glyph boundary, and draw the status line as exactly one row that never
@@ -456,9 +460,11 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     the line differs/MarkupError) → RED. (TC-6202)
 - **LLR-5676.2 — Ubiquitous.** The system shall compose every status-line render as a
   markup-inert Rich `Text` built without any markup parser, with no exemption for outcome
-  text, so the package markup census holds with the new status-line sink.
-  - Threshold: the census over `taskboard/` reports no unsafe sink/parser site and the
-    status-line site is safe without an EXEMPT row; 1/1.
+  text, and its `StatusLine` constructor takes no text value (only `id`/`classes`), so the
+  package markup census holds with the new status-line sink.
+  - Threshold: the census over `taskboard/` reports no unsafe sink/parser site, the
+    status-line site is safe without an EXEMPT row, and `StatusLine`'s constructor has no
+    `text`/`content` parameter; 1/1.
   - *NC:* change the status-line sink to receive a `str` → the census lists an unsafe site
     → RED. (TC-6203)
 - **LLR-5676.3 — Unwanted.** If an outcome text holds a control character, then the system
@@ -536,14 +542,16 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
 ### 4.8 What `u` shows after an undo (HLR-5678)
 
 - **LLR-5678.1 — Event.** When `u` undoes a single-task entry, a milestone-conversion
-  entry, a link-migration entry or a template-insert entry, the system shall put that
-  entry's shipped confirmation on the status line with no ` · u undo` suffix:
-  `Undone — <task title> is back as it was.`, `Milestone conversion undone — the tasks are
-  back as they were`, `Links migration undone — the old links now read as waits.` or
-  `Template insert undone — <n> task(s) removed`.
-  - Threshold: the four texts equal `examples.json` `outcomes.undo_single`,
-    `outcomes.undo_milestones`, `outcomes.undo_migration` and `outcomes.undo_template`,
-    each with no `u undo`, and none is a `Undo`-titled Toast; 4/4.
+  entry, a link-migration entry, a template-insert entry or the quick-add creation entry,
+  the system shall put that entry's shipped confirmation on the status line with no
+  ` · u undo` suffix: `Undone — <task title> is back as it was.`, `Milestone conversion
+  undone — the tasks are back as they were`, `Links migration undone — the old links now
+  read as waits.`, `Template insert undone — <n> task(s) removed` or `Undone — <title>
+  left the board.`.
+  - Threshold: the four moved texts equal `examples.json` `outcomes.undo_single`,
+    `outcomes.undo_milestones`, `outcomes.undo_migration` and `outcomes.undo_template`, and
+    incS2's quick-add confirmation `Undone — <title> left the board.` follows through the
+    `_outcome` seat, each with no `u undo`, and none is a `Undo`-titled Toast; 5/5.
   - *NC:* leave the single-task confirmation at line 4675 on `notify` → the status line is
     blank and the Toast exists → RED. (TC-6211)
 - **LLR-5678.2 — Event.** When `u` undoes a date-move cascade entry, the system shall clear
@@ -655,8 +663,8 @@ toasts from `app.screen.query("Toast")`.
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | ribbon.py | `format_outcome(text, undo, width) -> Text` (new, near `_c` `ribbon.py:20`) | new pure line formatter: `width` is the status line's content width (screen width - 2: 194/192/116/78); clean controls/newline, measure `views.vis`, cut outcome with `views.clip` to `width - 9` when `undo` is true and to `width` otherwise, keeping suffix whole, assemble ink/mut `Text` pieces without parser | LLR-5671.4, LLR-5675.1–.5, LLR-5676.1–.2, LLR-5679.2 |
-| 2 | ribbon.py | `StatusLine` (new class after `Ribbon` `ribbon.py:63`) | new `Static` one-row widget: `DEFAULT_CSS` (height 1, padding 0 1, statusbar background), holds `(text, undo)`, `on_mount`/`on_resize` repaint the stored outcome through `format_outcome` at the current content width | LLR-5671.1–.4, LLR-5672.1–.3, LLR-5673.1, LLR-5675.4 |
+| 1 | ribbon.py | `format_outcome(text, undo, width) -> Text` (new, near `_c` `ribbon.py:20`) | new pure line formatter: `width` is the status line's content width (screen width - 2: 194/192/116/78); clean controls/newline, measure `views.vis`, cut outcome with `views.clip` to `width - 9` when `undo` is true and to `width` otherwise, keeping suffix whole; at `width <= 0` return a blank `Text` (no suffix); assemble ink/mut `Text` pieces without parser | LLR-5671.4, LLR-5675.1–.5, LLR-5676.1–.2, LLR-5679.2 |
+| 2 | ribbon.py | `StatusLine` (new class after `Ribbon` `ribbon.py:63`) | new `Static` one-row widget: constructor takes only `id`/`classes` (no text value); `DEFAULT_CSS` (height 1, padding 0 1, statusbar background), holds `(text, undo)`, `on_mount`/`on_resize` repaint the stored outcome through `format_outcome` at `self.content_size.width or max(0, self.size.width - 2)` | LLR-5671.1–.4, LLR-5672.1–.3, LLR-5673.1, LLR-5675.4, LLR-5676.2 |
 | 3 | ribbon.py | `StatusLine.show(text, undo)` (new) | set the stored outcome and paint it; replaces the previous | LLR-5672.1–.3, LLR-5672.4, LLR-5675.1–.3 |
 | 4 | ribbon.py | `StatusLine.clear()` (new) | clear the stored outcome and paint the blank row | LLR-5671.3, LLR-5673.2–.3, LLR-5678.2–.3 |
 | 5 | app.py | `TaskboardApp.CSS` (new class var near `CSS_PATH` `app.py:2802`) | `#statusbar { height: 3; }`, inline CSS loaded after `taskboard.tcss` | LLR-5671.1, LLR-5671.3 |
@@ -674,7 +682,7 @@ toasts from `app.screen.query("Toast")`.
 | 17 | app.py | `TaskboardApp._cascade_toast` (`4396`) | drop the `u undo` segment from the keys tail (keep the ladder segments and the `m` key, `m change for this move`/`m change`/empty); measure the ladder against the status-line outcome room (screen width - 11 = content width - 9) rather than the screen width, so a rung degrades before `format_outcome` cuts; return the plain text for `say_outcome` | LLR-5677.1, LLR-604.2/LLR-5015.5/LLR-701.3 amendments |
 | 18 | app.py | `TaskboardApp._apply_cascade` (`4485`) | replace the `self.notify(self._cascade_toast(...), title="Move", markup=False)` at `4507` with `self.say_outcome(self._cascade_toast(...), undo=True)` (on the post-incS1 tree incS1's `_outcome` routes it; its body becomes `say_outcome` in unit 20) | LLR-5677.1, LLR-5677.6 |
 | 19 | app.py | `TaskboardApp.action_undo` (`4599`) | replace `4621`, `4634`, `4660`, `4675` with `say_outcome(..., undo=False)`; clear on the `cascade` branch; on the end `Nothing to undo.` leave the notice at `4681` and clear the line | LLR-5678.1–.3, LLR-5673.3, LLR-5674.2 |
-| 20 | app.py | `TaskboardApp._outcome` (incS1's seat, new in incS1; body replaced) | replace the body with `self.say_outcome(text, undo)`; the seat receives the message WITHOUT ` · u undo` and `undo=True` lets `say_outcome` append exactly one suffix; no toast remains for strip clear/direct/`w` outcomes | LLR-5672.5, R-E3-3 |
+| 20 | app.py | `TaskboardApp._outcome` (incS1's seat, new in incS1; body replaced) | replace the body with `self.say_outcome(text, undo)`; the seat receives the message WITHOUT ` · u undo` and `undo=True` lets `say_outcome` append exactly one suffix; no toast remains for strip clear/direct/`w` outcomes; incS2's quick-add `Undone — <title> left the board.` creation branch arrives through this same `_outcome(..., undo=False)` seat (E3-S3-7) | LLR-5672.5, LLR-5678.1, R-E3-3 |
 
 **Count:** 20 slice units in 2 source files (`ribbon.py`, `app.py`), inside the increment's
 budget of 4. `CaptureView` (`app.py:1871–2683`), `ReviewList`, `taskboard/taskboard.tcss`
@@ -691,7 +699,7 @@ at the narrow width; the own row costs one viewport row at 194×29 (27 → 26, `
 
 ## 7. Counts
 
-9 HLR, 36 LLR, 9 AT, 38 TC (TC-6181..6218); 2 source files (`ribbon.py`, `app.py`), 20 slice
+9 HLR, 36 LLR, 9 AT, 39 TC (TC-6181..6219); 2 source files (`ribbon.py`, `app.py`), 20 slice
 units; 45 requirements total.
 
 ## Amended or superseded canon requirements
