@@ -337,6 +337,29 @@ class PresentScreen(ModalScreen[None]):
         no key but `esc`/`q` acts there, since nothing would show what it did."""
         return (self.size.width or 0) < PRESENT_MIN_WIDTH
 
+    def _curation_notice(self, item) -> bool:
+        """A presentation curation key on a foreign lens row is refused: the
+        lens never edits another board (E3-T4-8, LLR-5637.1)."""
+        if not isinstance(self._board, LensBoard):
+            return False
+        rec = origin(self._board, item)
+        if rec is None or rec.own:
+            return False
+        name = getattr(item, "title", None) or getattr(item, "name", None) or ""
+        title_fn = getattr(self.app, "_lens_title", None)
+        title = title_fn() if callable(title_fn) else "Present"
+        self.app.notify(
+            f"{clip(str(name), 40)} lives on {rec.board_name}. "
+            "The lens changes only the open board.",
+            title=title, severity="warning", timeout=6, markup=False)
+        return True
+
+    def _curate_own(self, item) -> bool:
+        """Whether a presentation curation change may touch `item` (a foreign
+        lens copy is read-only here)."""
+        rec = origin(self._board, item)
+        return rec is None or rec.own
+
     def _hidden_count(self) -> int:
         """What `u` would list as hidden: the project's hidden tasks (views 1/2);
         the hidden projects and every visible project's hidden tasks (view 3)."""
@@ -530,7 +553,12 @@ class PresentScreen(ModalScreen[None]):
         if cur is None:
             return
         i = ids.index(cur)
-        self._board.task_by_id(cur).show_in_present = False
+        task = self._board.task_by_id(cur)
+        if task is None:
+            return
+        if self._curation_notice(task):
+            return
+        task.show_in_present = False
         self._board.save()
         rest = ids[:i] + ids[i + 1:]
         self._cursor_id = rest[min(i, len(rest) - 1)] if rest else None
@@ -543,6 +571,8 @@ class PresentScreen(ModalScreen[None]):
         kind, oid = self._all_cur
         if self._on_rail():
             proj = self._board.project_by_id(oid)
+            if proj is None or self._curation_notice(proj):
+                return
             proj.show_in_present = not proj.show_in_present
             self._board.save()
             self._paint()
@@ -552,6 +582,8 @@ class PresentScreen(ModalScreen[None]):
             return
         i = stops.index(self._all_cur)
         item = self._board.project_by_id(oid) if kind == "proj" else self._board.task_by_id(oid)
+        if item is None or self._curation_notice(item):
+            return
         item.show_in_present = False
         self._board.save()
         after = self._render_all().stops
@@ -570,6 +602,11 @@ class PresentScreen(ModalScreen[None]):
             projects = [p for p in present_order(self._board) if not p.show_in_present]
             tasks = [t for p in present_order(self._board)
                      for t in present_hidden(self._board, p.id)]
+            if isinstance(self._board, LensBoard):
+                # a foreign copy is not the presentation's to change; with no
+                # own hidden item nothing is written (E3-T4-8)
+                projects = [p for p in projects if self._curate_own(p)]
+                tasks = [t for t in tasks if self._curate_own(t)]
             if not projects and not tasks:
                 return
             for item in projects + tasks:
@@ -582,6 +619,8 @@ class PresentScreen(ModalScreen[None]):
             self._paint()
             return
         hidden = present_hidden(self._board, self._project_id)
+        if isinstance(self._board, LensBoard):
+            hidden = [t for t in hidden if self._curate_own(t)]
         if not hidden:
             return
         for t in hidden:
@@ -595,11 +634,14 @@ class PresentScreen(ModalScreen[None]):
         """`shift+↑` / `shift+↓` — view 3 only: the cursor's project one place up /
         down in the presentation order (among every project on the rail, among
         the shown on the timeline), every visible project's place renumbered;
-        nothing at either end."""
+        nothing at either end. On a lens, only the open board's own projects
+        are renumbered, from their relative lens order (E3-T4-8)."""
         if self._narrow() or not self._all():
             return
         proj = self._cursor_project()
         if proj is None:
+            return
+        if self._curation_notice(proj):
             return
         order = present_order(self._board)
         ids = [p.id for p in order]
@@ -613,6 +655,10 @@ class PresentScreen(ModalScreen[None]):
         if not 0 <= j < len(ids):
             return
         ids.insert(j, ids.pop(i))
+        if isinstance(self._board, LensBoard):
+            by_id = {p.id: p for p in order}
+            ids = [pid for pid in ids
+                   if (o := origin(self._board, by_id[pid])) is not None and o.own]
         set_present_order(self._board, ids)
         self._board.save()
         self._paint()
@@ -663,8 +709,12 @@ class PresentScreen(ModalScreen[None]):
         pid = None if self._all() else self._project_id
         boards = present_deck_boards(lane, pid)   # read at this press: never cached on self
         if self._view < 2:
-            project = boards[0][3].projects[0] if boards[0][3].projects else None
-            key = None if project is None else f"{lane[0] if lane[0] is not None else '#0'}:{project.id}"
+            out_lane = boards[0] if boards else None
+            project = (out_lane[3].projects[0]
+                       if out_lane is not None and out_lane[3].projects else None)
+            lane_id = out_lane[0] if out_lane is not None else None
+            key = (None if project is None
+                   else f"{lane_id if lane_id is not None else '#0'}:{project.id}")
             project_name = None if project is None else (
                 self._project_name if self._board.project_by_id(pid) is not None else project.name)
         else:
