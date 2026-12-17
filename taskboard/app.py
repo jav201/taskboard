@@ -4769,6 +4769,22 @@ class TaskboardApp(App):
         writes nothing."""
         while self._undo_stack:
             entry = self._undo_stack.pop()
+            if "created" in entry:
+                # the add strip's commit is ONE step (incS2, LLR-5667.2): look
+                # the task up by id; a stale entry is skipped with no write and
+                # no notice, continuing down the stack
+                info = entry["created"]
+                tid = info.get("task_id")
+                task = self.board.task_by_id(tid)
+                if task is None:
+                    continue
+                self.board.delete_task(tid)
+                if self.selected_task_id == tid:
+                    self.selected_task_id = None
+                self.refresh_view()
+                self._outcome(f"Undone — {task.title} left the board.",
+                              undo=False, title="Undo")
+                return
             if "milestones" in entry:
                 # the whole conversion is ONE step; the mark stays (D-610)
                 for one in entry["milestones"]:
@@ -4891,7 +4907,11 @@ class TaskboardApp(App):
         self._heal_selection_after_repaint()
         self._last_render_date = date.today()
         if getattr(self, "_when_strip", None) is not None:
-            self._on_when_changed(self._when_strip.when_input.value)  # type: ignore[union-attr]
+            widget = self._when_strip
+            if getattr(widget, "kind", "due") == "add":
+                self._on_add_changed(widget.when_input.value)  # type: ignore[union-attr]
+            else:
+                self._on_when_changed(widget.when_input.value)  # type: ignore[union-attr]
 
     def _heal_selection_after_repaint(self) -> None:
         """The resize heal in one pass (LLR-1105.1): re-verify the selection
@@ -5505,9 +5525,76 @@ class TaskboardApp(App):
         if self.view_mode == "setup":
             self.action_setup_add()
             return
+        if getattr(self, "_when_strip", None) is not None:
+            return
+        echo = strip.echo_add(self.board, self.selected_task, "",
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        widget = strip.WhenStrip(self, None, echo=echo, kind="add")
+        self._when_strip = widget
+        self._when_task_id = None
+        self.mount(widget, after="#viewport")
+
+    def _on_add_changed(self, text: str) -> None:
+        """`Input.Changed` for the add strip: recompute the pure echo and paint
+        it as markup-inert `Text`; clear any in-place refusal; write nothing."""
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "add":
+            return
+        echo = strip.echo_add(self.board, self.selected_task, text,
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        widget.paint_echo(echo)
+
+    def _on_add_cancelled(self) -> None:
+        self._close_add_strip()
+
+    def _close_add_strip(self) -> None:
+        self._close_when_strip()
+
+    def _commit_add_strip(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "add":
+            return
+        echo = strip.echo_add(self.board, self.selected_task, text,
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        if not echo.ok or not isinstance(echo.plan, strip.AddPlan):
+            widget.show_refusal(strip.ADD_EMPTY_REFUSAL)
+            try:
+                self.screen.set_focus(widget.when_input, scroll_visible=False)
+            except Exception:
+                widget.when_input.focus()
+            return
+        plan = echo.plan
+        task = Task(title=plan.title, project_id=plan.project_id,
+                    phase=plan.phase, due_date=plan.due_date)
+        self._undo_stack.append(
+            {"created": {"task_id": task.id, "title": task.title}})
+        self.board.add_task(task)
+        self.selected_task_id = task.id
+        self._close_add_strip()
+        self.refresh_view()
+        self._outcome(strip.add_outcome(self.board, plan), undo=True)
+
+    def _open_task_modal_from_strip(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "add":
+            return
+        echo = strip.echo_add(self.board, self.selected_task, text,
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        plan = echo.plan if isinstance(echo.plan, strip.AddPlan) else None
+        title = plan.title if plan is not None else ""
+        due = plan.due_date if plan is not None else None
+        project_id = plan.project_id if plan is not None else None
+        self._close_add_strip()
         self._refresh_directories()
-        self.push_screen(TaskModal(self.board, people=self.people, marks=self.marks),
-                         self._on_task_added)
+        self.push_screen(
+            TaskModal(self.board, None, people=self.people, marks=self.marks,
+                      initial_title=title, initial_due=due,
+                      initial_project=project_id),
+            self._on_task_added)
 
     def _on_task_added(self, data: dict | None) -> None:
         if not data:
