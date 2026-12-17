@@ -167,4 +167,8 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-2503.2/1 | `prefill["Call the printer fri"]` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
 | LLR-2706.3/1 | `directory re-read` | `test_AT_2706_the_directories_stay_fresh` | full |
 | LLR-4301.2/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
+| LLR-4301.2/2 | `TC-4302` | `test_TC_4302_a_task_added_in_the_editor_is_stamped` | full |
 | LLR-4303.21/1 | `Added list seat` | `test_TC_4341_added_list_is_refused_under_a_modal` | full |
+| LLR-2503.2/2 | `AT-2503` | `test_AT_2503_at_an_enter_writes_the_handle_and_the_preview_the_name` | full |
+| LLR-2503.2/3 | `task_defaults`, `prefill` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | full |
+| LLR-2503.2/4 | `people directory` | `test_LLR_2503_2_tab_modal_keeps_the_people_directory` | full |
