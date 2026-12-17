@@ -198,7 +198,8 @@ the lens face; `tests/band_shed_*.json` and
 | LLR-2203.1/1 | lens_label_tuple | test_TC_6040_lens_chip_markup_text_and_label_tuple | full |
 | HLR-2402/1 | present_hint | test_TC_6042_present_key_line_opens_with_lens_chip | full |
 | LLR-2402.1/1 | present_hint | test_TC_6042_present_key_line_opens_with_lens_chip | full |
-| HLR-2408/1 | head.acme.board_chip_markup | test_TC_6040_lens_chip_markup_text_and_label_tuple | full |
+| HLR-2408/1 | head.acme.board_chip_markup, head.acme.chip_text_plain | test_TC_6040_lens_chip_markup_text_and_label_tuple; test_LLR_2408_1_the_start_modals_show_the_lens_chip | full |
+| LLR-2408.1/1 | head.acme.chip_text_plain | test_LLR_2408_1_the_start_modals_show_the_lens_chip; test_TC_2408_the_titles_open_with_the_chip | full |
 | HLR-303/1 | kanban[196..80].bands | test_TC_6031_band_chip_fact_and_styles; test_TC_6033_band_rule_widths_at_all_four_widths | full |
 | LLR-303.1/1 | kanban[196..80].bands | test_TC_6031_band_chip_fact_and_styles; test_TC_6033_band_rule_widths_at_all_four_widths | full |
 | LLR-101.11/1 | gantt[196..80].labels | test_TC_6036_gantt_mark_labels_and_colours; test_TC_6037_gantt_label_runs_in_one_fewer_cell_and_sheds | full |

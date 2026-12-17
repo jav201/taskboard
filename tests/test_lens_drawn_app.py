@@ -808,3 +808,27 @@ async def test_TC_6059_r_key_seat_windows_path_and_palette_fallback(tmp_path):
         await _press(pilot, *"present", "enter")
         await _settle(pilot)
         assert type(app.screen).__name__ == "PresentScreen"
+
+
+async def test_LLR_2408_1_the_start_modals_show_the_lens_chip(tmp_path):
+    """LLR-2408.1 / HLR-2408 (amended): the milestone offer and team identity
+    picker titles call `board_chip_text`, so with a lens label they open with
+    the lens chip, their key lines unchanged."""
+    from taskboard import modals
+    lens, _built = fx.three_lens(tmp_path / "llr2408-lens", tag="acme")
+    chip = EXAMPLES["head"]["acme"]["chip_text_plain"]
+    cands = [(t, True) for t in lens.tasks[:1]]
+    app, _built2 = app_three(tmp_path / "llr2408")
+    async with app.run_test(size=(118, 30)) as pilot:
+        await pilot.pause()
+        app.push_screen(modals.MilestoneOffer(lens, cands, TODAY))
+        await pilot.pause()
+        title = _plain(app.screen.query(".modal-title").first())
+        assert title.startswith(chip + "◆ Milestones"), title
+        app.pop_screen()
+        app.push_screen(modals.TeamIdentityPicker(
+            [{"id": "u1", "name": "Ana"}], lens.label))
+        await pilot.pause()
+        title = _plain(app.screen.query(".modal-title").first())
+        assert title.startswith(chip + "Operator identity"), title
+        assert _plain(app.screen.query_one("#identity-keys")) == "↵ pick   esc cancel"
