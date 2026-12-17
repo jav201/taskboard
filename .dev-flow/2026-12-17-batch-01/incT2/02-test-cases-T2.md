@@ -141,6 +141,49 @@ produces what is asserted.
 | AT-5619/1 | AT-5619 | test_AT_5619_grouping_focus_and_archived_shown (group refusal/matrix/focus) | full |
 | AT-5619/2 | AT-5619 | test_AT_5619_grouping_focus_and_archived_shown (v active move and archived refusal) | full |
 
+## Canon requirements referenced by §8
+
+The amended or referenced canon requirements of §8, mapped to the existing tests that verify
+the clause this increment relies on or amends.
+
+| requirement / alternative | example id | test name | full or partial |
+|---|---|---|---|
+| HLR-2102/1 | AT-5614 | test_AT_5614_the_order_propagates | full |
+| HLR-2102/2 | TC-5954 | test_TC_5954_present_ranks_stay_and_unranked_follow_board_order | full |
+| HLR-2102/3 | TC-2102 | test_TC_2102_the_presentation_order | full |
+| HLR-1103/1 | TC-5958 | test_TC_5958_undo_shows_the_project_order_notice | full |
+| HLR-1103/2 | TC-5955 | test_TC_5955_one_undo_entry_per_move | full |
+| HLR-1103/3 | AT-1103 | test_AT_1103_undo_names_the_single_task | full |
+| HLR-109/1 | TC-5964 | test_TC_5964_the_readme_documents_both_seat_spellings | full |
+| HLR-109/2 | AT-5617 | test_AT_5617_the_keys_and_the_maps | full |
+| HLR-109/3 | TC-120 | test_TC_120_every_key_the_readme_documents_is_bound | full |
+| HLR-104/1 | TC-5952 | test_TC_5952_the_gantt_project_groups_follow_the_new_order | full |
+| HLR-104/2 | AT-102 | test_AT_102_down_walks_the_drawn_open_work | full |
+| HLR-104/3 | AT-113 | test_AT_113_finishing_a_task_keeps_it_drawn_and_an_extra_key_is_local | full |
+| HLR-305/1 | TC-5951 | test_TC_5951_the_kanban_grouped_bands_follow_the_new_order | full |
+| HLR-305/2 | TC-308 | test_TC_308_the_high_band_is_first_and_holds_exactly_the_open_highs | full |
+| HLR-308/1 | TC-5963 | test_TC_5963_the_bars_and_help_list_the_keys_only_in_the_kanban | full |
+| HLR-308/2 | TC-310 | test_TC_310_the_help_describes_the_new_board | full |
+| HLR-603/1 | TC-612 | test_TC_612_no_card_count_or_nav_holds_a_milestone | full |
+| HLR-603/2 | TC-612 | test_TC_612_a_milestone_selection_moves_to_a_drawn_card | full |
+| HLR-603/3 | AT-603 | test_AT_603_the_columns_hold_only_work_and_the_band_says_what_is_coming | full |
+| HLR-1603/1 | TC-5963 | test_TC_5963_the_bars_and_help_list_the_keys_only_in_the_kanban | full |
+| HLR-1603/2 | AT-5617 | test_AT_5617_the_keys_and_the_maps | full |
+| HLR-1603/3 | AT-1603 | test_AT_1603_the_help_shows_the_global_keys_without_scrolling | full |
+| HLR-2105/1 | TC-5966 | test_TC_5966_presentation_K_reorders_without_moving_board | full |
+| HLR-2105/2 | AT-5617 | test_AT_5617_the_keys_and_the_maps | full |
+| HLR-2105/3 | AT-2105 | test_AT_2105_the_presenter_curates_view_3 | full |
+| HLR-2202/1 | TC-2202 | test_TC_2202_switch_board_starts_the_other_board_over | full |
+| HLR-2202/2 | AT-2202 | test_AT_2202_switching_boards_in_place | full |
+| HLR-2304/1 | TC-2304 | test_TC_2304_the_unarchive_rank_rule | full |
+| HLR-2304/2 | AT-2304 | test_AT_2304_an_unarchived_project_never_ties_a_rank | full |
+| HLR-2304/3 | TC-5954 | test_TC_5954_present_ranks_stay_and_unranked_follow_board_order | full |
+| HLR-3005/1 | TC-5950 | test_TC_5950_refusals_change_nothing | full |
+| HLR-3005/2 | TC-5959 | test_TC_5959_selection_stays_on_the_same_task | full |
+| HLR-3005/3 | AT-5617 | test_AT_5617_the_keys_and_the_maps | full |
+| HLR-3105/1 | TC-3113 | test_TC_3113_one_slide_per_project | full |
+| HLR-3105/2 | AT-3105 | test_AT_3105_H_c_writes_the_deck_with_one_slide_per_chosen_project | full |
+
 ## The tests
 
 - Layer-0, key-seat and README tests: `tests/test_project_order.py` (TC-5941, 5942, 5943,
