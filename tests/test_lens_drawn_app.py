@@ -349,6 +349,11 @@ async def test_AT_5633_the_present_view3_board_marks(tmp_path):
             assert type(app.screen).__name__ == "PresentScreen"
             await _press(pilot, "3")
             scr = _present_screen(app)
+            if w < v.PRESENT_RAIL_MIN:
+                # below the rail the shipped view 3 opens on the cursor task's
+                # row; the recorded examples use the project header cursor
+                while scr._all_cur is not None and scr._all_cur[0] != "proj":
+                    await _press(pilot, "up")
             pa = scr._render_all()
             exp = EXAMPLES["present_labels"][str(w)]
             assert pa.timeline_w == exp["timeline_w"], w

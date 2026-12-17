@@ -152,7 +152,7 @@ def _assert_whitespace_case(tmp_path, key: str):
     non_lens_head = v._strip(v.header("KANBAN · grouped", "1 tasks", 118,
                                       chip=(ws["raw"], "sky"))).rstrip()
     assert non_lens_head == ws["non_lens_head"]
-    assert (not any(ch in non_lens_head for ch in "\n\t\r")) == ws["non_lens_one_line"] is True
+    assert (not any(ch in non_lens_head for ch in "\n\t\r")) == ws["non_lens_head_one_line"] is True
     assert v.fit(ws["flat"], 14).rstrip() == ws["fitted"]
 
 
@@ -588,7 +588,7 @@ def test_TC_6047_deck_lanes_order_names_and_reports_folder(tmp_path):
     assert v.present_name("Portal Acme", TODAY) == ph["file_view12"]
     assert v.present_name(None, TODAY) == ph["file_view3"]
     folder = Path(lens.path).parent / "reports"
-    rel = "/".join(folder.relative_to(tmp_path).parts)
+    rel = "/".join(folder.relative_to(tmp_path / "t6047").parts)
     deck = EXAMPLES["deck"]
     assert rel == deck["reports_folder_relative"]
     assert (folder == Path(built["paths"]["dev"]).parent / "reports") == \
