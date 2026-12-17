@@ -257,9 +257,9 @@ en Windows y el push. No he hecho push.</p>"""
         + fig(c5 + "lens-gantt-acme-194x29.png", "<b>incT4.</b> La misma lente en el gantt: cada proyecto lleva "
               "<code>▌</code> en el color de su tablero.")
         + fig(c5 + "lens-present-view3-194x29.png", "<b>incT4.</b> <kbd>R</kbd> presenta la lente (vista 3) con el "
-              "<code>▌</code> de cada proyecto y, abajo, el chip <code># acme</code>. <b>Ojo:</b> en esa línea de abajo, "
-              "«3 boards · 3 projects» sale gris sobre el turquesa del chip y casi no se lee; en el kanban y el gantt sale "
-              "bien. Lo vi al armar esta página y queda en pendientes.")
+              "<code>▌</code> de cada proyecto y, abajo, el chip <code># acme</code>. En esta captura, «3 boards · 3 projects» sale gris sobre "
+              "el turquesa del chip y casi no se lee. <b>Ya está corregido</b> (R-BE-1, con prueba primero); la captura es de "
+              "antes de la corrección.")
         + "<h3>Lote 6</h3>"
         + fig(c6 + "when-strip-live-echo-194x29.png", "<b>incS1.</b> <kbd>d</kbd> sobre «Design system» y <code>fri</code>: "
               "antes de Enter, la tira dice «due of Design system: Dec 10 → Dec 18 (+6 wd) · pushes Build portal pages, QA, "
@@ -341,9 +341,10 @@ pendientes.</p>"""
         "pendientes. El lector propio de la lente no escribe nada: lo comprobé con un archivo corrupto.",
         "<b>El repo es público</b> y los registros de <code>.dev-flow</code> llevan rutas <code>/home/javierg/…</code>, "
         "como los lotes anteriores.",
-        "<b>Dos detalles que vi en las capturas al armar esta página</b> (nadie más los revisó; quedan en pendientes): el "
-        "texto gris sobre turquesa en el chip de la presentación de la lente, y las dos filas vacías que deja la tira al "
-        "cerrarse (tras <kbd>u</kbd> el tablero ya las ocupa).",
+        "<b>Dos defectos que salieron en las capturas ya están corregidos, con prueba primero:</b> el texto gris sobre "
+        "turquesa en el chip de la presentación de la lente (R-BE-1) y las filas vacías que dejaba la tira al cerrarse "
+        "(R-BE-2, nuevo requisito LLR-5652.4; de paso el tablero ya se repinta al agrandar la terminal). Las suites de "
+        "redimensionado y rendimiento pasan (438).",
     ]))
 
     windows = card("Prueba en Windows (10 minutos, después del push de la rama)", ol([
