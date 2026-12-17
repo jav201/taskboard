@@ -797,6 +797,13 @@ async def test_TC_6133_LLR_5659_1_typed_d_w_W_insert_text_no_action(frozen, tmp_
         await pilot.pause()
         strip, inp, echo_widget, mod = _probe(app)
         keys = ("d", "w", "W")
+        from taskboard.keymap import KEYMAP
+        for key in keys:
+            rows = [row for row in KEYMAP
+                    if key in [part.strip() for part in row.keys.split(",")]]
+            assert len(rows) == 1, (key, [row.action for row in rows])
+            assert app.check_action(rows[0].action, ()) is False, (
+                f"main-screen action {rows[0].action!r} stays allowed for {key!r}")
         for key in keys:
             await pilot.press(key)
             await pilot.pause()
