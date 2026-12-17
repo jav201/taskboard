@@ -453,12 +453,14 @@ below as the decisions record); the commission was approved by the owner on 2026
     `tab` to the Save button then `enter` on the same field yields the same payload; 2/2.
   - *NC:* filter out non-ASCII characters from the field → `diseño` is lost: RED. (TC-5927)
 - **LLR-5607.3 — Ubiquitous.** The system shall keep the shipped `p` (new project), `P` (projects
-  list) and `e` (edit project) keys unchanged and bind no new key for tags.
+  list) and `e` (edit project) keys unchanged and bind no key for tags other than incT3's tag
+  picker (`tag_lens`, I-T3-2). *(R-E4-1: amended at integration — the key list itself is not
+  pinned, because sibling increments add keys.)*
   - Threshold: the keymap has `p` → `add_project`, `P` → `manage_projects`, and `ProjectPicker`'s
-    `e` → `edit`; no keymap entry or label mentions tags; pressing `p` opens `ProjectModal` and
+    `e` → `edit`; no keymap entry's action names tags except `tag_lens`; pressing `p` opens `ProjectModal` and
     `P` then `e` opens `ProjectModal`; 3/3.
-  - *NC:* add a `t` or `#` tags binding to the keymap → the keymap differs and the rows count
-    changes: RED. (TC-5928)
+  - *NC:* add a `t` binding whose action edits tags (for example `tags_edit`) → a keymap entry's
+    action names tags other than `tag_lens`: RED. (TC-5928)
 - **LLR-5607.4 — State.** While the project form is open, the system shall move focus with `tab`
   through Name, Tags and the remaining fields in order.
   - Threshold: after `p`, the first three `tab` presses focus `#f-name`, then `#f-tags`, then
@@ -476,8 +478,8 @@ below as the decisions record); the commission was approved by the owner on 2026
   else: the kanban, gantt, lanes, presentation, report and keymap render byte-identically to the
   same board without tags.
   - Threshold: rendered kanban, gantt and presentation frames of the three-board fixture with
-    project tags, and of the same fixture with every `tags` key removed, are equal; the keymap's
-    key list is unchanged; 2/2.
+    project tags, and of the same fixture with every `tags` key removed, are equal, for each of the
+    kanban, the gantt and the presentation; 3/3. *(R-E4-1: the keymap clause moved to LLR-5607.3.)*
   - *NC:* paint a `#tag` on a kanban band → the frame differs: RED. (TC-5929)
 - **LLR-5608.2 — State.** While the project form is open, the system shall keep its `.modal-grid`
   cell geometry and 62-column box unchanged, placing the `Tags` label and `#f-tags` outside

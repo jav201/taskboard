@@ -13,7 +13,6 @@ failure, never a module-level import error).
 from __future__ import annotations
 
 import copy
-import hashlib
 import importlib
 import json
 from datetime import date
@@ -31,12 +30,6 @@ _EXAMPLES_PATH = (_REPO / ".dev-flow" / "2026-12-17-batch-01" / "incT1"
                   / "examples" / "examples.json")
 EXAMPLES = json.loads(_EXAMPLES_PATH.read_text(encoding="utf-8"))
 
-# The shipped keymap's key list, recorded from the base tree (no entry or label
-# mentions tags; p → add_project, P → manage_projects).  A new tag binding or a
-# remapped key changes this digest.
-KEYMAP_DIGEST = "e2af660793d5f57fa72c7365560e8ea65210b0295a83b2e9ce71ff9fae5ae347"
-
-
 def _models():
     return importlib.import_module("taskboard.models")
 
@@ -49,12 +42,6 @@ def _need(name):
 
 def _row(value, sample=EXAMPLES) -> dict:
     return sample[value] if isinstance(value, str) else value
-
-
-def _keymap_digest() -> str:
-    items = [(k.keys, k.action, k.label, k.show, k.bar, k.group, k.views)
-             for k in keymap.KEYMAP]
-    return hashlib.sha256(json.dumps(items, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def _write_raw_board(path: Path, projects: list[dict], tasks: list[dict] | None = None):
@@ -343,11 +330,9 @@ def test_TC_5928_keymap_keeps_p_P_and_binds_no_tags_key():
         for part in key.split(","):
             bound[part.strip()] = action
     assert bound.get("e") == "edit"
+    # R-E4-1: incT1 binds no tags key; the only tags action is incT3's picker (I-T3-2).
     for k in keys:
-        text = " ".join(str(getattr(k, field, "")) for field in
-                        ("keys", "action", "label", "show")).lower()
-        assert "tag" not in text, k
-    assert _keymap_digest() == KEYMAP_DIGEST
+        assert "tag" not in k.action.lower() or k.action == "tag_lens", k
 
 
 @pytest.mark.parametrize("mode, render", [
@@ -376,4 +361,3 @@ def test_TC_5929_tags_draw_nowhere_else(tmp_path, mode, render):
     with_frame = render(with_board)
     without_frame = render(without_board)
     assert _frame_sig(with_frame) == _frame_sig(without_frame)
-    assert _keymap_digest() == KEYMAP_DIGEST

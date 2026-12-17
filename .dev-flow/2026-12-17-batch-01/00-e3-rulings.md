@@ -65,3 +65,19 @@ twice.
     `d`, `w` and `W` are allowed on an open-board row, and refused on another board's row.
     `a` is refused in a lens.
   - This is an integration item at the second merge, with its own TC.
+
+## R-E4-1 (integration of incT1 with incT2) — the keymap is not pinned by a scope guard
+
+TC-5928 and TC-5929 asserted a digest of the whole base keymap ("the key list is unchanged").
+incT2 adds `K`/`J` legitimately, and incT3 adds `#` → `tag_lens` (I-T3-2), so the digest fails on
+the integrated batch.
+
+The requirements over-specified incT1's scope, and the conductor amended them:
+- **LLR-5607.3:** no key whose action names tags, except incT3's `tag_lens`.
+- **LLR-5608.1:** the frames with tags equal the frames without tags. The keymap clause moved to
+  LLR-5607.3.
+
+What changed in the tests:
+- The digest assertions and their helper are removed.
+- The precise check, that no tags action other than `tag_lens` exists, replaces them.
+- The frame-equality assertions are unchanged.
