@@ -15,3 +15,7 @@ An increment may PROPOSE a change here in its E1/E2 output; it never changes an 
 - Puts one outcome on the status line (with ` · u undo` when `undo`), replacing the previous one;
   refusals and warnings never use it (they stay on `notify`). Until incS3 lands, incS1/incS2 call
   `notify` exactly where they would call `say_outcome` (one seat, so incS3 swaps one call).
+
+## Amendments after E1 (00-e1-rulings.md)
+- I-S1-1 + R-E1-2: `strip.STRIP_MAX_CHARS = 200` and one `clean_line` (controls removed, CR/LF/CRLF
+  → space) shared by every strip kind.

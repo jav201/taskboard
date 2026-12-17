@@ -1,0 +1,673 @@
+{
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "strip_max_chars": 2000,
+ "placeholder": "Call the printer fri",
+ "empty_echo": "a title, then a date word if wanted",
+ "empty_refusal": "Nothing added: the line has no title.",
+ "key_hint": "↵ add   ⇥ form   esc close",
+ "task_defaults": {
+  "project_id": null,
+  "phase": "Backlog",
+  "priority": "normal",
+  "start_date": null,
+  "notes": "",
+  "urls": [],
+  "images": [],
+  "archived": false,
+  "pinned": false,
+  "blocked": false,
+  "milestone": false,
+  "show_in_present": true
+ },
+ "trailing_word": {
+  "fri": {
+   "due": "2026-12-18",
+   "due_label": "Dec 18"
+  },
+  "mon": {
+   "due": "2026-12-14",
+   "due_label": "Dec 14"
+  },
+  "today": {
+   "due": "2026-12-11",
+   "due_label": "Dec 11"
+  },
+  "tomorrow": {
+   "due": "2026-12-12",
+   "due_label": "Dec 12"
+  },
+  "+3d": {
+   "due": "2026-12-14",
+   "due_label": "Dec 14"
+  },
+  "+2w": {
+   "due": "2026-12-25",
+   "due_label": "Dec 25"
+  },
+  "eom": {
+   "due": "2026-12-31",
+   "due_label": "Dec 31"
+  },
+  "2026-12-18": {
+   "due": "2026-12-18",
+   "due_label": "Dec 18"
+  },
+  "2027-01-05": {
+   "due": "2027-01-05",
+   "due_label": "Jan 5"
+  }
+ },
+ "date_label": {
+  "2026-12-12": "Dec 12",
+  "2026-12-14": "Dec 14",
+  "2026-12-18": "Dec 18",
+  "2026-12-25": "Dec 25",
+  "2026-12-31": "Dec 31",
+  "2027-01-05": "Jan 5"
+ },
+ "cases": {
+  "Call the printer": {
+   "raw": "Call the printer",
+   "cleaned": "Call the printer",
+   "title": "Call the printer",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer",
+   "ok": true,
+   "outcome": "Added Call the printer",
+   "prefill_due": ""
+  },
+  "Call   the  printer": {
+   "raw": "Call   the  printer",
+   "cleaned": "Call the printer",
+   "title": "Call the printer",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer",
+   "ok": true,
+   "outcome": "Added Call the printer",
+   "prefill_due": ""
+  },
+  "Call the printer fri": {
+   "raw": "Call the printer fri",
+   "cleaned": "Call the printer fri",
+   "title": "Call the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo": "new task Call the printer · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 18",
+   "prefill_due": "2026-12-18"
+  },
+  "Call the printer mon": {
+   "raw": "Call the printer mon",
+   "cleaned": "Call the printer mon",
+   "title": "Call the printer",
+   "due": "2026-12-14",
+   "due_label": "Dec 14",
+   "echo": "new task Call the printer · due Dec 14",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 14",
+   "prefill_due": "2026-12-14"
+  },
+  "Call the printer tomorrow": {
+   "raw": "Call the printer tomorrow",
+   "cleaned": "Call the printer tomorrow",
+   "title": "Call the printer",
+   "due": "2026-12-12",
+   "due_label": "Dec 12",
+   "echo": "new task Call the printer · due Dec 12",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 12",
+   "prefill_due": "2026-12-12"
+  },
+  "Call the printer +3d": {
+   "raw": "Call the printer +3d",
+   "cleaned": "Call the printer +3d",
+   "title": "Call the printer",
+   "due": "2026-12-14",
+   "due_label": "Dec 14",
+   "echo": "new task Call the printer · due Dec 14",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 14",
+   "prefill_due": "2026-12-14"
+  },
+  "Call the printer +2w": {
+   "raw": "Call the printer +2w",
+   "cleaned": "Call the printer +2w",
+   "title": "Call the printer",
+   "due": "2026-12-25",
+   "due_label": "Dec 25",
+   "echo": "new task Call the printer · due Dec 25",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 25",
+   "prefill_due": "2026-12-25"
+  },
+  "Call the printer eom": {
+   "raw": "Call the printer eom",
+   "cleaned": "Call the printer eom",
+   "title": "Call the printer",
+   "due": "2026-12-31",
+   "due_label": "Dec 31",
+   "echo": "new task Call the printer · due Dec 31",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 31",
+   "prefill_due": "2026-12-31"
+  },
+  "Call the printer 2027-01-05": {
+   "raw": "Call the printer 2027-01-05",
+   "cleaned": "Call the printer 2027-01-05",
+   "title": "Call the printer",
+   "due": "2027-01-05",
+   "due_label": "Jan 5",
+   "echo": "new task Call the printer · due Jan 5",
+   "ok": true,
+   "outcome": "Added Call the printer · due Jan 5",
+   "prefill_due": "2027-01-05"
+  },
+  "Call the printer ASAP": {
+   "raw": "Call the printer ASAP",
+   "cleaned": "Call the printer ASAP",
+   "title": "Call the printer ASAP",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer ASAP",
+   "ok": true,
+   "outcome": "Added Call the printer ASAP",
+   "prefill_due": ""
+  },
+  "Call the printer 5": {
+   "raw": "Call the printer 5",
+   "cleaned": "Call the printer 5",
+   "title": "Call the printer 5",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer 5",
+   "ok": true,
+   "outcome": "Added Call the printer 5",
+   "prefill_due": ""
+  },
+  "Call the printer 3d": {
+   "raw": "Call the printer 3d",
+   "cleaned": "Call the printer 3d",
+   "title": "Call the printer 3d",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer 3d",
+   "ok": true,
+   "outcome": "Added Call the printer 3d",
+   "prefill_due": ""
+  },
+  "Call the printer jan 11": {
+   "raw": "Call the printer jan 11",
+   "cleaned": "Call the printer jan 11",
+   "title": "Call the printer jan 11",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer jan 11",
+   "ok": true,
+   "outcome": "Added Call the printer jan 11",
+   "prefill_due": ""
+  },
+  "fri": {
+   "raw": "fri",
+   "cleaned": "fri",
+   "title": "fri",
+   "due": null,
+   "due_label": null,
+   "echo": "new task fri",
+   "ok": true,
+   "outcome": "Added fri",
+   "prefill_due": ""
+  },
+  "2026-12-18": {
+   "raw": "2026-12-18",
+   "cleaned": "2026-12-18",
+   "title": "2026-12-18",
+   "due": null,
+   "due_label": null,
+   "echo": "new task 2026-12-18",
+   "ok": true,
+   "outcome": "Added 2026-12-18",
+   "prefill_due": ""
+  },
+  "+3d": {
+   "raw": "+3d",
+   "cleaned": "+3d",
+   "title": "+3d",
+   "due": null,
+   "due_label": null,
+   "echo": "new task +3d",
+   "ok": true,
+   "outcome": "Added +3d",
+   "prefill_due": ""
+  },
+  "fri call the printer": {
+   "raw": "fri call the printer",
+   "cleaned": "fri call the printer",
+   "title": "fri call the printer",
+   "due": null,
+   "due_label": null,
+   "echo": "new task fri call the printer",
+   "ok": true,
+   "outcome": "Added fri call the printer",
+   "prefill_due": ""
+  },
+  "Call fri the printer": {
+   "raw": "Call fri the printer",
+   "cleaned": "Call fri the printer",
+   "title": "Call fri the printer",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call fri the printer",
+   "ok": true,
+   "outcome": "Added Call fri the printer",
+   "prefill_due": ""
+  },
+  "Llamar a Lucía": {
+   "raw": "Llamar a Lucía",
+   "cleaned": "Llamar a Lucía",
+   "title": "Llamar a Lucía",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Llamar a Lucía",
+   "ok": true,
+   "outcome": "Added Llamar a Lucía",
+   "prefill_due": ""
+  },
+  "Comprar 🎂": {
+   "raw": "Comprar 🎂",
+   "cleaned": "Comprar 🎂",
+   "title": "Comprar 🎂",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Comprar 🎂",
+   "ok": true,
+   "outcome": "Added Comprar 🎂",
+   "prefill_due": ""
+  },
+  "Llamar a Lucía mañana": {
+   "raw": "Llamar a Lucía mañana",
+   "cleaned": "Llamar a Lucía mañana",
+   "title": "Llamar a Lucía mañana",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Llamar a Lucía mañana",
+   "ok": true,
+   "outcome": "Added Llamar a Lucía mañana",
+   "prefill_due": ""
+  },
+  "aba": {
+   "raw": "aba",
+   "cleaned": "aba",
+   "title": "aba",
+   "due": null,
+   "due_label": null,
+   "echo": "new task aba",
+   "ok": true,
+   "outcome": "Added aba",
+   "prefill_due": ""
+  }
+ },
+ "date_only": {
+  "fri": {
+   "raw": "fri",
+   "cleaned": "fri",
+   "title": "fri",
+   "due": null,
+   "due_label": null,
+   "echo": "new task fri",
+   "ok": true,
+   "outcome": "Added fri",
+   "prefill_due": ""
+  },
+  "2026-12-18": {
+   "raw": "2026-12-18",
+   "cleaned": "2026-12-18",
+   "title": "2026-12-18",
+   "due": null,
+   "due_label": null,
+   "echo": "new task 2026-12-18",
+   "ok": true,
+   "outcome": "Added 2026-12-18",
+   "prefill_due": ""
+  },
+  "+3d": {
+   "raw": "+3d",
+   "cleaned": "+3d",
+   "title": "+3d",
+   "due": null,
+   "due_label": null,
+   "echo": "new task +3d",
+   "ok": true,
+   "outcome": "Added +3d",
+   "prefill_due": ""
+  }
+ },
+ "size_words": {
+  "Call the printer 5": {
+   "raw": "Call the printer 5",
+   "cleaned": "Call the printer 5",
+   "title": "Call the printer 5",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer 5",
+   "ok": true,
+   "outcome": "Added Call the printer 5",
+   "prefill_due": ""
+  },
+  "Call the printer 3d": {
+   "raw": "Call the printer 3d",
+   "cleaned": "Call the printer 3d",
+   "title": "Call the printer 3d",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer 3d",
+   "ok": true,
+   "outcome": "Added Call the printer 3d",
+   "prefill_due": ""
+  }
+ },
+ "not_trailing": {
+  "fri call the printer": {
+   "raw": "fri call the printer",
+   "cleaned": "fri call the printer",
+   "title": "fri call the printer",
+   "due": null,
+   "due_label": null,
+   "echo": "new task fri call the printer",
+   "ok": true,
+   "outcome": "Added fri call the printer",
+   "prefill_due": ""
+  },
+  "Call fri the printer": {
+   "raw": "Call fri the printer",
+   "cleaned": "Call fri the printer",
+   "title": "Call fri the printer",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call fri the printer",
+   "ok": true,
+   "outcome": "Added Call fri the printer",
+   "prefill_due": ""
+  }
+ },
+ "multiword_date": {
+  "Call the printer jan 11": {
+   "raw": "Call the printer jan 11",
+   "cleaned": "Call the printer jan 11",
+   "title": "Call the printer jan 11",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer jan 11",
+   "ok": true,
+   "outcome": "Added Call the printer jan 11",
+   "prefill_due": ""
+  }
+ },
+ "unicode": {
+  "Llamar a Lucía": {
+   "raw": "Llamar a Lucía",
+   "cleaned": "Llamar a Lucía",
+   "title": "Llamar a Lucía",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Llamar a Lucía",
+   "ok": true,
+   "outcome": "Added Llamar a Lucía",
+   "prefill_due": ""
+  },
+  "Comprar 🎂": {
+   "raw": "Comprar 🎂",
+   "cleaned": "Comprar 🎂",
+   "title": "Comprar 🎂",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Comprar 🎂",
+   "ok": true,
+   "outcome": "Added Comprar 🎂",
+   "prefill_due": ""
+  },
+  "Llamar a Lucía mañana": {
+   "raw": "Llamar a Lucía mañana",
+   "cleaned": "Llamar a Lucía mañana",
+   "title": "Llamar a Lucía mañana",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Llamar a Lucía mañana",
+   "ok": true,
+   "outcome": "Added Llamar a Lucía mañana",
+   "prefill_due": ""
+  }
+ },
+ "hostile": {
+  "control": {
+   "raw": "Call\u0007 the printer fri",
+   "cleaned": "Call the printer fri",
+   "title": "Call the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo": "new task Call the printer · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 18",
+   "prefill_due": "2026-12-18",
+   "raw_codepoints": [
+    67,
+    97,
+    108,
+    108,
+    7,
+    32,
+    116,
+    104,
+    101,
+    32,
+    112,
+    114,
+    105,
+    110,
+    116,
+    101,
+    114,
+    32,
+    102,
+    114,
+    105
+   ]
+  },
+  "control_esc": {
+   "raw": "Call\u001b the printer fri",
+   "cleaned": "Call the printer fri",
+   "title": "Call the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo": "new task Call the printer · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 18",
+   "prefill_due": "2026-12-18",
+   "raw_codepoints": [
+    67,
+    97,
+    108,
+    108,
+    27,
+    32,
+    116,
+    104,
+    101,
+    32,
+    112,
+    114,
+    105,
+    110,
+    116,
+    101,
+    114,
+    32,
+    102,
+    114,
+    105
+   ]
+  },
+  "crlf": {
+   "raw": "Call the printer fri\r\nsecond line",
+   "cleaned": "Call the printer fri",
+   "title": "Call the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo": "new task Call the printer · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 18",
+   "prefill_due": "2026-12-18"
+  },
+  "lf": {
+   "raw": "Call the printer fri\nsecond line",
+   "cleaned": "Call the printer fri",
+   "title": "Call the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo": "new task Call the printer · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 18",
+   "prefill_due": "2026-12-18"
+  },
+  "first_line_empty": {
+   "raw": "\r\nCall the printer",
+   "cleaned": "",
+   "title": "",
+   "due": null,
+   "due_label": null,
+   "echo": "a title, then a date word if wanted",
+   "ok": false,
+   "outcome": null,
+   "prefill_due": ""
+  },
+  "tab": {
+   "raw": "Call\tthe printer fri",
+   "cleaned": "Call the printer fri",
+   "title": "Call the printer",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo": "new task Call the printer · due Dec 18",
+   "ok": true,
+   "outcome": "Added Call the printer · due Dec 18",
+   "prefill_due": "2026-12-18"
+  }
+ },
+ "size": {
+  "keep_1999": {
+   "raw_len": 1999,
+   "cleaned_len": 1999,
+   "title_len": 1995,
+   "title_head": "aaaaaaaaaaaa",
+   "title_tail": "aaaaaaaaaaaa",
+   "due": "2026-12-18",
+   "due_label": "Dec 18",
+   "echo_len": 2017,
+   "echo_ok": true,
+   "echo_has_due": true
+  },
+  "cut_2004": {
+   "raw_len": 2004,
+   "cleaned_len": 2000,
+   "title_len": 2000,
+   "title_head": "aaaaaaaaaaaa",
+   "title_tail": "aaaaaaaaaaaa",
+   "due": null,
+   "due_label": null,
+   "echo_len": 2009,
+   "echo_ok": true,
+   "echo_has_due": false
+  },
+  "paste_10000": {
+   "raw_len": 10000,
+   "cleaned_len": 2000,
+   "title_len": 2000,
+   "title_head": "bbbbbbbbbbbb",
+   "title_tail": "bbbbbbbbbbbb",
+   "due": null,
+   "due_label": null,
+   "echo_len": 2009,
+   "echo_ok": true,
+   "echo_has_due": false
+  }
+ },
+ "out_of_range": {
+  "Call the printer +9999d": {
+   "raw": "Call the printer +9999d",
+   "cleaned": "Call the printer +9999d",
+   "title": "Call the printer +9999d",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer +9999d",
+   "ok": true,
+   "outcome": "Added Call the printer +9999d",
+   "prefill_due": ""
+  },
+  "Call the printer 2049-01-01": {
+   "raw": "Call the printer 2049-01-01",
+   "cleaned": "Call the printer 2049-01-01",
+   "title": "Call the printer 2049-01-01",
+   "due": null,
+   "due_label": null,
+   "echo": "new task Call the printer 2049-01-01",
+   "ok": true,
+   "outcome": "Added Call the printer 2049-01-01",
+   "prefill_due": ""
+  }
+ },
+ "prefill": {
+  "Call the printer fri": {
+   "title": "Call the printer",
+   "due_field": "2026-12-18"
+  },
+  "Call the printer": {
+   "title": "Call the printer",
+   "due_field": ""
+  },
+  "fri": {
+   "title": "fri",
+   "due_field": ""
+  },
+  "": {
+   "title": "",
+   "due_field": ""
+  }
+ },
+ "empty": {
+  "blank": {
+   "raw": "",
+   "cleaned": "",
+   "title": "",
+   "due": null,
+   "due_label": null,
+   "echo": "a title, then a date word if wanted",
+   "ok": false,
+   "outcome": null,
+   "prefill_due": ""
+  },
+  "spaces": {
+   "raw": "   ",
+   "cleaned": "",
+   "title": "",
+   "due": null,
+   "due_label": null,
+   "echo": "a title, then a date word if wanted",
+   "ok": false,
+   "outcome": null,
+   "prefill_due": ""
+  },
+  "controls_only": {
+   "raw": "\u0007\u001b",
+   "cleaned": "",
+   "title": "",
+   "due": null,
+   "due_label": null,
+   "echo": "a title, then a date word if wanted",
+   "ok": false,
+   "outcome": null,
+   "prefill_due": ""
+  }
+ }
+}
