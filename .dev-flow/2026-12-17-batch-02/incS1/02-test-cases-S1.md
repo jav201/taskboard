@@ -129,3 +129,16 @@ requirement. Expected values come from `.dev-flow/2026-12-17-batch-02/incS1/exam
 | LLR-5659.5/1 | `board bytes` | `test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip` | full |
 | LLR-5659.5/2 | `board bytes` | `test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip` | full |
 | LLR-5659.5/3 | `board bytes` | `test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip` | full |
+| HLR-1103/1 | `echo.direct_due_today.plan` | `test_TC_6120_LLR_5655_2_enter_direct_today_due_and_start` | full |
+| HLR-1103/2 | `toasts.clear_due` | `test_TC_6121_LLR_5655_3_enter_clear_due_and_start` | full |
+| HLR-1103/3 | `AT-1103` | `test_AT_1103_undo_names_the_single_task` | full |
+| HLR-5015/1 | `echo.due_fri.text` | `test_TC_6115_LLR_5654_3_ends_clause` | full |
+| HLR-5015/2 | `echo.due_clear.text` | `test_TC_6115_LLR_5654_3_ends_clause` | full |
+| HLR-5015/3 | `AT-5014` | `test_AT_5014_the_toast_through_keys` | full |
+| HLR-5122/1 | `week.week_later.moved` | `test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade` | full |
+| HLR-5122/2 | `AT-5121` | `test_AT_5121_the_keys_move_by_working_days` | full |
+| HLR-604/1 | `echo.due_fri.moved` | `test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start` | full |
+| HLR-604/2 | `week.week_later.moved` | `test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade` | full |
+| HLR-604/3 | `week.week_earlier.moved` | `test_TC_6125_LLR_5656_2_W_moves_earlier_through_cascade` | full |
+| LLR-604.2/1 | `toasts.due_fri_118` | `test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start` | full |
+| LLR-604.2/2 | `week.week_later.toast_118` | `test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade` | full |
