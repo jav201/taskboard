@@ -680,7 +680,9 @@ async def test_AT_5608_keys_geometry_and_typed_input(frozen, size):
         for k in keymap.KEYMAP:
             text = " ".join(str(getattr(k, f, "")) for f in
                             ("keys", "action", "label", "show")).lower()
-            assert "tag" not in text, k
+            # R-E4-1: incT1 binds no tags key; the only tags action is incT3's
+            # tag picker (LLR-5607.3, I-T3-2).
+            assert "tag" not in text or k.action == "tag_lens", k
 
 
 # =========================================================================== #

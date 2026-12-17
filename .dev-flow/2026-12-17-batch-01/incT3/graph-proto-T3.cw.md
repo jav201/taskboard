@@ -38,15 +38,25 @@ examples: (TC-6012) Operación's file missing → its row contribution is skippe
 examples: (TC-6013) Comercial's file unreadable → skipped and the label is `unreadable` (`Comercial: file unreadable`)
 
 sources
-req: HLR-5622, HLR-5628, HLR-5629, LLR-5622.1, LLR-5628.1, LLR-5629.1, LLR-5629.2, LLR-5629.4
+req: HLR-5622, HLR-5628, HLR-5629, LLR-5622.1, LLR-5622.6, LLR-5628.1, LLR-5629.1, LLR-5629.2, LLR-5629.4
 in: TaskboardApp app
 out: list[tuple] sources
-func: NEW: returns `(entry_id, name, colour, board | None, state)` per active board in composition order (open board first, its real object; other boards in registry order); other boards are read at each call from the registry path verbatim, never resolved/rewritten, with `OSError`/`PermissionError`/non-object/too-deep caught as `missing`/`unreadable`, and nothing written or created beside them
+func: NEW: returns `(entry_id, name, colour, board | None, state)` per active board in composition order (open board first, its real object; other boards in registry order); an unlisted open board (`board_id` None) is prepended first as `(None, boards.name_for(path), "pink", app.board, "")`; other boards are read at each call from the registry path verbatim, never resolved/rewritten, through the read-only module-level seam `_read_board_path(path)` (never `Board.load`/`peek_board`; no quarantine/save), with missing files mapped to state `"missing"` and `OSError`/`PermissionError`/JSON/type/non-object/too-deep mapped to `"unreadable"`, and nothing written or created beside them
 module: taskboard/lens.py
 examples: (TC-5987) app open on Operación, registry dev com ops → source order `ops`, `dev`, `com` (matches `lenses.acme_open_ops.boards`), ops board the app's own object
+examples: (TC-6024) unlisted open board → sources starts `(None, "unlisted", "pink", app.board, "")`, then the listed entry by its registry id
 examples: (TC-6015) active entry path `G:\boards\ops\board.json` → reader receives exactly `G:\boards\ops\board.json`; path `g:\Boards\ops\..\ops\board.json` is passed as stored
 examples: (TC-6012) Operación file removed → source state `missing`, label `missing`, no file written beside it
 examples: (TC-6013) Comercial invalid JSON, JSON array, too-deep or `PermissionError` → source state `unreadable`, label `unreadable`, no file added in Comercial's folder and no crash
+
+_read_board_path
+req: HLR-5629, LLR-5629.2, LLR-5629.4
+in: str path
+out: Board board
+func: NEW: module-level read-only loader seam; receives the registry path string verbatim (no resolve/rewrite), reads with `read_text` + `json.loads` and parses a clean Board without `Board.load`/`peek_board` (no quarantine, no save, no file created beside it); raises `FileNotFoundError` for a missing file and another exception (`OSError`/`PermissionError`/JSON/type error/`RecursionError`) when unreadable; injectable at layer 0
+module: taskboard/lens.py
+examples: (TC-6015) spy injected at `_read_board_path` sees exactly `G:\\boards\\ops\\board.json` and `g:\\Boards\\ops\\..\\ops\\board.json`
+examples: (TC-6013) injected `PermissionError` and nesting failure yield source state `"unreadable"`, no crash and no file beside the board
 
 LensBoard
 req: HLR-5622, HLR-5625, LLR-5622.2, LLR-5625.2, LLR-5625.3
@@ -83,10 +93,10 @@ module: taskboard/lens.py
 examples: (TC-6017) acme lens on Desarrollo, own row edited and `save_atomic` called → DEV's file holds the edit and no `<entry id>:` id; COM and OPS folders gain no entry
 
 compose
-req: HLR-5622, HLR-5623, HLR-5628, LLR-5622.1, LLR-5622.2, LLR-5622.3, LLR-5622.4, LLR-5622.5, LLR-5623.1, LLR-5623.2, LLR-5628.2
-in: list[tuple] sources; str open_board_id; str? tag
+req: HLR-5622, HLR-5623, HLR-5628, LLR-5622.1, LLR-5622.2, LLR-5622.3, LLR-5622.4, LLR-5622.5, LLR-5622.6, LLR-5623.1, LLR-5623.2, LLR-5628.2
+in: list[tuple] sources; str? open_board_id; str? tag
 out: LensBoard lens
-func: NEW: composes the lens from readable sources' unarchived projects carrying `tag` (all unarchived for `None`) in composition order preserving each board's project and task order; open board's projects/tasks are the same objects, others copies with ids `<entry id>:<original id>`; copied task `project_id`/`depends_on` remapped; tasks without a project excluded; a copied task in its board's last phase takes the open board's last phase; merged phases map each board's last phase to the open board's last and insert other unknown names immediately before it; lens label computed from contributing boards and projects
+func: NEW: composes the lens from readable sources' unarchived projects carrying `tag` (all unarchived for `None`) in composition order preserving each board's project and task order; entry id None is the unlisted open board (own objects, unprefixed ids, Origin.board_id None); the open board's projects/tasks are the same objects, others copies with ids `<entry id>:<original id>`; copied task `project_id`/`depends_on` remapped; tasks without a project excluded; a copied task in its board's last phase takes the open board's last phase; merged phases map each board's last phase to the open board's last and insert other unknown names immediately before it; lens label computed from contributing boards and projects
 module: taskboard/lens.py
 examples: (TC-5987) open Desarrollo tag `acme` → project_ids `lenses.acme.project_ids` (`p-portal`, `com:c-acme`, `ops:o-acme`), task_ids `lenses.acme.task_ids` (11 tasks), boards `dev`, `com`, `ops`; open Operación → `lenses.acme_open_ops.project_ids` (`o-acme`, `dev:p-portal`, `com:c-acme`)
 examples: (TC-5988) acme lens on Desarrollo → `p-portal` and `t-sso` are DEV's objects (`is`), `com:c-acme` and `com:t-renov` are not COM's objects
@@ -95,6 +105,7 @@ examples: (TC-5990) `*` lens → `lenses.every.task_count` `23`, ids omit `t-inb
 examples: (TC-5992) open phases `Backlog, Next, Doing, Review, Done` with others `Backlog, Doing, Shipped` and `Idea, Doing, Done` → phases `phase_merge.merged` (`Backlog`, `Next`, `Doing`, `Review`, `Idea`, `Done`); `Shipped` task `ship:t-shipped` reads `Done` (`phase_merge.task_phases.shipped`), `ship:t-doing` stays `Doing`; equal fixture lists stay `lenses.acme.phases`
 examples: (TC-6008) COM's `c-q1` gains `acme` before `↵` → lens projects `freshness.after_tag_acme.lens_projects` (4) and label `freshness.after_tag_acme.lens_label` (`# acme · 3 boards · 4 projects`)
 examples: (TC-5991) acme lens, own `t-sso` edited to `p-app` and saved → recompose from the held `_lens_sources` snapshot gives task_ids `recompose.after_task_ids` (removed `recompose.removed` `t-sso`), selection `recompose.selection` (`t-carga`), label `recompose.label`; foreign files unchanged
+examples: (TC-6024) unlisted open board `unlisted` with one `acme` project and one listed foreign board → project_ids `unlisted.project_ids`, task_ids `unlisted.task_ids`, label `unlisted.label`, origin open `board_id` None and foreign `board_id` `listed`
 
 origin
 req: HLR-5625, LLR-5625.1
@@ -465,12 +476,14 @@ examples: (TC-6001) acme lens with search `sso` and focus `p-portal`: first `esc
 examples: (TC-6002) lens leave restores DEV and previous selection `t-sso`; no file written
 
 TaskboardApp.action_details
-req: HLR-5626, LLR-5626.1
+req: HLR-5626, LLR-5626.1, LLR-5626.5
 in: TaskboardApp self
 out: None
-func: CHANGED: `↵` on a foreign row leaves the lens and calls the shipped `open_on_board(origin.board_id, origin.original_id)` with the task selected there; `↵` on an own row keeps the shipped details behaviour on the open board
+func: CHANGED: `↵` on a foreign row checks the target board is readable before leaving the lens; if its file is missing or unreadable keep the lens, board, label and selection and notify the exact missing/unreadable label (`<name>: file missing` / `<name>: file unreadable`, markup off); else leave the lens and call the shipped `open_on_board(origin.board_id, origin.original_id)` with the task selected there (a failed switch rollback restores the lens state and label); `↵` on an own row keeps the shipped details behaviour on the open board
 module: taskboard/app.py
 examples: (TC-6000) acme lens on DEV, cursor `ops:t-mesa`, `↵` → lens off (no lens label), `board_id` `jump.board_id` (`ops`), `selected_task_id` `jump.task_id` (`t-mesa`); on `com:t-renov` → `board_id` `com`, `selected_task_id` `t-renov`
+examples: (TC-6025) target board removed/unreadable after compose and `↵` → lens still on with `lenses.acme.label` and selection unchanged, notice `jump_failure.missing` / `jump_failure.unreadable`
+examples: (TC-6024) unlisted open board lens, foreign row `↵` → opens the listed board (registry id `listed`) and selects `unlisted.jump.task_id`
 examples: (AT-5624) own row `t-sso`, `↵` → shipped details view, lens kept
 
 TaskboardApp.action_view
@@ -672,6 +685,7 @@ when: a lens is on and the selected row is on another board
 > LLR-5622.3 → compose
 > LLR-5622.4 → compose
 > LLR-5622.5 → TaskboardApp.recompose_lens, compose, TaskboardApp.action_phase_move, TaskboardApp.action_prio_cycle, TaskboardApp.action_milestone_toggle, TaskboardApp.action_toggle_blocked, TaskboardApp.action_due_bump, TaskboardApp.action_cascade_mode, TaskboardApp.action_pin_toggle, TaskboardApp.action_project_pin_toggle, TaskboardApp.action_edit, TaskboardApp.action_delete, TaskboardApp.action_archive, TaskboardApp.action_undo
+> LLR-5622.6 → sources, compose, origin, TaskboardApp.enter_lens, TaskboardApp.action_details
 > LLR-5623.1 → compose, TaskboardApp.enter_lens
 > LLR-5623.2 → lens_label, compose, TaskboardApp.enter_lens, TaskboardApp.recompose_lens, TaskboardApp._label_board, TaskboardApp.refresh_view
 > LLR-5623.3 → TaskboardApp._label_board
@@ -688,6 +702,7 @@ when: a lens is on and the selected row is on another board
 > LLR-5626.2 → TaskboardApp.action_focus_exit
 > LLR-5626.3 → TaskboardApp.leave_lens, TaskboardApp.action_focus_exit, TaskboardApp.__init__, TaskboardApp.refresh_view, TaskboardApp._select_first
 > LLR-5626.4 → TaskboardApp.__init__, TaskboardApp.enter_lens, TaskboardApp.leave_lens, TaskboardApp.switch_board
+> LLR-5626.5 → TaskboardApp.action_details, TaskboardApp.switch_board, TaskboardApp.leave_lens
 > LLR-5627.1 → KEYMAP, TaskboardApp.check_action
 > LLR-5627.2 → MarksManager.BINDINGS
 > LLR-5627.3 → TagPicker, TagPicker.BINDINGS
@@ -701,5 +716,5 @@ when: a lens is on and the selected row is on another board
 > LLR-5629.1 → tag_notices, tag_rows, sources, TagPicker, TaskboardApp.action_tag_lens
 > LLR-5629.2 → tag_notices, tag_rows, sources, TagPicker, TaskboardApp.action_tag_lens, TaskboardApp.enter_lens
 > LLR-5629.3 → tag_rows, TagPicker
-> LLR-5629.4 → sources
+> LLR-5629.4 → sources, _read_board_path
 > LLR-5629.5 → TagPicker, TaskboardApp._foreign_refusal, TaskboardApp._board_wide_refusal

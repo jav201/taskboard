@@ -8,7 +8,9 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5603, HLR-5621..5629, LLR-5621.n..5629.n, AT-5621..5629, TC-5981..6023.
+> - Ids: US-5603, HLR-5621..5629, LLR-5621.n..5629.n, AT-5621..5629, TC-5981..6025.
+>   (E4 addenda E3-T3-16 and E3-T3-19 add LLR-5622.6/TC-6024 and LLR-5626.5/TC-6025;
+>   E3-T3-17 pins the safe-reader seam `lens._read_board_path(path)`.)
 > - Base: `dc9f7ed` (the snapshot). Slice line numbers verified on this tree.
 > - Every computed count, picker row, lens label, phase list, origin, refusal text, message and
 >   freshness count is read from `incT3/examples/examples.json`, produced by
@@ -76,9 +78,25 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 **Definitions.**
 - *Active board*: an entry of `registry.active()`; the open board is the one the app holds,
   even when it is unlisted (`--open`, `board_id` None, display name `boards.name_for(path)`).
-  *Readable* means the file can be read and parses to a JSON object; *unreadable* covers a
+- *Readable* means the file can be read and parses to a JSON object; *unreadable* covers a
   read error (`OSError`, including `PermissionError`) and a value that is not a JSON object or
   cannot be represented (nesting past the recursion limit).
+- *Source state*: the `state` field of a `sources` tuple is `""` for a readable board,
+  `"missing"` when its file does not exist and `"unreadable"` for any read/parse error or a
+  value that is not a JSON object. `tag_notices(sources)` builds `<name>: file missing` /
+  `<name>: file unreadable` for those two states in composition order.
+- *Safe reader*: `lens._read_board_path(path)` is the module-level read-only loader seam. It
+  receives the registry path string verbatim (never resolved or rewritten), reads and parses the
+  file without `Board.load`/`peek_board` (no quarantine, no save, no file created beside it),
+  and raises `FileNotFoundError` for a missing file or another exception (`OSError`,
+  `PermissionError`, JSON/type error, `RecursionError`) when the value cannot be read as a JSON
+  object. `sources` calls it for every non-open active board and maps `FileNotFoundError` to
+  state `"missing"` and every other failure to state `"unreadable"`.
+- *Unlisted open board*: when the open board is not in the registry (`board_id` None, `--open`),
+  `sources` prepends it first as `(None, boards.name_for(path), "pink", app.board, "")`;
+  `compose` treats entry id None as the open board (real objects, unprefixed ids), `origin`
+  reports `board_id` None for its rows, the lens label counts it once, and foreign rows still
+  carry their registry entry id.
 - *Composition order*: the open board first, then the other active boards in registry order.
 - *Tag*: a tag as `models.project_tags(project)` (I-T1-1) returns it; `<tag>` is that string.
   A project carries a tag when that tuple holds it. A board's unarchived projects are
@@ -405,6 +423,20 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
     stay byte-identical; 3/3.
   - *NC:* do not compose the lens again after the save → `t-sso` is still in the lens and the
     selection stays on the removed row: RED. (TC-5991)
+- **LLR-5622.6 — State.** While the open board is unlisted (`--open`, `board_id` None), the
+  system shall prepend it first to the sources with entry id None, display name
+  `boards.name_for(path)` and colour `pink`, compose it as the open board with its real objects
+  and unprefixed ids, count it once in the lens label and its boards, report its origin with
+  `board_id` None, and keep foreign rows jumping by their registry entry id.
+  - Threshold: an unlisted open board `unlisted` with one `acme` project and one listed foreign
+    board with one `acme` project: `sources` starts with `(None, "unlisted", "pink", app.board,
+    "")`; `compose` gives `unlisted.project_ids`, `unlisted.task_ids` and `unlisted.label`
+    (`# acme · 2 boards · 2 projects`); `origin` gives `unlisted.origins.open` (`board_id` None,
+    own true, original_id `p-u`) and `unlisted.origins.foreign` (`board_id` `listed`, own false,
+    original_id `p-l`); `↵` on the foreign row jumps to the listed board and task
+    `unlisted.jump.task_id`; 5/5.
+  - *NC:* drop the unlisted board from `sources` or prefix its ids with `None:` → the lens is
+    empty or the open ids read `None:p-u`: RED. (TC-6024)
 
 ### 4.3 Phases and the lens label (HLR-5623)
 
@@ -600,6 +632,21 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
     to DEV with `t-sso` (1/1); 2/2.
   - *NC:* overwrite `_lens_prev_selection` on re-entry with the foreign selected id → leaving
     leaves no valid DEV selection: RED. (TC-6022)
+- **LLR-5626.5 — If** `↵` is pressed on another board's row while a lens is on and the target
+  board's file is missing or unreadable at that moment (or its switch rolls back on a failed
+  link migration), **then the system shall keep the lens, its board, label and selection as
+  they were and show a notice with the exact missing/unreadable label (`<name>: file missing`
+  or `<name>: file unreadable`) with markup off, writing no file; a rollback restores the lens
+  state and label.**
+  - Threshold: `acme` lens on Desarrollo, cursor `ops:t-mesa`: remove Operación's file and
+    press `↵` → the lens is still on (`lens_tag` `"acme"`, `Board.label`
+    `(lenses.acme.label, "lens")`), `selected_task_id` `ops:t-mesa` unchanged and the notice
+    equals `jump_failure.missing` (`Operación: file missing`); make Operación invalid JSON and
+    press `↵` → the same with `jump_failure.unreadable` (`Operación: file unreadable`); a
+    failing link migration on the target board rolls back to the same lens state and label
+    and writes no other board's file; 3/3.
+  - *NC:* leave the lens before checking the target board → the lens label is lost and the
+    foreign row is gone: RED. (TC-6025)
 
 ### 4.7 Keys `#` and `%` (HLR-5627)
 
@@ -735,11 +782,14 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   write no file beside it, and not crash.**
   - Threshold: fixture with Comercial's file as (a) invalid JSON `{bad`, (b) a JSON array,
     (c) nested beyond the recursion limit, (d) a read raising `PermissionError` (locked file
-    on Windows, `chmod 000` or an injected reader at layer 0 on POSIX): each picker paints the
-    line `unreadable` (`Comercial: file unreadable`), rows skip Comercial, Comercial's folder
-    gains no entry, the app does not crash (4/4); making Comercial unreadable after the picker
-    opened and pressing `↵` opens the lens from the remaining boards and shows the notice
-    `Comercial: file unreadable` (1/1); 5/5.
+    on Windows, `chmod 000` or the injected module-level seam `lens._read_board_path` raising
+    `PermissionError` at layer 0 on POSIX): each picker paints the line `unreadable`
+    (`Comercial: file unreadable`), rows skip Comercial, Comercial's folder gains no entry,
+    the app does not crash (4/4); making Comercial unreadable after the picker opened and
+    pressing `↵` opens the lens from the remaining boards and shows the notice
+    `Comercial: file unreadable` (1/1); 5/5. The default `_read_board_path` is read-only: it
+    never calls `Board.load`/`peek_board`, quarantines nothing and creates no file beside the
+    board (1/1); 6/6.
   - *NC:* let `PermissionError` propagate, or leave the notice strings unformatted so no
     `sources → tag_notices → TagPicker.notices` producer exists → `#` or `↵` raises or shows no
     line: RED. (TC-6013)
@@ -755,9 +805,10 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   registry stores, verbatim — a Windows path on another drive such as
   `G:\boards\ops\board.json` included — without resolving it against the current directory or
   rewriting its drive.
-  - Threshold: layer 0 with an injected reader and an active entry whose path is
-    `G:\boards\ops\board.json`: the reader is called with exactly that string (1/1); an entry
-    whose path is `g:\Boards\ops\..\ops\board.json` is passed as stored (1/1); 2/2.
+  - Threshold: layer 0 with the injected seam `lens._read_board_path(path)` (monkeypatched to
+    a spy returning a Board) and an active entry whose path is `G:\boards\ops\board.json`:
+    the reader is called with exactly that string (1/1); an entry whose path is
+    `g:\Boards\ops\..\ops\board.json` is passed as stored (1/1); 2/2.
   - *NC:* call `Path(path).resolve()` before opening → on POSIX the string gains the current
     directory; on Windows the case/`..` is rewritten: RED. (TC-6015)
 - **LLR-5629.5 — Ubiquitous.** The system shall paint every tag, board name and task title in
@@ -796,8 +847,11 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
   - `com:t-anexo`'s dependency is `com:t-renov`;
   - `#`, `↵` on `* every board` → `lenses.every.project_ids` and `lenses.every.task_ids`
     (23 tasks, no `t-inbox`);
-  - open Operación and repeat `acme` → `lenses.acme_open_ops.project_ids` (open board first).
-  - Covers HLR-5622, LLR-5622.1–.4.
+  - open Operación and repeat `acme` → `lenses.acme_open_ops.project_ids` (open board first);
+  - an unlisted `--open` board with one listed foreign board gives `unlisted.project_ids`,
+    `unlisted.task_ids` and `unlisted.label`, its origin `board_id` None and the foreign row
+    jumping to the listed board by its registry id.
+  - Covers HLR-5622, LLR-5622.1–.6.
 - **AT-5623** — the label and the phases. On the `acme` lens:
   - `Board.label` is `(lenses.acme.label, "lens")`; the kanban and gantt heads at 194 columns
     hold the text naming `# acme`; the `*` and one-project fixtures give
@@ -838,8 +892,11 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
   - leaving restores DEV and the previously selected task (`t-sso`), and after deleting the
     selected own task in the lens leaves the shipped first selection;
   - `#` re-entry from inside a lens keeps the original home board and pre-lens selection;
-    an empty lens has no selection and leaves back to DEV on `t-sso`.
-  - Covers HLR-5626, LLR-5626.1–.4.
+    an empty lens has no selection and leaves back to DEV on `t-sso`;
+  - when the target board's file disappears or becomes unreadable between compose and `↵`,
+    the lens stays with its label/selection and the notice is `jump_failure.missing` or
+    `jump_failure.unreadable` (a failed migration rolls the lens back too).
+  - Covers HLR-5626, LLR-5626.1–.5.
 - **AT-5627** — the keys. On the main screen:
   - `keymap.KEYMAP` holds the `#` and `%` entries exactly; the kanban and gantt bars hold
     `#`; `#` is inert behind home, a modal, the picker or the marks manager;
@@ -881,7 +938,7 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 |---|---|---|---|---|
 | 1 | lens.py | `TagRow` (new) | new: `TagRow(tag, boards: tuple[(name, colour)], projects, open)` (I-T3-1) | LLR-5621.3 |
 | 2 | lens.py | `tag_rows(sources)` (new) | new: rows `* every board` first then tags by code point; unarchived projects; open tasks; boards `(name, colour)` pairs in composition order (I-T3-1) | LLR-5621.3, LLR-5629.1–.3 |
-| 3 | lens.py | `sources(app)` / safe reader (new) | new: active boards in composition order; open board real; other boards read verbatim with `OSError`/`PermissionError`/non-object/deep caught, never writing beside them; returns per-board `state` used by notices | LLR-5622.1, LLR-5628.1, LLR-5629.1, LLR-5629.2, LLR-5629.4 |
+| 3 | lens.py | `sources(app)` / `_read_board_path(path)` (new) | new: active boards in composition order; unlisted open board prepended with entry id None; open board real; other boards read verbatim through the read-only `_read_board_path(path)` seam (`read_text` + `json.loads`, never `Board.load`/`peek_board`, no quarantine/save) with `OSError`/`PermissionError`/JSON/type/non-object/deep caught, never writing beside them; returns per-board `state` used by notices | LLR-5622.1, LLR-5622.6, LLR-5628.1, LLR-5629.1, LLR-5629.2, LLR-5629.4 |
 | 4 | lens.py | `LensBoard` (new) | new: `Board` subclass; `path` is the open board's path; `save`/`save_atomic`/`_serialized` delegate to the open board; own-row list mutations reach it; board-wide mutations never called (keys refused, undo/team/report use the home board) | LLR-5622.2, LLR-5625.2, LLR-5625.3 |
 | 5 | lens.py | `compose(sources, open_board_id, tag)` (new) | new: real own objects, copies with `<entry id>:` ids, project_id/depends_on remap, tasks without project excluded, merged phases (I-T3-1) | LLR-5622.1–.4, LLR-5623.1, LLR-5628.2 |
 | 6 | lens.py | `origin(lens, item)` (new) | new: `Origin` for a lens project/task, None outside (I-T3-1) | LLR-5625.1 |
@@ -912,7 +969,7 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 | 30 | app.py | `TaskboardApp.action_pin_toggle` (`5213`) | foreign guard; own-row save recomposes the lens | LLR-5624.1, LLR-5624.2, LLR-5622.5 |
 | 31 | app.py | `TaskboardApp.action_project_pin_toggle` (`5223`) | foreign guard; own-row save recomposes the lens | LLR-5624.1, LLR-5624.2, LLR-5622.5 |
 | 32 | app.py | `TaskboardApp.action_focus_exit` (`5303`) | lens: clear search, then focus, then leave the lens (I-T3-2) | LLR-5626.2, LLR-5626.3 |
-| 33 | app.py | `TaskboardApp.action_details` (`5363`) | foreign row: leave lens and `open_on_board(origin.board_id, origin.original_id)` | LLR-5626.1 |
+| 33 | app.py | `TaskboardApp.action_details` (`5363`) | foreign row: check the target board is readable before leaving (else keep the lens and show `jump_failure.missing`/`unreadable`), then leave lens and `open_on_board(origin.board_id, origin.original_id)`; a failed switch rollback restores the lens | LLR-5626.1, LLR-5626.5 |
 | 34 | app.py | `TaskboardApp.action_edit` (`5374`) | foreign guard; own row editor reads projects/phases/people/marks/settings from the open board; saved edit routes phase through open board and recomposes the lens | LLR-5624.1–.3, LLR-5622.5 |
 | 35 | app.py | `TaskboardApp.action_delete` (`5489`) | foreign guard before the confirm; own delete removes from the open board and recomposes the lens | LLR-5624.1, LLR-5624.2, LLR-5622.5 |
 | 36 | app.py | `TaskboardApp.action_archive` (`5506`) | foreign guard; own-row save recomposes the lens | LLR-5624.1, LLR-5624.2, LLR-5622.5 |
@@ -944,9 +1001,10 @@ keeps its scrolling/width CSS in `modals.py`'s `DEFAULT_CSS`).
 
 ## 7. Counts
 
-9 HLR (HLR-5621..5629), 43 LLR, 9 AT (AT-5621..5629), 43 TC (TC-5981..6023); 4 source files,
+9 HLR (HLR-5621..5629), 45 LLR, 9 AT (AT-5621..5629), 45 TC (TC-5981..6025); 4 source files,
 51 slice units (one, unit 37, on incT2's base after it lands; unit 16a added for R-E1-5; units
-39–50 added for the E3 corrections).
+39–50 added for the E3 corrections; E4 addenda add LLR-5622.6/TC-6024 and LLR-5626.5/TC-6025
+and pin the `_read_board_path` seam in unit 3).
 
 ## 8. Amended or superseded canon requirements
 

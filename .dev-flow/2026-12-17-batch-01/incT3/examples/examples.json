@@ -926,5 +926,45 @@
  "jump": {
   "board_id": "ops",
   "task_id": "t-mesa"
+ },
+ "unlisted": {
+  "label": "# acme · 2 boards · 2 projects",
+  "label_colour": "lens",
+  "boards": [
+   null,
+   "listed"
+  ],
+  "project_ids": [
+   "p-u",
+   "listed:p-l"
+  ],
+  "task_ids": [
+   "t-u",
+   "listed:t-l"
+  ],
+  "origins": {
+   "open": {
+    "board_id": null,
+    "board_name": "unlisted",
+    "board_colour": "pink",
+    "own": true,
+    "original_id": "p-u"
+   },
+   "foreign": {
+    "board_id": "listed",
+    "board_name": "Listed board",
+    "board_colour": "sky",
+    "own": false,
+    "original_id": "p-l"
+   }
+  },
+  "jump": {
+   "board_id": "listed",
+   "task_id": "t-l"
+  }
+ },
+ "jump_failure": {
+  "missing": "Operación: file missing",
+  "unreadable": "Operación: file unreadable"
  }
 }
