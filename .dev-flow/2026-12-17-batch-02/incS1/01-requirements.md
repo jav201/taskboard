@@ -474,6 +474,19 @@ LLR-5541.x..5546.x).
     each followed by Enter → strip still mounted and focused, board file byte-identical, no
     `Move`/outcome notice; 4/4.
   - *NC:* close the strip or commit on a refused echo → RED. (TC-6123)
+- **LLR-5655.6 — If the board save fails (`OSError`, `PermissionError` included) when Enter
+  commits a strip cascade, direct-set or clear, then the system shall restore the board in
+  memory to its pre-commit dates, leave the undo stack unchanged, show the warning notice
+  `Could not save the board: <reason>` with markup off (title `When`), keep the strip open and
+  focused, and never raise out of the input handler.**
+  - Threshold: direct-set (`today` on the undated task), clear (`none` on the clearable task),
+    single-task cascade (`fri` on the undated task) and multi-task cascade (`fri` on the design
+    task) with `Board.save`/`Board.save_atomic` raising `PermissionError(13, "Permission
+    denied")` → task dates, undo stack and board file bytes are unchanged; the strip remains
+    mounted; a `warning` notice with `markup=False` names the reason; no ` · u undo` outcome
+    appears; 4/4 (TC-6138, TC-6139, TC-6140).
+  - *NC:* drop the rollback on the cascade path → the moved dates stay in memory and the undo
+    entry remains after the failed write: RED. (TC-6140)
 
 ### 4.6 The week shift (HLR-5656)
 
@@ -505,6 +518,19 @@ LLR-5541.x..5546.x).
     byte-identical and add no undo entry; 3/3.
   - *NC:* open the strip or stay silent on an undated task → no warning notice is shown: RED.
     (TC-6126)
+- **LLR-5656.4 — If the selected task is a milestone whose only stored date is a start (due
+  None), then the system shall treat that one date as its due: `w`/`W` move it seven calendar
+  days later/earlier with start equal to due (never a second, different date), a due word
+  resolving to that same date reports `(unchanged)` and Enter keeps the stored fields, and a
+  due word resolving to another date moves the one date with start equal to due.**
+  - Threshold: a milestone with start `2026-12-18` and due None: `w` → `('2026-12-25',
+    '2026-12-25')` and one undo entry; `W` from the original → `('2026-12-11', '2026-12-11')`;
+    `d` + `fri` paints `due of <title>: Dec 18 (unchanged) · ↵ keeps it` and Enter leaves
+    `('2026-12-18', None)`, bytes and undo stack unchanged; `d` + `mon` (Dec 14) commits
+    `('2026-12-14', '2026-12-14')` and one `u` restores `('2026-12-18', None)`; 4/4.
+  - *NC:* keep `plan_move` with `start_delta = due_delta` while due is None → `w` reports
+    `+0 wd` with no move and `d fri` invents a due with start unequal to due: RED.
+    (TC-6177)
 
 ### 4.7 Hostile typed input (HLR-5657)
 
@@ -702,8 +728,9 @@ single-task snapshot restores a clear or a direct set. `views._md` (via `models.
 
 ## 7. Counts
 
-9 HLR (HLR-5651..5659), 37 LLR (LLR-5651.1..5659.5), 9 AT (AT-5651..5659), 37 TC
-(TC-6101..6137; TC-6138..6139 are headroom); 4 source files, 16 slice units.
+9 HLR (HLR-5651..5659), 39 LLR (LLR-5651.1..5659.5 plus LLR-5655.6 and LLR-5656.4), 9 AT
+(AT-5651..5659), 41 TC (TC-6101..6140 and TC-6177; TC-6138..6139 included); 4 source files,
+16 slice units.
 
 ## 8. Windows key delivery (Textual 8.2.8, venv source)
 

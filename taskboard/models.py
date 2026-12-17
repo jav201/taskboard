@@ -2123,11 +2123,13 @@ class Plan:
 
 
 def _cascade_dates(t: Task) -> tuple[date | None, date | None]:
-    """A task's dates for the cascade: a milestone's start IS its due (the shipped
-    invariant), so the milestone always takes the start arm of the measure."""
+    """A task's dates for the cascade: a milestone has ONE date, its due, so a
+    start-only milestone's stored start is read as that due and both planned
+    ends are the one date (LLR-5656.4; never a second, different date)."""
     s, d = parse_iso(t.start_date), parse_iso(t.due_date)
-    if t.milestone and d:
-        s = d
+    if t.milestone:
+        day = d or s
+        return day, day
     return s, d
 
 

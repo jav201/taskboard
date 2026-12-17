@@ -571,6 +571,19 @@ TODAY for every threshold is Friday 2026-12-11 (`examples.json` `today`).
     status line blank and a Toast reads `Nothing to undo.`; 1/1.
   - *NC:* render `Nothing to undo.` through `say_outcome(..., undo=False)` → no Toast is
     posted and the text lands on the status line → RED. (TC-6213)
+- **LLR-5678.4 — If the board save fails (`OSError`, `PermissionError` included) when `u`
+  undoes a single-task, cascade, milestone-conversion, link-migration or template-insert
+  entry, then the system shall restore the board in memory as it was before `u`, re-push the
+  undo entry, leave the selection and status line unchanged, show the warning notice `Could
+  not save the board: <reason>` with markup off (title `When`), and never raise.**
+  - Threshold: single-task (`t` then `u`), cascade (`+` then `u`), milestone conversion
+    (offer then `u`), link migration (start-up migration then `u`) and template insert (`I`,
+    pick, then `u`) with `Board.save`/`Board.save_atomic` raising `PermissionError(13,
+    "Permission denied")` → board fields/dates/tasks, undo stack, selection and status-line
+    text equal their values before `u`; a `warning` notice with `markup=False` names the
+    reason; 5/5.
+  - *NC:* leave the mutation applied in memory or keep the entry consumed → the board or undo
+    stack differs from before `u`: RED. (TC-6220)
 
 ### 4.9 Windows Terminal and no key changes (HLR-5679)
 
@@ -703,8 +716,8 @@ at the narrow width; the own row costs one viewport row at 194×29 (27 → 26, `
 
 ## 7. Counts
 
-9 HLR, 36 LLR, 9 AT, 39 TC (TC-6181..6219); 2 source files (`ribbon.py`, `app.py`), 20 slice
-units; 45 requirements total.
+9 HLR, 37 LLR (36 plus LLR-5678.4), 9 AT, 40 TC (TC-6181..6220); 2 source files (`ribbon.py`,
+`app.py`), 20 slice units; 46 requirements total.
 
 ## Amended or superseded canon requirements
 

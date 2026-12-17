@@ -138,7 +138,13 @@ def echo_due(board, task_or_none, text: str, today: date) -> Echo:
     title = task.title
     stored_start = parse_iso(task.start_date)
     stored_due = parse_iso(task.due_date)
-    old = stored_due if field == "due" else stored_start
+    # a milestone has ONE date, its due: a start-only milestone's stored start
+    # is that due for a date word (LLR-5656.4), so a word for that date is
+    # unchanged instead of inventing a due or reporting a move that never was
+    due_base = stored_due
+    if kind == "date" and field == "due" and task.milestone and stored_due is None:
+        due_base = stored_start
+    old = due_base if field == "due" else stored_start
     old_s = _md(old) if old is not None else "none"
 
     def unchanged(body: str) -> Echo:
@@ -196,7 +202,7 @@ def echo_due(board, task_or_none, text: str, today: date) -> Echo:
         return unchanged(f"{field} of {title}: {_md(when)} (unchanged) · ↵ keeps it")
 
     if field == "due":
-        sd, dd = 0, (when - (stored_due or today)).days
+        sd, dd = 0, (when - (due_base or today)).days
     else:
         sd, dd = (when - (stored_start or today)).days, 0
 

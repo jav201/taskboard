@@ -1105,7 +1105,7 @@
       "a_add": false
      },
      "more": {
-      "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W  ⇥ +5",
+      "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  ⇥ +5",
       "a_key": true,
       "a_add": false
      }
@@ -1133,7 +1133,7 @@
       "a_add": false
      },
      "more": {
-      "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  m  w  W  s +11",
+      "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s +11",
       "a_key": true,
       "a_add": false
      }

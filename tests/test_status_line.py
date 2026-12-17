@@ -1121,6 +1121,155 @@ async def test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line(frozen, tmp_
         assert not any("Undo" in t for t in fx.toast_texts(app))
 
 
+@pytest.mark.milestone_offer
+async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, tmp_path):
+    """TC-6220 (LLR-5678.4): a failed save on any other undo branch restores
+    the board in memory, re-pushes the entry, leaves selection and status line
+    unchanged and warns plain."""
+    from contextlib import contextmanager
+
+    def boom(*_args, **_kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    @contextmanager
+    def fail_saves():
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(Board, "save", boom)
+            mp.setattr(Board, "save_atomic", boom)
+            mp.setattr(models, "write_atomic", boom)
+            yield
+
+    def assert_warning(app):
+        notes = [n for n in app._notifications if n.markup is False]
+        assert any(n.severity == "warning"
+                   and "Could not save the board" in str(n.message)
+                   and "Permission denied" in str(n.message)
+                   for n in notes), [(str(n.title), str(n.message), n.severity)
+                                     for n in app._notifications]
+
+    # single-task entry (pin toggle)
+    b = fx.make_board(tmp_path / "single.json", [Project("Plat", "sky", id="p1")],
+                      [Task("Write the migration guide", "p1", "Doing", id="t1")])
+    app = fx.outcome_app(b)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        await _select(pilot, app, "t1")
+        await pilot.press("t")
+        await pilot.pause()
+        task = app.board.task_by_id("t1")
+        assert task.pinned is True
+        before = [(t.id, t.pinned, t.phase, t.due_date) for t in app.board.tasks]
+        undo_before = list(app._undo_stack)
+        status_before = fx.status_text(app)
+        selected_before = app.selected_task_id
+        app.clear_notifications()
+        with fail_saves():
+            await pilot.press("u")
+            await pilot.pause()
+        assert [(t.id, t.pinned, t.phase, t.due_date) for t in app.board.tasks] == before, \
+            "the failed single-task undo left the mutation in memory"
+        assert len(app._undo_stack) == len(undo_before), \
+            "the failed single-task undo consumed its entry"
+        assert app.selected_task_id == selected_before
+        assert fx.status_text(app) == status_before
+        assert_warning(app)
+
+    # cascade entry
+    b = fx.cascade_board(tmp_path / "cascade.json")
+    app = fx.outcome_app(b)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        await _select(pilot, app, "t1")
+        await pilot.press("+")
+        await pilot.pause()
+        before = [(t.id, t.start_date, t.due_date) for t in app.board.tasks]
+        undo_before = list(app._undo_stack)
+        status_before = fx.status_text(app)
+        selected_before = app.selected_task_id
+        app.clear_notifications()
+        with fail_saves():
+            await pilot.press("u")
+            await pilot.pause()
+        assert [(t.id, t.start_date, t.due_date) for t in app.board.tasks] == before, \
+            "the failed cascade undo left the restored dates in memory"
+        assert len(app._undo_stack) == len(undo_before)
+        assert app.selected_task_id == selected_before
+        assert fx.status_text(app) == status_before
+        assert_warning(app)
+
+    # milestone-conversion entry
+    b = fx.offer_board(tmp_path / "offer" / "board.json")
+    app = fx.outcome_app(b)
+    async with app.run_test(size=(118, 40), notifications=True) as pilot:
+        await _boot(pilot, app)
+        await _settle(pilot)
+        assert type(app.screen).__name__ == "MilestoneOffer"
+        await pilot.press("enter")
+        await pilot.pause()
+        await _settle(pilot)
+        before = [(t.id, t.milestone, t.start_date, t.due_date) for t in app.board.tasks]
+        undo_before = list(app._undo_stack)
+        status_before = fx.status_text(app)
+        selected_before = app.selected_task_id
+        app.clear_notifications()
+        with fail_saves():
+            await pilot.press("u")
+            await pilot.pause()
+        assert [(t.id, t.milestone, t.start_date, t.due_date)
+                for t in app.board.tasks] == before, \
+            "the failed milestone-conversion undo left the restore in memory"
+        assert len(app._undo_stack) == len(undo_before)
+        assert app.selected_task_id == selected_before
+        assert fx.status_text(app) == status_before
+        assert_warning(app)
+
+    # link-migration entry
+    b = fx.legacy_board(tmp_path / "mig" / "board.json")
+    app = fx.outcome_app(b)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        before = [(t.id, list(t.depends_on), t.blocked) for t in app.board.tasks]
+        undo_before = list(app._undo_stack)
+        status_before = fx.status_text(app)
+        selected_before = app.selected_task_id
+        app.clear_notifications()
+        with fail_saves():
+            await pilot.press("u")
+            await pilot.pause()
+        assert [(t.id, list(t.depends_on), t.blocked)
+                for t in app.board.tasks] == before, \
+            "the failed link-migration undo left the restore in memory"
+        assert len(app._undo_stack) == len(undo_before)
+        assert app.selected_task_id == selected_before
+        assert fx.status_text(app) == status_before
+        assert_warning(app)
+
+    # template-insert entry
+    b = fx.template_board(tmp_path / "tpl.json")
+    app = fx.outcome_app(b)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        await _select(pilot, app, "e1")
+        await pilot.press("I")
+        await pilot.pause()
+        await pilot.press("down", "enter")
+        await pilot.pause()
+        before = [(t.id, t.title, t.phase) for t in app.board.tasks]
+        undo_before = list(app._undo_stack)
+        status_before = fx.status_text(app)
+        selected_before = app.selected_task_id
+        app.clear_notifications()
+        with fail_saves():
+            await pilot.press("u")
+            await pilot.pause()
+        assert [(t.id, t.title, t.phase) for t in app.board.tasks] == before, \
+            "the failed template-insert undo removed the tasks in memory"
+        assert len(app._undo_stack) == len(undo_before)
+        assert app.selected_task_id == selected_before
+        assert fx.status_text(app) == status_before
+        assert_warning(app)
+
+
 async def test_TC_6212_LLR_5678_2_cascade_undo_clears_silently(frozen, tmp_path):
     """TC-6212 (LLR-5678.2): pressing `u` after a `+` cascade restores the dates,
     blanks the status line and posts no new toast."""

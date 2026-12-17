@@ -4483,8 +4483,7 @@ class TaskboardApp(App):
         if not isinstance(plan, strip.WhenPlan):
             return False
         if plan.kind == "cascade":
-            self._apply_cascade(task, plan.sd, plan.dd)
-            return True
+            return self._apply_cascade(task, plan.sd, plan.dd)
         snap = self._snapshot(task)          # BEFORE touching the dates (E3-S1-2)
         old_date = parse_iso(plan.old_iso)
         target = parse_iso(plan.target_iso)
@@ -4543,8 +4542,11 @@ class TaskboardApp(App):
             self.notify("A week shift needs a task with dates.", title="Week",
                         severity="warning", markup=False)
             return
-        sd = delta if s is not None else 0
-        dd = delta if d is not None else 0
+        if task.milestone:
+            sd, dd = 0, delta
+        else:
+            sd = delta if s is not None else 0
+            dd = delta if d is not None else 0
         self._apply_cascade(task, sd, dd)
 
     def action_week_later(self) -> None:
@@ -4658,28 +4660,41 @@ class TaskboardApp(App):
         return row
 
     def _apply_cascade(self, task: Task, sd: int, dd: int, *,
-                       mode: str | None = None, say_solo: bool = True) -> None:
+                       mode: str | None = None, say_solo: bool = True) -> bool:
         """The ONE seat for a date move (LLR-604.2): plan against the resolved
         mode, snapshot, apply, push ONE multi-task undo entry, save (atomically
         when the write touches more than one task — D-634) and say it. The bump
         and `m` say every move (say_solo, the default); the EDITOR passes
         say_solo=False — LLR-604.3/D-629: its save stays silent unless the
-        cascade moved others or `flag` added overlaps."""
+        cascade moved others or `flag` added overlaps. A failed board write
+        restores the pre-move dates and undo stack, warns plain and returns
+        False (LLR-5655.6)."""
         plan = plan_move(self.board, task.id, sd, dd,
                          mode or resolve_mode(self.board, task.id), date.today())
         snap = snapshot(self.board, plan)
         apply_plan(self.board, plan)
-        self._undo_stack.append({"cascade": {
+        entry = {"cascade": {
             "task_id": task.id, "sd": sd, "dd": dd, "mode": plan.mode,
             "tasks": [{"task_id": i, "fields": {"start_date": s, "due_date": d}}
-                      for i, (s, d) in snap.items()]}})
-        if len(plan.moved) > 1:
-            self.board.save_atomic()
-        else:
-            self.board.save()
+                      for i, (s, d) in snap.items()]}}
+        self._undo_stack.append(entry)
+        try:
+            if len(plan.moved) > 1:
+                self.board.save_atomic()
+            else:
+                self.board.save()
+        except (OSError, PermissionError) as exc:
+            restore(self.board, snap)
+            if self._undo_stack and self._undo_stack[-1] is entry:
+                self._undo_stack.pop()
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+            return False
         self.refresh_view()
         if say_solo or len(plan.moved) > 1 or plan.new_conflicts:
             self._outcome(self._cascade_toast(task, plan, sd))
+        return True
 
     def action_cascade_mode(self) -> None:
         """`m` — re-apply the last date move under the next mode (LLR-604.4):
@@ -4781,7 +4796,16 @@ class TaskboardApp(App):
         original id; an entry whose task was PURGED since the snapshot (the
         one destructive route undo does not cover) is skipped; an empty or
         fully-stale stack says so through the notification channel and
-        writes nothing."""
+        writes nothing. A failed board write restores the pre-key board in
+        memory, re-pushes the entry and warns plain (LLR-5667.4,
+        LLR-5678.4)."""
+        def fail_save(exc, entry, rollback):
+            self._undo_stack.append(entry)
+            rollback()
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+
         while self._undo_stack:
             entry = self._undo_stack.pop()
             if "created" in entry:
@@ -4793,21 +4817,40 @@ class TaskboardApp(App):
                 task = self.board.task_by_id(tid)
                 if task is None:
                     continue
-                self.board.delete_task(tid)
+                created_task = task
+                idx = self.board.tasks.index(created_task)
+                try:
+                    self.board.delete_task(tid)
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        if self.board.task_by_id(tid) is None:
+                            self.board.tasks.insert(min(idx, len(self.board.tasks)), created_task)
+                    fail_save(exc, entry, rollback)
+                    return
                 if self.selected_task_id == tid:
                     self.selected_task_id = None
                 self.refresh_view()
-                self._outcome(f"Undone — {task.title} left the board.",
+                self._outcome(f"Undone — {created_task.title} left the board.",
                               undo=False, title="Undo")
                 return
             if "milestones" in entry:
                 # the whole conversion is ONE step; the mark stays (D-610)
+                prior = []
                 for one in entry["milestones"]:
                     t = self.board.task_by_id(one["task_id"])
                     if t is not None:
                         for f, v in one["fields"].items():
+                            cur = getattr(t, f)
+                            prior.append((t, f, list(cur) if isinstance(cur, list) else cur))
                             setattr(t, f, v)
-                self.board.save()
+                try:
+                    self.board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        for t, f, v in reversed(prior):
+                            setattr(t, f, list(v) if isinstance(v, list) else v)
+                    fail_save(exc, entry, rollback)
+                    return
                 self.refresh_view()
                 self.say_outcome("Milestone conversion undone — the tasks are back as they were",
                                  undo=False)
@@ -4815,12 +4858,22 @@ class TaskboardApp(App):
             if "migration" in entry:
                 # the whole link migration is ONE step; the mark stays, so it
                 # never runs again on its own (D-517)
+                prior = []
                 for one in entry["migration"]:
                     t = self.board.task_by_id(one["task_id"])
                     if t is not None:
                         for f, v in one["fields"].items():
+                            cur = getattr(t, f)
+                            prior.append((t, f, list(cur) if f == "depends_on" else cur))
                             setattr(t, f, list(v) if f == "depends_on" else v)
-                self.board.save()
+                try:
+                    self.board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        for t, f, v in reversed(prior):
+                            setattr(t, f, list(v) if f == "depends_on" else v)
+                    fail_save(exc, entry, rollback)
+                    return
                 self.refresh_view()
                 self.say_outcome("Links migration undone — the old links now read as waits.",
                                  undo=False)
@@ -4830,13 +4883,23 @@ class TaskboardApp(App):
                 # together (LLR-604.2; a task purged since is skipped, the
                 # shipped stale-entry rule)
                 cas = entry["cascade"]
-                restore(self.board, {one["task_id"]: (one["fields"]["start_date"],
-                                                      one["fields"]["due_date"])
-                                     for one in cas["tasks"]})
-                if len(cas["tasks"]) > 1:
-                    self.board.save_atomic()
-                else:
-                    self.board.save()
+                snap = {one["task_id"]: (one["fields"]["start_date"],
+                                         one["fields"]["due_date"])
+                        for one in cas["tasks"]}
+                current = {}
+                for tid in snap:
+                    t = self.board.task_by_id(tid)
+                    if t is not None:
+                        current[tid] = (t.start_date, t.due_date)
+                restore(self.board, snap)
+                try:
+                    if len(cas["tasks"]) > 1:
+                        self.board.save_atomic()
+                    else:
+                        self.board.save()
+                except (OSError, PermissionError) as exc:
+                    fail_save(exc, entry, lambda: restore(self.board, current))
+                    return
                 self.refresh_view()
                 self._clear_outcome()
                 return
@@ -4844,15 +4907,26 @@ class TaskboardApp(App):
                 # one insert is ONE step — every created task goes together
                 # (the milestones pattern, applied to removal)
                 n = len(entry["templates"])
+                before_tasks = list(self.board.tasks)
+                before_selected = self.selected_task_id
                 self.board.tasks = [t for t in self.board.tasks
                                     if t.id not in entry["templates"]]
                 self.selected_task_id = None
-                self.board.save()
+                try:
+                    self.board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        self.board.tasks = before_tasks
+                        self.selected_task_id = before_selected
+                    fail_save(exc, entry, rollback)
+                    return
                 self.refresh_view()
                 self.say_outcome(f"Template insert undone — {n} task"
                                  f"{'s' if n != 1 else ''} removed", undo=False)
                 return
             task = self.board.task_by_id(entry["task_id"])
+            before_tasks = list(self.board.tasks)
+            prior_fields = []
             if task is None:
                 gone = entry.get("task")
                 if gone is None:
@@ -4862,11 +4936,23 @@ class TaskboardApp(App):
                 task = gone
             else:
                 for f, v in entry["fields"].items():
+                    cur = getattr(task, f)
+                    prior_fields.append((task, f, list(cur) if f == "depends_on" else cur))
                     setattr(task, f, v)
-            self.say_outcome(f"Undone — {task.title} is back as it was.", undo=False)
-            self.board.save()
+            try:
+                self.board.save()
+            except (OSError, PermissionError) as exc:
+                def rollback():
+                    if prior_fields:
+                        for t, f, v in reversed(prior_fields):
+                            setattr(t, f, list(v) if f == "depends_on" else v)
+                    else:
+                        self.board.tasks = before_tasks
+                fail_save(exc, entry, rollback)
+                return
             self.selected_task_id = task.id
             self.refresh_view()
+            self.say_outcome(f"Undone — {task.title} is back as it was.", undo=False)
             return
         self._clear_outcome()
         self.notify("Nothing to undo.", title="Undo", severity="information", markup=False)
@@ -5584,9 +5670,21 @@ class TaskboardApp(App):
         plan = echo.plan
         task = Task(title=plan.title, project_id=plan.project_id,
                     phase=plan.phase, due_date=plan.due_date)
+        before_tasks = list(self.board.tasks)
+        try:
+            self.board.add_task(task)
+        except (OSError, PermissionError) as exc:
+            self.board.tasks = before_tasks
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+            try:
+                self.screen.set_focus(widget.when_input, scroll_visible=False)
+            except Exception:
+                widget.when_input.focus()
+            return
         self._undo_stack.append(
             {"created": {"task_id": task.id, "title": task.title}})
-        self.board.add_task(task)
         self.selected_task_id = task.id
         self._close_add_strip()
         self.refresh_view()
