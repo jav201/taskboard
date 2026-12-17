@@ -166,3 +166,33 @@ Cases for the amended canon ids the requirement file names (trace_check CASE row
 | LLR-605.3/1 | `outcomes.milestones_converted` | `test_TC_6209_LLR_5677_5_migration_and_offer_outcomes` | full |
 | LLR-605.3/2 | `outcomes.undo_milestones` | `test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line` | full |
 | LLR-701.3/1 | `outcomes.cascade_band.118.line`, `outcomes.cascade_band.80.line` | `test_TC_6218_LLR_5677_1_cascade_band_rung_at_118_and_80` | full |
+| LLR-202.2/1 | `colors.outcome`, `colors.suffix` | `test_TC_6184_LLR_5671_4_ink_suffix_mut_no_reserved_hue` | full |
+| LLR-206.1/1 | `outcomes.phase_kept` | `test_AT_206_a_finished_task_says_it_keeps_its_row` | full |
+| LLR-206.1/2 | `outcomes.phase_kept` | `test_TC_208_only_the_move_that_finishes_notifies` | full |
+| LLR-310.1/1 | `outcomes.phase_counted` | `test_TC_6206_LLR_5677_2_phase_done_outcomes` | full |
+| HLR-602/1 | `outcomes.phase_kept`, `outcomes.phase_reached` | `test_TC_6206_LLR_5677_2_phase_done_outcomes` | full |
+| LLR-604.2/1 | `outcomes.cascade.line` | `test_TC_6205_LLR_5677_1_cascade_outcome_on_status_line` | full |
+| LLR-604.2/2 | `outcomes.cascade_band.118.line`, `outcomes.cascade_band.80.line` | `test_TC_6218_LLR_5677_1_cascade_band_rung_at_118_and_80` | full |
+| HLR-605/1 | `outcomes.milestones_converted` | `test_TC_6209_LLR_5677_5_migration_and_offer_outcomes` | full |
+| HLR-605/2 | `outcomes.undo_milestones` | `test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line` | full |
+| LLR-1103.1/1 | `outcomes.undo_single` | `test_AT_1103_undo_names_the_single_task` | full |
+| LLR-5015.3/1 | `outcomes.cascade.line` | `test_TC_6205_LLR_5677_1_cascade_outcome_on_status_line` | full |
+| LLR-5015.5/1 | `long.lines.80` | `test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width` | full |
+| LLR-5015.5/2 | `long_no_undo.lines.80` | `test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width` | full |
+| HLR-2202/1 | `short.lines.118` | `test_TC_6191_LLR_5673_2_board_switch_clears_outcome` | full |
+| HLR-2202/2 | `short.lines.118` | `test_TC_6217_LLR_5673_2_failed_switch_restores_outcome` | full |
+| LLR-5655.1/1 | incS1 `toasts.due_fri_118` | `test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start` | full |
+| LLR-5655.1/2 | incS1 `toasts.start_fri_118` | `test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start` | full |
+| LLR-5655.2/1 | incS1 `toasts.direct_due_today` | `test_TC_6120_LLR_5655_2_enter_direct_today_due_and_start` | full |
+| LLR-5655.3/1 | incS1 `toasts.clear_due` | `test_TC_6121_LLR_5655_3_enter_clear_due_and_start` | full |
+| LLR-5656.1/1 | incS1 `week.week_later.toast_118` | `test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade` | full |
+| LLR-5656.2/1 | incS1 `week.week_earlier.toast_118` | `test_TC_6125_LLR_5656_2_W_moves_earlier_through_cascade` | full |
+| LLR-5656.3/1 | incS1 `week.refusal` | `test_TC_6126_LLR_5656_3_week_refusal_warns_and_writes_nothing` | full |
+| LLR-202.1/1 | `keybar.primary`, `keybar.more` | `test_TC_6214_LLR_5679_1_no_key_changes_and_bindings` | full |
+| LLR-5651.1/1 | incS1 `keymap.delete_row` | `test_TC_6101_LLR_5651_1_delete_row_has_no_d_alias` | full |
+| LLR-5651.2/1 | incS1 `keymap.d_w_W_rows` | `test_TC_6102_LLR_5651_2_d_w_W_rows_and_bar_scope` | full |
+| LLR-401.2/1 | `markup.text` | `test_TC_405_a_markup_off_notify_shows_the_raw_text` | full |
+| LLR-5513.7/1 | `TC_5755` | `test_TC_5755_the_toast_text` | full |
+| LLR-4405.7/1 | `TC_4547` | `test_TC_4547_nothing_to_undo` | full |
+| LLR-4405.15/1 | `TC_4555` | `test_TC_4555_a_successful_undo_says_so` | full |
+| LLR-5514.8/1 | `TC_5768` | `test_TC_5768_undo_when_the_task_is_gone` | full |

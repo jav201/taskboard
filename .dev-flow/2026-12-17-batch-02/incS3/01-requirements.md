@@ -64,6 +64,10 @@ Shared interfaces: `.dev-flow/2026-12-17-batch-02/interfaces.md` (I-S3-1 pinned)
   are the only source files (the 3-row statusbar height is set from `app.py`'s inline CSS,
   loaded after `CSS_PATH` by Textual 8.2.8).
 
+Merged-tree note: the working tree this increment ships on also carries the earlier increments'
+source files `taskboard/strip.py` (incS1/incS2) and `taskboard/modals.py` (incS2); incS3 does
+not change either file (the trace_check SLICE boundary is the batch base `0b09a31`).
+
 **Definitions.**
 - *Status line*: the one-row `StatusLine(id="statusline")` widget between the ribbon clock
   row and the key bar row inside `#statusbar`.
