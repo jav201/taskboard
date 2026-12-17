@@ -335,9 +335,9 @@ async def test_TC_5956_undo_restores_archived_places(tmp_path):
         await _press(pilot, "K")
         assert ids(app.board) == ex["orders"]["app_up"]
         await _press(pilot, "u")
-        assert ids(app.board) == ex["undo"]["one_undo"]
+        assert ids(app.board) == ex["undo"]["initial"]
         assert archived_positions(app.board) == ex["archived_places"]["before"]
-        assert ids(Board.load(board.path)) == ex["undo"]["one_undo"]
+        assert ids(Board.load(board.path)) == ex["undo"]["initial"]
 
     pair = make_archived_pair(tmp_path)
     app2 = _app(pair.path)

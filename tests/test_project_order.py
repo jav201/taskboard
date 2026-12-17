@@ -244,7 +244,7 @@ def test_TC_5964_the_readme_documents_both_seat_spellings():
     assert any(f"`{ex_up}`" in ln for ln in table_rows), ex_up
     assert any(f"`{ex_down}`" in ln for ln in table_rows), ex_down
     # and the kanban prose describes the project-order move
-    kanban = text.split("## Kanban", 1)[1].split("\n## ", 1)[0]
+    kanban = text.split("\n## Kanban\n", 1)[1].split("\n## ", 1)[0]
     assert re.search(r"project", kanban, re.I) and "K" in kanban and "J" in kanban
 
 
