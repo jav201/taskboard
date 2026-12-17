@@ -170,6 +170,8 @@ async def test_a_new_task_gets_the_same_room(tmp_path):
     async with app.run_test(size=(80, 24)) as pilot:
         await pilot.pause()
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         for _ in range(3):
             await pilot.pause()
         scr = app.screen
@@ -354,6 +356,8 @@ async def test_an_empty_note_previews_as_nothing(tmp_path):
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
         await pilot.press("a")
+        await pilot.pause()
+        await pilot.press("tab")
         for _ in range(3):
             await pilot.pause()
         assert _preview_segments(app) == []

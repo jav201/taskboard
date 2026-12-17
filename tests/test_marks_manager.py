@@ -412,7 +412,7 @@ async def test_TC_2606_hash_over_a_modal_does_nothing(home):
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "a")
+        await _press(pilot, "a", "tab")
         assert isinstance(app.screen, modals.TaskModal)
         await _press(pilot, "number_sign", "d", "1")
         assert isinstance(app.screen, modals.TaskModal)

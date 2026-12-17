@@ -79,7 +79,9 @@ async def _open_task(pilot, app) -> None:
     await pilot.pause()
     await pilot.press("a")
     await pilot.pause()
-    assert isinstance(app.screen, TaskModal), "`a` did not open the task dialog"
+    await pilot.press("tab")
+    await pilot.pause()
+    assert isinstance(app.screen, TaskModal), "`a`, `⇥` did not open the task dialog"
 
 
 async def _type(pilot, text: str) -> None:
