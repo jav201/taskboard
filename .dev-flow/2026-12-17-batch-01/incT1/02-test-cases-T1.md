@@ -141,6 +141,39 @@ seam is an assertion failure, never an import error).
 | AT-5607/1 | messages.* / hostile.controls | test_AT_5607_refusals_in_place | full |
 | AT-5608/1 | normalization[21] / project_box_width / project_key_line | test_AT_5608_keys_geometry_and_typed_input | full |
 
+## Amended canon requirements — rows for the amended clause
+
+The canon requirements this increment amends (its "Amended or superseded canon
+requirements" table): HLR-404, LLR-404.1 and LLR-2102.1. Each row maps an
+amended clause to the existing test(s) that verify it.
+
+| requirement | example id | test name | full or partial |
+|---|---|---|---|
+| HLR-404/1 | normalization[0] + normalization[5] (team.json new project tags) | test_TC_5913_team_json_new_project_takes_normalised_tags | full |
+| HLR-404/2 | hostile.not_list[2] (team.json hostile tags) | test_TC_5933_team_json_hostile_tags_new_project_no_raise | full |
+| HLR-404/3 | team.json existing project keeps old tags | test_TC_5932_team_json_existing_project_keeps_its_tags | full |
+| HLR-404/4 | team.json project tags through the app | test_AT_5604_team_json_project_tags | full |
+| HLR-404/5 | ARMS shipped synced-field matrix | test_TC_413_a_synced_field_passes_the_loading_rule | full |
+| LLR-404.1/1 | hostile.not_list[0..4] | test_TC_5908_non_list_stored_tags_read_empty | full |
+| LLR-404.1/2 | hostile.non_strings + hostile.nested | test_TC_5909_non_strings_and_nested_lists_are_ignored | full |
+| LLR-404.1/3 | hostile.controls | test_TC_5910_controls_removed_from_stored_tags | full |
+| LLR-404.1/4 | hostile.huge | test_TC_5911_overlong_stored_entry_ignored_not_truncated | full |
+| LLR-404.1/5 | hostile.thousands | test_TC_5912_thousands_of_stored_entries_read_totally | full |
+| LLR-404.1/6 | hostile.non_strings + stored[0] (team.json via from_dict) | test_TC_5913_team_json_new_project_takes_normalised_tags | full |
+| LLR-404.1/7 | team.json existing project keeps old tags | test_TC_5932_team_json_existing_project_keeps_its_tags | full |
+| LLR-404.1/8 | hostile.not_list[2] (team.json hostile tags) | test_TC_5933_team_json_hostile_tags_new_project_no_raise | full |
+| LLR-404.1/9 | shipped synced-field matrix (rest of loading rule unchanged) | test_TC_413_a_synced_field_passes_the_loading_rule | full |
+| LLR-404.1/10 | absent keys are not applied | test_TC_413_absent_keys_are_not_applied | full |
+| LLR-404.1/11 | new synced project is Project.from_dict | test_TC_413_new_projects_and_duplicate_ids | full |
+| LLR-2102.1/1 | stored_shape.without_tags (tags key dropped when empty; round-trip bytes) | test_TC_5901_stored_shape_and_round_trip | full |
+| LLR-2102.1/2 | project_tags.empty_field_with_legacy_extra | test_TC_5902_project_tags_is_the_one_reader | full |
+| LLR-2102.1/3 | show_in_present raw matrix | test_TC_2102_show_in_present_is_false_only_for_the_json_false | full |
+| LLR-2102.1/4 | present_rank raw matrix | test_TC_2102_present_rank_is_kept_only_as_an_integer | full |
+| LLR-2102.1/5 | show_in_present/present_rank written only off defaults | test_TC_2102_the_keys_are_written_only_off_their_default | full |
+| LLR-2102.1/6 | PRES-V3 oracle board keeps its bytes | test_TC_2102_the_oracle_board_keeps_its_bytes | full |
+| LLR-2102.1/7 | presentation order | test_TC_2102_the_presentation_order | full |
+| LLR-2102.1/8 | team pull does not curate presentation | test_TC_2102_a_team_pull_never_curates_this_presentation | full |
+
 ## Notes on how the tests reach the behaviour
 
 - Layer 0 in `tests/test_project_tags.py` calls `normalise_tag_entry`, `normalise_tags`,

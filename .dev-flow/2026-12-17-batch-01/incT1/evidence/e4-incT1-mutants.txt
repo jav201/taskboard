@@ -1,0 +1,219 @@
+mutant-run: 44 mutants from the planned E1 negative controls
+
+HLR-5601_NC_always-write-empty-tags: KILLED (exit 1) target -k test_TC_5901
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5901_stored_shape_and_round_trip
+    1 failed, 22 deselected in 0.48s
+
+HLR-5602_NC_keep-typed-case: KILLED (exit 1) target -k test_TC_5903
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5903_entry_case_nfc_leading_hash_and_controls
+    1 failed, 22 deselected in 0.22s
+
+HLR-5603_NC_reader-raises-on-non-list: KILLED (exit 1) target -k test_TC_5908
+    FAILED tests/test_project_tags.py::test_TC_5908_non_list_stored_tags_read_empty[True]
+    FAILED tests/test_project_tags.py::test_TC_5908_non_list_stored_tags_read_empty[None]
+    5 failed, 18 deselected in 0.46s
+
+HLR-5604_NC_count-archived-in-use: KILLED (exit 1) target -k test_TC_5915
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5915_in_use_label_and_none - A...
+    1 failed, 39 deselected in 0.93s
+
+HLR-5605_NC_append-tags: KILLED (exit 1) target -k test_TC_5920
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5920_edit_replaces_tags_and_clearing_removes_the_key
+    1 failed, 39 deselected in 0.96s
+
+HLR-5606_NC_drop-invalid-and-dismiss: KILLED (exit 1) target -k test_TC_5922
+    FAILED tests/test_project_tags_app.py::test_TC_5922_invalid_entry_is_refused_in_place[25chars]
+    FAILED tests/test_project_tags_app.py::test_TC_5922_invalid_entry_is_refused_in_place[100kchars]
+    3 failed, 37 deselected in 2.58s
+
+HLR-5607_NC_remap-p-key: KILLED (exit 1) target -k test_TC_5926
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5926_shipped_keys_p_P_e_alt_s_and_escape
+    1 failed, 39 deselected in 0.47s
+
+HLR-5608_NC_tags-inside-modal-grid: KILLED (exit 1) target -k TC_5930 or TC_5931
+    FAILED tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[118x30]
+    FAILED tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[80x24]
+    2 failed, 1 passed, 37 deselected in 2.60s
+
+LLR-5601.1_NC_always-write-empty-tags: KILLED (exit 1) target -k test_TC_5901
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5901_stored_shape_and_round_trip
+    1 failed, 22 deselected in 0.26s
+
+LLR-5601.2_NC_resurrect-legacy-extra-tags: KILLED (exit 1) target -k test_TC_5902
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5902_project_tags_is_the_one_reader
+    1 failed, 22 deselected in 0.23s
+
+LLR-5602.1_NC_keep-case: KILLED (exit 1) target -k test_TC_5903
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5903_entry_case_nfc_leading_hash_and_controls
+    1 failed, 22 deselected in 0.22s
+
+LLR-5602.2_NC_split-commas-only: KILLED (exit 1) target -k test_TC_5904
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5904_entries_split_on_commas_and_whitespace
+    1 failed, 22 deselected in 0.23s
+
+LLR-5602.3_NC_allow-leading-hyphen: KILLED (exit 1) target -k test_TC_5905
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5905_tag_characters_and_length_bounds
+    1 failed, 22 deselected in 0.22s
+
+LLR-5602.4_NC_keep-last-occurrence: KILLED (exit 1) target -k test_TC_5906
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5906_duplicates_keep_first_and_order
+    1 failed, 22 deselected in 0.23s
+
+LLR-5602.5_NC_keep-every-entry: KILLED (exit 1) target -k test_TC_5907
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5907_at_most_eight_tags - Assertio...
+    1 failed, 22 deselected in 0.22s
+
+LLR-5603.1_NC_iterate-non-list-as-list: KILLED (exit 1) target -k test_TC_5908
+    FAILED tests/test_project_tags.py::test_TC_5908_non_list_stored_tags_read_empty[True]
+    FAILED tests/test_project_tags.py::test_TC_5908_non_list_stored_tags_read_empty[None]
+    5 failed, 18 deselected in 0.40s
+
+LLR-5603.2_NC_flatten-nested-list: KILLED (exit 1) target -k test_TC_5909
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5909_non_strings_and_nested_lists_are_ignored
+    1 failed, 22 deselected in 0.23s
+
+LLR-5603.3_NC_keep-control-in-stored-tag: SURVIVED (exit 0) target -k test_TC_5910
+    .                                                                        [100%]
+    1 passed, 22 deselected in 0.20s
+
+LLR-5603.4_NC_truncate-overlong: KILLED (exit 1) target -k test_TC_5911
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5911_overlong_stored_entry_ignored_not_truncated
+    1 failed, 22 deselected in 0.23s
+
+LLR-5603.5_NC_no-cap-thousands: KILLED (exit 1) target -k test_TC_5912
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5912_thousands_of_stored_entries_read_totally
+    1 failed, 22 deselected in 0.25s
+
+LLR-5603.6_NC_team-sync-copies-tags-raw: KILLED (exit 1) target -k test_TC_5913
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5913_team_json_new_project_takes_normalised_tags
+    1 failed, 22 deselected in 0.22s
+
+LLR-5603.7_NC_sync-overwrites-existing-tags: KILLED (exit 1) target -k test_TC_5932
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5932_team_json_existing_project_keeps_its_tags
+    1 failed, 22 deselected in 0.22s
+
+LLR-5603.8_NC_reader-raises-on-hostile-sync: KILLED (exit 1) target -k test_TC_5933
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5933_team_json_hostile_tags_new_project_no_raise
+    1 failed, 22 deselected in 0.23s
+
+LLR-5604.1_NC_prefill-raw-stored-strings: KILLED (exit 1) target -k test_TC_5914
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5914_tags_field_prefill_and_placeholder
+    1 failed, 39 deselected in 0.77s
+
+LLR-5604.2_NC_count-archived-projects: KILLED (exit 1) target -k test_TC_5915
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5915_in_use_label_and_none - A...
+    1 failed, 39 deselected in 0.84s
+
+LLR-5604.3_NC_sidecar-in-peeked-folder: KILLED (exit 1) target -k test_TC_5916
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5916_archived_excluded_one_read_and_nothing_written
+    1 failed, 1 passed, 38 deselected in 1.59s
+
+LLR-5604.4_NC_board-load-without-catch: KILLED (exit 1) target -k test_TC_5917
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5917_missing_unreadable_permission_and_windows_path
+    1 failed, 39 deselected in 1.77s
+
+LLR-5604.5_NC_label-default-width-auto: KILLED (exit 1) target -k test_TC_5918
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5918_twelve_tag_label_wraps_inside_the_box
+    1 failed, 39 deselected in 0.86s
+
+LLR-5605.1_NC_save-typed-text-raw: SURVIVED (exit 0) target -k test_TC_5919
+    .                                                                        [100%]
+    1 passed, 39 deselected in 3.66s
+
+LLR-5605.2_NC_append-tags-to-old: KILLED (exit 1) target -k test_TC_5920
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5920_edit_replaces_tags_and_clearing_removes_the_key
+    1 failed, 39 deselected in 0.94s
+
+LLR-5605.3_NC_escape-saves: KILLED (exit 1) target -k test_TC_5921
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5921_cancel_changes_nothing - ...
+    1 failed, 39 deselected in 1.24s
+
+LLR-5606.1_NC_drop-invalid-entry: KILLED (exit 1) target -k test_TC_5922
+    FAILED tests/test_project_tags_app.py::test_TC_5922_invalid_entry_is_refused_in_place[25chars]
+    FAILED tests/test_project_tags_app.py::test_TC_5922_invalid_entry_is_refused_in_place[100kchars]
+    3 failed, 37 deselected in 2.63s
+
+LLR-5606.2_NC_keep-first-eight-and-dismiss: KILLED (exit 1) target -k test_TC_5923
+    FAILED tests/test_project_tags_app.py::test_TC_5923_too_many_tags_is_refused_in_place[nine]
+    FAILED tests/test_project_tags_app.py::test_TC_5923_too_many_tags_is_refused_in_place[ten_thousand]
+    2 failed, 1 passed, 37 deselected in 2.92s
+
+LLR-5606.3_NC_keep-control-bytes: KILLED (exit 1) target -k test_TC_5924
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5924_control_characters_are_removed_before_reading
+    1 failed, 39 deselected in 1.12s
+
+LLR-5606.4_NC_apply-tags-before-dates: KILLED (exit 1) target -k test_TC_5925
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5925_refused_date_writes_neither_date_nor_tags
+    1 failed, 39 deselected in 1.03s
+
+LLR-5606.5_NC_apply-date-before-tags: KILLED (exit 1) target -k test_TC_5934
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5934_refused_tag_with_valid_date_writes_nothing
+    1 failed, 39 deselected in 1.00s
+
+LLR-5607.1_NC_remap-P-key: KILLED (exit 1) target -k test_TC_5926
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5926_shipped_keys_p_P_e_alt_s_and_escape
+    1 failed, 39 deselected in 1.72s
+
+LLR-5607.2_NC_reject-non-ascii: KILLED (exit 1) target -k TC_5927
+    FAILED tests/test_project_tags_app.py::test_TC_5927_typed_tags_save_with_alt_s
+    FAILED tests/test_project_tags_app.py::test_TC_5927_typed_tags_save_by_tab_to_save_and_enter
+    2 failed, 38 deselected in 6.47s
+
+LLR-5607.3_NC_add-tags-keymap-binding: KILLED (exit 1) target -k test_TC_5928
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5928_keymap_keeps_p_P_and_binds_no_tags_key
+    1 failed, 22 deselected in 0.24s
+
+LLR-5607.4_NC_skip-tags-in-tab-order: KILLED (exit 1) target -k test_TC_5935
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5935_tab_order_name_tags_color
+    1 failed, 39 deselected in 0.98s
+
+LLR-5607.5_NC_change-key-line-word: KILLED (exit 1) target -k test_TC_5936
+    FAILED tests/test_project_tags_app.py::test_TC_5936_project_key_line_is_unchanged[118x30]
+    FAILED tests/test_project_tags_app.py::test_TC_5936_project_key_line_is_unchanged[80x24]
+    2 failed, 38 deselected in 1.04s
+
+LLR-5608.1_NC_paint-tag-on-kanban: KILLED (exit 1) target -k test_TC_5929
+    FAILED tests/test_project_tags.py::test_TC_5929_tags_draw_nowhere_else[gantt-<lambda>]
+    FAILED tests/test_project_tags.py::test_TC_5929_tags_draw_nowhere_else[presentation-<lambda>]
+    3 failed, 20 deselected in 0.36s
+
+LLR-5608.2_NC_tags-inside-modal-grid: KILLED (exit 1) target -k test_TC_5930
+    FAILED tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[118x30]
+    FAILED tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[80x24]
+    2 failed, 38 deselected in 1.22s
+
+LLR-5608.3_NC_rewrite-peeked-board: KILLED (exit 1) target -k test_TC_5931
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5931_saving_writes_only_the_open_board
+    1 failed, 39 deselected in 0.89s
