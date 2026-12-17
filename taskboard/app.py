@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
 import webbrowser
@@ -39,6 +40,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
+                     normalise_tags, project_tags,
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
@@ -5605,9 +5607,56 @@ class TaskboardApp(App):
             pass
 
     # ---- project -----------------------------------------------------------
+    def tags_in_use(self, open_board) -> list[tuple[str, int]]:
+        """`(tag, count)` pairs over every non-archived project on the active
+        boards, sorted count descending then tag ascending. `open_board` is the
+        real open board as the app holds it; each other active board's file is
+        read once with `read_text` + `json.loads`, never `Board.load`, skipped
+        on OSError/ValueError/non-dict, and never written (no sidecar)."""
+        counts: dict[str, int] = {}
+
+        def add(tags) -> None:
+            for tag in tags:
+                counts[tag] = counts.get(tag, 0) + 1
+
+        def add_board_object(board) -> None:
+            try:
+                projects = board.projects
+            except Exception:
+                return
+            for p in projects:
+                if getattr(p, "archived", False) is True:
+                    continue
+                add(project_tags(p))
+
+        def add_raw_board(raw: dict) -> None:
+            projects = raw.get("projects")
+            if not isinstance(projects, list):
+                return
+            for p in projects:
+                if not isinstance(p, dict) or p.get("archived") is True:
+                    continue
+                add(normalise_tags(p.get("tags")))
+
+        for e in self.registry.active():
+            if e.id == self.board_id:
+                add_board_object(open_board)
+                continue
+            try:
+                raw = json.loads(Path(e.path).read_text(encoding="utf-8"))
+            except (OSError, ValueError, RecursionError):
+                continue
+            if isinstance(raw, dict):
+                add_raw_board(raw)
+        if self.board_id is None and open_board is not None:
+            add_board_object(open_board)
+        return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
     def action_add_project(self) -> None:
-        self.push_screen(ProjectModal(board_hint=calendar_names(self.board)),
-                         self._on_project_added)
+        self.push_screen(
+            ProjectModal(board_hint=calendar_names(self.board),
+                         tags_in_use=self.tags_in_use(self.board)),
+            self._on_project_added)
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:

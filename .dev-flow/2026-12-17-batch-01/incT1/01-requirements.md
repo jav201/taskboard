@@ -156,6 +156,10 @@ below as the decisions record); the commission was approved by the owner on 2026
 - **Acceptance test(s):** AT-5601, AT-5605, AT-5606.
 - **Negative control:** append the field's tags to the project's old tags instead of replacing
   them; a removed tag remains in the file → TC-5920 RED.
+- **Save failures (E3-T1-10, backlog):** the project form's save keeps the shipped unguarded
+  `board.save()` behaviour (`ProjectPicker._on_edited`, `TaskboardApp._on_project_added`); an
+  `OSError`/`PermissionError` during save is not caught or rolled back by incT1 — the omission is
+  a decision, revisited with its own requirement and negative control in a later increment.
 
 ### HLR-5606 — refusals in place for the Tags field
 - **Traceability:** US-5601 · commission incT1 · `dates.refusal_notice` style.
