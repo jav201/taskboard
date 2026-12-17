@@ -12,7 +12,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 
 | Case | Example id | Test name | Full or partial |
 |---|---|---|---|
-| HLR-5661/1 | `placeholder`, `key_hint`, `empty_echo` | `test_AT_5661_opening_setup_and_the_seat` | full |
+| HLR-5661/1 | `placeholder`, `key_hint`, `empty_echo` | `test_AT_5661_opening_setup_and_the_seat` | partial |
 | HLR-5661/2 | `key_hint` | `test_TC_6141_LLR_5661_1_a_opens_the_docked_add_strip` | full |
 | HLR-5661/3 | `board bytes` | `test_TC_6142_LLR_5661_2_setup_keeps_its_own_a` | full |
 | HLR-5661/4 | `empty_echo` | `test_TC_6143_LLR_5661_3_seat_gating_with_screens` | full |
@@ -34,9 +34,9 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | HLR-5665/1 | `empty_refusal` | `test_AT_5665_empty_refusal_and_esc` | full |
 | HLR-5665/2 | `board bytes` | `test_TC_6158_LLR_5665_2_esc_closes_unchanged` | full |
 | HLR-5665/3 | `empty_refusal` | `test_TC_6157_LLR_5665_1_empty_refusal_in_place` | full |
-| HLR-5666/1 | `prefill["Call the printer fri"]` | `test_AT_5666_tab_opens_the_prefilled_form` | full |
+| HLR-5666/1 | `prefill["Call the printer fri"]` | `test_AT_5666_tab_opens_the_prefilled_form` | partial |
 | HLR-5666/2 | `prefill`, `landing` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
-| HLR-5666/3 | `task_defaults`, `landing` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | full |
+| HLR-5666/3 | `task_defaults`, `landing` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | partial |
 | HLR-5666/4 | `prefill["Call the printer fri"]` | `test_TC_6161_LLR_5666_3_modal_save_creates_without_undo` | full |
 | HLR-5666/5 | `board bytes` | `test_TC_6162_LLR_5666_4_modal_esc_cancels_cleanly` | full |
 | HLR-5666/6 | `hostile.control`, `hostile.crlf`, `size.paste_10000` | `test_TC_6163_LLR_5666_5_hostile_prefill_is_cleaned` | full |
@@ -44,19 +44,19 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | HLR-5667/2 | `board bytes` | `test_TC_6164_LLR_5667_1_one_undo_entry_per_commit` | full |
 | HLR-5667/3 | `board bytes` | `test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale` | full |
 | HLR-5667/4 | `landing.inbox` | `test_TC_6166_LLR_5667_3_modal_save_stays_outside_undo` | full |
-| HLR-5668/1 | `hostile.control` | `test_AT_5668_hostile_input` | full |
+| HLR-5668/1 | `hostile.control` | `test_AT_5668_hostile_input` | partial |
 | HLR-5668/2 | `hostile.control`, `hostile.control_esc` | `test_TC_6167_LLR_5668_1_controls_removed` | full |
 | HLR-5668/3 | `hostile.crlf`, `hostile.lf`, `hostile.leading_break`, `hostile.tab` | `test_TC_6168_LLR_5668_2_line_breaks_read_as_space` | full |
 | HLR-5668/4 | `size.keep_199`, `size.cut_204`, `size.paste_10000` | `test_TC_6169_LLR_5668_3_cap_at_strip_max_chars` | full |
 | HLR-5668/5 | `out_of_range` | `test_TC_6170_LLR_5668_4_out_of_range_trailing_word` | full |
 | HLR-5668/6 | `unicode` | `test_TC_6171_LLR_5668_5_unicode_kept_literally` | full |
-| HLR-5669/1 | `cases["aba"]` | `test_AT_5669_key_reach_and_routing` | full |
+| HLR-5669/1 | `cases["aba"]` | `test_AT_5669_key_reach_and_routing` | partial |
 | HLR-5669/2 | `cases["aba"]` | `test_TC_6172_LLR_5669_1_printable_keys_and_seat_release` | full |
 | HLR-5669/3 | `key_hint` | `test_TC_6173_LLR_5669_2_tab_does_not_toggle_layout` | full |
 | HLR-5669/4 | `key_hint` | `test_TC_6174_LLR_5669_3_esc_keeps_search_and_focus` | full |
-| HLR-5669/5 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
+| HLR-5669/5 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | partial |
 | LLR-5661.1/1 | `placeholder`, `empty_echo` | `test_TC_6141_LLR_5661_1_a_opens_the_docked_add_strip` | full |
-| LLR-5661.1/2 | `key_hint` | `test_TC_6141_LLR_5661_1_a_opens_the_docked_add_strip` | full |
+| LLR-5661.1/2 | `placeholder`, `empty_echo` | `test_TC_6141_LLR_5661_1_a_opens_the_docked_add_strip` | full |
 | LLR-5661.2/1 | `board bytes` | `test_TC_6142_LLR_5661_2_setup_keeps_its_own_a` | full |
 | LLR-5661.2/2 | `board bytes` | `test_TC_6142_LLR_5661_2_setup_keeps_its_own_a` | full |
 | LLR-5661.2/3 | `board bytes` | `test_TC_6142_LLR_5661_2_setup_keeps_its_own_a` | full |
@@ -101,7 +101,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5663.5/10 | `echo_cut.cases.long_project.cuts["194"]` | `test_TC_6176_LLR_5663_5_echo_cut_at_widths` | full |
 | LLR-5663.5/11 | `echo_cut.cases.long_project.cuts["118"]` | `test_TC_6176_LLR_5663_5_echo_cut_at_widths` | full |
 | LLR-5663.5/12 | `echo_cut.cases.long_project.cuts["80"]` | `test_TC_6176_LLR_5663_5_echo_cut_at_widths` | full |
-| LLR-5664.1/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
+| LLR-5664.1/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | partial |
 | LLR-5664.1/2 | `cases["Call the printer"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
 | LLR-5664.2/1 | `landing.selected`, `task_defaults` | `test_TC_6154_LLR_5664_2_landing_project_phase_defaults` | full |
 | LLR-5664.2/2 | `landing.focused` | `test_TC_6154_LLR_5664_2_landing_project_phase_defaults` | full |
@@ -111,6 +111,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5664.4/1 | `cases["Call the printer"].outcome` | `test_TC_6156_LLR_5664_4_outcome_text` | full |
 | LLR-5664.4/2 | `cases["Call the printer fri"].outcome` | `test_TC_6156_LLR_5664_4_outcome_text` | full |
 | LLR-5664.4/3 | `markup.case.outcome` | `test_TC_6156_LLR_5664_4_outcome_text` | full |
+| LLR-5664.5/1 | `board bytes` | `test_TC_6178_LLR_5664_5_add_strip_save_failure_rolls_back` | full |
 | LLR-5665.1/1 | `empty_refusal` | `test_TC_6157_LLR_5665_1_empty_refusal_in_place` | full |
 | LLR-5665.1/2 | `empty_refusal` | `test_TC_6157_LLR_5665_1_empty_refusal_in_place` | full |
 | LLR-5665.1/3 | `empty_refusal` | `test_TC_6157_LLR_5665_1_empty_refusal_in_place` | full |
@@ -121,7 +122,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5666.1/4 | `prefill[""]` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
 | LLR-5666.1/5 | `landing.selected` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
 | LLR-5666.1/6 | `landing.focused` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
-| LLR-5666.2/1 | `task_defaults`, `prefill` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | full |
+| LLR-5666.2/1 | `task_defaults`, `prefill` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | partial |
 | LLR-5666.2/2 | `landing.focused` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | full |
 | LLR-5666.3/1 | `landing.selected` | `test_TC_6161_LLR_5666_3_modal_save_creates_without_undo` | full |
 | LLR-5666.3/2 | `landing.inbox` | `test_TC_6161_LLR_5666_3_modal_save_creates_without_undo` | full |
@@ -134,6 +135,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5667.2/2 | `board bytes` | `test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale` | full |
 | LLR-5667.2/3 | `board bytes` | `test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale` | full |
 | LLR-5667.3/1 | `landing.inbox` | `test_TC_6166_LLR_5667_3_modal_save_stays_outside_undo` | full |
+| LLR-5667.4/1 | `board bytes` | `test_TC_6179_LLR_5667_4_created_undo_save_failure_rolls_back` | full |
 | LLR-5668.1/1 | `hostile.control` | `test_TC_6167_LLR_5668_1_controls_removed` | full |
 | LLR-5668.1/2 | `hostile.control_esc` | `test_TC_6167_LLR_5668_1_controls_removed` | full |
 | LLR-5668.2/1 | `hostile.crlf` | `test_TC_6168_LLR_5668_2_line_breaks_read_as_space` | full |
@@ -144,7 +146,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5668.3/2 | `size.cut_204` | `test_TC_6169_LLR_5668_3_cap_at_strip_max_chars` | full |
 | LLR-5668.3/3 | `size.paste_10000` | `test_TC_6169_LLR_5668_3_cap_at_strip_max_chars` | full |
 | LLR-5668.4/1 | `out_of_range["Call the printer +9999d"]` | `test_TC_6170_LLR_5668_4_out_of_range_trailing_word` | full |
-| LLR-5668.4/2 | `out_of_range["Call the printer 2049-01-01"]` | `test_TC_6170_LLR_5668_4_out_of_range_trailing_word` | full |
+| LLR-5668.4/2 | `out_of_range["Call the printer 2049-01-01"]` | `test_TC_6170_LLR_5668_4_out_of_range_trailing_word` | partial |
 | LLR-5668.5/1 | `unicode["Llamar a Lucía"]`, `unicode["Llamar a Lucía mañana"]` | `test_TC_6171_LLR_5668_5_unicode_kept_literally` | full |
 | LLR-5668.5/2 | `unicode["Comprar 🎂"]` | `test_TC_6171_LLR_5668_5_unicode_kept_literally` | full |
 | LLR-5669.1/1 | `cases["aba"]` | `test_TC_6172_LLR_5669_1_printable_keys_and_seat_release` | full |
@@ -154,10 +156,10 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | LLR-5669.2/1 | `key_hint` | `test_TC_6173_LLR_5669_2_tab_does_not_toggle_layout` | full |
 | LLR-5669.3/1 | `key_hint` | `test_TC_6174_LLR_5669_3_esc_keeps_search_and_focus` | full |
 | LLR-5669.4/1 | `keymap rows` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
-| LLR-5669.4/2 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
-| LLR-5669.4/3 | `key_bar.views.swimlanes.118` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
+| LLR-5669.4/2 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | partial |
+| LLR-5669.4/3 | `key_bar.views.swimlanes.118` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | partial |
 | LLR-5669.4/4 | `key_bar.views.kanban.196` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
-| HLR-001/1 | `task_defaults`, `prefill` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | full |
+| HLR-001/1 | `task_defaults`, `prefill` | `test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line` | partial |
 | HLR-1103/1 | `cases["Call the bank"].outcome` | `test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale` | full |
 | HLR-2407/1 | `key_hint` | `test_AT_2407_alt_s_saves_and_letters_type` | full |
 | HLR-4301/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
@@ -165,7 +167,7 @@ tests are `tests/test_app.py`, `tests/test_modal_keys.py`, `tests/test_edit_wind
 | HLR-5506/1 | `capture seat` | `test_TC_6143_LLR_5661_3_seat_gating_with_screens` | full |
 | LLR-202.1/1 | `key_bar` | `test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged` | full |
 | LLR-2503.2/1 | `prefill["Call the printer fri"]` | `test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal` | full |
-| LLR-2706.3/1 | `directory re-read` | `test_AT_2706_the_directories_stay_fresh` | full |
+| LLR-2706.3/1 | `directory re-read` | `test_AT_2706_the_directories_stay_fresh` | partial |
 | LLR-4301.2/1 | `cases["Call the printer fri"]` | `test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped` | full |
 | LLR-4301.2/2 | `TC-4302` | `test_TC_4302_a_task_added_in_the_editor_is_stamped` | full |
 | LLR-4303.21/1 | `Added list seat` | `test_TC_4341_added_list_is_refused_under_a_modal` | full |

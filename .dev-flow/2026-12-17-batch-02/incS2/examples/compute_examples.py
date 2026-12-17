@@ -90,27 +90,9 @@ def cut(text: str, width: int) -> str:
 
 
 def post_incs1_keymap() -> tuple:
-    """The KEYMAP after incS1 (R-E3-3: key-bar snapshots are taken on the
-    post-incS1 tree, not on the batch base): the delete row loses its `d`
-    alias, a `d Due` row sits beside it in the task group, and the `w`/`W`
-    rows sit in the date group, as incS1's slice table pins."""
-    six = ("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")
-    rows = []
-    for k in keymap.KEYMAP:
-        if k.keys == "d,delete" and k.action == "delete":
-            rows.append(keymap.Key("delete", "del", "delete", "Del",
-                                   primary=True, group="task"))
-            rows.append(keymap.Key("d", "d", "due", "Due", primary=True,
-                                   group="task", views=six))
-        elif k.action == "chain_toggle":
-            rows.append(k)
-            rows.append(keymap.Key("w", "w", "week_later", "Week later",
-                                   group="date", views=six))
-            rows.append(keymap.Key("W", "W", "week_earlier", "Week earlier",
-                                   group="date", views=six))
-        else:
-            rows.append(k)
-    return tuple(rows)
+    """The key-bar snapshots come from the REAL tree's `KEYMAP` (R-E5-3:
+    never from a synthetic post-incS1 copy)."""
+    return tuple(keymap.KEYMAP)
 
 
 def read_add_line(text: str, today: date) -> tuple[str, str, date | None]:

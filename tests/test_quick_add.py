@@ -235,14 +235,7 @@ def _assert_key_bar_snapshot(view: str, width_s: str, layer: str, snap: dict) ->
         (view, width_s, layer)
     assert any(show == "a" and label == "Add"
                for show, label in entries) is snap["a_add"], (view, width_s, layer)
-    if layer == "more":
-        # The committed key_bar example ordered w/W after C (a synthetic
-        # post-incS1 KEYMAP); the post-incS1 tree puts w/W before m, so compare
-        # the tokens here and record the snapshot ordering gap in the handback.
-        assert sorted(plain.split()) == sorted(snap["plain"].split()), \
-            (view, width_s, layer)
-    else:
-        assert plain == snap["plain"], (view, width_s, layer)
+    assert plain == snap["plain"], (view, width_s, layer)
 
 
 # =========================================================================== #
@@ -1624,6 +1617,103 @@ async def test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged(frozen, tmp_path)
         for width_s, by_layer in by_width.items():
             for layer, snap in by_layer.items():
                 _assert_key_bar_snapshot(view, width_s, layer, snap)
+
+
+async def test_TC_6178_LLR_5664_5_add_strip_save_failure_rolls_back(
+        frozen, tmp_path, monkeypatch):
+    """TC-6178 (LLR-5664.5): a failed add-strip save removes the just-appended
+    task, leaves the undo stack unchanged, keeps the strip open with its text
+    and warns plain."""
+    from taskboard import models as models_mod
+    board = _board(tmp_path / "board.json")
+    app = _app(board)
+    line = "Call the printer"
+
+    def boom(*_args, **_kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        before_ids = [t.id for t in app.board.tasks]
+        before_bytes = app.board.path.read_bytes()
+        undo_before = len(app._undo_stack)
+        strip, inp, echo_widget, mod = await _open_strip(pilot, app)
+        await _type(pilot, line)
+        monkeypatch.setattr(Board, "save", boom)
+        monkeypatch.setattr(Board, "save_atomic", boom)
+        monkeypatch.setattr(models_mod, "write_atomic", boom)
+        app.clear_notifications()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert [t.id for t in app.board.tasks] == before_ids, \
+            "the failed add left the new task in memory"
+        assert app.board.path.read_bytes() == before_bytes
+        assert len(app._undo_stack) == undo_before, \
+            "the failed add pushed its undo entry"
+        strips = list(app.query(mod.WhenStrip))
+        assert len(strips) == 1, "the strip closed on a failed save"
+        assert inp.value == line, "the typed line was lost on a failed save"
+        assert inp.has_focus or app.focused is inp, "the strip lost focus after a failed save"
+        notes = [n for n in app._notifications if n.markup is False]
+        assert any(n.severity == "warning"
+                   and "Could not save the board" in str(n.message)
+                   and "Permission denied" in str(n.message)
+                   for n in notes), [(str(n.title), str(n.message), n.severity)
+                                     for n in app._notifications]
+        assert not [n for n in app._notifications
+                    if " · u undo" in str(n.message)], \
+            "a failed add was shown as an outcome"
+
+
+async def test_TC_6179_LLR_5667_4_created_undo_save_failure_rolls_back(
+        frozen, tmp_path, monkeypatch):
+    """TC-6179 (LLR-5667.4): a failed created-task undo keeps the task and its
+    position, the undo entry, selection and status line, and warns plain."""
+    from taskboard import models as models_mod
+    board = _board(tmp_path / "board.json")
+    app = _app(board)
+
+    def boom(*_args, **_kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        before = {t.id for t in app.board.tasks}
+        strip, inp, echo_widget, mod = await _open_strip(pilot, app)
+        await _type(pilot, "Call the printer")
+        await pilot.press("enter")
+        await pilot.pause()
+        added = _new_tasks(before, app.board)
+        assert len(added) == 1
+        created = added[0]
+        before_ids = [t.id for t in app.board.tasks]
+        before_bytes = app.board.path.read_bytes()
+        undo_before = list(app._undo_stack)
+        status_before = _status(app)
+        selected_before = app.selected_task_id
+        monkeypatch.setattr(Board, "save", boom)
+        monkeypatch.setattr(Board, "save_atomic", boom)
+        monkeypatch.setattr(models_mod, "write_atomic", boom)
+        app.clear_notifications()
+        await pilot.press("u")
+        await pilot.pause()
+        assert [t.id for t in app.board.tasks] == before_ids, \
+            "the failed undo removed the created task from memory"
+        assert app.board.task_by_id(created.id) is not None
+        assert app.board.path.read_bytes() == before_bytes
+        assert len(app._undo_stack) == len(undo_before), \
+            "the failed undo consumed its entry"
+        assert app.selected_task_id == selected_before
+        assert _status(app) == status_before, \
+            "the failed undo changed the status line"
+        notes = [n for n in app._notifications if n.markup is False]
+        assert any(n.severity == "warning"
+                   and "Could not save the board" in str(n.message)
+                   and "Permission denied" in str(n.message)
+                   for n in notes), [(str(n.title), str(n.message), n.severity)
+                                     for n in app._notifications]
+        assert not [n for n in app._notifications
+                    if str(n.message).startswith("Undone")]
 
 
 # =========================================================================== #

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import importlib
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -20,7 +20,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Input, Static
 
 from taskboard.app import TaskboardApp
-from taskboard.models import Board
+from taskboard.models import Board, Project, Task, _md
 from taskboard.views import clip as _clip
 
 import when_strip_fixture as fx
@@ -564,6 +564,118 @@ async def test_TC_6139_E3_S1_14_clear_save_failure_rolls_back(frozen, tmp_path, 
         assert not [n for n in app._notifications
                     if " · u undo" in str(n.message)], \
             "a failed board write was shown as an outcome"
+
+
+@pytest.mark.parametrize("arm,tid,raw", [("single", "t-solo", "fri"),
+                                         ("multi", "t-design", "fri")])
+async def test_TC_6140_LLR_5655_6_cascade_save_failure_rolls_back(
+        frozen, tmp_path, monkeypatch, arm, tid, raw):
+    """TC-6140 (LLR-5655.6): a failed cascade write restores dates and the undo
+    stack, keeps the strip open and warns plain; single- and multi-task saves."""
+    from taskboard import models as models_mod
+    board = fx.make_board(tmp_path / f"cascade-{arm}.json")
+    app = _app(board)
+    expected = fx.ex("echo", "due_fri")
+
+    def boom(*_args, **_kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        await _select(pilot, app, tid)
+        monkeypatch.setattr(Board, "save", boom)
+        monkeypatch.setattr(Board, "save_atomic", boom)
+        monkeypatch.setattr(models_mod, "write_atomic", boom)
+        before = _dates(app.board)
+        before_bytes = app.board.path.read_bytes()
+        undo_before = len(app._undo_stack)
+        await pilot.press("d")
+        await pilot.pause()
+        strip, inp, echo_widget, mod = _probe(app)
+        await _type(pilot, raw)
+        if arm == "multi":
+            assert _painted(app, echo_widget) == _clip(expected["text"], 118)
+        app.clear_notifications()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert _dates(app.board) == before, "the failed cascade left the move in memory"
+        assert len(app._undo_stack) == undo_before, "the failed cascade kept its undo entry"
+        assert app.board.path.read_bytes() == before_bytes
+        assert len(list(app.query(mod.WhenStrip))) == 1, "the strip closed on a failed save"
+        notes = [n for n in app._notifications if n.markup is False]
+        assert any(n.severity == "warning"
+                   and "Could not save the board" in str(n.message)
+                   and "Permission denied" in str(n.message)
+                   for n in notes), [(str(n.title), str(n.message), n.severity)
+                                     for n in app._notifications]
+        assert not [n for n in app._notifications
+                    if " · u undo" in str(n.message)], \
+            "a failed cascade write was shown as an outcome"
+
+
+async def test_TC_6177_LLR_5656_4_milestone_start_only_one_date(frozen, tmp_path):
+    """TC-6177 (LLR-5656.4): a start-only milestone treats its one date as its
+    due: w/W move it whole, d fri reports unchanged and Enter invents no due,
+    and a due word that moves it writes start equal to due."""
+    start = "2026-12-18"
+    proj = Project("Client A portal", "sky", due_date=start, id="p-portal")
+    task = Task("Milestone M", "p-portal", start_date=start, due_date=None,
+                milestone=True, id="t-m")
+    board = fx.make_board(tmp_path / "m.json", projects=[proj], tasks=[task])
+    app = _app(board)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await _boot(pilot, app)
+        await _select(pilot, app, "t-m")
+        base = date.fromisoformat(start)
+        undo_start = len(app._undo_stack)
+        # w: the one date moves seven days later and start equals due
+        await pilot.press("w")
+        await pilot.pause()
+        later = (base + timedelta(days=7)).isoformat()
+        assert _dates(app.board)["t-m"] == (later, later), \
+            "w did not move the start-only milestone as one date"
+        assert len(app._undo_stack) == undo_start + 1
+        await pilot.press("u")
+        await pilot.pause()
+        assert _dates(app.board)["t-m"] == (start, None)
+        # W: seven days earlier, start equals due
+        await pilot.press("W")
+        await pilot.pause()
+        earlier = (base - timedelta(days=7)).isoformat()
+        assert _dates(app.board)["t-m"] == (earlier, earlier), \
+            "W did not move the start-only milestone as one date"
+        await pilot.press("u")
+        await pilot.pause()
+        assert _dates(app.board)["t-m"] == (start, None)
+        # d + fri (the same date) is unchanged; Enter keeps it, invents no due
+        await pilot.press("d")
+        await pilot.pause()
+        strip, inp, echo_widget, mod = _probe(app)
+        await _type(pilot, "fri")
+        assert _painted(app, echo_widget) == (
+            f"due of Milestone M: {_md(base)} (unchanged) · ↵ keeps it")
+        before_bytes = app.board.path.read_bytes()
+        undo_before = len(app._undo_stack)
+        await pilot.press("enter")
+        await pilot.pause()
+        assert _dates(app.board)["t-m"] == (start, None)
+        assert len(app._undo_stack) == undo_before
+        assert app.board.path.read_bytes() == before_bytes
+        # d + mon moves the one date whole; start equals due (one date, no invention)
+        await pilot.press("d")
+        await pilot.pause()
+        strip, inp, echo_widget, mod = _probe(app)
+        await _type(pilot, "mon")
+        moved_day = date.fromisoformat(fx.TODAY.isoformat()) + timedelta(days=3)
+        moved = moved_day.isoformat()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert _dates(app.board)["t-m"] == (moved, moved), \
+            "a due word invented a second date on the start-only milestone"
+        assert len(app._undo_stack) == undo_before + 1
+        await pilot.press("u")
+        await pilot.pause()
+        assert _dates(app.board)["t-m"] == (start, None)
 
 
 async def test_TC_6122_LLR_5655_4_no_change_enter_closes_unchanged(frozen, tmp_path):

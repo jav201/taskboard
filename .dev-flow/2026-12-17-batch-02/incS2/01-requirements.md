@@ -444,6 +444,17 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     `examples.json` `markup.case.outcome` shown literally with markup off; 3/3.
   - *NC:* say the wrong text (`Added 1 task`) or omit the due or ` · in <project>` segment → the
     message differs: RED. (TC-6156)
+- **LLR-5664.5 — If the board save fails (`OSError`, `PermissionError` included) when Enter
+  commits a non-empty add strip, then the system shall remove the just-appended task from
+  memory, leave the undo stack unchanged, keep the strip open and focused with its typed line,
+  show the warning notice `Could not save the board: <reason>` with markup off (title `When`),
+  and never raise out of the input handler.**
+  - Threshold: `a`, `Call the printer`, Enter with `Board.save` raising `PermissionError(13,
+    "Permission denied")` → the task list, undo stack and board file bytes are unchanged; the
+    strip remains mounted and focused with input value `Call the printer`; a `warning` notice
+    with `markup=False` names the reason; no ` · u undo` outcome appears; 1/1.
+  - *NC:* leave the task in memory or push the undo entry before the save → the task list or
+    undo stack grows after the failed write: RED. (TC-6178)
 
 ### 4.5 Empty refusal and `esc` (HLR-5665)
 
@@ -566,6 +577,18 @@ VERDICT P3/D6, `prototypes/ux_revamp/variant_a.py` (`read_add`, `echo_add`, `act
     unchanged from before `a`; `u` shows `Nothing to undo.` and the task is still in the board
     and file; 1/1.
   - *NC:* push an undo entry for the modal add → `u` removes the task: RED. (TC-6166)
+
+- **LLR-5667.4 — If the board save fails (`OSError`, `PermissionError` included) when `u`
+  undoes a created-task entry, then the system shall keep the task on the board at its
+  original position, leave the undo stack unchanged, leave the selection and status line
+  unchanged, show the warning notice `Could not save the board: <reason>` with markup off
+  (title `When`), and never raise.**
+  - Threshold: after one strip add, `u` with `Board.save` raising `PermissionError(13,
+    "Permission denied")` → the created task is still present in the same position, the board
+    file bytes and undo stack are unchanged, selection and status line are unchanged, and a
+    `warning` notice with `markup=False` names the reason; no `Undone` outcome; 1/1.
+  - *NC:* pop the entry and remove the task before the save → the task is gone from memory and
+    the undo entry is consumed: RED. (TC-6179)
 
 ### 4.8 Hostile typed and pasted input (HLR-5668)
 
@@ -835,8 +858,9 @@ when `None` — `models.py:1445-1454`, LLR-4301.5; `Task` defaults and `_to_dict
 
 ## 8. Counts
 
-9 HLR, 36 LLR, 9 AT, 36 TC (TC-6141..6176); 3 source files (`strip.py`, `app.py`, `modals.py`),
-14 slice units. 45 requirements (HLR + LLR), within the 25–45 target and below 80.
+9 HLR, 38 LLR (36 plus LLR-5664.5 and LLR-5667.4), 9 AT, 38 TC (TC-6141..6176 plus
+TC-6178..6179); 3 source files (`strip.py`, `app.py`, `modals.py`), 14 slice units. 47
+requirements (HLR + LLR), below 80.
 
 ## Amended or superseded canon requirements
 
