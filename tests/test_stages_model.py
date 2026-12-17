@@ -121,8 +121,11 @@ def test_tc_6303_project_stages_reads_normalised_stages_and_rejects_non_projects
     """TC-6303 (LLR-5701.3, `project_stages_read`): the three-stage project → the three;
     `None`, `{}`, `7` and every type of the rejection set → `()`; an object with no
     `stages` attribute reads its legacy `extra["stages"]`; a present, empty field never
-    resurrects the legacy value. NC: rejecting every non-`Project`, or reading the
-    legacy seat while the field is present."""
+    resurrects the legacy value; unnormalised stored dicts (`hostile.controls`,
+    `hostile.duplicates`) handed straight to the reader's three seats — the field, any
+    object's attribute, the legacy `extra` — read normalised, first id kept. NC: rejecting
+    every non-`Project`, reading the legacy seat while the field is present, or returning
+    the stored dicts as-is (E4 survivor LLR-5701.3)."""
     want = ex("project_stages_read", "with_stages")
     assert stages_of(_portal()) == want
     assert stages_of(_from_raw(PORTAL)) == want
@@ -140,6 +143,15 @@ def test_tc_6303_project_stages_reads_normalised_stages_and_rejects_non_projects
     assert stages_of(duck) == want
     assert stages_of(Project(name="P", id="p9", stages=[], extra={"stages": list(PORTAL)})) \
         == ex("project_stages_read", "field_empty_legacy_present")
+    # the reader normalises by itself: no `from_dict` / `Board.load` between the stored
+    # dicts and `project_stages`
+    controls, dups = ex("hostile", "controls"), ex("hostile", "duplicates")
+    for raw, clean in (([controls["raw"]], [controls["stage"]]), (dups["raw"], dups["stages"])):
+        assert stages_of(Project(name="P", id="p9", stages=raw)) == clean     # the field
+        raw_duck = _Legacy({})
+        raw_duck.stages = raw                                                 # an attribute
+        assert stages_of(raw_duck) == clean
+        assert stages_of(_Legacy({"stages": raw})) == clean                   # the legacy seat
 
 
 # =========================================================================== #
@@ -274,6 +286,31 @@ def test_tc_6509_the_new_fields_are_appended_after_id():
     assert probe.priority == f["positional_probe"]["priority"]
     assert probe.stage == f["positional_probe"]["stage"]
     assert Project("Portal", "violet").stages == f["project_positional_stages"]
+
+
+# =========================================================================== #
+# LLR-2102.1 as incG1 amends it — `stages` / `stage` are known keys (E4 case row)
+# =========================================================================== #
+def test_llr_2102_1_stages_and_stage_are_known_keys_never_kept_in_extra(tmp_path):
+    """LLR-2102.1 (amended by incG1): `_PROJECT_KEYS` holds `stages` and `_TASK_KEYS`
+    holds `stage`, so a loaded record's stored value lands in the field ONLY and never
+    also rides `extra` raw — where the legacy seat (`project_stages`/`task_stage` read
+    `extra` when the attribute is absent) or a later writer could meet the unclean copy.
+    Hostile raw values (a duplicate id, a control byte) make that raw copy differ from
+    the field. NC: a key set without `stages`/`stage` keeps the raw value in `extra`
+    (E4 probe `probe-2102`: no incG1 test saw it before this one)."""
+    raw = ex("hostile", "duplicates", "raw")
+    path = write_board(tmp_path / "b.json", [project("p1", "Portal", raw)],
+                       [task("t1", "A", "p1", stage=" s1\x07 ")])
+    board = Board.load(path)
+    p1, t1 = board.project_by_id("p1"), board.task_by_id("t1")
+    assert stages_of(p1) == ex("hostile", "duplicates", "stages")
+    assert "stages" not in p1.extra, p1.extra
+    assert t1.stage == ex("task_stage", "cleaned")
+    assert "stage" not in t1.extra, t1.extra
+    synced = Project.from_dict({"id": "p2", "name": "Shared", "stages": raw})   # team.json's door
+    assert "stages" not in synced.extra, synced.extra
+    assert "stage" not in Task.from_dict({"id": "t2", "title": "B", "stage": "s1"}).extra
 
 
 # =========================================================================== #

@@ -194,8 +194,9 @@ async def test_tc_6507_the_email_never_leaves_people_json(frozen, tmp_path, noth
                                                           no_clipboard):
     """TC-6507 (LLR-5710.6): after the form adds and edits a person with an email,
     `people.json` holds it while the board file's bytes are unchanged and hold none of
-    it, the team push output holds none, and no connection or clipboard call is made —
-    2/2. NC: the email carried into a board file or the push."""
+    it, the team push output — `team.json` and every other file of the shared folder —
+    holds none, and no connection or clipboard call is made — 2/2. NC: the email carried
+    into a board file or the push (`team.json` included: E4 survivor HLR-5710)."""
     board = portal_board(tmp_path / "board.json")
     store = tmp_path / "people.json"
     _write_people(store, [LEGACY])
@@ -230,8 +231,10 @@ async def test_tc_6507_the_email_never_leaves_people_json(frozen, tmp_path, noth
         app.board.save()
         state = TeamState(shared, user_id="jav")
         assert state.load_config() and state.push(app.board)
+    pushed = sorted(shared.iterdir())
+    assert shared / TEAM_FILENAME in pushed        # LLR-5710.6: `team.json` is scanned too
     written = [board.read_text(encoding="utf-8")] + \
-        [p.read_text(encoding="utf-8") for p in shared.iterdir() if p.name != TEAM_FILENAME]
+        [p.read_text(encoding="utf-8") for p in pushed]
     for text in written:
         assert E["valid"]["clean"] not in text and E["control"]["clean"] not in text
     assert nothing_sent == [] and no_clipboard == []
