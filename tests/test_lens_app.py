@@ -135,6 +135,16 @@ def _assert_picker_lines(app, expected_lines, probes):
     assert len(entries) == len(expected_lines), entries
     for (_probe, _cur, got), want in zip(entries, expected_lines):
         assert got.startswith(want), (got, want)
+    painted = _paint_lines(app)
+    positions = []
+    for probe in probes:
+        idx = next((i for i, line in enumerate(painted)
+                    if probe in line and ("project" in line or "open" in line)),
+                   None)
+        assert idx is not None, (probe, painted)
+        positions.append(idx)
+    assert positions == sorted(positions) and len(set(positions)) == len(positions), \
+        ("painted picker rows out of order", list(zip(probes, positions)))
 
 
 async def _pick(pilot, app, target_tag, probes=None):

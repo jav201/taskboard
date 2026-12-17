@@ -272,3 +272,21 @@ LLR-5629.5_NC_markup-notice [TC-6016]: KILLED (exit 1) target -k TC_6016 tests/t
     =========================== short test summary info ============================
     FAILED tests/test_lens_app.py::test_TC_6016_brackets_are_painted_and_notified_literally
     1 failed, 44 deselected in 1.50s
+
+== ruled re-run (worker, MiniMax-M4): LLR-5621.3_NC_every-board-last [TC-5983] ==
+strengthened target: tests/test_lens_app.py::test_TC_5983_painted_picker_lines_dev_ops_and_no_tags
+change: _assert_picker_lines now also asserts the painted picker rows appear in the
+expected vertical order from examples/examples.json (every board first, then tags).
+red proof: scratch copy with mutant applied -> FAILED (exit 1)
+green proof: product worktree -> 1 passed (exit 0)
+single-mutant runner output:
+    mutant-run: 1 mutants from the planned E1 negative controls
+    worktree: /home/javierg/github/taskboard-wt/t3-surv
+    interpreter: /home/javierg/github/taskboard/.venv/bin/python
+    scratch HOME: /home/javierg/.hermes/cache/scratch/e4-incT3-surv/rerun-40waupre/home
+    per-mutant timeout: 300 s
+    
+    LLR-5621.3_NC_every-board-last [TC-5983]: KILLED (exit 1) target -k TC_5983 tests/test_lens_app.py
+        =========================== short test summary info ============================
+        FAILED tests/test_lens_app.py::test_TC_5983_painted_picker_lines_dev_ops_and_no_tags
+        1 failed, 44 deselected in 1.19s
