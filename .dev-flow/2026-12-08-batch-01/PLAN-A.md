@@ -163,6 +163,7 @@ Unchanged from the draft, plus: no built-in national holiday table; no `history.
 
 - Working-day default for boards without `settings.calendar` (flip or keep calendar days until set).
 - The Plan key: `p` for Plan and New project on `Q`, or another free key.
+  - **Answered 2026-12-17 by the owner:** «p para Plan, nuevo proyecto en Q».
 - Keyboard layout: confirm `w`/`W` and `d` are unshifted on his layout (they are on US and latam).
 - Is a national holiday default wanted, or only a per-board list?
 - The sizing ladder from **stored spans** of his own finished tasks — does that satisfy his standard (FIXED 8), or does he want it behind an option card?
