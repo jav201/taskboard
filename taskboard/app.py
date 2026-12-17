@@ -40,7 +40,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
-                     normalise_tags, project_tags,
+                     normalise_stages, normalise_tags, project_tags,
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
@@ -6484,12 +6484,22 @@ class TaskboardApp(App):
             return
         date_links = data.pop("date_links", None)
         country = data.pop("country", None)   # the code, or None for Board (R-E1-14)
-        proj = Project(**data)
+        stages = data.pop("stages", [])       # the form always sends it (incG1, E3-G1-3)
+        proj = Project(**data, stages=list(normalise_stages(stages)))
         if date_links:
             proj.extra["date_links"] = date_links
         if country is not None:
             proj.extra["country"] = country
-        self.board.add_project(proj)
+        try:
+            self.board.add_project(proj)
+        except (OSError, PermissionError) as exc:
+            # the R-E5-1 rollback (LLR-5707.1): the project leaves memory too, so a
+            # later save cannot write what this one could not; no undo entry
+            self.board.projects[:] = [p for p in self.board.projects if p is not proj]
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="Project",
+                        severity="warning", markup=False)
+            return
         self.refresh_view()
 
     def action_manage_projects(self) -> None:
