@@ -415,6 +415,18 @@
    "priority": false
   },
   {
+   "keys": "K,shift+up",
+   "action": "project_move(-1)",
+   "label": "Proj↑",
+   "priority": false
+  },
+  {
+   "keys": "J,shift+down",
+   "action": "project_move(1)",
+   "label": "Proj↓",
+   "priority": false
+  },
+  {
    "keys": "F",
    "action": "focus_cycle",
    "label": "Focus",
@@ -430,6 +442,12 @@
    "keys": "/",
    "action": "search",
    "label": "Search",
+   "priority": false
+  },
+  {
+   "keys": "number_sign",
+   "action": "tag_lens",
+   "label": "Tags",
    "priority": false
   },
   {
@@ -511,7 +529,7 @@
    "priority": false
   },
   {
-   "keys": "number_sign",
+   "keys": "percent_sign",
    "action": "marks_manager",
    "label": "Milestone classes",
    "priority": false

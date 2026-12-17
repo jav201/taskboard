@@ -1,0 +1,11 @@
+{
+  "round": "2026-12-17-tags-round-1",
+  "v": "A · lente (recomendado)",
+  "what": "solo proyectos (recomendado)",
+  "many": "una a la vez (recomendado)",
+  "order": "uno para kanban, gantt y carriles (recomendado)",
+  "key": "# etiquetas, % clases de hito (recomendado)",
+  "b4": "push de la rama y merge a main",
+  "build": "sí, como lote 5",
+  "notas": "Recuerda que la prioridad por ahora es windows."
+}

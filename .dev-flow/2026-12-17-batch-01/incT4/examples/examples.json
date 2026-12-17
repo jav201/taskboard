@@ -1,0 +1,730 @@
+{
+ "today": "2026-12-17",
+ "widths": [
+  196,
+  194,
+  118,
+  80
+ ],
+ "board_chip_cells": 14,
+ "board_colours": {
+  "Desarrollo": "#38bdf8",
+  "Comercial": "#a3e635",
+  "Operación": "#a78bfa"
+ },
+ "accent": "#2dd4bf",
+ "mut": "#8b98a5",
+ "ink": "#e6edf3",
+ "tag_chip_colour": "#0d1117 on #2dd4bf",
+ "lens_counts": {
+  "acme": {
+   "boards": 3,
+   "projects": 3,
+   "tasks": 11
+  },
+  "every": {
+   "boards": 3,
+   "projects": 10,
+   "tasks": 23
+  }
+ },
+ "lens_labels": {
+  "acme": "# acme · 3 boards · 3 projects",
+  "every": "every board · 3 boards · 10 projects"
+ },
+ "lens_label_tuple": {
+  "acme": [
+   "# acme · 3 boards · 3 projects",
+   "lens"
+  ],
+  "every": [
+   "every board · 3 boards · 10 projects",
+   "lens"
+  ],
+  "marker_is_board_colour": false
+ },
+ "board_chip_cut": [
+  {
+   "name": "Desarrollo",
+   "vis": 10,
+   "fitted": "Desarrollo",
+   "fitted_vis": 10,
+   "fact": " Desarrollo ",
+   "fact_cells": 12
+  },
+  {
+   "name": "Plataforma de operaciones del equipo",
+   "vis": 36,
+   "fitted": "Plataforma de…",
+   "fitted_vis": 14,
+   "fact": " Plataforma de… ",
+   "fact_cells": 16
+  },
+  {
+   "name": "開発チーム東京本社",
+   "vis": 18,
+   "fitted": "開発チーム東 …",
+   "fitted_vis": 14,
+   "fact": " 開発チーム東 … ",
+   "fact_cells": 16
+  },
+  {
+   "name": "A😀B",
+   "vis": 4,
+   "fitted": "A😀B",
+   "fitted_vis": 4,
+   "fact": " A😀B ",
+   "fact_cells": 6
+  }
+ ],
+ "kanban": {
+  "196": {
+   "head": " # acme  3 boards · 3 projects  KANBAN · grouped                                                                                                                                           11 tasks",
+   "high_band": "── high  2 open · 2 projects ─────────────────────────────┼───────────────────────────────────────┼──────────────────────────────────────────┼─────────────────────────────────────┼────────────────",
+   "bands": [
+    " Desarrollo  ▐ Portal Acme  4 open · 1 high ↑ · ends Jan 6 · no due ──────────────────────────────┼──────────────────────────────────────────┼─────────────────────────────────────┼────────────────",
+    " Comercial  ▐ Contrato Acme  3 open · 1 high ↑ · ends Dec 31 · no due ────────────────────────────┼──────────────────────────────────────────┼─────────────────────────────────────┼────────────────",
+    " Operación  ▐ Soporte Acme  3 open · ends Jan 2 · no due ─┼───────────────────────────────────────┼──────────────────────────────────────────┼─────────────────────────────────────┼────────────────"
+   ],
+   "band_plain_lengths": [
+    196,
+    196,
+    196
+   ]
+  },
+  "194": {
+   "head": " # acme  3 boards · 3 projects  KANBAN · grouped                                                                                                                                         11 tasks",
+   "high_band": "── high  2 open · 2 projects ────────────────────────────┼───────────────────────────────────────┼─────────────────────────────────────────┼─────────────────────────────────────┼────────────────",
+   "bands": [
+    " Desarrollo  ▐ Portal Acme  4 open · 1 high ↑ · ends Jan 6 · no due ─────────────────────────────┼─────────────────────────────────────────┼─────────────────────────────────────┼────────────────",
+    " Comercial  ▐ Contrato Acme  3 open · 1 high ↑ · ends Dec 31 · no due ───────────────────────────┼─────────────────────────────────────────┼─────────────────────────────────────┼────────────────",
+    " Operación  ▐ Soporte Acme  3 open · ends Jan 2 · no due ┼───────────────────────────────────────┼─────────────────────────────────────────┼─────────────────────────────────────┼────────────────"
+   ],
+   "band_plain_lengths": [
+    194,
+    194,
+    194
+   ]
+  },
+  "118": {
+   "head": " # acme  3 boards · 3 projects  KANBAN · grouped                                                             11 tasks",
+   "high_band": "── high  2 open · 2 projects ───┼──────────────────────┼───────────────────────┼─────────────────────┼────────────────",
+   "bands": [
+    " Desarrollo  ▐ Portal Acme  4 open · 1 high ↑ · ends Jan 6 · no due ───────────┼─────────────────────┼────────────────",
+    " Comercial  ▐ Contrato Acme  3 open · 1 high ↑ · ends Dec 31 · no due ─────────┼─────────────────────┼────────────────",
+    " Operación  ▐ Soporte Acme  3 open · ends Jan 2 · no due ──────────────────────┼─────────────────────┼────────────────"
+   ],
+   "band_plain_lengths": [
+    118,
+    118,
+    118
+   ]
+  },
+  "80": {
+   "head": " # acme  3 boards · 3 projects  KANBAN · grouped                       11 tasks",
+   "high_band": "── high  2 open · 2 projects ──────────┼─────────────────┼──────────────┼───────",
+   "bands": [
+    " Desarrollo  ▐ Portal Acme  4 open · 1 high ↑ · ends Jan 6 · no due ────┼───────",
+    " Comercial  ▐ Contrato Acme  3 open · 1 high ↑ · ends Dec 31 · no due ──┼───────",
+    " Operación  ▐ Soporte Acme  3 open · ends Jan 2 · no due ┼──────────────┼───────"
+   ],
+   "band_plain_lengths": [
+    80,
+    80,
+    80
+   ]
+  }
+ },
+ "band_chip_styles": {
+  "Desarrollo": "bold #0d1117 on #38bdf8",
+  "Comercial": "bold #0d1117 on #a3e635",
+  "Operación": "bold #0d1117 on #a78bfa"
+ },
+ "board_hex_unknown": "#a78bfa",
+ "board_hex_unknown_fallback": "#a78bfa",
+ "unknown_colour_band": {
+  "not_a_colour": {
+   "colour": "not-a-colour",
+   "board_hex": "#a78bfa",
+   "tone": "chip-violet",
+   "chip_style": "bold #0d1117 on #a78bfa",
+   "band": " Tablero raro  ▐ Proyecto raro  1 open · ends Dec 22 · no due ──────────────┼────────────────────────┼────────────────"
+  },
+  "hostile_colour": {
+   "colour": "not-a-colour] [bold red",
+   "board_hex": "#a78bfa",
+   "tone": "chip-violet",
+   "chip_style": "bold #0d1117 on #a78bfa",
+   "band": " Tablero raro  ▐ Proyecto raro  1 open · ends Dec 22 · no due ──────────────┼────────────────────────┼────────────────"
+  }
+ },
+ "kanban_modes": {
+  "matrix": {
+   "196": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊                                 │ ▊                                │ ▊                                │ ▊                                │ ▊                                │  50%",
+     "▌▐ Contrato A…│ ▊                                 │ ▊                                │ ▊                                │ ·                                │ ·                                │  25%",
+     "▌▐ Soporte Ac…│ ▊                                 │ ▊                                │ ▊                                │ ·                                │ ·                                │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "194": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊                                │ ▊                                │ ▊                                │ ▊                                │ ▊                               │  50%",
+     "▌▐ Contrato A…│ ▊                                │ ▊                                │ ▊                                │ ·                                │ ·                               │  25%",
+     "▌▐ Soporte Ac…│ ▊                                │ ▊                                │ ▊                                │ ·                                │ ·                               │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "118": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊                 │ ▊                 │ ▊                 │ ▊                │ ▊                │  50%",
+     "▌▐ Contrato A…│ ▊                 │ ▊                 │ ▊                 │ ·                │ ·                │  25%",
+     "▌▐ Soporte Ac…│ ▊                 │ ▊                 │ ▊                 │ ·                │ ·                │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "80": {
+    "label_w": 14,
+    "rows": [
+     "▌▐ Portal Acme│ ▊            │ ▊            │ ▊            │ ▊            │  50%",
+     "▌▐ Contrato A…│ ▊            │ ▊            │ ▊            │ ·            │  25%",
+     "▌▐ Soporte Ac…│ ▊            │ ▊            │ ▊            │ ·            │  25%"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   }
+  },
+  "lanes": {
+   "196": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar a PDF            +20d│▊ == Panel de métricas         +12d│▊ !! Login con SSO              +3d│▊ == Pruebas de carga          +1d│▊ Mockups                      -9d",
+     "▌▐ CONTRATO ACME  │▊ == Firma del contrato        +14d│▊ == Anexo de soporte          +10d│▊ !! Renovación anual           +8d│                                  │",
+     "▌▐ SOPORTE ACME   │▊ == Capacitación al equipo A… +16d│▊ == Manual de usuario          +9d│▊ == Mesa de ayuda Acme         +4d│                                  │"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "194": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar a PDF            +20d│▊ == Panel de métricas        +12d│▊ !! Login con SSO             +3d│▊ == Pruebas de carga          +1d│▊ Mockups                      -9d",
+     "▌▐ CONTRATO ACME  │▊ == Firma del contrato        +14d│▊ == Anexo de soporte         +10d│▊ !! Renovación anual          +8d│                                  │",
+     "▌▐ SOPORTE ACME   │▊ == Capacitación al equipo A… +16d│▊ == Manual de usuario         +9d│▊ == Mesa de ayuda Acme        +4d│                                  │"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "118": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar… +20d│▊ == Panel de… +12d│▊ !! Login con… +3d│▊ == Pruebas d… +1d│▊ Mockups       -9d",
+     "▌▐ CONTRATO ACME  │▊ == Firma de… +14d│▊ == Anexo de… +10d│▊ !! Renovació… +8d│                   │",
+     "▌▐ SOPORTE ACME   │▊ == Capacita… +16d│▊ == Manual de… +9d│▊ == Mesa de a… +4d│                   │"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   },
+   "80": {
+    "label_w": 18,
+    "rows": [
+     "▌▐ PORTAL ACME    │▊ ++ Exportar …│▊ == Panel de …│▊ !! Login co…│▊ == Pruebas …",
+     "▌▐ CONTRATO ACME  │▊ == Firma del…│▊ == Anexo de …│▊ !! Renovaci…│",
+     "▌▐ SOPORTE ACME   │▊ == Capacitac…│▊ == Manua… +9d│▊ == Mesa de …│"
+    ],
+    "marker_hex": [
+     "#38bdf8",
+     "#a3e635",
+     "#a78bfa"
+    ]
+   }
+  },
+  "priority": {
+   "196": {
+    "marked_cards": 10,
+    "sample": "                                                          │                                       │▌▊ !! Login con SSO                       │                                     │",
+    "all_marked": true
+   },
+   "196-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ HIGH            │                                   │                                   │▌▊ !! Login con SSO             +3d│                                  │",
+    "all_marked": true
+   },
+   "194": {
+    "marked_cards": 10,
+    "sample": "                                                         │                                       │▌▊ !! Login con SSO                      │                                     │",
+    "all_marked": true
+   },
+   "194-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ HIGH            │                                   │                                  │▌▊ !! Login con SSO            +3d│                                  │",
+    "all_marked": true
+   },
+   "118": {
+    "marked_cards": 10,
+    "sample": "                                │                      │▌▊ !! Login con SSO    │                     │",
+    "all_marked": true
+   },
+   "118-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ HIGH            │                   │                   │▌▊ !! Login co… +3d│                   │",
+    "all_marked": true
+   },
+   "80": {
+    "marked_cards": 10,
+    "sample": "                       │               │▌▊ !! Login con  │              │",
+    "all_marked": true
+   },
+   "80-lanes": {
+    "marked_cards": 10,
+    "sample": "▐ HIGH            │               │               │▌▊ !! Login c…│",
+    "all_marked": true
+   }
+  },
+  "horizon": {
+   "196": {
+    "marked_cards": 10,
+    "sample": "                                                          │                                       │▌▊ !! Login con SSO                       │                                     │",
+    "all_marked": true
+   },
+   "196-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ THIS WEEK       │                                   │                                   │▌▊ !! Login con SSO             +3d│▌▊ == Pruebas de carga         +1d│",
+    "all_marked": true
+   },
+   "194": {
+    "marked_cards": 10,
+    "sample": "                                                         │                                       │▌▊ !! Login con SSO                      │                                     │",
+    "all_marked": true
+   },
+   "194-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ THIS WEEK       │                                   │                                  │▌▊ !! Login con SSO            +3d│▌▊ == Pruebas de carga         +1d│",
+    "all_marked": true
+   },
+   "118": {
+    "marked_cards": 10,
+    "sample": "                                │                      │▌▊ !! Login con SSO    │                     │",
+    "all_marked": true
+   },
+   "118-lanes": {
+    "marked_cards": 11,
+    "sample": "▐ THIS WEEK       │                   │                   │▌▊ !! Login co… +3d│▌▊ == Pruebas … +1d│",
+    "all_marked": true
+   },
+   "80": {
+    "marked_cards": 10,
+    "sample": "                       │               │▌▊ !! Login con  │              │",
+    "all_marked": true
+   },
+   "80-lanes": {
+    "marked_cards": 10,
+    "sample": "▐ THIS WEEK       │               │               │▌▊ !! Login c…│▌▊ == Pruebas…",
+    "all_marked": true
+   }
+  }
+ },
+ "whitespace_board_name": {
+  "short": {
+   "raw": "A\nB\tC",
+   "flat": "A B C",
+   "fitted": "A B C",
+   "band": " A B C  ▐ Proyecto ws  1 open · ends Dec 22 · no due ───────────────────────┼────────────────────────┼────────────────",
+   "band_one_line": true,
+   "head": " # rare  1 board · 1 project  KANBAN · grouped                                                                1 tasks",
+   "head_one_line": true,
+   "non_lens_head": " A B C  KANBAN · grouped                                                                                      1 tasks",
+   "non_lens_head_one_line": true,
+   "chip_markup": "[b #0d1117 on #38bdf8] A B C [/] ",
+   "chip_plain": " A B C  ",
+   "chip_text_plain": " A B C  ",
+   "chip_one_line": true
+  },
+  "long": {
+   "raw": "Desarrollo\ncomercial",
+   "flat": "Desarrollo comercial",
+   "fitted": "Desarrollo co…",
+   "band": " Desarrollo co…  ▐ Proyecto ws  1 open · ends Dec 22 · no due ──────────────┼────────────────────────┼────────────────",
+   "band_one_line": true,
+   "head": " # rare  1 board · 1 project  KANBAN · grouped                                                                1 tasks",
+   "head_one_line": true,
+   "non_lens_head": " Desarrollo comercial  KANBAN · grouped                                                                       1 tasks",
+   "non_lens_head_one_line": true,
+   "chip_markup": "[b #0d1117 on #38bdf8] Desarrollo comercial [/] ",
+   "chip_plain": " Desarrollo comercial  ",
+   "chip_text_plain": " Desarrollo comercial  ",
+   "chip_one_line": true
+  }
+ },
+ "kanban_long": {
+  "196": " Plataforma de…  ▐ Portal Acme — migración completa de la plataforma  1 open · ends Dec 27 · no due ────────────────────────────────────────────┼──────────────────────────────────┼────────────────",
+  "194": " Plataforma de…  ▐ Portal Acme — migración completa de la plataforma  1 open · ends Dec 27 · no due ──────────────────────────────────────────┼──────────────────────────────────┼────────────────",
+  "118": " Plataforma de…  ▐ Portal Acme — migración completa de la plataforma  1 open · ends Dec 27 · no due ─┼────────────────",
+  "80": " Plataforma de…  ▐ Portal Acme — migración completa de la plataforma  1 open ───"
+ },
+ "gantt": {
+  "196": {
+   "label_w": 30,
+   "labels": [
+    "▌▾ Portal Acme             ✓1",
+    "▌▾ Contrato Acme",
+    "▌▾ Soporte Acme"
+   ],
+   "marker_hex": [
+    "#38bdf8",
+    "#a3e635",
+    "#a78bfa"
+   ]
+  },
+  "118": {
+   "label_w": 30,
+   "labels": [
+    "▌▾ Portal Acme             ✓1",
+    "▌▾ Contrato Acme",
+    "▌▾ Soporte Acme"
+   ],
+   "marker_hex": [
+    "#38bdf8",
+    "#a3e635",
+    "#a78bfa"
+   ]
+  },
+  "80": {
+   "label_w": 20,
+   "labels": [
+    "▌▾ Portal Acme",
+    "▌▾ Contrato Acme",
+    "▌▾ Soporte Acme"
+   ],
+   "marker_hex": [
+    "#38bdf8",
+    "#a3e635",
+    "#a78bfa"
+   ]
+  }
+ },
+ "gantt_long": {
+  "196": {
+   "label_w": 30,
+   "label": "▌▾ Portal Acme — migración c…",
+   "name_cells": 14
+  },
+  "118": {
+   "label_w": 30,
+   "label": "▌▾ Portal Acme — migración c…",
+   "name_cells": 14
+  },
+  "80": {
+   "label_w": 20,
+   "label": "▌▾ Portal Acme — m…",
+   "name_cells": 14
+  }
+ },
+ "present_labels": {
+  "196": {
+   "timeline_w": 171,
+   "label_w": 30,
+   "labels": [
+    "▌⟦ ■ Portal Acme       4 open",
+    "▌▾ ■ Contrato Acme     3 open",
+    "▌▾ ■ Soporte Acme      3 open"
+   ],
+   "header": "◆ PRESENT · 3 projects  all                                                                                                                     10 open · nothing past due"
+  },
+  "194": {
+   "timeline_w": 169,
+   "label_w": 30,
+   "labels": [
+    "▌⟦ ■ Portal Acme       4 open",
+    "▌▾ ■ Contrato Acme     3 open",
+    "▌▾ ■ Soporte Acme      3 open"
+   ],
+   "header": "◆ PRESENT · 3 projects  all                                                                                                                   10 open · nothing past due"
+  },
+  "118": {
+   "timeline_w": 93,
+   "label_w": 20,
+   "labels": [
+    "▌⟦ ■ Portal Acme  4",
+    "▌▾ ■ Contrato Acme",
+    "▌▾ ■ Soporte Acme 3"
+   ],
+   "header": "◆ PRESENT · 3 projects  all                                       10 open · nothing past due"
+  },
+  "80": {
+   "timeline_w": 80,
+   "label_w": 20,
+   "labels": [
+    "▌⟦ ■ Portal Acme  4",
+    "▌▾ ■ Contrato Acme",
+    "▌▾ ■ Soporte Acme 3"
+   ],
+   "header": "◆ PRESENT · 3 projects  all                          10 open · nothing past due"
+  },
+  "long-118": {
+   "timeline_w": 93,
+   "label_w": 20,
+   "label": "▌⟦ ■ Portal Acme —…"
+  },
+  "long-80": {
+   "timeline_w": 80,
+   "label_w": 20,
+   "label": "▌⟦ ■ Portal Acme —…"
+  }
+ },
+ "present_label_shed": {
+  "label_w": 30,
+  "no_marker": "⟦ ■ Acme Web 1 open ▲1 no due",
+  "with_marker": "▌⟦ ■ Acme Web       1 open ▲1"
+ },
+ "head": {
+  "acme": {
+   "label": "# acme · 3 boards · 3 projects",
+   "board_chip_markup": "[b #0d1117 on #2dd4bf] # acme [/][#8b98a5] 3 boards · 3 projects [/] ",
+   "board_chip_plain": " # acme  3 boards · 3 projects  ",
+   "chip_text_plain": " # acme  3 boards · 3 projects ",
+   "chip_text_cells": 31,
+   "kanban_head_196": " # acme  3 boards · 3 projects  KANBAN · grouped                                                                                                                                           11 tasks",
+   "gantt_head_196": " # acme  3 boards · 3 projects  ◆ GANTT                                                                                                                                            nothing past due",
+   "kanban_head_118": " # acme  3 boards · 3 projects  KANBAN · grouped                                                             11 tasks",
+   "gantt_head_118": " # acme  3 boards · 3 projects  ◆ GANTT                                                              nothing past due",
+   "kanban_head_80": " # acme  3 boards · 3 projects  KANBAN · grouped                       11 tasks",
+   "gantt_head_80": " # acme  3 boards · 3 projects  ◆ GANTT                        nothing past due"
+  },
+  "every": {
+   "label": "every board · 3 boards · 10 projects",
+   "board_chip_markup": "[b #0d1117 on #2dd4bf] every board [/][#8b98a5] 3 boards · 10 projects [/] ",
+   "board_chip_plain": " every board  3 boards · 10 projects  ",
+   "chip_text_plain": " every board  3 boards · 10 projects ",
+   "chip_text_cells": 37,
+   "kanban_head_196": " every board  3 boards · 10 projects  KANBAN · grouped                                                                                                                                     23 tasks",
+   "gantt_head_196": " every board  3 boards · 10 projects  ◆ GANTT                                                                                                                                      nothing past due",
+   "kanban_head_118": " every board  3 boards · 10 projects  KANBAN · grouped                                                       23 tasks",
+   "gantt_head_118": " every board  3 boards · 10 projects  ◆ GANTT                                                        nothing past due",
+   "kanban_head_80": " every board  3 boards · 10 projects  KANBAN · grouped                 23 tasks",
+   "gantt_head_80": " every board  3 boards · 10 projects  ◆ GANTT                  nothing past due"
+  },
+  "fallback": {
+   "width": 20,
+   "plain": " # acme  3 boards ·…",
+   "is_literal": true
+  }
+ },
+ "origin_probe": {
+  "lens_projects": 3,
+  "lens_tasks": 11,
+  "non_lens_project_origin": false,
+  "boards": [
+   "dev",
+   "com",
+   "ops"
+  ],
+  "names": {
+   "Portal Acme": "Desarrollo",
+   "Contrato Acme": "Comercial",
+   "Soporte Acme": "Operación"
+  }
+ },
+ "present_hint": {
+  "acme": {
+   "196": " # acme  3 boards · 3 projects 1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys",
+   "118": " # acme  3 boards · 3 projects 1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys",
+   "80": " # acme  3 boards · 3 projects 1 gantt 2 split 3 all ⇥ ←→ ␣ x esc  ? keys",
+   "chip_cells": 31,
+   "chip_cut_36": " # acme  3 boards · 3 pr…"
+  },
+  "every": {
+   "196": " every board  3 boards · 10 projects 1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys",
+   "118": " every board  3 boards · 10 projects 1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys",
+   "80": " every board  3 boards · 10 projects 1 gantt 2 split 3 all esc  ? keys",
+   "chip_cells": 37,
+   "chip_cut_36": " every board  3 boards ·…"
+  }
+ },
+ "present_headers": {
+  "gantt": "◆ PRESENT · Portal Acme  gantt                                                                        4 open · 1 done",
+  "split": "◆ PRESENT · Portal Acme  split                                                                        4 open · 1 done",
+  "all": "◆ PRESENT · 3 projects  all                                       10 open · nothing past due",
+  "foreign_gantt": "◆ PRESENT · Contrato Acme  gantt                                                                      3 open · 0 done",
+  "projects_in_all": 3,
+  "present_project_id": "p-portal",
+  "present_project_id_foreign": "com:c-acme",
+  "file_view12": "present-portal-acme-2026-12-17.html",
+  "file_view3": "present-2026-12-17.html"
+ },
+ "present_frame_no_chip": {
+  "acme": {
+   "has_tag": false
+  },
+  "every": {
+   "has_tag": false
+  }
+ },
+ "empty_present": {
+  "present_project_id": null
+ },
+ "deck": {
+  "lanes": [
+   {
+    "id": "dev",
+    "name": "Desarrollo",
+    "colour": "sky"
+   },
+   {
+    "id": "com",
+    "name": "Comercial",
+    "colour": "lime"
+   },
+   {
+    "id": "ops",
+    "name": "Operación",
+    "colour": "violet"
+   }
+  ],
+  "slides": [
+   {
+    "project": "Portal Acme",
+    "sub": "Desarrollo · open 4 · done 1 · high 1 · 0 overdue · due no date · momentum: unaged",
+    "board": "Desarrollo"
+   },
+   {
+    "project": "Contrato Acme",
+    "sub": "Comercial · open 3 · done 0 · high 1 · 0 overdue · due no date · momentum: unaged",
+    "board": "Comercial"
+   },
+   {
+    "project": "Soporte Acme",
+    "sub": "Operación · open 3 · done 0 · high 0 · 0 overdue · due no date · momentum: unaged",
+    "board": "Operación"
+   }
+  ],
+  "overview_boards": [
+   "Desarrollo",
+   "Comercial",
+   "Operación"
+  ],
+  "cover_rows": [
+   "Desarrollo",
+   "Comercial",
+   "Operación"
+  ],
+  "sha256_view3": "9ebc9cd5ce3fc06903ae42a290dd11a38230eed5a988bcd0df452c85d2b1f3ec",
+  "excluded_projects_absent": true,
+  "reports_folder_relative": "dev/reports",
+  "reports_folder_is_open_board": true,
+  "reports_folder_beside_synthetic": false,
+  "reports_folder_in_other_board": false,
+  "view1_lanes": [
+   {
+    "id": "dev",
+    "name": "Desarrollo"
+   }
+  ],
+  "view1_slide_boards": [
+   "Desarrollo"
+  ]
+ },
+ "hostile": {
+  "board": "<script>&\"x\"",
+  "project": "Portal [bold]Acme[/bold]\\",
+  "tag": "[red]acme[/red]",
+  "band": " <script>&\"x\"  ▐ Portal [bold]Acme[/bold]\\  1 open · ends Dec 22 · no due ────┼──────────────────────┼────────────────",
+  "band_chip_literal": true,
+  "gantt_label": "▌▾ Portal [bold]Acme[/bold]\\",
+  "gantt_project_literal": true,
+  "head": " [red]acme[/red]  1 board · 1 project  KANBAN · grouped                                                       1 tasks",
+  "head_tag_literal": true,
+  "deck_raw_script": false,
+  "deck_escaped_board": true,
+  "deck_escaped_project": true,
+  "chip_plain": " [red]acme[/red]  1 board · 1 project  "
+ },
+ "control_example": {
+  "raw": "\u0007Portal",
+  "loaded": "Portal",
+  "stripped_by_load": true,
+  "registry_raw": "\u0007Board",
+  "registry_cleaned": "Board"
+ },
+ "keys": {
+  "present": "R",
+  "present_views": "1 2 3",
+  "export": "x",
+  "present_bindings": [
+   "1",
+   "2",
+   "3",
+   "tab",
+   "shift+tab",
+   "up,k",
+   "down,j",
+   "left,h",
+   "right,l",
+   "pageup",
+   "pagedown",
+   "space",
+   "a",
+   "u",
+   "shift+up,K",
+   "shift+down,J",
+   "enter",
+   "x",
+   "o",
+   "escape,q",
+   "question_mark"
+  ]
+ },
+ "marks_head": {
+  "196": "% Milestone classes  · every board · marks.json",
+  "118": "% Milestone classes  · every board · marks.json",
+  "80": "% Milestone classes  · every board · marks.json"
+ },
+ "goldens": {
+  "band_base": {
+   "path": "tests/band_shed_base_frames.json",
+   "sha256": "7bd88ab2a2b9686f020aa2c657a32fbf4f4b367b61c979e085a79d756fb4252c",
+   "lines": 17
+  },
+  "band_app": {
+   "path": "tests/band_shed_app_frames.json",
+   "sha256": "07d9489b8290caefcf1c2254f77e833f79e724d078afa757b0bc05308cdd60cb",
+   "lines": 17
+  },
+  "present": {
+   "path": "tests/milestone_row_present_base.json",
+   "sha256": "7b9c70baa92a010c74b8f16889268c226f9cf173085edfbe432a6022494a90c8",
+   "rows": 22,
+   "row_frames": 6,
+   "hints": 6,
+   "deck_hashes": 6
+  }
+ }
+}

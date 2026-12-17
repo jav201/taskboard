@@ -422,7 +422,7 @@ def test_the_readme_keybinding_table_matches_the_seat():
                "delete": "Delete", "+,=": "+", "escape": "esc",
                "down,j": "↓", "up,k": "↑",
                "left,h": "←", "right,l": "→", "at": "@",
-               "number_sign": "#"}   # `@`: batch 2026-10-21-batch-01 · `#`: batch 2026-10-24-batch-01
+               "number_sign": "#", "percent_sign": "%"}   # `@`: batch 2026-10-21-batch-01 · `#`/`%`: batch 2026-12-17-batch-01 incT3
     for k in KEYMAP:
         want = spelled.get(k.keys, k.keys)
         if k.action.startswith("view("):

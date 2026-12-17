@@ -34,6 +34,7 @@ from . import history, models
 from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar,
                     last_workday_on_or_before, national_holidays, workdays_between)
 from .people import MENTION_RE, mention_ids, mention_line, split_mentions
+from .lens import origin
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
                      board_calendar, counter_days, counter_mode, critical_chain, days_in_phase, effective_country, is_open, link_conflicts, link_marks,
                      open_predecessors, parse_iso, present_order, project_calendar, project_end,
@@ -71,6 +72,13 @@ HEX = {
     "done": "#3f9c6d",
     "weekend": "#1a1d22",  # a background only: weekends on the gantt field (HLR-209)
 }
+# The ink-on-colour chips (views.HEX): no `bold` here so callers add `b`/`bold`
+# (LLR-5631.1, LLR-5634.1, LLR-5638.4). Every PROJECT_COLORS hue gets a chip key
+# and an unknown/hostile colour maps to `chip-violet`, never a raw HEX lookup.
+for _colour in PROJECT_COLORS:
+    HEX[f"chip-{_colour}"] = f"#0d1117 on {HEX[_colour]}"
+HEX["chip-violet"] = f"#0d1117 on {HEX['violet']}"
+HEX["lens-chip"] = f"#0d1117 on {HEX['accent']}"
 
 MIN_WIDTH = 24   # below this we render at MIN_WIDTH and let the terminal clip
 
@@ -93,6 +101,12 @@ def vis(s: str) -> int:
     task, and a column layout that leans is the one failure it cannot absorb.
     Pass PLAIN text — strip the markup first (`_strip`) or the tags get counted."""
     return cell_len(s)
+
+
+def _board_name(name: str) -> str:
+    """A board name flattened to one line: runs of space/tab/newline/CR become
+    one space and the ends strip (LLR-5638.1, LLR-5638.3)."""
+    return re.sub(r"[ \t\r\n]+", " ", str(name)).strip()
 
 
 def fit(s: str, width: int, align: str = "left") -> str:
@@ -410,7 +424,7 @@ def card_cell(task: Task, board: Board, wc: int, selected: bool, *,
               allow_priority: bool = True, today: date | None = None,
               marks: dict[str, tuple[int, int]] | None = None,
               readonly: bool = False, badge: bool = False,
-              title_floor: int = 0) -> str:
+              title_floor: int = 0, mark: str | None = None) -> str:
     """A width-exact card: `prefix` + [badge] + truncated title + right
     indicators (↗ ! ▤ ·Nd ▸N ◂N +Nd ▣).
 
@@ -438,6 +452,11 @@ def card_cell(task: Task, board: Board, wc: int, selected: bool, *,
     its cells fit."""
     if wc <= 0:
         return ""
+    if mark and wc > 1:
+        return mark + card_cell(
+            task, board, wc - 1, selected, prefix=prefix, prefix_color=prefix_color,
+            allow_priority=allow_priority, today=today, marks=marks,
+            readonly=readonly, badge=badge, title_floor=title_floor)
     if wc < len(prefix):
         return c(fit(prefix, wc), prefix_color)
     tokens: list[tuple[str, str]] = []
@@ -712,8 +731,13 @@ def board_chip(label: tuple[str, str] | None) -> str:
     a space each side — then one more. Empty without a label (one board)."""
     if not label:
         return ""
+    if len(label) == 2 and label[1] == "lens":
+        word, _, rest = label[0].partition(" · ")
+        return (f"[b {HEX['lens-chip']}] {escape(word)} [/]"
+                f"[{HEX['mut']}] {escape(rest)} [/] ")
     name, colour = label
-    return f"[b #0d1117 on {board_hex(colour)}] {escape(fit(name, 24).rstrip())} [/] "
+    return (f"[b #0d1117 on {board_hex(colour)}] "
+            f"{escape(fit(_board_name(name), 24).rstrip())} [/] ")
 
 
 def board_chip_text(label: tuple[str, str] | None) -> Text:
@@ -722,8 +746,14 @@ def board_chip_text(label: tuple[str, str] | None) -> Text:
     board's colour, then a space; empty without a label."""
     if not label:
         return Text()
+    if len(label) == 2 and label[1] == "lens":
+        word, _, rest = label[0].partition(" · ")
+        out = Text(f" {word} ", style=f"bold {HEX['lens-chip']}")
+        out.append(f" {rest} ", style=HEX["mut"])
+        return out
     name, colour = label
-    out = Text(f" {fit(name, 24).rstrip()} ", style=f"bold #0d1117 on {board_hex(colour)}")
+    out = Text(f" {fit(_board_name(name), 24).rstrip()} ",
+               style=f"bold #0d1117 on {board_hex(colour)}")
     out.append(" ")
     return out
 
@@ -2770,7 +2800,7 @@ def render_marks(directory, sel: int, w: int, h: int,
         return sum(cell_len(t) for t, _ in cells)
 
     head = Text(no_wrap=True)
-    head.append("# Milestone classes", style=f"b {HEX['accent']}")
+    head.append("% Milestone classes", style=f"b {HEX['accent']}")
     head.append("  · every board · marks.json", style=HEX["dim"])
     head.truncate(w, overflow="ellipsis", pad=True)
     rows.append(head)
@@ -3544,9 +3574,25 @@ def _gantt_tick_label(selected: Task | None, echo, meta: dict, label_w: int) -> 
 # --------------------------------------------------------------------------- #
 # labels and the renderer
 # --------------------------------------------------------------------------- #
-def _gantt_group_label(g: GanttGroup, label_w: int, paged: bool = False) -> str:
+def _origin_mark(origin: object) -> str:
+    """The one-cell `▌` board mark in the origin board's colour, not bold
+    (LLR-5632.1, LLR-5633.1, LLR-5631.6–.8, LLR-5638.4). Unknown colours fall
+    back to violet through `board_hex`, never a raw `HEX` lookup."""
+    if origin is None:
+        return ""
+    return f"[{board_hex(getattr(origin, 'board_colour', None))}]▌[/]"
+
+
+def _gantt_group_label(g: GanttGroup, label_w: int, paged: bool = False,
+                       *, lens_board: Board | None = None) -> str:
     """`▾ name  ▲2 ✓1` unfolded, `▸ name  4 open ✓1` folded — the counts the
-    folded rows no longer show, in the cells the name does not need."""
+    folded rows no longer show, in the cells the name does not need. In a lens,
+    a `▌` board mark precedes the shipped label, which runs in `label_w - 1`
+    cells (LLR-5632.1, LLR-5632.2)."""
+    if lens_board is not None and g.project is not None:
+        o = origin(lens_board, g.project)
+        if o is not None:
+            return _origin_mark(o) + _gantt_group_label(g, label_w - 1, paged)
     wide = label_w >= 26
     bits: list[tuple[str, str]] = []
     if not g.unfolded or paged:
@@ -3828,7 +3874,8 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
                                   cap_c, diamond_c, ax.tc, ax.w)
         else:
             cells, chip = [(" ", "dim")] * ax.w, " " * chip_w
-        return row(_gantt_group_label(g, label_w, paged), " ", cells, chip)
+        return row(_gantt_group_label(g, label_w, paged, lens_board=board),
+                   " ", cells, chip)
 
     lane_by_stop: dict[str, tuple[Task, ...]] = {}
     for g in groups:
@@ -5876,13 +5923,22 @@ def _card_meta(task, board, today, marks, tag) -> list[tuple[str, str]]:
 
 
 def kanban_card(task, board, wc, selected, *, today, marks=None,
-                tag=None) -> tuple[str, str]:
+                tag=None, lens_mark: bool = False) -> tuple[str, str]:
     """A kanban card as two rows of exactly `wc` cells (LLR-301.2): the title
     across the column on row 1 (after the shipped badge), its rest and the
     meta strip on row 2. Widths are measured on PLAIN text; each title piece is
-    escaped after it is cut."""
+    escaped after it is cut. With `lens_mark` a card in a priority/horizon
+    lens grouping prefixes its origin board's `▌` and lays the card out in
+    `wc - 1` cells (LLR-5631.8)."""
     if wc <= 0:
         return "", ""
+    if lens_mark and wc > 1:
+        p = board.project_by_id(task.project_id)
+        o = origin(board, p) if p is not None else None
+        if o is not None:
+            r1, r2 = kanban_card(task, board, wc - 1, selected,
+                                 today=today, marks=marks, tag=tag)
+            return _origin_mark(o) + r1, " " + r2
     hue = project_color(board, task)
     spine1 = c("▲", "over") if task.blocked else c("▊", hue)
     if wc == 1:
@@ -5928,8 +5984,10 @@ def _project_tags(board) -> dict:
 
 
 def _kanban_cell(cards, board, wc, selected_id, today, marks,
-                 tags=None) -> list[tuple[str, str | None]]:
-    """One band's rows in one column: its cards, one `┈` row between each two."""
+                 tags=None, *, lens_mark: bool = False) -> list[tuple[str, str | None]]:
+    """One band's rows in one column: its cards, one `┈` row between each two.
+    In a lens priority/horizon grouping (`lens_mark`) each card carries its
+    origin board's `▌` (LLR-5631.8)."""
     rows: list[tuple[str, str | None]] = []
     for k, t in enumerate(cards):
         if k:
@@ -5938,8 +5996,9 @@ def _kanban_cell(cards, board, wc, selected_id, today, marks,
         if tags is not None:
             p = board.project_by_id(t.project_id)
             tag = (tags.get(p.id, p.name), p.color) if p else ("Inbox", "dim")
+        kw = {"lens_mark": True} if lens_mark else {}
         r1, r2 = kanban_card(t, board, wc, t.id == selected_id, today=today,
-                             marks=marks, tag=tag)
+                             marks=marks, tag=tag, **kw)
         rows += [(r1, t.id), (r2, None)]
     return rows
 
@@ -5989,6 +6048,12 @@ def _band_facts(band: KanbanBand, today: date, board: Board,
         facts.append((f" · {band.n_high} high ↑", "mut"))
     p = band.project
     if p is not None:
+        o = origin(board, p)
+        if o is not None:
+            name = fit(_board_name(o.board_name), 14).rstrip()
+            tone = (f"chip-{o.board_colour}"
+                    if o.board_colour in PROJECT_COLORS else "chip-violet")
+            facts = [(f" {name} ", tone, True), (" ", "mut")] + facts
         if p.status == "at_risk":
             facts.append((" · at risk", "over"))
         if finish:
@@ -6179,11 +6244,14 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
         return rows
 
     pinned_rows: list[tuple[str, list]] = []
+    card_marks = (group in ("priority", "horizon")
+                  and any(origin(board, p) is not None for p in board.projects))
     if any(plan.high):
         tags = _project_tags(board)
         cells = []
         for i, wc in zip(shown, plan.widths):
-            col = _kanban_cell(plan.high[i], board, wc, selected_id, today, marks, tags)
+            col = _kanban_cell(plan.high[i], board, wc, selected_id, today, marks, tags,
+                               lens_mark=card_marks)
             if plan.overflow[i]:
                 col.append((c(fit(f"+{plan.overflow[i]} more ↓", wc), "mut"), None))
             cells.append(col)
@@ -6195,7 +6263,8 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
         pinned_rows = [(_band_rule(facts, seps, w), [])] + block(cells, [])
     bands = []
     for band in plan.bands:
-        cells = [_kanban_cell(band.cols[i], board, wc, selected_id, today, marks)
+        cells = [_kanban_cell(band.cols[i], board, wc, selected_id, today, marks,
+                              lens_mark=card_marks)
                  for i, wc in zip(shown, plan.widths)]
         rail = _rail_cells(band, plan, selected_id, today, board)
         facts, _ms = band_rule_facts(board, band, today, show_archived, w)
@@ -6370,7 +6439,12 @@ def _kanban_matrix(board, show_archived, selected_id, today, w, height, line_map
                            color if bucket else "dim"))
         pct = (f"{int(round(100 * board.project_progress(pid, show_archived)))}%"
                if pid else "—")
-        lines.append(line(c("▐ ", color) + c(escape(fit(name, label_w - 2)), color, bold=True)
+        p_obj = board.project_by_id(pid) if pid is not None else None
+        o = origin(board, p_obj) if p_obj is not None else None
+        mark = _origin_mark(o) if o is not None else ""
+        name_w = label_w - 3 if o is not None else label_w - 2
+        lines.append(line(mark + c("▐ ", color)
+                          + c(escape(fit(name, name_w)), color, bold=True)
                           + sep + sep.join(cells) + sep
                           + c(fit(pct, prog_w, "right"), "hd" if pid else "dim")))
         if line_map is not None:
@@ -6480,6 +6554,18 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
         lane_h = max(1, avail // max(1, len(lanes)))
 
     for li, ((name, color, _lane_tasks), buckets) in enumerate(zip(lanes, lane_buckets)):
+        lane_origin = None
+        if group == "project" and _lane_tasks:
+            lp = board.project_by_id(_lane_tasks[0].project_id)
+            lane_origin = origin(board, lp) if lp is not None else None
+
+        def card_board_mark(t: Task) -> str | None:
+            if group not in ("priority", "horizon") or board is None:
+                return None
+            cp = board.project_by_id(t.project_id)
+            co = origin(board, cp) if cp is not None else None
+            return _origin_mark(co) if co is not None else None
+
         def cell_rows(bucket: list[Task], wc: int) -> list[tuple[str, str | None]]:
             cap = lane_h
             shown = bucket if len(bucket) <= cap else bucket[:cap - 1]
@@ -6489,7 +6575,8 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
                            prefix_color=project_color(board, t),
                            today=today,
                            marks=marks, badge=True,
-                           title_floor=CARD_TITLE_FLOOR), t.id)
+                           title_floor=CARD_TITLE_FLOOR,
+                           mark=card_board_mark(t)), t.id)
                 for t in shown]
             if len(bucket) > cap:
                 rows.append((c(fit(f"+{len(bucket) - cap + 1} more", wc), "dim"), None))
@@ -6499,8 +6586,14 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
         cells = [cell_rows(buckets[i], widths[i]) for i in range(n_ph)]
         for r in range(lane_h):
             if r == 0:
-                label = (c("▐ ", color)
-                         + c(escape(fit(name.upper(), label_w - 2)), color, bold=True))
+                if lane_origin is not None:
+                    label = (_origin_mark(lane_origin) + c("▐ ", color)
+                             + c(escape(fit(name.upper(), label_w - 3)),
+                                 color, bold=True))
+                else:
+                    label = (c("▐ ", color)
+                             + c(escape(fit(name.upper(), label_w - 2)),
+                                 color, bold=True))
             elif r == 1:
                 label = c(fit(f"  {len(_lane_tasks)}", label_w), "dim")
             else:
@@ -7934,17 +8027,50 @@ def present_deck_boards(lane: tuple[str | None, str, str, Board],
     (`present_tasks_m`, open and done, folds never read) as per-task shallow
     copies in board order with their `urls` rebound to [] — the source board's
     projects, tasks and URLs are never touched, and the proxy reaches only
-    `report_html.extract`, never `save` or a cache."""
+    `report_html.extract`, never `save` or a cache. In a lens (`origin` is
+    read per project), the scope is split into one lane per origin board in
+    first-appearance presentation order, each lane named by its origin board
+    and holding only its own in-scope projects and their shown tasks
+    (LLR-5636.1–.5, LLR-5637.1)."""
     bid, name, colour, board = lane
-    proxy = copy.copy(board)
     if project_id is None:
-        proxy.projects = [p for p in present_order(board) if p.show_in_present]
+        scope = [p for p in present_order(board) if p.show_in_present]
     else:
         p = board.project_by_id(project_id)
         if p is None:                       # `render_present`'s first-visible fallback
             visible = board.visible_projects(False)
             p = visible[0] if visible else None
-        proxy.projects = [] if p is None else [p]
+        scope = [] if p is None else [p]
+    pairs = [(p, origin(board, p)) for p in scope]
+    if any(o is not None for _, o in pairs):
+        order: list = []
+        by: dict = {}
+        for p, o in pairs:
+            if o is None:
+                continue
+            if o.board_id not in by:
+                by[o.board_id] = {"name": _board_name(o.board_name),
+                                  "colour": o.board_colour,
+                                  "projects": []}
+                order.append(o.board_id)
+            by[o.board_id]["projects"].append(p)
+        pos = {t.id: i for i, t in enumerate(board.tasks)}
+        out = []
+        for key in order:
+            info = by[key]
+            proxy = copy.copy(board)
+            proxy.projects = list(info["projects"])
+            held: list[Task] = []
+            for p in proxy.projects:
+                for t in present_tasks_m(board, p.id)[1]:
+                    t2 = copy.copy(t)
+                    t2.urls = []            # a copy's list: the board's own URLs stay
+                    held.append(t2)
+            proxy.tasks = sorted(held, key=lambda t: pos[t.id])
+            out.append((key, info["name"], info["colour"], proxy))
+        return out
+    proxy = copy.copy(board)
+    proxy.projects = scope
     pos = {t.id: i for i, t in enumerate(board.tasks)}
     held: list[Task] = []
     for p in proxy.projects:
@@ -8012,9 +8138,17 @@ def _all_axis(plan, field_w: int, today: date) -> GanttAxis:
     return gantt_axis(field_w, today, lo, hi, min(starts + [lo]))
 
 
-def _all_label(p: Project, ts: list[Task], g: _PresentGeo, on: bool, caret: str) -> str:
+def _all_label(p: Project, ts: list[Task], g: _PresentGeo, on: bool, caret: str,
+               *, lens_board: Board | None = None) -> str:
     """`▾ ■ Name   5 open ▲2 in 18d` — the bits the label has room for, shed
-    countdown first, then the open count; the late count is kept longest."""
+    countdown first, then the open count; the late count is kept longest. In a
+    lens, a `▌` board mark precedes the shipped label, which runs in one fewer
+    cell (LLR-5633.1, LLR-5633.2)."""
+    if lens_board is not None:
+        o = origin(lens_board, p)
+        if o is not None:
+            return _origin_mark(o) + _all_label(
+                p, ts, g._replace(label_w=g.label_w - 1), on, caret)
     late = _all_late(ts, g.today)
     due, dtone = _present_due(parse_iso(p.due_date), g.today, g.board,
                               project_id=p.id)
@@ -8051,8 +8185,8 @@ def _all_head_row(board: Board, p: Project, ts: list[Task], g: _PresentGeo, on: 
                   folded: bool) -> str:
     cells = _all_echo_span(_gantt_span(p, g.ax, board.project_progress(p.id), 0), on)
     chip = " " + _present_chip(p.start_date, p.due_date, g.today, g.chip_w)
-    return _pad(_all_label(p, ts, g, on, "▸" if folded else "▾") + " "
-                + _present_field(cells, g.ax) + chip, g.width)
+    return _pad(_all_label(p, ts, g, on, "▸" if folded else "▾", lens_board=board)
+                + " " + _present_field(cells, g.ax) + chip, g.width)
 
 
 def _all_ruler(board: Board, g: _PresentGeo, kind: str | None, obj, proj) -> list[str]:

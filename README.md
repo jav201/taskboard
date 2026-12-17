@@ -176,13 +176,15 @@ between the short and the full layer. Every key below is also in the command pal
 | `p` / `P` | Projects | Add a project / manage projects |
 | `f` | Phases | Add, rename, reorder or delete the board's phases |
 | `s` `g` `z` | Kanban | Sort, group, collapse the last phase |
+| `K,shift+up` / `J,shift+down` | Kanban | Move the selected card's project one place up or down in the board's project order (project grouping, or matrix in any grouping); the kanban and gantt keep this order, the presentation's ranked projects keep their rank and unranked projects follow the board order (`K`/`J` in the presentation) |
 | `F` / `/` / `esc` | Focus, filter | Kanban and gantt: focus one project / filter tasks / clear |
 | `Tab` | Layout | Cycle the layouts of kanban, focus and lanes |
 | `A` | All boards | The agenda of every board: a lane per board with a dot per due day, the chosen day's tasks below; `enter` opens a task on its board (also on the home) |
 | `N` | Added list | Every task of every board in the order you added it, newest first (`o` flips it): when it was added (`≈` from history, `?` unknown), a box per phase, and the cursor's task in full beside the list; `v` shows archived tasks, `enter` opens a task on its board, `esc` or `N` closes. Nothing here edits a task |
 | `n` | Capture | A full-screen notes pad: type, and separate notes with a `____` line (`alt+l` inserts one); beside each note, the project of any board that matches it best, with the words that matched. `alt+d` turns the cursor's note into a task there, `alt+o` picks the next suggestion, `alt+n` a new project, `alt+a` reviews every note, `alt+i` attaches the clipboard image, `alt+u` undoes the last dump (kept 7 days), `ctrl+v` pastes the clipboard's text at the cursor, `ctrl+c` copies the selection out, `esc` closes. The pad lives in `~/.taskboard/inbox.json` |
 | `@` | People directory | Who you owe what: the people of `~/.taskboard/people.json` (most late first) beside the chosen person's open tasks of every board, each with the note line that mentions them and a `late · today · open` box; `enter` opens a task on its board, `n`/`e` add and edit a person, `/` finds a name. Not view `9` (the team's `People`) |
-| `#` | Milestone classes | The classes of `~/.taskboard/marks.json`: `n`/`e` add and edit a class, `space` hides or shows it, `esc` closes |
+| `#` | Tags | Kanban and gantt: open the tag picker over every active board — `* every board` first, then each tag by name with its project count, open-task count and boards; `↑↓`/`k j` move, `↵` composes the lens, `esc` cancels. In a lens, `↵` on another board's row opens that task on its board and `esc` leaves the lens (search, then focus, then the lens) |
+| `%` | Milestone classes | The classes of `~/.taskboard/marks.json`: `n`/`e` add and edit a class, `space` hides or shows it, `%` or `esc` closes |
 | `R` / `S` | Present / Standup | Present the selected task's project, or every project (`3`), with gantt + brief, export the HTML deck / show the week's standup |
 | `H` | Report | Export an HTML report into the open board's `reports/` folder: `b` the workspace (filters, print, "download this view"), `c` the deck, `a` both; scope `o` all loaded boards (the default) or `p` the current project (the selected task's, else the focused one); the toast names the file, and `o` opens it while the toast is up (10 s). It sits on the key bar. The file lands beside the open board, and scope `o` writes every loaded board into it: do not export into a folder shared with people who should not see all your boards |
 | `I` | Templates | Insert a process template (a named chain of tasks) into the selected task's project |
@@ -232,7 +234,7 @@ data files). The shape and colour say the class in every view: a late classed mi
 date in red with an `▲Nd` chip, a reached one draws its shape's hollow twin with `✓`. A milestone
 with no class keeps the plain `◆`. The editor's `alt+m` beside `milestone` picks the class.
 
-`#` opens the class manager: `n`/`e` add and edit a class (name, shape, colour), `space` hides or
+`%` opens the class manager: `n`/`e` add and edit a class (name, shape, colour), `space` hides or
 shows it. A hidden class's milestones leave the gantt and the presentation — all three
 presentation views — and the strip under the gantt's ruler (and in the
 presentation) names the classes drawn in the frame plus how many are hidden. In the filter,
@@ -287,6 +289,12 @@ the board (free space or write access in its folder, or run `taskboard --board` 
 - `s` cycles the sort: project → priority → due → recent → unblock.
 - `g` cycles the grouping: project → priority → horizon.
 - `z` collapses the last (done) phase to one count row.
+- `K` (`shift+up`) and `J` (`shift+down`) move the selected card's project one place up or down
+  in the board's project order; the kanban and the gantt follow, the presentation's ranked
+  projects keep their rank and unranked projects follow the board order (`K`/`J` there).
+  `u` restores the previous order.
+- `#` (kanban and gantt) opens the tag picker: `* every board` and each tag of every active board,
+  with its projects, open tasks and boards; `↵` composes the lens across boards, `esc` leaves it.
 - Open high-priority cards float to a `high` band at the top of each column (grouped layout),
   and every open card wears a priority badge: `!!` high, `==` normal, `++` low.
 - Phase headers show a WIP limit as `count/limit`, red when over; the default is 3 for `Doing`
