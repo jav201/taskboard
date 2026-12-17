@@ -902,6 +902,9 @@ async def test_TC_5919_new_project_saves_normalised_tags(frozen):
         rec = _record_named(path, "App móvil")
         for key, expected in EXAMPLES["stored_shape"]["with_tags"].items():
             assert rec.get(key) == expected
+        created = next(p for p in app.board.projects if p.name == "App móvil")
+        for key, expected in EXAMPLES["stored_shape"]["with_tags"].items():
+            assert getattr(created, key) == expected
 
         await _open_new(pilot, app)
         await _press(pilot, "tab")
@@ -912,6 +915,8 @@ async def test_TC_5919_new_project_saves_normalised_tags(frozen):
         await _settle(pilot)
         plain = _record_named(path, "Plain")
         assert not any(k in plain for k in EXAMPLES["stored_shape"]["with_tags"])
+        created_plain = next(p for p in app.board.projects if p.name == "Plain")
+        assert not created_plain.tags
 
 
 async def test_TC_5920_edit_replaces_tags_and_clearing_removes_the_key(frozen):

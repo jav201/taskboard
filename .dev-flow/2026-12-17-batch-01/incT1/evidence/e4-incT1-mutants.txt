@@ -217,3 +217,16 @@ LLR-5608.3_NC_rewrite-peeked-board: KILLED (exit 1) target -k test_TC_5931
     =========================== short test summary info ============================
     FAILED tests/test_project_tags_app.py::test_TC_5931_saving_writes_only_the_open_board
     1 failed, 39 deselected in 0.89s
+
+== ruled re-run (worker, MiniMax-M4): survivors LLR-5603.3_NC_keep-control-in-stored-tag and LLR-5605.1_NC_save-typed-text-raw, strengthened TC_5910/TC_5919 ==
+mutant-run: 2 mutants from the planned E1 negative controls
+
+LLR-5603.3_NC_keep-control-in-stored-tag: KILLED (exit 1) target -k test_TC_5910
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags.py::test_TC_5910_controls_removed_from_stored_tags
+    1 failed, 22 deselected in 0.48s
+
+LLR-5605.1_NC_save-typed-text-raw: KILLED (exit 1) target -k test_TC_5919
+    =========================== short test summary info ============================
+    FAILED tests/test_project_tags_app.py::test_TC_5919_new_project_saves_normalised_tags
+    1 failed, 39 deselected in 2.88s
