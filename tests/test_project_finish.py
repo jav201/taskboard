@@ -323,13 +323,12 @@ def _painted(app) -> list[str]:
 
 
 def _move_toasts(app) -> list[str]:
-    """The Move toasts the app painted (title `Move`), rendered plain."""
-    out = []
-    for t in app.screen.query("Toast"):
-        text = str(t.render())
-        if text.split("\n", 1)[0] == "Move":
-            out.append(text)
-    return out
+    """incS3: the Move outcome is the status line's text (a one-item list, or
+    empty while the line is blank)."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    text = getattr(r, "plain", str(r))
+    return [text] if text else []
 
 
 def _help_lines(app) -> list[str]:

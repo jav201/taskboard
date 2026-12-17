@@ -68,6 +68,13 @@ def _toasts(app):
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app):
+    """The status line's plain text (incS3: moved outcomes draw here)."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _due(b, tid):
     return b.task_by_id(tid).due_date
 
@@ -96,9 +103,10 @@ async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
         b = app.board
         assert _due(b, "tm2") == _wd(2) and _due(b, "tm3") == iso(13)
         assert _due(b, "tm4") == iso(29) and _due(b, "tm5") == due0["tm5"]
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "pushed Add push, Offline sync +1 wd each" in said, said
         assert "m change for this move" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
         await pilot.press("u")
         await pilot.pause()
         assert {tid: _due(app.board, tid) for tid in ("tm2", "tm3", "tm4")} == \
@@ -111,9 +119,10 @@ async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
         app2.refresh_view()
         await pilot.press("+")
         await pilot.pause()
-        said = "\n".join(_toasts(app2))
+        said = _status(app2)
         assert "pushed 2 +1 wd each" in said, said
         assert "Offline sync" not in said, said          # names do not fit at 80
+        assert not any(t.startswith("Move") for t in _toasts(app2))
 
 
 # --------------------------------------------------------------------------- #
@@ -145,8 +154,9 @@ async def test_AT_608_m_reapplies_the_last_move_under_the_next_mode(tmp_path):
         assert _due(b, "tm3") == iso(13) and _due(b, "tm4") == iso(29)
         t5 = b.task_by_id("tm5")
         assert t5.start_date == t5.due_date == iso(36), "the milestone moves whole"
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "moved" in said and "Mobile +1 wd past ◆" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
         await pilot.press("m")                            # together -> flag
         await pilot.pause()
         b = app.board
@@ -154,8 +164,9 @@ async def test_AT_608_m_reapplies_the_last_move_under_the_next_mode(tmp_path):
         t5 = b.task_by_id("tm5")
         assert (t5.start_date, t5.due_date) == (due0["tm5"], due0["tm5"])
         assert _due(b, "tm2") == _wd(2), "tm2 keeps its move under flag"
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "flagged Add push +2d" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
         # the refusal: a fresh board, nothing moved yet
     app2 = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
     async with app2.run_test(size=(118, 30), notifications=True) as pilot:
@@ -193,9 +204,10 @@ async def test_TC_631_an_undated_dependent_under_together_toasts_never_crashes(t
         await pilot.pause()
         await pilot.press("m")            # together: the undated one joins
         await pilot.pause()
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "moved" in said, said
         assert app.board.task_by_id("u9") is not None    # the board is intact
+        assert not any(t.startswith("Move") for t in _toasts(app))
 
 
 # --------------------------------------------------------------------------- #
@@ -232,8 +244,9 @@ async def test_AT_609_the_editor_date_save_routes_through_the_cascade(tmp_path):
         assert _due(b, "tm2") == iso(5)
         assert _due(b, "tm3") == _wd(12, 2)
         assert _due(b, "tm4") == _wd(28, 2)
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "pushed" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
         await pilot.press("u")
         await pilot.pause()
         assert {tid: _due(app.board, tid) for tid in ("tm2", "tm3", "tm4")} == \
@@ -308,8 +321,9 @@ async def test_AT_610_the_project_date_links_setting_decides_the_cascade(tmp_pat
         t0 = b.task_by_id("td0")
         assert (t0.start_date, t0.due_date) == (iso(20), iso(20)), "the milestone moves whole"
         assert b.task_by_id("td5").start_date == _wd(30, 2)
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "moved" in said and "Data +2 wd past ◆" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
         # set the rule to `flag`, repeat the same edit: nothing else moves
         app.clear_notifications()
         await pilot.press("P")
@@ -338,8 +352,9 @@ async def test_AT_610_the_project_date_links_setting_decides_the_cascade(tmp_pat
         t0 = b.task_by_id("td0")
         assert (t0.start_date, t0.due_date) == (iso(20), iso(20)), "flag moves nothing else"
         assert b.task_by_id("td5").start_date == _wd(30, 2)
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "flagged Revenue +2d" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
     # third arm: a hand-edited junk `date_links` reads as push_delta, never repaired
     path3 = tmp_path / "board3.json"
     b3 = kg_board.milestones(kg_board.shifted(path3), date.today())
@@ -456,8 +471,9 @@ async def test_TC_632_the_toast_survives_an_empty_title_and_the_editor_stays_sil
         await pilot.press("+")
         await pilot.pause()
         assert app.board.task_by_id("tx").due_date == _wd(8)
-        said = "\n".join(_toasts(app))
-        assert "due" in said, said                     # the toast lived
+        said = _status(app)
+        assert "due" in said, said                     # the outcome lived
+        assert not any(t.startswith("Move") for t in _toasts(app))
         # DS-1 live path: an EMPTY-TITLED DEPENDENT named by the cascade clause
         app.clear_notifications()
         app.board.tasks.append(_Task("", phase="Next", project_id="pmob",
@@ -468,8 +484,9 @@ async def test_TC_632_the_toast_survives_an_empty_title_and_the_editor_stays_sil
         await pilot.press("+")
         await pilot.pause()
         assert _due(app.board, "ty") == iso(4), "the empty-titled waiter moved"
-        said = "\n".join(_toasts(app))
-        assert "pushed" in said, said                  # naming it did not kill the toast
+        said = _status(app)
+        assert "pushed" in said, said                  # naming it did not kill the outcome
+        assert not any(t.startswith("Move") for t in _toasts(app))
         await pilot.press("u")
         await pilot.pause()
         # DS-2: a start move on a task with NO due — the planned due is None and
@@ -662,8 +679,9 @@ async def test_TC_637_m_works_after_an_editor_save_and_refuses_after_an_action(t
         await pilot.pause()
         t5 = app.board.task_by_id("tm5")
         assert t5.start_date == t5.due_date == _wd(35, 2), "m re-applies the editor's +3 under together"
-        said = "\n".join(_toasts(app))
+        said = _status(app)
         assert "moved" in said and "Mobile +2 wd past ◆" in said, said
+        assert not any(t.startswith("Move") for t in _toasts(app))
         await pilot.press("m")                       # flag: the chain comes back
         await pilot.pause()
         assert _due(app.board, "tm2") == iso(5) and _due(app.board, "tm4") == due0["tm4"]
@@ -737,7 +755,8 @@ async def test_TC_702_the_toast_fits_and_degrades_below_80(tmp_path):
         app.refresh_view()
         await pilot.press("+")
         await pilot.pause()
-        assert _toasts(app), "the real bump toasts"
+        assert _status(app), "the real bump draws the status line"
+        assert not any(t.startswith("Move") for t in _toasts(app))
         plan = plan_move(app.board, "tm2", 0, 1, resolve_mode(app.board, "tm2"), date.today())
         for width in (80, 60, 40, 24):
             await pilot.resize_terminal(width, 24)

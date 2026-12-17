@@ -38,6 +38,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the migration outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _state(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     return {t["id"]: (t["blocked"], t["depends_on"]) for t in data["tasks"]}
@@ -351,15 +358,19 @@ async def test_TC_516_one_toast_one_undo_step_mark_kept(tmp_path):
     app = TaskboardApp(board_path=str(path))
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        toasts = [t for t in _toasts(app) if "Links migrated" in t]
-        assert len(toasts) == 1 and "6 tasks" in toasts[0] and "u undo" in toasts[0]
+        migrated = (f"Links migrated: 6 tasks · backup board.json{MIGRATION_BACKUP} "
+                    "· u undo")
+        assert _status(app) == migrated
+        assert not any("Links migrated" in t for t in _toasts(app))
         app.board.tasks = [t for t in app.board.tasks if t.id != "L3"]   # gone since
         await pilot.press("u")
         await pilot.pause()
         for tid in kg_board.LEGACY_CHANGED - {"L3"}:
             t = app.board.task_by_id(tid)
             assert (t.blocked, t.depends_on) == (stored[tid][0], stored[tid][1]), tid
-        assert any("migration undone" in t for t in _toasts(app))
+        assert _status(app) == ("Links migration undone — the old links now "
+                                "read as waits.")
+        assert not any("migration undone" in t for t in _toasts(app))
     assert links_marked(Board.load(path).settings)
     assert _state(path)["L2"] == (True, ["to1", "to2"])
 
@@ -383,7 +394,10 @@ async def test_AT_506_an_old_board_opens_migrated_once_with_its_backup(tmp_path)
     app = TaskboardApp(board_path=str(path))
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        assert sum("Links migrated" in t for t in _toasts(app)) == 1
+        migrated = (f"Links migrated: 6 tasks · backup board.json{MIGRATION_BACKUP} "
+                    "· u undo")
+        assert _status(app) == migrated
+        assert not any("Links migrated" in t for t in _toasts(app))
         backup = path.with_name(path.name + MIGRATION_BACKUP + ".1")
         assert backup.read_bytes() == raw
         after = _state(path)
@@ -395,12 +409,16 @@ async def test_AT_506_an_old_board_opens_migrated_once_with_its_backup(tmp_path)
         assert {c["task_id"] for c in log["changes"]} == kg_board.LEGACY_CHANGED
         await pilot.press("u")
         await pilot.pause()
+        assert _status(app) == ("Links migration undone — the old links now "
+                                "read as waits.")
+        assert not any("migration undone" in t for t in _toasts(app))
     assert _state(path)["L2"] == (True, ["to1", "to2"])
     listing = {n: (tmp_path / n).read_bytes() for n in _beside(path)}
     board_bytes = path.read_bytes()
     app2 = TaskboardApp(board_path=str(path))
     async with app2.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
+        assert _status(app2) == ""
         assert not any("Links migrated" in t for t in _toasts(app2))
     assert path.read_bytes() == board_bytes
     assert {n: (tmp_path / n).read_bytes() for n in _beside(path)} == listing

@@ -104,6 +104,19 @@ def _assert_notice(app, expected_text: str, *, title: str):
     return note
 
 
+def _status(app):
+    """incS3: the move outcome is the status line's plain text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
+def _assert_outcome(app, expected_text: str):
+    """incS3: the move outcome draws on the status line and posts no toast."""
+    assert _status(app) == expected_text
+    assert not any(str(n.message) == expected_text for n in app._notifications)
+
+
 def _dates(board: Board) -> dict[str, tuple[str | None, str | None]]:
     return {t.id: (t.start_date, t.due_date) for t in board.tasks}
 
@@ -375,7 +388,7 @@ async def test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start(frozen, tm
             saved = _saved_dates(app.board.path)
             for moved_id, pair in expected["moved"].items():
                 assert saved[moved_id] == tuple(pair), (arm, moved_id)
-            _assert_notice(app, toast, title="Move")
+            _assert_outcome(app, toast)
             await pilot.press("u")
             await pilot.pause()
             assert _dates(app.board) == before
@@ -421,7 +434,7 @@ async def test_TC_6120_LLR_5655_2_enter_direct_today_due_and_start(frozen, tmp_p
                 "the snapshot was taken after the write"
             saved = _saved_dates(app.board.path)
             assert saved[tid] == tuple(expected["moved"][tid])
-            _assert_notice(app, fx.ex("toasts", key), title="When")
+            _assert_outcome(app, fx.ex("toasts", key))
             await pilot.press("u")
             await pilot.pause()
             assert _dates(app.board) == before
@@ -468,7 +481,7 @@ async def test_TC_6121_LLR_5655_3_enter_clear_due_and_start(frozen, tmp_path):
                 assert fields["start_date"] == plan["old_iso"]
             saved = _saved_dates(app.board.path)
             assert saved[tid] == tuple(expected["moved"][tid])
-            _assert_notice(app, fx.ex("toasts", toast_key), title="When")
+            _assert_outcome(app, fx.ex("toasts", toast_key))
             await pilot.press("u")
             await pilot.pause()
             assert _dates(app.board) == before
@@ -856,7 +869,7 @@ async def test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details(frozen, tmp
             assert len(list(app.query(mod.WhenStrip))) == 0, press_key
             assert len(app._undo_stack) == undo_before + 1, press_key
             _assert_moved(app.board, fx.ex("echo", "due_fri", "moved"))
-            _assert_notice(app, fx.ex("toasts", "due_fri_118"), title="Move")
+            _assert_outcome(app, fx.ex("toasts", "due_fri_118"))
 
 
 async def test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip(frozen, tmp_path):
