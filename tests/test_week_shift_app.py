@@ -62,6 +62,13 @@ def _assert_notice(app, expected_text: str, *, title: str | None = "Move"):
     return note
 
 
+def _status(app):
+    """incS3: the week-move outcome is the status line's plain text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 async def _week_arm(tmp_path: Path, label: str, key: str) -> None:
     expected = fx.ex("week", label)
     tid = expected["task"]
@@ -86,7 +93,9 @@ async def _week_arm(tmp_path: Path, label: str, key: str) -> None:
         saved = _saved_dates(app.board.path)
         for mid, pair in moved.items():
             assert saved[mid] == tuple(pair), (label, mid)
-        _assert_notice(app, expected["toast_118"], title="Move")
+        expected_line = expected["toast_118"]
+        assert _status(app) == expected_line
+        assert not any(str(n.message) == expected_line for n in app._notifications)
         await pilot.press("u")
         await pilot.pause()
         assert _dates(app.board) == before, f"{label}: one undo did not restore every moved date"

@@ -1006,6 +1006,13 @@ def _posted(app, before: int) -> list[str]:
     return [n.message for n in list(app._notifications)[before:]]
 
 
+def _status(app) -> str:
+    """incS3: the done outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 @pytest.mark.parametrize("size,sel,lands", [((80, 24), "to3", "ta6"), ((80, 24), "tw2", "tm6"),
                                             ((118, 30), "to3", None)])
 async def test_AT_308_finishing_a_card_keeps_the_cursor_on_the_board(tmp_path, frozen_today,
@@ -1032,17 +1039,19 @@ async def test_AT_308_finishing_a_card_keeps_the_cursor_on_the_board(tmp_path, f
         notes = _posted(app, before)
         if lands:
             assert app.selected_task_id == lands and lands in app._line_map
+            assert _status(app) == f"{title} done · counted in the ✓ rail · u undo"
             # since batch 2026-10-04-batch-01 finishing `tw2` also lets its
             # waiter go: one ready toast follows (HLR-501)
             ready = (["Optimize image assets is ready — Build component library done"]
                      if sel == "tw2" else [])
-            assert notes == [f"{title} done · counted in the ✓ rail · u undo"] + ready
+            assert notes == ready
             await pilot.press("u")
             await pilot.pause()
             assert app.board.task_by_id(sel).phase == "Review"
         else:
             assert app.selected_task_id == sel and sel in app._line_map
             assert not notes
+            assert _status(app) == ""
 
 
 async def test_TC_312_the_notification_prints_a_bracket_title_literally(tmp_path,
@@ -1061,10 +1070,11 @@ async def test_TC_312_the_notification_prints_a_bracket_title_literally(tmp_path
         before = len(app._notifications)
         await pilot.press("]")
         await pilot.pause()
-        assert _posted(app, before) == ["[b]x[/b] done · counted in the ✓ rail · u undo"]
+        assert _status(app) == "[b]x[/b] done · counted in the ✓ rail · u undo"
+        assert not any("[b]x[/b] done" in n for n in _posted(app, before))
         await pilot.pause()
         painted = [str(t.render()) for t in app.screen.query("Toast")]
-        assert any("[b]x[/b] done" in p for p in painted), painted
+        assert not any("[b]x[/b] done" in p for p in painted), painted
     app = await _kanban_app(tmp_path, (118, 30), board=kg_board.build(tmp_path / "board.json"))
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.press("4")

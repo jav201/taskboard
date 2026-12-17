@@ -113,6 +113,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the link outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _plains(ol) -> list[str]:
     return [ol.get_option_at_index(i).prompt.plain for i in range(ol.option_count)]
 
@@ -243,14 +250,18 @@ async def test_AT_502_L_links_from_the_picker(tmp_path):
         # the card now says it waits on three (code review N1)
         painted = [s.text for s in app.screen._compositor.render_strips(app.screen.size)]
         assert any("◂3" in r for r in painted)
-        assert any("Launch new homepage waits on Crash [b]reporting[/b] · u undo" in t
-                   for t in _toasts(app))
+        assert _status(app) == ("Launch new homepage waits on Crash [b]reporting[/b] "
+                                "· u undo")
+        assert not any("waits on Crash" in t for t in _toasts(app))
         await pilot.press("L")
         await pilot.pause()
         await pilot.press(*"crash")
         await pilot.press("enter")
         await pilot.pause()
         assert app.board.task_by_id("tw5").depends_on == ["tw2", "tw4"]
+        assert _status(app) == ("Launch new homepage no longer waits on "
+                                "Crash [b]reporting[/b] · u undo")
+        assert not any("no longer waits on Crash" in t for t in _toasts(app))
         await pilot.press("u")
         await pilot.pause()
         assert app.board.task_by_id("tw5").depends_on == ["tw2", "tw4", "tm6"]

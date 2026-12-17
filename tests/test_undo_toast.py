@@ -40,6 +40,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the undo confirmation is the status line's outcome."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _toast_check(app, title: str, message: str) -> str | None:
     """None when a `title` toast's body equals `message` exactly."""
     for t in _toasts(app):
@@ -69,7 +76,9 @@ async def test_AT_1103_undo_names_the_single_task(tmp_path):
         assert app.board.tasks[0].pinned is True
         await pilot.press("u")
         await _settle(pilot)
-        assert _toast_check(app, "Undo", UNDONE) is None
+        assert _status(app) == UNDONE
+        assert "u undo" not in _status(app)
+        assert not any(UNDONE in t for t in _toasts(app))
         assert app.board.tasks[0].pinned is False
 
 
@@ -89,6 +98,7 @@ async def test_AT_1103_purged_entry_stays_silent(tmp_path):
         app.board.delete_task(app.board.tasks[0].id)   # purged since the snapshot
         await pilot.press("u")
         await _settle(pilot)
+        assert _status(app) == ""
         for t in _toasts(app):
             assert UNDONE not in t
         assert any("Nothing to undo" in t for t in _toasts(app))

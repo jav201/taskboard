@@ -598,12 +598,19 @@ def toasts(app) -> list[str]:
     return [n.message for n in app._notifications if n.title != "Ready"]
 
 
+def _status(app) -> str:
+    """incS3: the fold outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 async def test_AT_206_a_finished_task_says_it_keeps_its_row(tmp_path, frozen):
     """AT-206 (HLR-206, amended 2026-10-26). Terminal 118x30, key `3`: the entry
     selection is `tw1` (done — it keeps its row since 2026-10-26); put the
-    cursor on `tw2` (Review) and `]` → exactly one notice, `Build component
-    library done · kept on the gantt · u undo`. RED on the base tree: no
-    notice (P-10)."""
+    cursor on `tw2` (Review) and `]` → the status line reads `Build component
+    library done · kept on the gantt · u undo` and no fold notice is posted.
+    RED on the base tree: no notice (P-10) / no status line."""
     app = _app(tmp_path)
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
@@ -613,15 +620,17 @@ async def test_AT_206_a_finished_task_says_it_keeps_its_row(tmp_path, frozen):
         app.selected_task_id = "tw2"
         app.refresh_view()
         await pilot.pause()
-        before = len(toasts(app))
+        before = toasts(app)
         await pilot.press("]")
         await pilot.pause()
-        assert toasts(app)[before:] == ["Build component library done · kept on the gantt · u undo"]
+        assert toasts(app) == before
+        assert _status(app) == "Build component library done · kept on the gantt · u undo"
 
 
 async def test_TC_208_only_the_move_that_finishes_notifies(tmp_path, frozen):
-    """TC-208 (LLR-206.1). `tw3` (Doing): one `]` → Review, no notice; a second
-    → Done, the notice; `]` in the kanban never notifies."""
+    """TC-208 (LLR-206.1). `tw3` (Doing): one `]` → Review, no outcome and no
+    notice; a second → Done, the status-line outcome; `]` in the kanban never
+    draws that outcome."""
     app = _app(tmp_path)
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
@@ -636,9 +645,11 @@ async def test_TC_208_only_the_move_that_finishes_notifies(tmp_path, frozen):
         await pilot.press("]")
         await pilot.pause()
         assert len(toasts(app)) == n
+        assert _status(app) == ""
         await pilot.press("]")
         await pilot.pause()
-        assert toasts(app)[n:] == ["Fix checkout 500 error done · kept on the gantt · u undo"]
+        assert toasts(app) == []
+        assert _status(app) == "Fix checkout 500 error done · kept on the gantt · u undo"
     app = _app(tmp_path / "k")
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
@@ -652,11 +663,12 @@ async def test_TC_208_only_the_move_that_finishes_notifies(tmp_path, frozen):
         await pilot.pause()
         assert app.board.is_done(app.board.task_by_id("tw2")), "the move must happen"
         assert len(toasts(app)) == n
+        assert _status(app) == ""
 
 
 async def test_TC_208_the_toast_is_unchanged_with_v_on(tmp_path, frozen):
-    """With `v` on and one done task archived the toast is unchanged (AUD-02):
-    the task is kept on the gantt, not counted — the ✓N count left the toast
+    """With `v` on and one done task archived the outcome is unchanged (AUD-02):
+    the task is kept on the gantt, not counted — the ✓N count left the outcome
     with the 2026-10-26 reversal (old shape: Mobile App, `✓2`)."""
     b = kg_board.build(tmp_path / "board.json")
     b.task_by_id("tm1").archived = True
@@ -672,11 +684,12 @@ async def test_TC_208_the_toast_is_unchanged_with_v_on(tmp_path, frozen):
         await pilot.pause()
         await pilot.press("]")
         await pilot.pause()
-        assert toasts(app)[-1] == "Crash reporting done · kept on the gantt · u undo"
+        assert _status(app) == "Crash reporting done · kept on the gantt · u undo"
+        assert not any("kept on the gantt" in t for t in toasts(app))
 
 
 async def test_TC_208_the_toast_is_unchanged_under_a_filter(tmp_path, frozen):
-    """Under a `/` filter the toast is unchanged (AUD-02): the finished task
+    """Under a `/` filter the outcome is unchanged (AUD-02): the finished task
     is kept on the gantt, not counted — filtering on "Build", `tw2` finished
     (old shape: `✓1`)."""
     app = _app(tmp_path)
@@ -693,7 +706,8 @@ async def test_TC_208_the_toast_is_unchanged_under_a_filter(tmp_path, frozen):
         assert app.selected_task_id == "tw2"
         await pilot.press("]")
         await pilot.pause()
-        assert toasts(app)[-1] == "Build component library done · kept on the gantt · u undo"
+        assert _status(app) == "Build component library done · kept on the gantt · u undo"
+        assert not any("kept on the gantt" in t for t in toasts(app))
 
 
 def test_TC_209_the_filtered_view_keeps_the_previous_group_too():
@@ -727,8 +741,7 @@ async def test_TC_208_a_markup_title_is_shown_literally(tmp_path, frozen, title)
         await pilot.pause()
         await pilot.press("]")
         await pilot.pause()
-        assert toasts(app)[-1] == f"{title} done · kept on the gantt · u undo"
+        assert _status(app) == f"{title} done · kept on the gantt · u undo"
         await pilot.pause()
-        painted_toasts = [str(t.render()) for t in app.screen.query("Toast")]
-        assert any(title in p for p in painted_toasts), painted_toasts
+        assert not any("kept on the gantt" in t for t in toasts(app))
         assert app.is_running

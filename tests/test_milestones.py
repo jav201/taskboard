@@ -43,6 +43,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the milestone set/clear outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _saved(path: Path, tid: str) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     return next(t for t in data["tasks"] if t["id"] == tid)
@@ -222,8 +229,10 @@ async def test_TC_604_the_toast_says_where_the_milestone_shows(tmp_path, case, w
         app.selected_task_id = "c" if case == "inbox" else "a"
         await pilot.press("M")
         await pilot.pause()
-        toasts = _toasts(app)
-        assert len(toasts) == 1 and where in toasts[0], toasts
+        said = _status(app)
+        assert where in said, said
+        assert " · u undo" in said, said
+        assert not any(where in x for x in _toasts(app))
 
 
 # --------------------------------------------------------------------------- #
@@ -469,9 +478,10 @@ async def test_AT_601_a_task_becomes_a_milestone_saved_undoable_said_and_pushed(
         await pilot.pause()
         rec = _saved(path, "ta4")
         assert (rec["milestone"], rec["start_date"], rec["due_date"]) == (True, due, due)
-        said = _toasts(app)
-        assert len(said) == 1 and "Rate limiting is a milestone · ◆ " in said[0]
-        assert "start was" in said[0]
+        said = _status(app)
+        assert "Rate limiting is a milestone · ◆ " in said
+        assert "start was" in said
+        assert not any("is a milestone" in x for x in _toasts(app))
         pushed = team / "board.jav.json"            # the team arm: polled ≤ 5 s
         for _ in range(50):
             await pilot.pause(0.1)
@@ -486,7 +496,9 @@ async def test_AT_601_a_task_becomes_a_milestone_saved_undoable_said_and_pushed(
         await pilot.pause()
         rec = _saved(path, "ta4")
         assert (rec["milestone"], rec["start_date"], rec["due_date"]) == (False, due, due)
-        assert any("Rate limiting is a task again" in x for x in _toasts(app))
+        assert _status(app).startswith("Rate limiting is a task again")
+        assert _status(app).endswith(" · u undo")
+        assert not any("is a task again" in x for x in _toasts(app))
         await pilot.press("M")
         await pilot.pause()
         await pilot.press("plus")

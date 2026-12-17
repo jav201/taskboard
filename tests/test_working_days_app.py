@@ -86,8 +86,10 @@ def _app(board: Board) -> TaskboardApp:
 
 
 def _move_text(app) -> str:
-    return "\n".join(str(n.message) for n in app._notifications
-                     if str(n.title) == "Move")
+    """incS3: the Move outcome is the status line's plain text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
 
 
 def _notice(app):

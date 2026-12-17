@@ -415,6 +415,13 @@ def _text(rows) -> list[str]:
     return ["".join(ch for ch, _ in r) for r in rows]
 
 
+def _status(app) -> str:
+    """incS3: the milestone outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _prow(rows, needle):
     for r in _painted_row_iter(rows, needle):
         return r
@@ -558,16 +565,18 @@ async def test_AT_2603_the_state_shows_in_text(home):
         app.selected_task_id = "tc2"                 # due yesterday, not a milestone
         await pilot.press("M")
         await pilot.pause()
-        said = [str(n.message) for n in app._notifications]
+        said = [_status(app)]
         assert any("Chunking experiments is a milestone · ◆ Oct 19"
                    in s and "▲1d" in s for s in said), said
+        assert not any("is a milestone" in str(n.message) for n in app._notifications)
         app.clear_notifications()
         app.selected_task_id = "tc9"                 # classed review ■, due today
         for _ in range(3):                           # Next → Doing → Review → Done
             await pilot.press("right_square_bracket")
             await pilot.pause()
-        said = [str(n.message) for n in app._notifications]
+        said = [_status(app)]
         assert any("Steering go/no-go reached · □✓" in s for s in said), said
+        assert not any("reached" in str(n.message) for n in app._notifications)
     # ---- the gantt at 80×24: the same states ----
     app2 = _open(home)                           # the same home, a fresh app
     async with app2.run_test(size=(80, 24)) as pilot:
