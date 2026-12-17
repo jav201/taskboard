@@ -174,6 +174,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `p` / `P` | Projects | Add a project / manage projects |
 | `f` | Phases | Add, rename, reorder or delete the board's phases |
 | `s` `g` `z` | Kanban | Sort, group, collapse the last phase |
+| `K,shift+up` / `J,shift+down` | Kanban | Move the selected card's project one place up or down in the board's project order (project grouping, or matrix in any grouping); the kanban and gantt keep this order, the presentation's ranked projects keep their rank and unranked projects follow the board order (`K`/`J` in the presentation) |
 | `F` / `/` / `esc` | Focus, filter | Kanban and gantt: focus one project / filter tasks / clear |
 | `Tab` | Layout | Cycle the layouts of kanban, focus and lanes |
 | `A` | All boards | The agenda of every board: a lane per board with a dot per due day, the chosen day's tasks below; `enter` opens a task on its board (also on the home) |
@@ -285,6 +286,10 @@ the board (free space or write access in its folder, or run `taskboard --board` 
 - `s` cycles the sort: project → priority → due → recent → unblock.
 - `g` cycles the grouping: project → priority → horizon.
 - `z` collapses the last (done) phase to one count row.
+- `K` (`shift+up`) and `J` (`shift+down`) move the selected card's project one place up or down
+  in the board's project order; the kanban and the gantt follow, the presentation's ranked
+  projects keep their rank and unranked projects follow the board order (`K`/`J` there).
+  `u` restores the previous order.
 - Open high-priority cards float to a `high` band at the top of each column (grouped layout),
   and every open card wears a priority badge: `!!` high, `==` normal, `++` low.
 - Phase headers show a WIP limit as `count/limit`, red when over; the default is 3 for `Doing`

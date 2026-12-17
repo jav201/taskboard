@@ -1339,6 +1339,27 @@ class Board:
     def visible_projects(self, show_archived: bool) -> list[Project]:
         return [p for p in self.projects if show_archived or not p.archived]
 
+    def move_project(self, project_id: object, delta: int) -> bool:
+        """Move a non-archived project one place up/down among the non-archived
+        projects by swapping entries in `self.projects` (I-T2-1). Archived
+        projects never move and keep their indices; missing, archived or
+        non-string ids and a delta outside (-1, 1) are a no-op (`False`). The
+        caller saves."""
+        if not isinstance(project_id, str) or delta not in (-1, 1):
+            return False
+        idx = next((i for i, p in enumerate(self.projects)
+                    if p.id == project_id), None)
+        if idx is None or self.projects[idx].archived:
+            return False
+        j = idx + delta
+        while 0 <= j < len(self.projects):
+            if not self.projects[j].archived:
+                self.projects[idx], self.projects[j] = (
+                    self.projects[j], self.projects[idx])
+                return True
+            j += delta
+        return False
+
     def visible_tasks(self, show_archived: bool) -> list[Task]:
         return [t for t in self.tasks if show_archived or not t.archived]
 

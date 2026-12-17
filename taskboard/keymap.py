@@ -130,6 +130,11 @@ KEYMAP: tuple[Key, ...] = (
     # scoping as its sort/group siblings, but it needs no selection and fires
     # from anywhere in the view (§6.5 AMD-02).
     Key("z", "z", "collapse_toggle", "Collapse", views=("kanban",), group="kanban"),
+    # `K`/`J` move the selected card's project one place up/down in the board's
+    # file order (`project_move`); `shift+up`/`shift+down` are the secondary
+    # aliases (Windows first: the letters are the guaranteed delivery).
+    Key("K,shift+up", "K", "project_move(-1)", "Proj↑", views=("kanban",), group="kanban"),
+    Key("J,shift+down", "J", "project_move(1)", "Proj↓", views=("kanban",), group="kanban"),
     # `F` focuses ONE project (kanban and gantt); the escape companion leaves
     # it — and is a guarded no-op with no focus active, so it never eats
     # another screen's escape (§6.5 AMD-03).
