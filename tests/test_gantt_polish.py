@@ -189,12 +189,13 @@ def test_TC_209_a_tie_on_weight_goes_to_the_group_due_today():
 
 
 async def test_AT_208_urgent_projects_stay_open(tmp_path, frozen):
-    """AT-208 (HLR-208). Terminal 80x14 on the urgency board: B (due today) is
-    `▾`, A `▸`. Terminal 80x24 on the oracle board: Ops & Security, holding the
-    only task due today, is `▾` on entry. RED on the base tree: A open, B
-    folded; Ops & Security folded."""
+    """AT-208 (HLR-208). Terminal 80x15 (the 80x14 panel height before incS3's
+    reserved status-line row) on the urgency board: B (due today) is `▾`, A `▸`.
+    Terminal 80x24 on the oracle board: Ops & Security, holding the only task
+    due today, is `▾` on entry. RED on the base tree: A open, B folded; Ops &
+    Security folded."""
     app = _app(tmp_path, urgency_board())
-    async with app.run_test(size=(80, 14)) as pilot:
+    async with app.run_test(size=(80, 15)) as pilot:
         await pilot.pause()
         await pilot.press("3")
         await pilot.pause()
@@ -648,7 +649,8 @@ async def test_TC_208_only_the_move_that_finishes_notifies(tmp_path, frozen):
         assert _status(app) == ""
         await pilot.press("]")
         await pilot.pause()
-        assert toasts(app) == []
+        assert len(toasts(app)) == n
+        assert not any("kept on the gantt" in t for t in toasts(app))
         assert _status(app) == "Fix checkout 500 error done · kept on the gantt · u undo"
     app = _app(tmp_path / "k")
     async with app.run_test(size=(118, 30)) as pilot:

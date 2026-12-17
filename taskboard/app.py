@@ -4853,7 +4853,7 @@ class TaskboardApp(App):
             self.refresh_view()
             return
         self._clear_outcome()
-        self.notify("Nothing to undo.", title="Undo", severity="information")
+        self.notify("Nothing to undo.", title="Undo", severity="information", markup=False)
 
     # ---- rendering ---------------------------------------------------------
     def _view_board(self) -> Board:

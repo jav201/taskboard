@@ -394,7 +394,7 @@ async def test_AT_506_an_old_board_opens_migrated_once_with_its_backup(tmp_path)
     app = TaskboardApp(board_path=str(path))
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        migrated = (f"Links migrated: 6 tasks · backup board.json{MIGRATION_BACKUP} "
+        migrated = (f"Links migrated: 6 tasks · backup board.json{MIGRATION_BACKUP}.1 "
                     "· u undo")
         assert _status(app) == migrated
         assert not any("Links migrated" in t for t in _toasts(app))

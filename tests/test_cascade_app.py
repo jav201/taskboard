@@ -200,6 +200,8 @@ async def test_TC_631_an_undated_dependent_under_together_toasts_never_crashes(t
         app.refresh_view()
         await pilot.press("m")            # nothing moved yet: refusal, not a crash
         await pilot.pause()
+        app.clear_notifications()         # drop the refusal before judging the move
+        await pilot.pause()
         await pilot.press("+")            # push_delta: dated follower moves
         await pilot.pause()
         await pilot.press("m")            # together: the undated one joins

@@ -140,3 +140,29 @@ quick-add `Undone — <title> left the board.` through the `_outcome` seat.
 | LLR-5679.1/2 | `bindings` | `test_TC_6214_LLR_5679_1_no_key_changes_and_bindings` | full |
 | LLR-5679.2/1 | `wide.line_80`, `wide.cell_width_80` | `test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row` | full |
 | LLR-5679.2/2 | `control.line` | `test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row` | full |
+
+## Amended canon case rows
+
+Cases for the amended canon ids the requirement file names (trace_check CASE rows).
+
+| Case | Example id | Test name | Full or partial |
+|---|---|---|---|
+| HLR-202/1 | `colors.outcome`, `colors.suffix` | `test_TC_6184_LLR_5671_4_ink_suffix_mut_no_reserved_hue` | full |
+| HLR-206/1 | `outcomes.phase_kept` | `test_AT_206_a_finished_task_says_it_keeps_its_row` | full |
+| HLR-310/1 | `outcomes.phase_counted` | `test_TC_6206_LLR_5677_2_phase_done_outcomes` | full |
+| HLR-604/1 | `outcomes.cascade.line` | `test_TC_6205_LLR_5677_1_cascade_outcome_on_status_line` | full |
+| HLR-1103/1 | `outcomes.undo_single` | `test_AT_1103_undo_names_the_single_task` | full |
+| LLR-2202.1/1 | `short.lines.118` | `test_TC_6217_LLR_5673_2_failed_switch_restores_outcome` | full |
+| LLR-401.1/1 | `markup.text` | `test_TC_6203_LLR_5676_2_census_holds_with_safe_status_sink` | full |
+| LLR-4404.7/1 | `colors.outcome` | `test_TC_6195_LLR_5674_3_capture_view_outcomes_stay_notices` | full |
+| LLR-5015.2/1 | `outcomes.cascade.line` | `test_TC_6205_LLR_5677_1_cascade_outcome_on_status_line` | full |
+| LLR-502.1/1 | `outcomes.link_added`, `outcomes.link_removed` | `test_TC_6208_LLR_5677_4_link_add_remove_outcomes` | full |
+| LLR-505.3/1 | `outcomes.links_migrated` | `test_TC_6209_LLR_5677_5_migration_and_offer_outcomes` | full |
+| LLR-505.3/2 | `outcomes.undo_migration` | `test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line` | full |
+| LLR-601.2/1 | `outcomes.milestone_set` | `test_TC_6207_LLR_5677_3_milestone_toggle_outcomes` | full |
+| LLR-602.1/1 | `outcomes.phase_kept`, `outcomes.phase_reached` | `test_TC_6206_LLR_5677_2_phase_done_outcomes` | full |
+| LLR-604.3/1 | `outcomes.cascade.line` | `test_AT_609_the_editor_date_save_routes_through_the_cascade` | full |
+| LLR-604.4/1 | `outcomes.cascade.line` | `test_AT_608_m_reapplies_the_last_move_under_the_next_mode` | full |
+| LLR-605.3/1 | `outcomes.milestones_converted` | `test_TC_6209_LLR_5677_5_migration_and_offer_outcomes` | full |
+| LLR-605.3/2 | `outcomes.undo_milestones` | `test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line` | full |
+| LLR-701.3/1 | `outcomes.cascade_band.118.line`, `outcomes.cascade_band.80.line` | `test_TC_6218_LLR_5677_1_cascade_band_rung_at_118_and_80` | full |

@@ -110,6 +110,9 @@ class StatusLine(Static):
     _text: str = ""
     _undo: bool = False
 
+    def __init__(self, *, id: str | None = None, classes: str | None = None) -> None:
+        super().__init__("", id=id, classes=classes, markup=False)
+
     @property
     def outcome(self) -> tuple[str, bool]:
         return (self._text, self._undo)

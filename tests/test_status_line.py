@@ -563,8 +563,8 @@ async def test_TC_6196_LLR_5674_4_notices_leave_outcome_unchanged(frozen, tmp_pa
     """TC-6196 (LLR-5674.4): a Ready notice and a warning refusal raised while
     an outcome is shown are Toasts and leave the status line byte-identical."""
     proj = Project("Web", "sky", id="pw")
-    blocker = Task("Build component library", proj.id, "Review", id="b1")
-    waiter = Task("Optimize image assets", proj.id, "Next",
+    blocker = Task("Build component library", proj.id, "Doing", id="b1")
+    waiter = Task("Optimize image assets", proj.id, "Backlog",
                   depends_on=["b1"], id="w1")
     board = fx.make_board(tmp_path / "board.json", [proj], [blocker, waiter])
     app = fx.outcome_app(board)
@@ -577,8 +577,10 @@ async def test_TC_6196_LLR_5674_4_notices_leave_outcome_unchanged(frozen, tmp_pa
         app.clear_notifications()
         await pilot.pause()
         # a Ready notice through the product's own seat (a waiter released)
-        app.board.set_task_phase(blocker, app.board.phases[-1])
-        app._say_ready(set(), blocker)
+        waiting = models.waiting_ids(app.board)
+        live_blocker = app.board.task_by_id("b1")
+        app.board.set_task_phase(live_blocker, app.board.phases[-1])
+        app._say_ready(waiting, live_blocker)
         await pilot.pause()
         ready = [n for n in app._notifications if str(n.title) == "Ready"]
         assert ready
@@ -817,9 +819,9 @@ async def test_TC_6205_LLR_5677_1_cascade_outcome_on_status_line(frozen, tmp_pat
 
 
 async def test_TC_6218_LLR_5677_1_cascade_band_rung_at_118_and_80(frozen, tmp_path):
-    """TC-6218 (LLR-5677.1): the two-cell-band cascade takes the shorter rung
-    (measured against the outcome room) at 118 and 80 columns, keeping the full
-    `m change · u undo` tail."""
+    """TC-6218 (LLR-5677.1, LLR-701.3 amended): the two-cell-band cascade takes
+    the shorter rung (measured against the outcome room) at 118 and 80 columns,
+    keeping the full `m change · u undo` tail."""
     for w, h in ((118, 30), (80, 24)):
         key = str(w)
         board = fx.cascade_band_board(tmp_path / f"board-{w}.json")
@@ -1181,7 +1183,8 @@ async def test_TC_6214_LLR_5679_1_no_key_changes_and_bindings(frozen, tmp_path):
         statusline = fx.status_widget(app)
         cls = type(statusline)
         assert not getattr(cls, "BINDINGS", ()), getattr(cls, "BINDINGS", None)
-        assert not getattr(statusline, "_bindings", {}), getattr(statusline, "_bindings", None)
+        assert not list(getattr(statusline, "_bindings", ())), \
+            getattr(statusline, "_bindings", None)
         assert fx._render_plain(app.query_one("#keybar")) == ex("keybar", "primary")
 
 

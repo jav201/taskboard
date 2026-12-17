@@ -939,13 +939,14 @@ def test_TC_309_the_overflow_row_sits_right_under_the_band(tmp_path):
 
 
 async def test_AT_304_a_board_full_of_highs_keeps_its_projects(tmp_path, frozen_today):
-    """AT-304 (US-303). 14 open highs in Backlog at terminal 118×32: the band
+    """AT-304 (US-303). 14 open highs in Backlog at terminal 118×33 (the
+    118×32 panel height before incS3's reserved status-line row): the band
     draws 6 of them and `+8 more ↓`, at least one project band rule is still on
     screen, and walking `down` reaches every overflow high (each then drawn).
     RED: an uncapped band (41 rows) leaves no project on screen."""
     b = many_highs(tmp_path / "board.json")
-    app = await _kanban_app(tmp_path, (118, 32), board=b)
-    async with app.run_test(size=(118, 32)) as pilot:
+    app = await _kanban_app(tmp_path, (118, 33), board=b)
+    async with app.run_test(size=(118, 33)) as pilot:
         await pilot.press("4")
         app.selected_task_id = "tw5"
         app.refresh_view()
