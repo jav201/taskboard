@@ -1,3 +1,4 @@
 E0 batch-07 | (owner) + Opus 5.5 | stages round verdict A; increments G1-G4 approved; roadblock without owner = «sin responsable»; Plan = batch 8 (sizes from finished stages); postmortem metrics = batch 9; design in parallel with batches 5/6 closing
 E1 incG1-G4 | MiniMax-M4 drafts (Hermes, parallel), Opus 5.5 rulings R-E1-1..4 | G1 48, G2 45, G3 43, G4 44; email moved to G1; </> stage move added to G3; Stage.closed, Roadblock.entry
 E2 incG1-G4 | MiniMax-M4 correctors+graphs (Hermes, parallel), Opus 5.5 lint re-run | R-E1-1..3 applied first; 8 graphs not read=0 (conductor re-run); full coverage each; no interface change proposed
+E3 incG1-G4 | MiniMax-M4 reviewers (Hermes, parallel), Opus 5.5 rulings R-E3-1..4 | G1 1B 7M, G2 2B 6M, G3 4B 9M, G4 2B 5M; seams pinned (Task.stage field, stage_sel, stage_gantt), read-only notice reader

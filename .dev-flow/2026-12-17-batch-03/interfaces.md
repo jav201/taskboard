@@ -49,3 +49,6 @@ An increment may PROPOSE a change in its E1/E2 output; it never changes an inter
 - I-G2-1 + R-E1-3: `Roadblock(entry, opened, last_note, next, owner, silent_days)`.
 - R-E1-1: the people directory's `email` belongs to incG1 (`people.py` + the `@` form).
 - R-E1-2: `<`/`>` (stage move) belong to incG3 (`keymap.py` + `app.py`).
+- R-E3-2: a task's stage is the `Task.stage` field (legacy `extra["stage"]` read only when absent).
+- R-E3-3: `TaskboardApp.stage_sel` ∈ {`("stage", pid, sid)`, `("task", tid)`, `("entry", pid, eid)`,
+  None}; set by incG3 from `views.stage_gantt(...)`'s row map; read by incG2.

@@ -1,0 +1,51 @@
+# E3 rulings — batch 2026-12-17-batch-03 (conductor, Opus 5.5)
+
+Four MiniMax-M4 reviewers ran in parallel, one per increment. The reviews are in `inc*/e3-review.md`.
+
+| inc | BLOCKER | MAJOR | MINOR |
+|---|---|---|---|
+| G1 | 1 | 7 | 3 |
+| G2 | 2 | 6 | 13 |
+| G3 | 4 | 9 | 2 |
+| G4 | 2 | 5 | 7 |
+
+## R-E3-1. Blanket ruling
+
+- **Every BLOCKER and MAJOR is accepted with the reviewer's proposed fix,** except where R-E3-2 to
+  R-E3-4 pin it otherwise.
+- **A `design-gap` fix updates both the requirements and the graph.** The graph is re-linted to
+  `not read=0`.
+- **MINOR findings go to E4 as addenda,** except text fixes to a requirement, which the correction
+  pass applies.
+
+## R-E3-2. Where a task's stage is stored (E3-G1-1, E3-G2-1)
+
+- The stage is the `Task.stage: str | None` FIELD (incG1).
+- `extra["stage"]` is read only as a legacy value when the field is absent from the file.
+- Every writer sets the field, incG2's `t:` included.
+
+## R-E3-3. The one selection seam (E3-G2-2, E3-G3-1, E3-G3-4)
+
+- **`TaskboardApp.stage_sel`** is the one selection in the stage gantt. Its forms:
+  - `("stage", project_id, stage_id)`;
+  - `("task", task_id)`;
+  - `("entry", project_id, entry_id)`;
+  - `None`.
+- **incG3** sets it from the drawn rows.
+  - `views.stage_gantt(...)` returns the frame plus its geometry: the row → selection map.
+  - The app holds `stage_sel` and the key handling.
+  - `render_view`'s gantt branch dispatches to `stage_gantt` when the board in scope holds stages.
+    A board without stages draws the shipped gantt, byte for byte.
+- **incG2** reads `stage_sel` to place an entry. It never defines `selected_entry_id` or
+  `selected_stage_id`. Until incG3 lands, incG2's tests set `stage_sel` directly.
+
+## R-E3-4. A read-only read of other boards (E3-G4-1)
+
+- The start notice reads every active board without writing anything, not even a `.corrupt`
+  sidecar. For a board that cannot be read, use a reader that never writes, as the reviewer
+  proposes.
+- **For the owner:** the same `peek_board` path serves the agenda `A`, the list `N` and batch 5's
+  lens.
+  - Today it writes a `.corrupt` backup beside a board that is already corrupt.
+  - This is pre-existing and protective, but it is a write.
+  - It is recorded for the batch end and the backlog, so it is not lost.
