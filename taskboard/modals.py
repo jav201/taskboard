@@ -54,7 +54,8 @@ from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar, DateWordError, _MONT
 from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
 from .keymap import KEY_STYLE, PRESENT_KEYS, key_line, palette_commands
-from .views import (HEX, HOLLOW, PEN_CODES, Span, board_chip_text, clip, colour_spans, fit,
+from .lens import LensBoard, TagRow
+from .views import (HEX, HOLLOW, PEN_CODES, Span, board_chip_text, board_hex, clip, colour_spans, fit,
                     gantt_group_key, gantt_link_frame, gantt_link_order, highlight_segments,
                     notes_text, valid_url)
 
@@ -957,7 +958,11 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
     def __init__(self, board: Board, task: Task | None = None,
                  people: Directory | None = None, marks=None):
         super().__init__()
-        self.board = board
+        # While a lens is on, the editor reads the OPEN board's projects,
+        # phases, people, marks and settings — never the lens's merged view
+        # (LLR-5624.3). A `LensBoard` carries its real open board.
+        open_board = getattr(board, "open_board", None) if isinstance(board, LensBoard) else None
+        self.board = open_board if open_board is not None else board
         self._edit_task = task
         self._people = people
         # the class directory (batch 2026-10-24-batch-01): None or an empty one
@@ -2101,6 +2106,147 @@ class LinkPicker(ModalScreen[tuple[str, str] | None]):
         elif oid and oid.startswith("c:"):
             tid = oid[2:]
             self.dismiss(("unlink" if tid in self.waiter.depends_on else "link", tid))
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
+
+class TagPicker(ModalScreen[str | None]):
+    """`#` in the kanban/gantt: pick one tag (or `* every board`) for the lens.
+
+    Only four priority bindings, no text field (I-T3-2, LLR-5627.3). Every row,
+    board name and notice is an explicit-style `Text` piece; nothing is fed to
+    a markup parser. Returns the chosen `<tag>`, `"*"`, or None on cancel.
+    """
+
+    HEAD = "Filter by tag · every board, one view"
+    KEYS_LINE = ("↑↓ move · ↵ filter · esc cancel · tags are set in the "
+                 "project form (P → e)")
+
+    BINDINGS = [
+        Binding("escape", "cancel", "", priority=True, show=False),
+        Binding("up,k", "move(-1)", "", priority=True, show=False),
+        Binding("down,j", "move(1)", "", priority=True, show=False),
+        Binding("enter", "choose", "", priority=True, show=False),
+    ]
+
+    DEFAULT_CSS = """
+    TagPicker { align: left top; background: #0d1117; }
+    #tag-box { width: 100%; max-width: 100%; height: 100%; max-height: 100%;
+               padding: 0; background: #0d1219; border: none; }
+    #tag-head { height: 1; width: 100%; }
+    #tag-rows { height: 1fr; width: 100%; scrollbar-size: 1 1; padding: 0; }
+    #tag-rows .tag-row { height: 1; width: 100%; }
+    #tag-rows .tag-notice { height: 1; width: 100%; }
+    #tag-keys { height: 1; width: 100%; }
+    """
+
+    def __init__(self, rows: list[TagRow], current: str | None = None,
+                 notices: list[str] | None = None):
+        super().__init__()
+        self.rows = list(rows)
+        self.current = current
+        self.notices = list(notices or [])
+        self.cursor = self._initial_cursor()
+
+    def _initial_cursor(self) -> int:
+        if self.current is not None:
+            for i, row in enumerate(self.rows):
+                if (row.tag or "*") == self.current:
+                    return i
+        for i, row in enumerate(self.rows):
+            if row.tag is not None:
+                return i
+        return 0
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="tag-box"):
+            yield Static(Text(self.HEAD, no_wrap=True), id="tag-head")
+            with VerticalScroll(id="tag-rows"):
+                for i in range(len(self.rows)):
+                    yield Static(id=f"tag-row-{i}", classes="tag-row")
+                for j, notice in enumerate(self.notices):
+                    yield Static(Text(notice, no_wrap=True, style=HEX["over"]),
+                                 id=f"tag-notice-{j}", classes="tag-notice")
+            yield Static(Text(self.KEYS_LINE, no_wrap=True), id="tag-keys")
+
+    def on_mount(self) -> None:
+        self._paint()
+
+    def on_resize(self, _event) -> None:
+        self._paint()
+
+    @staticmethod
+    def _plural(n: int, word: str) -> str:
+        return word if n == 1 else word + "s"
+
+    @staticmethod
+    def _clip_pieces(pieces: list[tuple[str, str | None]], width: int):
+        if width <= 0:
+            return []
+        full = "".join(text for text, _style in pieces)
+        if cell_len(full) <= width:
+            return pieces
+        budget = width - 1
+        kept: list[tuple[str, str | None]] = []
+        used = 0
+        for text, style in pieces:
+            n = cell_len(text)
+            if used + n <= budget:
+                kept.append((text, style))
+                used += n
+                continue
+            rem = budget - used
+            if rem > 0:
+                kept.append((set_cell_size(text, rem), style))
+            kept.append(("…", HEX["dim"]))
+            return kept
+        kept.append(("…", HEX["dim"]))
+        return kept
+
+    def _row_text(self, row: TagRow, cursor: bool, width: int) -> Text:
+        word = clip("* every board" if row.tag is None else f"# {row.tag}", 16)
+        count = (f"{row.projects:>2} {self._plural(row.projects, 'project')}"
+                 f" · {row.open:>2} open   ")
+        pieces: list[tuple[str, str | None]] = [
+            ("▶ " if cursor else "  ", f"b {HEX['accent']}" if cursor else None),
+            (f"{word:<16}", None),
+            (count, HEX["mut"]),
+        ]
+        for i, (name, colour) in enumerate(row.boards):
+            if i:
+                pieces.append(("  ", HEX["mut"]))
+            pieces.append((f"▌{name}", f"b {board_hex(colour)}"))
+        pieces = self._clip_pieces(pieces, width)
+        out = Text(no_wrap=True)
+        for text, style in pieces:
+            out.append(text, style=style)
+        return out
+
+    def _paint(self) -> None:
+        width = self.app.size.width or self.size.width or 80
+        for i, row in enumerate(self.rows):
+            widget = self.query(f"#tag-row-{i}")
+            if widget:
+                widget.first(Static).update(self._row_text(row, i == self.cursor, width))
+
+    def action_move(self, delta: int) -> None:
+        if not self.rows:
+            return
+        new = max(0, min(len(self.rows) - 1, self.cursor + delta))
+        if new != self.cursor:
+            self.cursor = new
+            self._paint()
+            row = self.query(f"#tag-row-{self.cursor}")
+            if row:
+                row.first(Static).scroll_visible(animate=False)
+
+    def action_choose(self) -> None:
+        if not self.rows:
+            self.dismiss(None)
+            return
+        row = self.rows[max(0, min(self.cursor, len(self.rows) - 1))]
+        self.dismiss("*" if row.tag is None else row.tag)
 
     def action_cancel(self) -> None:
         self.dismiss(None)
