@@ -72,7 +72,8 @@ def plural(n: int, word: str) -> str:
     return word if n == 1 else word + "s"
 
 
-def make_board(bid: str, projects: list[tuple]) -> Board:
+def make_board(bid: str, projects: list[tuple],
+               phases: list[str] | None = None) -> Board:
     """`projects` = (id, name, colour, tags, [(task id, title, phase), ...])."""
     projs, tasks = [], []
     for pid, name, colour, tags, ts in projects:
@@ -83,7 +84,7 @@ def make_board(bid: str, projects: list[tuple]) -> Board:
         for tid, title, phase in ts:
             tasks.append(Task(title, project_id=pid, phase=phase, id=tid))
     path = Path(tempfile.mkdtemp(prefix="inct3-board-")) / f"{bid}.json"
-    return Board(projs, tasks, path, phases=list(PHASES))
+    return Board(projs, tasks, path, phases=list(phases if phases is not None else PHASES))
 
 
 DEV = make_board("dev", [
@@ -217,6 +218,7 @@ def compose(srcs: list[tuple], open_id: str, tag: str | None) -> dict:
     projects, tasks, origins = [], [], {}
     contributing: list[str] = []
     open_phases = next(b.phases for eid, _n, _c, b in srcs if eid == open_id)
+    open_last = open_phases[-1] if open_phases else None
     other_phases = [b.phases for eid, _n, _c, b in srcs if eid != open_id]
     for entry_id, name, colour, board in srcs:
         own = entry_id == open_id
@@ -246,6 +248,8 @@ def compose(srcs: list[tuple], open_id: str, tag: str | None) -> dict:
                 u.id = f"{entry_id}:{t.id}"
                 u.project_id = remap[t.project_id]
                 u.depends_on = [f"{entry_id}:{x}" for x in t.depends_on]
+                if open_last is not None and board.phases and t.phase == board.phases[-1]:
+                    u.phase = open_last
             tasks.append(u)
             origins[("task", u.id)] = {
                 "board_id": entry_id, "board_name": name, "board_colour": colour,
@@ -256,7 +260,7 @@ def compose(srcs: list[tuple], open_id: str, tag: str | None) -> dict:
              f"{plural(len(projects), 'project')}")
     merged = list(open_phases)
     for ph in other_phases:
-        for name in ph:
+        for name in ph[:-1]:
             if name not in merged:
                 merged.insert(len(merged) - 1, name)
     return {
@@ -281,7 +285,7 @@ def public(d: dict) -> dict:
 
 
 def refusal(title: str, board_name: str) -> str:
-    return f"{title} lives on {board_name}. ↵ opens it there."
+    return f"{views.clip(title, 40)} lives on {board_name}. ↵ opens it there."
 
 
 # ---- the picker rows, open board dev (first in registry) ---------------------
@@ -360,9 +364,12 @@ OTHER_B = ["Idea", "Doing", "Done"]
 
 
 def merge_phases(open_ph: list[str], others: list[list[str]]) -> list[str]:
+    """Each other board's LAST phase maps to the open board's last phase; every
+    other phase joins by exact name, unknown names inserted before the open
+    board's last phase in composition order."""
     merged = list(open_ph)
     for ph in others:
-        for name in ph:
+        for name in ph[:-1]:
             if name not in merged:
                 merged.insert(len(merged) - 1, name)
     return merged
@@ -371,9 +378,28 @@ def merge_phases(open_ph: list[str], others: list[list[str]]) -> list[str]:
 MERGED_PHASES = merge_phases(OPEN_PHASES, [OTHER_A, OTHER_B])
 assert MERGED_PHASES[-1] == OPEN_PHASES[-1]
 
+# a board whose last phase is `Shipped`: its Shipped task is done in the lens
+PHASE_OPEN = make_board("open", [
+    ("p1", "Open", "sky", ["acme"], [("t-open", "Open task", "Done")]),
+], phases=OPEN_PHASES)
+PHASE_SHIPPED = make_board("ship", [
+    ("p2", "Shipped thing", "lime", ["acme"], [
+        ("t-shipped", "Shipped task", "Shipped"),
+        ("t-doing", "Doing task", "Doing"),
+    ]),
+], phases=OTHER_A)
+PHASE_LENS = compose([
+    ("open", "Open board", "sky", PHASE_OPEN),
+    ("ship", "Shipped board", "lime", PHASE_SHIPPED),
+], "open", "acme")
+PHASE_TASK = next(t for t in PHASE_LENS["_tasks"] if t.id == "ship:t-shipped")
+PHASE_TASK_DOING = next(t for t in PHASE_LENS["_tasks"] if t.id == "ship:t-doing")
+
 # ---- refusal messages --------------------------------------------------------
 REFUSAL = refusal("Mesa de ayuda Acme", "Operación")
 REFUSAL_BRACKETS = refusal("[x] Mesa", "[Ops]")
+LONG_TITLE = "Mesa de ayuda Acme con un título que pasa de cuarenta celdas"
+REFUSAL_LONG = refusal(LONG_TITLE, "Operación")
 
 # ---- edit keys (keymap.py) ---------------------------------------------------
 EDIT_KEYS = [
@@ -402,7 +428,7 @@ for row in EDIT_KEYS:
 
 # ---- missing / unreadable naming --------------------------------------------
 MISSING_LINE = f"{'Operación'}: file missing"
-UNREADABLE_LINE = f"{'Operación'}: file unreadable"
+UNREADABLE_LINE = f"{'Comercial'}: file unreadable"
 
 # ---- hostile tags: values I-T1-1 reads as no tags ---------------------------
 HOSTILE_TAGS = [
@@ -481,12 +507,19 @@ o = {
         "open": OPEN_PHASES,
         "others": [OTHER_A, OTHER_B],
         "merged": MERGED_PHASES,
+        "task_phases": {
+            "shipped": {"task": PHASE_TASK.id, "phase": PHASE_TASK.phase},
+            "doing": {"task": PHASE_TASK_DOING.id, "phase": PHASE_TASK_DOING.phase},
+        },
+        "lens_phases": PHASE_LENS["phases"],
     },
     "refusal": {
         "title": "Mesa de ayuda Acme",
         "board": "Operación",
         "text": REFUSAL,
         "brackets_text": REFUSAL_BRACKETS,
+        "long_title": LONG_TITLE,
+        "clipped_text": REFUSAL_LONG,
     },
     "edit_keys": EDIT_KEYS,
     "edit_key_count": len(EDIT_KEYS),

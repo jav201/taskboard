@@ -29,7 +29,7 @@ Prototype evidence: `prototypes/tags/common.py`, `prototypes/tags/v_lens.py`, ca
   high band keeps its shipped rule with no board chip.
 - The gantt and the presentation's view 3 project labels: a `▌` in the board's colour before
   the shipped project label; the label runs in one fewer cell and keeps its shipped facts and
-  shed order.
+  shed order. Views 1/2 keep their shipped header and span row, with no board mark.
 - The lens chip wherever the open board's chip sits today: the main screen's head rows
   (HLR-2203's list, setup included), the presentation's key line (HLR-2402), and the modals
   that use the chip (`board_chip_text`: HLR-2408): `# <tag>` (or `every board`) followed by
@@ -39,6 +39,9 @@ Prototype evidence: `prototypes/tags/common.py`, `prototypes/tags/v_lens.py`, ca
 - `x` on a lens's presentation writes its HTML deck, one board lane per origin board read
   through `lens.origin`, so every project slide, the overview and the cover name each
   project's board; only the lens's projects reach the deck; every board string is escaped.
+  The deck is written under the open board's `reports/` folder through `LensBoard.path`
+  (`Path(LensBoard.path).parent / "reports"`), never beside a synthetic file and never in
+  another board's folder.
 - `lens.origin(lens, item)` is the only source of a row's board (I-T3-1, I-T4-1); with no lens
   every frame stays byte-identical to the shipped goldens.
 - Hostile and wide text on every lens mark: markup/HTML escaped or painted literally, cell
@@ -65,12 +68,16 @@ Prototype evidence: `prototypes/tags/common.py`, `prototypes/tags/v_lens.py`, ca
   unchanged).
 
 **Definitions.**
-- *Lens*: the composed board incT3 builds (I-T3-1), a `LensBoard(Board)`. Its `label` is the
-  two-tuple `(<word> · <B> boards · <P> projects, "lens")`, where `<word>` is `# <tag>` for a
-  tag or `every board` for all boards, `<B>` is the number of distinct origin boards holding
-  at least one project of the lens, and `<P>` is the number of projects in the lens. In the
-  prototype fixture: `# acme · 3 boards · 3 projects` and
-  `every board · 3 boards · 10 projects` (`examples.json` `lens_labels`, `lens_counts`).
+- *Lens*: the composed board incT3 builds (I-T3-1), a `LensBoard(Board)`. Its `label` is
+  exactly the two-tuple `("<word> · <B> boards · <P> projects", "lens")`, where `<word>` is
+  `# <tag>` for a tag row or `every board` for `* every board`, `<B>` is the number of distinct
+  origin boards holding at least one project of the lens, and `<P>` is the number of projects
+  in the lens. The second element is the fixed marker `"lens"`, never a board colour (it never
+  reaches `board_hex`/`HEX`); `board_chip` / `board_chip_text` key on `label[1] == "lens"` and
+  split the first element on the first ` · ` into `<word>` and `<B> boards · <P> projects`.
+  In the prototype fixture: `# acme · 3 boards · 3 projects` and
+  `every board · 3 boards · 10 projects` (`examples.json` `lens_labels`, `lens_label_tuple`,
+  `lens_counts`).
 - *Origin*: what `lens.origin(lens, item)` returns for a project or task of a lens:
   `(board_id, board_name, board_colour, own, original_id)` (I-T3-1), else `None` outside a
   lens.
@@ -102,9 +109,11 @@ Prototype evidence: `prototypes/tags/common.py`, `prototypes/tags/v_lens.py`, ca
   `tests/band_shed_app_frames.json` (17 band/chain-map lines each),
   `tests/milestone_row_present_base.json` (22 presentation rows in 6 frames, 6 hint rows, 6
   deck SHA-256 hashes) — counts and hashes in `examples.json` `goldens`.
-- *The open board's reports folder*: `Path(open board file).parent / "reports"` (the lens
-  opens in the open board's place; `present_name` unchanged: `present-<slug>-<date>.html`,
-  `present-<date>.html` in view 3).
+- *The open board's reports folder*: `Path(LensBoard.path).parent / "reports"` — `LensBoard.path`
+  is the open board's own path (I-T3-1, R-E1-8), so this is always the open board's folder,
+  never beside a synthetic file (`lens-never-written.json`) and never in another board's
+  folder (`present_name` unchanged: `present-<slug>-<date>.html`, `present-<date>.html` in
+  view 3).
 - *Notices (exact):* `No project to present.` (the shipped refusal of `R`,
   `app.py:3582`).
 
@@ -330,13 +339,19 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 ### 4.4 The lens chip in the head row and the key line (HLR-5634)
 
 - **LLR-5634.1 — State.** While a lens is open, the system shall draw the lens chip where the
-  open board's chip sits: ` <word> ` in bold `#0d1117` on `#2dd4bf` with `<word>` = `# <tag>`
-  or `every board`, followed by ` <B> boards · <P> projects ` in `#8b98a5`.
+  open board's chip sits, from `Board.label == ("<word> · <B> boards · <P> projects", "lens")`:
+  ` <word> ` in bold `#0d1117` on `#2dd4bf` with `<word>` = `# <tag>` or `every board` drawn
+  whole (within incT1's 24-character tag bound; the tag word is not cut to 24 cells, and
+  `"lens"` never enters the board-colour lookup), followed by ` <B> boards · <P> projects `
+  in `#8b98a5`.
   - Threshold: `examples.json` `head.acme` and `head.every` (6/6): markup
     `board_chip_markup`, plain `board_chip_plain` (` # acme  3 boards · 3 projects  ` and
     ` every board  3 boards · 10 projects  `) and `chip_text_plain` (` # acme  3 boards · 3
     projects ` and ` every board  3 boards · 10 projects `), with cells 31 and 37
-    (`chip_text_cells`) and counts `lens_counts` (3 boards/3 projects, 3 boards/10 projects).
+    (`chip_text_cells`) and counts `lens_counts` (3 boards/3 projects, 3 boards/10 projects);
+    `lens_label_tuple.acme` = `["# acme · 3 boards · 3 projects", "lens"]` and
+    `lens_label_tuple.every` = `["every board · 3 boards · 10 projects", "lens"]`,
+    `marker_is_board_colour` false (3/3); 9/9.
   - *NC:* draw the open board's name chip instead → the head begins ` Desarrollo `: RED.
     (TC-6040)
 - **LLR-5634.2 — State.** While a lens is open, the system shall open every main-screen head
@@ -375,7 +390,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     (TC-6043)
 - **LLR-5635.2 — State.** While a lens is presented in view 1 or view 2, the system shall
   present the selected task's project of the lens (else the focused project, else the lens's
-  first visible project) and name it in the header as shipped.
+  first visible project) and name it in the header as shipped; views 1/2's shipped header and
+  span row carry no board mark.
   - Threshold: `examples.json` `present_headers.gantt` and `present_headers.split` (2/2),
     `present_project_id` = `p-portal` and `present_project_id_foreign` = `c-acme` (2/2), and
     the header of a foreign-board selection equals `present_headers.foreign_gantt` (`◆
@@ -393,23 +409,30 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   `No project to present.` and open no presentation.**
   - Threshold: a lens board with no visible project, `R` → one notice with exactly
     `No project to present.`, title `Present`, `markup=False`, and no `PresentScreen` pushed;
-    1/1.
+    `examples.json` `empty_present.present_project_id` is `None` (2/2).
   - *NC:* push an empty presentation frame instead of refusing → a `PresentScreen` is on the
     stack: RED. (TC-6046)
 
 ### 4.6 The lens's HTML deck (HLR-5636)
 
 - **LLR-5636.1 — Event.** When `x` is pressed while a lens is presented in any view, the
-  system shall write the HTML deck to the open board's reports folder under the shipped name
+  system shall write the HTML deck to the open board's reports folder — `Path(LensBoard.path)
+  .parent / "reports"`, the open board's own folder (I-T3-1, R-E1-8); never beside a synthetic
+  file and never in another board's folder — under the shipped name
   — `present-<project slug>-<date>.html` in views 1/2, `present-<date>.html` in view 3 — with
-  one lane per origin board of the lens's projects in scope, in lens project order, read
-  through `lens.origin`.
+  one lane per origin board of the lens's projects in scope, in lens project order (first
+  appearance of each origin board), read through `lens.origin`.
   - Threshold: `examples.json` `present_headers.file_view12` =
     `present-portal-acme-2026-12-17.html` and `file_view3` = `present-2026-12-17.html`
     (2/2); `deck.lanes` = `dev/Desarrollo/sky`, `com/Comercial/lime`,
-    `ops/Operación/violet` in that order (3/3); 5/5.
+    `ops/Operación/violet` in that order (3/3); `deck.reports_folder_relative` = `dev/reports`,
+    `reports_folder_is_open_board` true, `reports_folder_beside_synthetic` false,
+    `reports_folder_in_other_board` false (4/4); 9/9.
   - *NC:* build one lane named for the open board (`Desarrollo`) → `deck.lanes` has one
     entry and every slide names `Desarrollo`: RED. (TC-6047)
+  - *NC:* write beside a synthetic `lens-never-written.json` or in another board's folder →
+    `reports_folder_beside_synthetic` or `reports_folder_in_other_board` is true: RED.
+    (TC-6047)
 - **LLR-5636.2 — State.** While a lens's deck is written, the system shall name each project's
   board as the first field of its project slide's sub line (`<board> · open <N> …`).
   - Threshold: `examples.json` `deck.slides` (3/3): `Portal Acme` → `Desarrollo`, `Contrato
@@ -453,7 +476,9 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 
 - **LLR-5637.1 — Ubiquitous.** The system shall determine a lens row's board name, colour,
   identity and whether a board mark is drawn only through `lens.origin(lens, item)`, with
-  `views` the only module that knows board chips or origins.
+  `views` the only module that knows board chips or origins; the project seats and the deck
+  lanes call `lens.origin(lens, project)` and never invent an origin from an id prefix (a
+  task's origin is read only if incT3 returns it).
   - Threshold: `examples.json` `origin_probe`: 3 lens projects and 11 lens tasks have an
     origin, a project outside a lens has none, the three boards are `dev`, `com`, `ops` and
     the names map to `Desarrollo`, `Comercial`, `Operación` (5/5); `views` calls `lens.origin`
@@ -630,7 +655,7 @@ projects (Portal Acme, Contrato Acme, Soporte Acme), `every board` → the ten p
 | 7 | views.py | `_all_label(p, ts, g, on, caret, *, lens=None)` (`8015`) | accept the lens board/origin, prefix `_origin_mark(origin)` when present, call the shipped label with `g._replace(label_w=g.label_w - 1)` | LLR-5633.1, LLR-5633.2, LLR-5637.1 |
 | 8 | views.py | `_all_head_row` (`8050`) | pass the board/lens to `_all_label` | LLR-5633.1, LLR-5633.2 |
 | 9 | views.py | `present_deck_boards(lane, project_id)` (`7927`) | while `lens.origin(board, p)` is not None for a lens's projects: return one `(board_id, board_name, board_colour, proxy)` lane per origin board in project order, each proxy holding only the scope's projects and their shown tasks (existing proxy task-copy rules); non-lens path unchanged | LLR-5636.1–.5, LLR-5637.1 |
-| 10 | app.py | `PresentScreen.action_export` (`653`, key build `661-670`) | derive the view 1/2 `project` key from the returned lane's own id (the origin lane), `f"{lane_id if lane_id is not None else '#0'}:{project.id}"`, so a lens project on another board exports; view 3 unchanged | LLR-5636.1, LLR-5636.2, LLR-5636.4 |
+| 10 | app.py | `PresentScreen.action_export` (`653`, key build `661-670`) | derive the view 1/2 `project` key from the returned lane's own id (the origin lane), `f"{lane_id if lane_id is not None else '#0'}:{project.id}"`, so a lens project on another board exports; `folder` stays `Path(self._board.path).parent / "reports"` — with `LensBoard.path` the open board's path (I-T3-1, R-E1-8) it is the open board's folder (LLR-5636.1); view 3 unchanged | LLR-5636.1, LLR-5636.2, LLR-5636.4 |
 
 **Count:** 10 slice units in 2 source files (`views.py`, `app.py`), inside the increment's
 budget of 4. `report_deck.py`, `report_html.py` and `report_workspace.py` need **no** change:
@@ -718,68 +743,12 @@ Each existing canon requirement this increment touches, with the reason:
 ## 9. Counts
 
 9 HLR (5631..5639), 32 LLR, 9 AT (5631..5639), 32 TC (6031..6062); 2 source files
-(`views.py`, `app.py`), 10 slice units. 41 requirements in total (within 25–45).
+(`views.py`, `app.py`), 10 slice units. 41 requirements in total (within 25–45). The E1
+rulings R-E1-7, R-E1-10 and R-E1-11 amend thresholds and wording only; ids and counts stand.
 
 ## 10. Questions for the conductor
 
-Every decision not settled by the commission, the interfaces and the code, with the proposed
-answer. None is guessed silently in §4.
-
-1. **The lens label's exact shape (I-T3-1).** The interface says only "the tag word and the
-   counts; incT4 draws it". The prototype builds
-   `(f"{word} · {len(boards)} boards · {len(projects)} projects", "lens")` with `word` `# <tag>`
-   or `every board` (`prototypes/tags/common.py:312-313`), and `board_chip`/`board_chip_text`
-   split that string on ` · ` and key on `label[1] == "lens"`. **Proposed answer:** incT3 emits
-   exactly that tuple (`word · <B> boards · <P> projects`, second element `"lens"`), and incT4
-   splits the first element on the first ` · `; if incT3 would rather emit a structured label
-   (e.g. `(word, count_text, "lens")`), this increment's `board_chip`/`board_chip_text` change
-   and LLR-5634.1's JSON keys must be regenerated. Please pin the string/tuple.
-2. **`lens.origin` on a task vs a project.** I-T3-1 says `origin(lens, item)` "for a project
-   or a task of the lens". The gantt/presentation labels and the band chip have the project;
-   the deck lanes need each project's origin (the tasks' origins follow their projects).
-   **Proposed answer:** incT4 calls `lens.origin(lens, project)` for the four mark seats and
-   for the deck lanes, and never invents an origin from an id prefix; a task's origin is used
-   only if incT3 already returns it (no task-origin call is needed).
-3. **Presentation views 1/2 and the `▌` marker.** The brief says "the gantt and the
-   presentation's views: a `▌` in the board's colour before each project label". In the code,
-   only view 3 (`_all_label`) has a project label with facts and a shed order; views 1/2 draw
-   one project in the header (`◆ PRESENT · <project>  gantt`) and already draw a `▌ ` in the
-   projection's hue on the span row (`_present_span_row`), not a board-coloured project label.
-   The prototype wraps only `_all_label` (`common.py:383-394`). **Proposed answer:** the
-   board mark appears on the gantt span label and on view 3's project labels only; views 1/2's
-   header and span row stay as shipped (LLR-5635.2 checks the header text; no LLR requires a
-   marker there). If a board mark is also wanted on the view 1/2 header or span row, it is a
-   new LLR and a slice unit in `_present_span_row`/`render_present`.
-4. **Modals that show the chip in a lens.** `MilestoneOffer` and `TeamIdentityPicker` use
-   `board_chip_text` (HLR-2408). With a lens open (e.g. opening the identity picker from the
-   lens), the updated function returns the lens chip. **Proposed answer:** keep that
-   consequence (the same chip everywhere it appears; §8 HLR-2408 amended); if those modals
-   should always show the open board's own name, `board_chip_text` needs a separate plain-board
-   chip helper for them.
-5. **The lens's reports folder and the lens board's path.** I-T3-1 does not name
-   `LensBoard.path`; the prototype sets it to `<open board dir>/lens-never-written.json` so
-   `Path(path).parent` is the open board's folder. **Proposed answer:** incT3 keeps
-   `LensBoard.path`'s parent at the open board's folder (or `PresentScreen` uses the open
-   board's path for `reports/`), so `x` writes `<open board dir>/reports/` as today and never
-   beside a synthetic file; the deck is never written to another board's folder. Please pin
-   this in I-T3-1 or confirm `PresentScreen` should read the open board's path.
-6. **Tag length and the lens chip.** The prototype draws the lens chip's tag word whole
-   (escaped) and lets the header's existing fallback cut the whole title; it does not cut a
-   long tag to 24 cells like a board name. **Proposed answer:** draw the tag word whole and
-   rely on incT1's tag length bound plus `header`'s shipped fallback (LLR-5634.2); if a very
-   long tag should be cut to 24 cells in the chip, that is an extra cut rule and a JSON example
-   in LLR-5634.1.
-7. **The deck's board ordering for lanes.** The deck's lane order follows the lens project
-   order (first appearance of each origin board), which for `compute_lens` is the registry
-   order of active boards. **Proposed answer:** incT4 keeps first-appearance order of the lens
-   projects (JSON `deck.lanes` = `dev`, `com`, `ops`); the cover lists those boards in that
-   order. If the cover must be registry order, the lanes still hold the same set and only the
-   row order changes; state it and the JSON example will follow.
-8. **`board_chip` fallback key names and Windows `tab`/`shift+tab` evidence.** The key table
-   (§5) records `R`, `1`/`2`/`3`, `x` as printable `UnicodeChar` deliveries on Textual 8.2.8's
-   Windows driver; `tab`/`shift+tab` are secondary to the digits and the Windows manual
-   checklist must confirm `shift+tab` (the Windows console delivers `Shift+Tab` as a key event;
-   if it arrives as a different key name, `tab` alone cycles forward and the digits remain the
-   fallback). **Proposed answer:** accept the record as written; if the checklist finds
-   `shift+tab` unreliable on Windows Terminal, drop it from the fallback claim (digits stay)
-   rather than add a new key.
+None. All eight draft questions are closed by `00-e1-rulings.md`: R-E1-7 (Q1, the lens label
+tuple), R-E1-11 (Q1 and Q5, the reports folder through `LensBoard.path`) and R-E1-10 (Q2,
+Q3, Q4, Q6, Q7, Q8 accepted as proposed). Their answers are applied above; no new question
+stands open.

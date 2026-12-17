@@ -165,7 +165,9 @@ def compose_lens(tag: str | None) -> Board:
         for t in b.tasks:
             if t.project_id in pids:
                 tasks.append(t)
-    lb = Board(projects, tasks, BASE / "dev" / "lens-never-written.json",
+    # R-E1-8 / R-E1-11: LensBoard.path is the open board's own path, never a
+    # synthetic file beside the open board's folder.
+    lb = Board(projects, tasks, BOARDS_BY_ID["dev"].path,
                BOARDS_BY_ID["dev"].settings, PHASES)
     word = "every board" if tag is None else f"# {tag}"
     lb.label = (f"{word} · {len(board_ids)} boards · {len(projects)} projects", "lens")
@@ -285,6 +287,13 @@ o["lens_counts"] = {
 o["lens_labels"] = {"acme": ACME.label[0], "every": EVERY.label[0]}
 assert ACME.label[0] == "# acme · 3 boards · 3 projects"
 assert EVERY.label[0] == "every board · 3 boards · 10 projects"
+o["lens_label_tuple"] = {
+    "acme": list(ACME.label),
+    "every": list(EVERY.label),
+    "marker_is_board_colour": "lens" in models.PROJECT_COLORS,
+}
+assert ACME.label[1] == "lens" and EVERY.label[1] == "lens"
+assert not o["lens_label_tuple"]["marker_is_board_colour"]
 
 # --- kanban: the board chip on each project band, at 196/194/118/80 ---------
 o["board_chip_cut"] = []
@@ -482,6 +491,14 @@ for key, lens in (("acme", ACME), ("every", EVERY)):
 
 assert not any(v["has_tag"] for v in o["present_frame_no_chip"].values())
 
+EMPTY = Board([], [], BOARDS_BY_ID["dev"].path,
+              BOARDS_BY_ID["dev"].settings, PHASES)
+EMPTY.label = ("# acme · 0 boards · 0 projects", "lens")
+o["empty_present"] = {
+    "present_project_id": views.present_project_id(EMPTY, None, None),
+}
+assert o["empty_present"]["present_project_id"] is None
+
 # --- the x HTML deck: one lane per origin board, each project names its board -
 def lane_for_scope(lens: Board, project_id: str | None):
     """The deck's boards for a lens: one lane per origin board of the projects
@@ -536,6 +553,10 @@ cover_rows = [html.unescape(x) for x in re.findall(r"<tr><td>(.*?)</td>", cover)
 assert [x["board"] for x in slide_boards] == ["Desarrollo", "Comercial", "Operación"]
 assert overview_boards == ["Desarrollo", "Comercial", "Operación"], overview_boards
 assert cover_rows == ["Desarrollo", "Comercial", "Operación"]
+folder = Path(ACME.path).parent / "reports"
+open_folder = BOARDS_BY_ID["dev"].path.parent
+other_folders = {b.path.parent for bid, b in BOARDS_BY_ID.items() if bid != "dev"}
+assert ACME.path == BOARDS_BY_ID["dev"].path
 o["deck"] = {
     "lanes": [{"id": b[0], "name": b[1], "colour": b[2]} for b in lanes3],
     "slides": slide_boards,
@@ -544,7 +565,15 @@ o["deck"] = {
     "sha256_view3": hashlib.sha256(page3.encode("utf-8")).hexdigest(),
     "excluded_projects_absent": all(name not in page3 for name in
                                     ("App móvil", "Propuesta Globex", "Guardias")),
+    "reports_folder_relative": "/".join(folder.relative_to(BASE).parts),
+    "reports_folder_is_open_board": folder == open_folder / "reports",
+    "reports_folder_beside_synthetic": Path(ACME.path).name == "lens-never-written.json",
+    "reports_folder_in_other_board": folder.parent in other_folders,
 }
+assert o["deck"]["reports_folder_relative"] == "dev/reports"
+assert o["deck"]["reports_folder_is_open_board"]
+assert not o["deck"]["reports_folder_beside_synthetic"]
+assert not o["deck"]["reports_folder_in_other_board"]
 assert o["deck"]["excluded_projects_absent"]
 page1, lanes1 = deck_page(ACME, "p-portal")
 o["deck"]["view1_lanes"] = [{"id": b[0], "name": b[1]} for b in lanes1]

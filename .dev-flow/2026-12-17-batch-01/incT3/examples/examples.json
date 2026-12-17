@@ -513,8 +513,24 @@
    "Next",
    "Doing",
    "Review",
-   "Shipped",
    "Idea",
+   "Done"
+  ],
+  "task_phases": {
+   "shipped": {
+    "task": "ship:t-shipped",
+    "phase": "Done"
+   },
+   "doing": {
+    "task": "ship:t-doing",
+    "phase": "Doing"
+   }
+  },
+  "lens_phases": [
+   "Backlog",
+   "Next",
+   "Doing",
+   "Review",
    "Done"
   ]
  },
@@ -522,7 +538,9 @@
   "title": "Mesa de ayuda Acme",
   "board": "Operación",
   "text": "Mesa de ayuda Acme lives on Operación. ↵ opens it there.",
-  "brackets_text": "[x] Mesa lives on [Ops]. ↵ opens it there."
+  "brackets_text": "[x] Mesa lives on [Ops]. ↵ opens it there.",
+  "long_title": "Mesa de ayuda Acme con un título que pasa de cuarenta celdas",
+  "clipped_text": "Mesa de ayuda Acme con un título que pa… lives on Operación. ↵ opens it there."
  },
  "edit_keys": [
   {
@@ -630,7 +648,7 @@
  ],
  "edit_key_count": 17,
  "missing": "Operación: file missing",
- "unreadable": "Operación: file unreadable",
+ "unreadable": "Comercial: file unreadable",
  "hostile_tags": [
   {
    "stored": 7,

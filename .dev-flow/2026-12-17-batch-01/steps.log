@@ -1,3 +1,4 @@
 E0 batch-05 | Opus 5.5 | prototype round (prototypes/tags, throwaway): 2 variants (A lens, B tag board) on the real app, 3-board fixture, 21 captures at 196x62/194x29, page round.html; commission drafted; waiting for the owner's verdict
 E0 batch-05 | (owner) + Opus 5.5 | verdict A lens, projects only, one tag, one order, # tags / % classes; increments incT1-T4 approved; parallel with batch 6; Windows CI + checklist
 E1 incT1-T4 | MiniMax-M4 drafts (Hermes, parallel), Opus 5.5 rulings R-E1-1..12 | T1 39, T2 44, T3 45, T4 41 requirements; changed T3 (phases, lens scope, clip, label, path) and T4 (path)
+E2 incT1-T4 | MiniMax-M4 graphs (Hermes, parallel), Opus 5.5 lint re-run | 8 graphs not read=0 (conductor re-run); coverage T1 all, T2 44/44, T3 46/46 (after R-E1-4..8 corrections), T4 41/41; no interface change proposed

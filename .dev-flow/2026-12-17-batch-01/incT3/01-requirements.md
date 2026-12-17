@@ -8,7 +8,7 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5603, HLR-5621..5629, LLR-5621.n..5629.n, AT-5621..5629, TC-5981..6016.
+> - Ids: US-5603, HLR-5621..5629, LLR-5621.n..5629.n, AT-5621..5629, TC-5981..6017.
 > - Base: `dc9f7ed` (the snapshot). Slice line numbers verified on this tree.
 > - Every computed count, picker row, lens label, phase list, origin, refusal text, message and
 >   freshness count is read from `incT3/examples/examples.json`, produced by
@@ -36,16 +36,21 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   lens label (`Board.label`) the head names.
 - While a lens is on: the open board's rows edit as usual and save only to the open board;
   every edit key on another board's row is refused with one exact message naming the row's
-  board and saying `↵` opens it there; the task editor and the link picker offer only the open
-  board's projects/tasks; `↵` on another board's row leaves the lens and opens that task on its
-  board, selected (the shipped `app.open_on_board`); `esc` leaves the lens after search and
-  focus (I-T3-2); switching views keeps the lens, choosing another board on the home drops it;
-  the home's open-board card shows the open board, not the lens.
+  board and saying `↵` opens it there (`<title>` is `clip(title, 40)`); the task editor and the
+  link picker offer only the open board's projects/tasks; `↵` on another board's row leaves the
+  lens and opens that task on its board, selected (the shipped `app.open_on_board`); `esc`
+  leaves the lens after search and focus (I-T3-2); the lens lives in the kanban and the gantt
+  only, switching between them keeps it, switching to any other view (1, 2, 5–0) leaves the
+  lens first and draws the open board again, setup never stages phases or settings on a
+  composed board, `B` and choosing another board drops the lens while `B` and `esc` returns
+  to it; the home's open-board card shows the open board, not the lens.
 - `origin(lens, item)` (I-T3-1), and the guarantee that nothing in this increment writes
-  another active board's file (no copy, backup, quarantine or temp file beside it).
+  another active board's file (no copy, backup, quarantine or temp file beside it), and that
+  the open board's file never receives another board's row or an `<entry id>:` prefix (through
+  `LensBoard.path`, `save`, `save_atomic` and `_serialized` delegating to the open board).
 - Freshness: other boards are re-read at `#` (rows) and again at `↵` (composition); the lens is
-  a snapshot while it is on (no re-read on ordinary refresh, search, focus, view switch or
-  tick); the lens is recomposed after an open-board project reorder (`K`/`J`, incT2).
+  a snapshot while it is on (no re-read on ordinary refresh, search, focus, kanban/gantt switch
+  or tick); the lens is recomposed after an open-board project reorder (`K`/`J`, incT2).
 - `%` opens the milestone classes; `%` (and `esc`) closes the marks manager; `#` is the tag
   picker in the kanban and the gantt, and no longer touches the marks manager. The palette
   (`;`) lists both as the fallback when a key does not arrive.
@@ -91,12 +96,16 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   (`examples.json` `picker.lines_open_dev`, `picker.lines_open_ops`.)
 - *Lens word*: `* every board` for the `*` choice, `# <tag>` for a tag.
 - *Lens labels*: *B* is the number of boards that contribute at least one project to the lens,
-  *P* the number of projects in the lens. The *lens label text* is
-  `<lens word without the `* `> · <B> board|boards · <P> project|projects` (`every board` for
-  the `*` choice; `board` and `project` when the count is 1). `Board.label` carries the pair
-  `(<lens label text>, "lens")`. (`examples.json` `lenses.*.label`.)
+  *P* the number of projects in the lens. The *lens label tuple* is
+  `(<lens word without the `* `> · <B> board|boards · <P> project|projects, "lens")` (`every
+  board` for the `*` choice; `board` and `project` when the count is 1; `"lens"` is never a
+  board colour). `Board.label` carries that tuple as `(<lens label text>, "lens")`.
+  (`examples.json` `lenses.*.label`, `lenses.*.label_colour`.)
 - *Lens*: the composed `LensBoard` of I-T3-1, composed at `↵`; *a lens is on* while the app's
-  board is that lens and the lens tag is set (None when off).
+  board is that lens and the lens tag is set (None when off). The lens lives in the kanban and
+  the gantt only (and `R` presents it, incT4); any other view (1, 2, 5–0) leaves it first.
+  `LensBoard.path` is the open board's path; `save`, `save_atomic` and `_serialized` delegate
+  to the open board.
 - *Origin*: the record of I-T3-1 — `Origin(board_id, board_name, board_colour, own:
   bool, original_id: str)`.
 - *Edit keys*: the 17 actions of `examples.json` `edit_keys` — `e` edit, `d`/`delete` delete,
@@ -105,13 +114,15 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   `project_pin_toggle`, `M` `milestone_toggle`, `L` `link`, `O` `task_move_board`, `m`
   `cascade_mode`, and incT2's `K`/`shift+↑` `project_move(-1)` and `J`/`shift+↓`
   `project_move(1)`. Fifteen are on base `dc9f7ed`; the two incT2 keys join when incT2 lands.
-- *Merged phases*: start with the open board's phases in order; then, for each other board in
-  composition order and each of its phases in its own order, a name the list does not hold is
-  inserted immediately before the list's last phase (the open board's last phase). Matching
-  is by exact name. (`examples.json` `phase_merge.merged`.)
-- *Refusal message (exact)*: `<title> lives on <board>. ↵ opens it there.` — `<title>` the
-  selected task's title, `<board>` the row's board name, shown with markup off, no clipping
-  (`examples.json` `refusal.text`).
+- *Merged phases*: start with the open board's phases in order; each other board's last phase
+  maps to the open board's last phase; then, for each other board in composition order and
+  each of its phases in its own order, a phase name other than its last that the list does not
+  hold is inserted immediately before the list's last phase (the open board's last phase).
+  Matching is by exact name. (`examples.json` `phase_merge.merged`; a task in another board's
+  last phase takes the open board's last phase, `phase_merge.task_phases`.)
+- *Refusal message (exact)*: `<title> lives on <board>. ↵ opens it there.` — `<title>` is
+  `clip(selected task's title, 40)`, the app's rule for titles in messages, `<board>` the row's
+  board name, shown with markup off (`examples.json` `refusal.text`, `refusal.clipped_text`).
 - *Missing/unreadable label (exact)*: `<name>: file missing` and `<name>: file unreadable`
   (`examples.json` `missing`, `unreadable`).
 - *Picker frame (exact)*: head `Filter by tag · every board, one view`; key line `↑↓ move · ↵
@@ -154,14 +165,16 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 
 ### HLR-5623 — the lens joins phases and names itself in the head
 - **Traceability:** US-5603 · I-T3-1 · I-T4-1.
-- **Statement:** The system shall give the lens merged phases, carry the lens label with the
-  tag word, board count and project count in `Board.label`, and open the view's head with that
-  label so it names the tag or `every board`.
+- **Statement:** The system shall give the lens merged phases (each board's last phase mapped
+  to the open board's last phase, other names joined by name and new ones inserted before the
+  open board's last phase), carry the lens label tuple with the tag word, board count and
+  project count in `Board.label`, and open the view's head with that label so it names the tag
+  or `every board`.
 - **Validation:** `test` — `lens.compose` at layer 0; the head through the pilot.
 - **Numeric pass threshold:** all LLR-5623.n thresholds.
 - **Acceptance test(s):** AT-5623.
-- **Negative control:** keep only the open board's phases: `Shipped` and `Idea` disappear →
-  TC-5992 RED; omit the counts: the label differs from `lenses.acme.label` → TC-5993 RED.
+- **Negative control:** keep only the open board's phases: `Idea` disappears → TC-5992 RED;
+  omit the counts: the label differs from `lenses.acme.label` → TC-5993 RED.
 
 ### HLR-5624 — edits in a lens: the open board edits, another board refuses
 - **Traceability:** US-5603 · US-5601 · I-T3-1 · I-T2-1.
@@ -178,14 +191,17 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 ### HLR-5625 — provenance, and nothing writes another board's file
 - **Traceability:** US-5603 · I-T3-1 · commission rule "the open board only".
 - **Statement:** The system shall report each lens project's and task's origin (board id,
-  name, colour, own flag and original id), and while a lens is on shall write no other active
-  board's file and create no file beside it.
+  name, colour, own flag and original id), give `LensBoard` the open board's path with `save`,
+  `save_atomic` and `_serialized` delegating to the open board, and while a lens is on shall
+  write no other active board's file, create no file beside it, and keep the open board's file
+  free of `<entry id>:`-prefixed ids and of every project or task of another board.
 - **Validation:** `test` — `lens.origin` at layer 0; files and directories inspected around a
   pilot session.
 - **Numeric pass threshold:** all LLR-5625.n thresholds.
 - **Acceptance test(s):** AT-5625.
 - **Negative control:** save each source board when the lens saves: a foreign file changes →
-  TC-5999 RED.
+  TC-5999 RED; a `_serialized` that serialises the lens: a foreign id reaches the open board's
+  file → TC-6017 RED.
 
 ### HLR-5626 — `↵` opens another board's row there; `esc` leaves the lens in order
 - **Traceability:** US-5603 · I-T3-2 · shipped `app.open_on_board`.
@@ -214,9 +230,10 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 ### HLR-5628 — when another board is read, and what a switch does
 - **Traceability:** US-5603 · commission "freshness" and "switching boards or views".
 - **Statement:** The system shall re-read the other active boards at `#` and again at `↵`, keep
-  the lens a snapshot while it is on, keep the lens across view switches, drop it when the home
-  opens another board, and draw the home's open-board card from the open board rather than
-  from the lens.
+  the lens a snapshot while it is on, keep the lens between the kanban and the gantt and when
+  the home is cancelled with `esc`, leave it first when switching to any other view (1, 2, 5–0)
+  and drop it when the home opens another board, and draw the home's open-board card from the
+  open board rather than from the lens.
 - **Validation:** `test` — the keys through the pilot, with another board's file changed on
   disk between presses.
 - **Numeric pass threshold:** all LLR-5628.n thresholds.
@@ -322,13 +339,16 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   - *NC:* leave the copied tasks' ids unprefixed (`t-renov`) → `lenses.acme.task_ids` differs:
     RED. (TC-5989)
 - **LLR-5622.4 — State.** While a lens is on, the system shall include every task whose project
-  is one of the lens's projects and no task without a project; each task keeps its stored phase
-  and archived state and follows the shipped visibility rules.
+  is one of the lens's projects and no task without a project; a copied task in another board's
+  last phase takes the open board's last phase, every other task keeps its stored phase, and
+  each task keeps its archived state and follows the shipped visibility rules.
   - Threshold: `lenses.every.task_count` is 23 and its `task_ids` omit the project-less
     `t-inbox`; `lenses.acme.task_ids` holds all 11 tasks of the three acme projects, the done
     `t-mockups` included; a project carrying only `lanzamiento` contributes none of its tasks
     to the `acme` lens (`lenses.lanzamiento.task_ids` disjoint from `lenses.acme.task_ids`);
-    3/3.
+    with a board whose last phase is `Shipped`, its task maps to the open board's last phase
+    (`phase_merge.task_phases.shipped` is `ship:t-shipped` `Done`; `phase_merge.task_phases.doing`
+    stays `Doing`) (4/4).
   - *NC:* include every board task for `*` → the task count is 24 and `t-inbox` appears: RED.
     (TC-5990)
 - **LLR-5622.5 — Event.** When `K`/`shift+↑` or `J`/`shift+↓` moves the selected project of the
@@ -343,35 +363,42 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
 ### 4.3 Phases and the lens label (HLR-5623)
 
 - **LLR-5623.1 — State.** While a lens is on, the system shall give the lens board the *merged
-  phases*: the open board's phases in order, then each phase name of the other boards in
-  composition order and each board's order that the list lacks, inserted immediately before
-  the open board's last phase.
+  phases*: the open board's phases in order; each other board's last phase maps to the open
+  board's last phase; every other phase name of the other boards, in composition order and each
+  board's order, that the list lacks is inserted immediately before the open board's last
+  phase; and a task of another board in that board's last phase takes the open board's last
+  phase.
   - Threshold: open phases `Backlog, Next, Doing, Review, Done` with other phase lists
     `Backlog, Doing, Shipped` and `Idea, Doing, Done` yield `phase_merge.merged` (`Backlog`,
-    `Next`, `Doing`, `Review`, `Shipped`, `Idea`, `Done`); the fixture's equal phase lists
-    stay `lenses.acme.phases`; 2/2.
-  - *NC:* keep only the open board's phases → `Shipped` and `Idea` are absent: RED. (TC-5992)
-- **LLR-5623.2 — State.** While a lens is on, the system shall carry the *lens label text* in
-  `Board.label` as `(<text>, "lens")`, so the view's head opens with that label naming the tag
-  (`# <tag>`) or `every board` until the lens is left.
+    `Next`, `Doing`, `Review`, `Idea`, `Done` — `Shipped` maps to `Done`, `Idea` inserts before
+    `Done`), a task in `Shipped` reads `Done` (`phase_merge.task_phases.shipped`) and a task in
+    `Doing` stays `Doing`; the fixture's equal phase lists stay `lenses.acme.phases`; 2/2.
+  - *NC:* keep only the open board's phases → `Idea` is absent: RED. (TC-5992)
+- **LLR-5623.2 — State.** While a lens is on, the system shall carry the *lens label tuple* in
+  `Board.label` as `(<lens label text>, "lens")`, so the view's head opens with that label
+  naming the tag (`# <tag>`) or `every board` until the lens is left; `"lens"` is never a board
+  colour.
   - Threshold: `Board.label` equals `lenses.acme.label` (`# acme · 3 boards · 3 projects`),
     `lenses.every.label` (`every board · 3 boards · 10 projects`), `lenses.solo.label`
-    (`# acme · 1 board · 1 project`) and `lenses.archived.label`, each with colour `"lens"`
-    (4/4); the painted kanban head and gantt head at 194 columns both hold the `acme` label
-    text naming `# acme` (2/2). The chip's own drawing is incT4's (I-T4-1).
+    (`# acme · 1 board · 1 project`) and `lenses.archived.label`, each with colour
+    `lenses.*.label_colour` (`"lens"`, never a board colour) (4/4); the painted kanban head and
+    gantt head at 194 columns both hold the `acme` label text naming `# acme` (2/2). The chip's
+    own drawing is incT4's (I-T4-1).
   - *NC:* leave the label as the open board's chip `(name, colour)` → the head does not hold
     `# acme`: RED. (TC-5993)
 
 ### 4.4 Editing in a lens (HLR-5624)
 
 - **LLR-5624.1 — State.** While a lens is on and the selected row is on another board, the
-  system shall refuse each of the 17 *edit keys* with exactly the *refusal message*, changing
-  no task, project or lens, writing no file, pushing no undo entry and keeping the lens.
+  system shall refuse each of the 17 *edit keys* with exactly the *refusal message* (its
+  `<title>` clipped with `clip(title, 40)`), changing no task, project or lens, writing no
+  file, pushing no undo entry and keeping the lens.
   - Threshold: fixture `acme` lens open on Desarrollo, cursor on `ops:t-mesa`, each of the 17
     *edit keys* pressed in turn: the lens board and every board file byte-identical, the undo
     stack length unchanged, and the notice text equals `refusal.text` (`Mesa de ayuda Acme
-    lives on Operación. ↵ opens it there.`) each time; 17/17 (15/15 on base before incT2's two
-    keys land).
+    lives on Operación. ↵ opens it there.`) each time; for a task whose title is
+    `refusal.long_title` the notice equals `refusal.clipped_text` (the title cut with
+    `clip(title, 40)`); 18/18 (16/16 on base before incT2's two keys land).
   - *NC:* let `]` move the copy's phase and notify nothing → no notice and
     `ops:t-mesa`'s copy phase changed: RED. (TC-5994)
 - **LLR-5624.2 — Event.** When an *edit key* is pressed while a lens is on and the selected row
@@ -416,9 +443,9 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
   - *NC:* return the prefixed id as `original_id` → `com:c-acme` instead of `c-acme`: RED.
     (TC-5998)
 - **LLR-5625.2 — State.** While a lens is on, the system shall write no other active board's
-  file, create no file beside it, and save only the open board (through the lens board's
-  `save` and `save_atomic`) on composition, refresh, refusal, open-board edit, label change
-  and leaving the lens.
+  file, create no file beside it, and save only the open board — `LensBoard.path` is the open
+  board's path and its `save`, `save_atomic` and `_serialized` delegate to the open board — on
+  composition, refresh, refusal, open-board edit, label change and leaving the lens.
   - Threshold: snapshot every non-open active board file's bytes and its folder's entries
     (names, sizes and mtimes); then enter the `acme` lens, move the cursor, press all 17
     *edit keys* on a foreign row, edit an own row (`]`, `!`, `x`), run a search, focus a
@@ -427,6 +454,16 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
     only for the own-row saves; 2/2.
   - *NC:* save each source board when the lens saves → a foreign board's file changes (or a
     lens file appears beside it): RED. (TC-5999)
+- **LLR-5625.3 — State.** While a lens is on and an open-board row is edited, the system shall
+  save through `LensBoard.path` (the open board's path) and delegate `save`, `save_atomic` and
+  `_serialized` to the open board, so the open board's file holds no row whose id carries an
+  `<entry id>:` prefix and no project or task of another board.
+  - Threshold: fixture `acme` lens on Desarrollo: `LensBoard.path` equals DEV's path and
+    `_serialized` equals DEV's own serialization with no `com:`/`ops:` id or foreign project;
+    after editing an own row (`]`) and saving through `save`, DEV's file holds no
+    `<entry id>:`-prefixed id and no COM/OPS project or task; after `save_atomic`, same; 3/3.
+  - *NC:* a `_serialized` that serialises the lens → a `com:`/`ops:` row or id reaches the
+    open board's file: RED. (TC-6017)
 
 ### 4.6 Jumping and leaving (HLR-5626)
 
@@ -506,24 +543,30 @@ captures in `prototypes/tags/shots/v_lens/` (`picker`, `kanban`, `gantt`, `refus
     (TC-6007)
 - **LLR-5628.2 — Event.** When the picker returns a choice, the system shall read the other
   active boards again at `↵` and compose the lens from the files as they stand then, so that
-  while the lens is on no ordinary refresh, search, focus change, view switch or tick re-reads
-  another board's file.
+  while the lens is on no ordinary refresh, search, focus change, kanban/gantt switch or tick
+  re-reads another board's file.
   - Threshold: open the picker, write the extra `acme` tag into COM's `c-q1` on disk while the
     picker is open, press `↵` on `acme` → the lens has `freshness.after_tag_acme.lens_projects`
     (four projects) and label `freshness.after_tag_acme.lens_label`
     (`# acme · 3 boards · 4 projects`) (1/1); then write an extra `acme` tag into OPS's
-    `o-guardias` while the lens is on, move the cursor, refresh and switch views → the lens
-    still has the four projects and the same label (1/1); leave and enter `acme` by `#`/`↵`
-    again → the lens has `freshness.after_second_change.lens_projects` (five projects) and label
+    `o-guardias` while the lens is on, move the cursor, refresh and switch between the kanban
+    and the gantt → the lens still has the four projects and the same label (1/1); leave and
+    enter `acme` by `#`/`↵` again → the lens has
+    `freshness.after_second_change.lens_projects` (five projects) and label
     `# acme · 3 boards · 5 projects` (1/1); 3/3.
   - *NC:* compose from the picker's cached rows → the first lens misses `com:c-q1`; or
-    re-read on refresh → the lens changes mid-session: RED. (TC-6008)
-- **LLR-5628.3 — State.** While a lens is on, the system shall keep the lens across view
-  switches and across the home opened and cancelled with `esc`, each view drawing the lens
-  board.
-  - Threshold: `acme` lens on DEV: pressing `3`, `1`, `4` shows the `acme` lens label in each
-    (1/1); `B` then `esc` → board DEV with the `acme` lens label still on (1/1); 2/2.
-  - *NC:* drop the lens on a view change → the `acme` lens label is gone after `3`: RED.
+    re-read on refresh/kanban-gantt switch → the lens changes mid-session: RED. (TC-6008)
+- **LLR-5628.3 — State.** While a lens is on, the system shall keep the lens when switching
+  between the kanban and the gantt and when the home is opened and cancelled with `esc`;
+  switching to any other view (1, 2, 5–0) shall leave the lens first and draw the open board
+  again, and setup shall never stage phases or settings on a composed board.
+  - Threshold: `acme` lens on DEV: pressing `4` (kanban) and `3` (gantt) keeps the `acme` lens
+    label in both (`lenses.acme.label`) (1/1); `B` then `esc` → board DEV with the `acme` lens
+    label still on (1/1); pressing `1`, `2`, `5`, `6`, `7`, `8`, `9`, `0` each leaves the lens
+    first: the open board DEV is drawn with its ordinary label and no lens label, and no view
+    setup stages phases or settings on the composed lens board (1/1); 3/3.
+  - *NC:* drop the lens on a kanban/gantt switch → the `acme` lens label is gone after `4`/`3`:
+    RED; or keep the lens into view `1`/`0` → the lens label appears in lanes/setup: RED.
     (TC-6009)
 - **LLR-5628.4 — State.** While a lens is on and the home (`B`) is shown, the system shall draw
   the open board's card from the open board's own projects and tasks, not from the lens.
@@ -615,11 +658,13 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
     hold the text naming `# acme`; the `*` and one-project fixtures give
     `lenses.every.label` and `lenses.solo.label`;
   - with one other board's phases `Backlog, Doing, Shipped` the lens phases equal
-    `phase_merge.merged`.
+    `phase_merge.merged` (`Idea` before `Done`, `Shipped` mapped to `Done`) and a `Shipped`
+    task reads `phase_merge.task_phases.shipped` (`Done`).
   - Covers HLR-5623, LLR-5623.1, LLR-5623.2.
 - **AT-5624** — editing in a lens. `acme` lens on Desarrollo:
   - select `ops:t-mesa`; each of the 17 edit keys (15 on base + incT2's `K`/`J` once they
-    land) leaves the lens and files byte-identical and shows `refusal.text`;
+    land) leaves the lens and files byte-identical and shows `refusal.text` (or
+    `refusal.clipped_text` for `refusal.long_title`);
   - select `t-sso`; `]` moves Doing→Review and saves DEV only, `!` cycles its priority, `d`
     deletes it after confirm, all other boards' files byte-identical;
   - `e` on `t-sso`: `#f-project` offers only Inbox + DEV's four projects; save to `p-app`
@@ -629,10 +674,13 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 - **AT-5625** — origin and no foreign writes. On the `acme` lens:
   - `origin` returns `origins.open_project`, `origins.foreign_project`, `origins.foreign_task`,
     `origins.open_task`, and `None` outside the lens;
+  - `LensBoard.path` is DEV's path; `_serialized`, `save` and `save_atomic` delegate to DEV:
+    after an own-row edit DEV's file holds no `<entry id>:`-prefixed id and no COM/OPS project
+    or task;
   - before and after entering, moving, refusing all foreign edit keys, editing own rows,
     searching, focusing and leaving, every non-open board file is byte-identical and no new
     entry appears in its folder.
-  - Covers HLR-5625, LLR-5625.1, LLR-5625.2.
+  - Covers HLR-5625, LLR-5625.1, LLR-5625.2, LLR-5625.3.
 - **AT-5626** — jump and leave. `acme` lens on Desarrollo:
   - select `ops:t-mesa`, `↵` → lens off, board Operación, task `t-mesa` selected;
   - set a search query and a focus; `esc` clears search, second `esc` clears focus, third
@@ -653,10 +701,12 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
     → `freshness.after_tag_acme` row;
   - open the picker, write the tag before `↵` → the lens equals
     `freshness.after_tag_acme.lens_projects` and label; write another `acme` tag to OPS while
-    the lens is on, refresh and switch views → unchanged; leave and re-enter → five projects;
-  - views 3/1/4 keep the lens; `B` + `esc` keeps it; the home's open card shows DEV's 4
-    projects; `B` + COM opens COM with no lens; moving `App móvil` up with `K` recomposes the
-    lens to `recompose.after_swap`.
+    the lens is on, refresh and switch between the kanban and gantt → unchanged; leave and
+    re-enter → five projects;
+  - views 4 and 3 (kanban/gantt) keep the lens; views 1, 2, 5–0 leave the lens first and draw
+    DEV again (setup stages nothing on the lens board); `B` + `esc` keeps it; the home's open
+    card shows DEV's 4 projects; `B` + COM opens COM with no lens; moving `App móvil` up with
+    `K` recomposes the lens to `recompose.after_swap`.
   - Covers HLR-5628, LLR-5628.1–.5, LLR-5622.5.
 - **AT-5629** — hostile and Windows reads.
   - remove Operación's file: picker shows `missing` and skips it; `↵` opens the lens without
@@ -677,7 +727,7 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 | 1 | lens.py | `TagRow` (new) | new: `TagRow(tag, boards, projects, open)` (I-T3-1) | LLR-5621.3 |
 | 2 | lens.py | `tag_rows(sources)` (new) | new: rows `* every board` first then tags by code point; unarchived projects; open tasks; boards in composition order (I-T3-1) | LLR-5621.3, LLR-5629.1–.3 |
 | 3 | lens.py | `sources(app)` / safe reader (new) | new: active boards in composition order; open board real; other boards read verbatim with `OSError`/`PermissionError`/non-object/deep caught, never writing beside them | LLR-5622.1, LLR-5628.1, LLR-5629.1, LLR-5629.2, LLR-5629.4 |
-| 4 | lens.py | `LensBoard` (new) | new: `Board` subclass; `save`/`save_atomic` write the open board only | LLR-5622.2, LLR-5625.2 |
+| 4 | lens.py | `LensBoard` (new) | new: `Board` subclass; `path` is the open board's path; `save`/`save_atomic`/`_serialized` delegate to the open board; own-row list mutations reach it | LLR-5622.2, LLR-5625.2, LLR-5625.3 |
 | 5 | lens.py | `compose(sources, open_board_id, tag)` (new) | new: real own objects, copies with `<entry id>:` ids, project_id/depends_on remap, tasks without project excluded, merged phases (I-T3-1) | LLR-5622.1–.4, LLR-5623.1, LLR-5628.2 |
 | 6 | lens.py | `origin(lens, item)` (new) | new: `Origin` for a lens project/task, None outside (I-T3-1) | LLR-5625.1 |
 | 7 | lens.py | `lens_label(tag, boards, projects)` (new) | new: `<lens word> · <B> board(s) · <P> project(s)` and colour `"lens"` | LLR-5623.2 |
@@ -690,6 +740,7 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 | 14 | app.py | `MarksManager.BINDINGS` (`1284`) | close on `escape,percent_sign` | LLR-5627.2 |
 | 15 | app.py | `BoardsHome._load` (`745`) | the open board's card reads the open board, not the lens | LLR-5628.4 |
 | 16 | app.py | `switch_board` (`3155`) | choosing another board clears the lens state and opens that board without a lens | LLR-5628.5, LLR-5626.1 |
+| 16a | app.py | `TaskboardApp.action_view` (`4780`) | leave the lens first when the target view is not kanban/gantt; kanban↔gantt keep it; setup never stages phases/settings on a composed board | LLR-5628.3 |
 | 17 | app.py | `TaskboardApp.action_tag_lens` (new, near `3049`) | new: build rows from sources, push `TagPicker` with the current lens tag | LLR-5621.1, LLR-5627.1 |
 | 18 | app.py | `TaskboardApp._on_tag` (new) | new: picker result → compose lens or keep state on cancel | LLR-5621.5, LLR-5621.6 |
 | 19 | app.py | `TaskboardApp.enter_lens` (new) | new: read boards at `↵`, compose, set label, reset focus/selection per rules | LLR-5622.1, LLR-5623.2, LLR-5628.2 |
@@ -713,7 +764,7 @@ the typed characters (see §9). Expected rows, counts, labels and messages are r
 | 37 | app.py | incT2's `action_project_move` (not on this base) | foreign guard for `K`/`J`; recompose lens after an own-board move | LLR-5624.1, LLR-5622.5 |
 | 38 | app.py | `TaskboardApp.refresh_view` (`4701`) / `_select_first` (`3843`) | keep the lens board as `self.board`; no foreign re-read; selection on lens rows | LLR-5622.2, LLR-5628.2, LLR-5626.3 |
 
-**Count:** 38 slice units in 4 source files (`lens.py` new, `modals.py`, `keymap.py`,
+**Count:** 39 slice units in 4 source files (`lens.py` new, `modals.py`, `keymap.py`,
 `app.py`), at the cap of 4. Unit 37 is incT2's code, not on the base; its guard lands with
 incT3 after incT2 (commission: incT2 lands first). `views.py` is not touched: the head uses
 `Board.label` through the shipped `_head`/`board_chip`; the lens chip's drawing is incT4's
@@ -724,8 +775,8 @@ picker reuses the modal backdrop/id rules of the shipped modals; a CSS rule, if 
 
 ## 7. Counts
 
-9 HLR (HLR-5621..5629), 36 LLR, 9 AT (AT-5621..5629), 36 TC (TC-5981..6016); 4 source files,
-38 slice units (one, unit 37, on incT2's base after it lands).
+9 HLR (HLR-5621..5629), 37 LLR, 9 AT (AT-5621..5629), 37 TC (TC-5981..6017); 4 source files,
+39 slice units (one, unit 37, on incT2's base after it lands; unit 16a added for R-E1-5).
 
 ## 8. Amended or superseded canon requirements
 
@@ -734,7 +785,7 @@ picker reuses the modal backdrop/id rules of the shipped modals; a CSS rule, if 
 | **HLR-2606** | "`#`" → "`%`" for opening the marks manager on the main screen or the home; "`#` shall close it too" → "`%` shall close it too". Every other clause stands. | I-T3-2, owner verdict: `#` is the tag picker (LLR-5627.1); the manager moves to `%` (LLR-5627.1, LLR-5627.2). |
 | **LLR-2606.1** | `Key("number_sign", "#", "marks_manager", …)` → `Key("percent_sign", "%", "marks_manager", …)`; `MarksManager.BINDINGS` `escape,number_sign` → `escape,percent_sign`. The rest (global, off the bar, `render_marks`, `?`/palette listing, `check_action` holding) stands. | Same. The `?`/palette listing is re-asserted for `% Milestone classes` in LLR-5627.4. |
 | **HLR-2706** | "the marks manager opens (`#`)" → "the marks manager opens (`%`)". | Same key move; the directory re-read itself is unchanged. |
-| **HLR-2203** / **LLR-2203.1** | `Board.label`'s pair gains the lens form `(<lens label text>, "lens")` while a lens is on; the head of a view in a lens opens with that label (naming the tag or `every board`); the lens chip's drawing is incT4's (I-T4-1), and until then the shipped `board_chip` paints the label text as the chip's name (unknown colour `"lens"` → violet, cut to 24 cells). Ordinary board chips are unchanged. | I-T3-1, LLR-5623.2; the owner's variant A splits incT3 (what the label says) from incT4 (how the chip is drawn). |
+| **HLR-2203** / **LLR-2203.1** | `Board.label`'s pair gains the lens form `(<word> · <B> board(s) · <P> project(s)`, `"lens"`) while a lens is on (`"lens"` is never a board colour); the head of a view in a lens opens with that label (naming the tag or `every board`); the lens chip's drawing is incT4's (I-T4-1), and until then the shipped `board_chip` paints the label text as the chip's name (unknown colour `"lens"` → violet, cut to 24 cells). Ordinary board chips are unchanged. | I-T3-1, LLR-5623.2; the owner's variant A splits incT3 (what the label says) from incT4 (how the chip is drawn). |
 | **LLR-2607.2** (README clause) | the README key documentation names `%` for the milestone classes and `#` for the tag picker in the kanban/gantt, not `#` for the manager. | Same key move; the docs test pins the keys. |
 
 Canon rows that **stay** as shipped and constrain this increment: HLR-2203/LLR-2203.1 ordinary
@@ -772,72 +823,10 @@ the same way; the arrows and `esc`/`↵` are unchanged. No new key depends on Sh
 modifiers that a terminal might intercept; `#` and `%` are plain characters once composed by
 the layout.
 
+The Windows CI job (`windows-latest`) and the owner's manual checklist are the evidence for
+these delivery records; a key that fails there keeps its letter fallback, never removed
+(R-E1-12).
+
 ## 10. Questions for the conductor
 
-Every question carries the proposed answer this draft encodes; none is a silent guess.
-
-1. **Phases of boards with different phase lists.** The round proposed "by name, a phase the
-   open board lacks goes before the last phase". Encoded in LLR-5623.1: open board's phases
-   first, then new names from the other boards in composition order, inserted before the open
-   board's last phase, exact-name matching. Consequence: a foreign board whose last phase is
-   named `Shipped` gets a `Shipped` phase before `Done`, so those tasks are not `done` in the
-   lens (`is_done` is last phase `Done`). Alternative: map every board's last phase to the
-   open board's last phase (so `Shipped` tasks count as done). **Proposed:** keep LLR-5623.1 as
-   written (by name, as the round said); confirm or rule for the mapping.
-2. **Board-wide commands while a lens is on.** The edit-key list has rows; these commands do
-   not: `a` add task, `p` new project, `P` projects, `f` phases, `X` purge done, `u` undo,
-   `O` move-to-board on an own row, `R` present. **Proposed:** `a` adds a task to the open
-   board only with `#f-project` offering the open board's projects (no foreign project id
-   written into the open board); `p`/`P`/`f`/`X` act on the open board only and save only it
-   (same as outside a lens); `O` on an own row keeps its shipped move (by its own design it
-   writes the target board; that is the shipped `O`, not a lens write); `R` is incT4's.
-   Should any of them instead be refused in a lens? Confirm or rule.
-3. **Freshness.** Encoded: other boards are read at each `#` (rows) and again at `↵`
-   (composition); while the lens is on they are not re-read on refresh, search, focus, view
-   switch or the team sync tick; leaving and re-entering reads them again. **Proposed:** keep
-   this; the team sync tick refreshes the open board only and does not recompose a lens.
-   Confirm.
-4. **Switching boards and views with a lens on.** Encoded: view switches (1–0) keep the lens
-   (the new view draws the lens board); `B` then choosing another board drops the lens and
-   opens that board; `B` then `esc` returns to the lens; the home's open-board card reads the
-   open board, not the lens; `#` while a lens is on reopens the picker with its cursor on the
-   current tag's row. **Proposed:** keep as encoded. Confirm, in particular whether switching
-   to a view without `esc`'s `focus_exit` binding (lanes, agenda, …) should keep the lens
-   until the user returns to the kanban/gantt (as encoded) or drop it.
-5. **`/` search in a lens.** Encoded: `/` stays available in the kanban/gantt over the lens
-   board (the shipped search filters the lens rows); `esc` clears the search, then the focus,
-   then leaves the lens (LLR-5626.2). **Proposed:** keep as encoded; the search prompt's typed
-   text is the shipped one (no new free-text input in incT3). Confirm.
-6. **Where a missing/unreadable board is named.** Encoded: in the picker as a line after the
-   rows (`<name>: file missing` / `<name>: file unreadable`), and as a warning notice with the
-   same text if it becomes unreadable between `#` and `↵` (LLR-5629.1/.2); it is skipped from
-   rows and lens. **Proposed:** keep this wording and place (the prototype showed no line).
-   Confirm the place and wording.
-7. **`L` and `e` on an open-board row in a lens.** Encoded: the task editor's project field
-   offers only the open board's projects + Inbox (LLR-5624.3), and the link picker lists only
-   the open board's tasks (LLR-5624.4); linking to a foreign row is still refused by the edit
-   guard (`L` is an edit key on a foreign row). **Proposed:** keep; cross-board links are not
-   created by incT3.
-8. **Refusal message title length.** Encoded: `<title>` is the selected task's full title, raw
-   with markup off, no clipping (as the prototype). If the owner wants the app's 40-cell clip,
-   the message becomes `clip(title, 40)`; `examples.json` would be recomputed. **Proposed:**
-   keep the full title raw; confirm.
-9. **The `K`/`J` guard on this base.** `K`/`J` are incT2's keys and are not in `dc9f7ed`'s
-   `KEYMAP` (examples `edit_keys` marks them `base: false`). Encoded: the refusal guard covers
-   them when incT2 lands (slice unit 37), and the threshold is 15/15 on the base, 17/17 after
-   incT2. **Proposed:** merge order incT2 → incT3 as the commission states; confirm the
-   conductor will have incT3 rebase on incT2 and carry the two extra guards.
-10. **`%` closing the marks manager; `#` not closing it.** Encoded: HLR-2606/LLR-2606.1
-    amended to `%` open and `%`/`esc` close; `#` inside the manager is inert. **Proposed:** keep
-    (a symmetric key pair: `#` tags, `%` classes, each closing/opening its own screen where
-    applicable). Confirm.
-11. **The intermediate head of a lens before incT4.** Encoded: `Board.label` is
-    `(<lens label text>, "lens")`; in incT3 the shipped `board_chip` paints that text cut to 24
-    cells (colour `"lens"` falls to violet), so `# acme · 3 boards · 3 projects` shows as
-    `# acme · 3 boards · 3 pro…` at 194 columns; incT4 replaces the drawing (`views` reads
-    `lens.origin` only). **Proposed:** accept this intermediate head (it still names the tag)
-    and let incT4 draw the full chip; confirm.
-12. **Unlisted open board (`--open`).** Encoded: the unlisted open board is the open board of
-    the lens (included first in composition and rows; entry id None; display name
-    `boards.name_for(path)`), and other active boards are still read from the registry.
-    **Proposed:** keep; confirm.
+None — every draft question was answered in `00-e1-rulings.md` (R-E1-4 to R-E1-9).

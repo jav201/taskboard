@@ -32,6 +32,17 @@
   "acme": "# acme · 3 boards · 3 projects",
   "every": "every board · 3 boards · 10 projects"
  },
+ "lens_label_tuple": {
+  "acme": [
+   "# acme · 3 boards · 3 projects",
+   "lens"
+  ],
+  "every": [
+   "every board · 3 boards · 10 projects",
+   "lens"
+  ],
+  "marker_is_board_colour": false
+ },
  "board_chip_cut": [
   {
    "name": "Desarrollo",
@@ -329,6 +340,9 @@
    "has_tag": false
   }
  },
+ "empty_present": {
+  "present_project_id": null
+ },
  "deck": {
   "lanes": [
    {
@@ -376,6 +390,10 @@
   ],
   "sha256_view3": "c90dbbab489131fe31ab0903d66754e6314c516eb45d319fae4da1e00058f42b",
   "excluded_projects_absent": true,
+  "reports_folder_relative": "dev/reports",
+  "reports_folder_is_open_board": true,
+  "reports_folder_beside_synthetic": false,
+  "reports_folder_in_other_board": false,
   "view1_lanes": [
    {
     "id": "dev",
