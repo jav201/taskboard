@@ -707,6 +707,10 @@ action (`test_no_two_shown_keys_share_an_action`), unique keys/shows/labels
 surface derived from the raw seat, and the README table spelling; `tests/test_readme.py`'s key
 spelling map is re-baselined as incT3 §8 does for its `%` spelling map.
 
+This increment changes no other source file: `taskboard/modals.py` is incT1's tags slice (the
+project form's Tags field), not incT2's; it appears in the integrated batch diff only through
+incT1 and is not edited here.
+
 ## 7. Counts
 
 9 HLR, 35 LLR, 9 AT, 35 TC (TC-5941..5975); 3 source files, 5 slice units, plus README (docs)
@@ -728,7 +732,7 @@ and `tests/test_readme.py` (test re-baseline).
 | HLR-2304 / LLR-2304.1 | not amended (active) | Project archive/unarchive still repairs duplicate `present_rank`; this increment never edits `present_rank` (LLR-5614.4). |
 | HLR-3105 / LLR-3105.1 | not amended (active) | The `H` report deck's board-then-project order reads the open board's `board.projects` order and therefore follows a move; no text change. |
 | HLR-2202 / LLR-2202.1 | not amended (active) | `switch_board` already clears `_undo_stack`, so project-order entries do not survive a board switch; the start-up sequence is unchanged. |
-| HLR-3005 | not amended (active) | Lanes/kanban/agenda/focus/keys/hints change only through the new kanban key rows and the moved `board.projects` order; no layout change. |
+| HLR-3005 | not amended (active) | Lanes/kanban/agenda/focus/keys/hints change only through the new kanban key rows and the moved `board.projects` order; no layout change (verified by TC-5950, TC-5959, AT-5617). |
 
 Tests re-baselined with this increment (not edited at E3): `tests/test_readme.py:141-147` —
 `spelled` gains `"K,shift+up": "K"` and `"J,shift+down": "J"` (or split comma spellings in that
