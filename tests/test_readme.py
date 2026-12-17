@@ -140,7 +140,7 @@ def test_TC_120_every_key_the_readme_documents_is_bound():
             bound.update((b.key if isinstance(b, Binding) else b[0]).split(","))
     spelled = {"↑": "up", "↓": "down", "←": "left", "→": "right", "Enter": "enter",
                "Delete": "delete", "Tab": "tab", "esc": "escape", "@": "at", "#": "number_sign",
-               "K,shift+up": "K", "J,shift+down": "J"}
+               "%": "percent_sign", "K,shift+up": "K", "J,shift+down": "J"}
     rows = _keys_section()
     assert len(rows) >= 20, len(rows)
     for row in rows:
@@ -201,7 +201,7 @@ def test_TC_2607_readme_documents_the_classes_end_to_end():
     assert "hollow twin" in text                     # the encoding, state in text
     assert "plain `◆`" in text                       # the unclassified mark
     assert "`alt+m`" in text                         # the editor's class Select
-    assert "`#` opens the class manager" in text
+    assert "`%` opens the class manager" in text
     for keys in ("`n`/`e`", "`space`"):
         assert keys in text, keys
     assert "leave the gantt and the presentation" in text

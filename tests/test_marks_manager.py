@@ -248,17 +248,17 @@ async def test_TC_2605_an_empty_directory_composes_no_select(home):
 # --------------------------------------------------------------------------- #
 # TC-2606 — `#` in the seat, the manager, the form (LLR-2606.1/.2)
 # --------------------------------------------------------------------------- #
-def test_TC_2606_keymap_hash_is_global_off_the_bar_and_listed():
-    """The seat: `#` is `number_sign` → `marks_manager`, `Milestone classes`,
+def test_TC_2606_keymap_percent_is_global_off_the_bar_and_listed():
+    """The seat: `%` is `percent_sign` → `marks_manager`, `Milestone classes`,
     global and off the bar like `@`; `?`'s global line and the palette list it;
     the action exists on the app."""
     seat = {k.action: k for k in keymap.KEYMAP}
     k = seat["marks_manager"]
-    assert k.keys == "number_sign" and k.show == "#"
+    assert k.keys == "percent_sign" and k.show == "%"
     assert k.label == "Milestone classes" and k.group == "misc"
     assert k.views is None and not k.bar and not k.universal
     assert hasattr(TaskboardApp, "action_marks_manager")
-    assert ("# Milestone classes" in {f"{g.show} {g.label}" for g in keymap.global_keys("gantt")})
+    assert ("% Milestone classes" in {f"{g.show} {g.label}" for g in keymap.global_keys("gantt")})
     assert "marks_manager" in {a for _s, _l, a in keymap.palette_commands("kanban")}
 
 
@@ -273,7 +273,7 @@ async def test_TC_2606_the_manager_lists_every_class_with_counts_and_the_key_row
     async with app.run_test(size=size) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert isinstance(app.screen, MarksManager)
         rows = _painted(app)
         painted = "\n".join(_text(rows))
@@ -309,7 +309,7 @@ async def test_TC_2606_space_hides_a_class_persisted_and_the_frame_redraws(home)
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign", "down")    # on Payment
+        await _press(pilot, "percent_sign", "down")    # on Payment
         await _press(pilot, "space")
         data = json.loads((home / MARKS_NAME).read_text(encoding="utf-8"))
         assert next(m for m in data["marks"] if m["id"] == "payment")["hidden"] is True
@@ -330,7 +330,7 @@ async def test_TC_2606_e_edits_the_class_and_keeps_its_id(home):
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign", "down")    # on Payment
+        await _press(pilot, "percent_sign", "down")    # on Payment
         await _press(pilot, "e")
         assert isinstance(app.screen, modals.MarkForm)
         assert app.screen.query_one("#mf-name", Input).value == "Payment"
@@ -352,7 +352,7 @@ async def test_TC_2606_a_refused_write_says_so_and_keeps_the_form(home, monkeypa
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign", "n")
+        await _press(pilot, "percent_sign", "n")
         assert isinstance(app.screen, modals.MarkForm)
         await _press(pilot, *"Legal", "alt+s")
         assert isinstance(app.screen, modals.MarkForm)    # the form is kept
@@ -370,7 +370,7 @@ async def test_TC_2606_a_blank_name_is_refused_and_the_form_is_kept(home):
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign", "n")
+        await _press(pilot, "percent_sign", "n")
         assert isinstance(app.screen, modals.MarkForm)
         await _press(pilot, "alt+s")
         assert isinstance(app.screen, modals.MarkForm)
@@ -386,13 +386,13 @@ async def test_TC_2606_hash_opens_from_the_main_screen_and_the_home_and_hash_esc
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")                   # the main screen
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert isinstance(app.screen, MarksManager)
-        await _press(pilot, "number_sign")            # `#` closes it too
+        await _press(pilot, "percent_sign")            # `%` closes it too
         assert not isinstance(app.screen, MarksManager)
         await _press(pilot, "B")                      # the home
         assert isinstance(app.screen, BoardsHome)
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert isinstance(app.screen, MarksManager)
         await _press(pilot, "escape")                 # back to the home
         assert isinstance(app.screen, BoardsHome)
@@ -414,7 +414,7 @@ async def test_TC_2606_hash_over_a_modal_does_nothing(home):
         await pilot.press("escape")
         await _press(pilot, "a")
         assert isinstance(app.screen, modals.TaskModal)
-        await _press(pilot, "number_sign", "d", "1")
+        await _press(pilot, "percent_sign", "d", "1")
         assert isinstance(app.screen, modals.TaskModal)
         await _press(pilot, "escape")
 
@@ -428,7 +428,7 @@ async def test_TC_2606_the_seat_keys_are_refused_behind_the_manager(home):
         await pilot.pause()
         await pilot.press("escape")
         view_mode, n_tasks = app.view_mode, len(app.board.tasks)
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert isinstance(app.screen, MarksManager)
         await _press(pilot, "a", "d", "1", "B", "4")
         assert isinstance(app.screen, MarksManager)
@@ -443,7 +443,7 @@ async def test_TC_2606_an_empty_directory_says_so_and_n_still_works(home):
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert isinstance(app.screen, MarksManager)
         painted = "\n".join(_text(_painted(app)))
         assert "No classes yet." in painted and "n adds the first class." in painted
@@ -472,7 +472,7 @@ async def test_AT_2601_a_class_is_created_and_survives(home, size):
     async with app.run_test(size=size, notifications=True) as pilot:
         await pilot.pause()
         await pilot.press("escape")
-        await _press(pilot, "number_sign")
+        await _press(pilot, "percent_sign")
         assert isinstance(app.screen, MarksManager)
         painted = "\n".join(_text(_painted(app)))
         for _cid, n, s, _hh, _k in fx.CLASSES:
