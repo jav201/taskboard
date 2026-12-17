@@ -1,0 +1,6 @@
+worktree: /home/javierg/github/taskboard-wt/b5-val  HEAD: 693a7e8
+taskboard /home/javierg/github/taskboard-wt/b5-val/taskboard/__init__.py
+........................................................................ [ 47%]
+........................................................................ [ 94%]
+........                                                                 [100%]
+152 passed in 278.36s (0:04:38)

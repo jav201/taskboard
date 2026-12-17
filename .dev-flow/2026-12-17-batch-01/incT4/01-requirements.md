@@ -872,7 +872,7 @@ Each existing canon requirement this increment touches, with the reason:
   active) — confirmed and tightened for lenses by LLR-5636.5: each origin lane holds only the
   lens's shown projects/tasks, never the origin board's other projects; the existing clauses
   (hidden tasks/projects, archived, hidden-class milestones, legend) stand unchanged.
-- **HLR-3106.1 / LLR-3106.1** (*HTML escaping*, active; `tests/test_markup_census.py`) —
+- **HLR-3106 / LLR-3106.1** (*HTML escaping*, active; `tests/test_markup_census.py`) —
   unchanged, reaffirmed by LLR-5636.6: board names, tag text, project/task titles from a lens
   reach the deck only through `report._e`; no lens text reaches a Textual markup sink (the
   views seat escapes with `_literal`/`escape` and fits plain text first; LLR-5638.1-.2).
