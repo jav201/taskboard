@@ -151,4 +151,5 @@ NC-5425.5 [TC-5645] taskboard/views.py: KILLED (exit 1) -k test_TC_5645_the_lane
     FAILED tests/test_team_country.py::test_TC_5645_the_lane_row_draws_no_code_slot
     1 failed, 29 deselected in 0.34s
 
-TOTALS: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0verdict after the ruling: KILLED. Battery: 27/27.
+TOTALS: KILLED=1 SURVIVED=0 TIMEOUT=0 ANCHOR-MISSING=0
+verdict after the ruling: KILLED. Battery: 27/27.

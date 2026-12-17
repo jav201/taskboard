@@ -1,0 +1,1061 @@
+{
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "mon_d_today": "Dec 11",
+ "separator": "— Dec 11, from capture —",
+ "weights": {
+  "title": 2,
+  "notes": 1,
+  "people": 2,
+  "name": 3
+ },
+ "cuts": {
+  "HIGH": 0.3,
+  "MID": 0.16,
+  "LOW": 0.08,
+  "MAX_HITS": 3
+ },
+ "corpora": {
+  "projects": 6,
+  "tasks": 13,
+  "separate_idf": true
+ },
+ "self_check_rows": 4,
+ "project_half": {
+  "rows": [
+   {
+    "note": "Arreglar el login del portal\nel botón de acceso no responde",
+    "shipped": [
+     [
+      "Portal cliente",
+      0.6794
+     ]
+    ],
+    "mirror": [
+     [
+      "Portal cliente",
+      0.6794
+     ]
+    ]
+   },
+   {
+    "note": "Regar los tomates\nel riego por goteo cada mañana",
+    "shipped": [
+     [
+      "Huerta",
+      0.7174
+     ]
+    ],
+    "mirror": [
+     [
+      "Huerta",
+      0.7174
+     ]
+    ]
+   },
+   {
+    "note": "Pasar la ITV\ncambiar las ruedas antes de diciembre",
+    "shipped": [
+     [
+      "Coche",
+      0.6307
+     ]
+    ],
+    "mirror": [
+     [
+      "Coche",
+      0.6307
+     ]
+    ]
+   },
+   {
+    "note": "presupuesto del albañil",
+    "shipped": [
+     [
+      "Reforma",
+      0.647
+     ]
+    ],
+    "mirror": [
+     [
+      "Reforma",
+      0.647
+     ]
+    ]
+   }
+  ],
+  "shipped_numbers_hold": true
+ },
+ "fixture": {
+  "boards": [
+   {
+    "name": "Trabajo",
+    "colour": "sky",
+    "path": "boards/trabajo/board.json",
+    "phases": [
+     "Backlog",
+     "Next",
+     "Doing",
+     "Review",
+     "Done"
+    ],
+    "projects": [
+     {
+      "name": "Portal cliente",
+      "id": "p-portal",
+      "colour": "blue",
+      "archived": false
+     },
+     {
+      "name": "Ingest de datos",
+      "id": "p-ingest",
+      "colour": "indigo",
+      "archived": false
+     },
+     {
+      "name": "Facturación",
+      "id": "p-facturas",
+      "colour": "lime",
+      "archived": false
+     }
+    ],
+    "tasks": [
+     {
+      "id": "t-login-con-sso",
+      "title": "Login con SSO",
+      "project": "p-portal",
+      "phase": "Doing",
+      "notes": "el botón de login no responde en el portal",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-arreglar-el-login",
+      "title": "Arreglar el login",
+      "project": "p-portal",
+      "phase": "Doing",
+      "notes": "el botón de acceso al login no responde en el portal",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-panel-de-m-tricas",
+      "title": "Panel de métricas",
+      "project": "p-portal",
+      "phase": "Next",
+      "notes": "las métricas del cliente van al panel",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-pipeline-nocturno",
+      "title": "Pipeline nocturno",
+      "project": "p-ingest",
+      "phase": "Doing",
+      "notes": "el ingest indexa los chunks cada noche",
+      "start_date": "2026-12-01",
+      "due_date": "2026-12-20",
+      "archived": false
+     },
+     {
+      "id": "t-reindexado",
+      "title": "Reindexado",
+      "project": "p-ingest",
+      "phase": "Backlog",
+      "notes": "reindexar tras el cambio de schema",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-cobro-de-facturas",
+      "title": "Cobro de facturas",
+      "project": "p-facturas",
+      "phase": "Doing",
+      "notes": "el IVA de la factura de marzo",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-pago-de-proveedores",
+      "title": "Pago de proveedores",
+      "project": "p-facturas",
+      "phase": "Next",
+      "notes": "pagar a proveedores antes del viernes",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     }
+    ]
+   },
+   {
+    "name": "Casa",
+    "colour": "violet",
+    "path": "boards/casa/board.json",
+    "phases": [
+     "Backlog",
+     "Next",
+     "Doing",
+     "Review",
+     "Done"
+    ],
+    "projects": [
+     {
+      "name": "Huerta",
+      "id": "p-huerta",
+      "colour": "green",
+      "archived": false
+     },
+     {
+      "name": "Coche",
+      "id": "p-coche",
+      "colour": "fuchsia",
+      "archived": false
+     },
+     {
+      "name": "Reforma",
+      "id": "p-reforma",
+      "colour": "pink",
+      "archived": false
+     }
+    ],
+    "tasks": [
+     {
+      "id": "t-tomates",
+      "title": "Tomates",
+      "project": "p-huerta",
+      "phase": "Doing",
+      "notes": "regar los tomates de la huerta cada mañana",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-riego-por-goteo",
+      "title": "Riego por goteo",
+      "project": "p-huerta",
+      "phase": "Backlog",
+      "notes": "montar el riego por goteo",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-itv",
+      "title": "ITV",
+      "project": "p-coche",
+      "phase": "Next",
+      "notes": "pedir cita en el taller",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-ruedas-de-invierno",
+      "title": "Ruedas de invierno",
+      "project": "p-coche",
+      "phase": "Backlog",
+      "notes": "cambiar las ruedas antes de diciembre",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-pintar-el-ba-o",
+      "title": "Pintar el baño",
+      "project": "p-reforma",
+      "phase": "Doing",
+      "notes": "repintar las paredes del baño",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     },
+     {
+      "id": "t-presupuesto-del-alba-il",
+      "title": "Presupuesto del albañil",
+      "project": "p-reforma",
+      "phase": "Backlog",
+      "notes": "solicitar presupuesto al albañil",
+      "start_date": null,
+      "due_date": null,
+      "archived": false
+     }
+    ]
+   }
+  ]
+ },
+ "task_beats_project": {
+  "note": "Arreglar el login del portal\nel botón de acceso no responde\nhttps://portal.example.com/login",
+  "scored_text": "Arreglar el login del portal\nel botón de acceso no responde\nhttps://portal.example.com/login",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Arreglar el login",
+    "project": "Portal cliente",
+    "board": "Trabajo",
+    "score": 0.9105,
+    "why": [
+     "login",
+     "arreglar",
+     "portal",
+     "acceso",
+     "boton",
+     "responde"
+    ],
+    "row": "add to: Arreglar el login · Portal cliente ▰▰▰"
+   },
+   {
+    "kind": "project",
+    "title": "Portal cliente",
+    "project": "Portal cliente",
+    "board": "Trabajo",
+    "score": 0.774,
+    "why": [
+     "login",
+     "portal",
+     "arreglar",
+     "boton",
+     "responde",
+     "acceso"
+    ],
+    "row": "Portal cliente · Trabajo ▰▰▰"
+   },
+   {
+    "kind": "task",
+    "title": "Login con SSO",
+    "project": "Portal cliente",
+    "board": "Trabajo",
+    "score": 0.5885,
+    "why": [
+     "login",
+     "portal",
+     "boton",
+     "responde"
+    ],
+    "row": "add to: Login con SSO · Portal cliente ▰▰▰"
+   }
+  ],
+  "destination_row": "  → add to: Arreglar el login · Portal cliente ▰▰▰",
+  "why_row": "    why login · arreglar · portal",
+  "or_row": "    or Portal cliente · Trabajo ▰▰▰  ·  add to: Login con SSO · Portal cliente ▰▰▰"
+ },
+ "weights_case": {
+  "note": "ruedas",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Ruedas",
+    "project": "Muelles",
+    "score": 0.4204,
+    "why": [
+     "ruedas"
+    ]
+   },
+   {
+    "kind": "task",
+    "title": "Invierno",
+    "project": "Nevera",
+    "score": 0.181,
+    "why": [
+     "ruedas"
+    ]
+   },
+   {
+    "kind": "project",
+    "title": "Muelles",
+    "project": "Muelles",
+    "score": 0.1783,
+    "why": [
+     "ruedas"
+    ]
+   }
+  ],
+  "rows": [
+   "add to: Ruedas · Muelles ▰▰▰",
+   "add to: Invierno · Nevera ▰▰▱",
+   "Muelles · Taller ▰▰▱"
+  ],
+  "coche_tf": {
+   "@maria": 2,
+   "coche": 2,
+   "rueda": 1
+  },
+  "all_scores": [
+   [
+    "task",
+    "Ruedas",
+    "Muelles",
+    0.4204
+   ],
+   [
+    "task",
+    "Invierno",
+    "Nevera",
+    0.181
+   ],
+   [
+    "project",
+    "Muelles",
+    "Muelles",
+    0.1783
+   ],
+   [
+    "task",
+    "Coche",
+    "Trastero",
+    0.1022
+   ],
+   [
+    "project",
+    "Nevera",
+    "Nevera",
+    0.0865
+   ],
+   [
+    "project",
+    "Trastero",
+    "Trastero",
+    0.0709
+   ]
+  ]
+ },
+ "tie_case": {
+  "note": "Reindexar el ingest",
+  "hits": [
+   {
+    "kind": "project",
+    "title": "The",
+    "project": "The",
+    "score": 1.0
+   },
+   {
+    "kind": "task",
+    "title": "Reindexar el ingest",
+    "project": "Ingest de datos",
+    "score": 1.0
+   },
+   {
+    "kind": "task",
+    "title": "Reindexar el ingest",
+    "project": "The",
+    "score": 1.0
+   }
+  ],
+  "rows": [
+   "The · Trabajo ▰▰▰",
+   "add to: Reindexar el ingest · Ingest de datos ▰▰▰",
+   "add to: Reindexar el ingest · The ▰▰▰"
+  ],
+  "all_scores": [
+   [
+    "project",
+    "The",
+    "The",
+    1.0
+   ],
+   [
+    "task",
+    "Reindexar el ingest",
+    "Ingest de datos",
+    1.0
+   ],
+   [
+    "task",
+    "Reindexar el ingest",
+    "The",
+    1.0
+   ],
+   [
+    "project",
+    "Ingest de datos",
+    "Ingest de datos",
+    0.7237
+   ]
+  ],
+  "scores_equal": true
+ },
+ "cap_case": {
+  "note": "pintar las paredes del baño antes del viernes",
+  "at_or_above_low": 4,
+  "kept": [
+   "add to: Pintar el baño · Reforma ▰▰▰",
+   "Reforma · Casa ▰▰▰",
+   "add to: Pago de proveedores · Facturación ▰▰▱"
+  ],
+  "kept_count": 3,
+  "all_scores": [
+   [
+    "task",
+    "Pintar el baño",
+    "Reforma",
+    0.7113
+   ],
+   [
+    "project",
+    "Reforma",
+    "Reforma",
+    0.4233
+   ],
+   [
+    "task",
+    "Pago de proveedores",
+    "Facturación",
+    0.2018
+   ],
+   [
+    "project",
+    "Facturación",
+    "Facturación",
+    0.1019
+   ],
+   [
+    "task",
+    "Ruedas de invierno",
+    "Coche",
+    0.043
+   ],
+   [
+    "project",
+    "Coche",
+    "Coche",
+    0.0276
+   ]
+  ]
+ },
+ "open_only": {
+  "note": "old golden set",
+  "last_phase": "Done",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Old golden review",
+    "project": "Archivo",
+    "score": 0.8933
+   },
+   {
+    "kind": "project",
+    "title": "Archivo",
+    "project": "Archivo",
+    "score": 0.7016
+   }
+  ],
+  "rows": [
+   "add to: Old golden review · Archivo ▰▰▰",
+   "Archivo · Clientes ▰▰▰"
+  ],
+  "offered": [
+   "Old golden review",
+   "Archivo"
+  ],
+  "excluded": [
+   "Old golden set",
+   "Old golden report"
+  ],
+  "none_open_hits": 0,
+  "none_open_rail": [
+   "  → + new project",
+   "    no project shares a word"
+  ]
+ },
+ "hostile_id": {
+  "note": "widget",
+  "task_titles": [
+   "Widget delta"
+  ],
+  "skipped_ids": [
+   "123",
+   "../../escaped"
+  ],
+  "offered": [
+   "Inbox",
+   "Widget delta"
+  ],
+  "id_ok_escaped": false,
+  "id_ok_int": false,
+  "would_escape_images": true,
+  "refused_notice": "Widget epsilon is no longer open — nothing filed.",
+  "no_board_write": true
+ },
+ "orphan_case": {
+  "note": "revisar el widget",
+  "task_titles": [
+   "Revisar el widget",
+   "Pintar el widget"
+  ],
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Revisar el widget",
+    "project": "no project",
+    "score": 0.9428
+   },
+   {
+    "kind": "task",
+    "title": "Pintar el widget",
+    "project": "no project",
+    "score": 0.119
+   }
+  ],
+  "rows": [
+   "add to: Revisar el widget · no project ▰▰▰",
+   "add to: Pintar el widget · no project ▰▱▱"
+  ]
+ },
+ "huerta": {
+  "note": "Regar los tomates\nel riego por goteo cada mañana",
+  "hits": [
+   {
+    "kind": "project",
+    "title": "Huerta",
+    "project": "Huerta",
+    "score": 0.7174
+   },
+   {
+    "kind": "task",
+    "title": "Tomates",
+    "project": "Huerta",
+    "score": 0.6713
+   },
+   {
+    "kind": "task",
+    "title": "Riego por goteo",
+    "project": "Huerta",
+    "score": 0.5744
+   }
+  ],
+  "rows": [
+   "  → Huerta · Casa ▰▰▰",
+   "  → add to: Tomates · Huerta ▰▰▰",
+   "  → add to: Riego por goteo · Huerta ▰▰▰"
+  ],
+  "chosen_kind": "project",
+  "chosen_title": "Huerta",
+  "chosen_score": 0.7174,
+  "tasks_in_board": 6,
+  "dump_toast": "Dumped → Huerta · Casa   ·   alt+u undo",
+  "loose_rail": null
+ },
+ "loose": {
+  "note": "Comprar un regalo\npara mi sobrina",
+  "hits": [],
+  "rows": [],
+  "chosen_kind": null,
+  "chosen_title": null,
+  "chosen_score": null,
+  "tasks_in_board": 6,
+  "dump_toast": null,
+  "loose_rail": [
+   "  → + new project",
+   "    no project shares a word"
+  ]
+ },
+ "other_board": {
+  "board": "Casa",
+  "note": "Pasar la ITV\ncambiar las ruedas antes de diciembre",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Ruedas de invierno",
+    "project": "Coche",
+    "board": "Casa",
+    "score": 0.6646
+   },
+   {
+    "kind": "project",
+    "title": "Coche",
+    "project": "Coche",
+    "board": "Casa",
+    "score": 0.6307
+   },
+   {
+    "kind": "task",
+    "title": "ITV",
+    "project": "Coche",
+    "board": "Casa",
+    "score": 0.1735
+   }
+  ],
+  "destination_row": "  → add to: Ruedas de invierno · Coche ▰▰▰",
+  "gone_notice": "Ruedas de invierno is no longer open — nothing filed.",
+  "tasks_in_board": 6,
+  "done_notice": "Ruedas de invierno is no longer open — nothing filed."
+ },
+ "append": {
+  "note": "chunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Pipeline nocturno",
+    "project": "Ingest de datos",
+    "score": 0.8769
+   },
+   {
+    "kind": "project",
+    "title": "Ingest de datos",
+    "project": "Ingest de datos",
+    "score": 0.641
+   }
+  ],
+  "destination_row": "  → add to: Pipeline nocturno · Ingest de datos ▰▰▰",
+  "target_title": "Pipeline nocturno",
+  "target_project": "Ingest de datos",
+  "notes_before": "el ingest indexa los chunks cada noche",
+  "lines": 3,
+  "links": 0,
+  "notes_after": "el ingest indexa los chunks cada noche\n— Dec 11, from capture —\nchunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel",
+  "block": [
+   "— Dec 11, from capture —",
+   "chunks del ingest",
+   "el pipeline nocturno dejó de indexar",
+   "preguntar a @daniel"
+  ],
+  "block_lines": 4,
+  "toast_lines": 3,
+  "phase": "Doing",
+  "start_date": "2026-12-01",
+  "due_date": "2026-12-20",
+  "project_after": "p-ingest",
+  "tasks_in_board": 7,
+  "toast": "Added to Pipeline nocturno · Ingest de datos — 3 lines, 0 links · alt+u undo"
+ },
+ "tail_case": {
+  "notes_before": "text\n",
+  "notes_after": "text\n\n— Dec 11, from capture —\nchunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel",
+  "notes_after_undo": "text\n",
+  "plain_before": "  \n",
+  "plain_after": "  \n\n— Dec 11, from capture —\nchunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel",
+  "plain_after_undo": "  \n",
+  "ends_with_block": true
+ },
+ "append_empty": {
+  "notes_before": "",
+  "block": [
+   "— Dec 11, from capture —",
+   "chunks del ingest",
+   "el pipeline nocturno dejó de indexar",
+   "preguntar a @daniel"
+  ],
+  "notes_after": "— Dec 11, from capture —\nchunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel",
+  "equals_block": true,
+  "toast": "Added to Pipeline nocturno · Ingest de datos — 3 lines, 0 links · alt+u undo"
+ },
+ "two_tasks_same_project": {
+  "note": "el botón de login no responde",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Arreglar el login",
+    "project": "Portal cliente",
+    "score": 0.6671
+   },
+   {
+    "kind": "task",
+    "title": "Login con SSO",
+    "project": "Portal cliente",
+    "score": 0.6051
+   },
+   {
+    "kind": "project",
+    "title": "Portal cliente",
+    "project": "Portal cliente",
+    "score": 0.5338
+   }
+  ],
+  "destination_rows": [
+   "  → add to: Arreglar el login · Portal cliente ▰▰▰",
+   "  → add to: Login con SSO · Portal cliente ▰▰▰",
+   "  → Portal cliente · Trabajo ▰▰▰"
+  ],
+  "cycle": [
+   "Arreglar el login",
+   "Login con SSO",
+   "Portal cliente"
+  ]
+ },
+ "append_images": {
+  "note": "Pipeline nocturno\nimg: api.png",
+  "image_names": [
+   "api.png"
+  ],
+  "images_before": [],
+  "images_after": [
+   "api.png"
+  ],
+  "image_after_suffix": "images/t-pipeline-nocturno/api.png",
+  "image_after_is_absolute": true,
+  "file_exists": true,
+  "file_bytes": "png",
+  "lines": 1
+ },
+ "existing_folder": {
+  "first": "api.png",
+  "second": "api (2).png",
+  "third": "api (3).png",
+  "old_bytes": "old",
+  "nothing_overwritten": true
+ },
+ "append_controls": {
+  "note": "Reindexar\u0001 el ingest\npreguntar a @daniel",
+  "block": [
+   "— Dec 11, from capture —",
+   "Reindexar el ingest",
+   "preguntar a @daniel"
+  ],
+  "has_control": false
+ },
+ "append_urls": {
+  "note": "Reindexado\nrevisar el schema https://api.example.com/docs y https://api.example.com/swagger",
+  "task": "Reindexado",
+  "task_urls_before": [],
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Reindexado",
+    "project": "Ingest de datos",
+    "score": 0.8165
+   },
+   {
+    "kind": "project",
+    "title": "Ingest de datos",
+    "project": "Ingest de datos",
+    "score": 0.4054
+   }
+  ],
+  "destination_row": "  → add to: Reindexado · Ingest de datos ▰▰▰",
+  "lines": 2,
+  "urls": [
+   "https://api.example.com/docs",
+   "https://api.example.com/swagger"
+  ],
+  "links_added": 2,
+  "lines_kept": [
+   "Reindexado",
+   "revisar el schema https://api.example.com/docs y https://api.example.com/swagger"
+  ],
+  "notes_after": "reindexar tras el cambio de schema\n— Dec 11, from capture —\nReindexado\nrevisar el schema https://api.example.com/docs y https://api.example.com/swagger",
+  "toast": "Added to Reindexado · Ingest de datos — 2 lines, 2 links · alt+u undo"
+ },
+ "portal_append": {
+  "note": "Arreglar el login del portal\nel botón de acceso no responde\nhttps://portal.example.com/login",
+  "lines": 2,
+  "links": 1,
+  "lines_kept": [
+   "Arreglar el login del portal",
+   "el botón de acceso no responde"
+  ],
+  "toast": "Added to Arreglar el login · Portal cliente — 2 lines, 1 link · alt+u undo"
+ },
+ "skip_existing": {
+  "task_urls_before": [
+   "https://api.example.com/docs"
+  ],
+  "urls_appended": [
+   "https://api.example.com/swagger"
+  ]
+ },
+ "url_cap": {
+  "note_urls": 51,
+  "added": 50,
+  "fifty_first": "https://example.com/doc-51",
+  "fifty_first_added": false,
+  "destination_row": "  → add to: Reindexado · Ingest de datos ▰▰▰",
+  "block": [
+   "— Dec 11, from capture —",
+   "Reindexado",
+   "tras el cambio de schema",
+   "https://example.com/doc-51"
+  ],
+  "block_lines": 4,
+  "block_keeps_fifty_first_line": true,
+  "toast": "Added to Reindexado · Ingest de datos — 3 lines, 50 links · alt+u undo"
+ },
+ "missing_image": {
+  "note": "Reindexado\nrevisar el schema\nimg: gone.png",
+  "missing": [
+   "gone.png"
+  ],
+  "destination_row": "  → add to: Reindexado · Ingest de datos ▰▰▰",
+  "notice": "1 image(s) not found: gone.png",
+  "block": [
+   "— Dec 11, from capture —",
+   "Reindexado",
+   "revisar el schema",
+   "img: gone.png"
+  ],
+  "block_keeps_line": true,
+  "images_after": []
+ },
+ "standalone_append": {
+  "task": "Revisar el widget",
+  "project": "no project",
+  "toast": "Added to Revisar el widget · no project — 3 lines, 0 links · alt+u undo",
+  "record_project": "no project"
+ },
+ "undo": {
+  "notes_after_undo": "el ingest indexa los chunks cada noche",
+  "urls_after_undo": [],
+  "images_after_undo": [],
+  "intact_ends_with_block": true,
+  "edited_notes": "el ingest indexa los chunks cada noche\n— Dec 11, from capture —\nchunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel\nrevisado por @ana",
+  "edited_ends_with_block": false,
+  "restored_note": "chunks del ingest\nel pipeline nocturno dejó de indexar\npreguntar a @daniel",
+  "urls_undo_of_append_urls": [
+   "https://api.example.com/docs"
+  ],
+  "urls_undo_of_skip_existing": [
+   "https://api.example.com/docs"
+  ],
+  "images_undo_of_append_images": [],
+  "blocked_before": false,
+  "blocked_restored": false
+ },
+ "notices": {
+  "changed": "The task changed since — nothing undone.",
+  "gone": "Ruedas de invierno is no longer open — nothing filed.",
+  "nothing_to_undo": "Nothing to undo.",
+  "malformed": "Nothing to undo.",
+  "changed_while_filing": "Casa changed while filing — nothing filed.",
+  "outer_os_error": "disk full",
+  "save_failed": "Casa could not be saved: disk full — nothing filed.",
+  "image_failed": "An image could not be moved: disk full — nothing filed.",
+  "link_refused": "An image could not be moved: a linked images folder — nothing filed.",
+  "unreadable": "Casa's file cannot be read — nothing filed.",
+  "undo_gone": "Pipeline nocturno is gone — the note is back in the pad."
+ },
+ "standalone_case": {
+  "note": "revisar el widget",
+  "hits": [
+   {
+    "kind": "task",
+    "title": "Revisar el widget",
+    "project": "no project",
+    "score": 0.9428
+   }
+  ],
+  "rows": [
+   "add to: Revisar el widget · no project ▰▰▰"
+  ],
+  "chosen_kind": "task"
+ },
+ "task_tie_case": {
+  "note": "widget",
+  "title_tie": {
+   "titles": [
+    "widget Alfa",
+    "Widget Zulu"
+   ],
+   "scores": [
+    0.3027,
+    0.3027
+   ],
+   "equal": true,
+   "raw_order": [
+    "Widget Zulu",
+    "widget Alfa"
+   ],
+   "rows": [
+    "add to: widget Alfa · Inbox ▰▰▰",
+    "add to: Widget Zulu · Inbox ▰▰▰"
+   ],
+   "all_scores": [
+    [
+     "task",
+     "widget Alfa",
+     "Inbox",
+     0.3027
+    ],
+    [
+     "task",
+     "Widget Zulu",
+     "Inbox",
+     0.3027
+    ],
+    [
+     "project",
+     "Inbox",
+     "Inbox",
+     0.0957
+    ]
+   ]
+  },
+  "id_tie": {
+   "ids": [
+    "t-g1",
+    "t-g2"
+   ],
+   "positions": [
+    1,
+    0
+   ],
+   "scores": [
+    0.3536,
+    0.3536
+   ],
+   "equal": true,
+   "rows": [
+    "add to: Widget gamma · Inbox ▰▰▰",
+    "add to: Widget gamma · Inbox ▰▰▰"
+   ]
+  }
+ },
+ "single_counts": {
+  "note": "Reindexado\nhttps://dns.example.com",
+  "lines": 1,
+  "links": 1,
+  "lines_kept": [
+   "Reindexado"
+  ],
+  "toast": "Added to Reindexado · Ingest de datos — 1 line, 1 link · alt+u undo",
+  "portal_lines": 2,
+  "portal_links": 1,
+  "portal_toast": "Added to Arreglar el login · Portal cliente — 2 lines, 1 link · alt+u undo"
+ },
+ "undo_images": {
+  "renames": {
+   "api.png": "api.png"
+  },
+  "pad_copy_present": true,
+  "board_copy_present": false,
+  "pad_suffix": "inbox-images/api.png",
+  "board_suffix": "images/t-pipeline-nocturno/api.png",
+  "missing_name_renames": {}
+ },
+ "record": {
+  "keys": [
+   "at",
+   "kind",
+   "text",
+   "task",
+   "title",
+   "board",
+   "project",
+   "new_project",
+   "images",
+   "urls",
+   "appended",
+   "blocked_before"
+  ],
+  "dump_keys": [
+   "at",
+   "kind",
+   "text",
+   "task",
+   "title",
+   "board",
+   "project",
+   "new_project",
+   "images"
+  ],
+  "dump_kind": "dump",
+  "old_eight_key_accepted_by_shipped_entry": true,
+  "old_eight_key_accepted_by_lenient": true,
+  "append_record_accepted": true,
+  "empty_block_rejected": true,
+  "bad_kind_rejected": true,
+  "sep_first_line": "— Dec 11, from capture —"
+ }
+}

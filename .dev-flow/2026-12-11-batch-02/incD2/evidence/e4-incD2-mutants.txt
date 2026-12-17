@@ -1,0 +1,158 @@
+mutant-run: 30 mutants from the planned E1 negative controls
+tree: /home/javierg/.hermes/cache/scratch/incD2-mutants/tree
+
+nc-5511.1 | suggest.py | TC_5741 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5741_only_open_tasks_are_offered
+    1 failed, 29 deselected in 0.68s
+
+nc-5511.2 | suggest.py | TC_5742 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5742_the_weights_title_notes_people
+    1 failed, 29 deselected in 0.29s
+
+nc-5511.3 | suggest.py | TC_5743 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5743_one_list_ties_project_first
+    1 failed, 29 deselected in 0.22s
+
+nc-5511.4 | suggest.py | TC_5744 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5744_at_most_three_hits - Assert...
+    1 failed, 29 deselected in 0.27s
+
+nc-5511.5 | suggest.py | TC_5745 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5745_an_unreadable_board_is_left_out
+    1 failed, 29 deselected in 0.28s
+
+nc-5511.6 | suggest.py | TC_5769 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5769_a_hostile_task_id_is_no_target
+    1 failed, 29 deselected in 0.22s
+
+nc-5512.1 | app.py | TC_5746 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5746_a_task_hit_reads_add_to - A...
+    1 failed, 29 deselected in 0.27s
+
+nc-5512.2 | app.py | TC_5747 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5747_a_project_hit_reads_as_today
+    1 failed, 29 deselected in 0.27s
+
+nc-5512.3 | app.py | TC_5748 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5748_alt_o_walks_every_hit - Ass...
+    1 failed, 29 deselected in 1.29s
+
+nc-5513.1 | inbox.py | TC_5749 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5749_the_separator_and_the_lines_are_appended
+    1 failed, 29 deselected in 0.28s
+
+nc-5513.2 | app.py | TC_5750 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5750_the_note_leaves_the_pad - A...
+    1 failed, 29 deselected in 1.24s
+
+nc-5513.3 | inbox.py | TC_5751 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5751_images_go_to_the_task - Ass...
+    1 failed, 29 deselected in 0.29s
+
+nc-5513.4 | inbox.py | TC_5752 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5752_urls_go_to_the_links - Asse...
+    1 failed, 29 deselected in 0.29s
+
+nc-5513.5 | inbox.py | TC_5753 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5753_at_most_fifty_urls - Assert...
+    1 failed, 29 deselected in 0.28s
+
+nc-5513.6 | inbox.py | TC_5754 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5754_the_task_keeps_its_own_fields
+    1 failed, 29 deselected in 0.25s
+
+nc-5513.7 | app.py | TC_5755 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5755_the_toast_text - AssertionE...
+    1 failed, 29 deselected in 1.28s
+
+nc-5513.8 | inbox.py | TC_5756 | SURVIVED (exit 0)
+    .                                                                        [100%]
+    1 passed, 29 deselected in 0.26s
+
+nc-5513.9 | app.py | TC_5757 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5757_a_project_option_still_dumps
+    1 failed, 29 deselected in 1.34s
+
+nc-5513.10 | inbox.py | TC_5765 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5765_the_failure_notices - Asser...
+    1 failed, 29 deselected in 0.29s
+
+nc-5513.11 | app.py | TC_5766 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5766_the_review_list_appends - A...
+    1 failed, 29 deselected in 1.63s
+
+nc-5513.12 | inbox.py | TC_5770 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5770_a_missing_image_is_reported
+    1 failed, 29 deselected in 0.29s
+
+nc-5514.1 | inbox.py | TC_5758 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5758_undo_removes_the_block - As...
+    1 failed, 29 deselected in 0.28s
+
+nc-5514.2 | inbox.py | TC_5759 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5759_undo_removes_images_and_urls
+    1 failed, 29 deselected in 0.24s
+
+nc-5514.3 | inbox.py | TC_5760 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5760_undo_returns_the_note - Ass...
+    1 failed, 29 deselected in 0.28s
+
+nc-5514.4 | inbox.py | TC_5761 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5761_undo_survives_a_reopen - As...
+    1 failed, 29 deselected in 2.22s
+
+nc-5514.5 | inbox.py | TC_5762 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5762_an_edited_task_refuses - As...
+    1 failed, 29 deselected in 0.30s
+
+nc-5514.6 | inbox.py | TC_5763 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5763_a_malformed_record_undoes_nothing
+    1 failed, 29 deselected in 0.26s
+
+nc-5514.7 | inbox.py | TC_5767 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5767_undo_moves_the_images_back
+    1 failed, 29 deselected in 0.34s
+
+nc-5514.8 | inbox.py | TC_5768 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5768_undo_when_the_task_is_gone
+    1 failed, 29 deselected in 1.84s
+
+nc-5515.1 | inbox.py | TC_5764 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5764_a_gone_target_refuses - Ass...
+    1 failed, 29 deselected in 0.39s
+
+
+---- ruled section: nc-5513.8 re-run after the mutant was corrected (first pass above kept) ----
+nc-5513.8 | inbox.py | TC_5756 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_append.py::test_TC_5756_control_characters_leave_the_lines
+    1 failed, 29 deselected in 0.79s

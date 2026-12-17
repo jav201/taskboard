@@ -1,0 +1,289 @@
+mutant battery — incD1, batch 2026-12-11-batch-02
+planned E1 negative controls: 32 (one per LLR, each naming its TC)
+product files: taskboard/models.py, taskboard/inbox.py, taskboard/app.py
+target test file: tests/test_capture_links.py
+per-mutant timeout: 300 s; interpreter: /home/javierg/github/taskboard/.venv/bin/python
+each mutant applied to a pristine copy in a scratch tree; HOME moved to a scratch folder
+
+baseline (pristine tree, whole case file): GREEN
+    ................................                                         [100%]
+    32 passed in 9.57s
+
+NC-LLR-5501.1 TC-5701 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5701
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5701_windows_paste_reads_win32_with_no_process
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5501.2 TC-5702 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5702
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5702_macos_paste_runs_pbpaste - A...
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5501.3 TC-5703 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5703
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5703_wayland_paste_tries_wl_paste_first
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5501.4 TC-5704 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5704
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5704_x11_paste_runs_xclip_then_xsel
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5501.5 TC-5705 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5705
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5705_a_missing_or_slow_reader_falls_through
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5501.6 TC-5706 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5706
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5706_no_reader_is_the_no_text_refusal
+    1 failed, 31 deselected in 1.32s
+
+NC-LLR-5501.7 TC-5707 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5707
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5707_paste_is_control_stripped_and_capped
+    1 failed, 31 deselected in 0.49s
+
+NC-LLR-5501.8 TC-5708 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5708
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5708_a_bracketed_paste_lands_in_the_pad
+    1 failed, 31 deselected in 1.32s
+
+NC-LLR-5502.1 TC-5709 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5709
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5709_windows_copy_writes_win32_with_no_process
+    1 failed, 31 deselected in 0.52s
+
+NC-LLR-5502.2 TC-5710 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5710
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5710_macos_copy_runs_pbcopy_only
+    1 failed, 31 deselected in 0.52s
+
+NC-LLR-5502.3 TC-5711 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5711
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5711_wayland_copy_tries_wl_copy_first
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5502.4 TC-5712 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5712
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5712_a_missing_writer_falls_through
+    1 failed, 31 deselected in 0.52s
+
+NC-LLR-5502.5 TC-5713 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5713
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5713_no_writer_is_the_could_not_write_notice
+    1 failed, 31 deselected in 1.41s
+
+NC-LLR-5503.1 TC-5714 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5714
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5714_the_image_answer_comes_from_pillow_on_every_platform
+    1 failed, 31 deselected in 0.52s
+
+NC-LLR-5503.2 TC-5715 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5715
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5715_an_image_lands_after_the_notes_last_line
+    1 failed, 31 deselected in 1.47s
+
+NC-LLR-5503.3 TC-5716 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5716
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5716_copied_files_are_copied_not_moved
+    1 failed, 31 deselected in 0.56s
+
+NC-LLR-5503.4 TC-5717 taskboard/models.py: KILLED (exit 1)
+    target -k TC_5717
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5717_no_image_is_the_shipped_refusal
+    1 failed, 31 deselected in 0.55s
+
+NC-LLR-5503.5 TC-5718 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5718
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5718_a_list_without_an_image_file_is_refused
+    1 failed, 31 deselected in 0.52s
+
+NC-LLR-5504.1 TC-5719 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5719
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5719_a_notes_urls_are_its_whole_tokens_in_order
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5504.2 TC-5720 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5720
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5720_brackets_and_over_2000_are_not_links
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5504.3 TC-5721 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5721
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5721_a_repeated_url_counts_once
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5504.4 TC-5732 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5732
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5732_a_line_gives_its_url_spans
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5505.1 TC-5722 taskboard/app.py: SURVIVED (exit 0)
+    target -k TC_5722  <-- finding
+    .                                                                        [100%]
+    1 passed, 31 deselected in 0.49s
+
+NC-LLR-5505.2 TC-5723 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5723
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5723_a_note_without_a_url_shows_no_count
+    1 failed, 31 deselected in 0.49s
+
+NC-LLR-5505.3 TC-5724 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5724
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5724_above_99_reads_99_plus - Ass...
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5506.1 TC-5725 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5725
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5725_filing_writes_the_urls_into_the_links
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5506.2 TC-5726 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5726
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5726_at_most_fifty_links_per_note
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5506.3 TC-5727 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5727
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5727_undo_still_undoes_a_note_with_links
+    1 failed, 31 deselected in 2.29s
+
+NC-LLR-5507.1 TC-5728 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5728
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5728_a_url_only_line_leaves_the_notes
+    1 failed, 31 deselected in 0.51s
+
+NC-LLR-5507.2 TC-5729 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5729
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5729_a_url_in_a_sentence_stays - ...
+    1 failed, 31 deselected in 0.50s
+
+NC-LLR-5507.3 TC-5730 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5730
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5730_the_lines_past_the_fiftieth_stay
+    1 failed, 31 deselected in 0.53s
+
+NC-LLR-5507.4 TC-5731 taskboard/inbox.py: KILLED (exit 1)
+    target -k TC_5731
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links.py::test_TC_5731_a_url_first_line_stays_the_title
+    1 failed, 31 deselected in 0.51s
+
+TABLE
+control          TC       file                   verdict
+NC-LLR-5501.1    TC-5701  taskboard/models.py    KILLED
+NC-LLR-5501.2    TC-5702  taskboard/models.py    KILLED
+NC-LLR-5501.3    TC-5703  taskboard/models.py    KILLED
+NC-LLR-5501.4    TC-5704  taskboard/models.py    KILLED
+NC-LLR-5501.5    TC-5705  taskboard/models.py    KILLED
+NC-LLR-5501.6    TC-5706  taskboard/app.py       KILLED
+NC-LLR-5501.7    TC-5707  taskboard/models.py    KILLED
+NC-LLR-5501.8    TC-5708  taskboard/app.py       KILLED
+NC-LLR-5502.1    TC-5709  taskboard/models.py    KILLED
+NC-LLR-5502.2    TC-5710  taskboard/models.py    KILLED
+NC-LLR-5502.3    TC-5711  taskboard/models.py    KILLED
+NC-LLR-5502.4    TC-5712  taskboard/models.py    KILLED
+NC-LLR-5502.5    TC-5713  taskboard/app.py       KILLED
+NC-LLR-5503.1    TC-5714  taskboard/models.py    KILLED
+NC-LLR-5503.2    TC-5715  taskboard/app.py       KILLED
+NC-LLR-5503.3    TC-5716  taskboard/inbox.py     KILLED
+NC-LLR-5503.4    TC-5717  taskboard/models.py    KILLED
+NC-LLR-5503.5    TC-5718  taskboard/inbox.py     KILLED
+NC-LLR-5504.1    TC-5719  taskboard/inbox.py     KILLED
+NC-LLR-5504.2    TC-5720  taskboard/inbox.py     KILLED
+NC-LLR-5504.3    TC-5721  taskboard/inbox.py     KILLED
+NC-LLR-5504.4    TC-5732  taskboard/inbox.py     KILLED
+NC-LLR-5505.1    TC-5722  taskboard/app.py       SURVIVED
+NC-LLR-5505.2    TC-5723  taskboard/app.py       KILLED
+NC-LLR-5505.3    TC-5724  taskboard/app.py       KILLED
+NC-LLR-5506.1    TC-5725  taskboard/inbox.py     KILLED
+NC-LLR-5506.2    TC-5726  taskboard/inbox.py     KILLED
+NC-LLR-5506.3    TC-5727  taskboard/inbox.py     KILLED
+NC-LLR-5507.1    TC-5728  taskboard/inbox.py     KILLED
+NC-LLR-5507.2    TC-5729  taskboard/inbox.py     KILLED
+NC-LLR-5507.3    TC-5730  taskboard/inbox.py     KILLED
+NC-LLR-5507.4    TC-5731  taskboard/inbox.py     KILLED
+
+TOTALS  KILLED=31  SURVIVED=1  TIMEOUT=0  ANCHOR-MISSING=0  NO-TESTS=0  mutants=32
+
+== ruled re-run (conductor, Opus 5.5): NC-LLR-5505.1 survived the first pass because TC-5722 feeds rail_rows a ready count and never reaches _paint, where the mutant lives. AT-5501 drives _paint (paste a URL, the rail counts it). Same mutant, scratch copy, selection TC_5722 or AT_5501:
+mutant battery — incD1, batch 2026-12-11-batch-02
+planned E1 negative controls: 1 (one per LLR, each naming its TC)
+product files: taskboard/models.py, taskboard/inbox.py, taskboard/app.py
+target test file: tests/test_capture_links.py tests/test_capture_links_app.py
+per-mutant timeout: 300 s; interpreter: /home/javierg/github/taskboard/.venv/bin/python
+each mutant applied to a pristine copy in a scratch tree; HOME moved to a scratch folder
+
+baseline (pristine tree, whole case file): GREEN
+    ..                                                                       [100%]
+    2 passed, 36 deselected in 7.07s
+
+NC-LLR-5505.1 TC-5722 taskboard/app.py: KILLED (exit 1)
+    target -k TC_5722
+    row is
+            `one_url_rail`; a second URL line gives `at1_rail` and the pad is
+            `at1_note`. Covers HLR-5501/LLR-5501.3, HLR-5504/LLR-5504.1,
+            HLR-5505/LLR-5505.1."""
+            _env(monkeypatch, "linux", "wayland-0")
+            clip = Clip({"wl-paste": (0, EX["at1_urls"][0])})
+            monkeypatch.setattr(subprocess, "run", clip)
+        
+            async with opened(home) as (app, pilot, p):
+                await fx.type_text(pilot, EX["s1_title"])
+                await fx.press(pilot, "enter")
+                await fx.press(pilot, "ctrl+v")
+                await pilot.pause(0.2)
+                assert pad_text(app) == EX["at1_note"].rsplit("\n", 1)[0]
+                assert clip.argvs == [EX["readers_wayland"][0]]
+    >           assert rail_row(app) == EX["one_url_rail"], fx.rail_lines(app)
+    E           AssertionError: ['▌1 Reindex the nightly ingest  ↗ 2 links', '▌  → + new project', '▌    no project shares a word', '', '']
+    E           assert ' 1 Reindex t...st  ↗ 2 links' == ' 1 Reindex t...est  ↗ 1 link'
+    E             
+    E             -  1 Reindex the nightly ingest  ↗ 1 link
+    E             ?                                  ^
+    E             +  1 Reindex the nightly ingest  ↗ 2 links
+    E             ?                                  ^     +
+    
+    tests/test_capture_links_app.py:141: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_links_app.py::test_AT_5501_paste_a_url_and_the_rail_counts_it
+    1 failed, 1 passed, 36 deselected in 3.45s
+
+TABLE
+control          TC       file                   verdict
+NC-LLR-5505.1    TC-5722  taskboard/app.py       KILLED
+
+TOTALS  KILLED=1  SURVIVED=0  TIMEOUT=0  ANCHOR-MISSING=0  NO-TESTS=0  mutants=1
+
+verdict after the ruling: KILLED (by AT-5501). Battery: 32/32.

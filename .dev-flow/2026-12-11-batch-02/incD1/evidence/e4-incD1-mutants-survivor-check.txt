@@ -1,0 +1,14 @@
+diagnostic: NC-LLR-5505.1 (TC-5722) applied to the scratch tree only (/home/javierg/.hermes/cache/scratch/e4-incD1-mutants/tree)
+fault: RailNote(..., links=len(pad note's lines)) instead of len(nt.urls)
+
+$ -m pytest -p no:cacheprovider -q tests/test_capture_links.py -> exit 0
+................................                                         [100%]
+32 passed in 9.50s
+
+$ -m pytest -p no:cacheprovider -q tests/test_capture_links_app.py -k AT_5501 -> exit 1
+tests/test_capture_links_app.py:141: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_capture_links_app.py::test_AT_5501_paste_a_url_and_the_rail_counts_it
+1 failed, 4 deselected in 3.67s
+
+scratch tree restored to pristine

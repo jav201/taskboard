@@ -1,0 +1,756 @@
+{
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "now": "2026-12-11T09:30:00",
+ "keep_seconds": 604800,
+ "tones": {
+  "bright": "#e6edf7",
+  "dim": "#5b6675",
+  "mut": "#8b98a5",
+  "ink": "#e6edf3",
+  "hd": "#c9d4e0",
+  "accent": "#2dd4bf",
+  "soon": "#fbbf24",
+  "sky": "#38bdf8",
+  "done": "#3f9c6d",
+  "violet": "#a78bfa",
+  "blue": "#60a5fa",
+  "green": "#4ade80",
+  "fuchsia": "#e879f9",
+  "indigo": "#818cf8",
+  "pink": "#f472b6",
+  "amber": "#fbbf24"
+ },
+ "ages": {
+  "now_30s": {
+   "at": "2026-12-11T09:29:30",
+   "offset_s": 30,
+   "label": "just now"
+  },
+  "one_min_60s": {
+   "at": "2026-12-11T09:29:00",
+   "offset_s": 60,
+   "label": "1 min"
+  },
+  "ninety_s_90s": {
+   "at": "2026-12-11T09:28:30",
+   "offset_s": 90,
+   "label": "2 min"
+  },
+  "two_min_150s": {
+   "at": "2026-12-11T09:27:30",
+   "offset_s": 150,
+   "label": "2 min"
+  },
+  "three_min_180s": {
+   "at": "2026-12-11T09:27:00",
+   "offset_s": 180,
+   "label": "3 min"
+  },
+  "fiftynine_min_3540s": {
+   "at": "2026-12-11T08:31:00",
+   "offset_s": 3540,
+   "label": "59 min"
+  },
+  "fiftynine_half_3570s": {
+   "at": "2026-12-11T08:30:30",
+   "offset_s": 3570,
+   "label": "1 h"
+  },
+  "one_hour_3600s": {
+   "at": "2026-12-11T08:30:00",
+   "offset_s": 3600,
+   "label": "1 h"
+  },
+  "ninety_min_5400s": {
+   "at": "2026-12-11T08:00:00",
+   "offset_s": 5400,
+   "label": "2 h"
+  },
+  "two_hours_7200s": {
+   "at": "2026-12-11T07:30:00",
+   "offset_s": 7200,
+   "label": "2 h"
+  },
+  "twentythree_h_82800s": {
+   "at": "2026-12-10T10:30:00",
+   "offset_s": 82800,
+   "label": "23 h"
+  },
+  "one_day_86400s": {
+   "at": "2026-12-10T09:30:00",
+   "offset_s": 86400,
+   "label": "1 day"
+  },
+  "thirty_six_h_129600s": {
+   "at": "2026-12-09T21:30:00",
+   "offset_s": 129600,
+   "label": "2 days"
+  },
+  "two_days_172800s": {
+   "at": "2026-12-09T09:30:00",
+   "offset_s": 172800,
+   "label": "2 days"
+  },
+  "six_days_518400s": {
+   "at": "2026-12-05T09:30:00",
+   "offset_s": 518400,
+   "label": "6 days"
+  },
+  "seven_days_604800s": {
+   "at": "2026-12-04T09:30:00",
+   "offset_s": 604800,
+   "label": "7 days"
+  },
+  "future_30s": {
+   "at": "2026-12-11T09:30:30",
+   "offset_s": -30,
+   "label": "just now"
+  }
+ },
+ "recent": {
+  "records": [
+   {
+    "at": "2026-12-03T09:30:00",
+    "offset_s": 691200,
+    "title": "Leer el libro",
+    "project": "p-gone",
+    "task": "t-0"
+   },
+   {
+    "at": "2026-12-05T09:30:00",
+    "offset_s": 518400,
+    "title": "Pintar las paredes",
+    "project": "p-reforma",
+    "task": "t-1"
+   },
+   {
+    "at": "2026-12-06T09:30:00",
+    "offset_s": 432000,
+    "title": "Documentar la API",
+    "project": "p-gone",
+    "task": "t-2"
+   },
+   {
+    "at": "2026-12-07T09:30:00",
+    "offset_s": 345600,
+    "title": "Llamar a la abuela",
+    "project": "p-ingest",
+    "task": "t-3"
+   },
+   {
+    "at": "2026-12-09T09:30:00",
+    "offset_s": 172800,
+    "title": "Regar los tomates",
+    "project": "p-huerta",
+    "task": "t-4"
+   },
+   {
+    "at": "2026-12-10T09:30:00",
+    "offset_s": 86400,
+    "title": "Cambiar ruedas",
+    "project": "p-coche",
+    "task": "t-5"
+   },
+   {
+    "at": "2026-12-11T09:27:00",
+    "offset_s": 180,
+    "title": "Arreglar el login",
+    "project": "p-portal",
+    "task": "t-6"
+   }
+  ],
+  "kept": 6,
+  "dropped": [
+   "Leer el libro"
+  ],
+  "rows": [
+   {
+    "title": "Arreglar el login",
+    "project": "Portal cliente",
+    "colour": "blue",
+    "age": "3 min"
+   },
+   {
+    "title": "Cambiar ruedas",
+    "project": "Coche",
+    "colour": "fuchsia",
+    "age": "1 day"
+   },
+   {
+    "title": "Regar los tomates",
+    "project": "Huerta",
+    "colour": "green",
+    "age": "2 days"
+   },
+   {
+    "title": "Llamar a la abuela",
+    "project": "Ingest de datos",
+    "colour": "indigo",
+    "age": "4 days"
+   },
+   {
+    "title": "Documentar la API",
+    "project": "p-gone",
+    "colour": "violet",
+    "age": "5 days"
+   }
+  ],
+  "newest_kept": {
+   "title": "Arreglar el login",
+   "project": "p-portal"
+  },
+  "omitted": [
+   "Pintar las paredes"
+  ],
+  "rows_text": [
+   "✓ Arreglar el login · Portal cliente · 3 min",
+   "✓ Cambiar ruedas · Coche · 1 day",
+   "✓ Regar los tomates · Huerta · 2 days",
+   "✓ Llamar a la abuela · Ingest de datos · 4 days",
+   "✓ Documentar la API · p-gone · 5 days"
+  ],
+  "long_full": "✓ Documentar la API del portal para el equipo de integración del cliente · Portal cliente · 3 min",
+  "long_full_len": 97,
+  "long_title": "Documentar la API del portal para el equipo de integración del cliente",
+  "long_row": "✓ Documentar la API del portal para el equipo d…",
+  "long_row_len": 48,
+  "unknown_text": {
+   "rows": [
+    {
+     "title": "Regar los tomates",
+     "project": "Huerta",
+     "colour": "green",
+     "age": "1 h"
+    },
+    {
+     "title": "Pintar la valla",
+     "project": "Huerta antigua",
+     "colour": "violet",
+     "age": "2 h"
+    }
+   ],
+   "rows_text": [
+    "✓ Regar los tomates · Huerta · 1 h",
+    "✓ Pintar la valla · Huerta antigua · 2 h"
+   ]
+  },
+  "append": {
+   "rows": [
+    {
+     "title": "Llamar al gestor",
+     "project": "no project",
+     "colour": "violet",
+     "age": "30 min"
+    },
+    {
+     "title": "Revisar el widget",
+     "project": "Huerta",
+     "colour": "green",
+     "age": "2 h"
+    }
+   ],
+   "rows_text": [
+    "✓ Llamar al gestor · no project · 30 min",
+    "✓ Revisar el widget · Huerta · 2 h"
+   ],
+   "standalone": {
+    "title": "Llamar al gestor",
+    "project": "no project",
+    "colour": "violet",
+    "age": "30 min"
+   }
+  },
+  "hostile": {
+   "title_len": 2000014,
+   "rows": 1,
+   "row_title": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "row_title_len": 48,
+   "row_has_newline": false
+  }
+ },
+ "rule": {
+  "rail_width": 48,
+  "dashes": 40,
+  "rule": "────────────────────────────────────────"
+ },
+ "recent_heading": "recent",
+ "loose_line": "· loose — stays here",
+ "header": {
+  "eleven": "CAPTURE  11 notes · 6 to file · 1 waiting · 4 loose",
+  "one": "CAPTURE  1 note · 0 to file · 0 waiting · 1 loose",
+  "empty": "CAPTURE  0 notes · 0 to file · 0 waiting · 0 loose",
+  "four": "CAPTURE  4 notes · 2 to file · 1 waiting · 1 loose",
+  "unread": "CAPTURE  2 notes · 1 to file · 0 waiting · 1 loose · 1 board not read",
+  "unread_two": "CAPTURE  2 notes · 1 to file · 0 waiting · 1 loose · 2 boards not read",
+  "recount": "CAPTURE  5 notes · 2 to file · 1 waiting · 2 loose",
+  "notes_one_note": "1 note",
+  "notes_many": "11 notes",
+  "started": "CAPTURE  2 notes · 0 to file · 0 waiting · 2 loose",
+  "started_count": 2
+ },
+ "pad": {
+  "lines": [
+   "Arreglar el login",
+   "ver https://portal.example.com/login hoy",
+   "____",
+   "wait @maria",
+   "sin fecha",
+   "____",
+   "Confirmar el presupuesto",
+   "wait @maria https://hint.example/w",
+   "____",
+   "https://api.example.com/docs",
+   "revisar"
+  ],
+  "titles": [
+   0,
+   3,
+   6,
+   9
+  ],
+  "waits": [
+   7
+  ],
+  "urls": {
+   "1": [
+    [
+     4,
+     36
+    ]
+   ],
+   "7": [
+    [
+     12,
+     34
+    ]
+   ],
+   "9": [
+    [
+     0,
+     28
+    ]
+   ]
+  },
+  "spans": {
+   "0": [
+    [
+     0,
+     17,
+     "pad.title"
+    ]
+   ],
+   "1": [
+    [
+     4,
+     36,
+     "pad.url"
+    ]
+   ],
+   "3": [
+    [
+     0,
+     11,
+     "pad.title"
+    ]
+   ],
+   "6": [
+    [
+     0,
+     24,
+     "pad.title"
+    ]
+   ],
+   "7": [
+    [
+     0,
+     34,
+     "pad.wait"
+    ],
+    [
+     12,
+     34,
+     "pad.url"
+    ]
+   ],
+   "9": [
+    [
+     0,
+     28,
+     "pad.title"
+    ]
+   ]
+  },
+  "pen_line": {
+   "line": "nota ::b:: ask ::",
+   "coloured": "ask",
+   "hex": "#60a5fa"
+  },
+  "title_pen": {
+   "lines": [
+    "::b:: Arreglar el login",
+    "el botón no responde",
+    "____",
+    "Comprar pan"
+   ],
+   "row": 0,
+   "spans": [
+    [
+     0,
+     23,
+     "pad.title_bold"
+    ],
+    [
+     0,
+     6,
+     "pen.mark"
+    ],
+    [
+     6,
+     23,
+     "pen.blue"
+    ]
+   ],
+   "mark": [
+    0,
+    6
+   ],
+   "inner": [
+    6,
+    23
+   ],
+   "tone": "blue",
+   "hex": "#60a5fa",
+   "mark_hex": "#5b6675",
+   "titles": [
+    0,
+    3
+   ]
+  },
+  "nonascii": {
+   "lines": [
+    "Arreglar el botón",
+    "ver el botón https://x.example/a hoy",
+    "____",
+    "Confirmar el presupuesto",
+    "wait @maría",
+    "____",
+    "Revisar la señal",
+    "nota ::b:: arreglar el botón ::",
+    "____",
+    "Arreglar el botón https://x.example/b",
+    "sin fecha"
+   ],
+   "titles": [
+    0,
+    3,
+    6,
+    9
+   ],
+   "waits": [
+    4
+   ],
+   "urls": {
+    "1": [
+     [
+      13,
+      32
+     ]
+    ],
+    "9": [
+     [
+      18,
+      37
+     ]
+    ]
+   },
+   "spans": {
+    "0": [
+     [
+      0,
+      18,
+      "pad.title"
+     ]
+    ],
+    "1": [
+     [
+      14,
+      33,
+      "pad.url"
+     ]
+    ],
+    "3": [
+     [
+      0,
+      24,
+      "pad.title"
+     ]
+    ],
+    "4": [
+     [
+      0,
+      12,
+      "pad.wait"
+     ]
+    ],
+    "6": [
+     [
+      0,
+      17,
+      "pad.title"
+     ]
+    ],
+    "7": [
+     [
+      5,
+      11,
+      "pen.mark"
+     ],
+     [
+      11,
+      29,
+      "pen.blue"
+     ],
+     [
+      29,
+      32,
+      "pen.mark"
+     ]
+    ],
+    "9": [
+     [
+      0,
+      38,
+      "pad.title"
+     ]
+    ]
+   }
+  },
+  "pen_url": {
+   "lines": [
+    "Arreglar el login",
+    "nota ::b:: ver https://x.example/w ::"
+   ],
+   "row": 1,
+   "spans": [
+    [
+     15,
+     34,
+     "pad.url"
+    ],
+    [
+     5,
+     11,
+     "pen.mark"
+    ],
+    [
+     11,
+     34,
+     "pen.blue"
+    ],
+    [
+     34,
+     37,
+     "pen.mark"
+    ]
+   ],
+   "url": [
+    15,
+    34
+   ],
+   "pen": [
+    [
+     5,
+     11,
+     "pen.mark"
+    ],
+    [
+     11,
+     34,
+     "pen.blue"
+    ],
+    [
+     34,
+     37,
+     "pen.mark"
+    ]
+   ]
+  },
+  "pen_wait": {
+   "lines": [
+    "Confirmar el presupuesto",
+    "wait @maria ::b:: luego :: y espera"
+   ],
+   "row": 1,
+   "spans": [
+    [
+     0,
+     12,
+     "pad.wait"
+    ],
+    [
+     26,
+     35,
+     "pad.wait"
+    ],
+    [
+     12,
+     18,
+     "pen.mark"
+    ],
+    [
+     18,
+     23,
+     "pen.blue"
+    ],
+    [
+     23,
+     26,
+     "pen.mark"
+    ]
+   ],
+   "wait": [
+    [
+     0,
+     12,
+     "pad.wait"
+    ],
+    [
+     26,
+     35,
+     "pad.wait"
+    ]
+   ],
+   "pen": [
+    [
+     12,
+     18,
+     "pen.mark"
+    ],
+    [
+     18,
+     23,
+     "pen.blue"
+    ],
+    [
+     23,
+     26,
+     "pen.mark"
+    ]
+   ]
+  },
+  "long_nonascii": {
+   "lines": [
+    "Revisar la señal",
+    "Acción xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "row": 1,
+   "chars": 2001,
+   "bytes": 2002,
+   "spans": {
+    "0": [
+     [
+      0,
+      17,
+      "pad.title"
+     ]
+    ]
+   }
+  },
+  "cap_rows": {
+   "notes": 1000,
+   "lines": 2000,
+   "cap": 120,
+   "spanned": 60,
+   "first_unspanned": 120
+  },
+  "unencodable": {
+   "spans": {}
+  },
+  "url_cases": {
+   "twice": {
+    "line": "ver https://x.example/a y https://x.example/a",
+    "spans": [
+     [
+      4,
+      23
+     ],
+     [
+      26,
+      45
+     ]
+    ]
+   },
+   "inside": {
+    "line": "foohttps://x.example/a",
+    "spans": []
+   },
+   "paren": {
+    "line": "ver https://x.example/a(b) hoy",
+    "spans": [
+     [
+      4,
+      26
+     ]
+    ]
+   },
+   "comma": {
+    "line": "ver https://x.com, hoy",
+    "spans": [
+     [
+      4,
+      18
+     ]
+    ]
+   }
+  },
+  "wait_cases": {
+   "bare": null,
+   "space": "",
+   "colon": "",
+   "indented": "@maria",
+   "waiting": null,
+   "upper_colon": "pay"
+  },
+  "wait_pad": {
+   "lines": [
+    "nota uno",
+    "wait",
+    "____",
+    "nota dos",
+    "wait:"
+   ],
+   "titles": [
+    0,
+    3
+   ],
+   "waits": [
+    4
+   ],
+   "urls": {},
+   "spans": {
+    "0": [
+     [
+      0,
+      8,
+      "pad.title"
+     ]
+    ],
+    "3": [
+     [
+      0,
+      8,
+      "pad.title"
+     ]
+    ],
+    "4": [
+     [
+      0,
+      5,
+      "pad.wait"
+     ]
+    ]
+   }
+  }
+ }
+}

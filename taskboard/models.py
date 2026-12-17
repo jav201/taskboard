@@ -664,12 +664,31 @@ def _win_clipboard_set(text: str) -> bool:
         return False
 
 
+def _text_writers() -> tuple[tuple[str, ...], ...]:
+    """The platform's clipboard-write order as fixed argv tuples (R-E1-4,
+    LLR-5502.2–.5): ``pbcopy`` on macOS; ``wl-copy``, ``xclip`` then ``xsel`` in
+    a Wayland session; ``xclip`` then ``xsel`` otherwise. Windows writes through
+    the Win32 API and never asks for this list."""
+    import os
+    import sys
+    if sys.platform == "darwin":
+        return (("pbcopy",),)
+    if os.environ.get("WAYLAND_DISPLAY"):
+        return (("wl-copy",),
+                ("xclip", "-selection", "clipboard", "-i"),
+                ("xsel", "-b", "-i"))
+    return (("xclip", "-selection", "clipboard", "-i"),
+            ("xsel", "-b", "-i"))
+
+
 def stash_clipboard_text(text: str | None) -> bool:
     """Write `text` to the OS clipboard. The write-side twin of
     `grab_clipboard_text`: Windows writes the Win32 clipboard directly
-    (ctypes); macOS uses ``pbcopy``; Linux uses ``xclip``/``xsel -i``. Fixed
-    argv (never a shell). Returns True when something was handed over. Never
-    raises: a clipboard that cannot be opened must never break the app."""
+    (ctypes); elsewhere each writer of ``_text_writers()`` is tried in order and
+    the first to exit 0 wins, so a missing tool falls through to the next
+    (R-E1-4). Fixed argv (never a shell). Returns True when something was handed
+    over. Never raises: a clipboard that cannot be opened must never break the
+    app."""
     import sys
     try:
         if not text:
@@ -677,38 +696,59 @@ def stash_clipboard_text(text: str | None) -> bool:
         if sys.platform == "win32":
             return _win_clipboard_set(text)
         import subprocess
-        argv = (["pbcopy"] if sys.platform == "darwin"
-                else ["xclip", "-selection", "clipboard", "-i"])
-        res = subprocess.run(argv, input=text.encode("utf-8"), timeout=2,
-                             capture_output=True)
-        if res.returncode != 0 and sys.platform != "darwin":
-            res = subprocess.run(["xsel", "-b", "-i"], input=text.encode("utf-8"),
-                                 timeout=2, capture_output=True)
-        return res.returncode == 0
+        for argv in _text_writers():
+            try:
+                res = subprocess.run(list(argv), input=text.encode("utf-8"),
+                                     timeout=2, capture_output=True)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if res.returncode == 0:
+                return True
+        return False
     except Exception:
         return False
 
 
+def _text_readers() -> tuple[tuple[str, ...], ...]:
+    """The platform's clipboard-read order as fixed argv tuples (R-E1-3,
+    LLR-5501.2–.5): ``pbpaste`` on macOS; ``wl-paste --no-newline``, ``xclip``
+    then ``xsel`` in a Wayland session; ``xclip`` then ``xsel`` otherwise.
+    Windows reads through the Win32 API and never asks for this list."""
+    import os
+    import sys
+    if sys.platform == "darwin":
+        return (("pbpaste",),)
+    if os.environ.get("WAYLAND_DISPLAY"):
+        return (("wl-paste", "--no-newline"),
+                ("xclip", "-selection", "clipboard", "-o"),
+                ("xsel", "-b", "-o"))
+    return (("xclip", "-selection", "clipboard", "-o"),
+            ("xsel", "-b", "-o"))
+
+
 def grab_clipboard_text() -> str | None:
     """Return the OS clipboard's TEXT as a str, or None when it holds no text or
-    on any error. Windows reads the Win32 clipboard directly (ctypes); macOS uses
-    ``pbpaste``; Linux uses ``xclip``/``xsel``. Fixed argv (never a shell), so
-    clipboard contents can't inject a command. The result is control-stripped and
-    length-capped (``_clean_clipboard_text``). Never raises."""
+    on any error. Windows reads the Win32 clipboard directly (ctypes); elsewhere
+    each reader of ``_text_readers()`` is tried in order and the first to exit 0
+    with a non-empty answer wins, so a missing tool, a non-zero exit, a timeout
+    or an empty answer falls through to the next (R-E1-3, R-E1-24). Fixed argv
+    (never a shell), so clipboard contents can't inject a command. The result is
+    control-stripped and length-capped (``_clean_clipboard_text``). Never
+    raises."""
     import sys
     try:
         if sys.platform == "win32":
             return _clean_clipboard_text(_win_clipboard_text())
         import subprocess
-        for argv in (["pbpaste"],
-                     ["xclip", "-selection", "clipboard", "-o"],
-                     ["xsel", "-b", "-o"]):
+        for argv in _text_readers():
             try:
-                res = subprocess.run(argv, capture_output=True, timeout=2)
+                res = subprocess.run(list(argv), capture_output=True, timeout=2)
             except (OSError, subprocess.SubprocessError):
                 continue
             if res.returncode == 0:
-                return _clean_clipboard_text(res.stdout.decode("utf-8", "replace"))
+                text = _clean_clipboard_text(res.stdout.decode("utf-8", "replace"))
+                if text:
+                    return text
         return None
     except Exception:
         return None

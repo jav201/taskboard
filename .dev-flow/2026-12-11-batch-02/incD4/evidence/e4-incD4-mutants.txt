@@ -1,0 +1,342 @@
+mutant-run: incD4 (batch 2026-12-11-batch-02) — the E1 negative controls
+mutants: 39 (one per LLR-5531.1 .. LLR-5538.5, TC-5821 .. TC-5859)
+tree under test: /home/javierg/.hermes/cache/scratch/incD4-mutants/tree (scratch copy of /home/javierg/github/taskboard-wt/d4-mut)
+interpreter: /home/javierg/github/taskboard/.venv/bin/python   per-mutant timeout: 300 s
+HOME for every run: /home/javierg/.hermes/cache/scratch/incD4-mutants/home
+
+baseline (pristine tree, -k TC_58 tests/test_capture_recent.py): GREEN (exit 0)
+    ......................................................                   [100%]
+54 passed in 35.27s
+
+NC-5531.1 — start the block at `recent` with no rule [taskboard/app.py] target -k TC_5821
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5821_the_block_opens_with_a_forty_dash_rule[size0]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 52 deselected in 0.94s
+
+NC-5531.2 — draw `recent` in the bright tone [taskboard/app.py] target -k TC_5822
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5822_the_rule_and_recent_are_dim
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.92s
+
+NC-5531.3 — draw the block in the narrow layout too [taskboard/app.py] target -k TC_5823
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5823_no_block_in_the_narrow_layout[size0-False]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 52 deselected in 0.93s
+
+NC-5531.4 — draw the shipped `✓ dumped` line instead of the block [taskboard/app.py] target -k TC_5824
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5824_the_dumped_line_is_gone - A...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.91s
+
+NC-5531.5 — return after `no notes yet`, as the prototype's early return [taskboard/app.py] target -k TC_5825
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5825_the_block_over_an_empty_pad
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.92s
+
+NC-5532.1 — list the kept filings oldest first [taskboard/app.py] target -k TC_5826
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5826_five_filings_newest_first
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.92s
+
+NC-5532.2 — separate the row's parts with ` | ` [taskboard/app.py] target -k TC_5827
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5827_each_row_reads_tick_title_project_age
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.90s
+
+NC-5532.3 — leave the project's place empty for an unknown id [taskboard/app.py] target -k TC_5828
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5828_an_unknown_project_shows_its_text
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.90s
+
+NC-5532.4 — show the bad stamp with the age `?` [taskboard/app.py] target -k TC_5829
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5829_a_bad_stamp_is_left_out - A...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.90s
+
+NC-5532.5 — keep the 8-day filing (no age window) [taskboard/app.py] target -k TC_5830
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5830_a_stamp_past_seven_days_is_left_out
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.89s
+
+NC-5532.6 — draw every project name in the ink tone [taskboard/app.py] target -k TC_5831
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5831_the_projects_name_in_its_colour
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.92s
+
+NC-5533.1 — write `0 min` under a minute [taskboard/app.py] target -k TC_5832
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5832_under_a_minute_is_just_now[now_30s]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.29s
+
+NC-5533.2 — round the minutes down [taskboard/app.py] target -k TC_5833
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5833_minutes_round_to_the_nearest[ninety_s_90s]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 1 passed, 49 deselected in 0.28s
+
+NC-5533.3 — round the hours down [taskboard/app.py] target -k TC_5834
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5834_hours_round_to_the_nearest[fiftynine_half_3570s]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 50 deselected in 0.29s
+
+NC-5533.4 — always write `N days` [taskboard/app.py] target -k TC_5835
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5835_days_one_and_many[one_day_86400s]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 50 deselected in 0.29s
+
+NC-5533.5 — write `-1 min` for a future stamp [taskboard/app.py] target -k TC_5836
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5836_a_future_stamp_is_just_now[future_30s]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.29s
+
+NC-5534.1 — draw the heading over an empty store [taskboard/app.py] target -k TC_5837
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5837_no_store_no_block - Asserti...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.89s
+
+NC-5534.2 — decide on the unpruned store's list [taskboard/app.py] target -k TC_5838
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5838_every_stamp_too_old_no_block[False]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 52 deselected in 0.90s
+
+NC-5535.1 — open the list at its first row (the newest added task) [taskboard/app.py] target -k TC_5839
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5839_alt_r_opens_the_list_on_the_filings_task
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 1.29s
+
+NC-5535.2 — leave `CAPTURE_KEYS` without `alt+r` [taskboard/app.py] target -k TC_5840
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5840_the_key_row_names_alt_r[size0]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.90s
+
+NC-5535.3 — do nothing when the store holds no kept filing [taskboard/app.py] target -k TC_5841
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5841_no_filing_opens_the_list_at_its_first_row
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 1.24s
+
+NC-5535.4 — raise when the filing's task is not a list row [taskboard/app.py] target -k TC_5842
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5842_a_task_gone_from_the_list_opens_at_its_first_row[archive]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 52 deselected in 2.19s
+
+NC-5536.1 — leave the first line in the ink tone and unbold [taskboard/app.py] target -k TC_5843
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5843_the_first_line_is_bold_and_takes_its_tone
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.90s
+
+NC-5536.2 — draw the wait line in the ink tone [taskboard/app.py] target -k TC_5844
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5844_the_wait_line_is_soon - Ass...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.94s
+
+NC-5536.3 — draw the URL without its underline [taskboard/app.py] target -k TC_5845
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5845_a_url_is_underlined - Asser...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.92s
+
+NC-5536.4 — put a pad span on the divider row [taskboard/app.py] target -k TC_5846
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5846_the_divider_is_the_dim_rule
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.29s
+
+NC-5536.5 — apply the URL underline to the first line too [taskboard/app.py] target -k TC_5847
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5847_the_first_line_wins - Asser...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.89s
+
+NC-5536.6 — let the pad's row replace the pen's list [taskboard/app.py] target -k TC_5848
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5848_the_pen_colours_are_kept - ...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 1.49s
+
+NC-5536.7 — highlight a row past the 120-row cap [taskboard/app.py] target -k TC_5849
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5849_a_long_line_has_no_pad_span
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.31s
+
+NC-5536.8 — drop the unencodable-text guard `InkArea._build_highlight_map` keeps [taskboard/modals.py] target -k TC_5850
+    .                                                                        [100%]
+    1 passed, 53 deselected in 1.11s
+
+NC-5537.1 — draw the task destination's title in the ink tone [taskboard/app.py] target -k TC_5851
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5851_the_destination_is_in_its_project_colour
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.96s
+
+NC-5537.2 — keep the `why` words in the mut tone [taskboard/app.py] target -k TC_5852
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5852_the_why_words_are_dim - Ass...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.91s
+
+NC-5537.3 — draw `→ + new project` where the loose line goes [taskboard/app.py] target -k TC_5853
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5853_a_loose_note_reads_loose_stays_here
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.90s
+
+NC-5537.4 — draw the loose line as well as the waiting note's lines [taskboard/app.py] target -k TC_5854
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5854_a_waiting_note_shows_no_loose_line
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.91s
+
+NC-5538.1 — keep `suggestions read every board` in the header [taskboard/app.py] target -k TC_5855
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5855_the_header_reads_the_four_counts
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.29s
+
+NC-5538.2 — draw `<W> waiting` in the mut tone [taskboard/app.py] target -k TC_5856
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5856_each_count_in_its_tone - As...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.28s
+
+NC-5538.3 — count the notes once, at mount [taskboard/app.py] target -k TC_5857
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5857_the_counts_follow_the_pad
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 1.86s
+
+NC-5538.4 — drop the unreadable-board suffix [taskboard/app.py] target -k TC_5858
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5858_the_unread_board_suffix[1]
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 52 deselected in 0.29s
+
+NC-5538.5 — count any hit as to file (the prototype's rule) [taskboard/app.py] target -k TC_5859
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5859_the_three_states_sum_to_the_notes
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 53 deselected in 0.29s
+
+control    file                TC       verdict
+----------------------------------------------------------------
+NC-5531.1  taskboard/app.py    TC_5821  KILLED (exit 1)
+NC-5531.2  taskboard/app.py    TC_5822  KILLED (exit 1)
+NC-5531.3  taskboard/app.py    TC_5823  KILLED (exit 1)
+NC-5531.4  taskboard/app.py    TC_5824  KILLED (exit 1)
+NC-5531.5  taskboard/app.py    TC_5825  KILLED (exit 1)
+NC-5532.1  taskboard/app.py    TC_5826  KILLED (exit 1)
+NC-5532.2  taskboard/app.py    TC_5827  KILLED (exit 1)
+NC-5532.3  taskboard/app.py    TC_5828  KILLED (exit 1)
+NC-5532.4  taskboard/app.py    TC_5829  KILLED (exit 1)
+NC-5532.5  taskboard/app.py    TC_5830  KILLED (exit 1)
+NC-5532.6  taskboard/app.py    TC_5831  KILLED (exit 1)
+NC-5533.1  taskboard/app.py    TC_5832  KILLED (exit 1)
+NC-5533.2  taskboard/app.py    TC_5833  KILLED (exit 1)
+NC-5533.3  taskboard/app.py    TC_5834  KILLED (exit 1)
+NC-5533.4  taskboard/app.py    TC_5835  KILLED (exit 1)
+NC-5533.5  taskboard/app.py    TC_5836  KILLED (exit 1)
+NC-5534.1  taskboard/app.py    TC_5837  KILLED (exit 1)
+NC-5534.2  taskboard/app.py    TC_5838  KILLED (exit 1)
+NC-5535.1  taskboard/app.py    TC_5839  KILLED (exit 1)
+NC-5535.2  taskboard/app.py    TC_5840  KILLED (exit 1)
+NC-5535.3  taskboard/app.py    TC_5841  KILLED (exit 1)
+NC-5535.4  taskboard/app.py    TC_5842  KILLED (exit 1)
+NC-5536.1  taskboard/app.py    TC_5843  KILLED (exit 1)
+NC-5536.2  taskboard/app.py    TC_5844  KILLED (exit 1)
+NC-5536.3  taskboard/app.py    TC_5845  KILLED (exit 1)
+NC-5536.4  taskboard/app.py    TC_5846  KILLED (exit 1)
+NC-5536.5  taskboard/app.py    TC_5847  KILLED (exit 1)
+NC-5536.6  taskboard/app.py    TC_5848  KILLED (exit 1)
+NC-5536.7  taskboard/app.py    TC_5849  KILLED (exit 1)
+NC-5536.8  taskboard/modals.py TC_5850  SURVIVED (exit 0)
+NC-5537.1  taskboard/app.py    TC_5851  KILLED (exit 1)
+NC-5537.2  taskboard/app.py    TC_5852  KILLED (exit 1)
+NC-5537.3  taskboard/app.py    TC_5853  KILLED (exit 1)
+NC-5537.4  taskboard/app.py    TC_5854  KILLED (exit 1)
+NC-5538.1  taskboard/app.py    TC_5855  KILLED (exit 1)
+NC-5538.2  taskboard/app.py    TC_5856  KILLED (exit 1)
+NC-5538.3  taskboard/app.py    TC_5857  KILLED (exit 1)
+NC-5538.4  taskboard/app.py    TC_5858  KILLED (exit 1)
+NC-5538.5  taskboard/app.py    TC_5859  KILLED (exit 1)
+
+totals: KILLED 38 / SURVIVED 1 / TIMEOUT 0 / ANCHOR-MISSING 0  (of 39)
+  SURVIVED NC-5536.8 [taskboard/modals.py] target TC_5850 — a finding
+
+second pass — an NC whose designated TC cannot see the fault, run also against the AT that drives the code
+
+NC-5536.8 [taskboard/modals.py] AT_5534 (tests/test_capture_recent_app.py): SURVIVED (exit 0)
+    .                                                                        [100%]
+    1 passed, 5 deselected in 3.88s
+
+
+survivor probe — the fault on the input its designated test does not supply (scratch-only test file, never the worktree)
+
+pristine tree, probe: GREEN (no fault present) (exit 0)
+    PROBE highlights {}
+    PROBE typed y reached the pad: True
+    .
+    1 passed in 1.04s
+
+NC-5536.8 applied to taskboard/modals.py, probe: KILLED by the probe (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_zz_nc5536_8_probe.py::test_probe_ink_plus_surrogate - Unico...
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed in 2.40s
+
+== ruled re-run (conductor, Opus 5.5): NC-5536.8 survived because TC-5850's pad held no pen colour, so the guard had nothing to blank. TC-5850b puts !!red!! on the unencodable pad. Same mutant, scratch copy:
+mutant-run: incD4 (batch 2026-12-11-batch-02) — the E1 negative controls
+mutants: 1 (one per LLR-5531.1 .. LLR-5538.5, TC-5821 .. TC-5859)
+tree under test: /tmp/claude-1000/s/237172654234/scratchpad/d4-rerun/tree (scratch copy of /home/javierg/github/taskboard)
+interpreter: /home/javierg/github/taskboard/.venv/bin/python   per-mutant timeout: 300 s
+HOME for every run: /tmp/claude-1000/s/237172654234/scratchpad/d4-rerun/home
+
+baseline (pristine tree, -k TC_58 tests/test_capture_recent.py): GREEN (exit 0)
+    ........................................................                 [100%]
+56 passed in 36.98s
+
+NC-5536.8 — drop the unencodable-text guard `InkArea._build_highlight_map` keeps [taskboard/modals.py] target -k TC_5850b
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_recent.py::test_TC_5850b_an_unencodable_pad_with_a_pen_keeps_working
+    !!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+    1 failed, 55 deselected in 1.79s
+
+control    file                TC       verdict
+----------------------------------------------------------------
+NC-5536.8  taskboard/modals.py TC_5850b KILLED (exit 1)
+
+totals: KILLED 1 / SURVIVED 0 / TIMEOUT 0 / ANCHOR-MISSING 0  (of 1)
+
+second pass — an NC whose designated TC cannot see the fault, run also against the AT that drives the code
+
+
+survivor probe — the fault on the input its designated test does not supply (scratch-only test file, never the worktree)
+
+pristine tree, probe: GREEN (no fault present) (exit 0)
+    PROBE highlights {}
+    PROBE typed y reached the pad: True
+    .
+    1 passed in 1.05s
+verdict after the ruling: KILLED. Battery: 39/39.

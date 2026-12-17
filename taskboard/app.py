@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 from typing import NamedTuple
 
+from rich.style import Style
 from rich.text import Text
 from textual import events
 from textual.app import App, ComposeResult
@@ -26,10 +27,12 @@ from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
 from .marks import MARKS_NAME, Directory as MarksDirectory
-from .inbox import (INBOX_NAME, DumpTarget, Inbox, attach_images, dump_note, entry_for,
+from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
+                    append_note, attach_images, dump_note, entry_for,
                     is_divider, note_at, note_count, note_parts, note_task, prune_dumped,
-                    undo_dump, with_note, without_note)
-from .suggest import bars, corpus, options, suggest
+                    undo_append, undo_dump, url_spans, wait_key, wait_of, wait_since_label,
+                    wait_target, with_note, without_note)
+from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task,
                      archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
@@ -40,13 +43,14 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar)
-from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, LinkPicker, CommandPalette, ConfirmModal,
+from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
                      TaskDetails, TaskModal,
                      TeamIdentityPicker,
-                     TemplateEditor, TemplatePicker, TextPrompt)
+                     TemplateEditor, TemplatePicker, TextPrompt,
+                     _byte_offsets, ink_highlights)
 from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
 from .ribbon import Ribbon
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
@@ -1023,11 +1027,12 @@ class AddedList(Screen[None]):
     #al-keys { dock: bottom; height: 1; padding: 0 1; background: #0b0f17; }
     """
 
-    def __init__(self) -> None:
+    def __init__(self, target: tuple[str, str] | None = None) -> None:
         super().__init__()
         self.sel = 0                       # the cursor indexes _ordered() (LLR-4304.6)
         self.newest = True                 # opens newest first (LLR-4304.6)
         self.show_archived = False         # a constant start, never app.show_archived (LLR-4306.2)
+        self.target = target               # incD4: `alt+r`'s (board path, task id), or None
         self.lanes: list = []              # the snapshot, filled once by compose
         self.ids: list = []                # each lane's registry id (None: the unlisted board)
         self.rows: list = []               # added_rows(lanes): archived rows included
@@ -1039,8 +1044,22 @@ class AddedList(Screen[None]):
         self.today = date.today()          # a snapshot: read once, as the boards are
         self.rows = added_rows(self.lanes)
         self.first = first_created(self.rows)   # the unfiltered rows, archived included
+        self._place_on_target()
         yield Static(id="al-body")
         yield Static(id="al-keys")
+
+    def _place_on_target(self) -> None:
+        """Place the cursor on `alt+r`'s task (incD4, LLR-5535.1/.4): the row
+        whose `(board path, task id)` is the target; a target the list does not
+        hold (archived, deleted, or on a board it could not read) leaves the
+        cursor on row 0 (R-E1-41)."""
+        if self.target is None:
+            return
+        want = (str(self.target[0]), str(self.target[1]))
+        for i, row in enumerate(self._ordered()):
+            if (str(row.board.path), str(row.task.id)) == want:
+                self.sel = i
+                return
 
     def on_mount(self) -> None:
         self._paint()
@@ -1347,9 +1366,11 @@ class MarksManager(Screen[None]):
 GHOST = ("first line → the task's title\nnext lines → its notes\n"
          + "─" * 24 + "\n____ ↵ starts the next note")
 
-# The pad's key row (Inc K, LLR-4401.10): every key works, and its word goes
-# before a key does when the row is tight (keymap law).
-CAPTURE_KEYS = [("alt+d", "dump"), ("alt+o", "other"), ("alt+n", "new project"),
+# The pad's key row (Inc K, LLR-4401.10; incD4 LLR-5535.2): every key works,
+# and its word goes before a key does when the row is tight (keymap law).
+# `alt+r recent` sits between `alt+o other` and `alt+n new project`.
+CAPTURE_KEYS = [("alt+d", "dump"), ("alt+o", "other"), ("alt+r", "recent"),
+                ("alt+n", "new project"),
                 ("alt+a", "review"), ("alt+i", "image"), ("alt+u", "undo"),
                 ("ctrl+v", "paste"), ("ctrl+c", "copy"), ("esc", "close")]
 
@@ -1359,12 +1380,16 @@ NEW_KEY = "+ new project"
 
 
 class RailNote(NamedTuple):
-    """One note as the rail paints it (Inc K): no flag field (ARCH-4)."""
+    """One note as the rail paints it (Inc K): no flag field (ARCH-4). A
+    waiting note's `wait` carries `<who>` and `wait_since_label`'s label,
+    defaulted so the shipped callers keep (incD3, I-D3-1)."""
     title: str
     images: int
     options: list | None
     chosen: object | None
     hits: list
+    links: int
+    wait: tuple[str, str] | None = None
 
 
 class ReviewRow(NamedTuple):
@@ -1374,33 +1399,145 @@ class ReviewRow(NamedTuple):
     checked: bool
 
 
+def option_key(opt) -> object:
+    """The one option identity (incD4, I-D2-2, E3-incD4-19): `(board path,
+    project id, task id)` for a task hit, `(board path, project id)` for a
+    project hit, or `NEW_KEY` for `+ new project` — never an index. `head_counts`
+    and `CaptureView._key` read the same sentinel, so no second `chosen is None`
+    test exists."""
+    if opt is None:
+        return NEW_KEY
+    doc = opt.doc
+    if getattr(doc, "task_id", ""):
+        return (str(doc.board_path), doc.project_id, doc.task_id)
+    return (str(doc.board_path), doc.project_id)
+
+
+def age_label(at: str, now: datetime) -> str:
+    """A filing's age (incD4, HLR-5533, LLR-5533.1–.5): under 60 s `just now`;
+    else `N min` with `round(secs / 60)` while under 60 min; else `N h` with
+    `round(secs / 3600)` while under 24 h; else `1 day` / `N days` with
+    `round(secs / 86400)` (Python's round, half to even). A stamp later than
+    `now` is `just now`."""
+    then = datetime.fromisoformat(at)
+    secs = (now - then).total_seconds()
+    if secs < 60:
+        return "just now"
+    mins = round(secs / 60)
+    if mins < 60:
+        return f"{mins} min"
+    hours = round(secs / 3600)
+    if hours < 24:
+        return f"{hours} h"
+    days = round(secs / 86400)
+    return f"{days} day" if days == 1 else f"{days} days"
+
+
+def _one_line(value: object) -> str:
+    """A record's title or project cut at its first newline and to the rail's 48
+    characters before any `Text` is built (incD4, LLR-5532.2, E3-incD4-11): a
+    hostile 2 MB title with newlines adds no line and costs no layout."""
+    if not isinstance(value, str):
+        value = str(value)
+    return value.split("\n", 1)[0].split("\r", 1)[0][:48]
+
+
+def recent_rows(entries, projects, now: datetime) -> list[dict]:
+    """The `recent` block's rows (incD4, HLR-5532, HLR-5534, R-E1-45): the
+    store's `dumped` list pruned (`prune_dumped`) and read in reverse, so newest
+    first, at most five. A dump's or an append's record (I-D2-1: an append's
+    `title` is the target task's, its `project` the project's name or
+    `no project`); the title and the project name actually drawn cut at their
+    first newline and to the rail's 48 characters before the row is built
+    (E3-incD4-11); the stored project text is looked up whole (R-E5-7). `projects` maps
+    a project id to `(name, colour)`; an id no board holds and an append's
+    project name fall back to the text the record stored, in violet (R-E1-40).
+    No kept filing gives no rows."""
+    by_name = {name: colour for name, colour in projects.values()}
+    out: list[dict] = []
+    for e in reversed(prune_dumped(entries, now)):
+        raw = e.get("project", "")
+        pid = raw if isinstance(raw, str) else _one_line(raw)   # R-E5-7: looked up whole
+        if pid in projects:
+            name, colour = projects[pid]
+        elif pid in by_name:
+            name, colour = pid, by_name[pid]
+        else:
+            name, colour = pid, "violet"
+        out.append({"title": _one_line(e.get("title", "")), "project": _one_line(name),
+                    "colour": colour, "age": age_label(e["at"], now)})
+        if len(out) == 5:
+            break
+    return out
+
+
 def hit_text(hit, width=None) -> Text:
-    """A project option as Rich `Text` pieces — never markup (Inc K,
-    LLR-4403.16, LLR-4409.4): the project name in its hue, the board name in
-    the board's hue, then the confidence cue. `None` is `+ new project`."""
+    """A choice's text as Rich `Text` pieces — never markup (Inc K,
+    LLR-4403.16, LLR-4409.4; incD2 R-E1-26, R-E1-27; incD4 LLR-5537.1): `None`
+    is `+ new project`; a project is the project name in its hue, ` · `, the
+    board name in the board's hue, then the confidence cue; a task is `add to: `
+    in the cue's hue, the task's title, ` · `, its project's name (`no project`
+    when it belongs to none), then the cue — the title and the project name in
+    the project's hue, so the destination is coloured where its text is drawn
+    (E3-incD4-4). A task row draws no board chip. Truncated to `width`."""
     t = Text(no_wrap=True)
     if hit is None:
         t.append("+ new project", f"b {HEX['amber']}")
     else:
-        t.append(hit.doc.project_name, f"b {HEX.get(hit.doc.project_colour, HEX['sky'])}")
-        t.append(" · ", HEX["dim"])
-        t.append(hit.doc.board_name, board_hex(hit.doc.board_colour))
-        t.append(" " + bars(hit.score), HEX["accent"] if hit.score >= 0.16 else HEX["amber"])
+        doc = hit.doc
+        cue = HEX["accent"] if hit.score >= 0.16 else HEX["amber"]
+        if getattr(doc, "kind", "project") == "task":
+            colour = HEX.get(doc.project_colour, HEX["sky"])
+            t.append("add to: ", cue)
+            t.append(doc.task_title, f"b {colour}")
+            t.append(" · ", HEX["dim"])
+            t.append(doc.project_name or "no project", colour)
+            t.append(" " + bars(hit.score), cue)
+        else:
+            t.append(doc.project_name, f"b {HEX.get(doc.project_colour, HEX['sky'])}")
+            t.append(" · ", HEX["dim"])
+            t.append(doc.board_name, board_hex(doc.board_colour))
+            t.append(" " + bars(hit.score), cue)
     if width is not None:
         t.truncate(width, overflow="ellipsis")
     return t
 
 
-def capture_head(count: int, unread: int, width: int) -> Text:
-    """The capture view's head row (Inc K, LLR-4401.9, LLR-4403.20)."""
+def capture_head(notes: int, to_file: int, waiting: int, loose: int, unread: int,
+                 width: int) -> Text:
+    """The capture view's head row (incD4, HLR-5538, LLR-5538.1/.2/.4; supersedes
+    LLR-4401.9 via R-E1-46): `CAPTURE` in accent, then the four counts —
+    `  <N> note[s]` mut, ` · <A> to file` accent, ` · <W> waiting` soon,
+    ` · <L> loose` dim — and the shipped ` · <U> board[s] not read` in amber
+    after them, so LLR-4403.20 keeps holding (R-E1-44). Truncated to `width`."""
     t = Text(no_wrap=True)
     t.append("CAPTURE", f"b {HEX['accent']}")
-    t.append(f"  {count} note{'' if count == 1 else 's'} · suggestions read every board",
-             HEX["mut"])
+    t.append(f"  {notes} note{'' if notes == 1 else 's'}", HEX["mut"])
+    t.append(" · ", HEX["dim"])
+    t.append(f"{to_file} to file", HEX["accent"])
+    t.append(" · ", HEX["dim"])
+    t.append(f"{waiting} waiting", HEX["soon"])
+    t.append(" · ", HEX["dim"])
+    t.append(f"{loose} loose", HEX["dim"])
     if unread > 0:
         t.append(f" · {unread} board{'' if unread == 1 else 's'} not read", HEX["amber"])
     t.truncate(width, overflow="ellipsis")
     return t
+
+
+def head_counts(rail_notes) -> tuple[int, int, int, int]:
+    """The header's four counts (incD4, HLR-5538, LLR-5538.3/.5, I-D4-1): one
+    note per `note_count` counts, the started one included (`_paint` hands it
+    with no title). A note waits when its `wait` is set; otherwise it is
+    `to file` when its chosen destination is a project or a task
+    (`option_key(chosen) != NEW_KEY`, one identity, E3-incD4-19) and `loose`
+    when it is `+ new project`. The three state counts always sum to the note
+    count (R-E3-10, R-E1-43)."""
+    notes = len(rail_notes)
+    waiting = sum(1 for n in rail_notes if n.wait is not None)
+    to_file = sum(1 for n in rail_notes
+                  if n.wait is None and option_key(n.chosen) != NEW_KEY)
+    return notes, to_file, waiting, notes - to_file - waiting
 
 
 def capture_hint() -> Text:
@@ -1422,18 +1559,48 @@ def capture_hint() -> Text:
     return t
 
 
-def rail_rows(notes, cur, width, wide, dumped) -> Text:
+def _recent_block(rows, width) -> Text:
+    """The `recent` block (incD4, HLR-5531, LLR-5531.1/.2/.4, LLR-5532.2/.6):
+    a forty-`─` dim rule, the word `recent`, then one row per filing —
+    `✓ <title> · <project> · <age>` with the `✓` bold `done`, the title `ink`,
+    each ` · ` dim, the project in its colour and the age `mut`, cut to `width`
+    ending with `…` when longer (E3-incD4-13). It takes the place of the shipped
+    `✓ dumped` line (R-E1-16, R-E1-46)."""
+    out = Text()
+    out.append("─" * min(40, max(width, 0)), HEX["dim"])
+    out.append("\n")
+    out.append("recent", f"b {HEX['dim']}")
+    for row in rows:
+        out.append("\n")
+        r = Text(no_wrap=True)
+        r.append("✓ ", f"b {HEX['done']}")
+        r.append(row["title"], HEX["ink"])
+        r.append(" · ", HEX["dim"])
+        r.append(row["project"], HEX.get(row.get("colour", ""), HEX["violet"]))
+        r.append(" · ", HEX["dim"])
+        r.append(row["age"], HEX["mut"])
+        r.truncate(width, overflow="ellipsis")
+        out.append_text(r)
+    return out
+
+
+def rail_rows(notes, cur, width, wide, recent) -> Text:
     """The suggestion rail as Rich `Text` rows (Inc K, LLR-4401.8, LLR-4403.15,
-    LLR-4405.13, LLR-4408.9, LLR-4409.4): one title / `→` / reason block per
-    note (only the cursor's note when narrow), the `or` line on the cursor's
-    note, a spacer per note when wide, and the `✓ dumped` line last."""
+    LLR-4408.9, LLR-4409.4, LLR-5505.1–.3; incD3 R-E1-13, R-E1-37; incD4
+    R-E1-16, R-E1-18, LLR-5531.1–.5, LLR-5532.2/.6, LLR-5537.2–.4): one
+    title / `→` / reason block per note (only the cursor's note when narrow), the
+    note's link count between its title and its image count, the `or` line on
+    the cursor's note, a spacer per note when wide, incD3's `⧗`/`then →` waiting
+    lines, a loose note's dim `· loose — stays here`, the `why` words dim, and —
+    wide only, in place of the shipped `✓ dumped` line — the `recent` block when
+    it holds a row."""
+    rows_recent = recent if isinstance(recent, list) else []
     out = Text()
     if not notes:
         out.append("no notes yet", HEX["dim"])
-        if wide and dumped > 0:
+        if wide and rows_recent:
             out.append("\n")
-            out.append(f"✓ dumped {dumped}", f"b {HEX['done']}")
-            out.append("  ·  alt+u undo  ·  kept 7 days", HEX["dim"])
+            out.append_text(_recent_block(rows_recent, width))
         return out
     if not wide and cur is None:
         out.append("no note under the cursor", HEX["dim"])
@@ -1444,35 +1611,73 @@ def rail_rows(notes, cur, width, wide, dumped) -> Text:
         r = Text(no_wrap=True)
         r.append(p, HEX["accent"] if is_cur else None)
         r.append(f"{k} ", f"b {HEX['accent']}" if is_cur else HEX["dim"])
-        r.append(note.title, f"b {HEX['ink']}" if is_cur else HEX["hd"])
+        title = Text(note.title, f"b {HEX['ink']}" if is_cur else HEX["hd"], no_wrap=True)
+        counts = Text(no_wrap=True)
+        if note.links:
+            if note.links == 1:
+                counts.append("  ↗ 1 link", HEX["amber"])
+            elif note.links <= 99:
+                counts.append(f"  ↗ {note.links} links", HEX["amber"])
+            else:
+                counts.append("  ↗ 99+ links", HEX["amber"])
         if note.images:
-            r.append(f"  ▣ {note.images}", HEX["amber"])
+            counts.append(f"  ▣ {note.images}", HEX["amber"])
+        room = width - r.cell_len - counts.cell_len
+        if counts and title.cell_len > room >= 4:   # R-BE-5: the counts stay whole
+            title.truncate(room, overflow="ellipsis")
+        r.append_text(title)
+        r.append_text(counts)
         r.truncate(width, overflow="ellipsis")
         out.append_text(r)
         out.append("\n")
         if note.options is None:
             return
-        r = Text(no_wrap=True)
-        r.append(p, HEX["accent"] if is_cur else None)
-        r.append("  → ", HEX["accent"])
-        r.append_text(hit_text(note.chosen))
-        r.truncate(width, overflow="ellipsis")
-        out.append_text(r)
-        out.append("\n")
-        r = Text(no_wrap=True)
-        r.append(p, HEX["accent"] if is_cur else None)
-        if note.chosen is not None:
-            r.append("    why ", HEX["dim"])
-            r.append(" · ".join(note.chosen.why[:3]), HEX["mut"])
-        elif note.hits:
-            r.append("    weak: ", HEX["dim"])
-            r.append(" · ".join(note.hits[0].why[:2]), HEX["mut"])
-            r.append(f" ({note.hits[0].doc.project_name})", HEX["mut"])
+        if note.wait is not None:
+            # a waiting note: the `⧗ …` line where its destination would be, in
+            # the `soon` tone, and the dim `then → …` line where its `why` line
+            # would be; no destination row (R-E1-13, R-E1-37, LLR-5523.1–.3,
+            # LLR-5523.5, LLR-5523.6).
+            who, label = note.wait
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            r.append("  ", HEX["soon"])
+            r.append(f"⧗ waiting on {who} · {label}", HEX["soon"])
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
+            r = Text(no_wrap=True)
+            r.append(p, HEX["dim"])
+            r.append("  then → ", HEX["dim"])
+            dest = hit_text(note.chosen)
+            dest.stylize(HEX["dim"])
+            r.append_text(dest)
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
+        elif option_key(note.chosen) == NEW_KEY:
+            # a loose note: its destination and `why` lines give way to the dim
+            # `· loose — stays here` (R-E1-18, LLR-5537.3).
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            r.append("  · loose — stays here", HEX["dim"])
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
         else:
-            r.append("    no project shares a word", HEX["mut"])
-        r.truncate(width, overflow="ellipsis")
-        out.append_text(r)
-        out.append("\n")
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            r.append("  → ", HEX["accent"])
+            r.append_text(hit_text(note.chosen))
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
+            r = Text(no_wrap=True)
+            r.append(p, HEX["accent"] if is_cur else None)
+            r.append("    why ", HEX["dim"])
+            r.append(" · ".join(note.chosen.why[:3]), HEX["dim"])
+            r.truncate(width, overflow="ellipsis")
+            out.append_text(r)
+            out.append("\n")
         others = [o for o in note.options if o is not note.chosen]
         if is_cur and others:
             r = Text(no_wrap=True)
@@ -1493,9 +1698,8 @@ def rail_rows(notes, cur, width, wide, dumped) -> Text:
             emit(k, note, (k - 1) == cur)
     else:
         emit(cur + 1, notes[cur], True)
-    if wide and dumped > 0:
-        out.append(f"✓ dumped {dumped}", f"b {HEX['done']}")
-        out.append("  ·  alt+u undo  ·  kept 7 days", HEX["dim"])
+    if wide and rows_recent:
+        out.append_text(_recent_block(rows_recent, width))
     return out
 
 
@@ -1545,10 +1749,82 @@ def review_rows(rows, sel, width) -> Text:
     return out
 
 
+# The pad's highlight row cap (incD4, LLR-5536.7, E3-incD4-12): a row at or
+# below this index takes no pad span, so a very large pad costs nothing to paint.
+INK_MAX_ROWS = 120
+
+
+def _gaps(start: int, end: int, spans) -> list[tuple[int, int]]:
+    """The byte ranges of `[start, end)` that no pen span covers, in order
+    (incD4, R-E3-9): the wait tone colours only the cells a pen leaves."""
+    out: list[tuple[int, int]] = []
+    at = start
+    for a, b, _name in sorted(spans):
+        if b <= at:
+            continue
+        if a > at:
+            out.append((at, min(a, end)))
+        at = max(at, b)
+    if at < end:
+        out.append((at, end))
+    return out
+
+
+def pad_highlights(lines, pen=None) -> dict[int, list[tuple[int, int, str]]]:
+    """The pad's own span map, in Textual's UTF-8 byte offsets (incD4,
+    HLR-5536, LLR-5536.1–.8; R-E3-2: char spans are converted once, here).
+
+    Each note's first visible row (`note_parts` + `_title_row`, E3-incD4-10) is
+    `pad.title` over the row, or `pad.title_bold` (bold, no colour) when a pen
+    colour already lies on it, so the pen keeps its hue (R-E1-47). A wait line
+    (`wait_target`, I-D3-1) is `pad.wait` over the cells no pen colours
+    (R-E3-9). A URL (`url_spans`, I-D1-1) is `pad.url`, adding its underline to
+    whatever colour its cells have, a wait line's URL included. A first row that
+    is a wait line or holds a URL takes only its title span (LLR-5536.5). A
+    divider row, a row at or below `INK_MAX_ROWS`, a line over `INK_MAX_LINE`
+    and a text that cannot be UTF-8 encoded give no span. `pen` is the map the
+    caller already has; without it the one tokeniser runs once."""
+    text = "\n".join(lines)
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return {}
+    titles: set[int] = set()
+    for part in note_parts(text):
+        if not part.is_note:
+            continue
+        r = _title_row(lines[part.start:part.end + 1])
+        if r is not None:
+            titles.add(part.start + r)
+    if pen is None:
+        pen = ink_highlights(lines)
+    out: dict[int, list[tuple[int, int, str]]] = {}
+    for row, line in enumerate(lines):
+        if row >= INK_MAX_ROWS or len(line) > INK_MAX_LINE or is_divider(line):
+            continue
+        off = _byte_offsets(line)
+        end = off[-1]
+        spans: list[tuple[int, int, str]] = []
+        if row in titles:
+            spans.append((0, end, "pad.title_bold" if pen.get(row) else "pad.title"))
+        elif wait_target(line) is not None:
+            for a, b in _gaps(0, end, pen.get(row, [])):
+                if a != b:
+                    spans.append((a, b, "pad.wait"))
+        if row not in titles:
+            for a, b in url_spans(line):
+                spans.append((off[a], off[b], "pad.url"))
+        if spans:
+            out[row] = spans
+    return out
+
+
 class PadArea(InkArea):
-    """The capture pad (Inc K, LLR-4402.6, LLR-4409.1): `InkArea`'s live colour
-    stays; a divider line the cursor is not on renders as a full-width `─` rule
-    by the line render (never the highlight map, R1-5)."""
+    """The capture pad (Inc K, LLR-4402.6, LLR-4409.1; incD4 HLR-5536): the
+    live colour `InkArea` draws stays; a divider line the cursor is not on
+    renders as a full-width `─` rule by the line render (never the highlight
+    map, R1-5); the pad's own title/wait/URL spans are placed before the pen's
+    on each row (R-E3-9)."""
 
     DEFAULT_CSS = """
     PadArea { height: 1fr; border: tall #1b2431; background: #0b0f17; }
@@ -1556,8 +1832,29 @@ class PadArea(InkArea):
     """
 
     def __init__(self, text: str = "", id: str | None = None):
-        super().__init__(text, id=id)
+        super().__init__(text, id=id, extra_styles={
+            "pad.title": Style(color=HEX["bright"], bold=True),
+            "pad.title_bold": Style(bold=True),
+            "pad.wait": Style(color=HEX["soon"]),
+            "pad.url": Style(underline=True),
+        })
         self.placeholder = GHOST
+
+    def _build_highlight_map(self) -> None:
+        """`InkArea` fills the pen map (`ink_highlights`) first, then the pad's
+        spans (`pad_highlights`) are placed before the pen's on each row — the
+        pen's list is kept, never replaced — so a pen keeps its hue, the wait
+        tone colours only the cells it leaves, and a URL's underline and a
+        title's bold add (incD4, LLR-5536.5–.8, R-E3-9). A text that cannot be
+        encoded, or any failure, leaves the pen map (or none) and the pad
+        editable."""
+        super()._build_highlight_map()
+        try:
+            pen = {row: list(spans) for row, spans in self._highlights.items()}
+            for row, spans in pad_highlights(self.document.lines, pen).items():
+                self._highlights[row] = list(spans) + list(self._highlights.get(row, []))
+        except Exception:
+            pass
 
     def get_line(self, line_index: int) -> Text:
         """Draw a divider line the cursor is not on as a full-width rule
@@ -1584,12 +1881,14 @@ class CaptureView(Screen[None]):
                 Binding("ctrl+c", "copy_text", "", priority=True),
                 Binding("alt+d", "dump", "", priority=True),
                 Binding("alt+o", "other", "", priority=True),
+                Binding("alt+r", "recent", "", priority=True),
                 Binding("alt+n", "new", "", priority=True),
                 Binding("tab", "board", "", priority=True),
                 Binding("alt+a", "review", "", priority=True),
                 Binding("alt+i", "image", "", priority=True),
                 Binding("alt+u", "undo", "", priority=True),
-                Binding("alt+l", "divider", "", priority=True)]
+                Binding("alt+l", "divider", "", priority=True),
+                Binding("alt+w", "wait", "", priority=True)]
 
     DEFAULT_CSS = """
     CaptureView { background: #0d1117; }
@@ -1716,11 +2015,12 @@ class CaptureView(Screen[None]):
         self._hits = {}
 
     def _key(self, opt):
-        """An option's identity (Inc K, ARCH-2): (board path, project id), or
-        the new-project sentinel for None — never an index."""
-        if opt is None:
-            return NEW_KEY
-        return (str(opt.doc.board_path), opt.doc.project_id)
+        """An option's identity (Inc K, ARCH-2; incD2 R-E1-7; incD4
+        E3-incD4-19): `option_key`'s one identity — `(board path, project id,
+        task id)` for a task hit, `(board path, project id)` for a project hit,
+        or the new-project sentinel — never an index. The task id is what lets
+        two hits of one project be chosen one at a time."""
+        return option_key(opt)
 
     def options_for(self, text):
         """A note's options, its hits computed at most once per distinct text
@@ -1729,7 +2029,7 @@ class CaptureView(Screen[None]):
         hits = self._hits.get(text)
         if hits is None:
             nt = note_task(text)
-            hits = suggest(nt.title + "\n" + nt.notes, self.docs)
+            hits = suggest_all(nt.title + "\n" + nt.notes, self.docs)
             self._hits[text] = hits
         return options(hits)
 
@@ -1766,17 +2066,42 @@ class CaptureView(Screen[None]):
         cur = notes.index(at) if at is not None else None
         w = self.app.size.width
         wide = w >= 100
+        today = datetime.now().date()
         rail_notes = []
         for p in notes:
             opts = self.options_for(p.text)
             nt = note_task(p.text)
+            pair = wait_of(p.text)
+            wait = None
+            if pair is not None:
+                key = wait_key(p.text)
+                raw = self.app.inbox.wait_seen.get(key) if key is not None else None
+                try:
+                    first = date.fromisoformat(raw) if isinstance(raw, str) else today
+                except ValueError:
+                    first = today        # a hostile entry reads as seen today
+                wait = (pair[1], wait_since_label(first, today))
             rail_notes.append(RailNote(nt.title, len(nt.images), opts,
-                                       self.chosen(p.text), self._hits[p.text]))
-        dumped = len(prune_dumped(self.app.inbox.dumped, datetime.now()))
+                                       self.chosen(p.text), self._hits[p.text],
+                                       len(nt.urls), wait))
+        # R-E3-10: the started note (no title line) counts in the head, never in
+        # the rail; it has no chosen destination and so is loose.
+        head_notes = list(rail_notes)
+        if note_count(pad.text) > len(head_notes):
+            head_notes.append(RailNote("", 0, None, None, [], 0, None))
+        projects = {}
+        for lane in self.lanes:
+            board = lane[2]
+            if board is None:
+                continue
+            for project in board.projects:
+                if isinstance(project.id, str):     # R-E5-6: a hostile id never breaks the view
+                    projects[project.id] = (project.name, project.color)
+        recent = recent_rows(self.app.inbox.dumped, projects, datetime.now())
         self.query_one("#cap-head", Static).update(
-            capture_head(note_count(pad.text), self.unread, w - 2))
+            capture_head(*head_counts(head_notes), self.unread, w - 2))
         self.query_one("#cap-rail", Static).update(
-            rail_rows(rail_notes, cur, 48 if wide else max(1, w - 2), wide, dumped))
+            rail_rows(rail_notes, cur, 48 if wide else max(1, w - 2), wide, recent))
         keys = self.query_one("#cap-keys", Static)
         if self._field is None:
             keys.update(key_line(CAPTURE_KEYS, w - 2))
@@ -1924,6 +2249,32 @@ class CaptureView(Screen[None]):
             pad.insert("\n____\n", (row, len(line)))
             pad.move_cursor((row + 2, 0))
 
+    def action_wait(self) -> None:
+        """`alt+w` (incD3, HLR-5522, R-E1-12, LLR-5522.1–.4): the cursor's note
+        gains a `wait ` line after its last non-blank line and the cursor lands
+        after it; a note that already waits is refused, and no note under the
+        cursor keeps the shipped refusal. The name field keeps the key inert."""
+        if self._field is not None:
+            return
+        pad = self._pad()
+        part = note_at(pad.text, pad.cursor_location[0])
+        if part is None:
+            self.notify("No note under the cursor.", title="Capture", severity="warning",
+                        timeout=10, markup=False)
+            return
+        if wait_of(part.text) is not None:
+            self.notify("This note already waits.", title="Capture", severity="warning",
+                        timeout=10, markup=False)
+            return
+        j = part.end
+        while j >= part.start and pad.document.get_line(j).strip() == "":
+            j -= 1
+        if j < part.start:
+            j = part.end
+        line = pad.document.get_line(j)
+        pad.insert("\nwait ", (j, len(line)))
+        pad.move_cursor((j + 1, 5))
+
     def action_dump(self) -> None:
         """`alt+d` (Inc K, LLR-4404.18/28/30): dump the cursor's note."""
         if self._field is not None:
@@ -1938,7 +2289,9 @@ class CaptureView(Screen[None]):
 
     def dump_part(self, part, quiet=False, target=None, rebuild=True) -> bool:
         """The one dump path of `alt+d` and the review list's `d` (Inc K,
-        LLR-4404.29, LLR-4406.17): `target` is the review list's fixed option."""
+        LLR-4404.29, LLR-4406.17; incD2 R-E1-8, R-E1-32): `target` is the review
+        list's fixed option. A task option appends to that task (`_append`); a
+        project option or `+ new project` keeps the shipped path."""
         if note_task(part.text).title == "":
             self.notify("This note has no text line for a title.", title="Capture",
                         severity="warning", timeout=10, markup=False)
@@ -1949,8 +2302,80 @@ class CaptureView(Screen[None]):
                 return False
             self._open_field(part)
             return False
+        if getattr(ch.doc, "task_id", ""):
+            return self._append(part, ch, quiet, rebuild)
         return self._dump(part, ch.doc.board_path, ch.doc.board_name, ch.doc.project_id,
                           None, quiet, ch.doc.project_name, rebuild)
+
+    def _append(self, part, hit, quiet, rebuild=True) -> bool:
+        """The app-side append (incD2, I-D2-1, R-E1-8, HLR-5513).
+
+        Calls `append_note` with the hit's board and task id; a refusal shows its
+        notice verbatim, the not-open arm worded here from the hit's title (the
+        task may be gone, so the hit is the only place its title survives,
+        E3-incD2-3). On success the note leaves the pad, the append's record goes
+        to the store, the toast counts the block's lines minus the separator and
+        the URLs added, and a missing pad image shows the dump's notice. The
+        `rebuild` flag is forwarded, so the review list rebuilds once
+        (E3-incD2-17)."""
+        app = self.app
+        doc = hit.doc
+        board_path = Path(doc.board_path)
+        target = DumpTarget(board_path, doc.board_name,
+                            live=(app.board if board_path.resolve()
+                                  == Path(app.board.path).resolve() else None))
+        if self._timer is not None:
+            self._timer.stop()
+            self._timer = None
+        out = append_note(target, doc.task_id, part.text, app.inbox.images_dir)
+        if not out.ok:
+            notice = out.notice
+            if notice is None:
+                notice = f"{doc.task_title} is no longer open — nothing filed."
+            self.notify(notice, title="Capture", severity="warning", timeout=15,
+                        markup=False)
+            return False
+        pad = self._pad()
+        new, row = without_note(pad.text, part)
+        entry = append_entry_for(out, part.text, doc.board_path, datetime.now())
+        wrote_store = True
+        try:
+            res = app.inbox.write_pad(strip_controls(new), record=entry)
+        except OSError as e:
+            wrote_store = False
+            self._replace_pad(pad, new, row=row, col=0)
+            if self._timer is not None:
+                self._timer.stop()
+            self._timer = self.set_timer(1.0, self._idle)
+            self.notify(f"{out.title} · {doc.board_name} got the note, but inbox.json "
+                        f"could not be saved: {e} — it is retried at the next save.",
+                        title="Capture", severity="warning", timeout=30, markup=False)
+        else:
+            self._saved = res.pad
+            if res.pad != pad.text:
+                self._replace_pad(pad, res.pad, row=row, col=0)
+            if res.union:
+                self.notify("inbox.json changed in another window: its notes were merged "
+                            "into the pad.", title="Capture", severity="warning",
+                            timeout=15, markup=False)
+        if not quiet and wrote_store:
+            lines = len(out.block.split("\n")) - 1
+            links = len(out.urls)
+            line_word = "line" if lines == 1 else "lines"
+            link_word = "link" if links == 1 else "links"
+            self.notify(f"Added to {out.title} · {out.project_name} — {lines} "
+                        f"{line_word}, {links} {link_word} · alt+u undo",
+                        title="Capture", severity="information", timeout=10,
+                        markup=False)
+        if out.missing:
+            self.notify(f"{len(out.missing)} image(s) not found: {', '.join(out.missing)}",
+                        title="Capture", severity="warning", timeout=15, markup=False)
+        if target.live is not None:
+            app.refresh_view()
+        if rebuild:
+            self._rebuild_docs()
+        self._paint()
+        return True
 
     def _dump(self, part, path, board, project_id, new_name, quiet, project_name="",
               rebuild=True) -> bool:
@@ -2034,6 +2459,18 @@ class CaptureView(Screen[None]):
         i = opts.index(self.chosen(part.text))
         self.choice[part.text] = self._key(opts[(i + 1) % len(opts)])
         self._paint()
+
+    def action_recent(self) -> None:
+        """`alt+r` (incD4, HLR-5535, LLR-5535.1/.3/.4; R-E1-41): open the Added
+        list with its cursor on the newest kept filing's task. With no kept
+        filing, or a target the list does not hold (archived, deleted, or on a
+        board it could not read), the list opens with no target, on its first
+        row, silently."""
+        if self._field is not None:
+            return
+        entry = self.app.inbox.last_dump(datetime.now())
+        target = (entry["board"], entry["task"]) if entry is not None else None
+        self.app.push_screen(AddedList(target))
 
     def action_new(self) -> None:
         """`alt+n` (Inc K, LLR-4404.19/20/28): open the name field for the note."""
@@ -2142,6 +2579,9 @@ class CaptureView(Screen[None]):
                         title="Capture", severity="warning", timeout=15, markup=False)
             return
         live = self.app.board if lane[2] is self.app.board else None
+        if entry.get("kind") == "append":
+            self._undo_append_entry(entry, live)
+            return
         out = undo_dump(entry, live, self.app.inbox.images_dir)
         board = self._where(entry["board"], entry["project"])[1]
         if out.state == "changed":
@@ -2176,14 +2616,68 @@ class CaptureView(Screen[None]):
                             "into the pad.", title="Capture", severity="warning",
                             timeout=15, markup=False)
         if out.state == "gone":
-            self.notify(f"{entry['title']} is no longer on {board}: the note is back in "
-                        f"the pad.", title="Capture", severity="warning", timeout=15,
+            self.notify(f"{entry['title']} is gone — the note is back in the pad.",
+                        title="Capture", severity="warning", timeout=15,
                         markup=False)
         else:
             self.notify(f"Undone: {entry['title']} left {board}; the note is back in the pad.",
                         title="Capture", severity="information", timeout=10, markup=False)
         if live is not None:
             self.app.refresh_view()
+        self._rebuild_docs()
+        self._paint()
+
+    def _undo_append_entry(self, entry, live) -> None:
+        """`alt+u` over an append record (incD2, R-E1-9, R-E1-25, R-E1-31,
+        E3-incD2-21): `undo_append` removes exactly what the filing added.
+
+        `changed` shows the refusal and puts the note back only; `gone` puts the
+        note back and says so; a record `Inbox._entry` rejected shows
+        `Nothing to undo.`; a failed board write shows the dump's notice. Every
+        arm that puts the note back drops the record from the store."""
+        app = self.app
+        board = self._where(entry["board"], entry["project"])[1]
+        out = undo_append(entry, live, app.inbox.images_dir)
+        if out.state == "failed":
+            if out.notice is None:
+                self.notify("Nothing to undo.", title="Capture", severity="warning",
+                            timeout=10, markup=False)
+            else:
+                self.notify(f"{board} could not be changed: {out.notice} "
+                            "— nothing undone.", title="Capture", severity="warning",
+                            timeout=15, markup=False)
+            return
+        if out.state == "changed":
+            self.notify("The task changed since — nothing undone.", title="Capture",
+                        severity="warning", timeout=15, markup=False)
+        pad = self._pad()
+        new = with_note(pad.text, out.note_text)
+        saved = False
+        try:
+            res = app.inbox.write_pad(strip_controls(new),
+                                      drop=dict(entry, text=out.note_text))
+            saved = True
+        except OSError as e:
+            self._replace_pad(pad, new)
+            self.notify(f"inbox.json could not be saved: {e}", title="Capture",
+                        severity="warning", timeout=15, markup=False)
+        if saved:
+            self._saved = res.pad
+            if res.pad != pad.text:
+                self._replace_pad(pad, res.pad)
+            if res.union:
+                self.notify("inbox.json changed in another window: its notes were merged "
+                            "into the pad.", title="Capture", severity="warning",
+                            timeout=15, markup=False)
+        if out.state == "gone":
+            self.notify(f"{entry['title']} is gone — the note is back in the pad.",
+                        title="Capture", severity="warning", timeout=15, markup=False)
+        elif out.state == "undone":
+            self.notify(f"Undone: {entry['title']} was appended to {board}; the note "
+                        "is back in the pad.", title="Capture", severity="information",
+                        timeout=10, markup=False)
+        if live is not None:
+            app.refresh_view()
         self._rebuild_docs()
         self._paint()
 

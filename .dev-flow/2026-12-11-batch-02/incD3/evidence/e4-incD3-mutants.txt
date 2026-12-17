@@ -1,0 +1,206 @@
+mutant-run: 34 mutants, one per E1 negative control (incD3, batch 2026-12-11-batch-02)
+tree: /home/javierg/.hermes/cache/scratch/incD3-scratch/tree
+
+NC-5521.1 · TC-5781 · wait recognised in lower case only | taskboard/inbox.py | -k TC_5781 | KILLED (exit 1)
+    tests/test_capture_wait.py:214: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5781_a_wait_line_is_recognised - A...
+    1 failed, 39 deselected in 0.51s
+
+NC-5521.2 · TC-5782 · the whole rest taken as who | taskboard/inbox.py | -k TC_5782 | KILLED (exit 1)
+    tests/test_capture_wait.py:225: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5782_the_at_handle_is_who - Assert...
+    1 failed, 39 deselected in 0.46s
+
+NC-5521.3 · TC-5783 · the wait/colon prefix kept in who | taskboard/inbox.py | -k TC_5783 | KILLED (exit 1)
+    tests/test_capture_wait.py:236: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5783_the_rest_is_who - AssertionEr...
+    1 failed, 39 deselected in 0.47s
+
+NC-5521.4 · TC-5784 · the last wait line read | taskboard/inbox.py | -k TC_5784 | KILLED (exit 1)
+    tests/test_capture_wait.py:249: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5784_the_first_wait_line_wins - As...
+    1 failed, 39 deselected in 0.48s
+
+NC-5521.5 · TC-5785 · the control byte kept in the key | taskboard/inbox.py | -k TC_5785 | KILLED (exit 1)
+    tests/test_capture_wait.py:261: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5785_a_control_byte_is_dropped - A...
+    1 failed, 39 deselected in 0.48s
+
+NC-5521.6 · TC-5809 · wait matched as a bare prefix | taskboard/inbox.py | -k TC_5809 | KILLED (exit 1)
+    tests/test_capture_wait.py:276: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5809_a_plain_line_is_not_a_wait_line
+    1 failed, 39 deselected in 0.50s
+
+NC-5522.1 · TC-5786 · the line appended without its trailing space | taskboard/app.py | -k TC_5786 | KILLED (exit 1)
+    tests/test_capture_wait.py:293: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5786_alt_w_appends_the_wait_line
+    1 failed, 39 deselected in 1.23s
+
+NC-5522.2 · TC-5787 · a second wait line appended | taskboard/app.py | -k TC_5787 | KILLED (exit 1)
+    tests/test_capture_wait.py:305: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5787_alt_w_on_a_waiting_note_refuses
+    1 failed, 39 deselected in 1.18s
+
+NC-5522.3 · TC-5788 · the pad acted on with the field open | taskboard/app.py | -k TC_5788 | KILLED (exit 1)
+    tests/test_capture_wait.py:323: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5788_alt_w_is_inert_with_the_field_open
+    1 failed, 39 deselected in 1.29s
+
+NC-5522.4 · TC-5789 · a wait line written with no note under the cursor | taskboard/app.py | -k TC_5789 | KILLED (exit 1)
+    tests/test_capture_wait.py:337: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5789_alt_w_without_a_note_refuses
+    1 failed, 39 deselected in 1.22s
+
+NC-5522.5 · TC-5790 · alt+w added to CAPTURE_KEYS | taskboard/app.py | -k TC_5790 | KILLED (exit 1)
+    tests/test_capture_wait.py:354: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5790_the_key_row_is_unchanged - As...
+    1 failed, 39 deselected in 1.06s
+
+NC-5523.1 · TC-5791 · arrow instead of the hourglass | taskboard/app.py | -k TC_5791 | KILLED (exit 1)
+    tests/test_capture_wait.py:368: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5791_the_waiting_rail_line - Asser...
+    1 failed, 39 deselected in 1.10s
+
+NC-5523.2 · TC-5792 · the waiting line in the mut hue | taskboard/app.py | -k TC_5792 | KILLED (exit 1)
+    tests/test_capture_wait.py:198: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5792_the_waiting_line_is_soon - As...
+    1 failed, 39 deselected in 1.09s
+
+NC-5523.3 · TC-5793 · both the destination and the waiting line | taskboard/app.py | -k TC_5793 | KILLED (exit 1)
+    tests/test_capture_wait.py:401: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5793_no_destination_line_when_waiting
+    1 failed, 39 deselected in 1.13s
+
+NC-5523.4 · TC-5794 · the token shown at zero (`0 waiting`) | taskboard/app.py | -k TC_5794 | KILLED (exit 1)
+    tests/test_capture_wait.py:420: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5794_the_header_counts_waiting - A...
+    1 failed, 39 deselected in 2.21s
+
+NC-5523.5 · TC-5795 · the whole line drawn, never cut | taskboard/app.py | -k TC_5795 | KILLED (exit 1)
+    tests/test_capture_wait.py:433: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5795_a_wide_waiting_line_is_cut - ...
+    1 failed, 39 deselected in 1.10s
+
+NC-5523.6 · TC-5810 · the why line kept, no then arrow | taskboard/app.py | -k TC_5810 | KILLED (exit 1)
+    tests/test_capture_wait.py:449: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5810_the_then_line_shows_the_destination
+    1 failed, 39 deselected in 1.09s
+
+NC-5523.7 · TC-5811 · alt+o returned early on a waiting note | taskboard/app.py | -k TC_5811 | KILLED (exit 1)
+    tests/test_capture_wait.py:472: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5811_alt_o_still_cycles_a_waiting_note
+    1 failed, 39 deselected in 1.15s
+
+NC-5524.1 · TC-5796 · days inclusive of both ends | taskboard/inbox.py | -k TC_5796 | KILLED (exit 1)
+    tests/test_capture_wait.py:488: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5796_the_first_seen_date_and_day_count
+    1 failed, 39 deselected in 0.48s
+
+NC-5524.2 · TC-5797 · the stored date rewritten on every write | taskboard/inbox.py | -k TC_5797 | KILLED (exit 1)
+    tests/test_capture_wait.py:517: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5797_today_is_recorded_once - Asse...
+    1 failed, 39 deselected in 0.46s
+
+NC-5524.3 · TC-5798 · a missing entry read as a made-up date | taskboard/app.py | -k TC_5798 | KILLED (exit 1)
+    tests/test_capture_wait.py:501: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5798_no_entry_reads_today - Assert...
+    1 failed, 39 deselected in 1.10s
+
+NC-5524.4 · TC-5799 · every entry kept, none dropped | taskboard/inbox.py | -k TC_5799 | KILLED (exit 1)
+    tests/test_capture_wait.py:538: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5799_a_departed_note_loses_its_entry
+    1 failed, 39 deselected in 0.46s
+
+NC-5524.5 · TC-5801 · a missing map read as an error | taskboard/inbox.py | -k TC_5801 | KILLED (exit 1)
+    taskboard/inbox.py:737: KeyError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5801_an_absent_map_holds_no_entry
+    1 failed, 39 deselected in 0.48s
+
+NC-5524.6 · TC-5802 · a non-object iterated as a mapping | taskboard/inbox.py | -k TC_5802 | KILLED (exit 1)
+    FAILED tests/test_capture_wait.py::test_TC_5802_a_map_of_the_wrong_type_holds_no_entry[7]
+    FAILED tests/test_capture_wait.py::test_TC_5802_a_map_of_the_wrong_type_holds_no_entry[value1]
+    FAILED tests/test_capture_wait.py::test_TC_5802_a_map_of_the_wrong_type_holds_no_entry[x]
+    3 failed, 37 deselected in 0.57s
+
+NC-5524.7 · TC-5803 · the whole map dropped on one bad value | taskboard/inbox.py | -k TC_5803 | KILLED (exit 1)
+    FAILED tests/test_capture_wait.py::test_TC_5803_a_bad_date_reads_today[9 Dec]
+    FAILED tests/test_capture_wait.py::test_TC_5803_a_bad_date_reads_today[12] - ...
+    FAILED tests/test_capture_wait.py::test_TC_5803_a_bad_date_reads_today[2026-12-11T09:00]
+    4 failed, 36 deselected in 0.50s
+
+NC-5524.8 · TC-5804 · the 1,001st entry accepted | taskboard/inbox.py | -k TC_5804 | KILLED (exit 1)
+    tests/test_capture_wait.py:594: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5804_over_the_cap_holds_no_entry
+    1 failed, 39 deselected in 0.47s
+
+NC-5524.9 · TC-5805 · the store rewritten without its dumped entry | taskboard/inbox.py | -k TC_5805 | KILLED (exit 1)
+    tests/test_capture_wait.py:618: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5805_the_store_keeps_its_other_keys
+    1 failed, 39 deselected in 0.48s
+
+NC-5524.10 · TC-5812 · the dates subtracted with no clamp | taskboard/inbox.py | -k TC_5812 | KILLED (exit 1)
+    tests/test_capture_wait.py:630: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5812_a_future_date_reads_today - A...
+    1 failed, 39 deselected in 0.47s
+
+NC-5525.1 · TC-5806 · the task created with the default blocked | taskboard/inbox.py | -k TC_5806 | KILLED (exit 1)
+    tests/test_capture_wait.py:650: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5806_filing_creates_a_blocked_task
+    1 failed, 39 deselected in 0.49s
+
+NC-5525.2 · TC-5807 · the append without the flag | taskboard/inbox.py | -k TC_5807 | KILLED (exit 1)
+    tests/test_capture_wait.py:694: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5807_filing_to_a_task_blocks_it - ...
+    1 failed, 39 deselected in 0.46s
+
+NC-5525.3 · TC-5808 · blocked set on every filed note | taskboard/inbox.py | -k TC_5808 | KILLED (exit 1)
+    tests/test_capture_wait.py:668: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5808_a_plain_note_is_not_blocked
+    1 failed, 39 deselected in 0.48s
+
+NC-5525.4 · TC-5815 · the flag left set by the undo | taskboard/inbox.py | -k TC_5815 | KILLED (exit 1)
+    tests/test_capture_wait.py:720: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5815_undo_of_a_waiting_append_restores_blocked
+    1 failed, 39 deselected in 0.45s
+
+NC-5526.1 · TC-5813 · the shipped unchanged check, blocked off | taskboard/inbox.py | -k TC_5813 | KILLED (exit 1)
+    tests/test_capture_wait.py:752: AssertionError
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5813_undo_of_a_waiting_filing - As...
+    1 failed, 39 deselected in 0.46s
+
+NC-5526.2 · TC-5814 · the record dropped when the task is gone | taskboard/inbox.py | -k TC_5814 | KILLED (exit 1)
+    =========================== short test summary info ============================
+    FAILED tests/test_capture_wait.py::test_TC_5814_undo_when_the_task_is_gone[delete]
+    FAILED tests/test_capture_wait.py::test_TC_5814_undo_when_the_task_is_gone[archive]
+    2 failed, 38 deselected in 0.47s

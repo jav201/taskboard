@@ -1,9 +1,12 @@
 """The capture pad's inbox store and the dump / undo of a note into a board (Inc K).
 
 A note is typed in the capture view's pad, split at divider lines, and dumped
-into a board as a task (`dump_note`); `alt+u` undoes the last dump (`undo_dump`).
-The store (`inbox.json`, beside the registry) holds the pad text, the dumped
-entries for 7 days (each undo's record), and the one-time divider-notice flag.
+into a board as a task (`dump_note`); since incD2 a note can also be appended to
+an existing task (`append_note`, R-E1-8), and `alt+u` undoes the newest dump or
+append (`undo_dump` / `undo_append`, R-E1-9). The store (`inbox.json`, beside the
+registry) holds the pad text, the dumped entries for 7 days (each undo's record),
+the one-time divider-notice flag and, since incD3, the first date each waiting
+note's `wait` line was seen (R-E1-14).
 It mirrors `people.Directory`: never raising on load, written atomically under
 its lock as a read-modify-write so another taskboard's pad change is never
 written over (R0-10), an unreadable file copied aside first (P-S-3), and every
@@ -26,7 +29,7 @@ import re
 import shutil
 import stat
 from dataclasses import asdict
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import NamedTuple
 
@@ -56,8 +59,38 @@ DIVIDER_RE = re.compile("_{4,}")
 STAMP_RE = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d")
 ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
-#: the dumped entry's keys in their written order (LLR-4407.3).
+#: the longest token that still counts as a URL (R-E1-6, LLR-5504.2).
+URL_MAX_CHARS = 2000
+
+#: The tokeniser of a wait line's rest (I-D3-1, R-E1-11): the shipped
+#: `suggest.WORD_RE`, mirrored here because this module never imports `suggest`
+#: (ARCH-8). `wait_of` takes the first token that starts with `@` as `<who>`.
+WAIT_WORD_RE = re.compile(r"@[a-z0-9]+(?:[._\-][a-z0-9]+)*|[a-z0-9]+")
+
+#: The first-seen store's most entries (R-E1-14, LLR-5524.8): more reads as none.
+WAIT_SEEN_MAX = 1000
+
+#: The record's keys in their written order (LLR-4407.3, I-D2-1, R-E3-3): the
+#: shipped eight, then the batch's optional `urls`, `appended` and
+#: `blocked_before`; `kind` is written by both kinds (R-E3-3, R-E3-4).
 DUMPED = (
+    ("at", str),
+    ("kind", str),
+    ("text", str),
+    ("task", str),
+    ("title", str),
+    ("board", str),
+    ("project", str),
+    ("new_project", bool),
+    ("images", list),
+    ("urls", list),
+    ("appended", dict),
+    ("blocked_before", bool),
+)
+
+#: The eight keys every record must carry (R-E3-3); the rest are optional and
+#: read leniently when present.
+REQUIRED = (
     ("at", str),
     ("text", str),
     ("task", str),
@@ -67,6 +100,14 @@ DUMPED = (
     ("new_project", bool),
     ("images", list),
 )
+
+#: The separator line an appended block opens with (R-E1-8, E3-incD2-9).
+SEPARATOR_RE = re.compile(r"— .+, from capture —")
+
+#: The append's refusal when the pad's images folder or the task's folder is a
+#: link or a junction, or resolves outside the board's folder (R-E5-3): the
+#: dump's image-moved wording (R-E1-29), with the link named.
+LINK_REFUSAL = "An image could not be moved: a linked images folder — nothing filed."
 
 
 class Part(NamedTuple):
@@ -80,6 +121,7 @@ class NoteTask(NamedTuple):
     title: str
     notes: str
     images: list[str]
+    urls: tuple[str, ...] = ()
 
 
 class DumpTarget(NamedTuple):
@@ -97,6 +139,29 @@ class DumpOutcome(NamedTuple):
     images: list[str]
     missing: list[str]
     notice: object
+
+
+class AppendOutcome(NamedTuple):
+    """One note's append into an existing task (I-D2-1, R-E1-8).
+
+    `block` is the exact text put at the end of the task's notes, the separator
+    included; `urls` are the links this filing added; `images` the names it moved
+    into the task's folder and `sources` the pad names they came from (R-E5-2).
+    A not-open refusal leaves `notice` None so the app words it from the hit's
+    title (E3-incD2-3).
+    """
+    ok: bool
+    task: object
+    project_id: str
+    project_name: str
+    title: str
+    block: str
+    urls: list[str]
+    images: list[str]
+    missing: list[str]
+    blocked_before: bool
+    notice: object
+    sources: list[str]
 
 
 class UndoOutcome(NamedTuple):
@@ -151,6 +216,62 @@ def image_name(line: str) -> str | None:
         return None
     name = s[5:]
     return name if _image_ok(name) else None
+
+
+def wait_target(line: str) -> str | None:
+    """The rest of a wait line, or None (R-E1-11, R-E1-35, LLR-5521.1,
+    LLR-5521.5, LLR-5521.6): leading spaces ignored, then `wait` in any case
+    followed immediately by exactly one space or one colon; the rest has its
+    control characters removed and its outer whitespace stripped. A bare
+    `wait ` is a wait line whose rest is empty; `waiting`, `wait,@maria`, a
+    tab after `wait` and a bare `wait` are not."""
+    body = strip_controls(line).lstrip(" ")
+    if len(body) < 5 or body[:4].lower() != "wait" or body[4] not in " :":
+        return None
+    return strip_controls(body[5:]).strip()
+
+
+def wait_of(text: str) -> tuple[str, str] | None:
+    """The note's first wait line and its `<who>`, or None (I-D3-1, HLR-5521,
+    LLR-5521.1–.6): the line as the `<wait key>` holds it (leading spaces and
+    control characters removed) and the first `@handle` of its rest, else the
+    rest itself. A second wait line is not read (LLR-5521.4)."""
+    for line in text.split("\n"):
+        rest = wait_target(line)
+        if rest is None:
+            continue
+        cleaned = strip_controls(line).lstrip(" ")
+        who = rest
+        for word in WAIT_WORD_RE.findall(rest):
+            if word.startswith("@"):
+                who = word
+                break
+        return cleaned, who
+    return None
+
+
+def wait_key(text: str) -> str | None:
+    """The note's `<wait key>`, or None when it does not wait (I-D3-2,
+    LLR-5524.2, LLR-5524.4): the title line, a newline, then `wait_of`'s
+    cleaned wait line. The one builder `_paint` and `write_pad` both call, so
+    two notes with the same title line and wait line share one key
+    (E3-incD3-6)."""
+    pair = wait_of(text)
+    if pair is None:
+        return None
+    return f"{note_task(text).title}\n{pair[0]}"
+
+
+def wait_since_label(first_seen: date, today: date) -> str:
+    """The `since <Mon D> (<N> day|days)` label (I-D3-2, E3-incD3-3,
+    E3-incD3-8): `<Mon D>` from the app's locale-free `views.GRID_MONTHS`;
+    `<N>` the whole days; a `first_seen` after `today` reads as today
+    (LLR-5524.1, LLR-5524.3, LLR-5524.10, R-E1-38)."""
+    if first_seen > today:
+        first_seen = today
+    days = (today - first_seen).days
+    return (f"since {views.GRID_MONTHS[first_seen.month - 1]} {first_seen.day} "
+            f"({days} day{'' if days == 1 else 's'})")
 
 
 def is_divider(line: str) -> bool:
@@ -244,23 +365,75 @@ def _image_names(text: str) -> list[str]:
     return names
 
 
-def _task_fields(text: str, moved: set[str]) -> tuple[str, str]:
+def url_spans(line: str) -> list[tuple[int, int]]:
+    """The character spans of `line`'s URL tokens, in order (R-E3-1,
+    LLR-5504.4): each whitespace token once the one control-byte rule has run
+    (`strip_controls`), then `views.valid_url`; a token longer than
+    `URL_MAX_CHARS` takes no span. The one line seam `note_urls` is built on."""
+    spans: list[tuple[int, int]] = []
+    for match in re.finditer(r"\S+", line):
+        token = strip_controls(match.group(0))
+        if len(token) > URL_MAX_CHARS:
+            continue
+        if views.valid_url(token):
+            spans.append(match.span())
+    return spans
+
+
+def note_urls(text: str) -> list[str]:
+    """The note's distinct URLs in order of first appearance, with no cap
+    (LLR-5504.1–.3, R-E3-1): every line read through `url_spans`, each answer
+    kept once through a `seen` set, so the pass is linear in the note's length.
+    The 50 belongs to what a filing writes (`_dump_open`/`_dump_other`)."""
+    urls: list[str] = []
+    seen: set[str] = set()
+    for line in text.split("\n"):
+        for start, end in url_spans(line):
+            url = views.valid_url(strip_controls(line[start:end]))
+            if url and url not in seen:
+                seen.add(url)
+                urls.append(url)
+    return urls
+
+
+def _url_only_written(line: str, written: set[str]) -> bool:
+    """Whether `line`'s only non-whitespace content is URLs and every one of
+    them the filing wrote (R-E1-22, LLR-5507.1/.3). One URL or several; a line
+    holding anything else, or an unwritten URL, is not one."""
+    spans = url_spans(line)
+    if not spans:
+        return False
+    tokens = [m.span() for m in re.finditer(r"\S+", line)]
+    if len(spans) != len(tokens):
+        return False
+    return all(views.valid_url(strip_controls(line[s:e])) in written
+               for s, e in spans)
+
+
+def _task_fields(text: str, moved: set[str],
+                 written: tuple[str, ...]) -> tuple[str, str]:
     """The title and notes a dump writes, given the image names whose files it
-    moved (`moved`, compared by `os.path.normcase`). Title = visible text of the
-    title line, stripped; notes = every other line except the moved image lines,
-    verbatim, outer blank lines removed, controls removed. One function for the
-    dump and the undo's changed-check, so a note with a missing image is not seen
-    as edited (P-S-2, LLR-4408.12)."""
+    moved (`moved`, compared by `os.path.normcase`) and the URLs it wrote into
+    the links (`written`). Title = visible text of the title line, stripped;
+    notes = every other line except the moved image lines and the URL-only
+    lines all of whose URLs were written, verbatim, outer blank lines removed,
+    controls removed (LLR-5507.1–.4, R-E1-22). The title line is never removed,
+    so a URL-only first line stays the title (R-E1-23). One function for the
+    dump and the undo's changed-check, so a note with a missing image is not
+    seen as edited (P-S-2, LLR-4408.12)."""
     lines = text.split("\n")
     r = _title_row(lines)
     title = strip_controls(_visible(lines[r])).strip() if r is not None else ""
     moved_nc = {os.path.normcase(m) for m in moved}
+    written_urls = set(written)
     kept: list[str] = []
     for i, line in enumerate(lines):
         if i == r:
             continue
         name = image_name(line)
         if name is not None and os.path.normcase(name) in moved_nc:
+            continue
+        if _url_only_written(line, written_urls):
             continue
         kept.append(line)
     first = next((j for j, ln in enumerate(kept) if ln.strip()), None)
@@ -274,11 +447,13 @@ def _task_fields(text: str, moved: set[str]) -> tuple[str, str]:
 
 def note_task(text: str) -> NoteTask:
     """The note read as a task: its title, its notes (image lines left out, as
-    written when every image is found) and its image names once each
-    (LLR-4404.2, LLR-4404.3, LLR-4404.29, LLR-4409.3)."""
+    written when every image is found), its image names once each and its URLs
+    through `note_urls` (LLR-4404.2, LLR-4404.3, LLR-4404.29, LLR-4409.3,
+    LLR-5504.1). The empty `written` tuple means no URL was written, so no
+    URL-only line leaves here (E3-incD1-2)."""
     images = _image_names(text)
-    title, notes = _task_fields(text, set(images))
-    return NoteTask(title, notes, images)
+    title, notes = _task_fields(text, set(images), ())
+    return NoteTask(title, notes, images, tuple(note_urls(text)))
 
 
 def without_note(text: str, part: Part) -> tuple[str, int]:
@@ -347,9 +522,16 @@ def prune_dumped(entries: list[dict], now: datetime) -> list[dict]:
 
 def entry_for(outcome: DumpOutcome, note: str, board_path: Path, now: datetime) -> dict:
     """The dumped entry G-V passes to `Inbox.write_pad(record=…)`, in the
-    LLR-4407.3 key order (P-S-15)."""
-    return {
+    LLR-4407.3 key order (P-S-15). It now also carries `kind` `"dump"`, and the
+    optional `urls` key carries the links the filing wrote into the task, written
+    only when it wrote some (R-E3-3, LLR-5506.3). A waiting note's filing also
+    keeps the pre-filing `blocked` state as `blocked_before`, `False` for the
+    task it creates (R-E3-4, LLR-5526.1); a plain note's record keeps the
+    shipped keys, so a record written before the field still reads.
+    """
+    entry = {
         "at": models.stamp(now),
+        "kind": "dump",
         "text": note,
         "task": outcome.task.id,
         "title": outcome.task.title,
@@ -357,6 +539,39 @@ def entry_for(outcome: DumpOutcome, note: str, board_path: Path, now: datetime) 
         "project": outcome.project_id,
         "new_project": outcome.new_project,
         "images": list(outcome.images),
+    }
+    if outcome.task.urls:
+        entry["urls"] = list(outcome.task.urls)
+    if wait_of(note) is not None:
+        entry["blocked_before"] = False
+    return entry
+
+
+def append_entry_for(outcome: AppendOutcome, note: str, board_path: Path,
+                     now: datetime) -> dict:
+    """The append's record in DUMPED's order (I-D2-1, R-E3-3, R-E3-4).
+
+    `title` is the task's, `project` its project's name or `no project`; the
+    `appended` bag holds the exact block, the URLs and the image names this
+    filing added — its destination names and the pad names they came from
+    (R-E5-2) — and `blocked_before` the state the undo restores.
+    """
+    return {
+        "at": models.stamp(now),
+        "kind": "append",
+        "text": note,
+        "task": outcome.task.id,
+        "title": outcome.task.title,
+        "board": str(board_path),
+        "project": outcome.project_name,
+        "new_project": False,
+        "images": list(outcome.images),
+        "urls": list(outcome.urls),
+        "appended": {"block": outcome.block,
+                     "urls": list(outcome.urls),
+                     "images": list(outcome.images),
+                     "sources": list(outcome.sources)},
+        "blocked_before": outcome.blocked_before,
     }
 
 
@@ -372,7 +587,15 @@ def _remove_first_note(pad: str, text: str) -> str:
 
 
 def _same_entry(a: dict, b: dict) -> bool:
-    return (a["task"], a["board"]) == (b["task"], b["board"])
+    """Whether two records are the same filing (ARCH-1 / LLR-4407.48).
+
+    The shipped identity is the task and the board; an append adds the kind, its
+    stamp and its block, so two filings into one task in a session are two
+    records and `alt+u` undoes the newest (R-E1-9, LLR-5514.1)."""
+    def key(e: dict):
+        block = (e.get("appended") or {}).get("block", "") if e.get("kind") == "append" else ""
+        return (e.get("kind", "dump"), e["task"], e["board"], e.get("at"), block)
+    return key(a) == key(b)
 
 
 def _has_entry(entries: list[dict], e: dict) -> bool:
@@ -393,6 +616,7 @@ class Inbox:
         self.dumped: list[dict] = []
         self.pending: list[tuple[str, dict]] = []
         self.divider_notice = False
+        self.wait_seen: dict[str, str] = {}
         self.load_report: dict = {}
         self._stamp: tuple[int, int] | None = None
 
@@ -400,20 +624,28 @@ class Inbox:
         self.pad = state["pad"]
         self.dumped = list(state["dumped"])
         self.divider_notice = state["divider_notice"]
+        self.wait_seen = dict(state.get("wait_seen") or {})
 
     # -- reading -------------------------------------------------------------
     @staticmethod
     def _entry(item: object) -> dict | None:
-        """One dumped entry re-built in DUMPED key order, or None. None unless it
-        is a dict with every field of its exact type (`new_project` is True only
-        as the boolean), a `task` fullmatching `[A-Za-z0-9_-]{1,64}` (it names the
-        path `images/<task>/`), a non-blank `text`, a non-empty `board`, and every
-        `images` item passing the image-name rule — so a hostile store can name no
-        path outside `images/<id>/` or the pad images folder (P-S-4)."""
+        """One entry re-built in DUMPED key order, or None (R-E3-3).
+
+        The shipped eight keys are required and type-checked as today: the id
+        rule, the non-blank text and board, every image name. The batch's
+        optional keys are read leniently — `kind` (`"dump"` when absent, else
+        exactly `"dump"` or `"append"`), `urls` (a list of strings and valid URLs
+        of at most 2000 characters), `appended` (a dict whose `block` is a
+        non-empty string and whose `urls`/`images` are lists) and `blocked_before`
+        (a bool). A wrong-typed optional key drops the record as a wrong-typed
+        required one does. An append record must carry `appended`, whose `block`
+        must open with the separator line (E3-incD2-9). A shipped eight-key record
+        comes back whole, its `kind` defaulting to `"dump"` (R-E3-3).
+        """
         if not isinstance(item, dict):
             return None
         out: dict = {}
-        for key, typ in DUMPED:
+        for key, typ in REQUIRED:
             if key not in item:
                 return None
             value = item[key]
@@ -431,7 +663,47 @@ class Inbox:
             return None
         if not all(isinstance(n, str) and _image_ok(n) for n in out["images"]):
             return None
-        return {k: out[k] for k, _ in DUMPED}
+        kind = item.get("kind", "dump")
+        if type(kind) is not str or kind not in ("dump", "append"):
+            return None
+        if "urls" in item and not _urls_ok(item["urls"]):
+            return None       # R-E5-1: URL strings only, no control characters (E5-D1-1)
+        if "appended" in item:
+            app = item["appended"]
+            if type(app) is not dict:
+                return None
+            block = app.get("block")
+            if type(block) is not str or not block:
+                return None
+            if type(app.get("urls")) is not list or type(app.get("images")) is not list:
+                return None
+            if not all(isinstance(n, str) and _image_ok(n) for n in app["images"]):
+                return None
+            if "sources" in app and (type(app["sources"]) is not list
+                                     or not all(isinstance(n, str) and _image_ok(n)
+                                                for n in app["sources"])):
+                return None            # R-E5-2: the pad names, read leniently
+            if not _urls_ok(app["urls"]):
+                return None
+        if "blocked_before" in item and type(item["blocked_before"]) is not bool:
+            return None
+        if kind == "append":
+            app = item.get("appended")
+            if type(app) is not dict:
+                return None
+            block = app.get("block")
+            first = block.split("\n")[0]
+            if not SEPARATOR_RE.fullmatch(first):
+                return None
+        entry: dict = {}
+        for key, _typ in DUMPED:
+            if key == "kind":
+                entry["kind"] = kind
+            elif key in item:
+                entry[key] = (list(item[key]) if key in ("urls", "images")
+                              else dict(item[key]) if key == "appended"
+                              else item[key])
+        return entry
 
     @staticmethod
     def _read(path: Path) -> dict | None:
@@ -461,8 +733,20 @@ class Inbox:
             return None
         dumped = [e for e in (Inbox._entry(item) for item in raw.get("dumped", []))
                   if e is not None]
+        wait_seen: dict[str, str] = {}
+        seen_raw = raw.get("wait_seen")
+        if isinstance(seen_raw, dict) and len(seen_raw) <= WAIT_SEEN_MAX:
+            for key, value in seen_raw.items():
+                if not isinstance(key, str) or not isinstance(value, str):
+                    continue
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    continue
+                wait_seen[key] = value
         return {"pad": raw.get("pad", ""), "dumped": dumped,
-                "divider_notice": raw.get("divider_notice") is True}
+                "divider_notice": raw.get("divider_notice") is True,
+                "wait_seen": wait_seen}
 
     @staticmethod
     def _too_big(path: Path) -> bool:
@@ -551,14 +835,20 @@ class Inbox:
     @staticmethod
     def _shape(state: dict) -> str:
         """The store text: `version`, `pad`, `dumped` (each entry in DUMPED key
-        order), then `divider_notice` only when true (no `flagged` key, ARCH-4)."""
+        order, with the keys the entry holds, so an append record survives a
+        close and a reopen with its `kind`, `urls`, `appended` and
+        `blocked_before` — LLR-5514.4), then `divider_notice` only when true,
+        then `wait_seen` only when it holds an entry (I-D3-2, LLR-5524.9)."""
         data = {
             "version": 1,
             "pad": state["pad"],
-            "dumped": [{k: e[k] for k, _ in DUMPED} for e in state["dumped"]],
+            "dumped": [{k: e[k] for k, _ in DUMPED if k in e} for e in state["dumped"]],
         }
         if state["divider_notice"]:
             data["divider_notice"] = True
+        wait_seen = state.get("wait_seen") or {}
+        if wait_seen:
+            data["wait_seen"] = dict(wait_seen)
         return json.dumps(data, indent=2, ensure_ascii=False)
 
     def _commit(self, change):
@@ -582,7 +872,8 @@ class Inbox:
                                   "copied aside, so it was not written")
             base = dict(fresh) if fresh is not None else {
                 "pad": self.pad, "dumped": list(self.dumped),
-                "divider_notice": self.divider_notice}
+                "divider_notice": self.divider_notice,
+                "wait_seen": dict(self.wait_seen)}
             changed = fresh is not None and before != self._stamp
             new = change(base, changed)
             new["dumped"] = prune_dumped(new["dumped"], datetime.now())
@@ -639,6 +930,17 @@ class Inbox:
             base["pad"] = written
             base["dumped"] = d
             base["divider_notice"] = base["divider_notice"] or self.divider_notice
+            # the first-seen map is read from the pad this write leaves (the
+            # union included): today for each waiting note's new key, and no
+            # entry for a key no waiting note still holds (LLR-5524.2/.4/.9).
+            keys = [key for key in (wait_key(part.text)
+                                    for part in note_parts(written) if part.is_note)
+                    if key is not None]
+            seen = {k: v for k, v in (base.get("wait_seen") or {}).items() if k in set(keys)}
+            today = datetime.now().date().isoformat()
+            for key in keys:
+                seen.setdefault(key, today)
+            base["wait_seen"] = seen
             return base
 
         try:
@@ -734,6 +1036,21 @@ def _free_name(folder: Path, name: str) -> str:
     raise OSError(f"no free name for {name}")
 
 
+def _merge_name(folder: Path, name: str) -> str:
+    """`name` when free, else the first `<stem> (2)<suffix>`, ` (3)`, … that is
+    (R-E3-7): appending into an existing task folder never overwrites.
+    A dangling symlink counts as taken (never written through). Bounded."""
+    if not os.path.lexists(folder / name):
+        return name
+    stem, suffix = os.path.splitext(name)
+    for k in range(2, 10000):
+        room = IMAGE_NAME_MAX - len(suffix) - len(str(k)) - 3
+        candidate = f"{stem[:room]} ({k}){suffix}"
+        if not os.path.lexists(folder / candidate):
+            return candidate
+    raise OSError(f"no free name for {name}")
+
+
 def _file_stamp(path: Path) -> tuple | None:
     """`(st_mtime_ns, st_size)` of the file, None on OSError — G-S's own copy of
     boards' private `_stamp` (no private import across modules)."""
@@ -745,16 +1062,22 @@ def _file_stamp(path: Path) -> tuple | None:
 
 
 def _links_ok(folder: Path, board: Board, task_id: str) -> bool:
-    """Whether the pad images folder and the task's image folder are plain folders
-    under the board's `images/` (SEC-6, LLR-4408.20): a link or junction is never
-    unlinked through. False on any OSError."""
+    """Whether the pad images folder, the board's `images/` folder and the task's
+    image folder are plain folders inside the board's folder (SEC-6, LLR-4408.20,
+    R-E5-3): a link or junction is never written or unlinked through. False on
+    any OSError."""
     try:
+        root = board.path.parent / "images"
         img = board.image_dir(task_id)
         if os.path.islink(folder) or folder.is_junction():
             return False
+        if os.path.islink(root) or root.is_junction():
+            return False
         if os.path.islink(img) or img.is_junction():
             return False
-        return img.resolve().parent == (board.path.parent / "images").resolve()
+        if root.resolve().parent != board.path.parent.resolve():
+            return False
+        return img.resolve().parent == root.resolve()
     except OSError:
         return False
 
@@ -824,6 +1147,73 @@ def _drop_pad_copies(folder: Path, names: list[str], unlink_ok: bool) -> None:
             pass
 
 
+def _merge_images(folder: Path, names: list[str],
+                  dest_dir: Path) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Copy each pad image into the task's existing image folder (R-E3-7).
+
+    The copy is non-exclusive: a name already there gets ` (2)`, ` (3)`… before
+    its extension, so nothing already there is overwritten. Returns the moved
+    names (their new spellings), the pad names they came from (R-E5-2), the
+    missing names and the resolved paths, in line order. On OSError every copy
+    this call made is removed and the error re-raised, so a failed filing leaves
+    the task's folder as it was."""
+    moved: list[str] = []
+    sources: list[str] = []
+    missing: list[str] = []
+    paths: list[str] = []
+    made: list[Path] = []
+    created_dir = False
+    try:
+        for name in names:
+            src = folder / name
+            try:
+                st = os.lstat(src)
+            except OSError:
+                st = None
+            if st is None or not stat.S_ISREG(st.st_mode):
+                missing.append(name)
+                continue
+            if not made:
+                dest_dir.parent.mkdir(parents=True, exist_ok=True)
+                created_dir = not dest_dir.exists()
+                dest_dir.mkdir(parents=True, exist_ok=True)
+            free = _merge_name(dest_dir, name)
+            shutil.copy2(src, dest_dir / free)
+            made.append(dest_dir / free)
+            moved.append(free)
+            sources.append(name)
+            paths.append(str((dest_dir / free).resolve()))
+    except OSError:
+        for path in made:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+        if created_dir:
+            try:
+                dest_dir.rmdir()
+            except OSError:
+                pass
+        raise
+    return moved, sources, missing, paths
+
+
+def _drop_copies(paths: list[str], image_dir: Path | None = None) -> None:
+    """Remove the board copies an append made when its save failed (E3-D2-10);
+    a copy that cannot be removed is left, never raised. An image folder this
+    call emptied is removed too."""
+    for path in paths:
+        try:
+            Path(path).unlink()
+        except OSError:
+            pass
+    if image_dir is not None:
+        try:
+            image_dir.rmdir()
+        except OSError:
+            pass
+
+
 # ---- dump ------------------------------------------------------------------
 
 def _refuse(project_id: str | None, project_name: str, new_project: bool,
@@ -859,15 +1249,20 @@ def dump_note(target: DumpTarget, project_id: str | None, new_name: str | None,
     if not target.path.exists():
         return _refuse(project_id, project_name, new_project,
                        f"{target.name}'s file is missing — nothing dumped.")
+    waits = wait_of(note) is not None
     if target.live is not None:
-        return _dump_open(target, nt, note, project_id, clean, project_name, folder)
-    return _dump_other(target, nt, note, project_id, clean, project_name, folder)
+        return _dump_open(target, nt, note, project_id, clean, project_name, folder,
+                          waits)
+    return _dump_other(target, nt, note, project_id, clean, project_name, folder,
+                       waits)
 
 
 def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | None,
-               clean_name: str | None, project_name: str, folder: Path) -> DumpOutcome:
+               clean_name: str | None, project_name: str, folder: Path,
+               waits: bool) -> DumpOutcome:
     """The dump into the open board, through `live.add_task` + the app's save path
-    (R0-8, S-a: no lock, no stamp). Both checks on both paths (P-S-9)."""
+    (R0-8, S-a: no lock, no stamp). Both checks on both paths (P-S-9). A waiting
+    note's task is created `blocked` (R-E1-15, LLR-5525.1, LLR-5525.3)."""
     live = target.live
     name = target.name
     new_project = clean_name is not None
@@ -887,7 +1282,8 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
     except OSError as exc:
         return _refuse(project_id, project_name, new_project,
                        f"An image could not be moved: {exc} — nothing dumped.")
-    title, notes = _task_fields(note, set(moved))
+    written = tuple(nt.urls[:50])
+    title, notes = _task_fields(note, set(moved), written)
     project_obj = None
     if clean_name is not None:
         project_obj = Project(clean_name, color=_new_colour(live))
@@ -896,7 +1292,7 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
     else:
         pid = project_id
     task = Task(title, project_id=pid, phase=live.phases[0], notes=notes,
-                images=paths, id=tid)
+                urls=list(written), images=paths, id=tid, blocked=waits)
     try:
         live.add_task(task)
     except OSError as exc:
@@ -913,9 +1309,11 @@ def _dump_open(target: DumpTarget, nt: NoteTask, note: str, project_id: str | No
 
 
 def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | None,
-                clean_name: str | None, project_name: str, folder: Path) -> DumpOutcome:
+                clean_name: str | None, project_name: str, folder: Path,
+                waits: bool) -> DumpOutcome:
     """The dump into another board, `move_project`'s pattern (R1-3): fresh read
-    under the lock, stamp checks, `save_atomic`, birth record after the save."""
+    under the lock, stamp checks, `save_atomic`, birth record after the save. A
+    waiting note's task is created `blocked` (R-E1-15, LLR-5525.1)."""
     name = target.name
     path = target.path
     new_project = clean_name is not None
@@ -951,14 +1349,16 @@ def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | N
             except OSError as exc:
                 return _refuse(project_id, project_name, new_project,
                                f"An image could not be moved: {exc} — nothing dumped.")
-            title, notes = _task_fields(note, set(moved))
+            written = tuple(nt.urls[:50])
+            title, notes = _task_fields(note, set(moved), written)
             if clean_name is not None:
                 fresh.projects.append(Project(clean_name, color=_new_colour(fresh)))
                 pid = fresh.projects[-1].id
             else:
                 pid = project_id
             task = Task(title, project_id=pid, phase=fresh.phases[0], notes=notes,
-                        images=paths, created=models.stamp(now), id=tid)
+                        urls=list(written), images=paths, created=models.stamp(now),
+                        id=tid, blocked=waits)
             fresh.tasks.append(task)
             if _file_stamp(path) != s0:
                 shutil.rmtree(fresh.image_dir(tid), ignore_errors=True)
@@ -978,19 +1378,203 @@ def _dump_other(target: DumpTarget, nt: NoteTask, note: str, project_id: str | N
                        moved, missing, None)
 
 
+# ---- append ----------------------------------------------------------------
+
+def _append_refusal(notice: object, task: object = None, title: str = "",
+                    project_id: str = "", project_name: str = "",
+                    blocked_before: bool = False) -> AppendOutcome:
+    return AppendOutcome(False, task, project_id, project_name, title, "", [], [],
+                         [], blocked_before, notice, [])
+
+
+def _separator(now: datetime) -> str:
+    """The dated separator line `— <Mon D>, from capture —` (R-E1-8); the date
+    is read from this module's clock so a test can freeze it (E3-incD2-13)."""
+    return f"— {now:%b} {now.day}, from capture —"
+
+
+def _with_urls(task: Task, written: tuple[str, ...]) -> list[str]:
+    """The task's links plus the ones this filing writes, skipping any it has."""
+    have = set(task.urls)
+    return list(task.urls) + [u for u in written if u not in have]
+
+
+def append_note(target: DumpTarget, task_id: str, note: str,
+                folder: Path) -> AppendOutcome:
+    """Append `note` to an existing task of `target` (R-E1-8, I-D2-1).
+
+    The id is checked against `ID_RE` **before any lookup or `image_dir` use**
+    (R-E3-6). The task is looked up on the target's board and refused as not
+    open when it is missing, archived or in the board's last phase (R-E1-10,
+    R-E1-30); that arm leaves `notice` None because the app words it from the
+    hit's title (E3-incD2-3). The append puts one newline and the block — the
+    separator line then the note's lines — at the end of the task's notes, the
+    notes' own tail kept (E3-incD2-14); its images go to `images/<task id>/`,
+    merge-copied with ` (2)`, ` (3)`… names when one is taken (R-E3-7); at most
+    50 links it does not already hold are added (R-E3-1). One board write, the
+    in-memory task changed only after it succeeds and rolled back on `OSError`
+    (E3-D2-10). The failure texts are the dump's with `— nothing filed.`
+    (R-E1-29); the task's phase, dates and project are not touched.
+    """
+    name = target.name
+    if not isinstance(task_id, str) or not ID_RE.fullmatch(task_id):
+        return _append_refusal(None)           # R-E3-6: never a path, never a lookup
+    try:
+        note.encode("utf-8")
+    except UnicodeEncodeError:
+        return _append_refusal("This note holds a character that cannot be saved "
+                               "— nothing filed.")
+    if not target.path.exists():
+        return _append_refusal(f"{name}'s file is missing — nothing filed.")
+    if target.live is not None:
+        return _append_open(target, task_id, note, folder)
+    return _append_other(target, task_id, note, folder)
+
+
+def _append_open(target: DumpTarget, task_id: str, note: str,
+                 folder: Path) -> AppendOutcome:
+    """The append into the open board (the dump's in-memory save pattern)."""
+    live = target.live
+    name = target.name
+    if live.load_report.get("file_unreadable"):
+        return _append_refusal(f"{name}'s file cannot be read — nothing filed.")
+    task = live.task_by_id(task_id)
+    if task is None or task.archived or live.is_done(task):
+        return _append_refusal(None)           # not open: the app names the hit
+    if not _links_ok(folder, live, task_id):
+        return _append_refusal(LINK_REFUSAL)   # R-E5-3: before any write
+    try:
+        moved, sources, missing, paths = _merge_images(folder, _image_names(note),
+                                                       live.image_dir(task_id))
+    except OSError as exc:
+        return _append_refusal(f"An image could not be moved: {exc} — nothing filed.")
+    written = tuple(u for u in note_urls(note) if u not in set(task.urls))[:50]
+    title, notes = _task_fields(note, set(sources), written)
+    block = "\n".join([_separator(datetime.now()), title]
+                      + (notes.split("\n") if notes else []))
+    after = block if task.notes == "" else task.notes + "\n" + block
+    waits = wait_of(note) is not None
+    old_notes, old_urls, old_images, old_blocked = (
+        task.notes, list(task.urls), list(task.images), task.blocked)
+    task.notes = after
+    task.urls = _with_urls(task, written)
+    task.images = old_images + list(paths)
+    if waits:
+        task.blocked = True                  # R-E1-15, LLR-5525.2
+    try:
+        live.save_atomic()                     # R-E5-4: the dump's atomic path
+    except OSError as exc:
+        task.notes, task.urls, task.images, task.blocked = (
+            old_notes, old_urls, old_images, old_blocked)
+        _drop_copies(paths, live.image_dir(task_id))
+        return _append_refusal(f"{name} could not be saved: {exc} — nothing filed.")
+    project = live.project_by_id(task.project_id)
+    project_name = project.name if project is not None else "no project"
+    _drop_pad_copies(folder, sources, _links_ok(folder, live, task_id))
+    return AppendOutcome(True, task, task.project_id or "", project_name, task.title,
+                         block, list(written), moved, missing, old_blocked, None,
+                         list(sources))
+
+
+def _append_other(target: DumpTarget, task_id: str, note: str,
+                  folder: Path) -> AppendOutcome:
+    """The append into another board, `move_project`'s pattern (R1-3): fresh read
+    under the lock, stamp checks, `save_atomic`, no history line."""
+    name, path = target.name, target.path
+    try:
+        with file_lock(path, name):
+            if not path.exists():
+                return _append_refusal(f"{name}'s file is missing — nothing filed.")
+            s0 = _file_stamp(path)
+            try:
+                fresh = peek_board(path)
+            except OSError:
+                return _append_refusal(f"{name}'s file cannot be read — nothing filed.")
+            s1 = _file_stamp(path)
+            if fresh.load_report.get("file_unreadable"):
+                return _append_refusal(f"{name}'s file cannot be read — nothing filed.")
+            if s1 != s0:
+                return _append_refusal(f"{name} changed while filing — nothing filed.")
+            task = fresh.task_by_id(task_id)
+            if task is None or task.archived or fresh.is_done(task):
+                return _append_refusal(None)   # not open: the app names the hit
+            if not _links_ok(folder, fresh, task_id):
+                return _append_refusal(LINK_REFUSAL)   # R-E5-3: before any write
+            try:
+                moved, sources, missing, paths = _merge_images(
+                    folder, _image_names(note), fresh.image_dir(task_id))
+            except OSError as exc:
+                return _append_refusal(f"An image could not be moved: {exc} "
+                                       "— nothing filed.")
+            written = tuple(u for u in note_urls(note) if u not in set(task.urls))[:50]
+            title, notes = _task_fields(note, set(sources), written)
+            block = "\n".join([_separator(datetime.now()), title]
+                              + (notes.split("\n") if notes else []))
+            after = block if task.notes == "" else task.notes + "\n" + block
+            waits = wait_of(note) is not None
+            old_blocked = task.blocked
+            task.notes = after
+            task.urls = _with_urls(task, written)
+            task.images = list(task.images) + list(paths)
+            if waits:
+                task.blocked = True              # R-E1-15, LLR-5525.2
+            if _file_stamp(path) != s0:
+                _drop_copies(paths, fresh.image_dir(task_id))
+                return _append_refusal(f"{name} changed while filing — nothing filed.")
+            try:
+                fresh.save_atomic()
+            except OSError as exc:
+                _drop_copies(paths, fresh.image_dir(task_id))
+                return _append_refusal(f"{name} could not be saved: {exc} "
+                                       "— nothing filed.")
+    except OSError as exc:
+        return _append_refusal(str(exc))
+    project = fresh.project_by_id(task.project_id)
+    project_name = project.name if project is not None else "no project"
+    _drop_pad_copies(folder, sources, _links_ok(folder, fresh, task_id))
+    return AppendOutcome(True, task, task.project_id or "", project_name, task.title,
+                         block, list(written), moved, missing, old_blocked, None,
+                         list(sources))
+
+
 # ---- undo ------------------------------------------------------------------
+
+def _urls_ok(raw: object) -> bool:
+    """A kept record's optional `urls` (R-E5-1): a list of URL strings, each a
+    `valid_url` token within `URL_MAX_CHARS` and free of control characters —
+    anything else and the record is not read (E5-D1-1: an unhashable element
+    once crashed the undo)."""
+    from .views import valid_url
+    return (type(raw) is list and len(raw) <= 10_000
+            and all(isinstance(u, str) and len(u) <= URL_MAX_CHARS
+                    and not any(ord(c) < 0x20 or 0x7f <= ord(c) < 0xa0 for c in u)
+                    and valid_url(u) == u for u in raw))
+
 
 def _unchanged(board: Board, task: Task, entry: dict, title: str, notes: str) -> bool:
     """Whether `task` is the whole record its dump wrote (SEC-3): every field at
-    its default except title, project, phase, notes, images, id and created."""
+    its default except title, project, phase, notes, urls, images, id and
+    created. The links are the record's optional `urls`; an eight-key record
+    wrote none — a pre-incD1 dump, or a filing with no URL — so it expects no
+    links (R-E5-1, R-E3-3, LLR-5506.3)."""
+    urls = entry.get("urls")
+    if not isinstance(urls, list):
+        urls = []
+    # the state the filing wrote (R-E3-4, LLR-5526.1): a record carrying
+    # `blocked_before` False for a waiting note's text expects `blocked` on; a
+    # record written before the field expects it off, as the shipped check did
+    # (R-E3-3).
+    blocked = entry.get("blocked_before") is False and wait_of(entry["text"]) is not None
     expected = Task(
         title=title,
         project_id=entry["project"],
         phase=board.phases[0],
         notes=notes,
+        urls=list(urls),
         images=[str((board.image_dir(entry["task"]) / n).resolve()) for n in entry["images"]],
         id=entry["task"],
         created=task.created,
+        blocked=blocked,
     )
     return asdict(task) == asdict(expected)
 
@@ -1007,7 +1591,9 @@ def undo_dump(entry: dict, live: Board | None, folder: Path) -> UndoOutcome:
     entry = Inbox._entry(entry)
     if entry is None:
         return UndoOutcome("failed", "", "not a valid dump record")
-    title, notes = _task_fields(entry["text"], set(entry["images"]))
+    urls = entry.get("urls")
+    written = tuple(urls) if isinstance(urls, list) else ()   # R-E5-1: none written
+    title, notes = _task_fields(entry["text"], set(entry["images"]), written)
     if live is not None:
         outcome, board = _undo_open(entry, live, title, notes)
     else:
@@ -1023,10 +1609,144 @@ def undo_dump(entry: dict, live: Board | None, folder: Path) -> UndoOutcome:
     return outcome
 
 
+def undo_append(entry: dict, live: Board | None, folder: Path) -> UndoOutcome:
+    """Undo the append `entry` records (R-E1-9, R-E1-25, R-E1-31, R-E3-4).
+
+    The entry is re-shaped by `Inbox._entry`; a record it rejects gives state
+    `failed` with no notice (the app says `Nothing to undo.`, E3-incD2-21). A
+    target that is gone (deleted or archived) gives `gone`; notes that no longer
+    end with the recorded block give `changed` and nothing is removed. Else the
+    block and the one newline the append put before it are cut, the recorded
+    image names and URLs leave the task, `blocked` goes back to
+    `blocked_before`, and one board write commits it; the image files then move
+    back through `_images_back`.
+    """
+    entry = Inbox._entry(entry)
+    if entry is None or entry.get("kind") != "append":
+        return UndoOutcome("failed", "", None)
+    block = entry["appended"]["block"]
+    images = list(entry["appended"].get("images", []))
+    sources = entry["appended"].get("sources")
+    if not isinstance(sources, list) or len(sources) != len(images):
+        sources = list(images)        # a pre-R-E5-2 record: pad name == board name
+    urls = list(entry["appended"].get("urls", []))
+    if live is not None:
+        return _undo_append_open(entry, live, folder, block, images, urls, sources)
+    return _undo_append_other(entry, folder, block, images, urls, sources)
+
+
+def _cut_block(notes: str, block: str) -> str:
+    """`notes` without `block` and the one newline the append put before it
+    (LLR-5514.1, E3-incD2-14); the notes' own tail is kept."""
+    if notes == block:
+        return ""
+    if notes.endswith("\n" + block):
+        return notes[:-len(block) - 1]
+    if notes.endswith(block):
+        return notes[:-len(block)]
+    return notes
+
+
+def _drop_appended(task: Task, images: list[str], urls: list[str],
+                   blocked_before: object, image_dir: Path | None = None) -> None:
+    """Remove exactly the names and links the filing added, and restore
+    `blocked` (LLR-5514.2, R-E3-4). The names are the filing's own full paths
+    under `image_dir` (R-E5-2, E5-D2-3); a same-named entry elsewhere stays."""
+    if image_dir is not None:
+        added = {os.path.normcase(str((image_dir / name).resolve())) for name in images}
+        task.images = [i for i in task.images
+                       if os.path.normcase(str(Path(i).resolve())) not in added]
+    else:
+        names = set(images)
+        task.images = [i for i in task.images if Path(i).name not in names]
+    gone = set(urls)
+    task.urls = [u for u in task.urls if u not in gone]
+    if type(blocked_before) is bool:
+        task.blocked = blocked_before
+
+
+def _undo_append_open(entry: dict, live: Board, folder: Path, block: str,
+                      images: list[str], urls: list[str],
+                      sources: list[str]) -> UndoOutcome:
+    """The append's undo on the open board (the dump's atomic save path)."""
+    task = live.task_by_id(entry["task"])
+    if task is None or task.archived:
+        return UndoOutcome("gone", entry["text"],
+                           f"{entry['title']} is gone — the note is back in the pad.")
+    if not task.notes.endswith(block):
+        return UndoOutcome("changed", entry["text"],
+                           "The task changed since — nothing undone.")
+    old_notes, old_urls, old_images, old_blocked = (
+        task.notes, list(task.urls), list(task.images), task.blocked)
+    task.notes = _cut_block(task.notes, block)
+    _drop_appended(task, images, urls, entry.get("blocked_before"),
+                   live.image_dir(entry["task"]))
+    try:
+        live.save_atomic()                    # R-E5-4: never the truncating save
+    except OSError as exc:
+        task.notes, task.urls, task.images, task.blocked = (
+            old_notes, old_urls, old_images, old_blocked)
+        return UndoOutcome("failed", "", str(exc))
+    renames = _images_back(live.image_dir(entry["task"]), folder, images,
+                           _links_ok(folder, live, entry["task"]), sources)
+    try:
+        os.rmdir(live.image_dir(entry["task"]))
+    except OSError:
+        pass
+    return UndoOutcome("undone", _renamed(entry["text"], renames), None)
+
+
+def _undo_append_other(entry: dict, folder: Path, block: str,
+                       images: list[str], urls: list[str],
+                       sources: list[str]) -> UndoOutcome:
+    """The append's undo on another board, under its lock with the stamp checks
+    and `save_atomic`; no history line is written."""
+    path = Path(entry["board"])
+    if not path.exists():
+        return UndoOutcome("failed", "", "its file is missing")
+    try:
+        with file_lock(path, path.parent.name):
+            s0 = _file_stamp(path)
+            try:
+                fresh = peek_board(path)
+            except OSError:
+                return UndoOutcome("failed", "", "its file cannot be read")
+            s1 = _file_stamp(path)
+            if fresh.load_report.get("file_unreadable"):
+                return UndoOutcome("failed", "", "its file cannot be read")
+            if s1 != s0:
+                return UndoOutcome("failed", "", "it changed while it was read")
+            task = fresh.task_by_id(entry["task"])
+            if task is None or task.archived:
+                return UndoOutcome("gone", entry["text"],
+                                   f"{entry['title']} is gone — the note is back in the pad.")
+            if not task.notes.endswith(block):
+                return UndoOutcome("changed", entry["text"],
+                                   "The task changed since — nothing undone.")
+            task.notes = _cut_block(task.notes, block)
+            _drop_appended(task, images, urls, entry.get("blocked_before"),
+                           fresh.image_dir(entry["task"]))
+            if _file_stamp(path) != s0:
+                return UndoOutcome("failed", "", "it changed while undoing")
+            try:
+                fresh.save_atomic()
+            except OSError as exc:
+                return UndoOutcome("failed", "", str(exc))
+    except OSError as exc:
+        return UndoOutcome("failed", "", str(exc))
+    renames = _images_back(fresh.image_dir(entry["task"]), folder, images,
+                           _links_ok(folder, fresh, entry["task"]), sources)
+    try:
+        os.rmdir(fresh.image_dir(entry["task"]))
+    except OSError:
+        pass
+    return UndoOutcome("undone", _renamed(entry["text"], renames), None)
+
+
 def _undo_open(entry: dict, live: Board, title: str, notes: str) -> tuple[UndoOutcome, Board]:
     """The undo on the open board (the app's save path, LLR-4405.2)."""
     task = live.task_by_id(entry["task"])
-    if task is None:
+    if task is None or task.archived:      # archived counts as gone (R-E1-31, R-E3-5)
         return UndoOutcome("gone", entry["text"], None), live
     if not _unchanged(live, task, entry, title, notes):
         return UndoOutcome("changed", entry["text"], None), live
@@ -1073,7 +1793,7 @@ def _undo_other(entry: dict, title: str, notes: str) -> tuple[UndoOutcome, Board
             if s1 != s0:
                 return UndoOutcome("failed", "", "it changed while it was read"), None
             task = fresh.task_by_id(entry["task"])
-            if task is None:
+            if task is None or task.archived:      # archived counts as gone (R-E1-31, R-E3-5)
                 return UndoOutcome("gone", entry["text"], None), None
             if not _unchanged(fresh, task, entry, title, notes):
                 return UndoOutcome("changed", entry["text"], None), None
@@ -1095,18 +1815,22 @@ def _undo_other(entry: dict, title: str, notes: str) -> tuple[UndoOutcome, Board
 
 
 def _images_back(src_dir: Path, folder: Path, names: list[str],
-                 unlink_ok: bool) -> dict[str, str]:
+                 unlink_ok: bool, sources: list[str] | None = None) -> dict[str, str]:
     """Copy the board's image copies back into the pad images folder (renaming
     when taken), unlinking the board copies only when `unlink_ok` (SEC-6).
-    Returns {old name: new name} for every file moved. An OSError stops the loop
-    (the file stays in the board; P-S-12) — it never raises: the board is
+    `names` are the board's file names and `sources` the pad names they came
+    from (R-E5-2); without `sources` each file returns under its own name.
+    Returns {pad name: new pad name} for every file moved. An OSError stops the
+    loop (the file stays in the board; P-S-12) — it never raises: the board is
     already saved (K-SEC-1)."""
     renames: dict[str, str] = {}
+    if sources is None or len(sources) != len(names):
+        sources = list(names)
     try:
         folder.mkdir(parents=True, exist_ok=True)
     except OSError:
         return renames
-    for name in names:
+    for name, source in zip(names, sources):
         src = src_dir / name
         try:
             st = os.lstat(src)
@@ -1115,9 +1839,9 @@ def _images_back(src_dir: Path, folder: Path, names: list[str],
         if st is None or not stat.S_ISREG(st.st_mode):
             continue                    # its line keeps its name
         try:
-            free = _free_name(folder, name)
+            free = _free_name(folder, source)
             shutil.copy2(src, folder / free)
-            renames[name] = free
+            renames[source] = free
             if unlink_ok:
                 src.unlink()
         except OSError:

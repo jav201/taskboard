@@ -1,0 +1,1152 @@
+{
+ "holidays_version": "0.110",
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "echo_sep": " · off",
+ "not_a_date": "not a date",
+ "over_tone": "#f43f5e",
+ "placeholder": "fri · +3d · jan 11",
+ "calendars": {
+  "board": "default board: MX + US on",
+  "mx": "a board with MX only on",
+  "none": "a board with no country on (the weekend only)",
+  "in": "a project whose own country is IN (a project dialog's calendar)"
+ },
+ "echo": {
+  "fri": {
+   "board": {
+    "iso": "2026-12-18",
+    "weekday": "Friday",
+    "text": "Fri Dec 18"
+   },
+   "mx": {
+    "iso": "2026-12-18",
+    "weekday": "Friday",
+    "text": "Fri Dec 18"
+   },
+   "none": {
+    "iso": "2026-12-18",
+    "weekday": "Friday",
+    "text": "Fri Dec 18"
+   },
+   "in": {
+    "iso": "2026-12-18",
+    "weekday": "Friday",
+    "text": "Fri Dec 18"
+   },
+   "mxcountry": {
+    "iso": "2026-12-18",
+    "weekday": "Friday",
+    "text": "Fri Dec 18"
+   }
+  },
+  "sat": {
+   "board": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "mx": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "none": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "in": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "mxcountry": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   }
+  },
+  "sun": {
+   "board": {
+    "iso": "2026-12-13",
+    "weekday": "Sunday",
+    "text": "Sun Dec 13 · off"
+   },
+   "mx": {
+    "iso": "2026-12-13",
+    "weekday": "Sunday",
+    "text": "Sun Dec 13 · off"
+   },
+   "none": {
+    "iso": "2026-12-13",
+    "weekday": "Sunday",
+    "text": "Sun Dec 13 · off"
+   },
+   "in": {
+    "iso": "2026-12-13",
+    "weekday": "Sunday",
+    "text": "Sun Dec 13 · off"
+   },
+   "mxcountry": {
+    "iso": "2026-12-13",
+    "weekday": "Sunday",
+    "text": "Sun Dec 13 · off"
+   }
+  },
+  "+3d": {
+   "board": {
+    "iso": "2026-12-14",
+    "weekday": "Monday",
+    "text": "Mon Dec 14"
+   },
+   "mx": {
+    "iso": "2026-12-14",
+    "weekday": "Monday",
+    "text": "Mon Dec 14"
+   },
+   "none": {
+    "iso": "2026-12-14",
+    "weekday": "Monday",
+    "text": "Mon Dec 14"
+   },
+   "in": {
+    "iso": "2026-12-14",
+    "weekday": "Monday",
+    "text": "Mon Dec 14"
+   },
+   "mxcountry": {
+    "iso": "2026-12-14",
+    "weekday": "Monday",
+    "text": "Mon Dec 14"
+   }
+  },
+  "+2w": {
+   "board": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "mx": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "none": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25"
+   },
+   "in": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "mxcountry": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   }
+  },
+  "jan 11": {
+   "board": {
+    "iso": "2027-01-11",
+    "weekday": "Monday",
+    "text": "Mon Jan 11"
+   },
+   "mx": {
+    "iso": "2027-01-11",
+    "weekday": "Monday",
+    "text": "Mon Jan 11"
+   },
+   "none": {
+    "iso": "2027-01-11",
+    "weekday": "Monday",
+    "text": "Mon Jan 11"
+   },
+   "in": {
+    "iso": "2027-01-11",
+    "weekday": "Monday",
+    "text": "Mon Jan 11"
+   },
+   "mxcountry": {
+    "iso": "2027-01-11",
+    "weekday": "Monday",
+    "text": "Mon Jan 11"
+   }
+  },
+  "jan 18": {
+   "board": {
+    "iso": "2027-01-18",
+    "weekday": "Monday",
+    "text": "Mon Jan 18 · off"
+   },
+   "mx": {
+    "iso": "2027-01-18",
+    "weekday": "Monday",
+    "text": "Mon Jan 18"
+   },
+   "none": {
+    "iso": "2027-01-18",
+    "weekday": "Monday",
+    "text": "Mon Jan 18"
+   },
+   "in": {
+    "iso": "2027-01-18",
+    "weekday": "Monday",
+    "text": "Mon Jan 18"
+   },
+   "mxcountry": {
+    "iso": "2027-01-18",
+    "weekday": "Monday",
+    "text": "Mon Jan 18"
+   }
+  },
+  "jan 26": {
+   "board": {
+    "iso": "2027-01-26",
+    "weekday": "Tuesday",
+    "text": "Tue Jan 26"
+   },
+   "mx": {
+    "iso": "2027-01-26",
+    "weekday": "Tuesday",
+    "text": "Tue Jan 26"
+   },
+   "none": {
+    "iso": "2027-01-26",
+    "weekday": "Tuesday",
+    "text": "Tue Jan 26"
+   },
+   "in": {
+    "iso": "2027-01-26",
+    "weekday": "Tuesday",
+    "text": "Tue Jan 26 · off"
+   },
+   "mxcountry": {
+    "iso": "2027-01-26",
+    "weekday": "Tuesday",
+    "text": "Tue Jan 26"
+   }
+  },
+  "feb 5": {
+   "board": {
+    "iso": "2027-02-05",
+    "weekday": "Friday",
+    "text": "Fri Feb 5"
+   },
+   "mx": {
+    "iso": "2027-02-05",
+    "weekday": "Friday",
+    "text": "Fri Feb 5"
+   },
+   "none": {
+    "iso": "2027-02-05",
+    "weekday": "Friday",
+    "text": "Fri Feb 5"
+   },
+   "in": {
+    "iso": "2027-02-05",
+    "weekday": "Friday",
+    "text": "Fri Feb 5"
+   },
+   "mxcountry": {
+    "iso": "2027-02-05",
+    "weekday": "Friday",
+    "text": "Fri Feb 5"
+   }
+  },
+  "dec 25": {
+   "board": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "mx": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "none": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25"
+   },
+   "in": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "mxcountry": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   }
+  },
+  "jan 1": {
+   "board": {
+    "iso": "2027-01-01",
+    "weekday": "Friday",
+    "text": "Fri Jan 1 · off"
+   },
+   "mx": {
+    "iso": "2027-01-01",
+    "weekday": "Friday",
+    "text": "Fri Jan 1 · off"
+   },
+   "none": {
+    "iso": "2027-01-01",
+    "weekday": "Friday",
+    "text": "Fri Jan 1"
+   },
+   "in": {
+    "iso": "2027-01-01",
+    "weekday": "Friday",
+    "text": "Fri Jan 1"
+   },
+   "mxcountry": {
+    "iso": "2027-01-01",
+    "weekday": "Friday",
+    "text": "Fri Jan 1 · off"
+   }
+  },
+  "eom": {
+   "board": {
+    "iso": "2026-12-31",
+    "weekday": "Thursday",
+    "text": "Thu Dec 31"
+   },
+   "mx": {
+    "iso": "2026-12-31",
+    "weekday": "Thursday",
+    "text": "Thu Dec 31"
+   },
+   "none": {
+    "iso": "2026-12-31",
+    "weekday": "Thursday",
+    "text": "Thu Dec 31"
+   },
+   "in": {
+    "iso": "2026-12-31",
+    "weekday": "Thursday",
+    "text": "Thu Dec 31"
+   },
+   "mxcountry": {
+    "iso": "2026-12-31",
+    "weekday": "Thursday",
+    "text": "Thu Dec 31"
+   }
+  },
+  "today": {
+   "board": {
+    "iso": "2026-12-11",
+    "weekday": "Friday",
+    "text": "Fri Dec 11"
+   },
+   "mx": {
+    "iso": "2026-12-11",
+    "weekday": "Friday",
+    "text": "Fri Dec 11"
+   },
+   "none": {
+    "iso": "2026-12-11",
+    "weekday": "Friday",
+    "text": "Fri Dec 11"
+   },
+   "in": {
+    "iso": "2026-12-11",
+    "weekday": "Friday",
+    "text": "Fri Dec 11"
+   },
+   "mxcountry": {
+    "iso": "2026-12-11",
+    "weekday": "Friday",
+    "text": "Fri Dec 11"
+   }
+  },
+  "tomorrow": {
+   "board": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "mx": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "none": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "in": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   },
+   "mxcountry": {
+    "iso": "2026-12-12",
+    "weekday": "Saturday",
+    "text": "Sat Dec 12 · off"
+   }
+  },
+  "2026-12-28": {
+   "board": {
+    "iso": "2026-12-28",
+    "weekday": "Monday",
+    "text": "Mon Dec 28"
+   },
+   "mx": {
+    "iso": "2026-12-28",
+    "weekday": "Monday",
+    "text": "Mon Dec 28"
+   },
+   "none": {
+    "iso": "2026-12-28",
+    "weekday": "Monday",
+    "text": "Mon Dec 28"
+   },
+   "in": {
+    "iso": "2026-12-28",
+    "weekday": "Monday",
+    "text": "Mon Dec 28"
+   },
+   "mxcountry": {
+    "iso": "2026-12-28",
+    "weekday": "Monday",
+    "text": "Mon Dec 28"
+   }
+  },
+  "2026-12-25": {
+   "board": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "mx": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "none": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25"
+   },
+   "in": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   },
+   "mxcountry": {
+    "iso": "2026-12-25",
+    "weekday": "Friday",
+    "text": "Fri Dec 25 · off"
+   }
+  },
+  "": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": null
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": null
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": null
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": null
+   }
+  },
+  "banana": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "fr": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "f": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "frix": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "[red]x[/red]": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "[LINK=http://e]x": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "\u0007banana": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "dreißig": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  },
+  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": {
+   "board": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mx": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "none": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "in": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   },
+   "mxcountry": {
+    "iso": null,
+    "weekday": null,
+    "text": "not a date"
+   }
+  }
+ },
+ "holiday_codes": [
+  "MX",
+  "US",
+  "DE",
+  "IN",
+  "CZ"
+ ],
+ "mut_tone": "#8b98a5",
+ "soon_tone": "#fbbf24",
+ "arrow": " → ",
+ "date_examples": "fri · +3d · jan 11 · eom · YYYY-MM-DD",
+ "placeholders": {
+  "start": "start",
+  "due": "due"
+ },
+ "line": {
+  "start": {
+   "fri": {
+    "board": "start → Fri Dec 18",
+    "mx": "start → Fri Dec 18",
+    "none": "start → Fri Dec 18",
+    "in": "start → Fri Dec 18",
+    "mxcountry": "start → Fri Dec 18"
+   },
+   "sat": {
+    "board": "start → Sat Dec 12 · off",
+    "mx": "start → Sat Dec 12 · off",
+    "none": "start → Sat Dec 12 · off",
+    "in": "start → Sat Dec 12 · off",
+    "mxcountry": "start → Sat Dec 12 · off"
+   },
+   "sun": {
+    "board": "start → Sun Dec 13 · off",
+    "mx": "start → Sun Dec 13 · off",
+    "none": "start → Sun Dec 13 · off",
+    "in": "start → Sun Dec 13 · off",
+    "mxcountry": "start → Sun Dec 13 · off"
+   },
+   "+3d": {
+    "board": "start → Mon Dec 14",
+    "mx": "start → Mon Dec 14",
+    "none": "start → Mon Dec 14",
+    "in": "start → Mon Dec 14",
+    "mxcountry": "start → Mon Dec 14"
+   },
+   "+2w": {
+    "board": "start → Fri Dec 25 · off",
+    "mx": "start → Fri Dec 25 · off",
+    "none": "start → Fri Dec 25",
+    "in": "start → Fri Dec 25 · off",
+    "mxcountry": "start → Fri Dec 25 · off"
+   },
+   "jan 11": {
+    "board": "start → Mon Jan 11",
+    "mx": "start → Mon Jan 11",
+    "none": "start → Mon Jan 11",
+    "in": "start → Mon Jan 11",
+    "mxcountry": "start → Mon Jan 11"
+   },
+   "jan 18": {
+    "board": "start → Mon Jan 18 · off",
+    "mx": "start → Mon Jan 18",
+    "none": "start → Mon Jan 18",
+    "in": "start → Mon Jan 18",
+    "mxcountry": "start → Mon Jan 18"
+   },
+   "jan 26": {
+    "board": "start → Tue Jan 26",
+    "mx": "start → Tue Jan 26",
+    "none": "start → Tue Jan 26",
+    "in": "start → Tue Jan 26 · off",
+    "mxcountry": "start → Tue Jan 26"
+   },
+   "feb 5": {
+    "board": "start → Fri Feb 5",
+    "mx": "start → Fri Feb 5",
+    "none": "start → Fri Feb 5",
+    "in": "start → Fri Feb 5",
+    "mxcountry": "start → Fri Feb 5"
+   },
+   "dec 25": {
+    "board": "start → Fri Dec 25 · off",
+    "mx": "start → Fri Dec 25 · off",
+    "none": "start → Fri Dec 25",
+    "in": "start → Fri Dec 25 · off",
+    "mxcountry": "start → Fri Dec 25 · off"
+   },
+   "jan 1": {
+    "board": "start → Fri Jan 1 · off",
+    "mx": "start → Fri Jan 1 · off",
+    "none": "start → Fri Jan 1",
+    "in": "start → Fri Jan 1",
+    "mxcountry": "start → Fri Jan 1 · off"
+   },
+   "eom": {
+    "board": "start → Thu Dec 31",
+    "mx": "start → Thu Dec 31",
+    "none": "start → Thu Dec 31",
+    "in": "start → Thu Dec 31",
+    "mxcountry": "start → Thu Dec 31"
+   },
+   "today": {
+    "board": "start → Fri Dec 11",
+    "mx": "start → Fri Dec 11",
+    "none": "start → Fri Dec 11",
+    "in": "start → Fri Dec 11",
+    "mxcountry": "start → Fri Dec 11"
+   },
+   "tomorrow": {
+    "board": "start → Sat Dec 12 · off",
+    "mx": "start → Sat Dec 12 · off",
+    "none": "start → Sat Dec 12 · off",
+    "in": "start → Sat Dec 12 · off",
+    "mxcountry": "start → Sat Dec 12 · off"
+   },
+   "2026-12-28": {
+    "board": "start → Mon Dec 28",
+    "mx": "start → Mon Dec 28",
+    "none": "start → Mon Dec 28",
+    "in": "start → Mon Dec 28",
+    "mxcountry": "start → Mon Dec 28"
+   },
+   "2026-12-25": {
+    "board": "start → Fri Dec 25 · off",
+    "mx": "start → Fri Dec 25 · off",
+    "none": "start → Fri Dec 25",
+    "in": "start → Fri Dec 25 · off",
+    "mxcountry": "start → Fri Dec 25 · off"
+   },
+   "banana": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "f": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "fr": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "frix": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "[red]x[/red]": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "[LINK=http://e]x": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "": {
+    "board": "start: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "mx": "start: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "none": "start: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "in": "start: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "mxcountry": "start: fri · +3d · jan 11 · eom · YYYY-MM-DD"
+   },
+   "\u0007banana": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "dreißig": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   },
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": {
+    "board": "start → not a date",
+    "mx": "start → not a date",
+    "none": "start → not a date",
+    "in": "start → not a date",
+    "mxcountry": "start → not a date"
+   }
+  },
+  "due": {
+   "fri": {
+    "board": "due → Fri Dec 18",
+    "mx": "due → Fri Dec 18",
+    "none": "due → Fri Dec 18",
+    "in": "due → Fri Dec 18",
+    "mxcountry": "due → Fri Dec 18"
+   },
+   "sat": {
+    "board": "due → Sat Dec 12 · off",
+    "mx": "due → Sat Dec 12 · off",
+    "none": "due → Sat Dec 12 · off",
+    "in": "due → Sat Dec 12 · off",
+    "mxcountry": "due → Sat Dec 12 · off"
+   },
+   "sun": {
+    "board": "due → Sun Dec 13 · off",
+    "mx": "due → Sun Dec 13 · off",
+    "none": "due → Sun Dec 13 · off",
+    "in": "due → Sun Dec 13 · off",
+    "mxcountry": "due → Sun Dec 13 · off"
+   },
+   "+3d": {
+    "board": "due → Mon Dec 14",
+    "mx": "due → Mon Dec 14",
+    "none": "due → Mon Dec 14",
+    "in": "due → Mon Dec 14",
+    "mxcountry": "due → Mon Dec 14"
+   },
+   "+2w": {
+    "board": "due → Fri Dec 25 · off",
+    "mx": "due → Fri Dec 25 · off",
+    "none": "due → Fri Dec 25",
+    "in": "due → Fri Dec 25 · off",
+    "mxcountry": "due → Fri Dec 25 · off"
+   },
+   "jan 11": {
+    "board": "due → Mon Jan 11",
+    "mx": "due → Mon Jan 11",
+    "none": "due → Mon Jan 11",
+    "in": "due → Mon Jan 11",
+    "mxcountry": "due → Mon Jan 11"
+   },
+   "jan 18": {
+    "board": "due → Mon Jan 18 · off",
+    "mx": "due → Mon Jan 18",
+    "none": "due → Mon Jan 18",
+    "in": "due → Mon Jan 18",
+    "mxcountry": "due → Mon Jan 18"
+   },
+   "jan 26": {
+    "board": "due → Tue Jan 26",
+    "mx": "due → Tue Jan 26",
+    "none": "due → Tue Jan 26",
+    "in": "due → Tue Jan 26 · off",
+    "mxcountry": "due → Tue Jan 26"
+   },
+   "feb 5": {
+    "board": "due → Fri Feb 5",
+    "mx": "due → Fri Feb 5",
+    "none": "due → Fri Feb 5",
+    "in": "due → Fri Feb 5",
+    "mxcountry": "due → Fri Feb 5"
+   },
+   "dec 25": {
+    "board": "due → Fri Dec 25 · off",
+    "mx": "due → Fri Dec 25 · off",
+    "none": "due → Fri Dec 25",
+    "in": "due → Fri Dec 25 · off",
+    "mxcountry": "due → Fri Dec 25 · off"
+   },
+   "jan 1": {
+    "board": "due → Fri Jan 1 · off",
+    "mx": "due → Fri Jan 1 · off",
+    "none": "due → Fri Jan 1",
+    "in": "due → Fri Jan 1",
+    "mxcountry": "due → Fri Jan 1 · off"
+   },
+   "eom": {
+    "board": "due → Thu Dec 31",
+    "mx": "due → Thu Dec 31",
+    "none": "due → Thu Dec 31",
+    "in": "due → Thu Dec 31",
+    "mxcountry": "due → Thu Dec 31"
+   },
+   "today": {
+    "board": "due → Fri Dec 11",
+    "mx": "due → Fri Dec 11",
+    "none": "due → Fri Dec 11",
+    "in": "due → Fri Dec 11",
+    "mxcountry": "due → Fri Dec 11"
+   },
+   "tomorrow": {
+    "board": "due → Sat Dec 12 · off",
+    "mx": "due → Sat Dec 12 · off",
+    "none": "due → Sat Dec 12 · off",
+    "in": "due → Sat Dec 12 · off",
+    "mxcountry": "due → Sat Dec 12 · off"
+   },
+   "2026-12-28": {
+    "board": "due → Mon Dec 28",
+    "mx": "due → Mon Dec 28",
+    "none": "due → Mon Dec 28",
+    "in": "due → Mon Dec 28",
+    "mxcountry": "due → Mon Dec 28"
+   },
+   "2026-12-25": {
+    "board": "due → Fri Dec 25 · off",
+    "mx": "due → Fri Dec 25 · off",
+    "none": "due → Fri Dec 25",
+    "in": "due → Fri Dec 25 · off",
+    "mxcountry": "due → Fri Dec 25 · off"
+   },
+   "banana": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "f": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "fr": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "frix": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "[red]x[/red]": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "[LINK=http://e]x": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "": {
+    "board": "due: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "mx": "due: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "none": "due: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "in": "due: fri · +3d · jan 11 · eom · YYYY-MM-DD",
+    "mxcountry": "due: fri · +3d · jan 11 · eom · YYYY-MM-DD"
+   },
+   "\u0007banana": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "dreißig": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   },
+   "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": {
+    "board": "due → not a date",
+    "mx": "due → not a date",
+    "none": "due → not a date",
+    "in": "due → not a date",
+    "mxcountry": "due → not a date"
+   }
+  }
+ },
+ "task_chain": {
+  "team_board_no_project": {
+   "jan 18": "start → Mon Jan 18 · off",
+   "jan 26": "start → Tue Jan 26",
+   "jan 1": "start → Fri Jan 1 · off"
+  },
+  "team_board_project_in": {
+   "jan 18": "start → Mon Jan 18",
+   "jan 26": "start → Tue Jan 26 · off",
+   "jan 1": "start → Fri Jan 1"
+  },
+  "team_in": {
+   "jan 18": "start → Mon Jan 18",
+   "jan 26": "start → Tue Jan 26 · off",
+   "jan 1": "start → Fri Jan 1"
+  },
+  "team_mx": {
+   "jan 18": "start → Mon Jan 18",
+   "jan 26": "start → Tue Jan 26",
+   "jan 1": "start → Fri Jan 1 · off"
+  }
+ },
+ "widths": {
+  "examples_start": 44,
+  "examples_due": 42,
+  "max_echo": 24
+ },
+ "hostile": {
+  "control": "\u0007banana",
+  "long": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "markup": "[LINK=http://e]x",
+  "non_ascii": "dreißig"
+ },
+ "notices": {
+  "start": {
+   "banana": "Not a date: start \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "control": "Not a date: start — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "long": "Not a date: start — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "markup": "Not a date: start \"[LINK=http://e]x\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "non_ascii": "Not a date: start \"dreißig\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+  },
+  "due": {
+   "banana": "Not a date: due \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "control": "Not a date: due — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "long": "Not a date: due — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "markup": "Not a date: due \"[LINK=http://e]x\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "non_ascii": "Not a date: due \"dreißig\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+  }
+ },
+ "weekend_after_today": [
+  "Sat Dec 12",
+  "Sun Dec 13"
+ ]
+}

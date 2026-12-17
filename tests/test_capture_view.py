@@ -43,12 +43,21 @@ from taskboard.models import Board, Project, Task
 W118, W80 = fx.W118, fx.W80
 N1, N2, N3, N4, N5 = fx.N1, fx.N2, fx.N3, fx.N4, fx.N5
 N2T = "Volume lab fails on WSL\nthe oracle script expects /mnt/c"     # N2 without its image line
+# R-E1-7: the pad now ranks open tasks beside projects. These variants keep the
+# project the shipped cases were written for as the chosen option (the title line
+# is unchanged where the case asserts it).
+HARNESS = "harness"                        # Eval harness project, no task hit
+P_EVAL = N1 + "\neval eval"                # Eval harness first, title N1_TITLE kept
+P_MODULE = N2T + "\nmodule volumes"        # Module 4 · Volumes first, title kept
+P_MODULE_IMG = N2 + "\nmodule volumes"     # the same note with its image line
+P_PILOT = N4 + "\nrollout"                 # Pilot rollout first, title N4 kept
 EVAL_NOTE = "eval rubric for the oracle pilot"     # Eval harness 0.4379, Pilot rollout 0.1578
 WEAK3 = "store rubric"                             # [+ new project, Pilot rollout, Eval harness]
 GHOST = ["first line → the task's title", "next lines → its notes", "─" * 24,
          "____ ↵ starts the next note"]
 HINT = "____ ↵ new note · alt+l divider · ctrl+v paste · ctrl+c copy"
-CAPTURE_KEYS = [("alt+d", "dump"), ("alt+o", "other"), ("alt+n", "new project"),
+CAPTURE_KEYS = [("alt+d", "dump"), ("alt+o", "other"), ("alt+r", "recent"),
+                ("alt+n", "new project"),
                 ("alt+a", "review"), ("alt+i", "image"), ("alt+u", "undo"),
                 ("ctrl+v", "paste"), ("ctrl+c", "copy"), ("esc", "close")]
 DIVIDER_NOTICE = ("That ____ line divides notes: the text above and below it dump as two tasks. "
@@ -171,17 +180,17 @@ def png(path: Path, data: bytes = b"\x89PNG\r\n\x1a\nsynthetic") -> Path:
 
 
 def spy_suggest(monkeypatch) -> list[str]:
-    """Every scored text the view hands `taskboard.app.suggest` (G-V calls it through the
-    module attribute, graph-proto-V options_for)."""
+    """Every scored text the view hands `taskboard.app.suggest_all` (the pad's mixed
+    list, R-E3-8; the shipped `suggest` is project-only and the view no longer calls it)."""
     calls: list[str] = []
-    real = getattr(app_module, "suggest", None)
+    real = getattr(app_module, "suggest_all", None)
 
     def wrapper(note, corpus):
         calls.append(note)
         if real is None:
-            pytest.fail("taskboard.app.suggest missing (not built yet)")
+            pytest.fail("taskboard.app.suggest_all missing (not built yet)")
         return real(note, corpus)
-    monkeypatch.setattr(app_module, "suggest", wrapper, raising=False)
+    monkeypatch.setattr(app_module, "suggest_all", wrapper, raising=False)
     return calls
 
 
@@ -294,8 +303,9 @@ async def test_TC_4408_narrow_the_rail_sits_below_the_pad_with_the_cursors_note_
         titles = title_rows(fx.rail_lines(app))
         assert titles == ["▌2 Volume lab fails on WSL  ▣ 1"], fx.rail_lines(app)
         assert trimmed(fx.rail_lines(app))[:3] == [
-            "▌2 Volume lab fails on WSL  ▣ 1", "▌  → Module 4 · Volumes · Course ▰▰▰",
-            "▌    why volume · oracle · script"]
+            "▌2 Volume lab fails on WSL  ▣ 1",
+            "▌  → add to: Volume oracle script · Module 4 · Volumes ▰▰▰",
+            "▌    why script · oracle · volume"]
 
 
 async def test_TC_4408b_a_narrow_rail_row_never_wraps_below_80_columns(home):
@@ -318,11 +328,13 @@ async def test_TC_4408b_a_narrow_rail_row_never_wraps_below_80_columns(home):
 
 
 @pytest.mark.parametrize("pad, expected", [
-    (f"{N1}\n____\n{N2}\n____\n{N3}", "CAPTURE  3 notes · suggestions read every board"),
-    (N1, "CAPTURE  1 note · suggestions read every board"),
+    # LLR-5538.1 (R-E1-18, R-E1-46): the four-count head supersedes LLR-4401.9
+    (f"{N1}\n____\n{N2}\n____\n{N3}", "CAPTURE  3 notes · 2 to file · 0 waiting · 1 loose"),
+    (N1, "CAPTURE  1 note · 1 to file · 0 waiting · 0 loose"),
 ])
 async def test_TC_4409_the_head_row_counts_the_notes(home, pad, expected):
-    """TC-4409 (LLR-4401.9): 3 notes → `CAPTURE  3 notes · …`; 1 note → `1 note` (2/2).
+    """TC-4409 (LLR-4401.9, re-baselined by incD4's LLR-5538.1): 3 notes → `CAPTURE  3
+    notes · 2 to file · 0 waiting · 1 loose`; 1 note → `1 note · 1 to file …` (2/2).
     NC: a fixed `notes`."""
     async with capture(home, pad=pad) as (app, pilot, p):
         assert fx.head(app) == expected
@@ -330,21 +342,25 @@ async def test_TC_4409_the_head_row_counts_the_notes(home, pad, expected):
 
 @pytest.mark.parametrize("size", [W80, W118])
 async def test_TC_4410_the_key_row_names_every_pad_key(home, size):
-    """TC-4410 (LLR-4401.10): the key row is `keymap.key_line(CAPTURE_KEYS, w − 2)` (words go
-    first, keys never): at 80x24 all 9 key glyphs, at 118x30 every word but the last (2/2,
-    P-V-6). NC: no `alt+u`. Updated hotfix 2026-11-05: the pad gained the ctrl+v / ctrl+c
-    clipboard pair — the key row names them like every other pad key."""
+    """TC-4410 (LLR-4401.10, incD4's LLR-5535.2): the key row is `keymap.key_line(CAPTURE_KEYS,
+    w − 2)` (words go first, keys never): at 80x24 all 10 key glyphs, at 118x30 every word that
+    still fits (2/2, P-V-6). NC: no `alt+u`. Updated hotfix 2026-11-05: the pad gained the ctrl+v /
+    ctrl+c clipboard pair — the key row names them like every other pad key. incD4 adds
+    `alt+r recent` between `alt+o other` and `alt+n new project`."""
     async with capture(home, size=size) as (app, pilot, p):
         row = fx.keys_row(app)
         assert row == keymap.key_line(CAPTURE_KEYS, size[0] - 2).plain
         for key, word in CAPTURE_KEYS:
             assert key in row           # a key never drops before its word
         if size == W118:
-            for full in ("alt+d dump", "alt+o other", "alt+n new project", "alt+a review",
-                         "alt+i image", "alt+u undo", "ctrl+v paste"):
+            # incD4's `alt+r recent` costs room: at 118x30 the words after
+            # `alt+a review` no longer fit (LLR-5535.2's five pairs need 196x62,
+            # TC-5840); every key glyph still shows (the loop above)
+            for full in ("alt+d dump", "alt+o other", "alt+r recent", "alt+n new project",
+                         "alt+a review"):
                 assert full in row
         if size == W80:
-            assert row == ("alt+d dump   alt+o   alt+n   alt+a   alt+i   alt+u   ctrl+v   "
+            assert row == ("alt+d   alt+o   alt+r   alt+n   alt+a   alt+i   alt+u   ctrl+v   "
                            "ctrl+c   esc")
 
 
@@ -685,23 +701,24 @@ async def test_TC_4448_the_rule_is_drawn_by_the_line_render_not_the_highlight_ma
 # HLR-4403 — the rail (the view's side of the suggestions)
 # --------------------------------------------------------------------------- #
 RAIL_123 = [" 1 Golden set: 12 questions still have no answe…",
-            "   → Eval harness · Client A ▰▰▰",
+            "   → add to: Question bank · Eval harness ▰▰▰",
             "     why questions · @username_subject · key",
             "",
             " 2 Volume lab fails on WSL  ▣ 1",
-            "   → Module 4 · Volumes · Course ▰▰▰",
-            "     why volume · oracle · script",
+            "   → add to: Volume oracle script · Module 4 · …",
+            "     why script · oracle · volume",
             "",
             "▌3 Quote for the new client: contracts Q&A",
-            "▌  → + new project",
-            "▌    no project shares a word"]
+            # incD4 R-E1-18 / LLR-5537.3: a loose note reads `· loose — stays here`
+            # in place of its `→` line and its `why` line
+            "▌  · loose — stays here"]
 PAD_123 = f"{N1}\n____\n{N2}\n____\n{N3}"
 
 
 async def test_TC_4475_the_rail_shows_each_note_its_option_and_why(home):
-    """TC-4475 (LLR-4403.15): pad N1|N2|N3 with the cursor in N3, 118x30 → the rail's plain lines
-    equal graph-proto-V's rail_rows example (9 lines + spacers; scores = G-T's executed values).
-    NC: reason words joined by `, `."""
+    """TC-4475 (LLR-4403.15, incD4 R-E1-18): pad N1|N2|N3 with the cursor in N3, 118x30 → the
+    rail's plain lines equal graph-proto-V's rail_rows example (10 lines + spacers; scores = G-T's
+    executed values; the loose note reads `· loose — stays here`). NC: reason words joined by `, `."""
     async with capture(home, pad=PAD_123) as (app, pilot, p):
         assert trimmed(fx.rail_lines(app)) == RAIL_123, fx.rail_lines(app)
 
@@ -753,7 +770,7 @@ def test_TC_4476b_an_option_names_project_board_and_cue_in_their_hues(tmp_path):
 async def test_TC_4476c_the_rail_paints_the_hues(home):
     """TC-4476c (LLR-4403.16, pilot): the rail's `→ Eval harness · Client A ▰▰▰` row paints
     `Eval harness` in #60a5fa and `Client A` in #38bdf8."""
-    async with capture(home, pad=N1) as (app, pilot, p):
+    async with capture(home, pad=HARNESS) as (app, pilot, p):
         box = fx.by_id(app, "cap-rail")
         r = box.content_region
         rows = fx.painted(app)
@@ -775,30 +792,29 @@ async def test_TC_4477_only_the_cursors_note_shows_its_other_options(home):
     async with capture(home, pad=PAD_123, cursor=(0, 0)) as (app, pilot, p):
         lines = trimmed(fx.rail_lines(app))
         assert lines[:4] == ["▌1 Golden set: 12 questions still have no answe…",
-                             "▌  → Eval harness · Client A ▰▰▰",
+                             "▌  → add to: Question bank · Eval harness ▰▰▰",
                              "▌    why questions · @username_subject · key",
-                             "▌    or Pilot rollout · Client A ▰▰▱"], lines
+                             "▌    or Eval harness · Client A ▰▰▰  ·  add to:…"], lines
         assert sum(x.lstrip("▌ ").startswith("or ") for x in lines) == 1, lines
 
 
 async def test_TC_4478_a_note_no_project_shares_a_word_with(home):
-    """TC-4478 (LLR-4403.18): N3 (no hit) with the cursor elsewhere → its reason row reads exactly
-    `     no project shares a word`. NC: a blank reason."""
+    """TC-4478 (LLR-4403.18, incD4 R-E1-18): N3 (no hit) with the cursor elsewhere → its entry
+    is `· loose — stays here` and no reason row follows (2/2). NC: a blank reason."""
     async with capture(home, pad=PAD_123, cursor=(0, 0)) as (app, pilot, p):
         lines = fx.rail_lines(app)
         i = lines.index(" 3 Quote for the new client: contracts Q&A")
-        assert lines[i + 1:i + 3] == ["   → + new project", "     no project shares a word"]
+        assert lines[i + 1:i + 3] == ["   · loose — stays here", ""]
 
 
 async def test_TC_4479_a_weak_note_names_its_weak_words(home):
-    """TC-4479 (LLR-4403.19): N5 `Answer the region chair` (Pilot rollout 0.1488 < MID) → `▌  → +
-    new project`, `▌    weak: chair · region (Pilot rollout)`, `▌    or Pilot rollout · Client A
-    ▰▱▱`. NC: `no project shares a word` for a note with hits."""
+    """TC-4479 (LLR-4403.19, incD4 R-E1-18): N5 `Answer the region chair` (Pilot rollout 0.1488 <
+    MID) → `▌  · loose — stays here` in place of its `→` and `weak:` lines, then its `or` line;
+    NC: `no project shares a word` for a note with hits."""
     async with capture(home, pad=N5) as (app, pilot, p):
         assert trimmed(fx.rail_lines(app)) == ["▌1 Answer the region chair",
-                                               "▌  → + new project",
-                                               "▌    weak: chair · region (Pilot rollout)",
-                                               "▌    or Pilot rollout · Client A ▰▱▱"]
+                                               "▌  · loose — stays here",
+                                               "▌    or Pilot rollout · Client A ▰▱▱  ·  add to…"]
 
 
 @pytest.mark.parametrize("extra, tail", [([], " · 1 board not read"),
@@ -850,7 +866,7 @@ async def test_TC_4481_a_notes_hits_are_computed_once_per_distinct_text(home, mo
 async def test_TC_4483b_the_view_reads_every_board(home):
     """TC-4483b (LLR-4403.23, pilot): 2 readable boards → the view suggests from both: N1 →
     Eval harness · Client A, N2 → Module 4 · Volumes · Course. NC: `app.board` only."""
-    async with capture(home, pad=f"{N1}\n____\n{N2}") as (app, pilot, p):
+    async with capture(home, pad=f"{HARNESS}\n____\n{P_MODULE}") as (app, pilot, p):
         arrows = arrow_rows(fx.rail_lines(app))
         assert any("Eval harness · Client A" in a for a in arrows), arrows
         assert any("Module 4 · Volumes · Course" in a for a in arrows), arrows
@@ -863,19 +879,20 @@ async def test_TC_4484b_a_dump_rebuilds_the_suggestions(home):
     pad = "rotation\n____\nRotation plan\neval harness"
     async with capture(home, pad=pad, cursor=(0, 0)) as (app, pilot, p):
         first = fx.rail_text(app).split("\n 2 ")[0]
-        assert "no project shares a word" in first and "Eval harness" not in first, first
+        # incD4 R-E1-18 / LLR-5537.3: a loose note reads `· loose — stays here`
+        assert "· loose — stays here" in first and "Eval harness" not in first, first
         await dump_at(pilot, app, 2, 0)
         assert task_rec(p["A"], "Rotation plan") is not None, fx.messages(app)
         await fx.cursor_to(pilot, app, 0, 0)
         await pilot.pause(0.2)
         block = fx.rail_text(app)
-        assert "Eval harness" in block and "weak: rotation" in block, block
+        assert "Eval harness" in block and "add to: Rotation plan · Eval harness" in block, block
 
 
 async def test_TC_4485b_no_project_anywhere_offers_a_new_project(home):
-    """TC-4485b (LLR-4403.25, rail): one readable board with 0 projects, note `rotation plan` →
-    `▌1 rotation plan`, `▌  → + new project`, `▌    no project shares a word`; 0 exceptions
-    (2/2). NC: index the empty document list."""
+    """TC-4485b (LLR-4403.25, incD4 R-E1-18, rail): one readable board with 0 projects, note
+    `rotation plan` → `▌1 rotation plan`, `▌  · loose — stays here`; 0 exceptions (2/2).
+    NC: index the empty document list."""
     p = fx.build_f(home, course=False)
     Board([], [], p["A"], fx.settings(), ["Backlog", "Doing", "Done"]).save()
     fx.write_store(home, pad="rotation plan")
@@ -885,8 +902,7 @@ async def test_TC_4485b_no_project_anywhere_offers_a_new_project(home):
         if type(app.screen).__name__ == "BoardsHome":
             await fx.press(pilot, "escape")
         await fx.open_capture(pilot, app)
-        assert trimmed(fx.rail_lines(app)) == ["▌1 rotation plan", "▌  → + new project",
-                                               "▌    no project shares a word"]
+        assert trimmed(fx.rail_lines(app)) == ["▌1 rotation plan", "▌  · loose — stays here"]
         assert app.is_running
 
 
@@ -904,7 +920,7 @@ async def test_TC_4488b_the_view_scores_a_note_without_its_image_lines(home, mon
 # --------------------------------------------------------------------------- #
 # HLR-4404 — dump, alternatives, the inline new project
 # --------------------------------------------------------------------------- #
-VOLUME_NOTE = N2T
+VOLUME_NOTE = P_MODULE
 
 
 def test_TC_4501_a_dump_adds_one_task_to_the_chosen_project_on_its_board(tmp_path, monkeypatch):
@@ -1009,7 +1025,7 @@ async def test_TC_4508_an_open_board_dump_goes_through_the_live_board(home):
     """TC-4508 (LLR-4404.8): N1 into Eval harness (Client A, the open board) → `app.board` holds
     the task, the board file holds it, and after `escape` the board view draws its title (3/3).
     NC: added to a fresh copy (`app.board` lacks it, a later save of the app would drop it)."""
-    async with capture(home, pad=N1) as (app, pilot, p):
+    async with capture(home, pad=P_EVAL) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         assert any(t.title == fx.N1_TITLE for t in app.board.tasks), fx.messages(app)
@@ -1213,8 +1229,10 @@ async def test_TC_4516_alt_o_cycles_the_options_and_wraps(home):
         for _ in range(3):
             await fx.press(pilot, "alt+o")
             seen.append(arrow_rows(fx.rail_lines(app))[0])
-        assert seen == ["▌  → + new project", "▌  → Pilot rollout · Client A ▰▱▱",
-                        "▌  → Eval harness · Client A ▰▱▱", "▌  → + new project"], seen
+        assert seen == ["▌  → add to: Judge rubric · Eval harness ▰▰▱",
+                        "▌  → add to: Pilot store list · Pilot rollout ▰…",
+                        "▌  → Pilot rollout · Client A ▰▱▱",
+                        "▌  → add to: Judge rubric · Eval harness ▰▰▱"], seen
 
 
 def _arrow_of(app, k: int) -> str:
@@ -1234,24 +1252,24 @@ async def test_TC_4517_the_choice_is_the_options_identity_shared_with_the_review
     still Eval harness (an index 1 would now be Pilot rollout). (3) a chosen option that is no
     longer among the options (its project archived, the suggestions rebuilt by a dump) → the top
     choice. NC: keyed by note index / kept as a list index."""
-    async with capture(home, pad=f"{N2T}\n____\n{N1}", cursor=(3, 0)) as (app, pilot, p):
+    async with capture(home, pad=f"{P_MODULE}\n____\n{P_EVAL}", cursor=(4, 0)) as (app, pilot, p):
         await fx.press(pilot, "alt+o")
-        assert _arrow_of(app, 2) == "▌  → Pilot rollout · Client A ▰▰▱", fx.rail_lines(app)
+        assert _arrow_of(app, 2) == "▌  → add to: Question bank · Eval harness ▰▰▰", fx.rail_lines(app)
         await fx.press(pilot, "alt+a")
         await pilot.pause(0.2)
         body = fx.plain(fx.by_id(app, "rv-body", screen=app.screen)).split("\n")
         row = next(x for x in body if "Golden set" in x)
-        assert "Pilot rollout · Client A ▰▰▱" in row, body
-    pad = ("Rubric for the pilot\n____\nRubric review\n____\nRubric scoring\n____\n"
-           "Pilot judge rubric")
+        assert row.rstrip().endswith("add to: Question bank · Eval harn…"), body   # the review row is cut to its width
+    pad = ("Rubric for the pilot\nharness rollout\n____\nRubric review\n____\nRubric scoring\n____\n"
+           "Pilot judge rubric\neval eval")
     async with capture(home, pad=pad, cursor=(0, 0)) as (app, pilot, p):
         await fx.press(pilot, "alt+o")
-        assert _arrow_of(app, 1) == "▌  → Eval harness · Client A ▰▱▱", fx.rail_lines(app)
-        for title, other in (("Rubric review", True), ("Rubric scoring", True),
-                             ("Pilot judge rubric", False)):
+        assert _arrow_of(app, 1) == "▌  → Eval harness · Client A ▰▰▰", fx.rail_lines(app)
+        for title, presses in (("Rubric review", 1), ("Rubric scoring", 2),
+                               ("Pilot judge rubric", 0)):
             r = row_of(pad_text(app), title)
             await fx.cursor_to(pilot, app, r, 0)
-            if other:
+            for _ in range(presses):
                 await fx.press(pilot, "alt+o")
             assert "Eval harness" in fx.rail_text(app), fx.rail_lines(app)
             await fx.press(pilot, "alt+d")
@@ -1267,7 +1285,8 @@ async def test_TC_4517b_a_choice_that_left_the_options_falls_back_to_the_top(hom
     """TC-4517b (LLR-4404.17 arm 3): EVAL_NOTE set to Pilot rollout with `alt+o`; Pilot rollout
     archived on the live board; the volume note dumped (the suggestions rebuilt without Pilot
     rollout) → EVAL_NOTE's `→` line is its top choice, Eval harness."""
-    async with capture(home, pad=f"{EVAL_NOTE}\n____\n{N2T}", cursor=(0, 0)) as (app, pilot, p):
+    async with capture(home, pad=f"{' '.join(['harness'] * 5 + ['rollout'] * 3)}\n____\n{P_MODULE}",
+                       cursor=(0, 0)) as (app, pilot, p):
         await fx.press(pilot, "alt+o")
         assert _arrow_of(app, 1).startswith("▌  → Pilot rollout"), fx.rail_lines(app)
         app.board.project_by_id("pr").archived = True
@@ -1514,16 +1533,19 @@ async def test_TC_4530_the_cursors_note_on_a_divider_is_the_one_above(home):
 
 
 def test_TC_4531_the_other_fields_stay_at_the_task_defaults(tmp_path, monkeypatch):
-    """TC-4531 (LLR-4404.31): a note holding a URL → priority normal, no dates, not archived, no
-    URLs, no links (5/5; milestone off, no mark). NC: the note's first URL copied into `urls`."""
+    """TC-4531 (LLR-4404.31, re-baselined by incD1's E3-incD1-4): a note holding a URL inside a
+    sentence → priority normal, no dates, not archived, no depends/milestone/mark, and the links
+    are exactly the sentence's URL (5/5). incD1 fills `urls` from the note's tokens; the shipped
+    "no links at all" reading is the NC."""
+    url = "https://example.com/spec"
     p, ids = s_dump(tmp_path, monkeypatch)
-    out = dump(target(p), "Vendor portal\nsee https://example.com/spec", p["F"], project_id="pm")
+    out = dump(target(p), f"Vendor portal\nsee {url}", p["F"], project_id="pm")
     assert out.ok
     t = out.task
     assert (t.priority, t.start_date, t.due_date, t.archived) == ("normal", None, None, False)
-    assert (t.urls, t.depends_on, t.milestone, t.mark) == ([], [], False, None)
+    assert (t.urls, t.depends_on, t.milestone, t.mark) == ([url], [], False, None)
     rec = fx.tasks_of(p["C"])[-1]
-    assert rec.get("urls") == [] and rec.get("depends_on") == []
+    assert rec.get("urls") == [url] and rec.get("depends_on") == []
 
 
 def test_TC_4532_a_dump_writes_one_birth_record(tmp_path, monkeypatch):
@@ -1646,7 +1668,7 @@ async def test_TC_4541_alt_u_undoes_the_newest_dump_first(home):
     """TC-4541 (LLR-4405.1): N1 dumped (Client A), then the volume note (Course); `alt+u` → the
     Course task gone, the Client A task kept; `alt+u` → the Client A task gone too (2/2). NC:
     undo the oldest."""
-    async with capture(home, pad=f"{N1}\n____\n{N2T}") as (app, pilot, p):
+    async with capture(home, pad=f"{P_EVAL}\n____\n{P_MODULE}") as (app, pilot, p):
         await dump_at(pilot, app, 0)
         await dump_at(pilot, app, 0)
         assert task_rec(p["A"], fx.N1_TITLE) and task_rec(p["C"], "Volume lab fails on WSL"), \
@@ -1661,8 +1683,8 @@ async def test_TC_4541_alt_u_undoes_the_newest_dump_first(home):
 
 
 @pytest.mark.parametrize("pad, row, after", [
-    (N2T, 0, N2T),
-    (f"a\n____\n{N2T}", 2, f"a\n____\n{N2T}"),
+    (P_MODULE, 0, P_MODULE),
+    (f"a\n____\n{P_MODULE}", 2, f"a\n____\n{P_MODULE}"),
 ])
 async def test_TC_4543_the_undone_note_returns_at_the_pads_end(home, pad, row, after):
     """TC-4543 (LLR-4405.3, pilot): the note comes back at the pad's end — after a new divider
@@ -1695,15 +1717,15 @@ async def test_TC_4549_a_task_deleted_since_gives_the_note_back(home):
     """TC-4549 (LLR-4405.9, with LLR-4405.8's pad arm): the volume note dumped, its task deleted
     from Course → `Volume lab fails on WSL is no longer on Course: the note is back in the pad.`;
     the pad ends with the note. NC: silent."""
-    async with capture(home, pad=N2T) as (app, pilot, p):
+    async with capture(home, pad=P_MODULE) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         _drop_task(p["C"], "Volume lab fails on WSL")
         before = file_bytes(p["C"])
         await fx.press(pilot, "alt+u")
         await pilot.pause(0.2)
-        one(app, "Volume lab fails on WSL is no longer on Course: the note is back in the pad.")
-        assert pad_text(app).endswith(N2T)
+        one(app, "Volume lab fails on WSL is gone — the note is back in the pad.")
+        assert pad_text(app).endswith(P_MODULE)
         assert file_bytes(p["C"]) == before
 
 
@@ -1717,7 +1739,7 @@ async def test_TC_4550b_an_edited_task_is_never_undone(home, edit):
     since the dump — undo left it.`, and the board, the pad and inbox.json keep their bytes (the
     owner's later work on the task is never thrown away). NC: compare title and notes only (the
     phase arm)."""
-    async with capture(home, pad=N2T) as (app, pilot, p):
+    async with capture(home, pad=P_MODULE) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         _edit_task(p["C"], "Volume lab fails on WSL", **edit)
@@ -1733,7 +1755,7 @@ async def test_TC_4551b_a_busy_board_undoes_nothing(home, monkeypatch):
     could not be changed: ` and ending ` — nothing undone.`; pad and inbox.json unchanged (2/2).
     NC: the entry removed first."""
     monkeypatch.setattr(boards, "LOCK_WAIT", 0.2)
-    async with capture(home, pad=N2T) as (app, pilot, p):
+    async with capture(home, pad=P_MODULE) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         write_lock(p["C"])
@@ -1747,17 +1769,22 @@ async def test_TC_4551b_a_busy_board_undoes_nothing(home, monkeypatch):
 
 @pytest.mark.parametrize("n", [2, 0])
 async def test_TC_4553_the_wide_rail_counts_the_kept_dumps(home, n):
-    """TC-4553 (LLR-4405.13): 2 kept entries → the wide rail ends `✓ dumped 2  ·  alt+u undo  ·
-    kept 7 days`; 0 → no such line (2/2). NC: the line missing."""
+    """TC-4553 (LLR-4405.13, re-baselined by incD4's LLR-5531.4/LLR-5532.1): 2 kept entries →
+    the wide rail ends with the `recent` block — its rule, `recent`, then the rows newest first —
+    and no `✓ dumped` line; 0 → no block (2/2). NC: the shipped `✓ dumped 2` line."""
     pp = fx.f_paths(home)
     dumped = [fx.entry(f"kept {i}", f"tk{i}", f"Kept {i}", pp["C"], "pv", at=fx.ago(days=1))
               for i in range(n)]
     async with capture(home, pad=N3, dumped=dumped) as (app, pilot, p):
         lines = trimmed(fx.rail_lines(app))
+        assert not any(x.startswith("✓ dumped") for x in lines), lines
         if n:
-            assert lines[-1] == "✓ dumped 2  ·  alt+u undo  ·  kept 7 days", lines
+            # R-E1-16/R-E1-46: the block takes the shipped line's place
+            assert lines[-4:] == ["─" * 40, "recent",
+                                  "✓ Kept 1 · Module 4 · Volumes · 1 day",
+                                  "✓ Kept 0 · Module 4 · Volumes · 1 day"], lines[-4:]
         else:
-            assert not any(x.startswith("✓ dumped") for x in lines), lines
+            assert not any(x.strip() == "recent" for x in lines), lines
 
 
 async def test_TC_4554_a_dump_and_its_undo_leave_the_boards_undo_stack_alone(home):
@@ -1765,14 +1792,14 @@ async def test_TC_4554_a_dump_and_its_undo_leave_the_boards_undo_stack_alone(hom
     after `alt+u`; after an open-board dump, `u` on the board leaves the dumped task (3/3). NC: a
     snapshot pushed on dump (the board's `u` would then delete the task behind the store's
     back)."""
-    async with capture(home, pad=N1) as (app, pilot, p):
+    async with capture(home, pad=P_EVAL) as (app, pilot, p):
         n0 = len(app._undo_stack)
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         assert len(app._undo_stack) == n0
         await fx.press(pilot, "alt+u")
         await pilot.pause(0.2)
-        assert len(app._undo_stack) == n0 and pad_text(app) == N1
+        assert len(app._undo_stack) == n0 and pad_text(app) == P_EVAL
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         await fx.press(pilot, "escape")
@@ -1788,7 +1815,7 @@ async def test_TC_4555_a_successful_undo_says_so(home):
     """TC-4555 (LLR-4405.15, P-V-12): the volume note dumped into Course, then `alt+u` → exactly 1
     notice `Undone: Volume lab fails on WSL left Course; the note is back in the pad.`, title
     `Capture`, markup False. NC: a silent success (the task left a board the owner cannot see)."""
-    async with capture(home, pad=N2T) as (app, pilot, p):
+    async with capture(home, pad=P_MODULE) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         await fx.press(pilot, "alt+u")
@@ -1845,7 +1872,7 @@ async def test_TC_4557b_an_entry_undone_in_another_window_is_not_undone_twice(ho
     window) undoes the newest entry (its note restored in that window's pad); `alt+u` here →
     N1's task leaves Client A, and the volume note is in the pad once only (2/2). NC: read memory
     only (its note restored a second time)."""
-    async with capture(home, pad=f"{N1}\n____\n{N2T}") as (app, pilot, p):
+    async with capture(home, pad=f"{P_EVAL}\n____\n{P_MODULE}") as (app, pilot, p):
         await dump_at(pilot, app, 0)
         await dump_at(pilot, app, 0)
         Inbox = fx.need("inbox", "Inbox")
@@ -1865,7 +1892,7 @@ async def test_TC_4559b_a_task_another_depends_on_is_not_undone(home):
     script` given `depends_on` [the new id] → `Another task depends on Volume lab fails on WSL —
     undo left it.`; board, pad and inbox.json bytes unchanged (2/2). NC: no dependency check (a
     dangling id left behind)."""
-    async with capture(home, pad=N2T) as (app, pilot, p):
+    async with capture(home, pad=P_MODULE) as (app, pilot, p):
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.2)
         new = task_rec(p["C"], "Volume lab fails on WSL")
@@ -2042,7 +2069,8 @@ async def test_AT_4401_type_divide_and_close_a_pad(home, size):
         hint = fx.by_id(app, "cap-hint")
         assert fx.hint(app) == HINT
         assert hint.region.y == pad.region.y + pad.region.height, (hint.region, pad.region)
-        assert fx.head(app) == "CAPTURE  0 notes · suggestions read every board"
+        # LLR-5538.1 (R-E1-18, R-E1-46): the four-count head supersedes LLR-4401.9
+        assert fx.head(app) == "CAPTURE  0 notes · 0 to file · 0 waiting · 0 loose"
         assert trimmed(fx.rail_lines(app)) == ["no notes yet"]
         await fx.type_text(pilot, "Golden set answer key\n____\n")
         await pilot.pause(0.3)
@@ -2050,7 +2078,8 @@ async def test_AT_4401_type_divide_and_close_a_pad(home, size):
         assert rule == "─" * pad.content_region.width, repr(rule)
         one(app, DIVIDER_NOTICE)
         assert fx.read_store(home).get("divider_notice") is True
-        assert fx.head(app) == "CAPTURE  2 notes · suggestions read every board"
+        # R-E3-10: the started note counts and is loose
+        assert fx.head(app) == "CAPTURE  2 notes · 0 to file · 0 waiting · 2 loose"
         await fx.type_text(pilot, "Pilot stores")
         await fx.press(pilot, "alt+l")
         assert pad.text == "Golden set answer key\n____\nPilot stores\n____\n"
@@ -2076,15 +2105,16 @@ async def test_AT_4402_a_note_with_an_image_becomes_a_task_on_another_board(home
     pp = fx.f_paths(home)
     src = png(pp["images"] / "board-0938.png", b"\x89PNG\r\n\x1a\nboard-0938")
     data = src.read_bytes()
-    async with capture(home, pad=N2) as (app, pilot, p):
+    async with capture(home, pad=P_MODULE_IMG) as (app, pilot, p):
         assert trimmed(fx.rail_lines(app)) == ["▌1 Volume lab fails on WSL  ▣ 1",
                                                "▌  → Module 4 · Volumes · Course ▰▰▰",
-                                               "▌    why volume · oracle · script"]
+                                               "▌    why volume · module · oracle",
+                                               "▌    or add to: Volume oracle script · Module 4…"]
         await fx.press(pilot, "alt+d")
         await pilot.pause(0.3)
         rec = task_rec(p["C"], "Volume lab fails on WSL")
         assert rec is not None, fx.messages(app)
-        assert rec["notes"] == "the oracle script expects /mnt/c" and rec["phase"] == "Todo"
+        assert rec["notes"] == "the oracle script expects /mnt/c\nmodule volumes" and rec["phase"] == "Todo"
         assert re.match(fx.STAMP_RE, rec.get("created") or "")
         dest = (p["C"].parent / "images" / rec["id"] / "board-0938.png").resolve()
         assert rec["images"] == [str(dest)] and dest.read_bytes() == data
@@ -2100,13 +2130,19 @@ async def test_AT_4403_a_weak_note_goes_to_a_new_project_on_another_board(home, 
     hit and back; `alt+n`, `tab` → Course (P-V-1), `Contracts pilot`, `enter` → Course holds the
     project (the first free hue, lime) and the task in one write; a duplicate name is refused with
     its notice."""
-    async with capture(home, pad=N5) as (app, pilot, p):
+    async with capture(home, pad="rollout") as (app, pilot, p):
         lines = trimmed(fx.rail_lines(app))
-        assert lines[1:3] == ["▌  → + new project", "▌    weak: chair · region (Pilot rollout)"]
+        # incD4 R-E1-18 / LLR-5537.3: the weak note is loose, so its `→` and
+        # `weak:` lines give way to `· loose — stays here`; its `or` line stays
+        assert lines[1:3] == ["▌  · loose — stays here",
+                              "▌    or Pilot rollout · Client A ▰▱▱"]
         await fx.press(pilot, "alt+o")
         assert arrow_rows(fx.rail_lines(app))[0] == "▌  → Pilot rollout · Client A ▰▱▱"
         await fx.press(pilot, "alt+o")
-        assert arrow_rows(fx.rail_lines(app))[0] == "▌  → + new project"
+        # incD4 R-E1-18: back on `+ new project` the note is loose again — it
+        # draws `· loose — stays here` and no `→` line
+        assert trimmed(fx.rail_lines(app))[1] == "▌  · loose — stays here"
+        assert arrow_rows(fx.rail_lines(app)) == []
         await fx.press(pilot, "alt+n")
         assert border_title(field(app)) == "New project for note 1"
         assert fx.keys_row(app) == "↵ create on Client A + dump   ⇥ board   esc back"
@@ -2125,10 +2161,10 @@ async def test_AT_4403_a_weak_note_goes_to_a_new_project_on_another_board(home, 
         proj = next((x for x in project_recs(p["C"]) if x["name"] == "Contracts pilot"), None)
         assert proj is not None and proj["color"] == "lime", (project_recs(p["C"]),
                                                               fx.messages(app))
-        task = task_rec(p["C"], "Answer the region chair")
+        task = task_rec(p["C"], "rollout")
         assert task and task["project_id"] == proj["id"]
         assert writes.count(p["C"].resolve()) == 1, writes
-        assert "Answer the region chair" not in pad_text(app)
+        assert "rollout" not in pad_text(app)
         await fx.type_text(pilot, "Client call")
         await fx.press(pilot, "alt+n")
         await fx.post_key(pilot, "tab", "\t")
@@ -2143,7 +2179,7 @@ async def test_AT_4404_undo_the_dumps_newest_first(home):
     """AT-4404 (K-4): two dumps; `alt+u` → the second task leaves its board and its note returns
     at the pad's end after a divider; `alt+a`, `u` → the first undone too; a third `alt+u` →
     `Nothing to undo.`; an entry dated 8 days ago is dropped from `dumped` at the next write."""
-    pad = f"{N1}\n____\n{N2T}\n____\nkeep me"
+    pad = f"{P_EVAL}\n____\n{P_MODULE}\n____\nkeep me"
     async with capture(home, pad=pad) as (app, pilot, p):
         await dump_at(pilot, app, row_of(pad_text(app), "Volume lab"))
         await dump_at(pilot, app, 0)
@@ -2152,7 +2188,7 @@ async def test_AT_4404_undo_the_dumps_newest_first(home):
         await fx.press(pilot, "alt+u")
         await pilot.pause(0.2)
         assert task_rec(p["A"], fx.N1_TITLE) is None
-        assert pad_text(app) == f"keep me\n____\n{N1}"
+        assert pad_text(app) == f"keep me\n____\n{P_EVAL}"
         await fx.press(pilot, "alt+a")
         await pilot.pause(0.2)
         assert type(app.screen).__name__ == "ReviewList", fx.screen_names(app)
@@ -2164,7 +2200,7 @@ async def test_AT_4404_undo_the_dumps_newest_first(home):
         await fx.press(pilot, "escape")
         await pilot.pause(0.2)
         assert fx.on_capture(app)
-        assert pad_text(app) == f"keep me\n____\n{N1}\n____\n{N2T}"
+        assert pad_text(app) == f"keep me\n____\n{P_EVAL}\n____\n{P_MODULE}"
         await fx.press(pilot, "alt+u")
         await pilot.pause(0.1)
         one(app, "Nothing to undo.")
@@ -2225,7 +2261,7 @@ async def test_AT_4407_colour_mentions_and_an_image_carry_over_and_markup_stays_
 # HLR-4406 — the batch review list (`alt+a`, variant C) · TC-4561..TC-4577 · AT-4405
 # (+ TC-4484c, the batch's one corpus rebuild). Staged by fork A; relies on this module's header.
 # --------------------------------------------------------------------------- #
-RV_PAD4 = "\n____\n".join([fx.N1, fx.N2, fx.N3, fx.N4])
+RV_PAD4 = "\n____\n".join([P_EVAL, P_MODULE_IMG, fx.N3, P_PILOT])
 RV_N4_TITLE = "Steering deck: demo the hybrid search on pilot stores"
 RV_N3_TITLE = "Quote for the new client: contracts Q&A"
 RV_KEYS3 = "↑↓ move   ␣ include   o other   d dump 3 checked   u undo   esc back"
@@ -2338,13 +2374,13 @@ async def test_TC_4562_each_row_draws_cursor_box_title_option_and_a_why_line(hom
         await _rv_open(pilot, app)
         want = [
             "▶ [x] " + fx.N1_TITLE.ljust(66) + "  Eval harness · Client A ▰▰▰",
-            "      why questions · @username_subject · key",
+            "      why eval · questions · @username_subject",
             "  [x] " + fx.N2_TITLE.ljust(66) + "  Module 4 · Volumes · Course ▰▰▰",
-            "      why volume · oracle · script",
+            "      why volume · module · oracle",
             "  [ ] " + RV_N3_TITLE.ljust(66) + "  + new project",
             "      needs a name: alt+n in the pad",
             "  [x] " + RV_N4_TITLE.ljust(66) + "  Pilot rollout · Client A ▰▰▰",
-            "      why pilot · stores · steering",
+            "      why pilot · stores · rollout",
             "",
             RV_KEYS3,
         ]
@@ -2421,12 +2457,12 @@ async def test_TC_4567_o_picks_the_next_option_shared_with_the_rail(home):
         await _rv_open(pilot, app)
         await fx.press(pilot, "o")
         row = _rv_rows(app)[0]
-        assert row["rest"].rstrip().endswith("Pilot rollout · Client A ▰▰▱"), row["line"]
+        assert row["rest"].rstrip().endswith("add to: Question bank · Eval harn…"), row["line"]
         await fx.press(pilot, "escape")
         assert fx.on_capture(app)
         arrows = [x.strip("▌ ") for x in fx.rail_lines(app) if x.strip("▌ ").startswith("→")]
         assert arrows, fx.rail_text(app)
-        assert arrows[0] == "→ Pilot rollout · Client A ▰▰▱", fx.rail_text(app)
+        assert arrows[0] == "→ add to: Question bank · Eval harness ▰▰▰", fx.rail_text(app)
 
 
 async def test_TC_4568_d_dumps_every_checked_row_and_only_those(home):
@@ -2487,7 +2523,7 @@ async def test_TC_4570_a_failed_row_stays_in_the_pad_and_the_batch_goes_on(home)
 async def test_TC_4571_u_undoes_the_newest_dump_and_rebuilds_the_rows(home):
     """TC-4571 (LLR-4406.11): N2 dumped earlier with `alt+d`, the review open on N1 alone,
     `u` → N2's task leaves Course and its note appears as row 2 `[x]` (NC `u` unbound)."""
-    p = _rv_setup(home, pad=fx.N1 + "\n____\n" + fx.N2)
+    p = _rv_setup(home, pad=fx.N1 + "\n____\n" + P_MODULE_IMG)
     c0 = fx.task_ids(p["C"])
     app = fx.open_f_app()
     async with app.run_test(size=fx.W118) as pilot:
@@ -2600,11 +2636,11 @@ async def test_TC_4577_every_checked_rows_target_is_fixed_before_the_first_dump(
     async with app.run_test(size=fx.W118) as pilot:
         await _rv_start(pilot, app)
         await _rv_open(pilot, app)
-        assert _rv_checks(app) == [False, False, True, True]
+        assert _rv_checks(app) == [True, True, True, True]
         rows = _rv_rows(app)
-        assert rows[2]["rest"].rstrip().endswith("Eval harness · Client A ▰▰▱"), rows[2]["line"]
-        assert rows[3]["rest"].rstrip().endswith("Pilot rollout · Client A ▰▰▱"), rows[3]["line"]
-        await fx.press(pilot, "o", "space", "down", "o", "space")
+        assert rows[2]["rest"].rstrip().endswith("add to: Judge rubric · Eval harne…"), rows[2]["line"]
+        assert rows[3]["rest"].rstrip().endswith("add to: Judge rubric · Eval harne…"), rows[3]["line"]
+        await fx.press(pilot, "o", "down", "o", "down", "o", "down", "o")
         rows = _rv_rows(app)
         assert [r["checked"] for r in rows] == [True, True, True, True]
         for r in rows[:2]:
@@ -2637,7 +2673,7 @@ async def test_TC_4484c_a_review_batch_rebuilds_the_documents_once_after_its_dum
         return real_dump(*a, **k)
     monkeypatch.setattr(app_module, "corpus", corpus_spy, raising=False)
     monkeypatch.setattr(app_module, "dump_note", dump_spy, raising=False)
-    _rv_setup(home, pad="\n____\n".join([fx.N1, fx.N2, fx.N4]))
+    _rv_setup(home, pad="\n____\n".join([P_EVAL, P_MODULE_IMG, P_PILOT]))
     app = fx.open_f_app()
     async with app.run_test(size=fx.W118) as pilot:
         await _rv_start(pilot, app)
@@ -2668,18 +2704,20 @@ async def test_AT_4405_review_four_notes_refuse_one_switch_one_dump_three(home):
         assert _rv_checks(app)[2] is False
         assert len(fx.notified(app, "Needs a name: alt+n in the pad.")) == 1
         await fx.press(pilot, "up", "up", "o")
-        assert _rv_rows(app)[0]["rest"].rstrip().endswith("Pilot rollout · Client A ▰▰▱")
+        assert _rv_rows(app)[0]["rest"].rstrip().endswith("add to: Question bank · Eval harn…")
         await fx.press(pilot, "d")
         await pilot.pause(0.2)
         assert len(fx.notified(app, "Dumped 3 of 3 checked")) == 1
         assert fx.on_capture(app), fx.screen_names(app)
         assert _rv_pad(app) == fx.N3
     a = _rv_titles(p["A"])
-    assert (fx.N1_TITLE, "pr") in a and (RV_N4_TITLE, "pr") in a
+    assert (RV_N4_TITLE, "pr") in a
+    qb = next(t for t in fx.tasks_of(p["A"]) if t["title"] == "Question bank")
+    assert qb["notes"].endswith(fx.N1_TITLE + "\nask @username_subject which stores count\neval eval")
     c = fx.tasks_of(p["C"])
     n2 = [t for t in c if t["title"] == fx.N2_TITLE]
     assert len(n2) == 1 and n2[0]["project_id"] == "pv"
-    assert n2[0]["notes"] == "the oracle script expects /mnt/c"
+    assert n2[0]["notes"] == "the oracle script expects /mnt/c\nmodule volumes"
     moved = p["C"].parent / "images" / n2[0]["id"] / "board-0938.png"
     assert moved.exists()
     assert not (home / "inbox-images" / "board-0938.png").exists()
@@ -2691,7 +2729,7 @@ async def test_AT_4405_review_four_notes_refuse_one_switch_one_dump_three(home):
 # --------------------------------------------------------------------------- #
 # AT-4406 and AT-4408 (staged by the store tester; pasted after the other ATs)
 # --------------------------------------------------------------------------- #
-_ST_NOTE_B = "Volume lab fails on WSL\nthe oracle script expects /mnt/c"
+_ST_NOTE_B = P_MODULE   # R-E1-7: keeps Module 4 · Volumes the chosen destination
 
 
 def _st_inbox():

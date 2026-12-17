@@ -1,0 +1,8 @@
+completed failure
+4 failed, 4676 passed, 39 skipped in 1343.91s (0:22:23)
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+
+[exited with code 0]
