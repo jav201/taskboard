@@ -44,7 +44,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
-                     snapshot, stamp, task_calendar)
+                     snapshot, stamp, task_calendar, task_stage)
 from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
@@ -71,7 +71,8 @@ from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agend
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
-                    milestone_mark, render_marks)
+                    milestone_mark, render_marks, stage_order,
+                    _stage_scope as views_stage_scope)
 
 
 # The app's ONE shared clock. Every animated surface counts in these ticks, so
@@ -2912,6 +2913,12 @@ class TaskboardApp(App):
         self._lens_home_board: Board | None = None
         self._lens_prev_selection: str | None = None
         self._lens_sources: list | None = None
+        # the stage gantt's ONE selection (R-E3-3, incG3): ("stage", project_id,
+        # stage_id), ("task", task_id), ("entry", project_id, entry_id) or None,
+        # in the ids of the board in scope; `_stage_rows` is the last stage
+        # frame's row map (frame line -> key), empty outside the stage mode.
+        self.stage_sel: tuple | None = None
+        self._stage_rows: dict[int, tuple] = {}
         # the report `H` just wrote and when `o` stops opening it: (path, deadline)
         self._report_offer: tuple[Path, float] | None = None
         # the gantt group the selection is in, and the one before it: the
@@ -3181,6 +3188,7 @@ class TaskboardApp(App):
         self.search_query = None
         self.focused_project_id = None
         self.selected_task_id = None
+        self.stage_sel = None            # a new scope: no stage row selected (LLR-5727.7)
         self._select_first()
         self._refresh_keybar()
         self.refresh_view()
@@ -3203,6 +3211,7 @@ class TaskboardApp(App):
         self._label_board()
         self.selected_task_id = prev if (prev is not None
                                          and home.task_by_id(prev) is not None) else None
+        self.stage_sel = None            # the lens ids no longer resolve (LLR-5729.1)
         self._select_first()
         self.refresh_view()
 
@@ -4094,6 +4103,12 @@ class TaskboardApp(App):
         """Selection must be a currently-visible task (data validity). It may
         not be individually navigable in a compact view (e.g. a non-first
         swimlane task) — navigation snaps to nav order on the next key."""
+        if self._stage_scope() is not None:
+            # the stage gantt (LLR-5729.1): its one selection is `stage_sel`,
+            # healed against the drawn rows right after each paint
+            # (`refresh_view`); the task id only mirrors a task row
+            self._mirror_stage_sel()
+            return
         board = self._view_board()
         tasks = board.visible_tasks(self.show_archived)
         if self.view_mode == "focus":
@@ -4186,9 +4201,67 @@ class TaskboardApp(App):
     def selected_task(self) -> Task | None:
         return self.board.task_by_id(self.selected_task_id)
 
+    # ---- the stage gantt (batch 2026-12-17-batch-03, incG3) -----------------
+    def _stage_scope(self):
+        """The stage-mode predicate (E3-G3-5): the scope of the board in scope
+        (the lens board in a lens), unfiltered, when the gantt is shown and it
+        holds a staged project; else None. Reads only."""
+        if self.view_mode != "gantt":
+            return None
+        return views_stage_scope(self.board, self.focused_project_id, self.show_archived,
+                                 date.today())
+
+    def _mirror_stage_sel(self) -> None:
+        """`selected_task_id` is the task of a task row, None on any other row."""
+        sel = self.stage_sel
+        tid = sel[1] if isinstance(sel, tuple) and len(sel) == 2 and sel[0] == "task" else None
+        self.selected_task_id = tid if self.board.task_by_id(tid) is not None else None
+
+    def _stage_sel_reset(self, rows: dict | None = None) -> tuple | None:
+        """`stage_sel` healed against a row map (LLR-5729.1): a drawn key stays;
+        a task -> its stage row when drawn; a stage (or a task whose stage row is
+        hidden) -> the first drawn stage row of its project; anything else ->
+        None. None when the stage mode is false."""
+        if self._stage_scope() is None:
+            return None
+        keys = list((self._stage_rows if rows is None else rows).values())
+        sel = self.stage_sel
+        if sel is None or sel in keys:
+            return sel
+        if not isinstance(sel, tuple) or not sel:
+            return None
+        if sel[0] == "task" and len(sel) == 2:
+            task = self.board.task_by_id(sel[1])
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+            if project is None:
+                return None
+            cand = ("stage", project.id, task_stage(project, task))
+            if cand in keys:
+                return cand
+            sel = cand
+        if sel[0] == "stage" and len(sel) == 3:
+            return next((k for k in keys if k[0] == "stage" and k[1] == sel[1]), None)
+        return None
+
     def action_cursor(self, delta: int) -> None:
         """Up/Down: move WITHIN the current column (no jump off the ends), or
-        move the setup cursor up/down within the active section."""
+        move the setup cursor up/down within the active section. In the stage
+        gantt: one drawn row of the row map, clamped (LLR-5729.1)."""
+        if self._stage_scope() is not None:
+            keys = [self._stage_rows[i] for i in sorted(self._stage_rows)]
+            if not keys:
+                return
+            if self.stage_sel in keys:
+                i = keys.index(self.stage_sel)
+                j = max(0, min(len(keys) - 1, i + delta))
+                if j == i:
+                    return
+            else:
+                j = 0
+            self.stage_sel = keys[j]
+            self._mirror_stage_sel()
+            self.refresh_view()
+            return
         if self.view_mode == "setup" and self._setup_state is not None:
             section, row, max_rows = self._setup_cursor_item()
             new_row = max(0, min(max_rows - 1, row + delta))
@@ -4296,6 +4369,69 @@ class TaskboardApp(App):
                 # only done work leaves the nav: the task was counted
                 self.say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)
             self._say_ready(waiting, task)
+
+    def action_stage_move(self, delta: int) -> None:
+        """`<` / `>` — move the selected task to the previous / next stage of its
+        project, in the stages' start order (R-E1-2, LLR-5729.5-.8): from no
+        stage `>` enters the first stage and `<` refuses; the ends refuse; a
+        lens row of another board refuses as batch 5 does. An accepted move
+        writes the `Task.stage` field, pushes one undo entry (restored by the
+        plain-entry path of `action_undo`), saves atomically — rolled back with
+        a warning when the save fails (R-E5-1) — and reports on the status line.
+        Gantt only; no selected task is a no-op."""
+        if self.view_mode != "gantt":
+            return
+        task = self.selected_task
+        if task is None:
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title="Stage", severity="warning", markup=False)
+        if self._stage_scope() is None:
+            refuse("This task's project has no stages.")
+            return
+        if self._foreign_refusal():
+            return
+        project = self.board.project_by_id(task.project_id)
+        order = list(stage_order(project)) if project is not None else []
+        if not order:
+            refuse("This task's project has no stages.")
+            return
+        ids = [s.id for s in order]
+        current = task_stage(project, task)
+        if current is None:
+            if delta < 0:
+                refuse("This task is in no stage: < has no previous stage.")
+                return
+            j = 0
+        else:
+            j = ids.index(current) + delta
+            if j < 0:
+                refuse("This task is already in the first stage.")
+                return
+            if j >= len(ids):
+                refuse("This task is already in the last stage.")
+                return
+        target = order[j]
+        before = task.stage
+        entry = {"task_id": task.id, "fields": {"stage": before}}
+        task.stage = target.id
+        self._undo_stack.append(entry)
+        try:
+            self.board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            task.stage = before
+            if self._undo_stack and self._undo_stack[-1] is entry:
+                self._undo_stack.pop()
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="Stage",
+                        severity="warning", markup=False)
+            return
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
+        self._outcome(f"{task.title} moved to {target.name}", undo=True, title="Stage")
 
     def _say_ready(self, waiting_before: set[str], task: Task) -> None:
         """When `task` has just reached the last phase, say once which waiting
@@ -5367,34 +5503,61 @@ class TaskboardApp(App):
 
     def refresh_view(self) -> None:
         self._validate_focus()
+        # the stage gantt (incG3, E3-G3-5): its selection lives only while the
+        # stage mode holds; outside it `stage_sel` is None and the row map empty
+        stage = self._stage_scope() is not None
+        if not stage:
+            self.stage_sel = None
+        elif isinstance(self.stage_sel, list):
+            self.stage_sel = tuple(self.stage_sel)
         self._select_first()
         self._track_gantt_group()
         boards = self.query("#board")
         if not boards:
+            self._stage_rows = {}
             return
         board_widget = boards.first(BoardView)
         w = board_widget.size.width or 0
         vps = self.query("#viewport")
         h = vps.first().size.height if vps else (board_widget.size.height or 0)
-        self._line_map: dict[str, int] = {}
-        content = render_view(self.view_mode, self.board, self.show_archived,
-                              self.selected_task_id, width=w, height=h,
-                              line_map=self._line_map,
-                              presentation=self.kanban_presentation, tick=_RENDER_TICK,
-                              kanban_sort=self.kanban_sort,
-                              kanban_group=self.kanban_group,
-                              kanban_collapsed=self.kanban_collapsed,
-                              kanban_focus=self.focused_project_id,
-                              gantt_focus=self.focused_project_id,
-                              gantt_previous=self._gantt_previous,
-                              lanes_presentation=self.lanes_presentation,
-                              focus_presentation=self.focus_presentation,
-                              search_query=self.search_query,
-                              team_state=self.team_state,
-                              team_filter=self.team_filter,
-                              setup_state=self._setup_state)
+        for _pass in range(3):
+            # ONE `#board` update fed by `render_view` (E3-G3-11); a stage
+            # selection the fresh row map no longer draws is healed and painted
+            # again before the update (E3-G3-14), at most twice
+            self._line_map: dict[str, int] = {}
+            stage_rows: dict[int, tuple] = {}
+            content = render_view(self.view_mode, self.board, self.show_archived,
+                                  self.selected_task_id, width=w, height=h,
+                                  line_map=self._line_map,
+                                  presentation=self.kanban_presentation, tick=_RENDER_TICK,
+                                  kanban_sort=self.kanban_sort,
+                                  kanban_group=self.kanban_group,
+                                  kanban_collapsed=self.kanban_collapsed,
+                                  kanban_focus=self.focused_project_id,
+                                  gantt_focus=self.focused_project_id,
+                                  gantt_previous=self._gantt_previous,
+                                  lanes_presentation=self.lanes_presentation,
+                                  focus_presentation=self.focus_presentation,
+                                  search_query=self.search_query,
+                                  team_state=self.team_state,
+                                  team_filter=self.team_filter,
+                                  setup_state=self._setup_state,
+                                  stage_sel=self.stage_sel, stage_rows=stage_rows)
+            self._stage_rows = stage_rows
+            if not stage:
+                break
+            healed = self._stage_sel_reset(stage_rows)
+            if healed == self.stage_sel:
+                break
+            self.stage_sel = healed
+            self._mirror_stage_sel()
         board_widget.update(content)
-        self._scroll_selected_into_view()
+        if stage:
+            at = next((i for i, key in self._stage_rows.items() if key == self.stage_sel), None)
+            if at is not None:
+                self._scroll_selected_into_view(at)
+        else:
+            self._scroll_selected_into_view()
         self._heal_selection_after_repaint()
         self._last_render_date = date.today()
         if getattr(self, "_when_strip", None) is not None:
@@ -5433,8 +5596,9 @@ class TaskboardApp(App):
                 self._gantt_previous = self._gantt_group
             self._gantt_group = group
 
-    def _scroll_selected_into_view(self) -> None:
-        idx = getattr(self, "_line_map", {}).get(self.selected_task_id)
+    def _scroll_selected_into_view(self, idx: int | None = None) -> None:
+        if idx is None:     # the stage gantt passes its selected row (E3-G3-14)
+            idx = getattr(self, "_line_map", {}).get(self.selected_task_id)
         if idx is None:
             return
         vps = self.query("#viewport")
@@ -6034,7 +6198,13 @@ class TaskboardApp(App):
         only holds the input."""
         if self.view_mode not in ("kanban", "gantt"):
             return
-        ids = [p.id for p in self.board.visible_projects(self.show_archived)]
+        if self._stage_scope() is not None:
+            # the stage gantt (LLR-5727.2): the scope's staged projects in
+            # composition order, then off — never a project without stages
+            unfocused = views_stage_scope(self.board, None, self.show_archived, date.today())
+            ids = [sc.project.id for sc in unfocused.scoped] if unfocused is not None else []
+        else:
+            ids = [p.id for p in self.board.visible_projects(self.show_archived)]
         cycle = ids + [None]
         try:
             nxt = cycle[(cycle.index(self.focused_project_id) + 1) % len(cycle)]
@@ -6052,12 +6222,18 @@ class TaskboardApp(App):
             return
         if self.view_mode not in ("kanban", "gantt"):
             return
+        # the stage gantt resets its selection at each change (LLR-5727.8)
+        stage = self._stage_scope() is not None
         if self.search_query:
             self.search_query = None
+            if stage:
+                self.stage_sel = None
             self.refresh_view()
             return
         if self.focused_project_id is not None:
             self.focused_project_id = None
+            if stage:
+                self.stage_sel = None
             self.refresh_view()
             return
         if self._lens_on():

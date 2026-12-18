@@ -111,6 +111,12 @@ KEYMAP: tuple[Key, ...] = (
     # -- phase / priority -----------------------------------------------------
     Key("[", "[", "phase_move(-1)", "Phase−", group="phase"),
     Key("]", "]", "phase_move(1)", "Phase+", group="phase"),
+    # `<` / `>` — the selected task to the previous / next stage of its project
+    # (batch 2026-12-17-batch-03 incG3, R-E1-2, LLR-5729.2): gantt only; on a
+    # latam layout Shift+`,`/Shift+`.`, delivered as `less_than_sign` /
+    # `greater_than_sign`; the palette `;` is their fallback.
+    Key("less_than_sign", "<", "stage_move(-1)", "Stage−", views=("gantt",), group="task"),
+    Key("greater_than_sign", ">", "stage_move(1)", "Stage+", views=("gantt",), group="task"),
     Key("!", "!", "prio_cycle", "Prio", group="phase"),
     Key("b", "b", "toggle_blocked", "Blocked", group="phase"),
 
