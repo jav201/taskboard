@@ -123,3 +123,39 @@ def board_snapshot(board: Board) -> str:
         "tasks": [asdict(t) for t in board.tasks],
         "settings": board.settings,
     }, sort_keys=True, default=str)
+
+
+async def hold_no_selection(pilot, app) -> None:
+    """Establish and HOLD "no selection" before a key (CI Windows flake, B-6-win).
+
+    `refresh_view` re-selects the first task whenever the selection is None, and
+    the board's first `Resize` (BoardView / Viewport `on_resize`) calls it — on
+    a slow runner that resize lands AFTER a bare `pilot.pause()`, so the cleared
+    selection came back before the key. Wait until the app has stopped
+    refreshing (the layout is settled), clear it, wait again, and fail loudly if
+    anything re-selected: the precondition must hold when the key is pressed.
+    """
+    calls = []
+    real = app.refresh_view
+
+    def counted():
+        calls.append(1)
+        real()
+
+    app.refresh_view = counted
+    try:
+        quiet = 0
+        for _ in range(100):
+            seen = len(calls)
+            await pilot.pause(0.1)
+            quiet = quiet + 1 if len(calls) == seen else 0
+            if quiet >= 5 and app.query_one("#board").size.width:
+                break
+        else:
+            raise AssertionError("the board never stopped refreshing")
+        app.selected_task_id = None        # no refresh: it re-selects
+        await pilot.pause(0.1)
+    finally:
+        del app.refresh_view
+    assert app.selected_task_id is None, \
+        f"a refresh re-selected {app.selected_task_id!r} before the key"

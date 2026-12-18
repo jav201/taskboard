@@ -216,8 +216,7 @@ async def test_TC_6104_LLR_5652_2_no_selection_opens_nothing(frozen, tmp_path):
         app = _app(board)
         async with app.run_test(size=(118, 30), notifications=True) as pilot:
             await _boot(pilot, app)
-            app.selected_task_id = None        # no refresh: it re-selects
-            await pilot.pause()
+            await fx.hold_no_selection(pilot, app)
             before = app.board.path.read_bytes()
             app.clear_notifications()
             await pilot.press("d")
