@@ -64,7 +64,9 @@ its own `git init`).
   `LLR-5733.2/.3`'s naming and `notice.only_bad`'s "no toast" in the new surfaces.
 - **R-E1-P0-12 — while the panel is open, `↑ ↓ k j`, `↵`, `esc` and `y` are the tray's; every other
   key is the board's.** *Why:* the round («↑↓ y ↵ son de la bandeja, no del tablero»; the view
-  «sigue funcionando»). Note for E3: the key bar keeps `↵ Details` while `↵` jumps; the panel's
+  «sigue funcionando»). *E3 (E3-P0-3):* this holds from 120 columns; below 120 the full-width
+  panel hides the board, so any other action closes it first and `↵` closes it after the jump
+  (LLR-5811.7), which the round did not show. Note for E3: the key bar keeps `↵ Details` while `↵` jumps; the panel's
   title row prints its own keys (`↑↓ ↵ go · y esc close`).
 - **R-E1-P0-13 — caps:** 1,000 notices (oldest dropped), 1,000 cells of text. *Why:* hostile size;
   a day of outcomes fits.
@@ -77,9 +79,9 @@ its own `git init`).
   README (docs) gains the `y` row and the `H` row's wording.
 - **I-P0-2 — `tray.py` shapes refined.** `Notice(at: datetime, severity: "information" |
   "warning" | "error" | "outcome", source: str, text: str, board: str, target: Target | None,
-  undo: bool, seen: bool)`; `Target = (board_path: str, kind: "task" | "stage" | "entry",
-  project: str | None, id: str)` — an entry id is unique only within its project, so the pinned
-  3-tuple cannot name it. `Tray.rows(followups, today)` is split into `live_groups(lanes, today)
+  undo: bool, seen: bool)`; `Target = (board_path: str, project: str | None, kind: "task" |
+  "stage" | "entry", id: str)` — the conductor's order (`00-e1-rulings.md`, E3-P0-15); an entry
+  id is unique only within its project, so the pinned 3-tuple cannot name it. `Tray.rows(followups, today)` is split into `live_groups(lanes, today)
   -> LiveGroups` and `panel_lines(live, notices, cursor, width, today, undo_notice)`; `Tray`
   keeps `record`, `unseen`, `mark_seen`, `notices`. `TaskboardApp.notify` keeps Textual's exact
   signature.
@@ -87,6 +89,10 @@ its own `git init`).
   app's counter (it reads the app's state on every paint; `_repaint_counter` walks the stack).
   P2's Plan screen should yield `Ribbon` + `StatusLine` for its bottom rows (as the prototype's
   `PlanBase.bottom()` did) and compose no counter of its own; its notices land on its row `H − 3`.
+  *Amended at E3 (R-E3-B8-3, E3-P0-4, E3-P0-7, E3-P0-11):* the counter is its own widget
+  `Counter#counter` beside `StatusLine#statusline` in P0's `StatusRow`; P2 yields `Ribbon` +
+  `StatusRow`. `_repaint_counter` walks the stack's `Counter`s. On the Plan the counter has no
+  `y` part and the toast row no `· y` hint (`y` types into the field there).
 - **I-P0-4 — the counter's narrower forms.** `interfaces.md` pins `▲ N without follow-up · M new  y
   notices`; add `▲ N · M new  y notices` (content 100–149) and `▲N · M  y` (under 100), each part
   dropped at 0 (`examples.json` `counter`).
@@ -134,7 +140,7 @@ ruled:
 
 | check | command | result |
 |---|---|---|
-| examples, twice, deterministic | `HOME=$(mktemp -d) .venv/bin/python -I .dev-flow/2026-12-18-batch-01/incP0/examples/compute_examples.py` ×2 | both `fddac6a5a08a7fd6e0eb209f9ffe99aaa1fdeecc69f8a1ae4409da1954567625` (`evidence/e1-examples-run.txt`); the fixture boards' bytes unchanged by the reads (asserted in the script) |
+| examples, twice, deterministic | `HOME=$(mktemp -d) .venv/bin/python -I .dev-flow/2026-12-18-batch-01/incP0/examples/compute_examples.py` ×2 | both `fddac6a5a08a7fd6e0eb209f9ffe99aaa1fdeecc69f8a1ae4409da1954567625` (`evidence/e1-examples-run.txt`); the fixture boards' bytes unchanged by the reads (asserted in the script). *E3 re-run ×2:* both `d5685f97b470a554548fed1e671cf4dd995b232a08be8b9a5ca326b7141732e8` (`evidence/e3-examples-run.txt`); every E1 value unchanged but the corrected `keys.modal_y_bindings` |
 | lint, baseline | `codewire_lint.py incP0/graph-baseline-P0.cw.md` | `not read=0 nodes=24 entities=7 edges=24` |
 | lint, prototype | `codewire_lint.py incP0/graph-P0.cw.md` | `not read=0 nodes=34 entities=10 edges=52` (`evidence/e1-lint.txt`) |
 | trace | `trace_check.py --req incP0/01-requirements.md --tests tests --base c9fe665 --src taskboard` | US 0, CASE 0, SLICE 0, TEST 74, EVID 1 — the expected mid-batch gaps; 5 HLRs (5802, 5806, 5807, 5808, 5810) are not listed under TEST because their traceability lines name canon ids that shipped tests name — a tool reading, not coverage (`evidence/e1-trace-check.txt`) |
@@ -149,6 +155,8 @@ ruled:
 
 ## Split
 
-Not needed: 79 requirements (13 HLR + 66 LLR), under the ~80 bound. If E3 adds requirements past
+Not needed: 79 requirements (13 HLR + 66 LLR), under the ~80 bound. *E3:* 81 (LLR-5804.6 and
+LLR-5811.7 added), one past the bound; no split proposed, the boundary below stands if the
+conductor rules one. If E3 adds requirements past
 it, the boundary the owner can see is **P0a — the toast row and the counter** (HLR-5801..5807)
 and **P0b — the panel** (HLR-5808..5813).

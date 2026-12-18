@@ -81,3 +81,9 @@ to E4 as addenda in the increment's `e3-corrections.md`.
 2. **P2 and P3 run after P1.** They rebuild their `compute_examples.py` against P1's corrected
    requirements and its mirror of the engine. P1's `plan.py` does not exist yet, so the scripts
    mirror P1's rules and switch to `taskboard.plan` when it exists.
+
+## For the review page (things the owner has not seen; P0's corrector)
+
+- The toast sits on a modal's last row when no clock row shows.
+- Below 120 columns, the tray panel closes before any board key acts.
+- There is no `y` hint off the main screen, the Plan included.

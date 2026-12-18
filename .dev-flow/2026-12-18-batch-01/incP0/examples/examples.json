@@ -79,6 +79,28 @@
   "118": 58,
   "80": 20
  },
+ "toast_seat": {
+  "196x62": {
+   "clock_row": 59,
+   "last_row": 61
+  },
+  "194x29": {
+   "clock_row": 26,
+   "last_row": 28
+  },
+  "120x30": {
+   "clock_row": 27,
+   "last_row": 29
+  },
+  "118x30": {
+   "clock_row": 27,
+   "last_row": 29
+  },
+  "80x24": {
+   "clock_row": 21,
+   "last_row": 23
+  }
+ },
  "toasts": {
   "links_warning": {
    "severity": "warning",
@@ -93,6 +115,13 @@
     "120": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y ",
     "118": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y ",
     "80": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it ",
+    "194": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it ",
+    "120": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still b… ",
+    "118": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still b… ",
+    "80": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still b… "
    },
    "painted_clock_row": {
     "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                            ▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it  · y ",
@@ -116,6 +145,13 @@
     "118": "▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y ",
     "80": "▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y "
    },
+   "rows_off_main": {
+    "196": "▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s) ",
+    "194": "▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s) ",
+    "120": "▌ • Report: Report written: desarrollo-2026-12-18.html · /… ",
+    "118": "▌ • Report: Report written: desarrollo-2026-12-18.html · /… ",
+    "80": "▌ • Report: Report written: desarrollo-2026-12-18.html · /… "
+   },
    "painted_clock_row": {
     "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                ▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)  · y ",
     "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34              ▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)  · y ",
@@ -137,6 +173,13 @@
     "120": "▌ ✗ Could not save the board: [Errno 13] Permission d…  · y ",
     "118": "▌ ✗ Could not save the board: [Errno 13] Permission d…  · y ",
     "80": "▌ ✗ Could not save the board: [Errno 13] Permission d…  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json' ",
+    "194": "▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json' ",
+    "120": "▌ ✗ Could not save the board: [Errno 13] Permission denied… ",
+    "118": "▌ ✗ Could not save the board: [Errno 13] Permission denied… ",
+    "80": "▌ ✗ Could not save the board: [Errno 13] Permission denied… "
    },
    "painted_clock_row": {
     "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                       ▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'  · y ",
@@ -160,6 +203,13 @@
     "118": "▌ • Week: A week shift needs a task with dates.  · y ",
     "80": "▌ • Week: A week shift needs a task with dates.  · y "
    },
+   "rows_off_main": {
+    "196": "▌ • Week: A week shift needs a task with dates. ",
+    "194": "▌ • Week: A week shift needs a task with dates. ",
+    "120": "▌ • Week: A week shift needs a task with dates. ",
+    "118": "▌ • Week: A week shift needs a task with dates. ",
+    "80": "▌ • Week: A week shift needs a task with dates. "
+   },
    "painted_clock_row": {
     "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                        ▌ • Week: A week shift needs a task with dates.  · y ",
     "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                      ▌ • Week: A week shift needs a task with dates.  · y ",
@@ -181,6 +231,13 @@
     "120": "▌ ! Focus a text field to paste into.  · y ",
     "118": "▌ ! Focus a text field to paste into.  · y ",
     "80": "▌ ! Focus a text field to paste into.  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ ! Focus a text field to paste into. ",
+    "194": "▌ ! Focus a text field to paste into. ",
+    "120": "▌ ! Focus a text field to paste into. ",
+    "118": "▌ ! Focus a text field to paste into. ",
+    "80": "▌ ! Focus a text field to paste into. "
    },
    "painted_clock_row": {
     "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                                  ▌ ! Focus a text field to paste into.  · y ",
@@ -205,6 +262,13 @@
     "120": "▌ ▲ 1 roadblock without follow-up  · y lists it ",
     "118": "▌ ▲ 1 roadblock without follow-up  · y lists it ",
     "80": "▌ ▲ 1 roadblock without follow-up  · y lists it "
+   },
+   "rows_off_main": {
+    "196": "▌ ▲ 1 roadblock without follow-up ",
+    "194": "▌ ▲ 1 roadblock without follow-up ",
+    "120": "▌ ▲ 1 roadblock without follow-up ",
+    "118": "▌ ▲ 1 roadblock without follow-up ",
+    "80": "▌ ▲ 1 roadblock without follow-up "
    }
   },
   "2": {
@@ -216,6 +280,13 @@
     "120": "▌ ▲ 2 roadblocks without follow-up  · y lists them ",
     "118": "▌ ▲ 2 roadblocks without follow-up  · y lists them ",
     "80": "▌ ▲ 2 roadblocks without follow-up  · y lists them "
+   },
+   "rows_off_main": {
+    "196": "▌ ▲ 2 roadblocks without follow-up ",
+    "194": "▌ ▲ 2 roadblocks without follow-up ",
+    "120": "▌ ▲ 2 roadblocks without follow-up ",
+    "118": "▌ ▲ 2 roadblocks without follow-up ",
+    "80": "▌ ▲ 2 roadblocks without follow-up "
    }
   },
   "12": {
@@ -227,12 +298,20 @@
     "120": "▌ ▲ 12 roadblocks without follow-up  · y lists them ",
     "118": "▌ ▲ 12 roadblocks without follow-up  · y lists them ",
     "80": "▌ ▲ 12 roadblocks without follow-up  · y lists them "
+   },
+   "rows_off_main": {
+    "196": "▌ ▲ 12 roadblocks without follow-up ",
+    "194": "▌ ▲ 12 roadblocks without follow-up ",
+    "120": "▌ ▲ 12 roadblocks without follow-up ",
+    "118": "▌ ▲ 12 roadblocks without follow-up ",
+    "80": "▌ ▲ 12 roadblocks without follow-up "
    }
   }
  },
  "start_toast_fixture": {
   "silent_count": 3,
-  "row_196": "▌ ▲ 3 roadblocks without follow-up  · y lists them "
+  "row_196": "▌ ▲ 3 roadblocks without follow-up  · y lists them ",
+  "row_196_off_main": "▌ ▲ 3 roadblocks without follow-up "
  },
  "hostile": {
   "markup_off": {
@@ -366,6 +445,11 @@
    "source": "# [b]tag",
    "toast_196": "▌ ! # [b]tag: Lens notice  · y "
   },
+  "long_title": {
+   "title_cells": 5000,
+   "source_cells": 1000,
+   "source_tail": "t…"
+  },
   "wide_cut_by_room": {
    "11": {
     "row": "▌ ! …  · y ",
@@ -396,6 +480,60 @@
  "one_line": {
   "report": "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)",
   "crlf": "first line · second line · third"
+ },
+ "glyph_widths": {
+  "▌": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "•": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "!": {
+   "cells": 1,
+   "east_asian_width": "Na"
+  },
+  "✗": {
+   "cells": 1,
+   "east_asian_width": "N"
+  },
+  "✓": {
+   "cells": 1,
+   "east_asian_width": "N"
+  },
+  "▲": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "◇": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "↑": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "↓": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "↵": {
+   "cells": 1,
+   "east_asian_width": "N"
+  },
+  "…": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "·": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "─": {
+   "cells": 1,
+   "east_asian_width": "A"
+  }
  },
  "counter": {
   "196": {
@@ -467,6 +605,8 @@
    "after_followup_on_e1": "▲ 2 without follow-up · 7 new  y notices",
    "start_empty_tray": "▲ 3 without follow-up  y notices",
    "only_bad_boards": "y notices",
+   "off_main": "▲ 3 without follow-up · 7 new",
+   "off_main_one_more": "▲ 3 without follow-up · 8 new",
    "day_change_2026_12_19": "▲ 4 without follow-up · 7 new  y notices"
   },
   "194": {
@@ -476,6 +616,8 @@
    "after_followup_on_e1": "▲ 2 without follow-up · 7 new  y notices",
    "start_empty_tray": "▲ 3 without follow-up  y notices",
    "only_bad_boards": "y notices",
+   "off_main": "▲ 3 without follow-up · 7 new",
+   "off_main_one_more": "▲ 3 without follow-up · 8 new",
    "day_change_2026_12_19": "▲ 4 without follow-up · 7 new  y notices"
   },
   "120": {
@@ -485,6 +627,8 @@
    "after_followup_on_e1": "▲ 2 · 7 new  y notices",
    "start_empty_tray": "▲ 3  y notices",
    "only_bad_boards": "y notices",
+   "off_main": "▲ 3 · 7 new",
+   "off_main_one_more": "▲ 3 · 8 new",
    "day_change_2026_12_19": "▲ 4 · 7 new  y notices"
   },
   "118": {
@@ -494,6 +638,8 @@
    "after_followup_on_e1": "▲ 2 · 7 new  y notices",
    "start_empty_tray": "▲ 3  y notices",
    "only_bad_boards": "y notices",
+   "off_main": "▲ 3 · 7 new",
+   "off_main_one_more": "▲ 3 · 8 new",
    "day_change_2026_12_19": "▲ 4 · 7 new  y notices"
   },
   "80": {
@@ -503,6 +649,8 @@
    "after_followup_on_e1": "▲2 · 7  y",
    "start_empty_tray": "▲3  y",
    "only_bad_boards": "y",
+   "off_main": "▲3 · 7",
+   "off_main_one_more": "▲3 · 8",
    "day_change_2026_12_19": "▲4 · 7  y"
   }
  },
@@ -511,41 +659,86 @@
    "counter": "▲ 3 without follow-up · 7 new  y notices",
    "outcome_room": 152,
    "line": "Pruebas de carga moved to Integración · u undo                                                                                                            ▲ 3 without follow-up · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 154,
+   "counter_span": {
+    "x": 154,
+    "width": 42
+   },
+   "ladder_room": 143,
+   "shipped_ladder_room": 185,
    "outcome_room_long": 152,
    "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de usuario follows · u undo                                                 ▲ 3 without follow-up · 7 new  y notices",
-   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                                                                                                    "
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                                                                                                    ",
+   "no_counter_ladder_room": 185
   },
   "194": {
    "counter": "▲ 3 without follow-up · 7 new  y notices",
    "outcome_room": 150,
    "line": "Pruebas de carga moved to Integración · u undo                                                                                                          ▲ 3 without follow-up · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 152,
+   "counter_span": {
+    "x": 152,
+    "width": 42
+   },
+   "ladder_room": 141,
+   "shipped_ladder_room": 183,
    "outcome_room_long": 150,
    "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de usuario follows · u undo                                               ▲ 3 without follow-up · 7 new  y notices",
-   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                                                                                                  "
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                                                                                                  ",
+   "no_counter_ladder_room": 183
   },
   "120": {
    "counter": "▲ 3 · 7 new  y notices",
    "outcome_room": 94,
    "line": "Pruebas de carga moved to Integración · u undo                                                  ▲ 3 · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 96,
+   "counter_span": {
+    "x": 96,
+    "width": 24
+   },
+   "ladder_room": 85,
+   "shipped_ladder_room": 109,
    "outcome_room_long": 94,
    "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de usu… · u undo  ▲ 3 · 7 new  y notices",
-   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                        "
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                        ",
+   "no_counter_ladder_room": 109
   },
   "118": {
    "counter": "▲ 3 · 7 new  y notices",
    "outcome_room": 92,
    "line": "Pruebas de carga moved to Integración · u undo                                                ▲ 3 · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 94,
+   "counter_span": {
+    "x": 94,
+    "width": 24
+   },
+   "ladder_room": 83,
+   "shipped_ladder_room": 107,
    "outcome_room_long": 92,
    "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de u… · u undo  ▲ 3 · 7 new  y notices",
-   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                      "
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                      ",
+   "no_counter_ladder_room": 107
   },
   "80": {
    "counter": "▲3 · 7  y",
    "outcome_room": 67,
    "line": "Pruebas de carga moved to Integración · u undo                       ▲3 · 7  y",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 69,
+   "counter_span": {
+    "x": 69,
+    "width": 11
+   },
+   "ladder_room": 58,
+   "shipped_ladder_room": 69,
    "outcome_room_long": 67,
    "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 →… · u undo  ▲3 · 7  y",
-   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                "
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                ",
+   "no_counter_ladder_room": 69
   }
  },
  "live": {
@@ -679,8 +872,8 @@
     "board": "Desarrollo",
     "target": {
      "board": "<boards>/desarrollo.json",
-     "kind": "task",
      "project": null,
+     "kind": "task",
      "id": "t-manual"
     },
     "undo": true,
@@ -714,8 +907,8 @@
     "board": "Desarrollo",
     "target": {
      "board": "<boards>/desarrollo.json",
-     "kind": "task",
      "project": null,
+     "kind": "task",
      "id": "t-carga"
     },
     "undo": true,
@@ -1669,6 +1862,7 @@
    "missing": "Legal: its file is missing (<boards>/legal.json). Nothing was opened.",
    "unreadable_template": "<name>: its file cannot be read (<path>). Nothing was opened.",
    "unregistered": "Archivo is no longer one of your boards. Nothing was opened.",
+   "unlisted_template": "<name> is not open and not one of your boards. Nothing was opened.",
    "gone_roadblock": "No longer on Desarrollo: «El proveedor no entrega la API de pagos»",
    "gone_notice": "No longer on Desarrollo: Pruebas de carga moved to Integración",
    "gone_notice_long": "No longer on Desarrollo: Pruebas de carga moved to Integración ·…",
@@ -1689,10 +1883,15 @@
    "bar": false
   },
   "modal_y_bindings": [
-   "modals.TeamIdentityPicker: y → press_button('yes')",
+   "modals.ConfirmModal: y → press_button('yes')",
    "modals.MoveConfirm: y → yes"
   ],
-  "delivery_probe": "evidence/e1-key-y-probe.txt"
+  "delivery_probe": "evidence/e1-key-y-probe.txt",
+  "readme_row": "| `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this session's notices, newest first; `↑` `↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |",
+  "readme_h_row_fix": {
+   "from": "and `o` opens it while the toast is up (10 s)",
+   "to": "and `o` opens it for 10 s"
+  }
  },
  "notify_census": {
   "total": 191,

@@ -7,3 +7,4 @@ E3 P0 | Claude subagent (Opus) | 0 BLOCKER / 7 MAJOR / 12 MINOR
 E3 P1 | Claude subagent (Opus) | 0 BLOCKER / 5 MAJOR / 10 MINOR
 E3 P2 | Claude subagent (Opus) | 0 BLOCKER / 10 MAJOR / 11 MINOR
 E3 rulings | conductor (Opus) | R-E3-B8-1..9: P2 split into P2 (view) + P3 (keep/undo/quit/Q); README guards kept (PR #12); counter on the status line's row; toast row placement; P1 line helpers; keystroke cost; hostile dates; read_board_quiet; draft never lost
+E3 corr P0 | Claude subagent (Opus) | 19/19 applied; 81 requirements (no split, ruled); lint not read=0; trace TEST/EVID gaps only

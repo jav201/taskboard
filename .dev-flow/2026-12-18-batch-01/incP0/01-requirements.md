@@ -12,6 +12,8 @@ or superseded below, each with a ruling in `e1-notes.md`.
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
 > - Ids: US-5801..5803, HLR-5801..5813, LLR-5801.1..5813.5, AT-5801..5813, TC-6601..6699.
+> - E3 corrections (2026-12-18, `e3-corrections.md`): each changed or added text carries its
+>   finding id (E3-P0-n) or the conductor's ruling (R-E3-B8-n).
 > - Every computed value — a room, a width, a toast row, a counter, a panel line, a status
 >   line, a clock row, a refusal — is read from `incP0/examples/examples.json`, produced by
 >   `examples/compute_examples.py` (project interpreter, `-I`, a throwaway HOME forced before
@@ -30,12 +32,15 @@ or superseded below, each with a ruling in `e1-notes.md`.
   (`examples.json` `notify_census`), and any later one — and every status-line outcome is kept
   as a *notice* in a session-only *tray* (in memory, at most 1,000).
 - The toolkit's own toast box is never painted. A notice (not an outcome) says itself once as
-  a *toast row*: one line, right-aligned on the clock row of the screen on top, for 6 s; a
-  second notice replaces it. Its room on the clock row, its exact text, its cut and its tones.
+  a *toast row*: one line, right-aligned on the *toast seat* of the screen on top (its clock
+  row, else its last row: R-E3-B8-4), for 6 s; a second notice replaces it, and one toast row
+  shows across the whole screen stack (E3-P0-2). Its room, its exact text, its cut and its tones.
 - Batch 7's start notice (incG4) folded: the 60-s box is gone; at the same moment the *start
   toast* says how many roadblocks have no follow-up, and the tray's first group lists them.
-- The *counter* at the right end of the status line (`▲ N without follow-up · M new  y
-  notices`), its three width forms, each part dropped at 0, its tones; it takes no row.
+- The *counter* at the right end of the status line's row (`▲ N without follow-up · M new  y
+  notices`), its three width forms, each part dropped at 0, its tones; it takes no row: it is
+  its own cell span `#counter` on that row, and `#statusline` keeps its id and the outcome
+  text (R-E3-B8-3). The cascade outcome's ladder is measured beside it (E3-P0-5).
 - What *new* means: a notice is new until the panel next opens.
 - The *live groups*: roadblocks without follow-up and follow-ups due today across every
   active board (the open board as held, the others by incG4's no-write read), the unreadable
@@ -43,11 +48,14 @@ or superseded below, each with a ruling in `e1-notes.md`.
 - `y` (new key, palette-only, listed in `?`) opens and closes the *panel*: on the right, 56
   columns, from 120 columns; the whole width below 120. Its title, groups, rows, cursor,
   scrolling, mouse click. `↵` goes to the roadblock, stage, entry or task on any board, the
-  panel staying open; `esc` closes. Every refusal of a jump, and an inaccessible board
-  (LLR-2202.2), is a refusal, never a crash.
+  panel staying open from 120 columns; below 120 the panel closes after the jump and before
+  any other board key (E3-P0-3); `esc` closes. Every refusal of a jump, and an inaccessible
+  board (LLR-2202.2), is a refusal, never a crash.
 - Hostile notice text: markup, control characters, line breaks, wide glyphs, very long.
 - Windows Terminal and kitty (kitty keyboard protocol on, latam layout) delivery of `y`.
-- The README's key table gains `y`; its `H` row's "while the toast is up (10 s)" is corrected.
+- The README's `## Keys` table — the one PR #12 restores on `main`, merged into batch 8 after
+  it lands (R-E3-B8-2) — gains the `y` row; its `H` row's "while the toast is up (10 s)" is
+  corrected. The README guards are not re-baselined.
 
 **Not in:**
 - Keeping the tray across sessions (commission "Not in this batch"); a notice is never written
@@ -67,13 +75,15 @@ or superseded below, each with a ruling in `e1-notes.md`.
   outcome), `text` (the kept text), `board` (the name of the board open when it was recorded:
   the registry name, or the unlisted board's label), `target` (or none), `undo` (an outcome's
   ` · u undo` flag) and `seen`.
-- *Target*: `(board path, kind, project id or none, id)`, kind `task`, `stage` or `entry`.
+- *Target*: `(board path, project id or none, kind, id)`, kind `task`, `stage` or `entry` (the
+  conductor's order, I-P0-2; E3-P0-15).
 - *One-line form* of a string: `models.strip_controls` (C0/C1/DEL removed but tab and newline),
   split at each newline, each line's whitespace runs made one space and trimmed, empty lines
   dropped, the lines joined with ` · ` (`examples.json` `one_line`).
 - *Kept text*: the one-line form of the message — for a call with markup on, of the plain text
   Textual 8.2.8's `Content.from_markup` reads, or of the raw message when that raises — cut to
-  1,000 cells with `views.clip` (`examples.json` `constants.notice_text_max`).
+  1,000 cells with `views.clip` (`examples.json` `constants.notice_text_max`). The *source* is
+  the title's one-line form cut the same way (E3-P0-17).
 - *Clock cells* `C`: the Ribbon's left padding plus its painted clock text, in cells (72 for
   `Mexico City`/`New York`, 91 for the two longest city names: `examples.json`
   `clock.cells_with_padding`, `clock.longest_cells_with_padding`). *Time cells*: 10 — the
@@ -85,15 +95,34 @@ or superseded below, each with a ruling in `e1-notes.md`.
   the text is empty, `<text>` when the source is empty. *Start toast row*:
   `▌ ▲ <N> roadblock without follow-up  · y lists it ` for N = 1, `▌ ▲ <N> roadblocks without
   follow-up  · y lists them ` otherwise. Prefix `▌ <glyph> ` and suffix (`  · y `, `  · y
-  lists it `, `  · y lists them `) are the *fixed parts*.
+  lists it `, `  · y lists them `) are the *fixed parts*. On a screen other than the main
+  screen the suffix is one space ` `: no `y` hint where `y` is not the tray's key — a modal's
+  "yes", the Plan's field (E3-P0-11; `examples.json` `toasts.*.rows_off_main`,
+  `start_toast.*.rows_off_main`).
+- *Toast seat* of a screen (R-E3-B8-4, E3-P0-1): the row of its clock row (`Ribbon`) when it
+  holds one — row `H − 3` of the main screen and of P2's Plan (I-P0-3) — else its last row
+  `H − 1`, which is a key line or a modal's empty zone on every pushed screen (`examples.json`
+  `toast_seat`). A toast row is never over content, and one toast row shows across the whole
+  screen stack (E3-P0-2).
+- *Toast clock*: `TaskboardApp._tray_clock`, a `time.monotonic` seam read like `_report_clock`
+  (`app.py:3036`); the 6 s are measured on it, and tests replace it (E3-P0-12).
 - *Glyphs and tones* (`examples.json` `constants.glyphs`): information `•` `mut`, warning `!`
   `amber`, error `✗` `over`, outcome `✓` `done`; the start toast `▲` `over`.
-- *Status line content width* `W' = W − 2` (LLR-5671.2).
+- *Status line content width* `W' = W − 2` (LLR-5671.2): the content width of the status
+  line's row, shared by `#statusline` and `#counter`.
 - *Counter* (`examples.json` `counter`): parts `P1`, `P2`, `P3` by `W'`:
   `W' ≥ 150`: `▲ <N> without follow-up`, `<M> new`, `y notices`; `100 ≤ W' < 150`: `▲ <N>`,
   `<M> new`, `y notices`; `W' < 100`: `▲<N>`, `<M>`, `y`. Text: `P1` and `P2` joined by ` · `,
   then two spaces and `P3`. `N`: roadblocks without follow-up in the live groups; `M`: new
-  notices.
+  notices. `P3` is drawn only on the main screen (E3-P0-11).
+- *Counter span* `#counter` (R-E3-B8-3): a cell span on the status line's own row, right of
+  `#statusline`, the counter's cells plus one padding cell each side, not displayed while the
+  counter is empty. `#statusline` keeps its id and renders only the outcome; the statusbar
+  stays 3 rows. Both sit in P0's `StatusRow` (`ribbon.py`), the row P2's Plan also yields
+  (I-P0-3). (`examples.json` `status_line.<w>.counter_span`, `statusline_render`.)
+- *Outcome room* (`ribbon.outcome_room(content_width, counter_cells)`): `W' − cells(counter) −
+  2` while the counter is not empty, else `W'` — the `#statusline`'s own content width
+  (`examples.json` `status_line.<w>.outcome_room`; E3-P0-5).
 - *Live groups*: G1 *without follow-up* — open roadblocks whose `silent_days` is not None
   (`entries.open_roadblocks`), then one *bad-board row* per missing or unreadable active board;
   G2 *follow-up due today* — open roadblocks whose follow-up date (`Roadblock.next`) is TODAY;
@@ -111,7 +140,8 @@ or superseded below, each with a ruling in `e1-notes.md`.
 - *Label* of a row: `«<text>»` for a roadblock row or an entry target; otherwise the notice's
   text cut to 40 cells with `views.clip`.
 - *Exact texts* (title `Notices`, severity `warning`, markup off, for the new ones):
-  `<name> is no longer one of your boards. Nothing was opened.`, `No longer on <board>:
+  `<name> is no longer one of your boards. Nothing was opened.`, `<name> is not open and not
+  one of your boards. Nothing was opened.` (E3-P0-14), `No longer on <board>:
   <label>`, `<label> is not drawn in the gantt`; the shipped switch refusals (title `Boards`)
   `<name>: its file is missing (<path>). Nothing was opened.` and `<name>: its file cannot be
   read (<path>). Nothing was opened.` (`examples.json` `jump.refusals`).
@@ -160,10 +190,12 @@ or superseded below, each with a ruling in `e1-notes.md`.
 - **Traceability:** US-5803 · verdict item 6 «una línea en la fila del reloj» · batch 7's
   objection «la dimensión del recuadro es amplia» · round «se va a los 6 segundos».
 - **Statement:** The system shall paint no toast box and show each notice other than an
-  outcome as one toast row, right-aligned on the clock row of the screen on top, within the
-  toast room, for 6 seconds, a newer notice replacing it.
-- **Validation:** `test` — the running app at 196×62, 194×29, 120×30, 118×30 and 80×24; painted
-  rows read off the compositor; a frozen clock for the 6 s.
+  outcome as one toast row, right-aligned on the toast seat of the screen on top, within the
+  toast room, for 6 seconds, a newer notice replacing it on any screen of the stack.
+  (R-E3-B8-4, E3-P0-1, E3-P0-2)
+- **Validation:** `test` — the running app at 196×62, 194×29, 120×30, 118×30 and 80×24, on the
+  main screen, modals, full screens and a stand-in for P2's Plan; painted rows read off the
+  compositor; the toast clock replaced for the 6 s.
 - **Numeric pass threshold:** all LLR-5803.n thresholds.
 - **Acceptance test(s):** AT-5803.
 - **Negative control:** let the toolkit paint its toast → a 60-cell box with the message
@@ -172,9 +204,9 @@ or superseded below, each with a ruling in `e1-notes.md`.
 ### HLR-5804 — the counter on the status line
 - **Traceability:** US-5801 · round «▲ 1 without follow-up · 9 new y notices … A 80 columnas se
   reduce a ▲1 · 9 y» · HLR-5671.
-- **Statement:** The system shall draw the counter at the right end of the status line in the
-  form its width allows, each part only while its count is above 0, beside the outcome and in
-  no new row.
+- **Statement:** The system shall draw the counter in its own cell span at the right end of the
+  status line's row in the form its width allows, each part only while its count is above 0,
+  beside the outcome and in no new row. (R-E3-B8-3)
 - **Validation:** `test` — the pure counter and status-line formatters; the running app's
   painted status line at the five sizes.
 - **Numeric pass threshold:** all LLR-5804.n thresholds.
@@ -262,7 +294,8 @@ or superseded below, each with a ruling in `e1-notes.md`.
   y ↵ son de la bandeja, no del tablero» · commission «The tray rows take a click».
 - **Statement:** The system shall move the tray cursor with `↑`/`↓`/`k`/`j` while the panel is
   open, keep the cursor row visible and on the same row across changes, take a click on a row
-  as `↵`, and leave every other key to the board.
+  as `↵`, and leave every other key to the board, closing the panel first below 120 columns.
+  (E3-P0-3)
 - **Validation:** `test` — pilot keys and clicks in the running app.
 - **Numeric pass threshold:** all LLR-5811.n thresholds.
 - **Acceptance test(s):** AT-5811.
@@ -273,7 +306,8 @@ or superseded below, each with a ruling in `e1-notes.md`.
 - **Traceability:** US-5802 · round «↵ te lleva a lo que señala el aviso … aunque esté en otro
   tablero … el panel no se cierra» · shots `jump-*`, `other-196x62`.
 - **Statement:** The system shall take `↵` on a row with a target to that roadblock, stage,
-  entry or task, switching boards when it is on another one, and keep the panel open.
+  entry or task, switching boards when it is on another one, and keep the panel open from 120
+  columns. (E3-P0-3: below 120 LLR-5811.7 closes it after the jump)
 - **Validation:** `test` — the running app over the fixture boards on disk.
 - **Numeric pass threshold:** all LLR-5812.n thresholds.
 - **Acceptance test(s):** AT-5812.
@@ -370,35 +404,57 @@ or superseded below, each with a ruling in `e1-notes.md`.
     `one_line.report`; `hostile.only_controls.kept_text` is empty and its toast row is
     `hostile.only_controls.toast.80`; no kept text holds a C0/C1/DEL byte or a newline; 4/4.
   - *NC:* keep the newlines → the report toast has three lines: RED. (TC-6610)
-- **LLR-5802.5 — Unwanted.** If a notice's one-line form is wider than 1,000 cells, then the
-  system shall keep it cut to 1,000 cells with `…` as its last cell.
-  - Threshold: `hostile.long.kept_cells` 1000, ending `x…`; 1/1.
-  - *NC:* keep 5,000 cells → `kept_cells` 5000: RED. (TC-6611)
+- **LLR-5802.5 — Unwanted.** If the one-line form of a notice's message or title is wider than
+  1,000 cells, then the system shall keep it cut to 1,000 cells with `…` as its last cell.
+  (E3-P0-17: the source too)
+  - Threshold: `hostile.long.kept_cells` 1000, ending `x…`; a 5,000-cell title gives a source of
+    `hostile.long_title.source_cells` (1000) ending `hostile.long_title.source_tail` (`t…`); 2/2.
+  - *NC:* keep 5,000 cells → `kept_cells` 5000: RED; cut only the text → the source is 5,000
+    cells: RED. (TC-6611)
 - **LLR-5802.6 — Unwanted.** If a toast row, a counter, a status line or a panel line is wider
   than its room, then the system shall cut it in display cells with `views.clip`, `…` as the last
   cell, never splitting a wide glyph.
   - Threshold: `hostile.wide_cut_by_room` (rooms 11–16: each row exactly its room in cells; a
     wide glyph that does not fit leaves a space); `panel_hostile_roadblock` lines are 53 cells;
-    every `panel.*` line equals its content width; 3/3.
-  - *NC:* cut with `len()` → a row with `日本語` is wider than its room: RED. (TC-6612)
+    every `panel.*` line equals its content width; every glyph P0 paints (`▌ • ! ✗ ✓ ▲ ◇ ↑ ↓ ↵
+    … · ─`) is 1 cell (`cell_len`) with East Asian Width `A`, `N` or `Na` (`examples.json`
+    `glyph_widths`; E3-P0-13); 4/4.
+  - *NC:* cut with `len()` → a row with `日本語` is wider than its room: RED; paint a 2-cell glyph
+    such as `⚠️` → its `glyph_widths` entry is 2: RED. (TC-6612)
 
 ### 4.3 The toast row (HLR-5803)
 
 - **LLR-5803.1 — Event.** When a notice other than an outcome is recorded while a screen is
-  shown, the system shall show its toast row on row `H − 3` of the screen on top, its last cell
-  in the screen's last column, for 6 seconds, then leave that row as it was before the toast.
-  - Threshold: on the main screen at the five sizes the painted clock row equals
-    `toasts.links_warning.painted_clock_row.<w>` (and `toasts.short_info…` at 196 and 80); on
-    `ProjectModal` and on the boards home row `H − 3` ends with the toast row; at 6.0 s the row
-    equals the clock row as painted with no notice (`clock.plain`), at 5.9 s it still holds the
-    toast; an outcome (`]`) shows no toast row; 5/5 + 2/2 + 2/2 + 1/1.
-  - *NC:* toast outcomes too → `]` paints `▌ ✓ …` on the clock row: RED; keep it 5 s → at 5.9 s the
-    toast is gone: RED. (TC-6613)
+  shown, the system shall show its toast row on the toast seat of the screen on top, its last
+  cell in the screen's last column, for 6 seconds on the toast clock or until the screen is
+  resized, then leave that row as it was before the toast. (R-E3-B8-4, E3-P0-1, E3-P0-7,
+  E3-P0-9)
+  - Threshold:
+    - on the main screen at the five sizes the painted clock row equals
+      `toasts.links_warning.painted_clock_row.<w>` (and `toasts.short_info…` at 196 and 80); 5/5;
+    - on `ProjectModal`, on the boards home and on the `e` task form, at 80×24 and 196×62, the
+      toast row (`toasts.links_warning.rows_off_main.<w>`) ends row `toast_seat.<size>.last_row`,
+      and row `H − 3` and every cell of every form field equal the same frame with no notice; 6/6;
+    - on a stand-in pushed `Screen` that yields `Ribbon` and `StatusRow` (P2's Plan seat,
+      I-P0-3) at 196×62 the row ends its row `toast_seat.196x62.clock_row`; 1/1 (partial until
+      P2's E5 runs it on `PlanView`);
+    - at 6.0 s on the toast clock the row equals the clock row as painted with no notice
+      (`clock.plain`), at 5.9 s it still holds the toast; 2/2;
+    - a resize 196×62 → 80×24 while it shows → row `H − 3` at 80 equals the clock row with no
+      notice, and the notice is still in the tray; 1/1;
+    - an outcome (`]`) shows no toast row; 1/1.
+  - *NC:* row `H − 3` on every screen → the toast covers `TextArea#f-urls` on `e`: RED; toast
+    outcomes too → `]` paints `▌ ✓ …` on the clock row: RED; keep it 5 s → at 5.9 s the toast is
+    gone: RED; keep it across a resize → at 80 the clock row still holds `▌`: RED. (TC-6613)
 - **LLR-5803.2 — Ubiquitous.** The system shall paint the toast row as `▌ <glyph> <body>  · y `
-  with `<body>` as defined.
+  on the main screen and as `▌ <glyph> <body> ` on any other screen, with `<body>` as defined.
+  (E3-P0-11)
   - Threshold: `toasts.*.rows.196` for the five cases (with and without source, markup on, three
-    lines); `hostile.empty.toast.80` (`▌ ! Links  · y `); 6/6.
-  - *NC:* drop the `  · y ` hint → every row differs: RED. (TC-6614)
+    lines); `hostile.empty.toast.80` (`▌ ! Links  · y `); on `ProjectModal` and the boards home
+    `toasts.links_warning.rows_off_main.<w>` at 196 and 80, and the start toast under a start-up
+    modal `start_toast_fixture.row_196_off_main`; 6/6 + 3/3.
+  - *NC:* drop the `  · y ` hint on the main screen → every row differs: RED; draw it on
+    `ConfirmModal`, where `y` confirms → the row ends `· y `: RED. (TC-6614)
 - **LLR-5803.3 — Ubiquitous.** The system shall give the toast row at most the toast room `R(W)`
   cells.
   - Threshold: `toast_room` at 196, 194, 120, 118, 80, 60, 40, 30, 24; with the two longest city
@@ -412,11 +468,16 @@ or superseded below, each with a ruling in `e1-notes.md`.
   - Threshold: `toasts.links_warning.rows.120` (60 cells, `…  · y ` at its end),
     `start_toast.2.rows.*` whole at every width, `toast_tiny.30` and `toast_tiny.24`; 3/3.
   - *NC:* cut the whole row → the `· y` hint is lost at 120: RED. (TC-6616)
-- **LLR-5803.5 — Event.** When a notice is recorded while a toast row shows, the system shall
-  replace that toast row at once with the new one and count its 6 seconds from then.
+- **LLR-5803.5 — Event.** When a notice is recorded while a toast row shows on any screen of the
+  stack, the system shall replace that toast row at once with the new one on the screen on top
+  and count its 6 seconds from then. (E3-P0-2)
   - Threshold: notices A at t=0 and B at t=4 s → at 4 s the row is B's, at 9.9 s still B's,
-    at 10 s gone; never two toast rows; 3/3.
-  - *NC:* queue B after A → at 4 s the row is still A's: RED. (TC-6617)
+    at 10 s gone; a notice on the main screen, then `ProjectModal` pushed and a refusal raised on
+    it → the composited frame holds exactly one `▌` row (the modal's last row), and the main
+    screen's clock row under the tint is as with no notice; 3/3 + 1/1.
+  - *NC:* queue B after A → at 4 s the row is still A's: RED; one row per screen → the main
+    screen's row stays painted under the modal (`evidence/e1-overlay-probe.txt:3`, two `▌`): RED.
+    (TC-6617)
 - **LLR-5803.6 — Ubiquitous.** The system shall paint the toast row's `▌` and glyph in the
   severity tone, the source in `hd`, the text in `ink`, `  · ` in `dim` and `y` bold `bright`,
   on `#1b2431`, with no accent.
@@ -454,27 +515,55 @@ or superseded below, each with a ruling in `e1-notes.md`.
   - *NC:* one form at every width → `counter.80.forms.n1_m7` reads `▲ 1 without …`: RED. (TC-6623)
 - **LLR-5804.2 — State.** While a part's count is 0, the system shall draw no text of that part:
   no `▲` part with no roadblock without follow-up, no `new` part with no new notice, and no `y`
-  part while the tray holds no row.
-  - Threshold: `counter.*.forms.n2_m0`, `n0_m7`, `n0_m0_rows` and `n0_m0_empty` (empty); 4/4.
-  - *NC:* draw `▲ 0 without follow-up` → `n0_m7` differs: RED. (TC-6624)
-- **LLR-5804.3 — Ubiquitous.** The system shall right-align the counter at the end of the status
-  line's content, give the outcome the content width less the counter and two cells under the
-  shipped outcome rule (its ` · u undo` whole), and keep the statusbar at three rows.
-  - Threshold: `status_line.<w>.line`, `line_long` and `outcome_room` at the five widths;
-    `no_counter_line` when the counter is empty; the statusbar region is 3 rows and the board
-    region `H − 3` rows; 5/5 + 1/1.
-  - *NC:* give the outcome the whole width → the counter is overwritten: RED. (TC-6625, TC-6627)
+  part while the tray holds no row or the counter is on a screen other than the main screen.
+  (E3-P0-11)
+  - Threshold: `counter.*.forms.n2_m0`, `n0_m7`, `n0_m0_rows` and `n0_m0_empty` (empty); on a
+    stand-in pushed `Screen` yielding `Ribbon` and `StatusRow` the counter reads
+    `counter_fixture.196.off_main` (partial until P2's E5 runs it on `PlanView`); 4/4 + 1/1.
+  - *NC:* draw `▲ 0 without follow-up` → `n0_m7` differs: RED; draw `y notices` on the stand-in
+    → it differs from `off_main`: RED. (TC-6624)
+- **LLR-5804.3 — Ubiquitous.** The system shall draw the counter in its own span `#counter` on
+  the status line's row, right-aligned at the end of the row's content, and leave `#statusline`
+  its id and the outcome alone, drawn at the outcome room under the shipped outcome rule (its
+  ` · u undo` whole), the statusbar kept at three rows. (R-E3-B8-3, E3-P0-4)
+  - Threshold:
+    - the painted row equals `status_line.<w>.line` and `line_long` at the five widths, and
+      `no_counter_line` with `#counter` not displayed; 5/5 + 1/1;
+    - `#statusline.render().plain` equals `status_line.<w>.statusline_render` (the outcome
+      only), `#statusline`'s width `statusline_width`, `#counter`'s region `counter_span`, and
+      the `#statusline` content width `outcome_room`, at the five widths; 5/5;
+    - the statusbar region is 3 rows and the board region `H − 3` rows; 1/1;
+    - the shipped exact reads of `#statusline.render()` (about 66 in 17 files, e.g.
+      `tests/test_gantt_polish.py:628`) pass unchanged; 1/1.
+  - *NC:* paint the counter inside `#statusline` → its render ends `y notices` and
+    `test_gantt_polish.py:628` goes RED: RED; give the outcome the whole row → the counter is
+    overwritten: RED; give the counter its own row → the board loses a row: RED. (TC-6625,
+    TC-6627)
 - **LLR-5804.4 — Ubiquitous.** The system shall paint `▲ <N>` bold `over`, ` without follow-up`
   `over`, ` · ` `frame`, `<M> new` bold `bright`, `y` bold `bright` and ` notices` `mut`, with no
   accent and no `soon` span.
   - Threshold: the painted spans of `status_line.196.counter`; 1/1.
   - *NC:* the `new` part in the accent (the prototype's) → an accent span: RED. (TC-6626)
 - **LLR-5804.5 — Event.** When `N` or `M` or the tray's emptiness changes, the system shall
-  repaint the counter on every status line of the screen stack at once.
-  - Threshold: a notice recorded while `ProjectModal` is open → the main screen's status line
+  repaint the counter on every screen of the stack at once. (E3-P0-7)
+  - Threshold: a notice recorded while `ProjectModal` is open → the main screen's status row
     (painted under the modal) ends `counter_fixture.196.under_modal_one_more` before the modal
-    closes; 1/1.
-  - *NC:* repaint only at the next outcome → it still reads `7 new`: RED. (TC-6628)
+    closes; 1/1. On a stand-in pushed `Screen` yielding `Ribbon` and `StatusRow` (P2's Plan
+    seat): its counter reads `counter_fixture.196.off_main` at mount and
+    `counter_fixture.196.off_main_one_more` after a notice recorded while it is on top; 2/2
+    (partial until P2's E5 runs them on `PlanView`).
+  - *NC:* repaint only at the next outcome → it still reads `7 new`: RED; repaint only the main
+    screen's counter → the stand-in still reads `7 new`: RED. (TC-6628)
+- **LLR-5804.6 — Ubiquitous.** The system shall measure the cascade outcome's ladder (canon
+  `LLR-5677.1`) against the outcome room of LLR-5804.3 less 9 cells, the room `#counter`'s span
+  leaves `#statusline`, as `ribbon.outcome_room` computes it. (E3-P0-5)
+  - Threshold: `status_line.<w>.ladder_room` (143, 83, 58 at 196, 118, 80 with the fixture
+    counter) and `no_counter_ladder_room` (the shipped `W − 11`, `shipped_ladder_room`, with no
+    counter) at the five widths; at 118×30 and 80×24 with a counter showing, a `+` cascade's
+    `#statusline` text is the ladder's own rung fitted to `ladder_room` followed by ` · u undo`,
+    never cut again by `format_outcome`; 5/5 + 2/2.
+  - *NC:* keep `screen width − 11` → at 118 with the fixture counter the ladder sizes the text
+    to 107 cells and the formatter cuts it with `…` at 83: RED. (TC-6675)
 
 ### 4.5 What "new" means (HLR-5805)
 
@@ -515,14 +604,18 @@ or superseded below, each with a ruling in `e1-notes.md`.
   `<name>: file unreadable` after G1's roadblock rows, never opening a path that is not a regular
   file, and go on with the other boards.
   - Threshold: `live.bad` (`Calidad: file unreadable`, `Legal: file missing`); a mode-000 folder's
-    board reads `file unreadable`; a FIFO is never opened (2 s); no traceback; 3/3.
+    board reads `file unreadable` (POSIX), and so does a board whose `Path.stat` raises
+    `PermissionError` (every OS, windows-latest included; E3-P0-12); a FIFO is never opened
+    (2 s); no traceback; 4/4.
   - *NC:* skip bad boards silently → the two rows are absent: RED. (TC-6636)
 - **LLR-5806.4 — Event.** When the start moment of LLR-5807.1 comes, when the panel opens, when
   another board is opened and when the date changes, the system shall read every active board
   again for the live groups without writing, seeding, quarantining or creating any file.
   - Threshold: after each of the four events every board file, `boards.json` and folder listing
     is byte-, mtime- and name-identical (`live.files_unchanged`); a board file edited on disk
-    between two `y` presses is reflected at the second; 4/4 + 1/1.
+    between two `y` presses is reflected at the second; at each event every other active board
+    is read through incG4's `read_board_quiet` at most once (a call spy; R-E3-B8-8); 4/4 + 1/1 +
+    4/4.
   - *NC:* read other boards through `Board.load` → the missing Legal board is seeded: RED; read
     only at start → the edit is not reflected: RED. (TC-6637)
 - **LLR-5806.5 — Event.** When the open board is repainted after a change once the start moment
@@ -571,16 +664,20 @@ or superseded below, each with a ruling in `e1-notes.md`.
     (TC-6644)
 - **LLR-5808.3 — State.** While a screen is pushed over the main screen or a one-line strip is
   open, the system shall leave `y` to that screen or strip and neither open nor close the panel.
-  - Threshold: `y` in `MoveConfirm` confirms; `y` typed in a form's input and in the `d` strip
-    types `y`; `y` under the home, the agenda `A`, the list `N`, `@`, `%`, `n` and `R` leaves the
-    panel as it was; 3/3.
+  - Threshold: `y` in `MoveConfirm` confirms; `y` in `ConfirmModal` (Delete task) confirms and
+    the panel stays closed (E3-P0-11); `y` typed in a form's input and in the `d` strip types
+    `y`; `y` under the home, the agenda `A`, the list `N`, `@`, `%`, `n` and `R` leaves the
+    panel as it was; 4/4.
   - *NC:* bind `y` with priority → `MoveConfirm`'s `y` opens the tray: RED. (TC-6645, TC-6647)
 - **LLR-5808.4 — Ubiquitous.** The system shall list `y` `Notices` in the `?` key map's global
-  keys and in the palette, never on the key bar, and the README's key table shall name it.
+  keys, in the palette and in the README's `## Keys` table, never on the key bar. (R-E3-B8-2)
   - Threshold: one KEYMAP row `examples.json` `keys.new_row` (`keymap_len_after` 74); the key bar
     plain text is unchanged in both layers at 196, 118 and 80; `?` pins `y Notices` among the
-    global keys, visible without scrolling at 80×24 and 196×62 (LLR-1603.2); the README holds a
-    `` `y` `` row; 4/4.
+    global keys, visible without scrolling at 80×24 and 196×62 (LLR-1603.2); the README's
+    `## Keys` table (restored by PR #12 on `main`, merged into batch 8 after it lands) holds
+    `keys.readme_row`, its `H` row reads `keys.readme_h_row_fix.to` where it read `.from`, and
+    the shipped guard `test_the_readme_keybinding_table_matches_the_seat` passes unchanged (not
+    re-baselined); 4/4.
   - *NC:* `bar=True` → the key bar text changes: RED. (TC-6646)
 - **LLR-5808.5 — Ubiquitous.** The system shall receive `y` as the key `y` from the Windows driver
   and from the kitty keyboard protocol's sequences with the latam layout.
@@ -596,7 +693,9 @@ or superseded below, each with a ruling in `e1-notes.md`.
   `W − 56` columns wide and repainted at that width.
   - Threshold: `panel_geometry.196x62`, `194x29`, `120x30` (panel x, width, height; board width
     140, 138, 64); the board frame equals the shipped render at the board width; the statusbar
-    keeps `W` columns and its 3 rows; 3/3.
+    keeps `W` columns and its 3 rows; `?` opened with the panel open at 196×62 sizes its
+    legend for the board's 140 columns on every view, the gantt's way (`action_legend` reads
+    `#board`; E3-P0-18); 3/3 + 1/1.
   - *NC:* dock at full height → the panel's region reaches row `H − 1`: RED. (TC-6649, TC-6650)
 - **LLR-5809.2 — State.** While the panel is open and the screen is narrower than 120 columns, the
   system shall give the panel the whole width of the board area and hide the board view.
@@ -644,7 +743,9 @@ or superseded below, each with a ruling in `e1-notes.md`.
 - **LLR-5810.6 — State.** While the status line shows an outcome with its undo suffix, the system
   shall end that outcome's row with ` · u undo`, whole, and no other row.
   - Threshold: `panel.196x62.lines_cursor_0[18]` ends ` · u undo`; the `10:05` outcome row does
-    not; after `u` no row carries it; 3/3.
+    not; after `u`, and after a board switch clears the status line (`_clear_outcome`), no row
+    carries it — the mark is read from `#statusline`'s outcome at paint time, never stored
+    (E3-P0-10); 3/3 + 1/1.
   - *NC:* put ` · u undo` on every outcome → the `10:05` row carries it: RED. (TC-6658)
 - **LLR-5810.7 — Ubiquitous.** The system shall paint the cursor row on `#1b2431`, G1's rule and
   `▲`/`<N>d silent` in `over`, G2's in `amber`, rows in `ink`, second lines in `mut`, the
@@ -680,25 +781,41 @@ or superseded below, each with a ruling in `e1-notes.md`.
   - Threshold: a click on the `Falta acceso VPN` row's second line → cursor row 1 and the jump of
     `jump.support_o_e2`; a click on the title or a rule does nothing; 2/2.
   - *NC:* select on click without the jump → the board stays Desarrollo: RED. (TC-6665)
-- **LLR-5811.6 — State.** While the panel is open, the system shall run every key other than
-  `↑`/`↓`/`k`/`j`, `↵`, `esc` and `y` as it runs with the panel closed.
-  - Threshold: `3`, `4`, `a`, `e`, `]`, `F` act on the board with the panel open, and the board
-    view repaints at its narrowed width; 2/2.
+- **LLR-5811.6 — State.** While the panel is open on a screen at least 120 columns wide, the
+  system shall run every key other than `↑`/`↓`/`k`/`j`, `↵`, `esc` and `y` as it runs with the
+  panel closed, the panel staying open. (E3-P0-3: scoped to the side panel)
+  - Threshold: at 196×62 `3`, `4`, `a`, `e`, `]`, `F` act on the board with the panel open, the
+    board view repaints at its narrowed width, and the panel is still open after each; `E`
+    mounts its strip under the board, 140 wide; 2/2 + 1/1.
   - *NC:* swallow every key while open → `3` does not switch the view: RED. (TC-6666)
+- **LLR-5811.7 — Event.** When an action other than the tray's own (`tray`, `cursor`,
+  `focus_exit`) runs while the panel is open on a screen narrower than 120 columns, the system
+  shall close the panel — after the jump for `↵` (`details`), before the action for every other
+  one. (E3-P0-3)
+  - Threshold, at 80×24 and 118×30:
+    - `E` with the panel open → the panel hidden, the `E` strip `W` columns wide, focused, and
+      the cell under its first column the strip's (`get_widget_at`); 2/2;
+    - `a` → the panel hidden under the task form; 1/1;
+    - `↵` on row 0 → the panel hidden, the gantt shown with `jump.portal_e1`; 1/1;
+    - `↵` on a row whose target is on the missing Legal board (LLR-5813.1's case) → its refusal
+      and the panel still open; 1/1.
+  - *NC:* run the action with the panel open → the strip lies under the full-width panel
+    (`get_widget_at(1, 0)` is `#tray`: `e3-review.md`, check 5) and swallows typed text: RED;
+    close before `details` → `↵` opens the task details instead of jumping: RED. (TC-6676)
 
 ### 4.12 `↵` goes there (HLR-5812)
 
 - **LLR-5812.1 — Event.** When `↵` is pressed while the panel is open on a row whose target is an
   entry or a stage, the system shall leave any lens, open the target's board when it is another
-  one, show the gantt, focus the target's project, select the entry or stage, and keep the panel
-  open with the cursor on that row.
-  - Threshold: row 0 → `jump.portal_e1`; row 1 → `jump.support_o_e2` (the board switches to
-    Operación; the switch's shipped writes only); inside a `#` lens → the lens is left first;
-    the panel stays open; 4/4.
+  one, show the gantt, focus the target's project, select the entry or stage, and keep the
+  cursor on that row, the panel staying open from 120 columns (LLR-5811.7 below; E3-P0-3).
+  - Threshold, at 196×62: row 0 → `jump.portal_e1`; row 1 → `jump.support_o_e2` (the board
+    switches to Operación; the switch's shipped writes only); inside a `#` lens → the lens is
+    left first; the panel stays open; 4/4.
   - *NC:* close the panel after the jump → the panel is hidden: RED. (TC-6667, TC-6668)
 - **LLR-5812.2 — Event.** When `↵` is pressed while the panel is open on a row whose target is a
   task, the system shall open the target's board when it is another one and select the task as
-  the details view's link jump does, keeping the panel open.
+  the details view's link jump does, the panel staying open from 120 columns (LLR-5811.7 below).
   - Threshold: the `11:15` outcome row → `t-carga` selected on Desarrollo; an archived target →
     the shipped `… is archived — v shows it` notice; 2/2.
   - *NC:* skip the board switch → the selection stays on the open board: RED. (TC-6669)
@@ -711,11 +828,18 @@ or superseded below, each with a ruling in `e1-notes.md`.
   - Threshold: a target on Legal (missing) → `jump.refusals.missing` (path placeholder resolved);
     a board in a mode-000 folder → `jump.refusals.unreadable_template`; no file created; 3/3.
   - *NC:* open it through `Board.load` → `legal.json` is created: RED. (TC-6670)
-- **LLR-5813.2 — Unwanted.** If the target's board is no longer registered and is not the open
-  board, then the system shall say `<name> is no longer one of your boards. Nothing was opened.`
-  and change nothing else.
-  - Threshold: `jump.refusals.unregistered` after removing `Archivo` from the registry; 1/1.
-  - *NC:* look the board up by name → a renamed board is opened: RED. (TC-6671)
+- **LLR-5813.2 — Unwanted.** If the target's board is not registered and is not the open board,
+  then the system shall refuse the jump with `<name> is no longer one of your boards. Nothing
+  was opened.`, or with `<name> is not open and not one of your boards. Nothing was opened.`
+  when it is the unlisted board this run was opened on (`--open`), and change nothing else.
+  (E3-P0-14)
+  - Threshold: `jump.refusals.unregistered` after removing `Archivo` from the registry; an
+    `--open` board left through `B` → `jump.refusals.unlisted_template` with its label; the
+    target's path is matched to the registry by `Path` equality (on windows-latest a path that
+    differs only in letter case names the same entry); 3/3.
+  - *NC:* look the board up by name → a renamed board is opened: RED; say "no longer one of your
+    boards" for the `--open` board → untrue, RED; compare path strings → on Windows `C:\Boards\x.json`
+    and `c:\boards\X.json` miss: RED. (TC-6671)
 - **LLR-5813.3 — Unwanted.** If the target's project, entry, stage or task is no longer on its
   board, then the system shall say `No longer on <board>: <label>` and leave the selection
   unchanged.
@@ -748,11 +872,14 @@ toast's clock). Painted rows are read off the compositor (`render_strips`).
   their toast rows at the five widths and their panel rows, literally, with no traceback.
   Covers HLR-5802, LLR-5802.1–.6.
 - **AT-5803** — at the five sizes a warning paints `toasts.links_warning.painted_clock_row.<w>`
-  and nothing else changes; it is gone at 6 s; a second notice replaces it; on a modal and the
-  home it ends row `H − 3`; no toolkit toast cell paints. Covers HLR-5803, LLR-5803.1–.9.
+  and nothing else changes; it is gone at 6 s on the toast clock and at a resize; a second
+  notice replaces it; on a modal, the home and the `e` form it ends row `H − 1` with no `· y`
+  hint and covers no field; across the stack one `▌` row paints; no toolkit toast cell paints.
+  Covers HLR-5803, LLR-5803.1–.9.
 - **AT-5804** — the fixture at the five sizes paints `status_line.<w>.line` after `]` on `Pruebas
-  de carga`; counts at 0 drop their parts; a notice under a modal updates the counter. Covers
-  HLR-5804, LLR-5804.1–.5.
+  de carga`, with `#statusline` rendering only the outcome and `#counter` in its own span;
+  counts at 0 drop their parts; a notice under a modal updates the counter; a `+` cascade at
+  118 and 80 fits beside the counter. Covers HLR-5804, LLR-5804.1–.6.
 - **AT-5805** — 7 notify notices and 2 outcomes give `7 new`; `y` clears it; a notice while open
   stays seen. Covers HLR-5805, LLR-5805.1–.4.
 - **AT-5806** — the fixture's panel lists `live.silent`, the two bad rows and `live.due_today`;
@@ -769,46 +896,52 @@ toast's clock). Painted rows are read off the compositor (`render_strips`).
 - **AT-5810** — the painted panel at 196×62 and 80×24 equals `panel.*.visible_cursor_0`, then
   `visible_cursor_report` after `↓` to the report row. Covers HLR-5810, LLR-5810.1–.7.
 - **AT-5811** — arrows and `j`/`k` walk the rows and stop at the ends; scrolling at 80×24; a new
-  notice keeps the cursor; a click jumps; `3` still switches the view. Covers HLR-5811,
-  LLR-5811.1–.6.
+  notice keeps the cursor; a click jumps; `3` still switches the view at 196×62 with the panel
+  open; at 80×24 `E` closes the panel and its strip shows at full width, and `↵` closes it after
+  the jump. Covers HLR-5811, LLR-5811.1–.7.
 - **AT-5812** — `↵` on rows 0 and 1 and on the `11:15` outcome reaches `jump.*` with the panel
-  open. Covers HLR-5812, LLR-5812.1–.2.
-- **AT-5813** — jumps to a missing board, a locked board, an unregistered board, a deleted entry,
-  the stageless Globex roadblock and a row with no target: the exact refusals, no file, no
-  traceback. Covers HLR-5813, LLR-5813.1–.5.
+  open at 196×62. Covers HLR-5812, LLR-5812.1–.2.
+- **AT-5813** — jumps to a missing board, a locked board, an unregistered board, an `--open`
+  board left, a deleted entry, the stageless Globex roadblock and a row with no target: the
+  exact refusals, no file, no traceback. Covers HLR-5813, LLR-5813.1–.5.
 
 ## 6. Slice of functions to change (verified at file:line on `c9fe665`)
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | tray.py (new) | constants `NOTICES_MAX`, `NOTICE_TEXT_MAX`, `TOAST_SECONDS`, `TOAST_MIN`, `PANEL_W`, `PANEL_SIDE_MIN`, `WRAP_LINES`; `Target`, `Notice`, `LiveRow`, `LiveGroups` | new: the shapes of I-P0-2 | LLR-5801.1–.5, LLR-5806.1–.3 |
-| 2 | tray.py | `one_line(text)`, `kept_text(message, markup)` | new pure: one-line form, markup-on plain or raw, 1,000-cell cut | LLR-5802.1–.5 |
-| 3 | tray.py | `Tray` (`record`, `unseen`, `mark_seen`, `notices`, `clear_undo`) | new: the session list, cap, seen flags | LLR-5801.5, LLR-5805.1–.4 |
-| 4 | tray.py | `live_groups(lanes, today)` | new pure: G1, G2, bad rows over incG4's lanes (`notice_lanes`), canon order | LLR-5806.1–.3 |
-| 5 | tray.py | `toast_room(width, clock_cells)`, `toast_row(glyph, body, room, suffix)`, `start_toast_row(n, room)` | new pure: room, fixed parts, cut | LLR-5803.2–.4, LLR-5807.1 |
+| 1 | tray.py (new) | constants `NOTICES_MAX`, `NOTICE_TEXT_MAX`, `TOAST_SECONDS`, `TOAST_MIN`, `PANEL_W`, `PANEL_SIDE_MIN`, `WRAP_LINES`; `Target`, `Notice`, `LiveRow`, `LiveGroups` | new: the shapes of I-P0-2 (`Target` in the conductor's order, E3-P0-15) | LLR-5801.1–.5, LLR-5806.1–.3 |
+| 2 | tray.py | `one_line(text)`, `kept_text(message, markup)`, `source_of(title)` | new pure: one-line form, markup-on plain or raw, 1,000-cell cut of the text and the source (E3-P0-17) | LLR-5802.1–.5 |
+| 3 | tray.py | `Tray` (`record`, `unseen`, `mark_seen`, `notices`) | new: the session list, cap, seen flags; no stored undo mark (`clear_undo` removed, E3-P0-10) | LLR-5801.5, LLR-5805.1–.4 |
+| 4 | tray.py | `live_groups(lanes, today)` | new pure: G1, G2, bad rows over incG4's lanes (`notice_lanes`, every other board through `read_board_quiet` once, R-E3-B8-8), canon order | LLR-5806.1–.3 |
+| 5 | tray.py | `toast_room(width, clock_cells)`, `toast_row(severity, source, text, room, main)`, `start_toast_row(n, room, main)` | new pure: room, fixed parts, cut; the `y` hint only when `main` (E3-P0-11) | LLR-5803.2–.4, LLR-5807.1 |
 | 6 | tray.py | `panel_lines(live, notices, cursor, width, today, undo_notice)` | new pure: title, rules, rows, expansion, row map | LLR-5810.1–.7, LLR-5802.6 |
-| 7 | tray.py | `NoticeLine(Static)` | new widget: the toast row overlay on a screen (its own layer, bottom-docked two rows up, right-aligned, 6-s timer, replaced in place) | LLR-5803.1, .5–.8 |
-| 8 | tray.py | `TrayPanel(Widget)` | new widget: paints `panel_lines`, scroll window, click → row | LLR-5809.1–.3, LLR-5811.3, .5 |
-| 9 | ribbon.py | new `format_counter(n, m, rows, width)`; `StatusLine._paint` (`ribbon.py:123`) | counter forms and tones; outcome room; counter read from the app's tray state | LLR-5804.1–.4 |
-| 10 | app.py | `TaskboardApp.CSS` (`app.py:3022`) | `Toast { visibility: hidden; }` | LLR-5801.4, LLR-5803.9 |
+| 7 | tray.py | `NoticeLine(Static)` | new widget: the toast row overlay on a screen (its own layer, docked on the toast seat — two rows up on a screen holding a `Ribbon`, the last row otherwise —, right-aligned, its deadline on `_tray_clock`, replaced in place, ended by a resize or by a row on another screen) | LLR-5803.1, .5–.8 |
+| 8 | tray.py | `TrayPanel(Widget)` | new widget: paints `panel_lines` (the undo mark read from `#statusline` at paint, E3-P0-10), scroll window, click → row | LLR-5809.1–.3, LLR-5810.6, LLR-5811.3, .5 |
+| 9 | ribbon.py | new `format_counter(n, m, y_part, width)`, `outcome_room(content_width, counter_cells)`, `Counter(Static)`, `StatusRow(Horizontal)`; `StatusLine` unchanged | counter forms and tones; the counter's own span `#counter` beside `#statusline` in one row (R-E3-B8-3); the one outcome room (E3-P0-5) | LLR-5804.1–.6 |
+| 10 | app.py | `TaskboardApp.CSS` (`app.py:3022`); class attribute `_tray_clock = time.monotonic` beside `_report_clock` (`app.py:3036`) | `Toast { visibility: hidden; }`; the toast clock seam (E3-P0-12) | LLR-5801.4, LLR-5803.1, LLR-5803.9 |
 | 11 | app.py | `TaskboardApp.__init__` (`app.py:3038`) | tray, panel state, cursor, live-group cache | LLR-5801.6, LLR-5806.4–.5 |
-| 12 | app.py | `TaskboardApp.compose` (`app.py:3200`) | yield `TrayPanel` (hidden) after the statusbar | LLR-5809.1–.2 |
-| 13 | app.py | new `TaskboardApp.notify` | record, then the toast row on the screen on top, then `super().notify(...)` unchanged | LLR-5801.1, .4, LLR-5802.*, LLR-5803.1, .5, .8, LLR-5805.4 |
-| 14 | app.py | `TaskboardApp.say_outcome` (`app.py:3952`) | record the outcome (seen, target per LLR-5801.3) | LLR-5801.2–.3, LLR-5805.2, LLR-5810.6 |
-| 15 | app.py | `TaskboardApp._notify_followups` (`app.py:3528`); delete `followup_notice_lines` (`1112`), `toast_content_width` (`1082`), `START_NOTICE_MAX`, `NOTICE_FOOTER` (`1022-1023`) | the start toast and the first live read; incG4's box removed | LLR-5807.1–.3, LLR-5806.4 |
-| 16 | app.py | new `TaskboardApp.action_tray` | open/close, mark seen, re-read, place | LLR-5808.1–.2, LLR-5805.3, LLR-5811.2 |
-| 17 | app.py | `TaskboardApp.check_action` (`app.py:3147`) | `tray` only on the main screen with no strip | LLR-5808.3 |
-| 18 | app.py | `TaskboardApp.action_cursor` (`4440`), `action_details` (`6702`), `action_focus_exit` (`6420`) | divert to the tray while the panel is open | LLR-5811.1, LLR-5812.*, LLR-5808.2 |
-| 19 | app.py | new `TaskboardApp._tray_jump(row)` | lens, switch (`switch_board`, `3565`), gantt, select, or the task jump (`jump_to`, `4970`); refusals | LLR-5812.1–.2, LLR-5813.1–.5 |
-| 20 | app.py | `TaskboardApp.switch_board` (`3565`), `_tick` (`3929`), `refresh_view` (`5708`) | full re-read after a switch and at the date change; open-board recount at repaint; counter repaint | LLR-5806.4–.5, LLR-5804.5 |
-| 21 | app.py | new `TaskboardApp.on_resize` | side ↔ full width across 120 | LLR-5809.3 |
-| 22 | keymap.py | `KEYMAP` (`keymap.py:55`, after `S` at `215`) | `Key("y", "y", "tray", "Notices", group="misc", bar=False)` | LLR-5808.4 |
-| 23 | README.md (docs) | key table; `H` row | `y` row; "while the toast is up (10 s)" → "for 10 s" | LLR-5808.4 |
+| 12 | app.py | `TaskboardApp.compose` (`app.py:3200`) | `StatusRow#statusrow` (holding `StatusLine#statusline` and `Counter#counter`) in place of `StatusLine#statusline`; yield `TrayPanel` (hidden) after the statusbar | LLR-5804.3, LLR-5809.1–.2 |
+| 13 | app.py | new `TaskboardApp.notify` | `super().notify(...)` first, unchanged (E3-P0-8); then record, the counter, `_show_toast` | LLR-5801.1, .4, LLR-5802.*, LLR-5803.1, .5, .8, LLR-5805.4 |
+| 14 | app.py | new `TaskboardApp._show_toast(row_for)` | ends the toast row on every screen of the stack, then shows one on the top screen's toast seat, the `y` hint only on the main screen (R-E3-B8-4, E3-P0-1, E3-P0-2, E3-P0-11) | LLR-5803.1, .2, .5, .8, LLR-5807.1 |
+| 15 | app.py | `TaskboardApp.say_outcome` (`app.py:3952`) | record the outcome (seen, target per LLR-5801.3); no undo mark stored | LLR-5801.2–.3, LLR-5805.2 |
+| 16 | app.py | `TaskboardApp._notify_followups` (`app.py:3528`); delete `followup_notice_lines` (`1112`), `toast_content_width` (`1082`), `START_NOTICE_MAX`, `NOTICE_FOOTER` (`1022-1023`) | the start toast and the first live read; incG4's box removed | LLR-5807.1–.3, LLR-5806.4 |
+| 17 | app.py | new `TaskboardApp.action_tray` | open/close, mark seen, re-read, place | LLR-5808.1–.2, LLR-5805.3, LLR-5811.2 |
+| 18 | app.py | `TaskboardApp.check_action` (`app.py:3147`) | `tray` only on the main screen with no strip | LLR-5808.3 |
+| 19 | app.py | new override `TaskboardApp.run_action` (Textual 8.2.8 `App.run_action`, `textual/app.py:4223`) | below 120 columns with the panel open: any action but `tray`, `cursor`, `details`, `focus_exit` closes the panel, then runs as shipped (E3-P0-3) | LLR-5811.7 |
+| 20 | app.py | `TaskboardApp.action_cursor` (`4440`), `action_details` (`6702`), `action_focus_exit` (`6420`) | divert to the tray while the panel is open | LLR-5811.1, LLR-5812.*, LLR-5808.2 |
+| 21 | app.py | new `TaskboardApp._tray_jump(row)` | lens, the registry entry by `Path` equality, switch (`switch_board`, `3565`), gantt, select, or the task jump (`jump_to`, `4970`); refusals, the unlisted `--open` wording (E3-P0-14); below 120 the panel closed after a jump that reached its target | LLR-5812.1–.2, LLR-5813.1–.5, LLR-5811.7 |
+| 22 | app.py | `TaskboardApp.switch_board` (`3565`), `_tick` (`3929`), `refresh_view` (`5708`) | full re-read after a switch and at the date change; open-board recount at repaint; counter repaint; the toast deadline checked at the tick | LLR-5806.4–.5, LLR-5804.5, LLR-5803.1 |
+| 23 | app.py | new `TaskboardApp.on_resize` | side ↔ full width across 120; ends the toast row (E3-P0-9) | LLR-5809.3, LLR-5803.1 |
+| 24 | app.py | `TaskboardApp._cascade_toast` (`app.py:5197`) | the ladder room `outcome_room(...) − 9` in place of `screen width − 11` (E3-P0-5) | LLR-5804.6 |
+| 25 | app.py | `TaskboardApp.action_legend` (`app.py:3967`) | the legend sized from `#board`'s width on every view, not only the gantt (E3-P0-18) | LLR-5809.1 |
+| 26 | keymap.py | `KEYMAP` (`keymap.py:55`, after `S` at `215`) | `Key("y", "y", "tray", "Notices", group="misc", bar=False)` | LLR-5808.4 |
+| 27 | README.md (docs) | the `## Keys` table restored by PR #12 (R-E3-B8-2); its `H` row | `keys.readme_row`; `keys.readme_h_row_fix` | LLR-5808.4 |
 
-**Count:** 22 source units in 4 source files (`tray.py` new, `app.py`, `ribbon.py`, `keymap.py`)
+**Count:** 26 source units in 4 source files (`tray.py` new, `app.py`, `ribbon.py`, `keymap.py`)
 and the README. `strip.py` is not touched (I-P0-1). Kept as shipped and read: `read_board_quiet`
 (`app.py:1026`), `notice_lanes` (`1063`), `open_on_board`, `jump_to`, `switch_board`'s refusals,
-`format_outcome` (`ribbon.py:29`), `Ribbon` (`58`), `views.clip`/`vis`/`_frame_rule`,
+`format_outcome` (`ribbon.py:29`), `Ribbon` (`58`), `StatusLine` (`91`; its `_paint` now runs at
+the narrower width the counter span leaves), `views.clip`/`vis`/`_frame_rule`,
 `entries.open_roadblocks`/`day_label`/`mon_d`. No `modals.py` change: modal notices reach the
 override through Textual's `Widget.notify` → `App.notify`.
 
@@ -831,9 +964,13 @@ unshifted on latam as on US (memory: kitty → herdr forwards the protocol).
 
 ## 8. Counts
 
-13 HLR (5801..5813), 66 LLR, 13 AT (AT-5801..5813), TC-6601..6674 (74 cases, see
-`02-test-cases-P0.md`); 4 source files, 22 slice units. 79 requirements: under the ~80 bound; no
-split (the toast, the counter and the panel are one surface the owner judged together).
+13 HLR (5801..5813), 68 LLR, 13 AT (AT-5801..5813), TC-6601..6676 (76 case ids, see
+`02-test-cases-P0.md`); 4 source files, 26 slice units. 81 requirements: E3 added LLR-5804.6
+(E3-P0-5) and LLR-5811.7 (E3-P0-3) and folded every other correction into existing
+requirements. 81 is one past the ~80 bound; no split is proposed (the toast, the counter and the
+panel are one surface the owner judged together). If the conductor rules one, the boundary is
+the one `e1-notes.md` § Split names: P0a, the toast row and the counter (HLR-5801..5807), and
+P0b, the panel (HLR-5808..5813).
 
 ## Amended or superseded canon requirements
 
@@ -862,8 +999,15 @@ folds the new text into `REQUIREMENTS.md`. Each change has a ruling R-E1-P0-n in
 | `HLR-401` | amended | … or a notification shows user or synced text, the system shall paint that text exactly as written — square brackets, backslashes and colons included — in the one-line form of LLR-5802.4, cut with `…` only when wider than its room, and shall keep the screen running. (R-E1-P0-4) |
 | `LLR-401.2` | amended | "so that the toast shows the text as written" → "so that the toast row and the panel row show the text as written". |
 | `LLR-202.2`, `LLR-5671.4` | amended | … no `#2dd4bf` accent on the `#0b0f17` statusbar, and no `#f43f5e` over or `#fbbf24` soon span on it but the counter's `▲ <N> without follow-up` (over, LLR-5804.4) and the toast row's severity `▌`/glyph (LLR-5803.6). (R-E1-P0-5) |
-| `HLR-5671`, `LLR-5671.3` | amended | the status line carries the counter at its right end (HLR-5804); while no outcome is set it shows only the counter, blank when the counter is empty. |
+| `HLR-5671`, `LLR-5671.3` | amended (E3: R-E3-B8-3) | the status line's row carries the counter in its own span `#counter` at its right end (HLR-5804, LLR-5804.3); while no outcome is set `#statusline` is blank and keeps its row, and the counter span shows alone, not displayed when the counter is empty. |
+| `LLR-5671.2` | amended (E3: R-E3-B8-3) | The system shall give the status line's row height 1 and one cell of horizontal padding on each side, so the row's content width is the screen width minus 2 cells (194, 192, 116, 78 at 196, 194, 118, 80), shared by `#statusline` and the counter span `#counter`; `#statusline`'s own content width is the outcome room of LLR-5804.3. |
 | `LLR-5671.5` | amended | the clock row as shipped, except the toast row's cells for its 6 s (LLR-5803.1, .7). |
+| `HLR-5674` | amended (E3-P0-6) | … through `notify`, leaving the status line's outcome untouched — the counter of HLR-5804, in its own span, counts the notice — and shall never draw a notification in the outcome except through `say_outcome`. |
+| `LLR-5674.1`, `LLR-5674.2` | amended (E3-P0-6) | "drawing nothing on the status line for it" → "drawing nothing in the status line's outcome for it; the counter of HLR-5804 counts it". |
+| `LLR-5674.3` | amended (E3-P0-6) | "leaving the main status line unchanged" → "leaving the main status line's outcome unchanged; the counter of HLR-5804 counts them". |
+| `LLR-5675.1`, `LLR-5675.3` | amended (E3-P0-6) | "the status line's content width" / "the content width" → "the outcome room of LLR-5804.3" (the `#statusline`'s content width beside the counter span). |
+| `LLR-5677.1` | amended (E3-P0-5, E3-P0-6) | "the status-line outcome room (screen width - 11, i.e. content width - 9)" → "the outcome room of LLR-5804.3, less 9 (LLR-5804.6)". |
+| `LLR-701.3`, `LLR-5015.5` | amended (E3-P0-5; found by the corrector, the same room rule as `LLR-5677.1`) | "the status-line outcome room (screen width - 11, i.e. content width - 9)" / "the status line's outcome room (screen width - 11, i.e. content width - 9)" → "the outcome room of LLR-5804.3, less 9 (LLR-5804.6)"; the rest stands. |
 
 Checked and left unchanged: `LLR-2202.2` (the refusals of LLR-5813.1 are its "refusal where the
 board would be opened"), `HLR-2407`/`LLR-2407.1` (no main-screen key changes but `y`; the key bar
@@ -872,7 +1016,24 @@ text is unchanged), `LLR-1603.2` (the `?` global line gains `y Notices` by its o
 texts unchanged; they paint as one toast row), `HLR-5001`/`LLR-5001.1` (the 1-s tick still
 updates the clock once), `I-S3-1` (`say_outcome` still posts no toast).
 
+Checked by E3 and left unchanged (E3-P0-6):
+- `HLR-5679`, `LLR-5679.1` ("no row to `KEYMAP`") and `HLR-5739`, `LLR-5739.1` ("add no binding
+  to … `KEYMAP`"): each is scoped to its own increment's tree (incS3's post-incS1 tree; the
+  merged incG1–incG3 tree), and batch 7's `E` row left them active the same way. `y`'s row is
+  this increment's (LLR-5808.4).
+- `HLR-5675`, `LLR-5675.2`, `LLR-5675.4`, `LLR-5675.5`: they speak of the `#statusline`'s own
+  content width or of "the outcome room"; beside the counter span that width is the outcome
+  room of LLR-5804.3, so their text holds.
+- `LLR-5674.4` already names the status line's outcome.
+
+Interface amended by E3 (for the conductor's `interfaces.md`): **I-P0-3** — P2's Plan yields
+`Ribbon` and P0's `StatusRow` (holding `StatusLine#statusline` and `Counter#counter`), not a bare
+`StatusLine`; on the Plan the counter has no `y` part and the toast row no `· y` hint
+(E3-P0-4, E3-P0-7, E3-P0-11, R-E3-B8-3).
+
 ## Questions for the conductor
 
 See `e1-notes.md` § Open questions (Q1: outcomes count as seen; Q2: the toast's 60-cell floor;
-Q3: I-P0-1, `ribbon.py` in place of `strip.py`).
+Q3: I-P0-1, `ribbon.py` in place of `strip.py`). All three are answered: R-E1-B8-1 (Q1, carried
+by LLR-5805.2), R-E1-B8-2 (Q2, carried by LLR-5803.3), I-P0-1 (Q3). E3 adds no new question;
+the amended I-P0-3 above is for the conductor to record.

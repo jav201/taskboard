@@ -1,8 +1,9 @@
 # Test cases — incP0 (batch 2026-12-18-batch-01) — the notice tray
 
-Group P0 · E1 author's case table for the E3/E4 tester · requirements `01-requirements.md` (79:
-HLR-5801..5813, 66 LLR) · examples `examples/examples.json` · graph `graph-P0.cw.md` ·
-interfaces `../interfaces.md` (+ proposals I-P0-1..4 in `e1-notes.md`).
+Group P0 · E1 author's case table for the E3/E4 tester, corrected at E3 (`e3-corrections.md`) ·
+requirements `01-requirements.md` (81: HLR-5801..5813, 68 LLR) · examples
+`examples/examples.json` · graph `graph-P0.cw.md` · interfaces `../interfaces.md` (+ I-P0-1..4
+in `e1-notes.md`, I-P0-3 amended at E3).
 
 **Test files** (new, proposed): `tests/test_tray_model.py` (layer 0: `tray.one_line`,
 `kept_text`, `Tray`, `live_groups`, `toast_room`, `toast_row`, `start_toast_row`, `panel_lines`,
@@ -19,13 +20,28 @@ no-write read cases stay, re-pointed at the live groups), `tests/test_status_lin
 (LLR-5671.3/.4/.5 as amended: the counter on the row, its `over` span, the clock row during a
 toast), `tests/test_markup_sites.py` (law guard: its toast reads `Toast.render()` of a now
 hidden widget — add the painted toast row and the panel row as sites, R-E1-P0-4),
-`tests/test_help_keys.py` (the `?` global line gains `y Notices`), `tests/test_readme.py` /
-`tests/test_keymap.py` (the README row; `len(BINDINGS) == len(KEYMAP)` holds at 74).
+`tests/test_help_keys.py` (the `?` global line gains `y Notices`; re-baselined ONCE by the
+integrator on the merged P0+P2 seat, E3-P0-19).
+
+**Not re-baselined** (E3):
+- `tests/test_readme.py` / `tests/test_keymap.py`: R-E3-B8-2 — the `y` row goes in the README's
+  `## Keys` table restored by PR #12, so the guard
+  `test_the_readme_keybinding_table_matches_the_seat` passes as it stands;
+  `len(BINDINGS) == len(KEYMAP)` holds at 74.
+- The ~66 exact reads of `#statusline.render()` in 17 files: R-E3-B8-3 — the counter is its own
+  span, so `#statusline` renders the outcome alone. A literal read longer than the narrowed room
+  would change; the corrector's scan found none over 61 cells. A ladder rung read by substring
+  (e.g. `test_cascade_app.py`) may drop when a fixture holds start notices (LLR-5804.6): E4 runs
+  those files, and each read that changes is listed as a re-baseline with reason E3-P0-5.
 
 **Rules kept.** Every expected value is read from `examples.json` or computed in the test with
 the shipped helpers (`views.clip`, `views.vis`); no position or width is counted by hand. TODAY
-and the clock frozen to `examples.json` `today`/`now`; the 6-s timer driven by a patched clock,
-not by sleeping. No real clipboard, no network; `Path.home()` is the conftest's temporary folder.
+and the clock frozen to `examples.json` `today`/`now`; the 6 s driven by replacing the product's
+toast clock seam `TaskboardApp._tray_clock` (a `time.monotonic` class attribute, as
+`_report_clock` is) and running one `_tick`, not by sleeping (E3-P0-12). No real clipboard, no
+network; `Path.home()` is the conftest's temporary folder. A *stand-in* is a pushed `Screen`
+that yields `Ribbon` and `StatusRow`, P2's Plan seat (I-P0-3), until P2's E5 runs the case on
+`PlanView` (E3-P0-7).
 
 Status: **full** = the product produces what is asserted through its own route (a pilot key, a
 real `notify` call, the painted screen); **partial** = the pure formatter alone, or a stand-in
@@ -72,9 +88,11 @@ named in the row.
 | LLR-5802.4/3 | `hostile.only_controls` → empty text, `toast.80` | `test_tray_app.py::test_TC_6610_LLR_5802_4_only_controls` | full |
 | LLR-5802.4/4 | no kept text holds C0/C1/DEL or newline (all `hostile.*`) | `test_tray_app.py::test_TC_6610_LLR_5802_4_no_control_byte_kept` | full |
 | LLR-5802.5/1 | `hostile.long.kept_cells` 1000, ends `x…` | `test_tray_app.py::test_TC_6611_LLR_5802_5_long_text_cut` | full |
+| LLR-5802.5/2 | 5,000-cell title → `hostile.long_title` (source 1,000 cells, ends `t…`; E3-P0-17) | `test_tray_app.py::test_TC_6611_LLR_5802_5_long_title_cut` | full |
 | LLR-5802.6/1 | `hostile.wide_cut_by_room` rooms 11–16 | `test_tray_model.py::test_TC_6612_LLR_5802_6_wide_glyph_never_split` | partial (pure) |
 | LLR-5802.6/2 | `panel_hostile_roadblock` 53 cells each | `test_tray_model.py::test_TC_6612_LLR_5802_6_hostile_roadblock_rows` | partial (pure) |
 | LLR-5802.6/3 | every painted `panel.*` line equals its content width | `test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit` | full |
+| LLR-5802.6/4 | `glyph_widths`: every P0 glyph 1 cell, East Asian Width A/N/Na (E3-P0-13) | `test_tray_model.py::test_TC_6612_LLR_5802_6_glyph_widths` | partial (pure) |
 
 ### HLR-5803 — the toast row
 
@@ -83,11 +101,14 @@ named in the row.
 | HLR-5803/1 | AT-5803 | `test_tray_app.py::test_AT_5803_one_line_on_the_clock_row` | full |
 | LLR-5803.1/1 | `toasts.links_warning.painted_clock_row.<w>` at five sizes | `test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[196x62..80x24]` | full |
 | LLR-5803.1/2 | `toasts.short_info.painted_clock_row` 196, 80 | `test_tray_app.py::test_TC_6613_LLR_5803_1_short_toast[196,80]` | full |
-| LLR-5803.1/3 | row `H − 3` of `ProjectModal` and of the home ends the row | `test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal,home]` | full |
-| LLR-5803.1/4 | 5.9 s still, 6.0 s gone (`clock.plain`) | `test_tray_app.py::test_TC_6613_LLR_5803_1_six_seconds` | full |
+| LLR-5803.1/3 | `ProjectModal`, the home and the `e` task form at 80×24 and 196×62: `rows_off_main.<w>` ends `toast_seat.<size>.last_row`; row `H − 3` and every form field cell as with no notice (R-E3-B8-4, E3-P0-1) | `test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal,home,task_form][80x24,196x62]` | full |
+| LLR-5803.1/4 | 5.9 s still, 6.0 s gone (`clock.plain`), on the replaced `_tray_clock` + one `_tick` (E3-P0-12) | `test_tray_app.py::test_TC_6613_LLR_5803_1_six_seconds` | full |
 | LLR-5803.1/5 | an outcome paints no toast row | `test_tray_app.py::test_TC_6613_LLR_5803_1_outcome_no_toast` | full |
+| LLR-5803.1/6 | a stand-in at 196×62: the row ends its row `toast_seat.196x62.clock_row`, no `· y` (E3-P0-7) | `test_tray_app.py::test_TC_6613_LLR_5803_1_plan_seat_standin` | partial (stand-in, until P2's E5 on `PlanView`) |
+| LLR-5803.1/7 | a resize 196×62 → 80×24 while it shows → row `H − 3` plain at 80; the notice still in the tray (E3-P0-9) | `test_tray_app.py::test_TC_6613_LLR_5803_1_resize_ends_the_row` | full |
 | LLR-5803.2/1 | `toasts.*.rows.196` five cases | `test_tray_model.py::test_TC_6614_LLR_5803_2_toast_row_text` | partial (pure) |
 | LLR-5803.2/2 | `hostile.empty.toast.80` | `test_tray_app.py::test_TC_6614_LLR_5803_2_empty_text_row` | full |
+| LLR-5803.2/3 | on `ProjectModal` and the home `toasts.links_warning.rows_off_main.<w>` at 196 and 80; the start toast under a start-up modal `start_toast_fixture.row_196_off_main` (E3-P0-11) | `test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[modal,home,start]` | full |
 | LLR-5803.3/1 | `toast_room` nine widths | `test_tray_model.py::test_TC_6615_LLR_5803_3_toast_room` | partial (pure) |
 | LLR-5803.3/2 | `toast_room_longest_cities` with two long cities set by `c` | `test_tray_app.py::test_TC_6615_LLR_5803_3_long_cities` | full |
 | LLR-5803.3/3 | `toast_start_column`; `12:34:56` painted at every width | `test_tray_app.py::test_TC_6615_LLR_5803_3_time_never_covered` | full |
@@ -95,8 +116,8 @@ named in the row.
 | LLR-5803.4/2 | `start_toast.2.rows.*` whole | `test_tray_model.py::test_TC_6616_LLR_5803_4_fixed_parts_whole` | partial (pure) |
 | LLR-5803.4/3 | `toast_tiny.30`, `toast_tiny.24` | `test_tray_model.py::test_TC_6616_LLR_5803_4_tiny_rooms` | partial (pure) |
 | LLR-5803.5/1 | A at 0 s, B at 4 s: B at 4 s | `test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[4s]` | full |
-| LLR-5803.5/2 | B still at 9.9 s, gone at 10 s | `test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[restart]` | full |
-| LLR-5803.5/3 | never two toast rows (one `NoticeLine` per screen) | `test_tray_app.py::test_TC_6617_LLR_5803_5_one_row` | full |
+| LLR-5803.5/2 | B still at 9.9 s, gone at 10 s (replaced `_tray_clock`) | `test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[restart]` | full |
+| LLR-5803.5/3 | a notice on the main screen, then `ProjectModal` and a refusal on it → exactly one `▌` row in the composited frame; the main clock row under the tint as with no notice (E3-P0-2) | `test_tray_app.py::test_TC_6617_LLR_5803_5_one_row_across_the_stack` | full |
 | LLR-5803.6/1 | warning spans: `#fbbf24`, `#c9d4e0`, `#e6edf3`, bold `#e6edf7`, bg `#1b2431` | `test_tray_app.py::test_TC_6618_LLR_5803_6_tones[warning]` | full |
 | LLR-5803.6/2 | error `#f43f5e`, information `#8b98a5`, start `#f43f5e` | `test_tray_app.py::test_TC_6618_LLR_5803_6_tones[error,information,start]` | full |
 | LLR-5803.6/3 | no `#2dd4bf` span on the row | `test_tray_app.py::test_TC_6618_LLR_5803_6_no_accent` | full |
@@ -115,12 +136,18 @@ named in the row.
 | LLR-5804.1/2 | the painted counter `status_line.<w>.counter` | `test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[196..80]` | full |
 | LLR-5804.2/1 | `n2_m0` and `n0_m7` | `test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n2_m0,n0_m7]` | partial (pure) |
 | LLR-5804.2/2 | `n0_m0_rows` (`y` alone) and `n0_m0_empty` (nothing), painted | `test_tray_app.py::test_TC_6624_LLR_5804_2_empty_and_bare` | full |
+| LLR-5804.2/3 | a stand-in reads `counter_fixture.196.off_main` (no `y` part, E3-P0-11) | `test_tray_app.py::test_TC_6624_LLR_5804_2_no_y_part_off_main` | partial (stand-in, until P2's E5 on `PlanView`) |
 | LLR-5804.3/1 | `status_line.<w>.line`, `outcome_room` | `test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[196..80]` | full |
 | LLR-5804.3/2 | `status_line.<w>.line_long` (outcome cut, ` · u undo` whole) | `test_tray_app.py::test_TC_6625_LLR_5804_3_long_outcome[120,80]` | full |
 | LLR-5804.3/3 | `no_counter_line` | `test_tray_app.py::test_TC_6625_LLR_5804_3_no_counter` | full |
 | LLR-5804.3/4 | statusbar 3 rows, board `H − 3` | `test_tray_app.py::test_TC_6627_LLR_5804_3_no_new_row` | full |
+| LLR-5804.3/5 | `#statusline.render().plain` = `status_line.<w>.statusline_render`; `statusline_width`; `#counter` region `counter_span`; `#statusline` content width `outcome_room` (R-E3-B8-3) | `test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[196..80]` | full |
+| LLR-5804.3/6 | the shipped exact `#statusline` reads pass unchanged (the 17 files, run whole) | `tests/test_gantt_polish.py`, `test_cascade_app.py`, … (shipped; E4 lists any changed read, E3-P0-5) | full |
 | LLR-5804.4/1 | the counter's spans at 196 | `test_tray_app.py::test_TC_6626_LLR_5804_4_counter_tones` | full |
 | LLR-5804.5/1 | `counter_fixture.196.under_modal_one_more` under `ProjectModal` | `test_tray_app.py::test_TC_6628_LLR_5804_5_repainted_under_a_modal` | full |
+| LLR-5804.5/2 | a stand-in: `counter_fixture.196.off_main` at mount, `off_main_one_more` after a notice while it is on top (E3-P0-7) | `test_tray_app.py::test_TC_6628_LLR_5804_5_plan_seat_standin[mount,notice]` | partial (stand-in, until P2's E5 on `PlanView`) |
+| LLR-5804.6/1 | `status_line.<w>.ladder_room`, `no_counter_ladder_room` = `shipped_ladder_room` (E3-P0-5) | `test_tray_model.py::test_TC_6675_LLR_5804_6_ladder_room` | partial (pure) |
+| LLR-5804.6/2 | a `+` cascade at 118×30 and 80×24 with a counter showing: `#statusline` = the ladder's rung at `ladder_room` + ` · u undo`, no formatter `…` | `test_tray_app.py::test_TC_6675_LLR_5804_6_cascade_fits_beside_the_counter[118,80]` | full |
 
 ### HLR-5805 — what "new" means
 
@@ -146,9 +173,11 @@ named in the row.
 | LLR-5806.2/2 | 2026-12-19 tick: `live.day_change_2026_12_19`, `counter_fixture.196.day_change_2026_12_19` | `test_tray_app.py::test_TC_6635_LLR_5806_2_day_change` | full |
 | LLR-5806.3/1 | `live.bad` rows painted after G1's roadblocks | `test_tray_app.py::test_TC_6636_LLR_5806_3_bad_boards_named` | full |
 | LLR-5806.3/2 | a mode-000 folder → `file unreadable` (POSIX; skipped on Windows with reason) | `test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board` | full |
+| LLR-5806.3/4 | a board whose `Path.stat` raises `PermissionError` → `file unreadable`, every OS incl. windows-latest (E3-P0-12) | `test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board_patched_stat` | partial (patched `Path.stat`) |
 | LLR-5806.3/3 | a FIFO never opened within 2 s (where the OS has FIFOs) | `test_tray_model.py::test_TC_6636_LLR_5806_3_fifo_never_opened` | full |
 | LLR-5806.4/1 | start, `y`, switch, date change: files byte/mtime/name-identical | `test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[start,y,switch,day]` | full |
 | LLR-5806.4/2 | an on-disk edit between two `y` presses is reflected | `test_tray_app.py::test_TC_6637_LLR_5806_4_second_y_rereads` | full |
+| LLR-5806.4/3 | at start, `y`, switch, day change: each other active board read through `read_board_quiet` at most once (a call spy; R-E3-B8-8) | `test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[start,y,switch,day]` | full |
 | LLR-5806.5/1 | `E` follow-up on `e1` → `counter_fixture.196.after_followup_on_e1` | `test_tray_app.py::test_TC_6638_LLR_5806_5_open_board_recount` | full |
 | LLR-5806.5/2 | other boards not read again (read count) | `test_tray_app.py::test_TC_6638_LLR_5806_5_others_not_reread` | full |
 
@@ -178,10 +207,11 @@ named in the row.
 | LLR-5808.3/1 | `y` in `MoveConfirm` confirms | `test_tray_keys.py::test_TC_6647_LLR_5808_3_move_confirm_keeps_y` | full |
 | LLR-5808.3/2 | `y` typed in a form input and in the `d` strip types `y` | `test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[form,strip]` | full |
 | LLR-5808.3/3 | `y` under the home, `A`, `N`, `@`, `%`, `n`, `R` | `test_tray_keys.py::test_TC_6645_LLR_5808_3_pushed_screens_keep_y` | full |
+| LLR-5808.3/4 | `y` in `ConfirmModal` (Delete task) confirms; the panel stays closed (E3-P0-11) | `test_tray_keys.py::test_TC_6647_LLR_5808_3_confirm_modal_keeps_y` | full |
 | LLR-5808.4/1 | `keys.new_row`, `keymap_len_after` 74 | `test_tray_keys.py::test_TC_6646_LLR_5808_4_keymap_row` | full |
 | LLR-5808.4/2 | the key bar plain text unchanged at 196, 118, 80, both layers | `test_tray_keys.py::test_TC_6646_LLR_5808_4_key_bar_unchanged` | full |
 | LLR-5808.4/3 | `?` pins `y Notices` visible at 80×24 and 196×62 | `test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y` | full |
-| LLR-5808.4/4 | the README's `y` row | `test_tray_keys.py::test_TC_6646_LLR_5808_4_readme_row` | full |
+| LLR-5808.4/4 | the README's `## Keys` table (PR #12) holds `keys.readme_row`; the `H` row reads `keys.readme_h_row_fix.to`; the shipped README guard passes unchanged (R-E3-B8-2) | `test_tray_keys.py::test_TC_6646_LLR_5808_4_readme_row` | full |
 | LLR-5808.5/1 | the probe's four `y` forms → key `y` (parser) | `test_tray_keys.py::test_TC_6648_LLR_5808_5_y_delivery` | partial (parser, not a real terminal; Windows manual pass) |
 | LLR-5808.5/2 | `Y` (shift) is not bound to `tray` | `test_tray_keys.py::test_TC_6648_LLR_5808_5_shift_y_not_bound` | full |
 
@@ -193,6 +223,7 @@ named in the row.
 | LLR-5809.1/1 | `panel_geometry.196x62`, `194x29`, `120x30` | `test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[196x62,194x29,120x30]` | full |
 | LLR-5809.1/2 | board frame = shipped render at board width; statusbar whole | `test_tray_app.py::test_TC_6649_LLR_5809_1_board_live_and_narrow` | full |
 | LLR-5809.1/3 | panel region never reaches row `H − 3` | `test_tray_app.py::test_TC_6650_LLR_5809_1_statusbar_free` | full |
+| LLR-5809.1/4 | `?` with the panel open at 196×62 sizes its legend for the board's 140 columns on every view (E3-P0-18) | `test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[kanban,gantt,lanes]` | full |
 | LLR-5809.2/1 | `panel_geometry.119x30`, `118x30`, `80x24` | `test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[119x30,118x30,80x24]` | full |
 | LLR-5809.2/2 | closing shows the board at `W` | `test_tray_app.py::test_TC_6651_LLR_5809_2_close_restores` | full |
 | LLR-5809.3/1 | 196×62 → `panel_geometry.100x30` | `test_tray_app.py::test_TC_6652_LLR_5809_3_resize_across_120[narrow]` | full |
@@ -218,6 +249,7 @@ named in the row.
 | LLR-5810.6/1 | line 18 ends ` · u undo` | `test_tray_app.py::test_TC_6658_LLR_5810_6_undo_on_the_current_outcome` | full |
 | LLR-5810.6/2 | the `10:05` outcome row does not | `test_tray_app.py::test_TC_6658_LLR_5810_6_older_outcome_plain` | full |
 | LLR-5810.6/3 | after `u` no row carries it | `test_tray_app.py::test_TC_6658_LLR_5810_6_after_undo` | full |
+| LLR-5810.6/4 | after a board switch clears the status line, no row carries ` · u undo` (E3-P0-10) | `test_tray_app.py::test_TC_6658_LLR_5810_6_after_board_switch` | full |
 | LLR-5810.7/1 | spans of the painted panel; no accent | `test_tray_app.py::test_TC_6659_LLR_5810_7_panel_tones` | full |
 
 ### HLR-5811 — moving in the panel
@@ -235,8 +267,13 @@ named in the row.
 | LLR-5811.4/2 | a resolved cursor roadblock → the next row | `test_tray_app.py::test_TC_6664_LLR_5811_4_cursor_identity[row_gone]` | full |
 | LLR-5811.5/1 | click on the `Falta acceso VPN` row's second line → `jump.support_o_e2` | `test_tray_app.py::test_TC_6665_LLR_5811_5_click_jumps` | full |
 | LLR-5811.5/2 | click on the title or a rule → nothing | `test_tray_app.py::test_TC_6665_LLR_5811_5_click_on_chrome` | full |
-| LLR-5811.6/1 | `3`, `4`, `]`, `F` act with the panel open | `test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[3,4,],F]` | full |
-| LLR-5811.6/2 | `a`/`e` open their screens; the board repaints at its width | `test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a,e]` | full |
+| LLR-5811.6/1 | at 196×62 `3`, `4`, `]`, `F` act with the panel open, the panel still open | `test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[3,4,],F]` | full |
+| LLR-5811.6/2 | at 196×62 `a`/`e` open their screens; the board repaints at its width | `test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a,e]` | full |
+| LLR-5811.6/3 | at 196×62 `E` mounts its strip under the board, 140 wide, the panel open | `test_tray_app.py::test_TC_6666_LLR_5811_6_strip_beside_the_side_panel` | full |
+| LLR-5811.7/1 | at 80×24 and 118×30 `E` → the panel hidden, the strip `W` wide, focused, `get_widget_at` its first cell is the strip (E3-P0-3) | `test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[E][80x24,118x30]` | full |
+| LLR-5811.7/2 | `a` → the panel hidden under the task form | `test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a]` | full |
+| LLR-5811.7/3 | `↵` on row 0 → the panel hidden, the gantt with `jump.portal_e1` | `test_tray_app.py::test_TC_6676_LLR_5811_7_enter_closes_after_the_jump` | full |
+| LLR-5811.7/4 | `↵` on a row whose target is on the missing Legal board → the refusal, the panel still open | `test_tray_app.py::test_TC_6676_LLR_5811_7_refusal_keeps_it_open` | full |
 
 ### HLR-5812 — `↵` goes there
 
@@ -246,7 +283,7 @@ named in the row.
 | LLR-5812.1/1 | row 0 → `jump.portal_e1` | `test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[same_board]` | full |
 | LLR-5812.1/2 | row 1 → `jump.support_o_e2` (switch) | `test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[other_board]` | full |
 | LLR-5812.1/3 | inside a `#` lens → left first | `test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[lens]` | full |
-| LLR-5812.1/4 | the panel stays open, cursor kept | `test_tray_app.py::test_TC_6668_LLR_5812_1_panel_stays_open` | full |
+| LLR-5812.1/4 | at 196×62 the panel stays open, cursor kept | `test_tray_app.py::test_TC_6668_LLR_5812_1_panel_stays_open` | full |
 | LLR-5812.2/1 | the `11:15` outcome → `t-carga` selected | `test_tray_app.py::test_TC_6669_LLR_5812_2_task_jump` | full |
 | LLR-5812.2/2 | an archived target → the shipped `… is archived — v shows it` | `test_tray_app.py::test_TC_6669_LLR_5812_2_archived_task` | full |
 
@@ -259,6 +296,8 @@ named in the row.
 | LLR-5813.1/2 | mode-000 folder → `unreadable_template` (POSIX; Windows via a patched `Path.exists` raising `PermissionError`, as LLR-2202.2's tests) | `test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[unreadable]` | full |
 | LLR-5813.1/3 | no file created, board/view/panel kept | `test_tray_app.py::test_TC_6670_LLR_5813_1_nothing_written` | full |
 | LLR-5813.2/1 | `jump.refusals.unregistered` | `test_tray_app.py::test_TC_6671_LLR_5813_2_unregistered_board` | full |
+| LLR-5813.2/2 | an `--open` board left through `B` → `jump.refusals.unlisted_template` with its label (E3-P0-14) | `test_tray_app.py::test_TC_6671_LLR_5813_2_unlisted_open_board` | full |
+| LLR-5813.2/3 | a target path differing only in letter case names its registry entry (`Path` equality; E3-P0-14) | `test_tray_app.py::test_TC_6671_LLR_5813_2_windows_path_case` | partial (runs on windows-latest; POSIX compares by case, as its file system does) |
 | LLR-5813.3/1 | `gone_roadblock` | `test_tray_app.py::test_TC_6672_LLR_5813_3_gone[roadblock]` | full |
 | LLR-5813.3/2 | `gone_notice` | `test_tray_app.py::test_TC_6672_LLR_5813_3_gone[task]` | full |
 | LLR-5813.3/3 | `gone_notice_long` (label cut at 40) | `test_tray_app.py::test_TC_6672_LLR_5813_3_gone[long_label]` | full |
@@ -268,8 +307,10 @@ named in the row.
 
 ## Counts
 
-166 case rows: 13 HLR cases (one AT each) and 153 LLR alternative cases, over the 74 ids
-TC-6601..6674 (every id used, every one of the 79 requirements has at least one case; counted by
-script, `e1-notes.md` § Checks). 147 full, 19 partial (pure formatters whose painted twin is a
-full case, and the key-delivery parser probe, whose real-terminal pass is the owner's Windows
-checklist and E5's kitty capture).
+189 case rows: 13 HLR cases (one AT each) and 176 LLR alternative cases, over the 76 ids
+TC-6601..6676 (every id used, every one of the 81 requirements has at least one case; counted by
+script at E3, `e3-corrections.md` § Checks). 163 full, 26 partial: the pure formatters whose
+painted twin is a full case, the key-delivery parser probe (its real-terminal pass is the owner's
+Windows checklist and E5's kitty capture), the three stand-in rows of P2's Plan seat (full once
+P2's E5 runs them on `PlanView`), the patched-`Path.stat` arm and the Windows path-case arm.
+E3 added 23 rows and the ids TC-6675 (LLR-5804.6) and TC-6676 (LLR-5811.7).

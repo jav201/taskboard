@@ -10,14 +10,15 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
 > - Ids: US-5804..US-5807, HLR-5820..HLR-5829, LLR-5820.1..LLR-5829.3, AT-5820..AT-5829,
->   TC-6700..TC-6765.
+>   TC-6700..TC-6770 (E3 added LLR-5820.12–.14, LLR-5822.6, LLR-5825.6 and TC-6766..TC-6770,
+>   the next free ids of P1's own range).
 > - Every computed value, date, size, word, label and exact message in this file is read from
 >   `incP1/examples/examples.json`, produced by `examples/compute_examples.py` (run with
 >   `/home/javierg/github/taskboard/.venv/bin/python` from the worktree root; the script forces a
 >   throwaway HOME before importing `taskboard`, mirrors the rules below, imports the shipped
 >   `models.strip_controls`, `models.parse_iso`, `models.normalise_stage_entry`,
 >   `models.normalise_stage_id`, `models._new_id`, `models.Board`, `models._board_holidays`,
->   `dates.read_date_word`, `dates.refusal_notice`, `dates.add_workdays`,
+>   `dates.read_date_word`, `dates.refusal_notice`, `dates.LIMIT_DAYS`, `dates.add_workdays`,
 >   `dates.workdays_between`, `dates.first_workday_after`, `dates.last_workday_on_or_before`,
 >   `suggest.fold`, `suggest.STOP` and the project form's `modals.STAGE_NO_NAME`,
 >   `modals.STAGE_NAME_TOO_LONG`, `modals.STAGES_TOO_MANY`; it writes nothing but
@@ -27,30 +28,37 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 >   The board calendar of every example is weekend {5, 6} plus Mexico's national holidays, as on
 >   the round's boards (`calendar`); `calendar_per_board` adds the United States.
 > - The rulings this file applies are proposed in `e1-notes.md` as R-E1-P1-1..R-E1-P1-14; the
->   interface changes as I-P1-1..I-P1-6.
+>   interface changes as I-P1-1..I-P1-6. E3 applied the owner's R-OWN-8-1 (the trailing `~`),
+>   the conductor's R-E3-B8-5..7 (`00-e1-rulings.md`, `00-e3-rulings.md`), I-P1-7 (the line
+>   helpers) and I-P1-8 (`Finished` keyed by board and carrying its words); each change is
+>   listed in `e3-corrections.md`.
 
 ## 1. Scope
 
 **In:**
-- `taskboard/plan.py` (new, pure): the line grammar (`read_plan`), the words of a name, the
-  finished stages and their real working days (`finished_stages`), the sizing ladder (`size_of`),
-  the open solo stages of the board's other projects (`busy_solo`, I-P1-4), the layout
-  (`schedule`: sequence, alongside, solo slots, the deadline laid back or planned from today) and
-  the records `ctrl+s` will add (`plan_records`).
+- `taskboard/plan.py` (new, pure): the line grammar (`read_plan`) and the line helpers P2's
+  `alt` keys call (`with_size`, `with_solo`, I-P1-7), the words of a name, the finished stages
+  and their real working days (`finished_stages`), the sizing ladder (`size_of`), the open solo
+  stages of the board's other projects (`busy_solo`, I-P1-4), the layout (`schedule`: sequence,
+  alongside, solo slots, the deadline laid back or planned from today) and the records `ctrl+s`
+  will add (`plan_records`).
 - `taskboard/models.py`: `Stage.solo`, stored in the board file only when true, read by the stage
   loader (board file and a teammate's `team.json` alike), kept by the project form's save.
 - Hostile input: the plan text (size, line count, control characters, markup, accents, sizes 0,
   negative, malformed or huge, unreadable or repeated deadlines, a deadline in the past or on a
   non-working day), hostile stored `solo` values, hostile stored stages on a board read for its
-  history, and busy intervals that hold no working day or end before they start.
+  history (a day at the edge of the date range, R-E3-B8-7), and busy intervals that hold no
+  working day, end before they start or lie out of reach.
 
 **Not in:**
 - The Plan view, its keys, the preview, "where each `~` comes from" as painted text, the board in
   those weeks, the draft kept for the session, `ctrl+s` inserting the records with one undo, the
   refusal to keep while a problem stands (incP2). P1 gives P2 the data; P2 paints and keeps.
 - Which boards are readable and which calendar each one has: the caller reads the registry and
-  the files and passes `(board name, Board, Calendar)` triples (I-P1-3). An inaccessible board is
-  never handed to the engine; the engine reads no file.
+  the files and passes `(board key, board name, Board, Calendar)` tuples (I-P1-3 as amended by
+  E3-P1-6: the key is the registry id, or the path of an unlisted board). An inaccessible board
+  is never handed to the engine; the engine reads no file. When the index of finished stages is
+  built (once when the Plan opens, again when a board changes on disk; R-E3-B8-6) is P2's.
 - Re-planning a project that already has stages; `from <day>`, three-point sizes, t-shirt sizes,
   `*` milestones, `<` predecessors, `#` name lines and `//` remarks (backlog; such a line reads as
   a stage name, R-E1-P1-2); a solo control in the project form (backlog: the form keeps the mark,
@@ -73,10 +81,19 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   whitespace; its *last word* is the last whitespace-separated word after the marks.
 - *Size word*: a last word that fully matches 1 to 4 ASCII digits followed by nothing, `d`, `D`,
   `w` or `W`. `N` and `Nd` read N working days; `Nw` reads 5 × N (`constants.week_days`). A
-  *size attempt* is a last word that starts with an ASCII digit, or with `+` or `-` followed by
-  one, and is not a size word.
-- *Name*: a stage line's words after the marks, the size word left out, joined by one space;
+  *size attempt* is a last word that starts with an ASCII digit, or with `+`, `-` or `~`
+  followed by one, and is not a size word.
+- *Estimate mark*: a last word that is exactly `~`: "size from history" (R-OWN-8-1).
+- *Size slot*: a stage line's last word after the marks when it is a size word or the estimate
+  mark; a line may have none. The size slot is the one place the size is read from and the one
+  place the line helpers write to.
+- *Name*: a stage line's words after the marks, the size slot left out, joined by one space;
   accents, case and markup characters are kept as typed.
+- *Line helpers* (I-P1-7, R-E3-B8-5): `with_size(line, days)` with `days` 1 to 260 or `None`, and
+  `with_solo(line, on)`, each over one raw editor line and returning the new line. They read the
+  line with the same anatomy `read_plan` uses (marks, words, size slot), after
+  `models.strip_controls`; a line that is not a stage line (blank, task or deadline line) has no
+  size slot and no marks to change.
 - *Step*: `Step(name, line_no, size, solo, alongside, tasks, task_lines)` — `size` the typed
   working days or `None`; `tasks` the titles and `task_lines` their line numbers, in line order
   (I-P1-1).
@@ -84,16 +101,28 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   `(line_no, message)` in line order (I-P1-2).
 - *Problem messages (exact):* `A stage needs a name.` (= `modals.STAGE_NO_NAME`), `A stage name
   takes at most 80 characters.` (= `modals.STAGE_NAME_TOO_LONG`), `Too many stages — a project
-  takes at most 32.` (= `modals.STAGES_TOO_MANY`), `Not a size — use 3, 3d or 2w; a name that
-  ends in a number needs a size after it.`, `A size takes 1 to 260 working days.`, `"|" runs
+  takes at most 32.` (= `modals.STAGES_TOO_MANY`), `Not a size — use 3, 3d or 2w; to keep a
+  number in the name, end the line with ~ or a size.`, `A size takes 1 to 260 working days; to
+  keep a number in the name, end the line with ~ or a size.` (both name the `~` way out,
+  R-OWN-8-1), `"|" runs
   alongside the stage above, and there is none.`, `A task needs a stage above it.`, `A task
   title takes at most 200 characters.`, `Too many tasks — a plan adds at most 200.`, `The
   deadline is already set on line <line>.`, and the shipped `dates.refusal_notice("deadline",
   <rest>)` (`messages`). They are plain text; P2 paints them with markup off.
-- *Finished stage*: `Finished(project, stage, board, days)` — a stage whose state is `done`,
-  with a readable start and a closed day not before it; *days* its real working days.
+- *Finished stage*: `Finished(project, stage, board, days, board_key, words)` — a stage whose
+  state is `done`, with a readable start and a closed day not before it; *days* its real working
+  days; `board` its board's name (painted); `board_key` its board's key (matched, E3-P1-6);
+  `words` the words of its stage name, computed once when the record is built (I-P1-8).
+- *Index of finished stages*: the list `finished_stages` returns. Its records carry their words,
+  so `size_of` folds no history name per call (R-E3-B8-6).
 - *Real working days*: the working days from a stage's start through its closed day, both
-  included, on the calendar given for its board.
+  included, on the calendar given for its board (the holidays that calendar holds: a
+  `models.board_calendar` holds TODAY's year − 1 through + 8, so an older stage counts its
+  holidays as working days, E3-P1-7).
+- *Edge day*: `0001-01-01` or `9999-12-31` (`date.min`, `date.max`): the stored days the canon
+  names hostile (LLR-5729.4). The engine never adds to or subtracts from one (R-E3-B8-7).
+- *Within reach*: a day at most `dates.LIMIT_DAYS` (7,320) days from TODAY, the bound the date
+  words keep (LLR-5112.8); the edge days are out of reach (`busy_solo.reach`).
 - *Words of a name*: the shipped `suggest.fold` of the name (NFKD, combining marks dropped, lower
   case), split into runs of `[a-z0-9]`, keeping each run of 2 or more characters that is not all
   digits and is not a stop word. The stop words are the shipped `suggest.STOP` plus `al`, `con`,
@@ -112,8 +141,15 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 - *Limit*: the deadline when it is a working day, else the last working day before it.
 - *Row*: `Row(step, size, start, end, wait, behind)` (I-P1-5), one per step in step order;
   *Schedule*: `Schedule(rows, fits, latest_start, short)`.
-- *Records*: the `(list[Stage], list[Task])` pair `plan_records(schedule, project_id, phase)`
-  returns (I-P1-6).
+- *Search window* (R-E3-B8-6): at most 520 working days (`constants.scan_back`) from a top day
+  down, in which the latest start is found by bisection. The bisection assumes a later start
+  never ends the layout earlier, so the days that fit come first. That is checked, not proven:
+  `schedule.bisection_check` finds it equal to a scan of the whole window on 402 cases (the
+  owner's two deadlines and 400 seeded random plans), 0 differing.
+- *Records*: the `(list[dict], list[Task])` pair `plan_records(schedule, project_id, phase)`
+  returns (I-P1-6): each stage is the stored dict the stage loader (as amended by LLR-5828.2)
+  returns, keys `id`, `name`, `start`, `end`, `state`, `closed` in that order, then
+  `"solo": true` only for a solo stage.
 
 ## 2. Source user stories
 
@@ -133,10 +169,12 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 ## 3. High-level requirements
 
 ### HLR-5820 — the line grammar
-- **Traceability:** US-5804 · US-5807 · verdict item 1 · `prototypes/plan/v_plan_a.py` CUES.
-- **Statement:** The system shall read the plan text line by line into steps (name, typed size,
-  solo, alongside, tasks with their lines) and one deadline, in line order, through the forms
-  `<name> [N|Nd|Nw]`, `!`, `|`, `- <task>` and `by <day>`, skipping blank lines.
+- **Traceability:** US-5804 · US-5807 · verdict item 1 · `prototypes/plan/v_plan_a.py` CUES ·
+  R-OWN-8-1 (the trailing `~`) · R-E3-B8-5 (the line helpers, I-P1-7).
+- **Statement:** The system shall apply one line grammar — `<name> [N|Nd|Nw|~]`, `!`, `|`,
+  `- <task>` and `by <day>` — both to read the plan text line by line into steps (name, typed
+  size, solo, alongside, tasks with their lines) and one deadline, in line order, skipping blank
+  lines, and to rewrite a stage line's size slot or solo mark.
 - **Validation:** `test` — `plan.read_plan` at layer 0.
 - **Numeric pass threshold:** all LLR-5820.n thresholds.
 - **Acceptance test(s):** AT-5820.
@@ -156,10 +194,11 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 
 ### HLR-5822 — finished stages and their real working days
 - **Traceability:** US-5805 · the round's "Su duración real se mide en días hábiles desde el
-  inicio hasta el día en que cerró" · R-E1-P1-6.
+  inicio hasta el día en que cerró" · R-E1-P1-6 · R-E3-B8-7 (hostile stored dates, LLR-5729.4).
 - **Statement:** The system shall list every finished stage of the boards it is given, archived
   projects included, with its real working days counted on its own board's calendar, and leave
-  out a stage with no real duration or one longer than 260 working days.
+  out a stage with no real duration, one longer than 260 working days, or one with a stored edge
+  day.
 - **Validation:** `test` — `plan.finished_stages` at layer 0 over in-memory boards.
 - **Numeric pass threshold:** all LLR-5822.n thresholds.
 - **Acceptance test(s):** AT-5822.
@@ -167,11 +206,12 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   `Diseño` reads 10, not `finished.round` 11 → TC-6726 RED.
 
 ### HLR-5823 — the sizing ladder
-- **Traceability:** US-5805 · verdict item 2 (the `~` source as shown) · R-E1-P1-5, R-E1-P1-7.
+- **Traceability:** US-5805 · verdict item 2 (the `~` source as shown) · R-E1-P1-5, R-E1-P1-7 ·
+  E3-P1-6 (the board matched by key).
 - **Statement:** The system shall size a step from its typed size, else the median of the
-  finished stages on any board that share a word with its name, else the median of the plan's
-  board's finished stages, else 3 working days, and return the rung and the stages the median
-  came from.
+  finished stages on any board that share a word with its name, else the median of the
+  finished stages of the plan's board (matched by its key), else 3 working days, and return the
+  rung and the stages the median came from.
 - **Validation:** `test` — `plan.size_of` and the words rule at layer 0.
 - **Numeric pass threshold:** all LLR-5823.n thresholds.
 - **Acceptance test(s):** AT-5823.
@@ -190,7 +230,8 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   `schedule.owner` starts 2026-12-21, not 2026-12-18 → TC-6737 RED.
 
 ### HLR-5825 — solo slots
-- **Traceability:** US-5806 · R-E1-P1-8 · `prototypes/plan/common.py` `busy_solo`.
+- **Traceability:** US-5806 · R-E1-P1-8 · `prototypes/plan/common.py` `busy_solo` · E3-P1-11
+  (an overdue active solo stage) · R-E3-B8-7 (out-of-reach stored dates).
 - **Statement:** The system shall start each solo step on the first working day from its group's
   start at which its whole span shares no working day with an open solo stage of the board's
   other projects or a solo step on an earlier line, and state the working days it waited and what
@@ -202,10 +243,12 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   `A` with wait 0 → TC-6743 RED.
 
 ### HLR-5826 — the deadline
-- **Traceability:** US-5807 · verdict item 3 · R-E1-P1-9.
+- **Traceability:** US-5807 · verdict item 3 · R-E1-P1-9 · R-E3-B8-6 (both searches a bounded
+  bisection).
 - **Statement:** The system shall, when a deadline is read, lay a plan that fits back from the
   deadline to its latest start, and plan one that does not fit from the first day, stating the
-  working days missing and the day it should have started.
+  working days missing and the day it should have started, each day found in a search window of
+  at most 520 working days.
 - **Validation:** `test` — `plan.schedule` at layer 0.
 - **Numeric pass threshold:** all LLR-5826.n thresholds.
 - **Acceptance test(s):** AT-5826.
@@ -213,15 +256,16 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   starts 2026-12-18, not 2027-01-12 → TC-6749, AT-5826 RED.
 
 ### HLR-5827 — the records `ctrl+s` will add
-- **Traceability:** US-5804 · commission US-P2-2 · I-P1-6 · R-E1-P1-10.
+- **Traceability:** US-5804 · commission US-P2-2 · I-P1-6 (stored dicts) · R-E1-P1-10 ·
+  E3-P1-2.
 - **Statement:** The system shall build, from a schedule, one planned stage per row with fresh
-  ids unique within the plan and one task per task line dated with its stage, in line order, each
-  record readable unchanged by the shipped stage loader.
+  ids unique within the plan, as the stored dict the stage loader (as amended by LLR-5828.2)
+  returns unchanged, and one task per task line dated with its stage, in line order.
 - **Validation:** `test` — `plan.plan_records` at layer 0.
 - **Numeric pass threshold:** all LLR-5827.n thresholds.
 - **Acceptance test(s):** AT-5827.
-- **Negative control:** date a task with the plan's finish: `Mockups` is due 2027-03-26, not
-  `records.tasks` 2027-02-09 → TC-6756 RED.
+- **Negative control:** return `models.Stage` values (the drafted shape): the loader drops each
+  one on save and the project reads no stage, not `records.stages` → TC-6754, AT-5827 RED.
 
 ### HLR-5828 — `Stage.solo` stored and kept
 - **Traceability:** US-5806 · I-P1 `Stage.solo` (interfaces §P1→P2) · HLR-5701 · LLR-5706.2 ·
@@ -238,9 +282,10 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 
 ### HLR-5829 — pure and bounded
 - **Traceability:** interfaces §P1→P2 ("pure, with no I/O, no app, no clock read") · E1 card
-  "hostile input: size".
+  "hostile input: size" · R-E3-B8-6 (the cost per keystroke) · R-E3-B8-7 (never raises).
 - **Statement:** The system shall compute the plan from its arguments alone, reading no file, no
-  clock and no app, and return within a fixed time on inputs at their bounds.
+  clock and no app, never raising on any stored board or on any value its own functions return,
+  and return within R-E3-B8-6's thresholds on inputs at their bounds.
 - **Validation:** `test` — the engine under patched clock and file seams; timed runs.
 - **Numeric pass threshold:** all LLR-5829.n thresholds.
 - **Acceptance test(s):** AT-5829.
@@ -271,7 +316,8 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   out of the name.
   - Threshold: the 11 rows of `grammar.sizes` with a size: `QA 3`, `QA 3d`, `QA 3D` → 3; `QA 2w`,
     `QA 2W` → 10; `Desarrollo 3w` → 15; `QA 52w`, `QA 260` → 260; `Lanzamiento 2` → 2;
-    `Sprint 1 5` → `Sprint 1` 5; `Fase 2` → `Fase` 2 (R-E1-P1-3); 11/11.
+    `Sprint 1 5` → `Sprint 1` 5; `Fase 2` → `Fase` 2 (R-E1-P1-3, R-OWN-8-1); and
+    `grammar.estimate` `Fase 2 5d` → `Fase 2` 5 (the owner's explicit size); 12/12.
   - *NC:* `w` as 7 days → `QA 2w` reads 14: RED. (TC-6702)
 - **LLR-5820.4 — Event.** When a stage line's last word is neither a size word nor a size
   attempt, the system shall read the step with no typed size and keep that word in its name.
@@ -319,14 +365,45 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   steps and two task lines with the same title as two tasks (R-E1-P1-14).
   - Threshold: `grammar.duplicates.plan`: two steps `QA`, the second with tasks `x`, `x`; 1/1.
   - *NC:* merge steps by name → one step `QA`: RED. (TC-6710)
+- **LLR-5820.12 — Event.** When a stage line's size slot is the estimate mark `~`, the system
+  shall read the step with no typed size, leave the `~` out of its name and keep the word before
+  it in the name, whatever that word is (R-OWN-8-1).
+  - Threshold: `grammar.estimate` `Fase 2 ~` → `Fase 2`, `Lanzamiento 2027 ~` → `Lanzamiento
+    2027`, `! Fase 2 ~` → `Fase 2` solo, `QA ~` → `QA`, `Sprint 1 ~` → `Sprint 1`, each with size
+    `null` and no problem; 5/5.
+  - *NC:* read `~` as a word of the name → `Fase 2 ~` reads the name `Fase 2 ~`; or read the word
+    before it as the size → `Fase 2 ~` reads `Fase` sized 2: RED. (TC-6766)
+- **LLR-5820.13 — Event.** When `with_size(line, days)` is called, the system shall return the
+  line, its controls removed and its trailing whitespace dropped, with only its size slot
+  changed: replaced by ` <days>` (or appended when it has none), or for `None` removed, then
+  ` ~` written when the line would otherwise end in a size word, a size attempt or `~`
+  (R-OWN-8-1, R-E3-B8-5); a line that is not a stage line comes back unchanged.
+  - Threshold: the 20 rows of `line_helpers.with_size`, each `result` and what it `reads` (e.g.
+    `Fase 2 5d` + `None` → `Fase 2 ~`, reading `Fase 2` with no size; `Fase 2` + `None` →
+    `Fase`; `Desarrollo 3w` + 3 → `Desarrollo 3`; `Fase 2b` + `None` → `Fase 2b ~`; `  - Mockups`,
+    `by mar 26` and blank lines unchanged); `line_helpers.round_trip` `size_none_same_name` and
+    `size_5_same_name` 32 of 32 `lines` (the name and marks kept, only the size changed); 3/3.
+  - *NC:* drop the size and write no `~` (P2's drafted `alt+0`) → `Fase 2 5d` + `None` gives
+    `Fase 2`, which reads `Fase` sized 2: RED. (TC-6767)
+- **LLR-5820.14 — Event.** When `with_solo(line, on)` is called, the system shall return the line
+  unchanged when it is not a stage line or its solo mark already equals `on`, else its
+  indentation, then `| ` when its marks hold `|`, then `! ` when `on`, then the line after its
+  marks (R-E3-B8-5).
+  - Threshold: the 14 rows of `line_helpers.with_solo` (e.g. `| Integración con SAP` on →
+    `| ! Integración con SAP`; `!! QA`, `!| QA`, `|! QA` off → `QA`, `| QA`, `| QA`;
+    `  Diseño 3` on → `  ! Diseño 3`; `! QA` on unchanged; task, deadline and blank lines
+    unchanged); `line_helpers.round_trip` `solo_flip_same_rest` and `solo_same_unchanged` 32 of
+    32; 3/3.
+  - *NC:* remove only a leading `! ` (P2's drafted `alt+s`) → `!! QA` and `!| QA` off still read
+    solo: RED. (TC-6768)
 
 ### 4.2 Refused lines and hostile text (HLR-5821)
 
 - **LLR-5821.1 — Unwanted.** If a stage line has no name once its marks and size word are left
   out, then the system shall read no step from it and record `A stage needs a name.` at its line.
   - Threshold: `problems.only_size` (`3`), `only_marks_size` (`! 3`), `only_bar` (`|`),
-    `only_bang` (`!`) each read no step and the problem at line 1, equal to
-    `modals.STAGE_NO_NAME`; 4/4.
+    `only_bang` (`!`), and `grammar.estimate` `~` and `! ~` each read no step and the problem at
+    line 1, equal to `modals.STAGE_NO_NAME`; 6/6.
   - *NC:* read `3` as a stage named `3` → a step: RED. (TC-6711)
 - **LLR-5821.2 — Unwanted.** If a stage line's name is longer than 80 characters, then the
   system shall read no step from it and record `A stage name takes at most 80 characters.`
@@ -336,17 +413,18 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
     characters) the problem at line 1; 4/4.
   - *NC:* cut the name to 80 → a step and no problem: RED. (TC-6712)
 - **LLR-5821.3 — Unwanted.** If a stage line's last word is a size attempt, then the system shall
-  read no step from it and record `Not a size — use 3, 3d or 2w; a name that ends in a number
-  needs a size after it.` at its line.
+  read no step from it and record `Not a size — use 3, 3d or 2w; to keep a number in the name,
+  end the line with ~ or a size.` at its line.
   - Threshold: `grammar.sizes` `QA 12345`, `QA 99999999999999999999`, `QA -3`, `QA +3`,
-    `QA 3.5`, `QA 3x`, `Fase 2b` → `messages.not_size`, with no integer conversion of more than 4
-    digits; 7/7.
+    `QA 3.5`, `QA 3x`, `Fase 2b`, and `grammar.estimate` `QA ~5` and `Fase 2~` (a `~` glued to a
+    number) → `messages.not_size`, with no integer conversion of more than 4 digits; 9/9.
   - *NC:* keep a size attempt in the name → `QA -3` reads a step named `QA -3`: RED. (TC-6713)
 - **LLR-5821.4 — Unwanted.** If a stage line's size word reads 0 or more than 260 working days,
-  then the system shall read no step from it and record `A size takes 1 to 260 working days.` at
-  its line.
-  - Threshold: `grammar.sizes` `QA 0`, `QA 0d`, `QA 0w`, `QA 261`, `QA 53w`, `QA 9999w` →
-    `messages.size_range`; `QA 260` and `QA 52w` read 260 (`constants.size_max`); 8/8.
+  then the system shall read no step from it and record `A size takes 1 to 260 working days; to
+  keep a number in the name, end the line with ~ or a size.` at its line.
+  - Threshold: `grammar.sizes` `QA 0`, `QA 0d`, `QA 0w`, `QA 261`, `QA 53w`, `QA 9999w`, and
+    `grammar.estimate` `Lanzamiento 2027` (the owner's likeliest case) → `messages.size_range`;
+    `QA 260` and `QA 52w` read 260 (`constants.size_max`); 9/9.
   - *NC:* clamp to 1..260 → `QA 261` reads a step of 260: RED. (TC-6714)
 - **LLR-5821.5 — Unwanted.** If a stage line marked alongside comes before any step has been
   read, then the system shall read no step from it and record `"|" runs alongside the stage
@@ -400,8 +478,9 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
     `[31mRojo[0m` 2; `tab_size` and `nbsp_size` → `Diseño` 3; 8/8.
   - *NC:* keep the controls → the name holds `\x07` or `escape_bang` is not solo: RED. (TC-6723)
 - **LLR-5821.14 — Ubiquitous.** The system shall record at most one problem per line — the first
-  that applies in the order size word, name, name length, alongside first, stage count for a
-  stage line, and stage above, title length, task count for a task line — in line order.
+  that applies in the order size slot (a `~` raises none), name, name length, alongside first,
+  stage count for a stage line, and stage above, title length, task count for a task line — in
+  line order.
   - Threshold: `problems.one_per_line.plan.problems` (`| 0` → `size_range` only; `! 3`, `|  ` →
     `no_name`; line 5 → `task_long`), four problems in line order; 1/1.
   - *NC:* record every rule that fails → line 1 holds three problems: RED. (TC-6724)
@@ -414,7 +493,8 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 ### 4.3 Finished stages (HLR-5822)
 
 - **LLR-5822.1 — Ubiquitous.** The system shall count a finished stage's real working days from
-  its start through its closed day, both included, on the calendar given with its board.
+  its start through its closed day, both included, on the calendar given with its board (the
+  holidays that calendar holds, E3-P1-7).
   - Threshold: `finished.round` (12 records, e.g. Portal Acme `Diseño` 11, App móvil `Diseño` 10,
     Sitio Initech `Diseño` 13, Portal Acme `Descubrimiento` 9 across the 2026-11-16 holiday);
     `finished.calendar_per_board.boards` the same stage 10 on `Solo MX` and 9 on `MX y US`; 2/2.
@@ -436,11 +516,22 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   - *NC:* no bound → `Larguísima` is listed: RED. (TC-6729)
 - **LLR-5822.5 — Ubiquitous.** The system shall list the finished stages of every board given,
   archived projects included, in the order given — boards, then projects, then stages in stored
-  order — each with its board's name, project name and stage name, reading a project's stages
-  only through the shipped stage loader.
-  - Threshold: `finished.round` in that order (12); `finished.edge` holds `Archivado` ·
-    `Archivada` 5 and nothing from the project whose `stages` is not a list; 2/2.
+  order — each with its board's name and key, project name, stage name and the stage name's
+  words (computed once, I-P1-8), reading a project's stages only through the stage loader (as
+  amended by LLR-5828.2).
+  - Threshold: `finished.round` in that order (12, each with its board key `desarrollo` or
+    `comercial`) and `finished.round_words`; `finished.edge` holds `Archivado` · `Archivada` 5
+    and nothing from the project whose `stages` is not a list; 2/2.
   - *NC:* skip archived projects → `Archivada` is absent: RED. (TC-6730)
+- **LLR-5822.6 — Unwanted.** If a stage's stored start, end or closed day is an edge day, then
+  the system shall not list it as finished, never raising (R-E3-B8-7, LLR-5729.4).
+  - Threshold: `finished.edge_dates_input` `w10` (start `0001-01-01`), `w11` (closed
+    `9999-12-31`) and `w12` (end `9999-12-31`, closed 2026-12-04) are absent from
+    `finished.edge`; `w13` `Casi borde inicio` (from `0001-01-02`) and `w14` `Casi borde fin`
+    (closed `9999-12-30`) are listed at 4 each, so a count beside the edge never steps past it;
+    no exception; 2/2.
+  - *NC:* list them, counted as `dates.workdays_between(start − 1 day, closed)` → `w10` raises
+    `OverflowError`: RED. (TC-6769)
 
 ### 4.4 The sizing ladder (HLR-5823)
 
@@ -467,10 +558,14 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
     or drop 2-letter words → `QA 2` holds none: RED. (TC-6733)
 - **LLR-5823.4 — Event.** When a step has no typed size, no finished stage shares a word with it
   and the plan's board holds finished stages, the system shall size it with the median of that
-  board's finished stages, estimated, rung `board`, its basis that board's finished stages.
-  - Threshold: `ladder.owner` `Capacitación` 10 (9 stages of `Desarrollo`),
-    `ladder.board_rung` `Pruebas con usuarios` 10, `ladder.no_words` `De la` 10; 3/3.
-  - *NC:* the median of every board → 11: RED. (TC-6734)
+  board's finished stages — those whose `board_key` is the key given, since two boards may share
+  a name (E3-P1-6) — estimated, rung `board`, its basis those stages.
+  - Threshold: `ladder.owner` `Capacitación` 10 (9 stages of `desarrollo`),
+    `ladder.board_rung` `Pruebas con usuarios` 10, `ladder.no_words` `De la` 10;
+    `ladder.same_name_boards` 5 from the 2 stages of `desarrollo-2`, both boards named
+    `Desarrollo`; 4/4.
+  - *NC:* match the board by its name → `same_name_boards` reads `by_name_median` 9: RED.
+    (TC-6734)
 - **LLR-5823.5 — Event.** When a step has no typed size, no finished stage shares a word with it
   and the plan's board holds no finished stage, the system shall size it 3 working days,
   estimated, rung `default`, with no basis.
@@ -542,12 +637,27 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   - *NC:* compare calendar days → `busy_weekend` moves `QA`: RED. (TC-6746)
 - **LLR-5825.5 — Ubiquitous.** The system shall give, as the busy intervals of a plan for a
   project, every stage marked solo of the board's other projects that are not archived, whose
-  state is not `done`, with a readable start and end and an end on or after TODAY, as `(start,
-  end, "<project name> · <stage name>")`, in board order.
+  state is not `done`, with a readable start and end within reach, as `(start, end,
+  "<project name> · <stage name>")` when its end is on or after TODAY, and as `(start, TODAY,
+  …)` when it is `active` and its end is before TODAY (an overdue stage still holds the slot
+  today, E3-P1-11), in board order.
   - Threshold: `busy_solo.round` (`App móvil · QA` 2027-02-08 to 2027-02-12; Sitio Initech's
-    done `QA` left out); `busy_solo.edge` (`Abierto · Solo vigente`, `Abierto · Solo hoy`; the
-    plan's own, done, ended, endless, not solo, `"true"` and archived stages left out); 2/2.
+    done `QA` left out); `busy_solo.edge` (`Abierto · Solo vigente`, `Abierto · Solo vencido`
+    held 2026-12-14 to 2026-12-18, `Abierto · Solo hoy`, `Abierto · Solo al límite`; the plan's
+    own, done, `planned` past its dates (`Solo atrasado`), endless, not solo, `"true"` and
+    archived stages left out); `busy_solo.overdue_active` (`! QA 2` starts 2026-12-21, wait 1,
+    behind `Abierto · Solo vencido`); 3/3.
   - *NC:* keep done stages → `Abierto · Solo hecho` is listed: RED. (TC-6747)
+- **LLR-5825.6 — Unwanted.** If a solo stage's stored start or end is out of reach (more than
+  `dates.LIMIT_DAYS` days from TODAY; the edge days included), then the system shall give no busy
+  interval for it, never raising (R-E3-B8-7).
+  - Threshold: `busy_solo.edge` leaves out `Solo lejano` (end one day past
+    `busy_solo.reach.latest`), `Solo borde fin` (end `9999-12-31`) and `Solo borde inicio` (start
+    `0001-01-01`) and keeps `Solo al límite` (end `busy_solo.reach.latest`, 2047-01-02);
+    `busy_solo.edge_only`: no interval, and `! QA 2` laid 2026-12-18 to 2026-12-21, wait 0;
+    2/2.
+  - *NC:* keep them → `schedule` over `edge_only`'s stages raises `OverflowError` (the day before
+    `0001-01-01`, or the day after `9999-12-31`): RED. (TC-6770)
 
 ### 4.7 The deadline (HLR-5826)
 
@@ -559,12 +669,16 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   - *NC:* use the deadline as it is → `non_working_one` lays `QA` on Saturday 2026-12-19: RED.
     (TC-6748)
 - **LLR-5826.2 — Event.** When the plan laid from the first day ends on or before the limit, the
-  system shall lay it from the latest working day from which it still ends on or before the
-  limit, and report `fits` true, `latest_start` that day and `short` 0.
+  system shall lay it from the latest working day, in the search window from the latest start
+  that ignores the slots down to the first day, from which it still ends on or before the limit
+  — or from the first day when no day of the window does — and report `fits` true,
+  `latest_start` that day and `short` 0 (R-E3-B8-6).
   - Threshold: `deadline.owner_mar26` (latest start 2027-01-12, `owner_mar26_room` 15 working
     days from TODAY, `Lanzamiento` ending on 2027-03-26); `deadline.today_exact` (2026-12-18);
     `deadline.holiday` (2026-12-30 to 2026-12-31); `deadline.fits_wait` (latest start
-    2027-01-05, `QA` 2027-01-07 to 2027-01-08); 4/4.
+    2027-01-05, `QA` 2027-01-07 to 2027-01-08); `performance.schedule_fit` (no day of the
+    window 2029-11-02 to 2031-11-21 fits, so the latest start is the first day 2026-12-18);
+    5/5.
   - *NC:* keep the forward layout → `owner_mar26` starts 2026-12-18: RED. (TC-6749)
 - **LLR-5826.3 — Unwanted.** If a solo slot keeps the laid-back plan from ending on the limit,
   then the system shall end it on the day its latest start gives, before the limit.
@@ -579,11 +693,13 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
     3/3.
   - *NC:* count calendar days → `owner_feb26` short 11: RED. (TC-6751)
 - **LLR-5826.5 — Unwanted.** If the plan does not fit, then the system shall report as
-  `latest_start` the latest working day before the first day from which the plan, laid forward,
-  would have ended on or before the limit, searching back at most 520 working days, and `None`
-  when no such day clears the solo slots.
+  `latest_start` the latest working day, in the search window down from the earlier of the
+  latest start that ignores the slots and the working day before the first day, from which the
+  plan, laid forward, would have ended on or before the limit, and `None` when no day of the
+  window does (R-E3-B8-6).
   - Threshold: `deadline.owner_feb26` 2026-12-09, `deadline.past` 2026-11-30,
-    `deadline.today_short` 2026-12-17, `deadline.no_clear` `null` (`constants.scan_back`); 4/4.
+    `deadline.today_short` 2026-12-17, `deadline.no_clear` `null` (`constants.scan_back`),
+    `performance.schedule_late` `null` (window 1994-01-05 to 1996-01-02); 5/5.
   - *NC:* ignore busy intervals in the search → `no_clear` reads a day: RED. (TC-6752)
 - **LLR-5826.6 — Unwanted.** If the deadline is before TODAY, then the system shall plan from the
   first day as not fitting, with `short` and `latest_start` counted as for any late plan and no
@@ -595,12 +711,14 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
 ### 4.8 The records (HLR-5827)
 
 - **LLR-5827.1 — Event.** When records are built from a schedule, the system shall build one
-  stage per row, in row order, holding the step's name, the row's start and end as ISO days,
-  state `planned`, `closed` `None` and the step's `solo`.
-  - Threshold: `records.stages` (7 stages, `QA` solo); `records.late.first_stage` (starts TODAY,
-    state `planned`); 2/2.
-  - *NC:* mark a stage that starts on or before TODAY `active` (the round's prototype) →
-    `records.late` reads `active`: RED. (TC-6754)
+  stage per row, in row order, as a stored dict (I-P1-6) with the keys `id`, `name`, `start`,
+  `end`, `state`, `closed` in that order — the step's name, the row's start and end as ISO days,
+  state `planned`, `closed` `None` — then `"solo": true` only when the step is solo.
+  - Threshold: `records.stages` (7 dicts, `QA` the one with `solo`), `records.stage_keys`,
+    `records.all_dicts` true; `records.late.first_stage` (starts TODAY, state `planned`); 3/3.
+  - *NC:* return `models.Stage` values (the drafted shape) → `all_dicts` false, and
+    `normalise_stage_entry` drops each one on save, so the project reads no stage: RED.
+    (TC-6754)
 - **LLR-5827.2 — Ubiquitous.** The system shall give each built stage a fresh id of 8 lowercase
   hexadecimal characters, unique among the plan's stages.
   - Threshold: every id matches `records.id_pattern`; `records.ids_unique_1000_runs` true; 2/2.
@@ -611,9 +729,12 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   - Threshold: `records.tasks` (`Mockups`, `Revisión con Globex`: stage index 1, 2027-01-25 to
     2027-02-09, phase `Backlog`, project `p-globex`); 1/1.
   - *NC:* date tasks with the plan's finish → due 2027-03-26: RED. (TC-6756)
-- **LLR-5827.4 — Ubiquitous.** The system shall build stage records that the shipped stage loader
-  reads back unchanged, and no record from a schedule with no row.
-  - Threshold: `records.loader_unchanged` true; `records.empty` `[0, 0]`; 2/2.
+- **LLR-5827.4 — Ubiquitous.** The system shall build stage records that the stage loader (as
+  amended by LLR-5828.2) returns unchanged — `normalise_stage_entry(rec) == rec` for each — and no
+  record from a schedule with no row.
+  - Threshold: `records.loader_unchanged` true (`records.shipped_loader_unchanged` false: the
+    shipped loader drops `QA`'s `solo`, which is LLR-5828.2's base RED); `records.empty`
+    `[0, 0]`; 2/2.
   - *NC:* store `closed` as `""` → the loader reads `None`: RED. (TC-6757)
 
 ### 4.9 `Stage.solo` (HLR-5828)
@@ -657,16 +778,23 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
   - Threshold: with `builtins.open`, `pathlib.Path.open`, `pathlib.Path.read_text` and the
     `date.today`/`datetime.now` seams of `taskboard.plan`, `taskboard.models` and
     `taskboard.dates` made to raise, `grammar.owner`, `ladder.owner`, `deadline.owner_mar26` and
-    `records.stages` come out equal; a fresh interpreter importing `taskboard.plan` has no
+    `records.stages` come out equal (the records compared with each stage's `id` masked and each
+    task's `stage` taken as its stage's index, since the ids are fresh on every run,
+    E3-P1-8); a fresh interpreter importing `taskboard.plan` has no
     `textual`, `taskboard.app` or `taskboard.views` in `sys.modules`; 2/2.
   - *NC:* read `date.today()` for the first day → the patched run raises: RED. (TC-6763)
-- **LLR-5829.2 — Unwanted.** If `schedule` is given 32 steps (16 solo) against 200 busy
-  intervals with a deadline 52 weeks ahead, then the system shall return within 2 s (best of 3
-  runs).
-  - Threshold: `performance.schedule` (the case and its `result`: `fits` false, `short` 876,
-    `latest_start` 2026-05-07); time under `threshold_seconds`; 2/2.
-  - *NC:* search every calendar day back 20 years instead of stopping at the latest working day
-    that fits → over 2 s: RED. (TC-6764)
+- **LLR-5829.2 — Unwanted.** If `size_of` and `schedule` are given inputs at their bounds, then
+  the system shall return within the case's `threshold_seconds` (best of 3 runs, measured on the
+  CI's windows-latest and on Linux; R-E3-B8-6).
+  - Threshold: `performance.keystroke` — 32 steps (16 solo) sized against 5,000 finished stages
+    (the index built beforehand, untimed), 200 busy intervals, `by +52w` — within 0.05 s for the
+    32 `size_of` calls and `schedule` together, with its `result`; `performance.schedule` (32
+    steps, 16 solo, 200 busy intervals, `by +52w`: `fits` false, `short` 876, `latest_start`
+    2026-05-07), `performance.schedule_fit` and `performance.schedule_late` (E3-P1-4's two bound
+    cases) within 0.2 s each, with their `result`; 4/4.
+  - *NC:* search the window day by day instead of by bisection → `schedule_fit` lays 520 layouts
+    of 16 × 52 weeks, over 0.2 s; or fold every history name on each call → `keystroke` over
+    0.05 s: RED. (TC-6764)
 - **LLR-5829.3 — Unwanted.** If `finished_stages` is given 5,000 finished stages that each span 20
   years, then the system shall return within 1 s (best of 3 runs).
   - Threshold: `performance.finished` (`result_count` 0: every one over 260 working days); time
@@ -683,59 +811,68 @@ today`, `Path.home()` faked by `tests/conftest.py`, and every expected value rea
 - **AT-5820** — the owner's text. `read_plan(grammar.owner.text, TODAY)` → the 7 steps of
   `grammar.owner.plan` (names, lines, sizes, solo `QA`, alongside `Integración con SAP`, the two
   tasks of `Diseño` on lines 3 and 4); adding `by mar 26` → deadline 2027-03-26 on line 10.
-  - Covers HLR-5820, LLR-5820.1–.11.
+  The owner's `Fase 2 ~` and `Fase 2 5d` lines read `Fase 2` with no size and with 5
+  (`grammar.estimate`), and the helpers on the owner's lines give `line_helpers.with_size` and
+  `with_solo` (`Fase 2 5d` + `None` → `Fase 2 ~`).
+  - Covers HLR-5820, LLR-5820.1–.14.
 - **AT-5821** — a hostile paste. `read_plan` of `problems.one_per_line`, `hostile.*` and
   `hostile.big_100k_lines` → the exact problems in line order, the cleaned names, at most 32 steps
   and 200 tasks, no exception, within 1 s.
   - Covers HLR-5821, LLR-5821.1–.15.
-- **AT-5822** — the round's history. `finished_stages` over the round's three boards (MX
-  calendar) → `finished.round`; over the edge board → `finished.edge`.
-  - Covers HLR-5822, LLR-5822.1–.5.
-- **AT-5823** — where each `~` comes from. `size_of` of each step of the owner's text on
-  `Desarrollo` → `ladder.owner` (rung, days, basis).
+- **AT-5822** — the round's history. `finished_stages` over the round's three boards (keys
+  `desarrollo`, `comercial`, `operacion`; MX calendar) → `finished.round`; over the edge board,
+  its edge-day stages included → `finished.edge`, no exception.
+  - Covers HLR-5822, LLR-5822.1–.6.
+- **AT-5823** — where each `~` comes from. `size_of` of each step of the owner's text on the
+  board keyed `desarrollo` → `ladder.owner` (rung, days, basis).
   - Covers HLR-5823, LLR-5823.1–.6.
 - **AT-5824** — the owner's plan with no deadline. `schedule` of the owner's steps and sizes, the
   round's `busy_solo`, MX calendar → `schedule.owner`.
   - Covers HLR-5824, LLR-5824.1–.6.
 - **AT-5825** — QA waits. In AT-5824's result `QA` waits 3 working days behind `App móvil · QA`;
-  `busy_solo` of the round's `Desarrollo` board for `p-globex` → `busy_solo.round`.
-  - Covers HLR-5825, LLR-5825.1–.5.
+  `busy_solo` of the round's `Desarrollo` board for `p-globex` → `busy_solo.round`; of the edge
+  board → `busy_solo.edge`, no exception.
+  - Covers HLR-5825, LLR-5825.1–.6.
 - **AT-5826** — the deadline both ways. The owner's text plus `by mar 26` → `deadline.owner_mar26`
   (fits, start by 2027-01-12, 15 working days from today); plus `by feb 26` →
   `deadline.owner_feb26` (7 working days short, it should have started 2026-12-09).
   - Covers HLR-5826, LLR-5826.1–.6.
 - **AT-5827** — keep. `plan_records(<AT-5826 mar 26 schedule>, "p-globex", "Backlog")` →
-  `records.stages` and `records.tasks`; each stage record read back unchanged by the loader.
+  `records.stages` (stored dicts, keys `records.stage_keys`) and `records.tasks`; each stage
+  record returned unchanged by the stage loader (as amended by LLR-5828.2).
   - Covers HLR-5827, LLR-5827.1–.4.
 - **AT-5828** — solo survives. The records' stages written onto a stageless project of a board in
   `tmp_path`, saved, loaded and saved again → `QA` stays solo and the bytes are stable; the
-  project form's apply with a renamed `QA` keeps it solo.
+  project form, piloted `P` → `e` → rename `QA` → `alt+s` (TC-6762/3's pilot, E3-P1-14), keeps
+  it solo.
   - Covers HLR-5828, LLR-5828.1–.5.
 - **AT-5829** — pure and bounded. AT-5820 to AT-5827 rerun under the patched clock and file seams
-  give the same results; the two performance cases return in time.
+  give the same results (record ids masked); the five timed cases return in time.
   - Covers HLR-5829, LLR-5829.1–.3.
 
 ## 6. Slice of functions to change (verified at file:line on `c9fe665`)
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | `taskboard/plan.py` (new) | constants `SIZE_MAX = 260`, `WEEK_DAYS = 5`, `DEFAULT_DAYS = 3`, `TASKS_MAX = 200`, `TASK_TITLE_MAX = 200`, `SCAN_BACK = 520`, `STOP_WORDS` (`suggest.STOP` plus `PLAN_STOP`), the problem messages | new | LLR-5820.3, LLR-5821.1–.12, LLR-5823.3, LLR-5823.5, LLR-5826.5 |
-| 2 | `taskboard/plan.py` | `Step`, `PlanText`, `read_plan(text, today)` | new: the grammar over `str.splitlines()`, `models.strip_controls`, `dates.read_date_word`, `dates.refusal_notice` | LLR-5820.1–.11, LLR-5821.1–.15 |
+| 1 | `taskboard/plan.py` (new) | constants `SIZE_MAX = 260`, `WEEK_DAYS = 5`, `DEFAULT_DAYS = 3`, `TASKS_MAX = 200`, `TASK_TITLE_MAX = 200`, `SCAN_BACK = 520`, `ESTIMATE = "~"`, `EDGE_DAYS = (date.min, date.max)`, `STOP_WORDS` (`suggest.STOP` plus `PLAN_STOP`), the problem messages | new | LLR-5820.3, LLR-5820.12, LLR-5821.1–.12, LLR-5822.6, LLR-5823.3, LLR-5823.5, LLR-5826.2, LLR-5826.5 |
+| 2 | `taskboard/plan.py` | `Step`, `PlanText`, `read_plan(text, today)` | new: the grammar over `str.splitlines()`, `models.strip_controls`, `_stage_parts`, `dates.read_date_word`, `dates.refusal_notice` | LLR-5820.1–.12, LLR-5821.1–.15 |
+| 2b | `taskboard/plan.py` | `_stage_parts(line)`, `with_size(line, days)`, `with_solo(line, on)` | new (I-P1-7): the one anatomy of a stage line (indentation, marks, words, size slot) that `read_plan` and both helpers read | LLR-5820.12–.14 |
 | 3 | `taskboard/plan.py` | `words(name)` | new: `suggest.fold`, `[a-z0-9]` runs, length, digits, stop words | LLR-5823.3 |
-| 4 | `taskboard/plan.py` | `Finished`, `finished_stages(boards)` | new: over `(name, Board, Calendar)` triples through `models.project_stages`, counting with an early stop past 260 | LLR-5822.1–.5, LLR-5829.3 |
-| 5 | `taskboard/plan.py` | `Size`, `size_of(step, finished, board_name)`, `_median(days)` | new: the ladder | LLR-5823.1–.6 |
-| 6 | `taskboard/plan.py` | `busy_solo(board, project_id, today)` | new (I-P1-4) | LLR-5825.5 |
-| 7 | `taskboard/plan.py` | `Row`, `Schedule`, `schedule(steps, sizes, busy_solo, cal, today, deadline)`, `_layout(...)` | new: first day, groups, slots, limit, laid back or late, the bounded search | LLR-5824.1–.6, LLR-5825.1–.4, LLR-5826.1–.6, LLR-5829.2 |
-| 8 | `taskboard/plan.py` | `plan_records(schedule, project_id, phase)` | new (I-P1-6): stages through `models.Stage` and `models._new_id`, tasks through `models.Task` | LLR-5827.1–.4 |
+| 4 | `taskboard/plan.py` | `Finished`, `finished_stages(boards)` | new: over `(key, name, Board, Calendar)` tuples through `models.project_stages`, edge-day stages left out, counting with an early stop past 260, each record's words computed once (I-P1-8) | LLR-5822.1–.6, LLR-5829.3 |
+| 5 | `taskboard/plan.py` | `Size`, `size_of(step, finished, board_key)`, `_median(days)` | new: the ladder over the records' words, the board rung matched by key | LLR-5823.1–.6, LLR-5829.2 |
+| 6 | `taskboard/plan.py` | `busy_solo(board, project_id, today)` | new (I-P1-4): out-of-reach days left out, an overdue active stage held through TODAY | LLR-5825.5, LLR-5825.6 |
+| 7 | `taskboard/plan.py` | `Row`, `Schedule`, `schedule(steps, sizes, busy, cal, today, deadline)`, `_layout(...)`, `_window(...)`, `_latest_fit(...)` | new: first day, groups, slots, limit, laid back or late, both searches a bisection over a window of at most 520 working days | LLR-5824.1–.6, LLR-5825.1–.4, LLR-5826.1–.6, LLR-5829.2 |
+| 8 | `taskboard/plan.py` | `plan_records(schedule, project_id, phase)` | new (I-P1-6): each stage the dict `models.normalise_stage_entry` returns (as amended), ids through `models._new_id`, tasks through `models.Task` | LLR-5827.1–.4 |
 | 9 | `taskboard/models.py` | `Stage` (`models.py:1161-1170`) | append `solo: bool = False` after `closed` | LLR-5828.1 |
 | 10 | `taskboard/models.py` | `normalise_stage_entry` (`models.py:1211-1231`) | append `"solo": True` after `closed` only when the stored value `is True` | LLR-5828.2–.4 |
 | 11 | `taskboard/models.py` | `apply_project_stages` (`models.py:1296-1307`) | a payload stage with no `solo` key takes the stored stage's `solo` by id before normalising | LLR-5828.5 |
 | — | `taskboard/plan.py` | every function above | pure: imports `models`, `dates`, `suggest` only; no file, clock, environment, app | LLR-5829.1 |
 
-**Count:** 11 slice units in 2 source files (`taskboard/plan.py` new, `taskboard/models.py`),
+**Count:** 12 slice units in 2 source files (`taskboard/plan.py` new, `taskboard/models.py`),
 inside the increment's cap of 4 files; `taskboard/dates.py` is not needed (R-E1-P1-1's first day
 is `dates.first_workday_after(today − 1 day)`; an inclusive count is
-`dates.workdays_between(start − 1 day, end)`).
+`dates.workdays_between(start − 1 day, end)`, safe only because a stage with an edge day is left
+out first, LLR-5822.6, and a busy interval out of reach is never given, LLR-5825.6).
 
 No change is needed to `normalise_stages`, `project_stages`, `Project.from_dict`,
 `Board._to_dict` or `Board.load`: the `solo` key rides `normalise_stage_entry` through all of
@@ -753,9 +890,12 @@ carries is one break (LLR-5820.1, `grammar.lines`). P2 owns the keys.
 
 ## 8. Counts
 
-10 HLR (HLR-5820..HLR-5829), 66 LLR (LLR-5820.1..LLR-5829.3), 10 AT (AT-5820..AT-5829), 66 TC
-(TC-6700..TC-6765); 2 source files, 11 slice units. Every LLR has one exact negative control.
-76 requirements: under the ~80 bound, no split needed.
+10 HLR (HLR-5820..HLR-5829), 71 LLR (LLR-5820.1..LLR-5829.3, with LLR-5820.12–.14, LLR-5822.6
+and LLR-5825.6 added at E3), 10 AT (AT-5820..AT-5829), 71 TC (TC-6700..TC-6770); 2 source files,
+12 slice units. Every LLR has one exact negative control.
+81 requirements: one over the ~80 bound. Where it would split: the `models.py` group (HLR-5828,
+LLR-5828.1–.5, 6 requirements; slice rows 9–11) depends on `plan.py` only through
+`plan_records`' dicts, so it can be its own increment and leaves P1 at 75.
 
 ## Amended canon requirements
 
@@ -766,9 +906,9 @@ this file does not define them.
 |---|---|---|
 | `HLR-5701` | amended (extended) | The system shall store a project's stages under its `stages` key and a task's stage under its `stage` key, both on a field of the model and written only when there is something to write, and read them through `models.project_stages(project)` and `models.task_stage(project, task)`, both total on any stored value, with a normalised `Stage` carrying `closed` (the ISO day it was set done, `None` otherwise) and `solo` (true only for a stored JSON `true`, written only when true; HLR-5828). |
 | `LLR-5701.1` | amended (extended) | When a project with stages is saved, the system shall write its `"stages"` list of normalised stage objects (keys `id`, `name`, `start`, `end`, `state`, `closed`, in that order, then `solo` only for a stage marked solo, LLR-5828.2) under the project's `stages` key only when non-empty, writing no `"stages"` key for a project with no stages. |
-| `LLR-5701.3` | amended (extended) | … as a tuple of normalised `Stage` values (each carrying its `closed` day and its `solo` mark, LLR-5828.1) … (the rest unchanged). |
+| `LLR-5701.3` | amended (extended) | The system shall read a project's stages through `models.project_stages(project)` as a tuple of normalised `Stage` values (each carrying its `closed` day and its `solo` mark, LLR-5828.1) in stored order with duplicate ids removed (first kept), returning `()` when the project is in the readers' rejection set (`None`, `str`, `int`, `float`, `bool`, `list`, `tuple`, `dict`) or holds no readable value, and reading any other object's `stages` attribute, else a legacy `extra["stages"]` value only when the attribute is absent, never when the field is present and empty. |
 | `LLR-5701.5` | amended (extended) | If a new project entry comes from a teammate's `team.json`, then the system shall read its stages through the same loading rule (`Project.from_dict`), giving the synced project its normalised stages, `solo` included (LLR-5828.4). |
-| `LLR-5706.2` | amended (extended) | When `alt+s` saves an existing project, the system shall replace the project's stages with the draft's stages (existing ids preserved on rename, each kept id keeping its stored `solo` mark, LLR-5828.5, order as listed, each stage's `closed` stamped or cleared per LLR-5706.5), … (the rest unchanged). |
+| `LLR-5706.2` | amended (extended) | When `alt+s` saves an existing project, the system shall replace the project's stages with the draft's stages (existing ids preserved on rename, each kept id keeping its stored `solo` mark, LLR-5828.5, order as listed, each stage's `closed` stamped or cleared per LLR-5706.5), keep every other project field unchanged, and clear the stage of every task of that project whose stage id names no stage in the saved list while keeping the stage of tasks whose id is still present and of stage-less tasks `None`, saving the board and pushing no undo entry. |
 
 Checked and left unchanged: `LLR-5701.2`, `.4`, `.6`–`.9` (no stage key but `solo` changes),
 `HLR-5702` / `LLR-5702.1`–`.9` (`solo` rides the same total entry rule; a hostile `solo` is
@@ -785,7 +925,13 @@ superseded.
 - **P2 (the view)** reads `PlanText.problems` to mark lines and refuse `ctrl+s`, `Step.task_lines`
   and `PlanText.deadline_line` to place rows, `Size.rung`/`basis` for "where each `~` comes
   from", `Row.wait`/`behind` for the wait, `Schedule.fits`/`latest_start`/`short` for the plan in
-  words, and inserts `plan_records(...)` with one undo, stamping each task's `created` through its
-  insert path (I-P1-6). P2 passes `models.board_calendar(board)` per readable board to
-  `finished_stages` and the open board's calendar to `schedule`.
+  words; its `alt+<n>`, `alt+0` and `alt+s` call `with_size`/`with_solo` and keep no grammar of
+  their own (I-P1-7). P2 passes `(registry id or path, name, Board, models.board_calendar(board))`
+  per readable board to `finished_stages` once when the Plan opens (and again when a board
+  changes on disk), the open board's key to `size_of`, `busy_solo(...)` and the open board's
+  calendar to `schedule`.
+- **P3 (keep)** appends `plan_records(...)`'s stage dicts to the project's stages and inserts its
+  tasks with one undo, stamping each task's `created` through its insert path (I-P1-6); it reads
+  `PlanText.deadline` for R-OWN-8-2. The items P2 and P3 must change are listed in
+  `e3-corrections.md` § For P2/P3.
 - **P0** is independent of P1.

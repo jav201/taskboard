@@ -76,3 +76,13 @@ by one group alone.
 | models.py | — | `Stage.solo` | — |
 | views.py | — | — | shared gantt bar drawing reused by the Plan |
 | README.md | the `y` key | — | `p` and `Q` |
+
+## Amended at E3 (`00-e3-rulings.md`, P0's `e3-corrections.md`)
+
+- **I-P0-3 (amended):** the Plan screen yields `Ribbon` + P0's `StatusRow`, which holds
+  `#statusline` + `Counter#counter`. On the Plan the `y` key is typed text, so the counter there
+  drops the `y notices` hint. The toast seat on the Plan is its `Ribbon`'s clock row.
+- **I-P1-7 (new, owned by P1):** `with_size(line, days | None) -> str` and
+  `with_solo(line, on: bool) -> str`. P2's alt chords call them (R-E3-B8-5).
+- **P0's size:** 81 requirements, one past the bound. There is no split: the ruling is accepted,
+  and the P0a/P0b boundary in `incP0/e1-notes.md` stays available.

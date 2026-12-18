@@ -1,0 +1,6 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I .dev-flow/2026-12-18-batch-01/incP0/examples/compute_examples.py
+wrote .dev-flow/2026-12-18-batch-01/incP0/examples/examples.json: 92581 bytes
+d5685f97b470a554548fed1e671cf4dd995b232a08be8b9a5ca326b7141732e8  .dev-flow/2026-12-18-batch-01/incP0/examples/examples.json
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I .dev-flow/2026-12-18-batch-01/incP0/examples/compute_examples.py
+wrote .dev-flow/2026-12-18-batch-01/incP0/examples/examples.json: 92581 bytes
+d5685f97b470a554548fed1e671cf4dd995b232a08be8b9a5ca326b7141732e8  .dev-flow/2026-12-18-batch-01/incP0/examples/examples.json

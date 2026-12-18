@@ -4,16 +4,23 @@ Mirrors the rules this increment requires (the shipped tree has no `taskboard/pl
 stage loader drops a stored `solo` key):
 
 * `read_plan(text, today)`: the line grammar — stage lines with an optional size word (`3`,
-  `3d`, `2w`), the leading marks `!` (solo) and `|` (alongside), `- task` lines, the `by <day>`
-  deadline read through the shipped `dates.read_date_word`, blank lines; every refusal as a
-  `(line_no, message)` problem, the stage notices taken from the shipped project form
-  (`modals.STAGE_NO_NAME`, `modals.STAGE_NAME_TOO_LONG`, `modals.STAGES_TOO_MANY`) and the
-  deadline refusal built by the shipped `dates.refusal_notice`;
+  `3d`, `2w`) or the estimate mark `~` (R-OWN-8-1), the leading marks `!` (solo) and `|`
+  (alongside), `- task` lines, the `by <day>` deadline read through the shipped
+  `dates.read_date_word`, blank lines; every refusal as a `(line_no, message)` problem, the
+  stage notices taken from the shipped project form (`modals.STAGE_NO_NAME`,
+  `modals.STAGE_NAME_TOO_LONG`, `modals.STAGES_TOO_MANY`) and the deadline refusal built by the
+  shipped `dates.refusal_notice`;
+* the line helpers `with_size(line, days | None)` and `with_solo(line, on)` (I-P1-7,
+  R-E3-B8-5), over the same anatomy of a stage line `read_plan` uses;
 * the words of a name and the sizing ladder (typed, similar, board, default) with the median
   rule, over the finished stages of the round's three boards (their real working days, start
-  through the closed day, on each board's calendar);
+  through the closed day, on each board's calendar; each record keyed by its board and carrying
+  its words, computed once: the index R-E3-B8-6 builds when the Plan opens);
 * `busy_solo`, `schedule` (sequence, alongside, solo slots, the deadline laid back or planned
-  from today with `short` and the day it should have started) and `plan_records`;
+  from today with `short` and the day it should have started, both searches a bisection over at
+  most 520 working days, R-E3-B8-6) and `plan_records` (stored stage dicts, I-P1-6);
+* hostile stored dates (R-E3-B8-7): a stage with a day at the edge of the date range is not
+  learned from, and a solo stage with a day more than 20 years from TODAY holds no slot;
 * `Stage.solo`: the stored shape, the hostile values, the project form's save keeping it.
 
 TODAY is the frozen Friday 2026-12-18. Run from the worktree root with the project interpreter:
@@ -56,16 +63,20 @@ WEEK_DAYS = 5                                  # `2w` = 10
 DEFAULT_DAYS = 3
 TASKS_MAX = 200
 TASK_TITLE_MAX = 200
-SCAN_BACK = 520                                # working days searched for "should have started"
+SCAN_BACK = 520                                # working days each search covers (R-E3-B8-6)
 WORD_MIN = 2
+ESTIMATE = "~"                                 # the trailing estimate mark (R-OWN-8-1)
+LIMIT_DAYS = dates.LIMIT_DAYS                  # 7,320 days: a solo slot's reach (R-E3-B8-7)
+EDGE_DAYS = (date.min, date.max)               # the edge of the date range (LLR-5729.4)
 PLAN_STOP = ("al", "con", "lo", "sin", "unas", "unos")     # added to the shipped suggest.STOP
 STOP_WORDS = tuple(sorted(set(suggest.STOP) | set(PLAN_STOP)))
 
 NO_NAME = modals.STAGE_NO_NAME
 NAME_LONG = modals.STAGE_NAME_TOO_LONG
 STAGES_MANY = modals.STAGES_TOO_MANY
-NOT_SIZE = "Not a size — use 3, 3d or 2w; a name that ends in a number needs a size after it."
-SIZE_RANGE = f"A size takes 1 to {SIZE_MAX} working days."
+KEEP_NUMBER = "to keep a number in the name, end the line with ~ or a size."
+NOT_SIZE = f"Not a size — use 3, 3d or 2w; {KEEP_NUMBER}"
+SIZE_RANGE = f"A size takes 1 to {SIZE_MAX} working days; {KEEP_NUMBER}"
 BAR_FIRST = '"|" runs alongside the stage above, and there is none.'
 TASK_FIRST = "A task needs a stage above it."
 TASK_LONG = f"A task title takes at most {TASK_TITLE_MAX} characters."
@@ -73,7 +84,7 @@ TASKS_MANY = f"Too many tasks — a plan adds at most {TASKS_MAX}."
 DEADLINE_TWICE = "The deadline is already set on line {line}."
 
 SIZE_RE = re.compile(r"([0-9]{1,4})([dDwW]?)")
-SIZE_LIKE_RE = re.compile(r"[+-]?[0-9]")
+SIZE_LIKE_RE = re.compile(r"[+\-~]?[0-9]")     # a size attempt: `~5` too (E3-P1-1)
 ID_RE = re.compile(r"^[0-9a-f]{8}$")
 
 
@@ -166,6 +177,72 @@ class Step:
     task_lines: tuple
 
 
+def _kind(body):
+    """A cleaned, trimmed line's kind: blank, task, deadline or stage."""
+    if not body:
+        return "blank"
+    if body.startswith("-"):
+        return "task"
+    if body.split()[0].casefold() == "by":
+        return "deadline"
+    return "stage"
+
+
+def _stage_parts(c):
+    """The one anatomy of a cleaned stage line (read_plan and the line helpers share it): its
+    indentation, the end of its marks (the leading run of `!`, `|` and whitespace), solo,
+    alongside, every word after the marks (`tokens`), and the size slot — the last word when it
+    is a size word or exactly `~` — with `words` the tokens less the slot."""
+    n, i = len(c), 0
+    while i < n and c[i].isspace():
+        i += 1
+    j, solo, alongside = i, False, False
+    while j < n and (c[j] in "!|" or c[j].isspace()):
+        solo = solo or c[j] == "!"
+        alongside = alongside or c[j] == "|"
+        j += 1
+    tokens = c[j:].split()
+    slot = None
+    if tokens and (tokens[-1] == ESTIMATE or SIZE_RE.fullmatch(tokens[-1])):
+        slot = tokens[-1]
+    return SimpleNamespace(indent=c[:i], marks_end=j, solo=solo, alongside=alongside,
+                           tokens=tokens, slot=slot,
+                           words=tokens[:-1] if slot is not None else tokens)
+
+
+def with_size(line, days):
+    """I-P1-7: the line with its size slot replaced by `days` (1..SIZE_MAX), or, for None,
+    removed — writing ` ~` when the line would otherwise end in a number, a size attempt or `~`
+    (R-OWN-8-1). A line that is not a stage line comes back unchanged."""
+    assert days is None or (isinstance(days, int) and 1 <= days <= SIZE_MAX)
+    c = models.strip_controls(line)
+    if _kind(c.strip()) != "stage":
+        return line
+    t = c.rstrip()
+    slot = _stage_parts(t).slot
+    if slot is not None:
+        t = t[:len(t) - len(slot)].rstrip()
+    if days is None:
+        left = _stage_parts(t).tokens
+        if left and (left[-1] == ESTIMATE or SIZE_LIKE_RE.match(left[-1])):
+            return f"{t} {ESTIMATE}"
+        return t
+    return f"{t} {days}" if t else str(days)
+
+
+def with_solo(line, on):
+    """I-P1-7: the line with its solo mark set to `on`: unchanged when it already is, else its
+    indentation, `| ` when its marks hold `|`, `! ` when `on`, then the line after its marks.
+    A line that is not a stage line comes back unchanged."""
+    c = models.strip_controls(line)
+    if _kind(c.strip()) != "stage":
+        return line
+    p = _stage_parts(c)
+    if p.solo == bool(on):
+        return line
+    return p.indent + ("| " if p.alongside else "") + ("! " if on else "") + c[p.marks_end:]
+
+
 def read_plan(text, today):
     steps, problems = [], []
     deadline = deadline_line = None
@@ -209,23 +286,18 @@ def read_plan(text, today):
                 continue
             deadline, deadline_line = found, line_no
             continue
-        i, solo, alongside = 0, False, False
-        while i < len(body) and (body[i] in "!|" or body[i].isspace()):
-            solo = solo or body[i] == "!"
-            alongside = alongside or body[i] == "|"
-            i += 1
-        toks = body[i:].split()
+        parts = _stage_parts(body)
+        solo, alongside, toks = parts.solo, parts.alongside, parts.words
         size = None
         problem = None
-        if toks:
-            m = SIZE_RE.fullmatch(toks[-1])
-            if m:
-                n = int(m[1]) * (WEEK_DAYS if m[2].lower() == "w" else 1)
-                if not 1 <= n <= SIZE_MAX:
-                    problem = SIZE_RANGE
-                size, toks = n, toks[:-1]
-            elif SIZE_LIKE_RE.match(toks[-1]):
-                problem = NOT_SIZE
+        if parts.slot is not None and parts.slot != ESTIMATE:
+            m = SIZE_RE.fullmatch(parts.slot)
+            n = int(m[1]) * (WEEK_DAYS if m[2].lower() == "w" else 1)
+            if not 1 <= n <= SIZE_MAX:
+                problem = SIZE_RANGE
+            size = n
+        elif parts.slot is None and toks and SIZE_LIKE_RE.match(toks[-1]):
+            problem = NOT_SIZE
         name = " ".join(toks)
         if problem is None and not name:
             problem = NO_NAME
@@ -271,8 +343,10 @@ def words(name):
 class Finished:
     project: str
     stage: str
-    board: str
+    board: str                 # the board's name, painted
     days: int
+    board_key: str             # the registry id (or the path of an unlisted board), matched (E3-P1-6)
+    words: frozenset           # the stage name's words, computed once (R-E3-B8-6)
 
 
 def real_days(start, closed, cal):
@@ -289,7 +363,7 @@ def real_days(start, closed, cal):
 
 def finished_stages(boards):
     out = []
-    for board_name, board, cal in boards:
+    for board_key, board_name, board, cal in boards:
         for p in board.projects:
             for st in project_stages_solo(p):
                 if st.state != "done":
@@ -297,10 +371,13 @@ def finished_stages(boards):
                 s, c = models.parse_iso(st.start), models.parse_iso(st.closed)
                 if s is None or c is None or c < s:
                     continue
+                if {s, c, models.parse_iso(st.end)} & set(EDGE_DAYS):
+                    continue                     # R-E3-B8-7: not learned from
                 n = real_days(s, c, cal)
                 if n > SIZE_MAX:
                     continue
-                out.append(Finished(p.name, st.name, board_name, n))
+                out.append(Finished(p.name, st.name, board_name, n, board_key,
+                                    frozenset(words(st.name))))
     return out
 
 
@@ -318,22 +395,30 @@ class Size:
     basis: tuple
 
 
-def size_of(step, finished, board_name):
+def size_of(step, finished, board_key):
     if step.size is not None:
         return Size(step.size, False, "typed", ())
     ws = words(step.name)
-    similar = tuple(f for f in finished if ws & words(f.stage)) if ws else ()
+    similar = tuple(f for f in finished if ws & f.words) if ws else ()
     if similar:
         return Size(median([f.days for f in similar]), True, "similar", similar)
-    own = tuple(f for f in finished if f.board == board_name)
+    own = tuple(f for f in finished if f.board_key == board_key)
     if own:
         return Size(median([f.days for f in own]), True, "board", own)
     return Size(DEFAULT_DAYS, True, "default", ())
 
 
+def fin_json(f):
+    return [f.project, f.stage, f.board, f.days, f.board_key]
+
+
 def size_json(z):
     return {"days": z.days, "estimated": z.estimated, "rung": z.rung,
-            "basis": [[f.project, f.stage, f.board, f.days] for f in z.basis]}
+            "basis": [fin_json(f) for f in z.basis]}
+
+
+def in_reach(d, today):
+    return abs((d - today).days) <= LIMIT_DAYS
 
 
 def busy_solo(board, project_id, today):
@@ -345,8 +430,14 @@ def busy_solo(board, project_id, today):
             if not st.solo or st.state == "done":
                 continue
             s, e = models.parse_iso(st.start), models.parse_iso(st.end)
-            if s is None or e is None or e < today:
+            if s is None or e is None:
                 continue
+            if not (in_reach(s, today) and in_reach(e, today)):
+                continue                         # R-E3-B8-7: holds no slot
+            if e < today:
+                if st.state != "active":
+                    continue
+                e = today                        # E3-P1-11: an overdue active stage holds today
             out.append((s, e, f"{p.name} · {st.name}"))
     return out
 
@@ -397,7 +488,37 @@ def _layout(steps, sizes, blocks, cal, first, solo_rule=True):
     return rows
 
 
-def schedule(steps, sizes, busy, cal, today, deadline, first_override=None):
+def _window(hi, floor, cal):
+    """The search window (R-E3-B8-6): at most SCAN_BACK working days from `hi` down, none
+    before `floor` (None: no floor), in ascending order. `hi` is a working day."""
+    out, d = [], hi
+    while len(out) < SCAN_BACK and (floor is None or d >= floor):
+        if cal.is_workday(d):
+            out.append(d)
+        d -= ONE
+    return out[::-1]
+
+
+def _scan(fits, cand):
+    """The reference the bisection is checked against (not the engine): the latest candidate
+    that fits, scanning down the whole window, or None."""
+    return next((c for c in reversed(cand) if fits(c)), None)
+
+
+def _latest_fit(fits, cand):
+    """The latest candidate whose layout ends on or before the limit, given that the first
+    candidate's does and the last's does not: a bisection (R-E3-B8-6)."""
+    a, b = 0, len(cand) - 1
+    while b - a > 1:
+        m = (a + b) // 2
+        if fits(cand[m]):
+            a = m
+        else:
+            b = m
+    return cand[a]
+
+
+def schedule(steps, sizes, busy, cal, today, deadline, first_override=None, linear=False):
     none = SimpleNamespace(rows=(), fits=None, latest_start=None, short=0, limit=None,
                            earliest=None, tries=0)
     if not steps:
@@ -413,28 +534,41 @@ def schedule(steps, sizes, busy, cal, today, deadline, first_override=None):
     total = wd_inclusive(earliest, max(r.end for r in bare), cal)
     l0 = dates.add_workdays(limit, -(total - 1), cal)
     finish = max(r.end for r in rows)
-    tries = 0
+    tries = [0]
+
+    def fits(s):
+        tries[0] += 1
+        return max(r.end for r in _layout(steps, sizes, blocks, cal, s)) <= limit
+
     if finish <= limit:
-        s = l0
-        while True:
-            tries += 1
-            laid = _layout(steps, sizes, blocks, cal, s)
-            if max(r.end for r in laid) <= limit:
-                return SimpleNamespace(rows=tuple(laid), fits=True, latest_start=s, short=0,
-                                       limit=limit, earliest=earliest, tries=tries, l0=l0)
-            s = dates.add_workdays(s, -1, cal)
-    short = dates.workdays_between(limit, finish, cal)
-    s = min(l0, dates.add_workdays(earliest, -1, cal))
-    found = None
-    for _ in range(SCAN_BACK):
-        tries += 1
+        # fits: the latest start in the window from l0 down (never below the first day);
+        # when none in the window fits, the first day (which does)
+        cand = _window(l0, earliest, cal)
+        if linear:
+            s = _scan(fits, cand) or earliest
+        elif fits(cand[-1]):
+            s = cand[-1]
+        elif cand[0] != earliest and not fits(cand[0]):
+            s = earliest
+        else:
+            s = _latest_fit(fits, cand)
         laid = _layout(steps, sizes, blocks, cal, s)
-        if max(r.end for r in laid) <= limit:
-            found = s
-            break
-        s = dates.add_workdays(s, -1, cal)
+        return SimpleNamespace(rows=tuple(laid), fits=True, latest_start=s, short=0,
+                               limit=limit, earliest=earliest, tries=tries[0], l0=l0,
+                               window=(cand[0], cand[-1], len(cand)))
+    short = dates.workdays_between(limit, finish, cal)
+    cand = _window(min(l0, dates.add_workdays(earliest, -1, cal)), None, cal)
+    if linear:
+        found = _scan(fits, cand)
+    elif fits(cand[-1]):
+        found = cand[-1]
+    elif not fits(cand[0]):
+        found = None
+    else:
+        found = _latest_fit(fits, cand)
     return SimpleNamespace(rows=tuple(rows), fits=False, latest_start=found, short=short,
-                           limit=limit, earliest=earliest, tries=tries, l0=l0)
+                           limit=limit, earliest=earliest, tries=tries[0], l0=l0,
+                           window=(cand[0], cand[-1], len(cand)))
 
 
 def sched_json(sc):
@@ -448,14 +582,17 @@ def sched_json(sc):
 
 
 def plan_records(sc, project_id, phase):
+    """I-P1-6: each stage as the stored dict the amended loader returns (keys `id`, `name`,
+    `start`, `end`, `state`, `closed`, then `"solo": true` only for a solo stage)."""
     stages, tasks, used = [], [], set()
     for r in sc.rows:
         sid = models._new_id()
         while sid in used:
             sid = models._new_id()
         used.add(sid)
-        stages.append(StageP1(sid, r.step.name, iso(r.start), iso(r.end), "planned", None,
-                              r.step.solo))
+        stages.append(normalise_stage_entry_solo(
+            {"id": sid, "name": r.step.name, "start": iso(r.start), "end": iso(r.end),
+             "state": "planned", "closed": None, "solo": r.step.solo}))
         for title in r.step.tasks:
             tasks.append(models.Task(title=title, project_id=project_id, phase=phase,
                                      start_date=iso(r.start), due_date=iso(r.end), stage=sid))
@@ -525,7 +662,8 @@ def board_of(name):
     return SimpleNamespace(projects=BOARDS[name])
 
 
-ROUND = [(name, board_of(name), CAL) for name in BOARDS]
+KEYS = {"Desarrollo": "desarrollo", "Comercial": "comercial", "Operación": "operacion"}
+ROUND = [(KEYS[name], name, board_of(name), CAL) for name in BOARDS]
 FINISHED = finished_stages(ROUND)
 
 OWNER_TEXT = ("Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n"
@@ -535,7 +673,7 @@ OWNER_TEXT = ("Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nD
 def run(text, board="Desarrollo", pid="p-globex", today=TODAY, busy=None, cal=CAL,
         first_override=None):
     p = read_plan(text, today)
-    sizes = [size_of(s, FINISHED, board) for s in p.steps]
+    sizes = [size_of(s, FINISHED, KEYS[board]) for s in p.steps]
     if busy is None:
         busy = busy_solo(board_of(board), pid, today)
     sc = schedule(p.steps, sizes, busy, cal, today, p.deadline, first_override)
@@ -587,6 +725,10 @@ g["sizes"] = [one(x) for x in (
     "Lanzamiento 2", "Sprint 1 5", "Fase 2", "Diseño", "Release v2", "Fase dos", "QA ３",
     "QA 3 d", "QA 0", "QA 0d", "QA 0w", "QA 261", "QA 53w", "QA 9999w", "QA 12345",
     "QA 99999999999999999999", "QA -3", "QA +3", "QA 3.5", "QA 3x", "Fase 2b")]
+# R-OWN-8-1, the trailing estimate mark `~` (E3-P1-1)
+g["estimate"] = [one(x) for x in (
+    "Fase 2 ~", "Fase 2 5d", "Lanzamiento 2027 ~", "! Fase 2 ~", "QA ~", "Sprint 1 ~",
+    "~", "! ~", "QA ~5", "Fase 2~", "Lanzamiento 2027")]
 g["marks"] = [one(x, "Diseño\n") for x in (
     "! QA", "!QA", "| ! QA", "!| QA", "!! QA", "QA !", "  !   QA  3 ", "| Integración con SAP",
     "|QA", "||  QA")]
@@ -602,6 +744,51 @@ dup_text = "QA\nQA\n- x\n- x"
 g["duplicates"] = {"text": dup_text, "plan": plan_json(read_plan(dup_text, TODAY))}
 markup_text = "[bold]Diseño[/bold] Ñandú\n- [link=https://x.test]Sitio[/link] çà\n! ÁRBOL de pruebas 2"
 g["markup_accents"] = {"text": markup_text, "plan": plan_json(read_plan(markup_text, TODAY))}
+
+# --- the line helpers (I-P1-7, R-E3-B8-5) ----------------------------------------------
+def reads(line):
+    """What read_plan makes of the line below a stage line `Diseño` (so `|` has a stage
+    above): its kind and, for a stage line, the step or the problem."""
+    kind = _kind(models.strip_controls(line).strip())
+    return {"kind": kind, **({k: v for k, v in one(line, "Diseño\n").items() if k != "line"}
+                             if kind == "stage" else {})}
+
+
+lh = o["line_helpers"] = {}
+lh["with_size"] = [{"line": a, "days": n, "result": with_size(a, n),
+                    "unchanged": with_size(a, n) == a, "reads": reads(with_size(a, n))}
+                   for a, n in (
+    ("Capacitación", 5), ("Desarrollo 3w", 3), ("QA 2W", 3), ("Fase 2 ~", 5),
+    ("Fase 2 5d", 4), ("  | QA  ", 4), ("QA 0", 2),
+    ("Lanzamiento 2", None), ("Fase 2 5d", None), ("Fase 2 ~", None), ("Fase 2", None),
+    ("! Fase 2 5d", None), ("Sprint 1 5", None), ("Fase 2b", None), ("Capacitación", None),
+    ("Lanzamiento 2027", None),
+    ("  - Mockups", 5), ("by mar 26", 5), ("", 5), ("   ", None))]
+lh["with_solo"] = [{"line": a, "on": on, "result": with_solo(a, on),
+                    "unchanged": with_solo(a, on) == a, "reads": reads(with_solo(a, on))}
+                   for a, on in (
+    ("QA", True), ("| Integración con SAP", True), ("  Diseño 3", True), ("QA !", True),
+    ("! QA", False), ("!! QA", False), ("!| QA", False), ("|! QA", False),
+    ("  !   QA  3 ", False), ("! QA", True), ("QA", False),
+    ("  - Mockups", True), ("by fri", True), ("", True))]
+# one grammar: over every stage line of the grammar examples that reads a step, the helpers
+# keep its name and marks and change only what they are asked to (counts, not hand-typed)
+pool = [r["line"] for r in g["sizes"] + g["estimate"] + g["marks"]
+        if one(r["line"], "Diseño\n")["name"] is not None]
+rt = {"lines": len(pool), "size_none_same_name": 0, "size_5_same_name": 0,
+      "solo_flip_same_rest": 0, "solo_same_unchanged": 0}
+for a in pool:
+    r0 = one(a, "Diseño\n")
+    rn, r5 = one(with_size(a, None), "Diseño\n"), one(with_size(a, 5), "Diseño\n")
+    rt["size_none_same_name"] += (rn["name"], rn["size"], rn["solo"], rn["alongside"]) == (
+        r0["name"], None, r0["solo"], r0["alongside"])
+    rt["size_5_same_name"] += (r5["name"], r5["size"], r5["solo"], r5["alongside"]) == (
+        r0["name"], 5, r0["solo"], r0["alongside"])
+    rf = one(with_solo(a, not r0["solo"]), "Diseño\n")
+    rt["solo_flip_same_rest"] += (rf["name"], rf["size"], rf["solo"], rf["alongside"]) == (
+        r0["name"], r0["size"], not r0["solo"], r0["alongside"])
+    rt["solo_same_unchanged"] += with_solo(a, r0["solo"]) == a
+lh["round_trip"] = rt
 
 # --- problems ----------------------------------------------------------------------
 pb = o["problems"] = {}
@@ -662,7 +849,8 @@ o["words"] = [{"name": n, "words": sorted(words(n))} for n in (
     "Diseño de la API", "Integración con SAP", "Integración con ERP", "QA 2", "Fase 2026",
     "DISEÑO", "Diseno", "Сборка модуля", "De la", "A y B", "Pruebas sin usuarios", "e-mail",
     "Pruebas con usuarios", "Diseño", "Capacitación", "Mudanza_de_oficina")]
-o["finished"] = {"round": [[f.project, f.stage, f.board, f.days] for f in FINISHED]}
+o["finished"] = {"round": [fin_json(f) for f in FINISHED],
+                 "round_words": [sorted(f.words) for f in FINISHED]}
 EDGE = SimpleNamespace(projects=[
     project("e1", "Bordes", [
         {"id": "w1", "name": "Fin de semana", "start": "2026-12-05", "end": "2026-12-06",
@@ -682,15 +870,27 @@ EDGE = SimpleNamespace(projects=[
         {"id": "w8", "name": "Un año y un día", "start": "2026-01-05", "state": "done",
          "closed": dates.add_workdays(date(2026, 1, 5), SIZE_MAX, CAL).isoformat()},
         {"id": "w9", "name": "Fecha mala", "start": "2026-1-5", "state": "done",
-         "closed": "2026-12-01"}]),
+         "closed": "2026-12-01"},
+        # R-E3-B8-7 / LLR-5729.4: a day at the edge of the date range
+        {"id": "w10", "name": "Borde inicio", "start": "0001-01-01", "end": "0001-01-05",
+         "state": "done", "closed": "0001-01-05"},
+        {"id": "w11", "name": "Borde fin", "start": "9999-12-20", "end": "9999-12-31",
+         "state": "done", "closed": "9999-12-31"},
+        {"id": "w12", "name": "Fin al borde", "start": "2026-12-01", "end": "9999-12-31",
+         "state": "done", "closed": "2026-12-04"},
+        {"id": "w13", "name": "Casi borde inicio", "start": "0001-01-02", "end": "0001-01-05",
+         "state": "done", "closed": "0001-01-05"},
+        {"id": "w14", "name": "Casi borde fin", "start": "9999-12-27", "end": "9999-12-30",
+         "state": "done", "closed": "9999-12-30"}]),
     project("e2", "Archivado", [
         {"id": "x1", "name": "Archivada", "start": "2026-11-02", "end": "2026-11-06",
          "state": "done", "closed": "2026-11-06"}], archived=True),
     project("e3", "Hostil", "no es una lista")])
-o["finished"]["edge"] = [[f.project, f.stage, f.board, f.days]
-                         for f in finished_stages([("Bordes", EDGE, CAL)])]
+o["finished"]["edge"] = [fin_json(f) for f in finished_stages([("bordes", "Bordes", EDGE, CAL)])]
 o["finished"]["edge_input"] = [[s["id"], s["name"], s.get("start"), s.get("closed"), s["state"]]
                                for s in EDGE.projects[0].stages]
+o["finished"]["edge_dates_input"] = [[s["id"], s["name"], s.get("start"), s.get("end"),
+                                     s.get("closed")] for s in EDGE.projects[0].stages[9:]]
 o["finished"]["edge_closed_260"] = EDGE.projects[0].stages[6]["closed"]
 o["finished"]["edge_closed_261"] = EDGE.projects[0].stages[7]["closed"]
 US = board_cal(("MX", "US"))
@@ -699,16 +899,16 @@ o["finished"]["calendar_per_board"] = {
     "mx_days": real_days(date(2027, 1, 11), date(2027, 1, 22), CAL),
     "mx_us_days": real_days(date(2027, 1, 11), date(2027, 1, 22), US),
     "boards": [[f.board, f.days] for f in finished_stages([
-        ("Solo MX", SimpleNamespace(projects=[project("m", "M", [
+        ("solo-mx", "Solo MX", SimpleNamespace(projects=[project("m", "M", [
             {"id": "m1", "name": "Pruebas", "start": "2027-01-11", "state": "done",
              "closed": "2027-01-22"}])]), CAL),
-        ("MX y US", SimpleNamespace(projects=[project("u", "U", [
+        ("mx-y-us", "MX y US", SimpleNamespace(projects=[project("u", "U", [
             {"id": "u1", "name": "Pruebas", "start": "2027-01-11", "state": "done",
              "closed": "2027-01-22"}])]), US)])]}
 
 lad = o["ladder"] = {}
 owner_plan = read_plan(OWNER_TEXT, TODAY)
-lad["owner"] = [{"name": s.name, **size_json(size_of(s, FINISHED, "Desarrollo"))}
+lad["owner"] = [{"name": s.name, **size_json(size_of(s, FINISHED, "desarrollo"))}
                 for s in owner_plan.steps]
 for key, name, board in (("board_rung", "Pruebas con usuarios", "Desarrollo"),
                          ("default_rung", "Cotizar mudanza", "Operación"),
@@ -716,9 +916,21 @@ for key, name, board in (("board_rung", "Pruebas con usuarios", "Desarrollo"),
                          ("accent_case", "DISENO", "Comercial"),
                          ("other_board_similar", "Estrategia digital", "Operación")):
     st = Step(name, 1, None, False, False, (), ())
-    lad[key] = {"name": name, "board": board, **size_json(size_of(st, FINISHED, board))}
+    lad[key] = {"name": name, "board": board, "board_key": KEYS[board],
+                **size_json(size_of(st, FINISHED, KEYS[board]))}
 lad["typed"] = {"name": "Desarrollo", **size_json(size_of(
-    Step("Desarrollo", 1, 15, False, False, (), ()), FINISHED, "Desarrollo"))}
+    Step("Desarrollo", 1, 15, False, False, (), ()), FINISHED, "desarrollo"))}
+DEV2 = SimpleNamespace(projects=[project("d2", "Intranet", [
+    {"id": "n1", "name": "Arranque", "start": "2026-11-03", "end": "2026-11-06", "state": "done",
+     "closed": "2026-11-06"},
+    {"id": "n2", "name": "Cierre", "start": "2026-11-09", "end": "2026-11-13", "state": "done",
+     "closed": "2026-11-13"}])])
+FIN2 = FINISHED + finished_stages([("desarrollo-2", "Desarrollo", DEV2, CAL)])
+st = Step("Pruebas con usuarios", 1, None, False, False, (), ())
+lad["same_name_boards"] = {
+    "name": st.name, "boards": [["desarrollo", "Desarrollo"], ["desarrollo-2", "Desarrollo"]],
+    "board_key": "desarrollo-2", **size_json(size_of(st, FIN2, "desarrollo-2")),
+    "by_name_median": median([f.days for f in FIN2 if f.board == "Desarrollo"])}
 o["median"] = [{"days": xs, "median": median(xs)} for xs in (
     [1], [10, 11], [10, 11, 13], [2, 3], [3, 2, 10, 1], [4, 4], [11, 10, 13])]
 
@@ -734,11 +946,40 @@ BUSY_EDGE = SimpleNamespace(projects=[
         stage("y4", "Solo sin fin", "12-21", None, "planned", solo=True),
         stage("y5", "No solo", "12-21", "12-23", "planned"),
         dict(stage("y6", "Solo texto", "12-21", "12-23", "planned"), solo="true"),
-        stage("y7", "Solo hoy", "12-14", "12-18", "active", solo=True)]),
+        stage("y7", "Solo hoy", "12-14", "12-18", "active", solo=True),
+        stage("y8", "Solo atrasado", "12-07", "12-11", "planned", solo=True),
+        {"id": "y9", "name": "Solo lejano", "start": "2026-12-21", "state": "planned",
+         "end": (TODAY + timedelta(days=LIMIT_DAYS + 1)).isoformat(), "solo": True},
+        {"id": "y10", "name": "Solo al límite", "start": "2026-12-21", "state": "planned",
+         "end": (TODAY + timedelta(days=LIMIT_DAYS)).isoformat(), "solo": True},
+        {"id": "y11", "name": "Solo borde fin", "start": "2026-12-21", "state": "planned",
+         "end": "9999-12-31", "solo": True},
+        {"id": "y12", "name": "Solo borde inicio", "start": "0001-01-01", "state": "active",
+         "end": "2026-12-23", "solo": True}]),
     project("b2", "Archivado", [stage("v1", "Solo archivado", "12-21", "12-23", "planned",
                                       solo=True)], archived=True)])
 o["busy_solo"]["edge"] = [[iso(s), iso(e), lab] for s, e, lab in
                           busy_solo(BUSY_EDGE, "plan", TODAY)]
+o["busy_solo"]["reach"] = {"limit_days": LIMIT_DAYS,
+                           "earliest": iso(TODAY - timedelta(days=LIMIT_DAYS)),
+                           "latest": iso(TODAY + timedelta(days=LIMIT_DAYS))}
+# a board holding only the edge-date solo stages: no slot, and the plan lays from today
+EDGE_ONLY = SimpleNamespace(projects=[project("b1", "Abierto", [
+    s for s in BUSY_EDGE.projects[1].stages if s["id"] in ("y11", "y12")])])
+_busy_edge_only = busy_solo(EDGE_ONLY, "plan", TODAY)
+_p = read_plan("! QA 2", TODAY)
+o["busy_solo"]["edge_only"] = {
+    "busy": [[iso(s), iso(e), lab] for s, e, lab in _busy_edge_only],
+    **sched_json(schedule(_p.steps, [size_of(x, [], "x") for x in _p.steps],
+                          _busy_edge_only, CAL, TODAY, None))}
+# E3-P1-11: an active solo stage past its end holds the slot through TODAY
+OVERDUE = SimpleNamespace(projects=[project("b1", "Abierto", [
+    stage("y3", "Solo vencido", "12-14", "12-16", "active", solo=True)])])
+_busy_overdue = busy_solo(OVERDUE, "plan", TODAY)
+o["busy_solo"]["overdue_active"] = {
+    "busy": [[iso(s), iso(e), lab] for s, e, lab in _busy_overdue],
+    **sched_json(schedule(_p.steps, [size_of(x, [], "x") for x in _p.steps],
+                          _busy_overdue, CAL, TODAY, None))}
 
 # --- schedule ---------------------------------------------------------------------------
 sc = o["schedule"] = {}
@@ -801,31 +1042,33 @@ dl["no_clear"] = sched_case("! QA 2\nby 2027-01-15", busy=[
 dl["fits_wait"] = sched_case("A 2\n! QA 2\nby 2027-01-08", busy=[
     (date(2027, 1, 4), date(2027, 1, 5), "Otro · QA")])
 
-# --- plan_records ---------------------------------------------------------------------------
+# --- plan_records (I-P1-6: stored stage dicts, E3-P1-2) -------------------------------------
 stages_r, tasks_r = plan_records(s_mar, "p-globex", "Backlog")
-assert all(ID_RE.match(s.id) for s in stages_r) and len({s.id for s in stages_r}) == len(stages_r)
+ids_r = [s["id"] for s in stages_r]
+assert all(ID_RE.match(i) for i in ids_r) and len(set(ids_r)) == len(ids_r)
 o["records"] = {
     "project_id": "p-globex", "phase": "Backlog", "id_pattern": ID_RE.pattern,
-    "stages": [{k: v for k, v in dataclasses.asdict(s).items() if k != "id"} for s in stages_r],
+    "stages": [{k: v for k, v in s.items() if k != "id"} for s in stages_r],
+    "stage_keys": [list(s) for s in stages_r],
     "tasks": [{"title": t.title, "project_id": t.project_id, "phase": t.phase,
                "start_date": t.start_date, "due_date": t.due_date,
-               "stage_index": [s.id for s in stages_r].index(t.stage),
+               "stage_index": ids_r.index(t.stage),
                "priority": t.priority, "milestone": t.milestone, "created": t.created}
               for t in tasks_r],
-    "loader_unchanged": all(
-        normalise_stage_entry_solo({k: v for k, v in dataclasses.asdict(s).items()
-                                    if k != "solo" or v}) ==
-        {k: v for k, v in dataclasses.asdict(s).items() if k != "solo" or v}
-        for s in stages_r),
+    # read back by the stage loader as amended by LLR-5828.2: each record is its own result
+    "loader_unchanged": all(normalise_stage_entry_solo(s) == s for s in stages_r),
+    # the same records under the shipped loader (the baseline): the solo QA loses its key
+    "shipped_loader_unchanged": all(models.normalise_stage_entry(s) == s for s in stages_r),
+    "all_dicts": all(type(s) is dict for s in stages_r),
     "empty": [len(x) for x in plan_records(SimpleNamespace(rows=()), "p", "Backlog")]}
 late_stages, late_tasks = plan_records(s_feb, "p-globex", "Backlog")
 o["records"]["late"] = {
-    "first_stage": {k: v for k, v in dataclasses.asdict(late_stages[0]).items() if k != "id"},
-    "states": sorted({s.state for s in late_stages}), "today": TODAY.isoformat()}
+    "first_stage": {k: v for k, v in late_stages[0].items() if k != "id"},
+    "states": sorted({s["state"] for s in late_stages}), "today": TODAY.isoformat()}
 uniq = set()
 for _ in range(1000):
     st_r, _t = plan_records(s_mar, "p", "Backlog")
-    uniq.add(len({s.id for s in st_r}) == len(st_r))
+    uniq.add(len({s["id"] for s in st_r}) == len(st_r))
 o["records"]["ids_unique_1000_runs"] = uniq == {True}
 
 # --- Stage.solo in the model --------------------------------------------------------------
@@ -875,7 +1118,17 @@ models.Board.load(tmp).save()
 sm["no_solo_bytes_kept_shipped"] = tmp.read_bytes() == before
 sm["no_solo_saved_stage_keys"] = list(json.loads(before)["projects"][0]["stages"][0])
 
-# --- performance case (parameters only; timings are printed, never stored) ----------------
+# --- performance cases (R-E3-B8-6; parameters and results only, timings printed, never stored) --
+def best_of_3(fn):
+    best, res = None, None
+    for _ in range(3):
+        t0 = time.perf_counter()
+        res = fn()
+        dt = time.perf_counter() - t0
+        best = dt if best is None else min(best, dt)
+    return best, res
+
+
 perf_steps = "\n".join(("! " if k % 2 else "") + f"Etapa {k} 5" for k in range(32))
 perf_busy = [(TODAY + timedelta(days=3 + 7 * k), TODAY + timedelta(days=5 + 7 * k),
               f"Proyecto {k} · QA") for k in range(200)]
@@ -884,28 +1137,121 @@ o["performance"] = {
     "schedule": {"steps": 32, "solo_steps": 16, "size": 5, "busy_intervals": len(perf_busy),
                  "busy_first": [iso(perf_busy[0][0]), iso(perf_busy[0][1])],
                  "busy_last": [iso(perf_busy[-1][0]), iso(perf_busy[-1][1])],
-                 "deadline_word": "by +52w", "threshold_seconds": 2.0},
+                 "deadline_word": "by +52w", "threshold_seconds": 0.2},
     "finished": {"stages": 5000, "span": ["2006-12-18", "2026-12-18"], "threshold_seconds": 1.0}}
 pp = read_plan(perf_steps + "\nby +52w", TODAY)
 psz = [size_of(s, [], "x") for s in pp.steps]
-t0 = time.perf_counter()
-psc = schedule(pp.steps, psz, perf_busy, CAL, TODAY, pp.deadline)
-sched_seconds = time.perf_counter() - t0
+sched_seconds, psc = best_of_3(lambda: schedule(pp.steps, psz, perf_busy, CAL, TODAY, pp.deadline))
 o["performance"]["schedule"]["result"] = {
     "fits": psc.fits, "short": psc.short, "latest_start": iso(psc.latest_start),
     "first_end": iso(psc.rows[0].end), "finish": iso(max(r.end for r in psc.rows))}
+
+# the bound cases of the fit and the late search (E3-P1-4's two runs)
+fit_text = "\n".join(f"Etapa {k} 52w" for k in range(15)) + "\n! QA 1\nby +1040w"
+fit_busy = [(date(2042, 6, 1), date(2051, 12, 31), "Otro · QA")]
+pfit = read_plan(fit_text, TODAY)
+fit_seconds, fsc = best_of_3(lambda: schedule(
+    pfit.steps, [size_of(s, [], "x") for s in pfit.steps], fit_busy, CAL, TODAY, pfit.deadline))
+late_text = "\n".join(f"Etapa {k} 52w" for k in range(31)) + "\n! QA 52w\nby +52w"
+late_busy = [(date(1990, 1, 1), date(2059, 12, 31), "Eterno · QA")]
+plate = read_plan(late_text, TODAY)
+late_seconds, lsc = best_of_3(lambda: schedule(
+    plate.steps, [size_of(s, [], "x") for s in plate.steps], late_busy, CAL, TODAY,
+    plate.deadline))
+for key, text, busy, res, p_ in (("schedule_fit", fit_text, fit_busy, fsc, pfit),
+                                 ("schedule_late", late_text, late_busy, lsc, plate)):
+    o["performance"][key] = {
+        "text_lines": text.count("\n") + 1, "steps": len(p_.steps),
+        "deadline": iso(p_.deadline), "busy": [[iso(a), iso(b), lab] for a, b, lab in busy],
+        "threshold_seconds": 0.2,
+        "result": {"fits": res.fits, "short": res.short, "latest_start": iso(res.latest_start),
+                   "first_day": iso(res.earliest), "finish": iso(max(r.end for r in res.rows)),
+                   "window": [iso(res.window[0]), iso(res.window[1]), res.window[2]]}}
+
+# one keystroke's engine cost: 32 steps sized against 5,000 finished stages (the index built
+# once beforehand, untimed) and laid with 200 busy intervals and a deadline (R-E3-B8-6)
+VOCAB = ("Descubrimiento", "Diseño", "Desarrollo", "Integración", "QA", "Capacitación",
+         "Lanzamiento", "Estrategia")
+hist = SimpleNamespace(projects=[project(f"h{k}", f"Histórico {k}", [
+    {"id": f"s{j}", "name": f"{VOCAB[(k + j) % len(VOCAB)]} fase {j}",
+     "start": (date(2025, 1, 6) + timedelta(days=7 * ((k * 32 + j) % 90))).isoformat(),
+     "state": "done",
+     "closed": (date(2025, 1, 6) + timedelta(days=7 * ((k * 32 + j) % 90) + 2 + (k + j) % 12)
+                ).isoformat()} for j in range(32)]) for k in range(157)])
+hist_index = finished_stages([("historico", "Histórico", hist, CAL)])[:5000]
+key_text = "\n".join(("! " if k % 2 else "") + f"{VOCAB[k % len(VOCAB)]} {k} ~"
+                      for k in range(32)) + "\nby +52w"
+pkey = read_plan(key_text, TODAY)
+
+
+def keystroke():
+    sizes = [size_of(s, hist_index, "historico") for s in pkey.steps]
+    return sizes, schedule(pkey.steps, sizes, perf_busy, CAL, TODAY, pkey.deadline)
+
+
+key_seconds, (ksz, ksc) = best_of_3(keystroke)
+o["performance"]["keystroke"] = {
+    "steps": len(pkey.steps), "solo_steps": sum(s.solo for s in pkey.steps),
+    "finished": len(hist_index), "busy_intervals": len(perf_busy), "deadline_word": "by +52w",
+    "threshold_seconds": 0.05,
+    "result": {"rungs": sorted({z.rung for z in ksz}), "days": [z.days for z in ksz],
+               "fits": ksc.fits, "short": ksc.short, "latest_start": iso(ksc.latest_start),
+               "finish": iso(max(r.end for r in ksc.rows))}}
+
 perf_fin = SimpleNamespace(projects=[project(f"f{k}", f"P{k}", [
     {"id": f"s{j}", "name": f"Etapa {j}", "start": "2006-12-18", "state": "done",
      "closed": "2026-12-18"} for j in range(32)]) for k in range(157)])
-t0 = time.perf_counter()
-pf = finished_stages([("Largo", perf_fin, CAL)])
-fin_seconds = time.perf_counter() - t0
+fin_seconds, pf = best_of_3(lambda: finished_stages([("largo", "Largo", perf_fin, CAL)]))
 o["performance"]["finished"]["result_count"] = len(pf)
+
+# the bisection against a scan of the whole window, over every schedule example above and
+# random plans (fixed seed): equal results are the evidence that a later start never ends
+# earlier on these inputs (R-E3-B8-6); a difference is printed and counted
+import random  # noqa: E402
+rng = random.Random(5826)
+checked = diff = 0
+first_diff = None
+
+
+def check(steps, sizes, busy, today, deadline):
+    global checked, diff, first_diff
+    a = schedule(steps, sizes, busy, CAL, today, deadline)
+    b = schedule(steps, sizes, busy, CAL, today, deadline, linear=True)
+    checked += 1
+    ka = (a.fits, a.latest_start, [(r.start, r.end) for r in a.rows])
+    kb = (b.fits, b.latest_start, [(r.start, r.end) for r in b.rows])
+    if ka != kb:
+        diff += 1
+        first_diff = first_diff or {"steps": [(s.name, s.solo, s.alongside) for s in steps],
+                                    "sizes": [z.days for z in sizes], "deadline": iso(deadline),
+                                    "bisection": iso(a.latest_start), "scan": iso(b.latest_start)}
+
+
+for txt in (OWNER_TEXT + "\nby mar 26", OWNER_TEXT + "\nby feb 26"):
+    p_ = read_plan(txt, TODAY)
+    check(p_.steps, [size_of(s, FINISHED, "desarrollo") for s in p_.steps],
+          busy_solo(board_of("Desarrollo"), "p-globex", TODAY), TODAY, p_.deadline)
+for _ in range(400):
+    lines = []
+    for k in range(rng.randint(1, 8)):
+        marks = ("! " if rng.random() < 0.5 else "") + ("| " if k and rng.random() < 0.3 else "")
+        lines.append(f"{marks}S{k} {rng.randint(1, 12)}")
+    p_ = read_plan("\n".join(lines), TODAY)
+    busy = []
+    for _b in range(rng.randint(0, 6)):
+        a0 = TODAY + timedelta(days=rng.randint(-20, 120))
+        busy.append((a0, a0 + timedelta(days=rng.randint(0, 15)), f"B{_b} · QA"))
+    check(p_.steps, [size_of(s, [], "x") for s in p_.steps], busy, TODAY,
+          TODAY + timedelta(days=rng.randint(-30, 160)))
+o["schedule"]["bisection_check"] = {"cases": checked, "differ": diff, "first_diff": first_diff}
 
 out = Path(__file__).with_name("examples.json")
 out.write_text(json.dumps(o, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps(o, indent=1, ensure_ascii=False)[:2000])
-print(f"\nreference timings (not stored): read_plan 100k lines {big_seconds:.3f} s; "
+print(f"\nreference timings (not stored, best of 3): read_plan 100k lines {big_seconds:.3f} s; "
       f"schedule perf case {sched_seconds:.3f} s ({psc.tries} layouts); "
-      f"finished 5,024 stages {fin_seconds:.3f} s")
+      f"schedule_fit {fit_seconds:.3f} s ({fsc.tries} layouts); "
+      f"schedule_late {late_seconds:.3f} s ({lsc.tries} layouts); "
+      f"keystroke (size_of x32 + schedule) {key_seconds:.3f} s ({ksc.tries} layouts); "
+      f"finished 5,024 stages {fin_seconds:.3f} s; bisection check {checked} cases, {diff} differ")
 print(f"wrote {out}")

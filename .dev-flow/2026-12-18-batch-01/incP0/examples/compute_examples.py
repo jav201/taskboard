@@ -33,6 +33,7 @@ import json
 import os
 import sys
 import tempfile
+import unicodedata
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -43,6 +44,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
 
+from rich.cells import cell_len                        # noqa: E402
 from rich.console import Console                       # noqa: E402
 from rich.text import Text                             # noqa: E402
 from textual.content import Content                    # noqa: E402
@@ -132,8 +134,15 @@ def kept(message: str, markup: bool = False) -> str:
     return views.clip(one_line(plain_of(message, markup)[0]), NOTICE_TEXT_MAX)
 
 
+def source_of(title: str) -> str:
+    """The notice's source: the title's one-line form, cut to 1,000 cells as the
+    text is (E3-P0-17)."""
+    return views.clip(one_line(title), NOTICE_TEXT_MAX)
+
+
 # ---- the toast row ------------------------------------------------------------------
 TOAST_SUFFIX = "  · y "
+OFF_MAIN_SUFFIX = " "       # no `y` hint on a screen other than the main screen (E3-P0-11)
 
 
 def toast_row(glyph: str, body: str, room: int, suffix: str = TOAST_SUFFIX) -> str:
@@ -180,11 +189,32 @@ def counter(n: int, m: int, rows: bool, cw: int) -> str:
     return left + ("  " if left else "") + p3
 
 
+def outcome_room(cw: int, counter_cells: int) -> int:
+    """`ribbon.outcome_room` (E3-P0-5, R-E3-B8-3): the `#statusline`'s content width
+    beside the counter span `#counter` (the counter's cells plus one padding cell each
+    side); the whole status row's content width with no counter."""
+    return cw - counter_cells - 2 if counter_cells else cw
+
+
 def status_line(outcome: str, undo: bool, ctr: str, cw: int) -> tuple[int, str]:
-    room = cw - views.vis(ctr) - 2 if ctr else cw
+    room = outcome_room(cw, views.vis(ctr))
     left = ribbon.format_outcome(outcome, undo, room).plain if room > 0 else ""
     gap = cw - views.vis(left) - views.vis(ctr)
     return room, left + " " * max(0, gap) + ctr
+
+
+def status_row(outcome: str, undo: bool, ctr: str, w: int) -> dict:
+    """The status line's row split in two cell spans (R-E3-B8-3): `#statusline`
+    (`1fr`, padding 1 each side) renders only the outcome; `#counter` (`auto`,
+    padding 1 each side, not displayed when empty) holds the counter."""
+    cw = w - 2
+    room, line = status_line(outcome, undo, ctr, cw)
+    span = views.vis(ctr) + 2 if ctr else 0
+    return {"outcome_room": room, "line": line,
+            "statusline_render": ribbon.format_outcome(outcome, undo, room).plain,
+            "statusline_width": w - span,
+            "counter_span": {"x": w - span, "width": span} if ctr else None,
+            "ladder_room": room - 9, "shipped_ladder_room": w - 11}
 
 
 # ---- the fixture boards -------------------------------------------------------------
@@ -297,7 +327,7 @@ assert {p.name: p.read_bytes() for p in BOARDS_DIR.iterdir()} == _before   # no 
 def N(at, severity, source, message, board="Desarrollo", target=None, undo=False,
       markup=False):
     text, _ = plain_of(message, markup)
-    return {"at": at, "severity": severity, "source": flat(source),
+    return {"at": at, "severity": severity, "source": source_of(source),
             "text": views.clip(one_line(text), NOTICE_TEXT_MAX), "board": board,
             "target": target, "undo": undo, "seen": severity == "outcome"}
 
@@ -308,14 +338,14 @@ SESSION = [   # recording order, oldest first
     N("09:40", "warning", "Links",
       "Login con SSO starts Dec 16, before Pasarela de pagos ends Dec 21 — it waits on it"),
     N("10:05", "outcome", "", "Manual de usuario due Wed Jan 6",
-      target={"board": "<boards>/desarrollo.json", "kind": "task", "project": None, "id": "t-manual"},
+      target={"board": "<boards>/desarrollo.json", "project": None, "kind": "task", "id": "t-manual"},
       undo=True),
     N("10:22", "warning", "Boards",
       "Comercial is already open in another window since 09:58. Both save the same file."),
     N("10:48", "information", "Report",
       "Report written: desarrollo-2026-12-18.html\n/home/<you>/boards/reports\no opens it (10 s)"),
     N("11:15", "outcome", "", "Pruebas de carga moved to Integración",
-      target={"board": "<boards>/desarrollo.json", "kind": "task", "project": None, "id": "t-carga"},
+      target={"board": "<boards>/desarrollo.json", "project": None, "kind": "task", "id": "t-carga"},
       undo=True),
     N("12:02", "information", "Archive", "4 finished task(s) archived. Press 'v' to see them."),
     N("12:20", "warning", "Capture",
@@ -500,6 +530,9 @@ def main() -> None:
     ex["toast_room"] = {str(w): toast_room(w) for w in WIDTHS + (60, 40, 30, 24)}
     ex["toast_room_longest_cities"] = {str(w): toast_room(w, LONG_CLOCK_CELLS) for w in WIDTHS}
     ex["toast_start_column"] = {str(w): w - toast_room(w) for w in WIDTHS}
+    # the toast seat (R-E3-B8-4, E3-P0-1): the clock row on a screen that holds a
+    # `Ribbon` (the main screen, P2's Plan), else the screen's last row
+    ex["toast_seat"] = {f"{w}x{h}": {"clock_row": h - 3, "last_row": h - 1} for w, h in SIZES}
 
     # toast rows
     cases = {
@@ -517,11 +550,13 @@ def main() -> None:
     toasts = {}
     for key, (sev, src, msg, mk) in cases.items():
         text = kept(msg, mk)
-        body = body_of(flat(src), text)
+        body = body_of(source_of(src), text)
         toasts[key] = {"severity": sev, "source": src, "message": msg, "markup": mk,
                        "kept_text": text, "body": body,
                        "rows": {str(w): toast_row(GLYPH[sev][0], body, toast_room(w))
                                 for w in WIDTHS},
+                       "rows_off_main": {str(w): toast_row(GLYPH[sev][0], body, toast_room(w),
+                                                           OFF_MAIN_SUFFIX) for w in WIDTHS},
                        "painted_clock_row": {str(w): painted_clock_row(
                            w, toast_row(GLYPH[sev][0], body, toast_room(w))) for w in WIDTHS}}
         for w in WIDTHS:
@@ -532,13 +567,19 @@ def main() -> None:
     ex["start_toast"] = {str(n): {"body": start_body(n), "suffix": start_suffix(n),
                                   "rows": {str(w): toast_row(START_GLYPH[0], start_body(n),
                                                              toast_room(w), start_suffix(n))
-                                           for w in WIDTHS}}
+                                           for w in WIDTHS},
+                                  "rows_off_main": {str(w): toast_row(
+                                      START_GLYPH[0], start_body(n), toast_room(w),
+                                      OFF_MAIN_SUFFIX) for w in WIDTHS}}
                          for n in (1, 2, 12)}
     ex["start_toast_fixture"] = {"silent_count": len(LIVE["silent"]),
                                  "row_196": toast_row(START_GLYPH[0],
                                                       start_body(len(LIVE["silent"])),
                                                       toast_room(196),
-                                                      start_suffix(len(LIVE["silent"])))}
+                                                      start_suffix(len(LIVE["silent"]))),
+                                 "row_196_off_main": toast_row(START_GLYPH[0],
+                                                               start_body(len(LIVE["silent"])),
+                                                               toast_room(196), OFF_MAIN_SUFFIX)}
 
     # hostile text
     hostile_in = {
@@ -561,10 +602,13 @@ def main() -> None:
                         "toast": {str(w): toast_row("!", body_of("Links", text),
                                                     toast_room(w)) for w in WIDTHS},
                         "parsed": plain_of(msg, mk)[1]}
-    hostile["title_hostile"] = {"title": "# [b]tag\n\x1b", "source": flat("# [b]tag\n\x1b"),
-                                "toast_196": toast_row("!", body_of(flat("# [b]tag\n\x1b"),
+    hostile["title_hostile"] = {"title": "# [b]tag\n\x1b", "source": source_of("# [b]tag\n\x1b"),
+                                "toast_196": toast_row("!", body_of(source_of("# [b]tag\n\x1b"),
                                                                      "Lens notice"),
                                                        toast_room(196))}
+    long_title = source_of("t" * 5000)                       # E3-P0-17: the source is cut too
+    hostile["long_title"] = {"title_cells": 5000, "source_cells": views.vis(long_title),
+                             "source_tail": long_title[-2:]}
     wide_cut = {}
     for room in (11, 12, 13, 14, 15, 16):
         row = toast_row("!", "日本語のタスク", room)
@@ -573,6 +617,11 @@ def main() -> None:
     ex["hostile"] = hostile
     ex["one_line"] = {"report": one_line(cases["report_three_lines"][2]),
                       "crlf": one_line(hostile_in["crlf_lines"][0])}
+    # every glyph P0 paints is one cell wide on every terminal (E3-P0-13)
+    ex["glyph_widths"] = {g: {"cells": cell_len(g), "east_asian_width": unicodedata.east_asian_width(g)}
+                          for g in "▌•!✗✓▲◇↑↓↵…·─"}
+    assert all(v["cells"] == 1 and v["east_asian_width"] in ("A", "N", "Na")
+               for v in ex["glyph_widths"].values()), ex["glyph_widths"]
 
     # counter and status line
     ctr = {}
@@ -592,21 +641,33 @@ def main() -> None:
         "after_followup_on_e1": counter(n_fx - 1, NEW_COUNT, True, w - 2),
         "start_empty_tray": counter(n_fx, 0, True, w - 2),           # just after the start
         "only_bad_boards": counter(0, 0, True, w - 2),
+        # on a screen other than the main screen (P2's Plan): no `y` part (E3-P0-11)
+        "off_main": counter(n_fx, NEW_COUNT, False, w - 2),
+        "off_main_one_more": counter(n_fx, NEW_COUNT + 1, False, w - 2),
         "day_change_2026_12_19": counter(len(live_groups(LANES, date(2026, 12, 19))["silent"]),
                                          NEW_COUNT, True, w - 2)} for w in WIDTHS}
     sl = {}
     for w in WIDTHS:
         cw = w - 2
         c2 = counter(len(LIVE["silent"]), NEW_COUNT, True, cw)
-        room, line = status_line("Pruebas de carga moved to Integración", True, c2, cw)
+        row = status_row("Pruebas de carga moved to Integración", True, c2, w)
+        room, line = row["outcome_room"], row["line"]
         room_long, line_long = status_line(
             "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · "
             "Manual de usuario follows", True, c2, cw)
+        bare = status_row("Pruebas de carga moved to Integración", True, "", w)
         sl[str(w)] = {"counter": c2, "outcome_room": room, "line": line,
+                      "statusline_render": row["statusline_render"],
+                      "statusline_width": row["statusline_width"],
+                      "counter_span": row["counter_span"],
+                      "ladder_room": row["ladder_room"],
+                      "shipped_ladder_room": row["shipped_ladder_room"],
                       "outcome_room_long": room_long, "line_long": line_long,
-                      "no_counter_line": status_line("Pruebas de carga moved to Integración",
-                                                     True, "", cw)[1]}
+                      "no_counter_line": bare["line"],
+                      "no_counter_ladder_room": bare["ladder_room"]}
         assert views.vis(line) == cw and views.vis(line_long) == cw
+        assert row["statusline_width"] - 2 == room                  # `#statusline` content
+        assert bare["ladder_room"] == w - 11                        # shipped with no counter
     ex["status_line"] = sl
 
     # live groups
@@ -684,6 +745,8 @@ def main() -> None:
             "missing": "Legal: its file is missing (<boards>/legal.json). Nothing was opened.",
             "unreadable_template": "<name>: its file cannot be read (<path>). Nothing was opened.",
             "unregistered": "Archivo is no longer one of your boards. Nothing was opened.",
+            # E3-P0-14: the unlisted board this run was opened on (`--open`), once left
+            "unlisted_template": "<name> is not open and not one of your boards. Nothing was opened.",
             "gone_roadblock": "No longer on Desarrollo: «El proveedor no entrega la API de pagos»",
             "gone_notice": "No longer on Desarrollo: "
                            + views.clip("Pruebas de carga moved to Integración", 40),
@@ -700,9 +763,19 @@ def main() -> None:
                   "keymap_len_after": len(keymap.KEYMAP) + 1,
                   "new_row": {"keys": "y", "show": "y", "action": "tray", "label": "Notices",
                               "group": "misc", "bar": False},
-                  "modal_y_bindings": ["modals.TeamIdentityPicker: y → press_button('yes')",
+                  # E3-P0-11: the census corrected (ConfirmModal, not TeamIdentityPicker)
+                  "modal_y_bindings": ["modals.ConfirmModal: y → press_button('yes')",
                                        "modals.MoveConfirm: y → yes"],
-                  "delivery_probe": "evidence/e1-key-y-probe.txt"}
+                  "delivery_probe": "evidence/e1-key-y-probe.txt",
+                  # R-E3-B8-2: the row goes in the README's `## Keys` table that PR #12
+                  # restores on main (3 columns: Key, Name, One line)
+                  "readme_row": "| `y` | Notices | The notice panel: roadblocks without "
+                                "follow-up and follow-ups due today on every board, then this "
+                                "session's notices, newest first; `↑` `↓` move, `Enter` goes "
+                                "there, `y` or `esc` closes. Below 120 columns it covers the "
+                                "board and closes for any other key |",
+                  "readme_h_row_fix": {"from": "and `o` opens it while the toast is up (10 s)",
+                                       "to": "and `o` opens it for 10 s"}}
 
     ex["notify_census"] = notify_census()
 
