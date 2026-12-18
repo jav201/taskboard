@@ -426,9 +426,11 @@ def stored_project(path: Path, pid: str = PID) -> dict | None:
 
 
 def draft(app, pid: str = PID) -> dict:
-    """P2's draft entry `plan_drafts[(str(app.board.path), project id)]` (LLR-5847.3)."""
+    """P2's draft entry `plan_drafts[(boards._key(app.board.path), project id)]` (LLR-5847.3,
+    the board file's registry key since E5-B8-4)."""
+    from taskboard.boards import _key
     drafts = getattr(app, "plan_drafts")
-    return drafts[(str(app._real_board().path), pid)]
+    return drafts[(_key(app._real_board().path), pid)]
 
 
 def status_outcome(app) -> tuple[str, bool]:

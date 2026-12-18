@@ -366,6 +366,49 @@ def test_tc_6768_with_solo_leaves_other_lines_unchanged():
         assert row["unchanged"] and with_solo(row["line"], row["on"]) == row["line"], row
 
 
+def test_tc_e5_b8_3_with_solo_off_never_changes_the_kind():
+    """TC-E5-B8-3 (LLR-5820.14, E5-B8-3): `alt+s` off on a solo stage whose name starts `by` or
+    `-` (`line_helpers.solo_kind_kept`: `! by hand 2`, `! by mar 26`, `! - Mockups 3`,
+    `!By the river`) returns the line unchanged — still that solo stage — because no spelling
+    without the mark keeps it a stage. Why: the bare `by mar 26` is a deadline that a keep
+    writes as the project's due date (R-OWN-8-2), and `- Mockups 3` a task; the owner asked
+    only to drop a mark. And over every stage line of the grammar examples plus these, setting
+    the mark either way never changes the line's kind.
+    NC: rewrite whatever the result reads as (the E4 tree) → `by mar 26`, a deadline: RED."""
+    from taskboard.plan import _kind
+    with_solo = plan("with_solo")
+    kept = EX["line_helpers"]["solo_kind_kept"]
+    rows = {r["line"]: r for r in EX["line_helpers"]["with_solo"]}
+    assert len(kept) == 4 and set(kept) <= set(rows)
+    for line in kept:
+        row = rows[line]
+        assert (row["on"], row["result"], row["unchanged"]) == (False, line, True), row
+        got = with_solo(line, False)
+        assert got == line, (line, got)
+        assert {k: v for k, v in one(got, "Diseño\n").items() if k != "line"} == \
+            _stage_reads(row), row
+        assert row["reads"]["kind"] == "stage" and row["reads"]["solo"] is True, row
+    for line in _pool() + kept:
+        for on in (True, False):
+            assert _kind(with_solo(line, on).strip()) == "stage", (line, on)
+
+
+def test_tc_e5_b8_6_read_plan_decides_the_kind_through_kind(monkeypatch):
+    """TC-E5-B8-6 (LLR-5820.1, E5-B8-6, P1): `read_plan` decides each line's kind through the
+    one `_kind` the line helpers use — with `_kind` patched to read every non-blank line as a
+    stage, `Diseño`, `- Mockups` and `by fri` read as three stages and no deadline, and both
+    helpers then treat `- Mockups` as a stage. Why: the module's rule is one grammar, one
+    reader; two copies of the kind rule let `alt+s`/`alt+<n>` and the reading disagree about a
+    line. NC: the E4 tree decides the kind inline in `read_plan` → a task and a deadline: RED."""
+    import taskboard.plan as plan_mod
+    monkeypatch.setattr(plan_mod, "_kind", lambda body: "stage" if body else "blank")
+    got = read("Diseño\n- Mockups\nby fri")
+    assert [s.name for s in got.steps] == ["Diseño", "- Mockups", "by fri"]
+    assert (got.deadline, got.problems) == (None, ())
+    assert plan("with_size")("- Mockups", 2) == "- Mockups 2"
+    assert plan("with_solo")("- Mockups", True) == "! - Mockups"
+
+
 # =========================================================================== #
 # LLR-5821.1 / .2 — no name, a long name (TC-6711, TC-6712)
 # =========================================================================== #

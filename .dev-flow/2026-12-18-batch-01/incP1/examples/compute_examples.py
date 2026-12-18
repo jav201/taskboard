@@ -233,14 +233,17 @@ def with_size(line, days):
 def with_solo(line, on):
     """I-P1-7: the line with its solo mark set to `on`: unchanged when it already is, else its
     indentation, `| ` when its marks hold `|`, `! ` when `on`, then the line after its marks.
-    A line that is not a stage line comes back unchanged."""
+    A line that is not a stage line comes back unchanged, and so does one the rewrite would
+    read as another kind (E5-B8-3: `! by mar 26` off would be the deadline `by mar 26`; a name
+    starting `by` or `-` has no spelling without its mark)."""
     c = models.strip_controls(line)
     if _kind(c.strip()) != "stage":
         return line
     p = _stage_parts(c)
     if p.solo == bool(on):
         return line
-    return p.indent + ("| " if p.alongside else "") + ("! " if on else "") + c[p.marks_end:]
+    out = p.indent + ("| " if p.alongside else "") + ("! " if on else "") + c[p.marks_end:]
+    return out if _kind(out.strip()) == "stage" else line
 
 
 def read_plan(text, today):
@@ -770,7 +773,11 @@ lh["with_solo"] = [{"line": a, "on": on, "result": with_solo(a, on),
     ("QA", True), ("| Integración con SAP", True), ("  Diseño 3", True), ("QA !", True),
     ("! QA", False), ("!! QA", False), ("!| QA", False), ("|! QA", False),
     ("  !   QA  3 ", False), ("! QA", True), ("QA", False),
-    ("  - Mockups", True), ("by fri", True), ("", True))]
+    ("  - Mockups", True), ("by fri", True), ("", True),
+    # E5-B8-3: a solo stage whose name starts `by` or `-` keeps its kind (and its mark)
+    ("! by hand 2", False), ("! by mar 26", False), ("! - Mockups 3", False),
+    ("!By the river", False), ("|! by mar 26", False))]
+lh["solo_kind_kept"] = ["! by hand 2", "! by mar 26", "! - Mockups 3", "!By the river"]
 # one grammar: over every stage line of the grammar examples that reads a step, the helpers
 # keep its name and marks and change only what they are asked to (counts, not hand-typed)
 pool = [r["line"] for r in g["sizes"] + g["estimate"] + g["marks"]

@@ -1517,7 +1517,83 @@
     "reads": {
      "kind": "blank"
     }
+   },
+   {
+    "line": "! by hand 2",
+    "on": false,
+    "result": "! by hand 2",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "by hand",
+     "size": 2,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! by mar 26",
+    "on": false,
+    "result": "! by mar 26",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "by mar",
+     "size": 26,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! - Mockups 3",
+    "on": false,
+    "result": "! - Mockups 3",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "- Mockups",
+     "size": 3,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "!By the river",
+    "on": false,
+    "result": "!By the river",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "By the river",
+     "size": null,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "|! by mar 26",
+    "on": false,
+    "result": "| by mar 26",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "by mar",
+     "size": 26,
+     "solo": false,
+     "alongside": true,
+     "problem": null
+    }
    }
+  ],
+  "solo_kind_kept": [
+   "! by hand 2",
+   "! by mar 26",
+   "! - Mockups 3",
+   "!By the river"
   ],
   "round_trip": {
    "lines": 32,

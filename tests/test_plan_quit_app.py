@@ -107,7 +107,8 @@ async def _the_open_plan_counts(tmp_path):
         await fx.open_plan(pilot)
         area = fx.field(app)
         area.insert("x")                     # the key is in the field; Changed is queued
-        entry = getattr(app, "plan_drafts").get((str(app.board.path), PID), {})
+        from taskboard.boards import _key           # the drafts' board key (E5-B8-4)
+        entry = getattr(app, "plan_drafts").get((_key(app.board.path), PID), {})
         assert "x" not in entry.get("text", ""), "the Changed was handled already"
         assert waiting_drafts(app) == [PROJECT]
         await app.action_quit()              # `ctrl+q`'s action, before the queue runs

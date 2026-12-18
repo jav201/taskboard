@@ -146,9 +146,10 @@ def read_plan(text: str, today: date) -> PlanText:
     ntasks = 0
     for line_no, raw in enumerate(text.splitlines(), 1):
         body = models.strip_controls(raw).strip()
-        if not body:
+        kind = _kind(body)                 # the one rule the line helpers use (E5-B8-6)
+        if kind == "blank":
             continue
-        if body.startswith("-"):
+        if kind == "task":
             title = " ".join(body[1:].split())
             if not title:
                 continue
@@ -167,9 +168,8 @@ def read_plan(text: str, today: date) -> PlanText:
             steps[above]["task_lines"].append(line_no)
             ntasks += 1
             continue
-        first = body.split()[0]
-        if first.casefold() == "by":
-            rest = body[len(first):].strip()
+        if kind == "deadline":
+            rest = body[len(body.split()[0]):].strip()
             if deadline is not None:
                 problems.append((line_no, DEADLINE_TWICE.format(line=deadline_line)))
                 continue
@@ -240,15 +240,17 @@ def with_size(line: str, days: int | None) -> str:
 def with_solo(line: str, on: bool) -> str:
     """The line with its solo mark set to `on`: unchanged when it is not a stage line or
     already is, else its indentation, `| ` when its marks hold `|`, `! ` when `on`, then the
-    line after its marks (controls removed)."""
+    line after its marks (controls removed). Unchanged too when that would read as another
+    kind (E5-B8-3): a solo stage named `by …` or `- …` has no spelling without its mark."""
     cleaned = models.strip_controls(line)
     if _kind(cleaned.strip()) != "stage":
         return line
     parts = _stage_parts(cleaned)
     if parts.solo == bool(on):
         return line
-    return (parts.indent + ("| " if parts.alongside else "") + ("! " if on else "")
-            + cleaned[parts.marks_end:])
+    out = (parts.indent + ("| " if parts.alongside else "") + ("! " if on else "")
+           + cleaned[parts.marks_end:])
+    return out if _kind(out.strip()) == "stage" else line
 
 
 # --- history: the finished stages ---------------------------------------------------------

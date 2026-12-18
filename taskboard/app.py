@@ -29,6 +29,7 @@ from . import dates, entries, history, models, report_html, report_deck, strip
 from .dates import add_workdays
 from .boards import (Registry, announce, file_state, move_task, name_for, open_elsewhere,
                      peek_board, renew, task_move_plan, withdraw)
+from .boards import _key as board_key     # one spelling per board file (E5-B8-4)
 from .people import PEOPLE_NAME, Directory
 from .marks import MARKS_NAME, Directory as MarksDirectory
 from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
@@ -64,7 +65,7 @@ from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_N
                         NOTICE_TITLE as PLAN_TITLE, _plural)
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
-from .tray import (PANEL_SIDE_MIN, PANEL_W, LiveGroups, Notice, NoticeLine, Target, Tray,
+from .tray import (PANEL_SIDE_MIN, LiveGroups, Notice, NoticeLine, Target, Tray,
                    TrayPanel, kept_text, live_groups, source_of, start_toast_row,
                    toast_room, toast_row)
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
@@ -1084,6 +1085,18 @@ def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
         label = open_board.label or ("this board", "pink")
         lanes.append((label[0], label[1], open_board, ""))
     return lanes
+
+
+def _held_stamp(board: Board, today: date) -> tuple:
+    """What the open board's live groups depend on, cheaply (E5-B8-1): the board object,
+    its write count (every change of the open board ends in a `save`), the date, and each
+    project's identity, archive flag and entry list — the team sync changes those in
+    memory without a write. Equal stamps: the recount would give the same groups."""
+    shape = []
+    for p in board.projects:
+        held = p.extra.get("entries")
+        shape.append((id(p), p.archived, id(held), len(held) if isinstance(held, list) else -1))
+    return (board, board.writes, today, tuple(shape))
 
 
 def open_on_board(app, bid, task_id: str) -> None:
@@ -3025,7 +3038,7 @@ class TaskboardApp(App):
                                            # snapshots (LLR-010.1) — never a
                                            # file format, gone on restart
         self.plan_drafts: dict[tuple[str, str], dict] = {}   # the Plan's drafts (LLR-5847.3):
-                                           # `(str(board.path), project_id)` →
+                                           # `(boards._key(board.path), project_id)` →
                                            # `{"text", "project"}`, session only
         self.show_archived = False
         self.search_query: str | None = None   # session-level filter (LLR-003.2)
@@ -3075,6 +3088,7 @@ class TaskboardApp(App):
         self._tray_parts: list = []        # each lane's live groups, parallel to the lanes
         self._tray_keys: list = []         # the panel's row keys as last synced
         self._tray_reads = 0               # how many full reads happened (once per event)
+        self._tray_counted = None          # the open board as last counted (`_held_stamp`)
         self._unlisted_path = self.board.path if self.board_id is None else None
 
     def _started_key(self) -> str:
@@ -3684,20 +3698,25 @@ class TaskboardApp(App):
     def _tray_read(self, full: bool) -> None:
         """The live groups (HLR-5806). `full`: every active board read again, the open
         one as held and every other through `read_board_quiet` once (no write); else only
-        the open board is recounted from memory and the other boards' groups are kept."""
+        the open board is recounted from memory, and only when it changed since it was
+        last counted (E5-B8-1, LLR-5806.5), the other boards' groups kept."""
         today = date.today()
+        open_board = self._real_board()
+        stamp = _held_stamp(open_board, today)
         if full or not self._tray_lanes:
             self._tray_lanes = notice_lanes(self)
             self._tray_lane_ids = ([e.id for e in self.registry.active()]
                                    + ([None] if self.board_id is None else []))
             self._tray_parts = [live_groups([lane], today) for lane in self._tray_lanes]
             self._tray_reads += 1
+        elif stamp == self._tray_counted:
+            return                         # a repaint with no change: nothing to recount
         else:
-            open_board = self._real_board()
             for i, (lane, bid) in enumerate(zip(self._tray_lanes, self._tray_lane_ids)):
                 if bid == self.board_id:
                     self._tray_lanes[i] = (lane[0], lane[1], open_board, "")
                     self._tray_parts[i] = live_groups([self._tray_lanes[i]], today)
+        self._tray_counted = stamp
         live = LiveGroups(tuple(r for p in self._tray_parts for r in p.silent),
                           tuple(r for p in self._tray_parts for r in p.due_today),
                           tuple(r for p in self._tray_parts for r in p.bad))
@@ -3808,11 +3827,12 @@ class TaskboardApp(App):
 
         if self._lens_on():
             self.leave_lens()
-        where = Path(target.board_path)
-        if where != Path(self.board.path):
-            entry = next((e for e in self.registry.active() if Path(e.path) == where), None)
+        where = board_key(target.board_path)     # one spelling per file (E5-B8-4)
+        if where != board_key(self.board.path):
+            entry = next((e for e in self.registry.active() if board_key(e.path) == where),
+                         None)
             if entry is None:
-                if self._unlisted_path is not None and Path(self._unlisted_path) == where:
+                if self._unlisted_path is not None and board_key(self._unlisted_path) == where:
                     refuse(f"{name} is not open and not a listed board. "
                            "Nothing was opened.")
                 else:
@@ -5994,7 +6014,7 @@ class TaskboardApp(App):
                         project.due_date = before_due
                     fail_save(exc, entry, rollback)
                     return
-                held = self.plan_drafts.get((str(board.path), project.id))
+                held = self.plan_drafts.get((board_key(board.path), project.id))
                 if held is not None:
                     held.pop("kept", None)
                 done()
@@ -7452,7 +7472,7 @@ class TaskboardApp(App):
         has none (R-OWN-8-2), ONE `save_atomic`, one undo entry, the gantt on the project.
         The project is re-checked first; a failed write rolls everything back."""
         board = self._real_board()
-        key = (str(board.path), project_id)
+        key = (board_key(board.path), project_id)
         project = board.project_by_id(project_id)
         if project is None or project.archived or models.project_stages(project):
             name = self.plan_drafts.get(key, {}).get("project", "") \
@@ -7527,8 +7547,9 @@ class TaskboardApp(App):
             return refuse(REFUSE_NO_PROJECT)
         if models.project_stages(project):
             return refuse(REFUSE_HAS_STAGES.format(name=_plain_line(project.name)))
-        draft = self.plan_drafts.get((str(self.board.path), project.id), {}).get("text", "")
-        self.push_screen(PlanView(project.id, str(self.board.path), draft))
+        key = board_key(self.board.path)          # the drafts' board: its registry key
+        draft = self.plan_drafts.get((key, project.id), {}).get("text", "")
+        self.push_screen(PlanView(project.id, key, draft))
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:

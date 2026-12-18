@@ -45,6 +45,12 @@ HEX = views.HEX
 HUE = HEX[next(p["colour"] for p in ex("fixture", "projects", OPEN) if p["id"] == PROJECT_ID)]
 
 
+def json_copy(value):
+    """A deep copy through JSON (a stored settings object, as a board file holds it)."""
+    import json
+    return json.loads(json.dumps(value))
+
+
 def _size(name: str) -> tuple[int, int]:
     return SIZES.get(name) or SMALL[name]
 
@@ -506,6 +512,13 @@ async def test_tc_6869_under_80x24(tmp_path, monkeypatch, size):
     PlanView = pv("PlanView")
     g = Geo(size)
     app, _b = await _plan(tmp_path, monkeypatch)
+    widths = []                       # the gantt field of every axis the Plan draws
+    real_axis = views.gantt_axis
+
+    def gantt_axis(field_w, *a, **kw):
+        widths.append(field_w)
+        return real_axis(field_w, *a, **kw)
+    monkeypatch.setattr(views, "gantt_axis", gantt_axis)
     async with app.run_test(size=_size(size), notifications=True) as pilot:
         await _open(pilot, app, TEXT)
         assert isinstance(app.screen, PlanView)
@@ -513,6 +526,11 @@ async def test_tc_6869_under_80x24(tmp_path, monkeypatch, size):
         rows = lines(app)
         assert any(r.strip() == ex("key_line", size) for r in rows), rows
         assert app.return_code is None
+        # E5 (R-E4-B8-26, LLR-5841.8's mutant gap): the gantt field is the tier's, never
+        # under `gantt_min_cells` — at 40 columns 10 cells, 10 of them clipped by the terminal
+        assert widths and set(widths) == {g.gantt}, (widths, g.gantt)
+        assert g.gantt >= ex("constants", "gantt_min_cells")
+        assert g.lay["sum"] - g.W == g.lay["clipped_cells"]
     assert app.return_code in (None, 0)
 
 
@@ -988,6 +1006,37 @@ async def test_tc_6825_wait_rows(tmp_path, monkeypatch, arm, name):
         assert not any(r.strip().startswith("┄ ") for r in foot[:i]), "the waits follow PLAN"
 
 
+async def test_tc_6825_the_wait_names_row_behind_among_two_slots(tmp_path, monkeypatch):
+    """TC-6825 (LLR-5843.5; E5, R-E4-B8-26's mutant gap): the open board with two solo slots
+    — Portal Acme's `Pruebas` (Jan 4–8, the board's first slot) and App móvil's `QA` (Feb 8–12)
+    — and `scenarios.typed.text`: `! QA` would start Feb 10, so it waits behind App móvil's QA,
+    not behind the first slot. The wait row names P1's `Row.behind` —
+    `scenarios.typed.waits` unchanged. Why: the row tells the owner which other project's solo
+    stage pushed his; naming the board's first slot would send him to the wrong project.
+    NC: name the first slot whatever `Row.behind` says → `Portal Acme · Pruebas`: RED."""
+    s = scn("typed")
+    boards = {n: round_projects(n) for n in KEYS}
+    extra = {"id": "s5", "name": "Pruebas", "start": "2027-01-04", "end": "2027-01-08",
+             "state": "planned", "closed": None, "solo": True}
+    boards[OPEN] = [dict(p, stages=p["stages"] + [extra]) if p["id"] == "p-portal" else p
+                    for p in boards[OPEN]]
+    freeze(monkeypatch)
+    app = make_app(build(tmp_path / "round", boards=boards))
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await _open(pilot, app, s["text"], s["cursor_line"])
+        reading = plan_screen(app).reading
+        slots = [label for _a, _z, label in reading.slots]
+        waited = [r for r in reading.schedule.rows if r.wait]
+        assert len(slots) >= 2 and len(waited) == 1, (slots, waited)
+        assert slots[0] == "Portal Acme · Pruebas" != waited[0].behind, (slots, waited)
+        foot = _foot(app)
+        i = index_of(foot, _rule(s["plan_rule"]))
+        got = [r.strip() for r in foot[i + 3:i + 3 + len(s["waits"]) + 1]
+               if r.strip().startswith("┄ ")]
+        assert got == s["waits"], (got, s["waits"])
+        assert waited[0].behind in got[0]
+
+
 class _Boom(Exception):
     pass
 
@@ -1426,6 +1475,39 @@ async def test_tc_6871_the_index_per_board(tmp_path, monkeypatch, arm):
             assert any(r.rstrip().endswith(cap["source"]) for r in rows), rows
 
 
+async def test_tc_6871_each_board_on_its_own_calendar(tmp_path, monkeypatch):
+    """TC-6871 (LLR-5844.8; E5, R-E4-B8-26's mutant gap): Comercial's file holds a US-only
+    calendar (`quiet_calendar.stored_settings`) while the open Desarrollo keeps Mexico's: the
+    index's quad for Comercial carries Comercial's own calendar — `quiet_calendar.probe`
+    (2027-02-01, a Mexican holiday) is a working day there — and Desarrollo's has it as a
+    holiday. Why: another board's finished stages are counted in its own working days; on the
+    open board's calendar its sizes would be learned wrong. NC: every board given the open
+    board's calendar → Comercial's quad has the probe as a holiday: RED."""
+    pv("PlanView")
+    qc = ex("quiet_calendar")
+    probe = date.fromisoformat(qc["probe"])
+    freeze(monkeypatch)
+    built = build(tmp_path / "round")
+    settings = json_copy(models.Board.load(built["paths"]["Comercial"]).settings)
+    settings["calendar"] = json_copy(qc["stored_settings"]["calendar"])
+    write_board(built["paths"]["Comercial"], round_projects("Comercial"), settings=settings)
+    app = make_app(built)
+    real_fs = p1("finished_stages")
+    fin = []
+
+    def finished_stages(boards, *a, **kw):
+        boards = list(boards)
+        fin.append(boards)
+        return real_fs(boards, *a, **kw)
+    patch_engine(monkeypatch, "finished_stages", finished_stages)
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await _open(pilot, app, TEXT, 8)
+        assert len(fin) == 1
+        cals = {key: cal for key, _name, _board, cal in fin[0]}
+        assert (probe in cals[KEYS["Comercial"]].holidays) is qc["holiday_with_settings"]
+        assert (probe in cals[KEYS[OPEN]].holidays) is qc["holiday_without_settings"]
+
+
 # =========================================================================== #
 # HLR-5845 — the Plan's keys (TC-6833..TC-6838; TC-6839 is layer 0)
 # =========================================================================== #
@@ -1544,6 +1626,31 @@ async def test_tc_6836_alt_s_toggles_solo(tmp_path, monkeypatch, arm):
         f = field(app)
         assert f.text == case["after"]
         assert f.cursor_location == (0, len(case["after"]))
+
+
+@pytest.mark.parametrize("before", ["! by mar 26", "! - Mockups 3"], ids=["by", "dash"])
+async def test_tc_e5_b8_3_alt_s_keeps_the_stage_kind(tmp_path, monkeypatch, before):
+    """TC-E5-B8-3 (LLR-5845.4 through LLR-5820.14, E5-B8-3): `alt+s` on a solo stage whose name
+    starts `by` or `-` (P1's `line_helpers.solo_kind_kept`) leaves the line as it is — no `s`
+    typed — so the reading still holds that one solo stage and no deadline or task appears.
+    Why: dropping the mark would turn `! by mar 26` into the deadline Mar 26, which a keep
+    writes as the project's due date (R-OWN-8-2). NC: the E4 tree's `with_solo` → the line
+    reads `by mar 26`, a deadline: RED."""
+    from plan_fixture import EX as P1_EX
+    assert before in P1_EX["line_helpers"]["solo_kind_kept"]
+    app, _b = await _plan(tmp_path, monkeypatch)
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await _one_line(pilot, app, before)
+        f = field(app)
+        cur = f.cursor_location
+        await post_key(pilot, "alt+s", "s")
+        await idle(pilot)
+        assert f.text == before
+        assert f.cursor_location == cur
+        reading = plan_screen(app).reading.plan
+        assert reading.deadline is None and reading.problems == ()
+        assert [(s.name, s.solo) for s in reading.steps] == [(before[2:].rsplit(" ", 1)[0],
+                                                                True)]
 
 
 _LEAVE_ARMS = {"task": "alt5_on_task", "deadline": "alt5_on_deadline", "blank": "alt5_on_blank",
@@ -1752,6 +1859,42 @@ async def test_tc_6843_dates_at_the_calendar_ends(tmp_path, monkeypatch, arm, wo
         assert app.return_code is None
 
 
+@pytest.mark.parametrize("edge", ["max", "min"])
+async def test_tc_6843_a_solo_slot_at_the_calendar_ends(tmp_path, monkeypatch, edge):
+    """TC-6843 (LLR-5846.4; E5, R-E4-B8-26's mutant gap): a solo slot of another project that
+    reaches the calendar's end on the Plan of `Diseño 3`. `max`: a slot to `date.max` in the
+    reading (P1's `busy_solo` stood in to return it: P1 holds no slot past 20 years from
+    TODAY, R-E3-B8-7, so the clamp is the guard behind P1's) → the Plan paints, its status line
+    stays empty, nothing reaches the app. `min` (partial: P1's schedule is not built for a slot
+    from `date.min`, which its guard never yields): the Plan's own reading with a slot from
+    `date.min` given to `plan_axis` → an axis that starts inside the calendar. NC: the two-day
+    margin unclamped → `date.max + 2 days` / `date.min − 1 day` raise `OverflowError`: RED."""
+    PlanView = pv("PlanView")
+    near = TODAY + timedelta(days=3)
+    slot = (near, date.max, "Eterno · QA") if edge == "max" else (date.min, near, "Eterno · QA")
+    if edge == "max":
+        real = p1("busy_solo")
+
+        def busy_solo(*a, **kw):
+            return tuple(sorted(tuple(real(*a, **kw)) + (slot,)))
+        patch_engine(monkeypatch, "busy_solo", busy_solo)
+    app, _b = await _plan(tmp_path, monkeypatch)
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await _open(pilot, app, "Diseño 3", 1)
+        assert isinstance(app.screen, PlanView)
+        assert status_text(app) == ""
+        reading = plan_screen(app).reading
+        if edge == "max":
+            assert slot in tuple(reading.slots)
+        else:
+            g = Geo("196x62")
+            ax = pv("plan_axis")(reading, g.gantt, TODAY, slots=(slot,))
+            assert date.min < ax.start <= TODAY, ax.start
+        assert scn("typed")["header_left"] in lines(app)[0]
+        assert status_text(app) == ""
+        assert app.return_code is None
+
+
 # =========================================================================== #
 # HLR-5847 — the draft waits for the session (TC-6844..TC-6846)
 # =========================================================================== #
@@ -1818,6 +1961,46 @@ async def test_tc_6845_p_restores_the_draft(tmp_path, monkeypatch, arm):
             assert ex("scenarios", "default", "header_left") in lines(app)[0]
 
 
+@pytest.mark.parametrize("spelling", ["relative", "case"])
+async def test_tc_e5_b8_4_the_draft_by_the_board_key(tmp_path, monkeypatch, spelling):
+    """TC-E5-B8-4 (LLR-5847.3, E5-B8-4): Desarrollo opened by `taskboard --open` with a typed
+    path — relative to the working folder, or (windows-latest) with its letters' case changed
+    — the scenario typed in the Plan of Portal Globex, `esc`, a switch to Comercial and back
+    (the board now held at the registry's spelling), `p` → the field holds the typed text;
+    the drafts hold one entry, keyed by the board's `boards._key`, and the quit question names
+    Portal Globex once. Why: the draft is the owner's typing for the session; a second spelling
+    of the same file must not hide it while the quit question keeps naming it. NC: key the
+    draft by `str(board.path)` (the E4 tree) → the field is empty after the switch back: RED."""
+    if spelling == "case" and os.name != "nt":
+        pytest.skip("a case-changed path names another file on POSIX (runs on windows-latest)")
+    from taskboard import __main__ as cli
+    from taskboard.boards import _key
+    freeze(monkeypatch)
+    built = build(tmp_path / "round")
+    if spelling == "relative":
+        monkeypatch.chdir(built["root"])
+        typed = os.path.relpath(built["open"], built["root"])
+    else:
+        typed = str(built["open"]).swapcase()
+    monkeypatch.setattr(cli, "registry_path", lambda: built["reg_path"])
+    app = cli.open_app(None, unlisted=typed)
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        assert app.board_id == KEYS[OPEN]
+        assert str(app.board.path) == str(Path(typed))
+        await _open(pilot, app, TEXT)
+        await press(pilot, "escape")
+        app.switch_board(KEYS["Comercial"])
+        await settle(pilot, 3)
+        app.switch_board(KEYS[OPEN])
+        await settle(pilot, 3)
+        assert str(app.board.path) != str(Path(typed))     # the registry's spelling now
+        await open_plan(pilot, app, SAP_CARD)
+        assert field(app).text == TEXT
+        await press(pilot, "escape")
+        assert list(app.plan_drafts) == [(_key(built["open"]), PROJECT_ID)]
+        assert app.waiting_drafts() == [PROJECT]
+
+
 @pytest.mark.parametrize("arm", ["per-board", "never-written", "project-name"])
 async def test_tc_6846_drafts_per_board_never_written(tmp_path, monkeypatch, arm):
     """TC-6846 (LLR-5847.3): two boards each with a project id `p-globex`, a draft typed on each →
@@ -1856,8 +2039,9 @@ async def test_tc_6846_drafts_per_board_never_written(tmp_path, monkeypatch, arm
             await open_plan(pilot, app, "p-globex-t0")
             assert field(app).text == "Norte 3"
         elif arm == "project-name":
-            keys = {(str(built["paths"][OPEN]), PROJECT_ID): PROJECT,
-                    (str(built["paths"]["Comercial"]), PROJECT_ID): twin["name"]}
+            from taskboard.boards import _key           # the registry key (E5-B8-4)
+            keys = {(_key(built["paths"][OPEN]), PROJECT_ID): PROJECT,
+                    (_key(built["paths"]["Comercial"]), PROJECT_ID): twin["name"]}
             assert {k: v["project"] for k, v in drafts.items()} == keys, drafts
         await press(pilot, "escape")
     if arm == "never-written":                       # the app has quit (run_test's exit)

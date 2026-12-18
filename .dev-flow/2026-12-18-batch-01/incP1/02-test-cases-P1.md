@@ -70,6 +70,8 @@ form; the team sync row drives `TeamState.apply_config_to_board`).
 | LLR-5820.14/1 | `line_helpers.with_solo (stage rows)` | G::test_tc_6768_with_solo_sets_the_mark_in_the_marks | full |
 | LLR-5820.14/2 | `line_helpers.round_trip solo_flip_same_rest, solo_same_unchanged` | G::test_tc_6768_with_solo_keeps_the_rest_on_every_grammar_line | full |
 | LLR-5820.14/3 | `line_helpers.with_solo (task, deadline, blank rows)` | G::test_tc_6768_with_solo_leaves_other_lines_unchanged | full |
+| LLR-5820.14/4 | (E5, E5-B8-3) `line_helpers.solo_kind_kept` off unchanged; the kind kept over the 32 and the 4 | G::test_tc_e5_b8_3_with_solo_off_never_changes_the_kind | full |
+| LLR-5820.15/1 | (E5, E5-B8-6) `_kind` patched → `read_plan` and both helpers follow it | G::test_tc_e5_b8_6_read_plan_decides_the_kind_through_kind | full |
 | LLR-5821.1/1 | `problems.only_size, only_marks_size, only_bar, only_bang; grammar.estimate `~`, `! ~`` | G::test_tc_6711_a_line_with_no_name_is_refused | full |
 | LLR-5821.1/2 | `messages.no_name` | G::test_tc_6711_no_name_text_equals_the_forms_notice | full |
 | LLR-5821.2/1 | `problems.name_80, name_81, name_81_spaces` | G::test_tc_6712_a_name_over_80_is_refused | full |

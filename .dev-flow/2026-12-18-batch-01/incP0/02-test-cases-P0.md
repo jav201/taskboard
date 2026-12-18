@@ -180,6 +180,7 @@ named in the row.
 | LLR-5806.4/3 | at start, `y`, switch, day change: each other active board read through `read_board_quiet` at most once (a call spy; R-E3-B8-8) | `test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[start,y,switch,day]` | full |
 | LLR-5806.5/1 | `E` follow-up on `e1` → `counter_fixture.196.after_followup_on_e1` | `test_tray_app.py::test_TC_6638_LLR_5806_5_open_board_recount` | full |
 | LLR-5806.5/2 | other boards not read again (read count) | `test_tray_app.py::test_TC_6638_LLR_5806_5_others_not_reread` | full |
+| LLR-5806.5/3 | (E5, E5-B8-1) a recount spy: 20 cursor keys, a view switch, a typed `E` line → 0; the `E` write → 1; the counter `after_followup_on_e1` | `test_tray_app.py::test_TC_E5_B8_1_LLR_5806_5_no_recount_without_a_change` | full |
 
 ### HLR-5807 — the start notice folded
 
@@ -251,6 +252,7 @@ named in the row.
 | LLR-5810.6/3 | after `u` no row carries it | `test_tray_app.py::test_TC_6658_LLR_5810_6_after_undo` | full |
 | LLR-5810.6/4 | after a board switch clears the status line, no row carries ` · u undo` (E3-P0-10) | `test_tray_app.py::test_TC_6658_LLR_5810_6_after_board_switch` | full |
 | LLR-5810.7/1 | spans of the painted panel; no accent | `test_tray_app.py::test_TC_6659_LLR_5810_7_panel_tones` | full |
+| LLR-5810.8/1 | (E5, E5-B8-5) content widths 1–40 × every cursor row, a notice from the day before → no raise, every line the width | `test_tray_model.py::test_TC_E5_B8_5_LLR_5810_8_panel_lines_at_any_width` | partial (pure) |
 
 ### HLR-5811 — moving in the panel
 
@@ -298,6 +300,9 @@ named in the row.
 | LLR-5813.2/1 | `jump.refusals.unregistered` | `test_tray_app.py::test_TC_6671_LLR_5813_2_unregistered_board` | full |
 | LLR-5813.2/2 | an `--open` board left through `B` → `jump.refusals.unlisted_template` with its label (E3-P0-14) | `test_tray_app.py::test_TC_6671_LLR_5813_2_unlisted_open_board` | full |
 | LLR-5813.2/3 | a target path differing only in letter case names its registry entry (`Path` equality; E3-P0-14) | `test_tray_app.py::test_TC_6671_LLR_5813_2_windows_path_case` | partial (runs on windows-latest; POSIX compares by case, as its file system does) |
+| LLR-5813.2/5 | (E5, E5-B8-4) Desarrollo opened by `--open` with a relative path; `B` to Comercial; `↵` on the `11:15` outcome → Desarrollo, Pruebas de carga selected, no refusal | `test_tray_app.py::test_TC_E5_B8_4_LLR_5813_2_jump_by_the_board_key[relative]` | full |
+| LLR-5813.2/6 | (E5, E5-B8-4) the same with a case-changed `--open` path | `test_tray_app.py::test_TC_E5_B8_4_LLR_5813_2_jump_by_the_board_key[case]` | partial (runs on windows-latest; a case-changed path is another file on POSIX) |
+| E5-B8-6/1 | (E5) `tray.py` defines no unread name; `app.py` reads every name it imports from it (`_pad`, `PANEL_W` removed) | `test_tray_model.py::test_TC_E5_B8_6_no_unread_name_in_the_tray` | full (static) |
 | LLR-5813.3/1 | `gone_roadblock` | `test_tray_app.py::test_TC_6672_LLR_5813_3_gone[roadblock]` | full |
 | LLR-5813.3/2 | `gone_notice` | `test_tray_app.py::test_TC_6672_LLR_5813_3_gone[task]` | full |
 | LLR-5813.3/3 | `gone_notice_long` (label cut at 40) | `test_tray_app.py::test_TC_6672_LLR_5813_3_gone[long_label]` | full |

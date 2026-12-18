@@ -323,3 +323,13 @@ def test_tc_6871_read_board_quiet_keeps_the_settings(tmp_path):
         fifo = tmp_path / "fifo.json"
         os.mkfifo(fifo)
         assert read_board_quiet(fifo) == (None, "file unreadable")
+
+
+def test_tc_e5_b8_6_no_unread_name_in_the_plan_view():
+    """TC-E5-B8-6 (E5-B8-6, P2): `plan_view.py` defines no name that nothing reads, and `app.py`
+    imports from it only names it reads; the legend's copy is written once, in `legend_text`.
+    Why: the legend written twice — unread constants beside the drawn pieces — lets one copy
+    change while the other lies (engineering rule 2). NC: the E4 tree → `LEGEND_LEFT`,
+    `LEGEND_FULL` and `LEGEND_SHORT` defined and unread: RED."""
+    from test_tray_model import _m_unread
+    assert _m_unread("plan_view") == {"defined": [], "imported": []}

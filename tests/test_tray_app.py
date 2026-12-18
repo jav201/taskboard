@@ -2151,6 +2151,62 @@ async def test_TC_6638_LLR_5806_5_others_not_reread(tmp_path, frozen, monkeypatc
         assert calls == []
 
 
+async def test_TC_E5_B8_1_LLR_5806_5_no_recount_without_a_change(tmp_path, frozen, monkeypatch):
+    """TC-E5-B8-1 (LLR-5806.5, E5-B8-1): the open board's roadblocks are recounted only
+    after the board changed. Why: the recount re-parses every entry of every project, so
+    one per repaint made each cursor key cost what the journal weighs (the review's 59 ms
+    a repaint on a 20 × 420 board), for a count that cannot have moved. A spy on the
+    recount (`live_groups`, as `_tray_read` reaches it): 20 cursor keys, a view switch and a
+    typed `E` line repaint 0 times through it; the `enter` that writes the follow-up
+    recounts exactly once, and the counter then reads `after_followup_on_e1`.
+    NC: recount at every repaint (the shipped E4 tree) → 20 recounts on the cursor keys."""
+    app_mod = importlib.import_module("taskboard.app")
+    app, _built = fixture_app(tmp_path)
+    calls: list[int] = []
+    repaints: list[int] = []
+    real_groups = app_mod.live_groups
+    real_refresh = app_mod.TaskboardApp.refresh_view
+
+    def spy(lanes, today):
+        calls.append(len(lanes))
+        return real_groups(lanes, today)
+
+    def counted(self):
+        repaints.append(1)
+        return real_refresh(self)
+
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await start(pilot)
+        await replay_session(app, pilot, frozen)
+        before = counter_text(app)
+        assert before == ex("counter_fixture", 196, "session")
+        monkeypatch.setattr(app_mod, "live_groups", spy)
+        monkeypatch.setattr(app_mod.TaskboardApp, "refresh_view", counted)
+        selected = []
+        for key in ["down", "up"] * 10:                 # 20 moves on the swimlanes
+            await press(pilot, key)
+            selected.append(app.selected_task_id)
+        assert len(repaints) >= 20, len(repaints)       # each key repainted the board
+        assert len(set(selected)) > 1, "the cursor keys moved nothing"
+        assert calls == [], f"{len(calls)} recounts across 20 cursor keys, none changed the board"
+        assert counter_text(app) == before
+        await press(pilot, "3")
+        app.stage_sel = ("entry", PORTAL_ID, "e1")
+        app.refresh_view()
+        await settle(pilot)
+        await press(pilot, "E")
+        assert app._when_strip is not None, "the E strip did not open"
+        await pilot.press(*list("Llame al proveedor next mon"))
+        await settle(pilot)
+        assert calls == [], "a view switch or a typed line recounted"
+        repaints.clear()
+        await press(pilot, "enter")
+        await settle(pilot)
+        assert repaints, "the write did not repaint"
+        assert calls == [1], calls                  # one recount, of the open board alone
+        assert counter_text(app) == ex("counter_fixture", 196, "after_followup_on_e1")
+
+
 # =========================================================================== #
 # HLR-5807 — the start notice folded
 # =========================================================================== #
@@ -3504,6 +3560,46 @@ async def test_TC_6671_LLR_5813_2_windows_path_case(tmp_path, frozen):
         await _a3_open(pilot)
         await _a3_goto(pilot, _a3_notice_row(app, _A3_CURRENT["text"]))
         await press(pilot, "enter")
+        assert app._board_name() == _A3_DEV
+        assert app.selected_task_id == _A3_CURRENT["target"]["id"]
+
+
+@pytest.mark.parametrize("spelling", ["relative", "case"])
+async def test_TC_E5_B8_4_LLR_5813_2_jump_by_the_board_key(tmp_path, frozen, monkeypatch,
+                                                           spelling):
+    """TC-E5-B8-4 (LLR-5813.2, E5-B8-4): Desarrollo opened as `--open` passes a typed path —
+    relative to the working folder, or (windows-latest) with its letters' case changed — so
+    the session's outcomes carry that spelling as their target's board path. Then `B` onto
+    Comercial, the panel, `↵` on the `11:15` outcome → Desarrollo opens and Pruebas de carga is
+    selected; no refusal. Why: the board is listed — the registry knows it by `boards._key`,
+    one spelling per file — and a jump refused as "no longer a listed board" is untrue.
+    NC: compare the spellings (`Path(e.path) == Path(target)`, the E4 tree) → `Desarrollo is
+    no longer a listed board. Nothing was opened.`: RED."""
+    if spelling == "case" and os.name != "nt":
+        pytest.skip("a case-changed path names another file on POSIX (runs on windows-latest)")
+    built = write_fixture(tmp_path)
+    dev = built["paths"][_A3_DEV]
+    if spelling == "relative":
+        monkeypatch.chdir(tmp_path)
+        typed = os.path.relpath(dev, tmp_path)
+    else:
+        typed = str(dev).swapcase()
+    app = make_app(built, board_path=typed)           # as `open_app` passes `--open PATH`
+    async with app.run_test(size=_A3_SIDE, notifications=True) as pilot:
+        await _a3_ready(app, pilot, frozen)
+        assert str(app.board.path) == str(Path(typed)) and app.board_id is not None
+        target = next(n.target for n in notices(app) if field(n, "text") == _A3_CURRENT["text"])
+        assert str(target.board_path) == str(Path(typed))
+        await press(pilot, "B")
+        await press(pilot, "right", "enter")
+        assert app._board_name() == _A3_COM
+        await _a3_open(pilot)
+        await _a3_goto(pilot, _a3_notice_row(app, _A3_CURRENT["text"]))
+        before = len(notices(app))
+        await press(pilot, "enter")
+        said = [field(n, "text") for n in notices(app)[:len(notices(app)) - before]
+                if field(n, "severity") != "outcome"]
+        assert said == [], said
         assert app._board_name() == _A3_DEV
         assert app.selected_task_id == _A3_CURRENT["target"]["id"]
 

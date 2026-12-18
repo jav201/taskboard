@@ -128,7 +128,8 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 - *Notices*: every refusal and warning of this file is an app notice with title `Plan` (unless
   another title is named), severity `warning`, markup off. Their exact texts are in
   `examples.json` `copy` with `<placeholders>`.
-- *The draft*: the entry `plan_drafts[(str(app.board.path), project_id)]`, a dict
+- *The draft*: the entry `plan_drafts[(boards._key(app.board.path), project_id)]` (the board
+  file's registry key since E5-B8-4; was `str(app.board.path)`), a dict
   `{"text": <the field's text>, "project": <the project's name>}` (`draft_key`), held for the
   session only. P3 adds the key `kept` (its LLR-5860.7).
 
@@ -395,6 +396,10 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     reads `key_line.60x16` / `key_line.40x12`; 2/2.
   - *NC:* take the gantt field as the width less the other columns, unclamped: at 40 columns it
     is negative and the axis raises: RED. (TC-6869)
+  - Threshold (E5, R-E4-B8-26): every axis the Plan draws at 60×16 and 40×12 is
+    `layout_small.<size>.gantt` cells (20, 10) — at 40 columns `clipped_cells` 10 — never under
+    `constants.gantt_min_cells`; 2/2. *NC:* unclamped → the 40-column axis is 0 cells (it is 0,
+    not negative, and `gantt_axis` takes `max(1, w)`, so nothing raises): RED.
 
 ### 4.3 The bars (HLR-5842)
 
@@ -527,6 +532,9 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     `Eterno · QA`); 3/3.
   - *NC:* name the first solo slot of the board whatever `Row.behind` says: on a fixture with two
     slots the earlier one is named: RED. (TC-6825)
+  - Threshold (E5, R-E4-B8-26): the open board with two solo slots — Portal Acme's `Pruebas`
+    (Jan 4–8, the first) and App móvil's `QA` (Feb 8–12) — and `scenarios.typed.text` → the
+    wait row is `scenarios.typed.waits` (`App móvil · QA`, P1's `Row.behind`); 1/1.
 - **LLR-5843.6 — Unwanted.** If the preview raises — in the reading or in the repaint — then
   the system shall keep the rows last painted and the text, show `copy.preview_failed` on the
   Plan's status line, and let nothing reach the app (R-E3-B8-9).
@@ -616,6 +624,9 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     source names `Desarrollo` through the key `desarrollo`; 3/3.
   - *NC:* give every board the open board's calendar: the US-only board's `2027-02-01` is a
     holiday: RED. (TC-6871)
+  - Threshold (E5, R-E4-B8-26): Comercial's file with a US-only calendar
+    (`quiet_calendar.stored_settings`) → its quad's calendar has `quiet_calendar.probe` as a
+    working day while the open board's has it as a holiday; 1/1.
 
 ### 4.6 The keys (HLR-5845)
 
@@ -647,6 +658,11 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     `alts_drops_solo_run`, `alts_drops_solo_keeps_bar`, `alts_keeps_alongside`,
     `alts_keeps_indent`; 7/7.
   - *NC:* toggle a leading `! ` as text: `!QA` becomes `! !QA`: RED. (TC-6836)
+  - Threshold (E5, E5-B8-3, through LLR-5820.14): `alt+s` on `! by mar 26` and on
+    `! - Mockups 3` leaves the line and the cursor as they are, no `s` typed; the reading holds
+    that one solo stage, no deadline, no problem; 2/2.
+  - *NC:* the E4 tree's `with_solo` → the line becomes `by mar 26`, a deadline: RED.
+    (TC-E5-B8-3)
 - **LLR-5845.5 — If `alt+1`…`alt+6`, `alt+0` or `alt+s` is pressed on a line the helper
   returns unchanged — a task line, the deadline line, a blank line — then the system shall
   leave the text and the cursor as they are and insert no character.**
@@ -712,6 +728,11 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     P1 as a deadline or a problem) → the Plan paints, no `OverflowError`; 2/2. (P1 learns from
     no edge day and holds no slot out of reach, R-E3-B8-7; the clamp stays as the guard.)
   - *NC:* add the two-day margin unclamped: `date.max` + 2 days raises: RED. (TC-6843)
+  - Threshold (E5, R-E4-B8-26; P1's `busy_solo` stood in, since P1 holds no slot past 20
+    years): a solo slot to `date.max` in the Plan of `Diseño 3` → it paints, status line empty;
+    the Plan's reading with a slot from `date.min` given to `plan_axis` → an axis that starts
+    inside the calendar; 2/2. (P1's `schedule` is not built for a slot from `date.min`, which
+    its guard never yields: that arm stays at `plan_axis`.)
 
 ### 4.8 The draft (HLR-5847)
 
@@ -731,15 +752,23 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     board switch) → empty; 2/2.
   - *NC:* load the draft of the last project opened: Mudanza shows Portal Globex's text: RED.
     (TC-6845)
-- **LLR-5847.3 — Ubiquitous.** The system shall key each draft by `(str(app.board.path),
-  project_id)` — the board path as the app holds it, the string `p` and `esc` both use — hold
-  in it the text and the project's name (`draft_key`), and write no draft to any file.
+- **LLR-5847.3 — Ubiquitous.** The system shall key each draft by `(boards._key(board.path),
+  project_id)` — the board file's registry key, one spelling per file (absolute, resolved,
+  case-normalised on Windows), that `p`, `esc`, the keep, its undo and the quit question all
+  use (E5-B8-4; was the path as the app holds it) — hold in it the text and the project's name
+  (`draft_key`), and write no draft to any file.
   - Threshold: two boards each with a project id `p-globex`, a draft typed on each → each
     reopens with its own, and each entry's `project` is its board's project name; after
     quitting, no file under the home folder or the boards' folders holds any draft line (byte
     search for `Revisión con Globex`); 3/3.
   - *NC:* key by project id only: the second board's Plan opens with the first's draft: RED.
     (TC-6846)
+  - Threshold (E5, E5-B8-4): Desarrollo opened by `taskboard --open` with a relative path (and,
+    on windows-latest, a case-changed one), the scenario typed, `esc`, a switch to Comercial and
+    back → `p` shows the typed text; the drafts hold one entry, under `_key`; the quit question
+    names Portal Globex once; 2/2.
+  - *NC:* key by `str(board.path)` (the E4 tree) → the field is empty after the switch back,
+    while the quit question keeps naming the lost draft: RED. (TC-E5-B8-4)
 
 ### 4.9 Colour (HLR-5852)
 
@@ -873,6 +902,11 @@ After the E3 split (R-E3-B8-1): 9 HLR (5840..5847, 5852), 55 LLR (5840.1–.7, 5
 (TC-6800..6846, TC-6864, TC-6865, TC-6867..6872); **64 requirements**, plus the 2 amended canon
 rows below; 4 source files, 17 slice units. Under the commission's ~80 mark. P3 holds the 22
 moved requirements and its own (`incP3/01-requirements.md`).
+
+E5 (`00-e5-rulings.md`): thresholds added to LLR-5841.8, 5843.5, 5844.8, 5846.4 (R-E4-B8-26's
+mutant gaps), LLR-5845.4 (E5-B8-3) and LLR-5847.3 (E5-B8-4, the drafts keyed by `boards._key`);
+P2's share of E5-B8-6: the unread `LEGEND_LEFT`, `LEGEND_FULL`, `LEGEND_SHORT` removed (the
+legend's copy is written once, in `legend_text`). No requirement added.
 
 ## Amended or superseded canon requirements
 

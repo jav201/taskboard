@@ -396,6 +396,22 @@ proposed in `e1-notes.md`, never made here); owner's round: `prototypes/plan/rou
     32; 3/3.
   - *NC:* remove only a leading `! ` (P2's drafted `alt+s`) → `!! QA` and `!| QA` off still read
     solo: RED. (TC-6768)
+  - (E5, E5-B8-3) The rewrite never changes the line's kind: when the result would read as
+    another kind — a solo stage named `by …` or `- …`, which has no spelling without its mark —
+    the line comes back unchanged. Threshold: the 19 rows of `line_helpers.with_solo` (the 14
+    above, `line_helpers.solo_kind_kept` — `! by hand 2`, `! by mar 26`, `! - Mockups 3`,
+    `!By the river` — off unchanged, and `|! by mar 26` off → `| by mar 26`, still a stage);
+    setting the mark either way keeps a stage line of the 32 and the 4 a stage line; 2/2.
+  - *NC:* rewrite whatever the result reads as (the E4 tree) → `! by mar 26` off gives the
+    deadline `by mar 26`, which a keep writes as the due date: RED. (TC-E5-B8-3)
+- **LLR-5820.15 — Ubiquitous.** (E5, E5-B8-6) The system shall decide each line's kind —
+  blank, task, deadline or stage — by one rule that `read_plan`, `with_size` and `with_solo`
+  share (`plan._kind`).
+  - Threshold: the rule patched to read every non-blank line as a stage → `Diseño`,
+    `- Mockups` and `by fri` read as three stages and no deadline, and both helpers treat
+    `- Mockups` as a stage; 1/1.
+  - *NC:* the kind decided inline in `read_plan` (the E4 tree) → a task and a deadline: RED.
+    (TC-E5-B8-6)
 
 ### 4.2 Refused lines and hostile text (HLR-5821)
 
@@ -896,6 +912,12 @@ and LLR-5825.6 added at E3), 10 AT (AT-5820..AT-5829), 71 TC (TC-6700..TC-6770);
 81 requirements: one over the ~80 bound. Where it would split: the `models.py` group (HLR-5828,
 LLR-5828.1–.5, 6 requirements; slice rows 9–11) depends on `plan.py` only through
 `plan_records`' dicts, so it can be its own increment and leaves P1 at 75.
+
+E5 (`00-e5-rulings.md`): LLR-5820.15 added (E5-B8-6), LLR-5820.14 amended (E5-B8-3) — 72 LLR,
+82 requirements; case ids TC-E5-B8-3, TC-E5-B8-6. `examples.json` gains the 5 `with_solo` rows
+and `line_helpers.solo_kind_kept` from `compute_examples.py` (spliced in: a full re-run on this
+tree would also rewrite four `shipped_*`/`stage_fields_shipped` facts of the base tree, since
+the tree's loader now keeps `solo`).
 
 ## Amended canon requirements
 

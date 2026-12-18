@@ -269,10 +269,6 @@ class PanelLine(str):
         return str(self)
 
 
-def _pad(s: str, w: int) -> str:
-    return s + " " * max(0, w - vis(s))
-
-
 def _line(pieces: list[tuple[str, str]], w: int, on: bool) -> PanelLine:
     t = Text()
     for s, style in pieces:
@@ -280,6 +276,8 @@ def _line(pieces: list[tuple[str, str]], w: int, on: bool) -> PanelLine:
     pad = w - t.cell_len
     if pad > 0:
         t.append(" " * pad)
+    elif pad < 0:
+        t.truncate(w, overflow="crop")      # a narrow panel shows what fits (E5-B8-5)
     if on:
         t.stylize(f"on {CURSOR_BG}")
     return PanelLine.of(t)
@@ -344,7 +342,7 @@ def _notice_lines(n: Notice, w: int, on: bool, undo_shown: bool,
     glead = f"{glyph} "
     body = (f"{n.source}  " if n.source else "") + n.text
     suffix = UNDO_SUFFIX if undo_shown else ""
-    room = w - vis(lead) - vis(glead)
+    room = max(1, w - vis(lead) - vis(glead))     # never 0: the wrap raises (E5-B8-5)
     if not on:
         text = clip(body, room - vis(suffix)) + suffix
         return [_line([(lead, HEX["mut"]), (glead, HEX[tone]), (text, HEX["ink"])], w, on)]

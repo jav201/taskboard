@@ -1453,6 +1453,11 @@ class Board:
         # milestone's class is drawn as. Set by the app, shared by every board it
         # opens, never written to the file (batch 2026-10-24-batch-01).
         self.marks: dict = {}
+        # how many times this board was written (`save`, `save_atomic`), failed writes
+        # included: every change of the open board ends in one, so a reader of the board
+        # as held in memory recounts only when it moved (batch 2026-12-18-batch-01,
+        # E5-B8-1, LLR-5806.5). Never written to the file.
+        self.writes = 0
 
     @property
     def load_report(self) -> dict:
@@ -1586,12 +1591,14 @@ class Board:
         }, indent=2)
 
     def save(self) -> None:
+        self.writes += 1
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(self._serialized(), encoding="utf-8")
 
     def save_atomic(self) -> None:
         """Save so the file on disk holds either the old bytes or the new ones,
         never a truncated half (`write_atomic`)."""
+        self.writes += 1
         write_atomic(self.path, self._serialized())
 
     # ---- ribbon clock settings --------------------------------------------

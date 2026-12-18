@@ -666,10 +666,12 @@ def spy_engine(monkeypatch, name: str) -> list:
 
 
 def draft_of(app, project_id: str = PROJECT_ID):
-    """The session draft of `project_id` on the open board (`plan_drafts`, LLR-5847.3)."""
+    """The session draft of `project_id` on the open board (`plan_drafts`, LLR-5847.3), keyed
+    by the board file's registry key (`boards._key`, E5-B8-4)."""
+    from taskboard.boards import _key
     drafts = getattr(app, "plan_drafts", None)
     assert isinstance(drafts, dict), "TaskboardApp.plan_drafts does not exist"
-    return drafts.get((str(app.board.path), project_id))
+    return drafts.get((_key(app.board.path), project_id))
 
 
 async def replace_text(pilot, app, text: str):

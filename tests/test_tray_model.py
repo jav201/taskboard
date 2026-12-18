@@ -679,3 +679,80 @@ def test_TC_6657_LLR_5810_5_four_lines_at_most():
     assert lines[2:] == want
     assert lines[0] == ex("panel_empty", 53)[0]
     assert row_of_line[2:] == [0] * len(want)
+
+
+def test_TC_E5_B8_5_LLR_5810_8_panel_lines_at_any_width(tmp_path):
+    """TC-E5-B8-5 (LLR-5810.8, E5-B8-5; partial pure): the panel at every content width 1 to
+    40 — the fixture's live groups, the session's notices and one from the day before, the
+    cursor on each row in turn (every row drawn expanded once) — raises nothing and draws
+    every line exactly the content width. Why: below 120 columns the panel takes the whole
+    width, and a terminal pane can be 18 columns or fewer (a `herdr` split); a raise there
+    stops the app, and a line wider than the panel wraps onto the row of the next one.
+    NC: the notice's wrap room taken unclamped (the E4 tree) → `ValueError` at content
+    width 8 (a today notice) and 15 (yesterday's): RED."""
+    tray = need(TRAY)
+    live = tray.live_groups(_m_lanes(write_fixture(tmp_path)), TODAY)
+    newest, undo = _m_session(tray)
+    yday = date.fromordinal(TODAY.toordinal() - 1)
+    notes = newest + [_m_notice(tray, SESSION[-1], day=yday)]
+    rows = len(live.silent) + len(live.bad) + len(live.due_today) + len(notes)
+    assert live.silent and live.bad and live.due_today and rows > 10
+    raised, wide = [], []
+    for width in range(1, 41):
+        for cursor in range(rows):
+            try:
+                lines, row_of_line = _m_lines(tray.panel_lines(live, notes, cursor, width,
+                                                               TODAY, undo))
+            except Exception as exc:                      # the finding: any raise at all
+                raised.append((width, cursor, type(exc).__name__))
+                continue
+            assert len(row_of_line) == len(lines)
+            wide += [(width, cursor, ln) for ln in lines if _m_cells(ln) != width]
+    assert raised == [], sorted({(w, e) for w, _c, e in raised})
+    assert wide == [], wide[:5]
+
+
+def _m_unread(module: str) -> dict[str, list[str]]:
+    """The names nothing reads (E5-B8-6): `defined`, the top-level functions, classes and
+    constants of `taskboard/<module>.py` that are neither loaded in it, nor imported from it,
+    nor read as `<module>.<name>` in `taskboard/` or `tests/`, nor named by a test's string
+    (the lazy `need(MOD, "name")`); `imported`, the names `app.py` imports from it and never
+    loads."""
+    from tray_fixture import _REPO
+    src = _REPO / "taskboard" / f"{module}.py"
+    tree = ast.parse(src.read_text(encoding="utf-8"))
+    names = [n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))]
+    names += [t.id for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign))
+              for t in (n.targets if isinstance(n, ast.Assign) else [n.target])
+              if isinstance(t, ast.Name)]
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)
+            and isinstance(n.ctx, ast.Load)}
+    imported: list[str] = []
+    for p in sorted((_REPO / "taskboard").glob("*.py")) + sorted((_REPO / "tests").glob("*.py")):
+        if p == src:
+            continue
+        t = ast.parse(p.read_text(encoding="utf-8"))
+        for n in ast.walk(t):
+            if isinstance(n, ast.ImportFrom) and (n.module or "").split(".")[-1] == module:
+                used |= {a.name for a in n.names}
+                if p.name == "app.py":
+                    loads = {x.id for x in ast.walk(t) if isinstance(x, ast.Name)
+                             and isinstance(x.ctx, ast.Load)}
+                    imported += [a.asname or a.name for a in n.names
+                                 if (a.asname or a.name) not in loads]
+            elif (isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                  and n.value.id == module):
+                used.add(n.attr)
+            elif p.parent.name == "tests" and isinstance(n, ast.Constant) \
+                    and isinstance(n.value, str):
+                used.add(n.value)
+    return {"defined": [x for x in names if x not in used], "imported": imported}
+
+
+def test_TC_E5_B8_6_no_unread_name_in_the_tray():
+    """TC-E5-B8-6 (E5-B8-6, P0): `tray.py` defines no name that nothing reads, and `app.py`
+    imports from it only names it reads. Why: a dead helper or import says the code does
+    something it does not, and the next reader keeps it alive by guessing (engineering rule 2).
+    NC: the E4 tree → `_pad` defined and unread, `PANEL_W` imported into `app.py` and unread:
+    RED."""
+    assert _m_unread("tray") == {"defined": [], "imported": []}

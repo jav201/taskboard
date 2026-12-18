@@ -108,6 +108,7 @@ also uses, beside the full pilot test.
 | LLR-5841.7/10 | `glyphs` | L::test_tc_6811_the_glyph_table | partial |
 | LLR-5841.8/1 | `layout_small.60x16`, `key_line.60x16` | V::test_tc_6869_under_80x24[60x16] | full |
 | LLR-5841.8/2 | `layout_small.40x12`, `key_line.40x12` | V::test_tc_6869_under_80x24[40x12] | full |
+| LLR-5841.8/3 | (E5, R-E4-B8-26) the axis over `layout_small.<size>.gantt` cells (10 at 40x12), never under `gantt_min_cells` | V::test_tc_6869_under_80x24[60x16, 40x12] (assertion added) | full |
 | LLR-5842.1/1 | `scenarios.typed.rows`, `axis.196x62.rows` | V::test_tc_6812_stage_line_bar_and_chips[Descubrimiento] | full |
 | LLR-5842.1/2 | `scenarios.typed.rows`, `axis.196x62.rows` | V::test_tc_6812_stage_line_bar_and_chips[Diseño] | full |
 | LLR-5842.1/3 | `scenarios.typed.rows`, `axis.196x62.rows` | V::test_tc_6812_stage_line_bar_and_chips[Desarrollo] | full |
@@ -166,6 +167,7 @@ also uses, beside the full pilot test.
 | LLR-5843.5/1 | `scenarios.typed.waits` | V::test_tc_6825_wait_rows[one] | full |
 | LLR-5843.5/2 | `scenarios.deadline.waits` | V::test_tc_6825_wait_rows[none] | full |
 | LLR-5843.5/3 | `scenarios.no_clear.waits` | V::test_tc_6825_wait_rows[behind-a-long-slot] | full |
+| LLR-5843.5/4 | (E5, R-E4-B8-26) two solo slots, the first not `Row.behind` → `scenarios.typed.waits` | V::test_tc_6825_the_wait_names_row_behind_among_two_slots | full |
 | LLR-5843.6/1 | `copy_examples.preview_failed_zero` | V::test_tc_6870_a_failed_preview_loses_nothing[raises] | full |
 | LLR-5843.6/2 | `copy_examples.preview_failed_bare` | V::test_tc_6870_a_failed_preview_loses_nothing[no-text] | full |
 | LLR-5843.6/3 | the next good preview | V::test_tc_6870_a_failed_preview_loses_nothing[recovers] | full |
@@ -192,6 +194,7 @@ also uses, beside the full pilot test.
 | LLR-5844.8/1 | `fixture.index` | V::test_tc_6871_the_index_per_board[quads] | full |
 | LLR-5844.8/2 | `quiet_calendar` | L::test_tc_6871_read_board_quiet_keeps_the_settings | full |
 | LLR-5844.8/3 | `scenarios.typed.where` (Capacitación, key `desarrollo`) | V::test_tc_6871_the_index_per_board[board-key] | full |
+| LLR-5844.8/4 | (E5, R-E4-B8-26) a US-only Comercial: its quad keeps its own calendar | V::test_tc_6871_each_board_on_its_own_calendar | full |
 | LLR-5845.1/1 | `key_line.196x62` | V::test_tc_6833_the_key_line[196x62] | full |
 | LLR-5845.1/2 | `key_line.194x29` | V::test_tc_6833_the_key_line[194x29] | full |
 | LLR-5845.1/3 | `key_line.80x24` | V::test_tc_6833_the_key_line[80x24] | full |
@@ -212,6 +215,7 @@ also uses, beside the full pilot test.
 | LLR-5845.4/5 | `keys_on_line.alts_drops_solo_keeps_bar` | V::test_tc_6836_alt_s_toggles_solo[drops-keeps-bar] | full |
 | LLR-5845.4/6 | `keys_on_line.alts_keeps_alongside` | V::test_tc_6836_alt_s_toggles_solo[alongside] | full |
 | LLR-5845.4/7 | `keys_on_line.alts_keeps_indent` | V::test_tc_6836_alt_s_toggles_solo[indent] | full |
+| LLR-5845.4/8 | (E5, E5-B8-3) `alt+s` on `! by mar 26` / `! - Mockups 3` → unchanged, still one solo stage | V::test_tc_e5_b8_3_alt_s_keeps_the_stage_kind[by, dash] | full |
 | LLR-5845.5/1 | `keys_on_line.alt5_on_task` | V::test_tc_6837_alt_keys_leave_other_lines[task] | full |
 | LLR-5845.5/2 | `keys_on_line.alt5_on_deadline` | V::test_tc_6837_alt_keys_leave_other_lines[deadline] | full |
 | LLR-5845.5/3 | `keys_on_line.alt5_on_blank` | V::test_tc_6837_alt_keys_leave_other_lines[blank] | full |
@@ -257,6 +261,8 @@ also uses, beside the full pilot test.
 | LLR-5846.3/4 | `plain_line` | V::test_tc_6842_text_is_painted_literally[newline-and-tab] | full |
 | LLR-5846.4/1 | `by 9999-12-30` | V::test_tc_6843_dates_at_the_calendar_ends[max] | full |
 | LLR-5846.4/2 | `by 0001-01-02` | V::test_tc_6843_dates_at_the_calendar_ends[min] | full |
+| LLR-5846.4/3 | (E5, R-E4-B8-26) a solo slot to `date.max` (P1's `busy_solo` stood in) | V::test_tc_6843_a_solo_slot_at_the_calendar_ends[max] | partial (stand-in) |
+| LLR-5846.4/4 | (E5, R-E4-B8-26) a slot from `date.min` given to `plan_axis` with the Plan's reading | V::test_tc_6843_a_solo_slot_at_the_calendar_ends[min] | partial (layer 0) |
 | LLR-5847.1/1 | `scenarios.typed.text` | V::test_tc_6844_the_draft_is_held[each-key-before-the-idle] | full |
 | LLR-5847.1/2 | TC-6870's patch | V::test_tc_6844_the_draft_is_held[a-failed-preview] | full |
 | LLR-5847.1/3 | `scenarios.typed.text` | V::test_tc_6844_the_draft_is_held[esc-then-p] | full |
@@ -265,6 +271,9 @@ also uses, beside the full pilot test.
 | LLR-5847.3/1 | two boards, id `p-globex` | V::test_tc_6846_drafts_per_board_never_written[per-board] | full |
 | LLR-5847.3/2 | home folder bytes | V::test_tc_6846_drafts_per_board_never_written[never-written] | full |
 | LLR-5847.3/3 | `draft_key` | V::test_tc_6846_drafts_per_board_never_written[project-name] | full |
+| LLR-5847.3/4 | (E5, E5-B8-4) `--open` with a relative path, a switch away and back → the draft reached, one entry under `_key` | V::test_tc_e5_b8_4_the_draft_by_the_board_key[relative] | full |
+| LLR-5847.3/5 | (E5, E5-B8-4) the same with a case-changed path | V::test_tc_e5_b8_4_the_draft_by_the_board_key[case] | partial (runs on windows-latest) |
+| E5-B8-6/2 | (E5) `plan_view.py` defines no unread name (`LEGEND_*` removed) | L::test_tc_e5_b8_6_no_unread_name_in_the_plan_view | full (static) |
 | LLR-5852.1/1 | `accent_roles` | V::test_tc_6864_accent_only_on_focus_roles[typed] | full |
 | LLR-5852.1/2 | `accent_roles` | V::test_tc_6864_accent_only_on_focus_roles[deadline] | full |
 | LLR-5852.1/3 | `accent_roles` | V::test_tc_6864_accent_only_on_focus_roles[late] | full |

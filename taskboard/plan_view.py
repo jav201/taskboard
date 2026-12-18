@@ -49,12 +49,7 @@ CUE_TYPED = 18                  # the HOW TO WRITE IT rows' typed form, in cells
 NOTICE_TITLE = "Plan"
 
 # --- the copy (every fixed text; exact, `incP2/examples/examples.json` `copy`) ----------------
-LEGEND_LEFT = "STEPS · one per line"
-# E4-P23-5: no second person (test_prism_laws' register law; R-E4-B8-13's rule: a law guard
-# gets no exemption, the copy changes)
-LEGEND_FULL = ("┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot"
-               "  ▼ deadline")
-LEGEND_SHORT = "┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼"
+# (the legend's copy is written once, in `legend_text`'s pieces: E5-B8-6)
 HINT = "← type the project's stages, one per line — no dates, no sizes needed"
 TASK_CHIP = "task"
 DEADLINE_CHIP = "deadline"
@@ -321,6 +316,8 @@ def legend_text(width: int, hue: str = "dim") -> Text:
                   (" · one per line", HEX["mut"]))
 
     def key(full: bool) -> Text:
+        # E4-P23-5: no second person (test_prism_laws' register law; R-E4-B8-13's rule: a law
+        # guard gets no exemption, the copy changes)
         if full:
             return _piece(("┣━┫", HEX[hue]), (" typed size  ", HEX["dim"]),
                           ("┣╍┫", HEX[hue]), (" ~ from finished stages  ", HEX["dim"]),

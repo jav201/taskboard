@@ -32,3 +32,21 @@ Review: `e5-review.md`, 0 BLOCKER, 1 MAJOR, 6 MINOR. The verdict is BLOCK-UNTIL 
   later.
 - **E5-B8-7 → B8-5.** The keep's undo writes through the shipped non-atomic `save()`, like every
   other undo, as LLR-5850.2 pins. Making it atomic is a change across all undos.
+
+## Fix pass (`evidence/e5-fixes.md`), conductor's re-read of the diff
+
+- **All 9 items are done test first.** E5-B8-1's cursor repaint on the 20 × 420 fixture went from
+  56.9 ms to 6.0 ms, against a 6.1 ms base.
+- **The file cap.** The pass touches 5 source files across the four increments, at most 3 per
+  increment, which is within the per-increment cap. `Board.writes` (models.py) is a field the app
+  keeps in memory; it is never written to the file.
+- **Backlog B8-6.** `plan.schedule` raises on a solo slot at `date.min` when it is called directly.
+  This cannot be reached from real data: `busy_solo` skips stages that are out of reach
+  (`_in_reach`), so it is kept as a defensive note.
+- **Backlog B8-7.** At 40×12 the Plan's bar rows wrap instead of being clipped. That is under the
+  80×24 floor the owner uses.
+- **E5-B8-3's behaviour.** `alt+s` off leaves `! by …` and `! - …` unchanged, because a solo stage
+  with those names has no spelling without its mark. The owner can edit the line. The review page
+  states this.
+- **The stale E4 runner anchors** (10, listed in `e5-fixes.md`) are refreshed before any mutant
+  re-run.

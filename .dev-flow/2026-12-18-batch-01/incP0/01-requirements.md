@@ -625,6 +625,15 @@ or superseded below, each with a ruling in `e1-notes.md`.
     `counter_fixture.196.after_followup_on_e1` (`live.after_followup_on_e1`), and the other
     boards' files are not read again (read count unchanged); 2/2.
   - *NC:* recount only on `y` → `▲ 3` stays: RED. (TC-6638)
+  - Threshold (E5, E5-B8-1): a repaint after no change recounts nothing — the board as last
+    counted is held as its object, its write count (`Board.writes`, bumped by every `save` and
+    `save_atomic`, a failed one included), TODAY and each project's identity, archive flag and
+    entry list (the team sync changes those without a write); a spy on the recount counts 0
+    across 20 cursor keys, a view switch and a typed `E` line, and exactly 1 at the repaint
+    after the `E` write; a cursor repaint on the 20 × 420 board (20 projects × 20 open
+    roadblocks + 400 other entries) stays within 1 ms of the base repaint, best of 5; 2/2.
+  - *NC:* recount at every repaint (the E4 tree) → 20 recounts on the cursor keys: RED.
+    (TC-E5-B8-1)
 
 ### 4.7 The start notice folded (HLR-5807)
 
@@ -752,6 +761,14 @@ or superseded below, each with a ruling in `e1-notes.md`.
   expanded detail and the empty line in `dim`, the title bold `bright`, and no accent.
   - Threshold: spans of the painted panel at 196×62; no `#2dd4bf`; 1/1.
   - *NC:* cursor on the accent → an accent span: RED. (TC-6659)
+- **LLR-5810.8 — Unwanted.** (E5, E5-B8-5) If the panel's content width is narrower than a row
+  needs — a pane of 18 columns or fewer — then the system shall draw every line exactly the
+  content width, cut to what fits, and raise nothing.
+  - Threshold: content widths 1 to 40, the fixture's live groups, the session's notices and one
+    from the day before, the cursor on each row in turn → no exception, every line exactly the
+    width; 1/1.
+  - *NC:* the notice's wrap room unclamped → `ValueError` at content width 8 (a today notice)
+    and 15 (yesterday's): RED. (TC-E5-B8-5)
 
 ### 4.11 Moving in the panel (HLR-5811)
 
@@ -835,11 +852,16 @@ or superseded below, each with a ruling in `e1-notes.md`.
   (E3-P0-14)
   - Threshold: `jump.refusals.unregistered` after removing `Archivo` from the registry; an
     `--open` board left through `B` → `jump.refusals.unlisted_template` with its label; the
-    target's path is matched to the registry by `Path` equality (on windows-latest a path that
+    target's path is matched to the registry by `boards._key` — one spelling per file:
+    absolute, resolved, case-normalised on Windows (E5-B8-4; was `Path` equality) — so a
+    relative `--open` path and the registry's absolute one name the same board (on
+    windows-latest a path that
     differs only in letter case names the same entry); 3/3.
   - *NC:* look the board up by name → a renamed board is opened: RED; say "no longer a listed
   board" for the `--open` board → untrue, RED; compare path strings → on Windows `C:\Boards\x.json`
-    and `c:\boards\X.json` miss: RED. (TC-6671)
+    and `c:\boards\X.json` miss: RED. (TC-6671) Compare spellings by `Path` equality (the E4
+    tree) → a target recorded under a relative `--open` path is refused as "no longer a listed
+    board" from another board: RED. (TC-E5-B8-4)
 - **LLR-5813.3 — Unwanted.** If the target's project, entry, stage or task is no longer on its
   board, then the system shall say `No longer on <board>: <label>` and leave the selection
   unchanged.
@@ -929,7 +951,7 @@ toast's clock). Painted rows are read off the compositor (`render_strips`).
 | 18 | app.py | `TaskboardApp.check_action` (`app.py:3147`) | `tray` only on the main screen with no strip | LLR-5808.3 |
 | 19 | app.py | new override `TaskboardApp.run_action` (Textual 8.2.8 `App.run_action`, `textual/app.py:4223`) | below 120 columns with the panel open: any action but `tray`, `cursor`, `details`, `focus_exit` closes the panel, then runs as shipped (E3-P0-3) | LLR-5811.7 |
 | 20 | app.py | `TaskboardApp.action_cursor` (`4440`), `action_details` (`6702`), `action_focus_exit` (`6420`) | divert to the tray while the panel is open | LLR-5811.1, LLR-5812.*, LLR-5808.2 |
-| 21 | app.py | new `TaskboardApp._tray_jump(row)` | lens, the registry entry by `Path` equality, switch (`switch_board`, `3565`), gantt, select, or the task jump (`jump_to`, `4970`); refusals, the unlisted `--open` wording (E3-P0-14); below 120 the panel closed after a jump that reached its target | LLR-5812.1–.2, LLR-5813.1–.5, LLR-5811.7 |
+| 21 | app.py | new `TaskboardApp._tray_jump(row)` | lens, the registry entry by `boards._key` (E5-B8-4; was `Path` equality), switch (`switch_board`, `3565`), gantt, select, or the task jump (`jump_to`, `4970`); refusals, the unlisted `--open` wording (E3-P0-14); below 120 the panel closed after a jump that reached its target | LLR-5812.1–.2, LLR-5813.1–.5, LLR-5811.7 |
 | 22 | app.py | `TaskboardApp.switch_board` (`3565`), `_tick` (`3929`), `refresh_view` (`5708`) | full re-read after a switch and at the date change; open-board recount at repaint; counter repaint; the toast deadline checked at the tick | LLR-5806.4–.5, LLR-5804.5, LLR-5803.1 |
 | 23 | app.py | new `TaskboardApp.on_resize` | side ↔ full width across 120; ends the toast row (E3-P0-9) | LLR-5809.3, LLR-5803.1 |
 | 24 | app.py | `TaskboardApp._cascade_toast` (`app.py:5197`) | the ladder room `outcome_room(...) − 9` in place of `screen width − 11` (E3-P0-5) | LLR-5804.6 |
@@ -971,6 +993,11 @@ requirements. 81 is one past the ~80 bound; no split is proposed (the toast, the
 panel are one surface the owner judged together). If the conductor rules one, the boundary is
 the one `e1-notes.md` § Split names: P0a, the toast row and the counter (HLR-5801..5807), and
 P0b, the panel (HLR-5808..5813).
+
+E5 (`00-e5-rulings.md`): LLR-5810.8 added (E5-B8-5), thresholds added to LLR-5806.5 (E5-B8-1)
+and LLR-5813.2 (E5-B8-4) — 69 LLR, 82 requirements; case ids TC-E5-B8-1, -4, -5, -6 (P0's
+share of E5-B8-6: `tray._pad` and `app.py`'s `PANEL_W` import removed). `models.py` gains the
+write count `Board.writes` (E5-B8-1).
 
 ## Amended or superseded canon requirements
 
