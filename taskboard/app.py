@@ -55,11 +55,13 @@ from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkM
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
                      TagPicker, TaskDetails, TaskModal,
                      TeamIdentityPicker,
-                     TemplateEditor, TemplatePicker, TextPrompt,
+                     TemplateEditor, TemplatePicker, TextPrompt, QUIT_CONFIRM, quit_question,
                      _byte_offsets, ink_highlights)
 from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
                    sources, tag_notices, tag_rows)
 from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
+from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
+                        NOTICE_TITLE as PLAN_TITLE, _plural)
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
 from .tray import (PANEL_SIDE_MIN, PANEL_W, LiveGroups, Notice, NoticeLine, Target, Tray,
@@ -67,7 +69,7 @@ from .tray import (PANEL_SIDE_MIN, PANEL_W, LiveGroups, Notice, NoticeLine, Targ
                    toast_room, toast_row)
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
                         probe_setup_health)
-from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agenda,
+from .views import (HEX, _plain_line, ago, added_order, added_rows, agenda_buckets, all_agenda,
                     board_chip_text, board_hex, first_created, render_added_list,
                     board_summary, home_card, home_keys, render_all_agenda,
                     people_by_urgency, person_items, render_people_directory,
@@ -1034,7 +1036,9 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
     `OSError`, a decode, type or recursion error, or a value that is not an
     object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5). A path that is not a
     regular file (a FIFO, a folder, a device) is `file unreadable` and never
-    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7)."""
+    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7). The unsaved
+    board keeps the file's stored `settings` when that is an object, so its calendar is
+    its own (the Plan's index, LLR-5844.8)."""
     p = Path(path)
     try:
         if not stat.S_ISREG(p.stat().st_mode):
@@ -1059,7 +1063,8 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
                 projects.append(Project.from_dict(d))
             except Exception:           # an unreadable project holds no readable entry
                 pass
-    return Board(projects, [], p), ""
+    settings = raw.get("settings")
+    return Board(projects, [], p, settings if isinstance(settings, dict) else None), ""
 
 
 def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
@@ -3019,6 +3024,9 @@ class TaskboardApp(App):
         self._undo_stack: list[dict] = []  # session LIFO of pre-mutation
                                            # snapshots (LLR-010.1) — never a
                                            # file format, gone on restart
+        self.plan_drafts: dict[tuple[str, str], dict] = {}   # the Plan's drafts (LLR-5847.3):
+                                           # `(str(board.path), project_id)` →
+                                           # `{"text", "project"}`, session only
         self.show_archived = False
         self.search_query: str | None = None   # session-level filter (LLR-003.2)
         self.selected_task_id: str | None = None
@@ -3142,7 +3150,8 @@ class TaskboardApp(App):
             return not any(isinstance(sc, ModalScreen) for sc in self.screen_stack)
         if action in SEAT_ACTIONS and any(isinstance(sc, (BoardsHome, AllBoardsAgenda,
                                                           PeopleDirectory, MarksManager,
-                                                          AddedList, CaptureView))
+                                                          AddedList, CaptureView,
+                                                          PlanView))
                                           for sc in self.screen_stack):
             # the home holds the keys — and the modals over it (its form, its
             # confirmation, a board's start-up modal) keep their own: no key of
@@ -3445,8 +3454,42 @@ class TaskboardApp(App):
             self.notify("inbox.json could not be saved — quit again exits without saving.",
                         title="Capture", severity="warning", timeout=15, markup=False)
             return
+        if any(getattr(sc, "is_quit_question", False) for sc in self.screen_stack):
+            return                      # one question at a time (LLR-5860.5)
+        names = self.waiting_drafts()
+        if names:
+            ask = ConfirmModal(quit_question(names), confirm=QUIT_CONFIRM)
+            ask.is_quit_question = True
+
+            def answered(yes) -> None:
+                if yes:
+                    self._retry_pending_once()
+                    self.exit()
+
+            self.push_screen(ask, answered)
+            return
         self._retry_pending_once()
         self.exit()
+
+    def waiting_drafts(self) -> list[str]:
+        """The project names of the Plan drafts that wait (R-OWN-8-3, LLR-5860.1): a draft waits
+        when its text, outer whitespace ignored, is not empty and differs from its kept text,
+        else from the empty text. The text of a Plan on the screen stack is read from its
+        field, not from the entry. Insertion order of `plan_drafts`."""
+        open_plans = {(sc.board_path, sc.project_id): sc
+                      for sc in self.screen_stack if isinstance(sc, PlanView)}
+        out: list[str] = []
+        for key, entry in self.plan_drafts.items():
+            view = open_plans.pop(key, None)
+            text = view.field.text if view is not None else entry.get("text", "")
+            if text.strip() and text.strip() != (entry.get("kept") or "").strip():
+                out.append(entry.get("project", ""))
+        for key, view in open_plans.items():        # typed, the draft not held yet
+            text = view.field.text
+            if text.strip():
+                project = self.board.project_by_id(view.project_id)
+                out.append(getattr(project, "name", ""))
+        return out
 
     def _mount_board(self, at_mount: bool = False) -> None:
         """The read-only half of a board's start: first selection, the view, the clock.
@@ -4199,6 +4242,12 @@ class TaskboardApp(App):
         ribbons = self.query("#ribbon")
         if ribbons:
             ribbons.first(Ribbon).update_clock()
+        top = self.screen_stack[-1] if self.screen_stack else None
+        if top is not None and top is not self.screen_stack[0]:
+            for ribbon in top.query(Ribbon):        # the Plan's clock row (E3-P2-13)
+                if ribbons and ribbon is ribbons.first(Ribbon):
+                    continue
+                ribbon.update_clock()
         for screen in self.screen_stack:        # a toast row whose 6 s have passed ends
             for line in screen.query(NoticeLine):
                 line.check()
@@ -4211,6 +4260,9 @@ class TaskboardApp(App):
             # (today rule, overdue chips, `ago` labels); the rest of the day rests (R-E5-2).
             # Recorded here too, so a screen with no board cannot make every tick retry.
             self._last_render_date = date.today()
+            for screen in self.screen_stack:        # an open Plan reads again (LLR-5842.10)
+                if isinstance(screen, PlanView):
+                    screen.on_date_change(date.today())
             if self._followup_noticed:
                 self._tray_read(full=True)      # the live groups move with the date
             self.refresh_view()
@@ -5909,6 +5961,45 @@ class TaskboardApp(App):
                 self.say_outcome(f"Template insert undone — {n} task"
                                  f"{'s' if n != 1 else ''} removed", undo=False)
                 return
+            if "plan" in entry:
+                # one keep is ONE step (batch 2026-12-18-batch-01, HLR-5850): its stages and
+                # tasks still present leave, and the due date it set goes back while it is
+                # still the one it wrote (R-OWN-8-2); a stale entry is skipped, no write
+                info = entry["plan"]
+                project = board.project_by_id(info.get("project_id"))
+                if project is None:
+                    continue
+                sids, tids = set(info.get("stage_ids", ())), set(info.get("task_ids", ()))
+                gone_stages = [st for st in project.stages
+                               if isinstance(st, dict) and st.get("id") in sids]
+                gone_tasks = [t for t in board.tasks if t.id in tids]
+                give_back = bool(info.get("due_set")) and project.due_date == info.get("due_written")
+                if not gone_stages and not gone_tasks and not give_back:
+                    continue
+                before_stages, before_tasks = list(project.stages), list(board.tasks)
+                before_due = project.due_date
+                project.stages[:] = [st for st in project.stages if st not in gone_stages]
+                board.tasks[:] = [t for t in board.tasks if t.id not in tids]
+                if give_back:
+                    project.due_date = info.get("due_before")
+                try:
+                    board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        project.stages[:] = before_stages
+                        board.tasks[:] = before_tasks
+                        project.due_date = before_due
+                    fail_save(exc, entry, rollback)
+                    return
+                held = self.plan_drafts.get((str(board.path), project.id))
+                if held is not None:
+                    held.pop("kept", None)
+                done()
+                self._outcome(self.PLAN_UNDONE.format(
+                    stages=_plural(len(gone_stages), "stage"),
+                    tasks=_plural(len(gone_tasks), "task"),
+                    project=_plain_line(project.name)), undo=False, title="Undo")
+                return
             if "project_order" in entry:
                 # one project move is ONE step (HLR-5615): restore the recorded
                 # project ids over the current objects (per-id queues, so a
@@ -7343,6 +7434,98 @@ class TaskboardApp(App):
             ProjectModal(board_hint=calendar_names(self.board),
                          tags_in_use=self.tags_in_use(self.board)),
             self._on_project_added)
+
+    PLAN_KEPT = "{project}: {stages} and {tasks} planned · plan finish {finish}"
+    PLAN_DUE_SET = " · due set to {due}"
+    PLAN_DUE_KEPT = " · its due date {due} kept"
+    PLAN_UNDONE = "Plan undone — {stages} and {tasks} removed from {project}"
+    PLAN_CHANGED = "Nothing kept — {project} is gone, archived or has stages now."
+    PLAN_SAVE_FAILED = "Could not save the board: {reason}"
+
+    def keep_plan(self, project_id: str, stages: list[dict], tasks: list, text: str,
+                  deadline: date | None) -> bool:
+        """`ctrl+s` on the Plan (batch 2026-12-18-batch-01, HLR-5848): add the stage dicts as
+        they are and the tasks to the board, set the due date to the deadline when the project
+        has none (R-OWN-8-2), ONE `save_atomic`, one undo entry, the gantt on the project.
+        The project is re-checked first; a failed write rolls everything back."""
+        board = self._real_board()
+        key = (str(board.path), project_id)
+        project = board.project_by_id(project_id)
+        if project is None or project.archived or models.project_stages(project):
+            name = self.plan_drafts.get(key, {}).get("project", "") \
+                if project is None else project.name
+            self.notify(self.PLAN_CHANGED.format(project=_plain_line(name)), title=PLAN_TITLE,
+                        severity="warning", markup=False)
+            return False
+        due_before = project.due_date
+        has_due = isinstance(due_before, str) and bool(due_before.strip())
+        set_due = deadline is not None and not has_due
+        stamped = models.stamp()
+        for t in tasks:
+            if t.created is None:
+                t.created = stamped
+        before_tasks = list(board.tasks)
+        project.stages.extend(stages)
+        board.tasks.extend(tasks)
+        if set_due:
+            project.due_date = deadline.isoformat()
+        try:
+            board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            del project.stages[len(project.stages) - len(stages):]
+            board.tasks[:] = before_tasks
+            project.due_date = due_before
+            self.notify(self.PLAN_SAVE_FAILED.format(reason=exc), title=PLAN_TITLE,
+                        severity="warning", markup=False)
+            return False
+        self._undo_stack.append({"plan": {
+            "project_id": project_id, "stage_ids": [st["id"] for st in stages],
+            "task_ids": [t.id for t in tasks], "due_set": set_due, "due_before": due_before,
+            "due_written": project.due_date if set_due else None}})
+        entry = self.plan_drafts.setdefault(key, {})
+        entry["text"] = entry["kept"] = text
+        entry["project"] = project.name
+        if isinstance(self.screen, PlanView):
+            self.pop_screen()
+        self.action_view("gantt")
+        self.focused_project_id = project_id
+        self.stage_sel = None
+        self.refresh_view()
+        finish = max((d for d in (parse_iso(st.get("end")) for st in stages) if d), default=None)
+        line = self.PLAN_KEPT.format(
+            project=_plain_line(project.name), stages=_plural(len(stages), "stage"),
+            tasks=_plural(len(tasks), "task"),
+            finish=entries.day_label(finish) if finish is not None else "")
+        if set_due:
+            line += self.PLAN_DUE_SET.format(due=entries.mon_d(deadline))
+        elif deadline is not None:
+            stored = parse_iso(due_before)
+            shown = entries.mon_d(stored) if stored is not None else _plain_line(due_before)[:12]
+            line += self.PLAN_DUE_KEPT.format(due=shown)
+        self._outcome(line, undo=True, title=PLAN_TITLE)
+        return True
+
+    def action_plan(self) -> None:
+        """`p`: the Plan (batch 2026-12-18-batch-01, HLR-5840) — a full screen for the project
+        with no stage that is focused, else the one of the selected card, from the kanban."""
+        if self._board_wide_refusal("Plan"):
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PLAN_TITLE, severity="warning", markup=False)
+
+        if self.view_mode != "kanban":
+            return refuse(REFUSE_NOT_KANBAN)
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return refuse(REFUSE_NO_PROJECT)
+        if models.project_stages(project):
+            return refuse(REFUSE_HAS_STAGES.format(name=_plain_line(project.name)))
+        draft = self.plan_drafts.get((str(self.board.path), project.id), {}).get("text", "")
+        self.push_screen(PlanView(project.id, str(self.board.path), draft))
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:

@@ -2031,7 +2031,7 @@ class ProjectPicker(ModalScreen[None]):
         ol.clear_options()
         projects = self.board.projects
         if not projects:
-            ol.add_option(Option("No projects yet — press esc, then p to add one.",
+            ol.add_option(Option("No projects yet — press esc, then Q to add one.",
                                  disabled=True))
             return
         for p in projects:
@@ -3143,6 +3143,26 @@ class ConfirmModal(ButtonKeysMixin, ModalScreen[bool]):
 
     def action_no(self) -> None:
         self.dismiss(False)
+
+
+QUIT_ONE = "A plan draft waits for {project} — quit anyway?"
+QUIT_MANY = "{n} plan drafts wait ({projects}) — quit anyway?"
+QUIT_CONFIRM = "Quit"
+QUIT_NAMES_MAX = 3
+
+
+def quit_question(names: list[str]) -> str:
+    """The text of the quit question while Plan drafts wait (batch 2026-12-18-batch-01,
+    LLR-5860.3): one project named, or the count and at most three names, `, …` when more
+    wait. Each name goes through `views._plain_line` (a stored name is data)."""
+    from .views import _plain_line          # lazy: views imports this module
+    plain = [_plain_line(n) for n in names]
+    if len(plain) == 1:
+        return QUIT_ONE.format(project=plain[0])
+    shown = ", ".join(plain[:QUIT_NAMES_MAX])
+    if len(plain) > QUIT_NAMES_MAX:
+        shown += ", …"
+    return QUIT_MANY.format(n=len(plain), projects=shown)
 
 
 class TextPrompt(ButtonKeysMixin, ModalScreen[str | None]):

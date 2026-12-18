@@ -1,0 +1,8 @@
+perf fixture (R-E3-B8-6 / LLR-5842.8): open board 500 tasks, 40 projects (20 staged x4), two other boards of 200 tasks, index 5,120 finished stages (>= perf.index_finished 5000), text = 32 stage lines `<word> <k> ~` (every other solo) + `by +52w`, 196x62, Linux. Harness: evidence/e4-impl-harness/perf4.py
+TIMING preview (idle callback -> end of repaint, 5 runs, sorted s): [0.0203, 0.0205, 0.021, 0.021, 0.0211]  second fastest 0.0205 (threshold 0.10)
+TIMING repaint on a cursor move / scroll (no re-read, 5 runs): [0.0122, 0.0123, 0.0123, 0.0124, 0.0124]
+Before the two fixes (the source row building 700-stage details; unconditional Static.update): preview 0.124, repaint 0.115.
+Opening the Plan on this board (index of 5,120 stages + 2 quiet reads): 0.35 s.
+Per keystroke: 20 key presses through the pilot 1.27 s with paint disabled vs 1.31-1.33 s with it (about +3 ms a key: Static.update only runs when a row's text changed).
+IDLE: a burst of `QA final 4` (10 keys, no pause) -> 1 preview, 76 ms after the last press returned (the 120 ms timer starts at the key's Changed event; press returns after the key is handled).
+Windows (windows-latest) not measured here: CI is the check (R-E4-B8-12).

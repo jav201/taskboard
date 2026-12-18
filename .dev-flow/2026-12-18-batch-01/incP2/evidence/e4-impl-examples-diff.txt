@@ -1,0 +1,48 @@
+317c317
+<    "/tmp/incP2-home-ji3dxaq6/desarrollo/board.json",
+---
+>    "/tmp/incP2-home-kq9ync6o/desarrollo/board.json",
+805,806c805
+<    "S Standup",
+<    "y Notices"
+---
+>    "S Standup"
+811c810
+<    "        % Milestone classes  I Templates  S Standup  y Notices"
+---
+>    "        % Milestone classes  I Templates  S Standup"
+824c823
+<     "shipped": 2
+---
+>     "shipped": 1
+827,828c826,827
+<     "after_p2": 9,
+<     "shipped": 9
+---
+>     "after_p2": 8,
+>     "shipped": 8
+835,836c834,835
+<     "after_p2": 5,
+<     "shipped": 5
+---
+>     "after_p2": 4,
+>     "shipped": 4
+847,848c846,847
+<     "after_p2": 3,
+<     "shipped": 3
+---
+>     "after_p2": 2,
+>     "shipped": 2
+865,866c864
+<    "S Standup",
+<    "y Notices"
+---
+>    "S Standup"
+1681c1679
+<   "engine": "taskboard.plan (P1)",
+---
+>   "engine": "P1's mirror: incP1/examples/compute_examples.py executed up to its examples (taskboard/plan.py absent)",
+1684c1682
+<   "taskboard_file": "/tmp/base_tree/taskboard/__init__.py",
+---
+>   "taskboard_file": "/home/javierg/github/taskboard-wt/b8/taskboard/__init__.py",
