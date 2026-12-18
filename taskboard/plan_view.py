@@ -1019,6 +1019,36 @@ class PlanView(Screen[None]):
         return Text.assemble(self._frame_rows["keys"], no_wrap=True, end="")
 
     # -- keys --------------------------------------------------------------------------------
+    KEEP_PROBLEM = "Nothing kept — line {n}: {message}"
+    KEEP_PROBLEM_MORE = "Nothing kept — line {n}: {message} (and {k} more {lines} not read)"
+    KEEP_EMPTY = "Nothing kept — the plan has no stages yet."
+
+    def action_keep(self) -> None:
+        """`ctrl+s` (HLR-5848, HLR-5849): read the field as it is now, refuse on a problem line
+        or on no stage, else hand P1's records to `TaskboardApp.keep_plan`, which writes."""
+        if self._idle is not None:
+            self._idle.stop()
+            self._idle = None
+        reading = read_text(self.field.text, self.today, self._finished, self._slots,
+                            self._cal, self._board_key)
+        pt = reading.plan
+
+        def refuse(text: str) -> None:
+            self.app.notify(text, title=NOTICE_TITLE, severity="warning", markup=False)
+
+        if pt.problems:
+            n, message = pt.problems[0]
+            more = len(pt.problems) - 1
+            if more:
+                return refuse(self.KEEP_PROBLEM_MORE.format(
+                    n=n, message=message, k=more, lines="line" if more == 1 else "lines"))
+            return refuse(self.KEEP_PROBLEM.format(n=n, message=message))
+        if not reading.schedule.rows:
+            return refuse(self.KEEP_EMPTY)
+        board = self.app._real_board()
+        stages, tasks = plan.plan_records(reading.schedule, self.project_id, board.phases[0])
+        self.app.keep_plan(self.project_id, stages, tasks, self.field.text, pt.deadline)
+
     def action_close(self) -> None:
         """`esc`: the Plan closes (the draft is already held); the kanban as it was."""
         if self._idle is not None:

@@ -178,6 +178,7 @@ KEYMAP: tuple[Key, ...] = (
     Key("o", "o", "open_url", "URL", group="misc", bar=False),
     Key("i", "i", "open_images", "Images", group="misc", bar=False),
     Key("p", "p", "plan", "Plan", group="misc", bar=False),
+    Key("Q", "Q", "add_project", "New proj", group="misc", bar=False),
     Key("P", "P", "manage_projects", "Projects", group="misc", bar=False),
     Key("f", "f", "manage_phases", "Phases", group="misc", bar=False),
     Key("c", "c", "clocks", "Clocks", group="misc", bar=False),
