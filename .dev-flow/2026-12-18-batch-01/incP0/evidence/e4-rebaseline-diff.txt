@@ -1,0 +1,1071 @@
+$ git diff --stat -- tests/test_followup_notice.py tests/test_status_line.py tests/test_markup_sites.py
+ tests/test_followup_notice.py | 630 ++++++++++++++++++++++--------------------
+ tests/test_markup_sites.py    |  73 +++++
+ tests/test_status_line.py     |  69 ++++-
+ 3 files changed, 453 insertions(+), 319 deletions(-)
+
+$ git diff -- tests/test_followup_notice.py tests/test_status_line.py tests/test_markup_sites.py
+diff --git a/tests/test_followup_notice.py b/tests/test_followup_notice.py
+index 0c39a4e..88989f6 100644
+--- a/tests/test_followup_notice.py
++++ b/tests/test_followup_notice.py
+@@ -1,44 +1,81 @@
+-"""incG4 (batch 2026-12-17-batch-03 · US-5704): the follow-up notice at start.
+-
+-HLR-5731 / LLR-5731.1-.3 · AT-5731 · TC-6421, TC-6422, TC-6423 — when it shows: once per
+-application start, after the first board starts, never under the boards home.
+-HLR-5732 / LLR-5732.1-.3 · AT-5732 · TC-6424, TC-6425, TC-6426 — its exact title, lines,
+-owner text (`no owner`) and order.
+-HLR-5733 / LLR-5733.1-.5 · AT-5733 · TC-6427 … TC-6431, TC-6460, TC-6464, TC-6465 — every
+-active board read without a write, unreadable and missing boards named, the 8-row cap and
+-the cut to the toast's content width.
+-LLR-5738.3 (TC-6450), LLR-5738.5 (TC-6452), LLR-5739.3 (TC-6455) on the notice's side.
+-
+-Every expected value is read from `incG4/examples/examples.json`; the inputs are the
+-examples script's own (`followup_present_fixture`). The pure formatter, the no-write
+-reader and the lanes are reached lazily (`need`) so each node fails RED alone on base.
++"""incG4 (batch 2026-12-17-batch-03 · US-5704): the follow-up notice at start —
++re-baselined by incP0 (batch 2026-12-18-batch-01, ruling R-E1-P0-1): batch 7's 60-s box
++became the notice tray. Its title, lines, footer, 8-row cap and toast-width cut are
++superseded (HLR-5732, LLR-5732.1/.2, LLR-5733.4/.5 → incP0 HLR-5810, LLR-5810.3,
++LLR-5811.3, LLR-5803.4, LLR-5802.6); what stays is re-pointed at incP0's live groups and
++its start toast row:
++
++HLR-5731 / LLR-5731.1-.3 (amended) · AT-5731 · TC-6421, TC-6422, TC-6423 — when it shows:
++one start toast row on the clock row (incP0 LLR-5807.1), once per application run, after
++the first board starts, never under the boards home; no toolkit notification (LLR-5807.2).
++LLR-5732.3 (amended) · TC-6426 — the live groups' canon order: lanes, projects, entries.
++HLR-5733 / LLR-5733.1-.3, .6 (amended) · AT-5733 · TC-6427, TC-6428, TC-6429, TC-6460,
++TC-6464, TC-6465, TC-6466 — every active board read without a write; unreadable and
++missing boards named as rows of the first group (incP0 LLR-5806.3).
++LLR-5738.3 (TC-6450, amended: the toast row and the panel row), LLR-5738.5 (TC-6452),
++LLR-5739.3 (TC-6455) on the start's side.
++
++Every incG4 value is read from `incG4/examples/examples.json` (`EX`); every incP0 row is
++computed through incP0's own seams (`tray.live_groups`, `tray.toast_room`,
++`tray.start_toast_row`, `ribbon.format_counter`), reached lazily (`need`) so each node
++fails RED alone on base — never retyped.
+ """
+ from __future__ import annotations
+ 
++import json
+ import os
+-import re
+ from pathlib import Path
+ 
+ import pytest
+ 
+-from followup_present_fixture import (EX, FX, LANES, PORTAL, TODAY, WIDTHS, board_fx_path,
+-                                      ex, fixture_g, fixture_g_app, followup_toasts, frozen,
++from followup_present_fixture import (EX, FX, LANES, PORTAL, TODAY, board_fx_path,
++                                      fixture_g, fixture_g_app, followup_toasts, frozen,
+                                       load, need, no_clipboard, press, project_rec, settle,
+                                       single_app, snapshot, write_board)
+ 
+ __all__ = ["frozen", "no_clipboard"]          # the fixtures this module uses
+ 
+ NOTICE = EX["notice"]
+-ROW_RE = re.compile(r"^«(?P<text>.*)» · @(?P<owner>\S+) · (?P<days>\d+)d · (?P<project>.*)$")
++P0 = json.loads((Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-18-batch-01"
++                 / "incP0" / "examples" / "examples.json").read_text(encoding="utf-8"))
++# the start toast row's lead `▌ ▲` (incP0 § Definitions), read off its committed row
++START_MARK = " ".join(P0["start_toast_fixture"]["row_196"].split(" ")[:2])
++N_TWO = int(NOTICE["title_two"].split()[0])     # Fixture G's roadblocks without follow-up
++N_ONE = int(NOTICE["one"]["title"].split()[0])  # Desarrollo alone
+ 
+ 
+-def notice_lines(lanes, width):
+-    """`app.followup_notice_lines(lanes, today, content_width)` → (title, message, count)
+-    at terminal width `width`: the app measures the painted toast's content width and
+-    hands it to the formatter (R-BE-2); here it is the examples' `toast.content_width`."""
+-    fn = need("taskboard.app", "followup_notice_lines")
+-    title, message, count = fn(lanes, TODAY, EX["toast"]["content_width"][str(width)])
+-    return title, message, count
++def live(lanes):
++    """incP0's `tray.live_groups(lanes, today)` (LLR-5806.1-.3) over `notice_lanes`'
++    `(name, colour, board | None, state)` lanes — the pure builder that replaced
++    `followup_notice_lines` (R-E1-P0-1)."""
++    fn = need("taskboard.tray", "live_groups")
++    return fn(lanes, TODAY)
++
++
++def _group(groups, name: str) -> list:
++    return list(groups[name] if isinstance(groups, dict) else getattr(groups, name))
++
++
++def _f(row, *names):
++    """A field of a live row (a dataclass, a NamedTuple or a dict), by its first name
++    the row holds (the graph's entity names the fields, not their spelling)."""
++    for n in names:
++        if isinstance(row, dict) and n in row:
++            return row[n]
++        if not isinstance(row, dict) and hasattr(row, n):
++            return getattr(row, n)
++    raise AssertionError(f"a live row holds none of {names}: {row!r}")
++
++
++def silent(groups) -> list[tuple]:
++    """G1's roadblocks as (project, text, owner text, days) — `days` is `silent_days`."""
++    return [(_f(r, "project", "project_name"), _f(r, "text"), _f(r, "owner", "owner_text"),
++             _f(r, "silent_days", "days")) for r in _group(groups, "silent")]
++
++
++def bad(groups) -> list[str]:
++    """G1's bad-board rows as `<name>: <state>` (LLR-5806.3)."""
++    return [f"{_f(r, 'board', 'name')}: {_f(r, 'state')}" for r in _group(groups, "bad")]
+ 
+ 
+ def g_lanes(root: Path, *, lanes=None, silent=True):
+@@ -52,218 +89,115 @@ def g_lanes(root: Path, *, lanes=None, silent=True):
+     return out
+ 
+ 
+-def full_row(src: dict) -> str:
+-    """A notice line before its cut, from `notice.sources.silent` (HLR-5732's format)."""
+-    owner = f"@{src['owner']}" if src["owner"] else ex("entries", "owner_none")
+-    return f"«{src['text']}» · {owner} · {src['days']}d · {src['project']}"
+-
+-
+-def roadblock_board(path: Path, rows: list[str]):
+-    """A board holding Portal Acme with one silent roadblock per notice row: opened the
+-    day before its follow-up date, which is `<N>` days before TODAY (so `<N>d`)."""
+-    from datetime import timedelta
+-    entries = []
+-    for i, row in enumerate(rows, 1):
+-        m = ROW_RE.match(row)
+-        assert m, row
+-        days = int(m["days"])
+-        nxt = TODAY - timedelta(days=days)
+-        entries.append({"id": f"rb{i}", "stage": "s3", "kind": "roadblock",
+-                        "at": (nxt - timedelta(days=1)).isoformat(), "text": m["text"],
+-                        "owner": m["owner"], "next": nxt.isoformat(), "stakeholders": [],
+-                        "parent": None, "task_id": None})
+-    assert all(ROW_RE.match(r)["project"] == PORTAL.name for r in rows)
+-    write_board(path, [project_rec(PORTAL, entries=entries)])
+-    return load(path)
++def owner_text(src: dict) -> str:
++    return f"@{src['owner']}" if src["owner"] else EX["entries"]["owner_none"]
+ 
+ 
+ # =========================================================================== #
+-# HLR-5732 — the notice's exact text, owner text and order (pure formatter)
++# HLR-5732 — superseded by incP0's panel (R-E1-P0-1): no title, lines or footer
+ # =========================================================================== #
+-def test_TC_6424_LLR_5732_1_plural_title_and_footer(tmp_path):
+-    """TC-6424 (LLR-5732.1): Fixture G (N = 2) is titled `notice.title_two`; one silent
+-    roadblock is titled `notice.title_one` (`notice.one`); the footer is the last line
+-    at every width — cut to the content width where it does not fit, as
+-    `notice.80.lines[-1]` is (3/3)."""
+-    from taskboard import views
+-    lanes = g_lanes(tmp_path / "g")
+-    for w in WIDTHS:
+-        title, message, count = notice_lines(lanes, w)
+-        assert (title, count) == (NOTICE["title_two"], 2), (w, title, count)
+-        # the footer, cut like every line to the content width (at 80: `notice.80.lines[-1]`)
+-        cw = EX["toast"]["content_width"][str(w)]
+-        assert message.split("\n")[-1] == views.clip(NOTICE["footer"], cw), (w, message)
+-        assert message.split("\n")[-1] == NOTICE[str(w)]["lines"][-1], w
+-    one = [lanes[0]]                         # Desarrollo alone: only Portal's `e4` is silent
+-    title, message, count = notice_lines(one, 196)
+-    assert (title, count) == (NOTICE["title_one"], 1)
+-    assert title == NOTICE["one"]["title"]
+-    assert message == NOTICE["one"]["message"]
+-
+-
+-def test_TC_6425_LLR_5732_2_line_format_and_owner_text(tmp_path):
+-    """TC-6425 (LLR-5732.2): at 118 columns the two roadblock lines are
+-    `notice.118.lines[:2]`, each the cut of its full row `«<text>» · <owner text> · <N>d ·
+-    <project>` from `notice.sources.silent` — `@maria` for Portal's, `no owner` for
+-    Soporte's owner-less one, never `@None` (2/2)."""
+-    lanes = g_lanes(tmp_path / "g")
+-    from taskboard import views
+-    for w in WIDTHS:
+-        _title, message, _n = notice_lines(lanes, w)
+-        lines = message.split("\n")
+-        cw = EX["toast"]["content_width"][str(w)]
+-        want = [views.clip(full_row(src), cw) for src in NOTICE["sources"]["silent"]]
+-        assert lines[:2] == want, (w, lines[:2], want)
+-        assert lines[:2] == NOTICE[str(w)]["lines"][:2], w
+-        assert "@None" not in message
+-    src = NOTICE["sources"]["silent"]
+-    assert src[0]["owner"] is not None and f" · @{src[0]['owner']} · " in full_row(src[0])
+-    assert src[1]["owner"] is None
+-    assert f" · {ex('entries', 'owner_none')} · " in full_row(src[1])
++# TC-6424 (LLR-5732.1) superseded by incP0 LLR-5810.1/.2: no title and no footer — the
++# panel's title row and group rules (`incP0/02-test-cases-P0.md`, TC-6653, TC-6654).
++# TC-6425 (LLR-5732.2) superseded by incP0 LLR-5810.3: the roadblock line became the
++# two-line panel row; its owner text (`no owner`, never `@None`) is pinned below on the
++# live groups and by TC-6655.
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the order now reads off the live groups' first group
++# (amended LLR-5732.3), not off the notice's lines.
+ def test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries(tmp_path):
+-    """TC-6426 (LLR-5732.3): Fixture G lists Portal Acme's `e4` (2d) before Soporte
+-    Acme's `o-e2` (3d) — registry order, not days; the same boards in the other lane
+-    order list Soporte first (1/1)."""
++    """TC-6426 (LLR-5732.3 as amended by incP0): Fixture G's first group lists Portal
++    Acme's `e4` (2d) before Soporte Acme's `o-e2` (3d) — registry order, not days; the
++    same boards in the other lane order list Soporte first; each row's owner text is
++    `@maria` / `no owner`, never `@None` (1/1). NC: sort by silent days → RED."""
+     lanes = g_lanes(tmp_path / "g")
+-    _t, message, _n = notice_lines(lanes, 196)
+-    lines = message.split("\n")
+-    assert lines[:2] == NOTICE["196"]["lines"][:2]
+     src = NOTICE["sources"]["silent"]
++    want = [(s["project"], s["text"], owner_text(s), s["days"]) for s in src]
+     assert [s["project"] for s in src] == ["Portal Acme", "Soporte Acme"]
+     assert src[0]["days"] < src[1]["days"]               # not sorted by days
++    assert silent(live(lanes)) == want
+     swapped = [lanes[2], lanes[1], lanes[0]] + lanes[3:]  # Operación before Desarrollo
+-    _t, message2, _n = notice_lines(swapped, 196)
+-    assert message2.split("\n")[:2] == NOTICE["196"]["lines"][1::-1]
++    assert silent(live(swapped)) == want[::-1]
++    assert not any("@None" in str(row) for row in silent(live(lanes)))
+ 
+ 
+ # =========================================================================== #
+-# HLR-5733 — unreadable and missing boards, the cap and the cut (pure formatter)
++# HLR-5733 — unreadable and missing boards (re-pointed at the live groups)
+ # =========================================================================== #
++# re-baselined (R-E1-P0-1, incP0): the bad boards are rows of the first group after its
++# roadblock rows (amended LLR-5733.2/.3 → incP0 LLR-5806.3); no footer to stand before.
+ def test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer(tmp_path):
+-    """TC-6428 / TC-6429 (LLR-5733.2, LLR-5733.3): Calidad (not JSON) is
+-    `Calidad: file unreadable` and Legal (no file) `Legal: file missing`, each on its own
+-    line after the roadblock lines and before the footer, and the readable boards'
+-    roadblocks are still listed (2/2 + 2/2)."""
+-    lanes = g_lanes(tmp_path / "g")
+-    _t, message, count = notice_lines(lanes, 196)
+-    lines = message.split("\n")
+-    assert count == 2
+-    assert lines[2:4] == NOTICE["sources"]["bad"]
+-    assert lines[2] == NOTICE["unreadable"]["unreadable"]
+-    assert lines[3] == NOTICE["unreadable"]["missing"]
+-    assert lines[-1] == NOTICE["footer"] and len(lines) == 5
+-    assert lines == NOTICE["196"]["lines"]
+-
+-
++    """TC-6428 / TC-6429 (LLR-5733.2, LLR-5733.3 as amended by incP0 LLR-5806.3): Calidad
++    (not JSON) is `Calidad: file unreadable` and Legal (no file) `Legal: file missing`,
++    each its own row of the first group, after the readable boards' two roadblocks, which
++    are still listed (2/2 + 2/2)."""
++    groups = live(g_lanes(tmp_path / "g"))
++    assert len(silent(groups)) == N_TWO
++    assert bad(groups) == NOTICE["sources"]["bad"]
++    assert bad(groups) == [NOTICE["unreadable"]["unreadable"], NOTICE["unreadable"]["missing"]]
++
++
++# re-baselined (R-E1-P0-1, incP0): "no notice" is now "no roadblock row, the bad rows
++# alone" — and so no start toast (incP0 LLR-5807.3; its pilot is TC-6464's AT below).
+ def test_TC_6464_LLR_5733_2_only_bad_boards_give_no_notice(tmp_path):
+-    """TC-6464 (LLR-5733.2): with only the unreadable Calidad and missing Legal boards and
+-    no silent roadblock, the count is `notice.only_bad.count` and nothing shows (1/1)."""
+-    bad = [lane for lane in g_lanes(tmp_path / "g") if lane[2] is None]
+-    _t, _m, count = notice_lines(bad, 196)
+-    assert count == NOTICE["only_bad"]["count"]
++    """TC-6464 (LLR-5733.2 → incP0 LLR-5807.3): with only the unreadable Calidad and the
++    missing Legal and no silent roadblock, the first group holds `notice.only_bad.count`
++    roadblocks (0) and the two bad rows `notice.only_bad.bad` (1/1)."""
++    lanes = [lane for lane in g_lanes(tmp_path / "g") if lane[2] is None]
++    groups = live(lanes)
++    assert len(silent(groups)) == NOTICE["only_bad"]["count"]
++    assert bad(groups) == NOTICE["only_bad"]["bad"]
+     assert NOTICE["only_bad"]["shows"] is False
+ 
+ 
+-def test_TC_6430_LLR_5733_4_eight_rows_then_the_elision(tmp_path):
+-    """TC-6430 (LLR-5733.4): 10 silent roadblocks at 196 columns → `notice.many`: the
+-    title, eight lines, `… +2 more` and the footer (1/1)."""
+-    board = roadblock_board(tmp_path / "many.json", FX["MANY_ROWS"])
+-    title, message, count = notice_lines([("Desarrollo", "sky", board, "")], 196)
+-    lines = message.split("\n")
+-    assert (title, count) == (NOTICE["many"]["title"], 10)
+-    assert lines == NOTICE["many"]["lines"]
+-    assert lines[NOTICE["max_rows"]] == NOTICE["many"]["elision"]
+-    assert message == NOTICE["many"]["message"]
+-
+-
+-def test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width(tmp_path):
+-    """TC-6431 (LLR-5733.5, amended at the batch end by R-BE-2): the content width is
+-    `toast.content_width` (57, 57, 55, 36: the painted toast's, its rack's scrollbar and
+-    its left border taken); Fixture G's lines are `notice.<w>.lines` and the long example
+-    `notice.long.<w>.lines`; every line fits its width in display cells and a cut line
+-    ends `…` (4/4)."""
+-    from taskboard import views
+-    lanes = g_lanes(tmp_path / "g")
+-    long_board = roadblock_board(tmp_path / "long.json", FX["LONG"]["rows"])
+-    long_name = FX["LONG"]["bad"][0].rsplit(": ", 1)[0]
+-    long_lanes = [("Desarrollo", "sky", long_board, ""),
+-                  (long_name, "orange", None, "file unreadable")]
+-    for w in WIDTHS:
+-        cw = EX["toast"]["content_width"][str(w)]
+-        t = EX["toast"]
+-        assert cw == max(1, min(t["width"], (w - t["rack_bar"]) * t["max_pct"] // 100)
+-                         - 2 * t["pad_h"] - t["border_left"])
+-        for got_lanes, want in ((lanes, NOTICE[str(w)]["lines"]),
+-                                (long_lanes, NOTICE["long"][str(w)]["lines"])):
+-            _t, message, _n = notice_lines(got_lanes, w)
+-            lines = message.split("\n")
+-            assert lines == want, (w, lines)
+-            for line in lines:
+-                assert views.vis(line) <= cw, (w, line)
+-            assert any(line.endswith("…") for line in lines), w
+-
+-
+-def test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells(tmp_path):
+-    """TC-6431 (LLR-5733.5, E5 mutant ruling F-1): every example line above is one cell per
+-    character, where `len()` and display cells agree. A roadblock text of 40 CJK glyphs (2
+-    cells each) makes a 70-character line 110 cells wide: at every width it is cut to the
+-    content width in CELLS, `…` its last cell, never inside a glyph — at 57 one wide glyph
+-    no longer fits the 55 cells left, so a space fills that cell (4/4). A `len()` cut
+-    leaves it 2x too wide."""
+-    from taskboard import views
+-    wide = "接口" * 20
+-    full = f"«{wide}» · @maria · 2d · {PORTAL.name}"
+-    assert len(full) == 70 and views.vis(full) == 110
+-    lanes = [("Desarrollo", "sky", roadblock_board(tmp_path / "w.json", [full]), "")]
+-    for w in WIDTHS:
+-        cw = EX["toast"]["content_width"][str(w)]
+-        k = (cw - 2) // 2                   # the glyphs after `«` within cw - 1 cells
+-        want = "«" + wide[:k] + " " * (cw - 2 - 2 * k) + "…"
+-        _t, message, _n = notice_lines(lanes, w)
+-        line = message.split("\n")[0]
+-        assert line == want, (w, line)
+-        assert views.vis(line) == cw, (w, line)
++# TC-6430 (LLR-5733.4) superseded by incP0 LLR-5811.3: no 8-row cap, the panel scrolls.
++# TC-6431 (LLR-5733.5, both nodes) superseded by incP0 LLR-5803.4 and LLR-5802.6: no
++# toolkit toast width; toast rows and panel rows are cut in cells to their own rooms
++# (incP0 TC-6612, TC-6616).
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the flattened text is read off the live row (amended
++# LLR-5738.3: "toast row and panel row"), not off a notice line.
+ def test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line(tmp_path):
+-    """TC-6450 (LLR-5738.3): a silent roadblock whose text is `control.text` gives one
+-    notice line holding `«<control.flattened>»`, with no control byte and no second line."""
++    """TC-6450 (LLR-5738.3 as amended by incP0): a silent roadblock whose text is
++    `control.text` gives one live row whose text is `control.flattened`, with no control
++    byte in any of its fields."""
+     rec = project_rec(PORTAL)
+     for e in rec["entries"]:
+         if e["id"] == "e4":
+             e["text"] = FX["CONTROL_TEXT"]
+     write_board(tmp_path / "c.json", [rec])
+-    _t, message, count = notice_lines([("Desarrollo", "sky", load(tmp_path / "c.json"), "")],
+-                                      196)
+-    lines = message.split("\n")
+-    assert count == 1 and len(lines) == 2, lines
+-    assert lines[0].startswith(f"«{EX['control']['flattened']}» · @maria · 2d")
+-    assert not any(ord(ch) < 0x20 or 0x7f <= ord(ch) < 0xa0 for ch in message.replace("\n", ""))
+-
+-
++    groups = live([("Desarrollo", "sky", load(tmp_path / "c.json"), "")])
++    rows = silent(groups)
++    assert len(rows) == 1, rows
++    src = NOTICE["sources"]["silent"][0]                 # Portal's `e4`
++    assert rows[0][1] == EX["control"]["flattened"]
++    assert rows[0][2:] == (owner_text(src), src["days"])
++    flat = "".join(str(x) for x in rows[0])
++    assert not any(ord(ch) < 0x20 or 0x7f <= ord(ch) < 0xa0 for ch in flat)
++
++
++# re-baselined (R-E1-P0-1, incP0): the project and board names are read off the live
++# rows (amended LLR-5738.3), where the panel row takes them.
+ def test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened(tmp_path):
+-    """TC-6450 (LLR-5738.3, E5 mutant ruling F-3): the controls above sit in an entry's
+-    text, which the entries reader already flattens; the project and board names reach the
+-    notice only through the notice's own flatten. A silent roadblock in a project named
+-    `Portal\\tAcme\\r\\nDos` and an unreadable board named `Calidad\\r\\n\\tInterna` give
+-    exactly three lines — the row ending `· Portal Acme Dos`, `Calidad Interna: file
+-    unreadable` and the footer — with no control byte left (3/3)."""
++    """TC-6450 (LLR-5738.3 as amended by incP0, E5 mutant ruling F-3): a silent roadblock
++    in a project named `Portal\\tAcme\\r\\nDos` and an unreadable board named
++    `Calidad\\r\\n\\tInterna` give one roadblock row of project `Portal Acme Dos` and one
++    bad row `Calidad Interna: file unreadable`, with no control byte left (3/3)."""
+     rec = project_rec(PORTAL)
+     rec["name"] = "Portal\tAcme\r\nDos"
+     for e in rec["entries"]:
+         if e["id"] == "e4":
+-            e["text"] = "API"                   # a short row: the name is never cut off
++            e["text"] = "API"
+     write_board(tmp_path / "n.json", [rec])
+     lanes = [("Desarrollo", "sky", load(tmp_path / "n.json"), ""),
+              ("Calidad\r\n\tInterna", "orange", None, "file unreadable")]
+-    _t, message, count = notice_lines(lanes, 196)
+-    lines = message.split("\n")
+-    assert count == 1 and len(lines) == 3, lines
+-    assert lines[0].endswith(" · Portal Acme Dos"), lines
+-    assert lines[1] == "Calidad Interna: file unreadable", lines
+-    assert not any(ord(ch) < 0x20 or 0x7f <= ord(ch) < 0xa0 for ch in message.replace("\n", ""))
++    groups = live(lanes)
++    rows = silent(groups)
++    assert len(rows) == 1 and rows[0][0] == "Portal Acme Dos", rows
++    assert bad(groups) == ["Calidad Interna: file unreadable"]
++    flat = "".join(str(x) for x in rows[0]) + "".join(bad(groups))
++    assert not any(ord(ch) < 0x20 or 0x7f <= ord(ch) < 0xa0 for ch in flat)
+ 
+ 
+ def _hostile_projects() -> list[dict]:
+@@ -279,16 +213,19 @@ def _hostile_projects() -> list[dict]:
+             dict(project_rec(PORTAL, entries=[huge]), id="h4", name="Hostil cuatro")]
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the hostile board is read by the live-group builder
++# (LLR-5738.5 on incP0's read), not by the notice formatter.
+ def test_TC_6452_LLR_5738_5_hostile_stored_entries_never_raise(tmp_path):
+     """TC-6452 (LLR-5738.5): a board of hostile stored entries between Desarrollo and
+-    Operación raises nothing; the notice still lists the readable boards' two silent
+-    roadblocks (`notice.196.lines[:2]`) under `notice.title_two`."""
++    Operación raises nothing in the live-group builder; its first group still lists the
++    readable boards' two silent roadblocks (`notice.sources.silent`), in order."""
+     g = g_lanes(tmp_path / "g")
+     write_board(tmp_path / "hostile.json", _hostile_projects())
+     lanes = [g[0], ("Hostil", "orange", load(tmp_path / "hostile.json"), ""), g[2]]
+-    title, message, count = notice_lines(lanes, 196)
+-    assert (title, count) == (NOTICE["title_two"], 2)
+-    assert message.split("\n") == NOTICE["196"]["lines"][:2] + [NOTICE["footer"]]
++    groups = live(lanes)
++    assert [(p, t) for p, t, _o, _d in silent(groups)] == [
++        (s["project"], s["text"]) for s in NOTICE["sources"]["silent"]]
++    assert bad(groups) == []
+ 
+ 
+ # =========================================================================== #
+@@ -405,28 +342,96 @@ def test_TC_6465_LLR_5733_3_a_locked_board_is_unreadable_not_missing(tmp_path):
+ 
+ 
+ # =========================================================================== #
+-# HLR-5731 / AT-5731 — the notice's timing and lifetime (through the pilot)
++# HLR-5731 / AT-5731 — the start toast's timing and lifetime (through the pilot)
+ # =========================================================================== #
++def _rows(app) -> list[str]:
++    """The top screen's painted rows (the compositor's strips)."""
++    return ["".join(seg.text for seg in strip)
++            for strip in app.screen._compositor.render_strips(app.screen.size)]
++
++
++def clock_row(app) -> str:
++    """The main screen's clock row, `H − 3` (incP0's toast seat on the main screen)."""
++    return _rows(app)[app.size[1] - 3]
++
++
++def start_row(app, n: int) -> str:
++    """The start toast row the app must paint (incP0 LLR-5807.1), computed through incP0's
++    own seams: `start_toast_row(n, toast_room(W, C), main=True)`, `C` the Ribbon's left
++    padding plus its painted clock text (incP0 § Definitions, *Clock cells*)."""
++    from taskboard import views
++    rendered = app.screen_stack[0].query_one("#ribbon").render()
++    cells = 1 + views.vis(str(getattr(rendered, "plain", rendered)))
++    room = need("taskboard.tray", "toast_room")(app.size[0], cells)
++    row = need("taskboard.tray", "start_toast_row")(n, room, True)
++    return str(getattr(row, "plain", row))
++
++
++def counter(app) -> str:
++    """The main screen's `#counter` span as painted text ("" while not displayed)."""
++    found = app.screen_stack[0].query("#counter")
++    assert found, "no #counter span on the status line's row (incP0 LLR-5804.3)"
++    w = found.first()
++    if not w.display:
++        return ""
++    rendered = w.render()
++    return str(getattr(rendered, "plain", rendered)).strip()
++
++
++def counter_form(app, n: int, m: int, y_part: bool) -> str:
++    """incP0's counter at the app's status-line content width (`W − 2`, LLR-5804.1)."""
++    text = need("taskboard.ribbon", "format_counter")(n, m, y_part, app.size[0] - 2)
++    return str(getattr(text, "plain", text))
++
++
++def tray_rows(app) -> list[str]:
++    """The open `y` panel's painted content rows (incP0 HLR-5809/5810)."""
++    found = app.screen_stack[0].query("#tray")
++    assert found, "no #tray panel (incP0 HLR-5809)"
++    r = found.first().content_region
++    strips = app.screen._compositor.render_strips(app.screen.size)
++    return [s.crop(r.x, r.x + r.width).text for s in strips[r.y:r.y + r.height]]
++
++
++def toast_clock(app) -> list[float]:
++    """incP0's toast clock seam `TaskboardApp._tray_clock` (E3-P0-12), replaced on the
++    app instance before the start toast shows; the returned cell is its time."""
++    assert hasattr(type(app), "_tray_clock"), "TaskboardApp._tray_clock does not exist"
++    now = [1000.0]
++    app._tray_clock = lambda: now[0]
++    return now
++
++
++async def expire_toast(app, pilot, now: list[float]) -> None:
++    """The toast's 6 s pass on the toast clock (incP0 LLR-5803.1); one shared tick."""
++    now[0] += P0["constants"]["toast_seconds"]
++    app._tick()
++    await settle(pilot)
++
++
++# re-baselined (R-E1-P0-1, incP0): the 60-s warning Toast became one start toast row on
++# the clock row and no toolkit notification (LLR-5731.1 superseded by LLR-5807.1/.2).
+ async def test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount(
+         tmp_path, frozen):
+-    """TC-6421 (LLR-5731.1): a single board (Desarrollo: Portal's `e4` is silent) shows
+-    one warning Toast at mount titled `notice.one.title` with `notice.one.message`,
+-    markup off, timeout 60; the same board with the silent roadblock removed shows none."""
++    """TC-6421 (LLR-5731.1 → incP0 LLR-5807.1/.2): a single board (Desarrollo: Portal's
++    `e4` is silent) paints at mount the start toast row for N = 1 at the end of the clock
++    row, and the toolkit list holds no follow-up notification; the same board with the
++    silent roadblock removed paints no start toast and its counter has no `▲` part."""
+     from followup_present_fixture import APP
+     app = single_app(tmp_path / "one" / "board.json", [project_rec(PORTAL), project_rec(APP)])
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+         await settle(pilot)
+-        got = followup_toasts(app)
+-        assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+-        n = got[0]
+-        assert (n.title, n.message) == (NOTICE["one"]["title"], NOTICE["one"]["message"])
+-        assert (n.severity, n.timeout, n.markup) == ("warning", 60, False)
++        assert followup_toasts(app) == [], [(n.title, n.message) for n in app._notifications]
++        assert clock_row(app).endswith(start_row(app, N_ONE)), clock_row(app)
++        assert counter(app).startswith(counter_form(app, N_ONE, 0, False))
+     quiet = [e for e in project_rec(PORTAL)["entries"] if e["id"] not in ("e4", "e4f1", "e4f2")]
+     app = single_app(tmp_path / "none" / "board.json",
+                      [project_rec(PORTAL, entries=quiet), project_rec(APP)])
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+         await settle(pilot)
+         assert followup_toasts(app) == []
++        assert START_MARK not in clock_row(app)
++        assert "▲" not in counter(app)
+ 
+ 
+ def _spy(monkeypatch):
+@@ -450,53 +455,69 @@ def _spy(monkeypatch):
+     return calls
+ 
+ 
++
++# re-baselined (R-E1-P0-1, incP0): under the home nothing shows and nothing is read; after
++# `enter` the start toast ROW shows (amended LLR-5731.2, incP0 LLR-5807.1), never again
++# after `B` (amended LLR-5731.3), read on the toast clock past its 6 s.
+ async def test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home(tmp_path, frozen, monkeypatch):
+-    """TC-6422 (LLR-5731.2): Fixture G (5 active boards) opens the home; until `enter`
+-    no follow-up Toast exists and neither `_notify_followups` nor `notice_lanes` ran;
+-    after `enter` the Toast shows once, titled `notice.title_two` with
+-    `notice.196.message`; `B` later shows it no more (3/3)."""
++    """TC-6422 (LLR-5731.2 as amended): Fixture G (5 active boards) opens the home; until
++    `enter` no start toast is painted and neither `_notify_followups` nor `notice_lanes`
++    ran; after `enter` the clock row ends with the start toast row for N = 2, the lanes
++    were read once and the toolkit holds no follow-up notification; once its 6 s pass, `B`
++    and `esc` show it no more and read nothing again (3/3)."""
+     calls = _spy(monkeypatch)
+     app, _built = fixture_g_app(tmp_path)
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+         await settle(pilot)
+         assert type(app.screen).__name__ == "BoardsHome"
++        assert not any(START_MARK in r for r in _rows(app))
+         assert followup_toasts(app) == []
+         assert calls == {"notify": 0, "lanes": 0}
++        now = toast_clock(app)
+         await press(pilot, "enter")
+         assert type(app.screen).__name__ != "BoardsHome"
+-        got = followup_toasts(app)
+-        assert [(n.title, n.message) for n in got] == [
+-            (NOTICE["title_two"], NOTICE["196"]["message"])]
+-        assert (got[0].severity, got[0].timeout, got[0].markup) == ("warning", 60, False)
++        assert followup_toasts(app) == []
++        assert clock_row(app).endswith(start_row(app, N_TWO)), clock_row(app)
+         assert calls["notify"] >= 1 and calls["lanes"] == 1
++        await expire_toast(app, pilot, now)
++        assert START_MARK not in clock_row(app)
+         await press(pilot, "B")
+         assert type(app.screen).__name__ == "BoardsHome"
+         await press(pilot, "escape")
+-        assert len(followup_toasts(app)) == 1 and calls["lanes"] == 1
++        assert START_MARK not in clock_row(app) and calls["lanes"] == 1
++        assert followup_toasts(app) == []
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): "one toolkit Toast in the session" became "one start
++# toast row in the run" (amended LLR-5731.3), read on the toast clock.
+ async def test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start(tmp_path, frozen):
+-    """TC-6423 (LLR-5731.3): leave the home (the notice once), switch to Comercial,
+-    to Operación and back to Desarrollo through `B` — exactly one follow-up Toast in the
+-    session (3/3)."""
++    """TC-6423 (LLR-5731.3 as amended): leave the home (the start toast once), let its 6 s
++    pass, then switch to Comercial, to Operación and back to Desarrollo through `B` — no
++    start toast row again, and no follow-up toolkit notification in the session (3/3)."""
+     app, _built = fixture_g_app(tmp_path)
++    now = toast_clock(app)
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+         await settle(pilot)
+         await press(pilot, "enter")
+-        assert len(followup_toasts(app)) == 1
++        assert clock_row(app).endswith(start_row(app, N_TWO)), clock_row(app)
++        await expire_toast(app, pilot, now)
+         for keys, bid in ((("right",), "com"), (("right",), "ops"), (("up",), "dev")):
+             await press(pilot, "B")
+             assert type(app.screen).__name__ == "BoardsHome"
+             await press(pilot, *keys, "enter")
+             assert app.board_id == bid, (bid, app.board_id)
+-            assert len(followup_toasts(app)) == 1, bid
++            assert START_MARK not in clock_row(app), (bid, clock_row(app))
++        assert followup_toasts(app) == []
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): no start toast ROW and no toolkit notice; the bad boards
++# alone give the counter its `y` part only (incP0 LLR-5807.3, LLR-5804.2).
+ async def test_TC_6455_LLR_5739_3_no_silent_roadblock_no_notice(tmp_path, frozen,
+                                                                monkeypatch):
+-    """TC-6455 (LLR-5739.3): Fixture G with its two silent roadblocks removed — the
+-    notice IS evaluated after leaving the home (its lanes read once) and shows no
+-    follow-up Toast (no `0 roadblocks …` either) (1/1)."""
++    """TC-6455 (LLR-5739.3 as amended): Fixture G with its two silent roadblocks removed —
++    the start IS evaluated after leaving the home (its lanes read once), paints no start
++    toast row (no `0 roadblocks …` either) and the counter has no `▲` part but its `y` part
++    (the Calidad and Legal rows) (1/1)."""
+     calls = _spy(monkeypatch)
+     app, _built = fixture_g_app(tmp_path, silent=False)
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+@@ -505,58 +526,42 @@ async def test_TC_6455_LLR_5739_3_no_silent_roadblock_no_notice(tmp_path, frozen
+         assert calls["lanes"] == 1
+         assert followup_toasts(app) == []
+         assert not any("without follow-up" in str(n.title) for n in app._notifications)
++        assert START_MARK not in clock_row(app)
++        assert "▲" not in counter(app)
++        assert counter(app).endswith(counter_form(app, 0, 0, True))
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the notice's title and message became the start toast
++# row (whole at 80, incP0 LLR-5807.1) and the counter's `▲ <N>` part (LLR-5804.1).
+ @pytest.mark.parametrize("w", [196, 80])
+ async def test_AT_5732_the_notice_at_start_equals_the_examples(tmp_path, frozen, w):
+-    """AT-5732: the app at `w` columns on Fixture G — the Toast's title and message are
+-    `notice.title_two` and `notice.<w>.message` (the two roadblock lines, the unreadable
+-    and missing boards, the footer)."""
++    """AT-5732 (as amended by incP0): the app at `w` columns on Fixture G, after `enter` —
++    the clock row ends with the start toast row for N = 2, whole (its body is incG4's
++    `notice.title_two`), the toolkit holds no follow-up notification, and the counter
++    opens with `▲ 2` in its width's form."""
+     app, _built = fixture_g_app(tmp_path)
+     async with app.run_test(size=(w, 62), notifications=True) as pilot:
+         await settle(pilot)
+         await press(pilot, "enter")
+-        got = followup_toasts(app)
+-        assert [(n.title, n.message) for n in got] == [
+-            (NOTICE["title_two"], NOTICE[str(w)]["message"])]
+-
+-
+-@pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30), (80, 24)])
+-async def test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast(tmp_path, frozen, size):
+-    """TC-6431 (LLR-5733.5 as amended at the batch end, R-BE-2, F-CAP-2): the app on
+-    Fixture G at 196×62, 194×29, 118×30 and 80×24 paints the notice in a Toast whose
+-    content width is `toast.content_width` (measured on the paint: 57, 57, 55, 36); every
+-    line fits it in display cells, a cut line fills it exactly with `…` last, and the Toast
+-    paints one row per line under its title — no line wraps (4/4). Why: the owner reads
+-    the notice at a glance; cut to the unpainted width (58, 38) every cut line wrapped and
+-    its `…` landed alone on a second row. NC: cut to `min(60, W // 2) - 2` → each cut line
+-    is 1-2 cells wider than the paint and wraps: RED."""
+-    from textual.widgets._toast import Toast
+-    from taskboard import views
+-    app, _built = fixture_g_app(tmp_path)
+-    async with app.run_test(size=size, notifications=True) as pilot:
+-        await settle(pilot)
+-        await press(pilot, "enter")
+-        await settle(pilot)
+-        got = followup_toasts(app)
+-        assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+-        toasts = [t for t in app.screen.query(Toast) if t._notification is got[0]]
+-        assert len(toasts) == 1, "the notice is not painted"
+-        cw = toasts[0].content_size.width
+-        lines = got[0].message.split("\n")
+-        assert [ln for ln in lines if views.vis(ln) > cw] == [], (size, cw, lines)
+-        cut = [ln for ln in lines if ln.endswith("…")]
+-        assert cut and [views.vis(ln) for ln in cut] == [cw] * len(cut), (size, cw, cut)
+-        assert toasts[0].content_size.height == 1 + len(lines), (size, cw, lines)
+-        assert cw == EX["toast"]["content_width"][str(size[0])], (size, cw)
+-        assert lines == NOTICE[str(size[0])]["lines"], (size, lines)
++        row = start_row(app, N_TWO)
++        assert NOTICE["title_two"] in row, row
++        assert clock_row(app).endswith(row), clock_row(app)
++        assert followup_toasts(app) == []
++        assert counter(app).startswith(counter_form(app, N_TWO, 0, False)), counter(app)
++
+ 
++# TC-6431 (LLR-5733.5, the painted-toast node) superseded by incP0 LLR-5803.3/.4: the
++# start toast is one row within the toast room, never a toolkit box (incP0 TC-6639).
+ 
++
++# re-baselined (R-E1-P0-1, incP0): "no toast" is now "no start toast row, the counter's
++# `y` part alone" (incP0 LLR-5807.3); the no-write read is unchanged.
+ async def test_TC_6464_AT_5732_only_bad_boards_show_no_toast_and_write_nothing(
+         tmp_path, frozen, monkeypatch):
+-    """TC-6464 (LLR-5733.2): Comercial (no silent roadblock) open beside the unreadable
+-    Calidad and missing Legal → the notice is evaluated (its lanes read once), no
+-    follow-up Toast, and no file written or created."""
++    """TC-6464 (LLR-5733.2 → incP0 LLR-5807.3): Comercial (no silent roadblock) open beside
++    the unreadable Calidad and missing Legal → the start is evaluated (its lanes read
++    once), no start toast row, the counter shows only its `y` part, no follow-up toolkit
++    notification, and no file written or created."""
+     calls = _spy(monkeypatch)
+     lanes = [lane for lane in LANES if lane[0] in ("com", "qa", "legal")]
+     app, built = fixture_g_app(tmp_path, lanes=lanes)
+@@ -566,37 +571,45 @@ async def test_TC_6464_AT_5732_only_bad_boards_show_no_toast_and_write_nothing(
+         await press(pilot, "enter")
+         assert calls["lanes"] == 1
+         assert followup_toasts(app) == []
++        assert START_MARK not in clock_row(app)
++        assert counter(app) == counter_form(app, 0, 0, True), counter(app)
+     assert snapshot(tmp_path) == before
+     assert not built["paths"]["legal"].exists()
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the roadblocks are counted (`▲ 2`) and the start toast
++# row painted instead of the notice's lines; the panel's re-read (`y`) writes nothing too.
+ async def test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write(tmp_path, frozen):
+-    """TC-6427 (LLR-5733.1): after the notice on Fixture G every board file and
++    """TC-6427 (LLR-5733.1 as amended): after the start on Fixture G — and after `y` opens
++    the panel, which reads every board again (incP0 LLR-5806.4) — every board file and
+     `boards.json` keep their bytes and mtime and no Legal file exists; Portal Acme's and
+-    Soporte Acme's roadblocks are listed (2/2)."""
++    Soporte Acme's roadblocks are counted (`▲ 2`) and the start toast row was painted
++    (2/2)."""
+     app, built = fixture_g_app(tmp_path)
+     before = snapshot(tmp_path)
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+         await settle(pilot)
+         await press(pilot, "enter")
+-        got = followup_toasts(app)
+-        assert len(got) == 1 and got[0].message.split("\n")[:2] == NOTICE["196"]["lines"][:2]
++        assert clock_row(app).endswith(start_row(app, N_TWO)), clock_row(app)
++        assert counter(app).startswith(counter_form(app, N_TWO, 0, False)), counter(app)
++        await press(pilot, "y")
++        assert NOTICE["unreadable"]["missing"] in [r.rstrip() for r in tray_rows(app)]
+     assert snapshot(tmp_path) == before
+     assert not built["paths"]["legal"].exists()
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the deep board is named as a panel row of the first
++# group (incP0 LLR-5806.3) instead of a notice line; the no-write claim is unchanged.
+ async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
+         tmp_path, frozen):
+-    """TC-6427 / AT-5733 (LLR-5733.1 as amended by R-E5-8): a registry start through the
+-    boards home, Fixture G plus a 1,000-deep valid-JSON board: the notice's own read
+-    (after `↵` leaves the home) changes no file — every byte and mtime equal to the
+-    moment the home was up — and names the deep board `file unreadable`; the only file
+-    the whole start adds is the shipped home's `peek_board` backup beside that
+-    already-corrupt board (`notice.readonly.shipped_peek_board`'s `.corrupt` suffix,
+-    R-E3-4, backlog). Why: LLR-5733.1 claimed the whole start wrote nothing, which only an
+-    `--open` start meets (E5-G4-2). NC: read the boards for the notice through
+-    `peek_board` or `Board.load` → a write after `↵`: RED."""
+-    import json
++    """TC-6427 / AT-5733 (LLR-5733.1 as amended by R-E5-8 and incP0): a registry start
++    through the boards home, Fixture G plus a 1,000-deep valid-JSON board: the start's own
++    read (after `↵` leaves the home) and the panel's (`y`) change no file — every byte and
++    mtime equal to the moment the home was up — and the panel names the deep board
++    `Profundo: file unreadable`; the only file the whole start adds is the shipped home's
++    `peek_board` backup beside that already-corrupt board (`notice.readonly.
++    shipped_peek_board`'s `.corrupt` suffix, R-E3-4, backlog). NC: read the boards
++    through `peek_board` or `Board.load` → a write after `↵`: RED."""
+     deep = board_fx_path(tmp_path, "deep")
+     deep.parent.mkdir(parents=True)
+     deep.write_text(json.dumps(FX["_deep1000"]), encoding="utf-8")
+@@ -607,8 +620,10 @@ async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
+         assert type(app.screen).__name__ == "BoardsHome"
+         at_home = snapshot(tmp_path)
+         await press(pilot, "enter")
+-        got = followup_toasts(app)
+-        assert len(got) == 1 and "Profundo: file unreadable" in got[0].message.split("\n")
++        assert followup_toasts(app) == []
++        assert clock_row(app).endswith(start_row(app, N_TWO)), clock_row(app)
++        await press(pilot, "y")
++        assert "Profundo: file unreadable" in [r.rstrip() for r in tray_rows(app)]
+         assert snapshot(tmp_path) == at_home
+     peek = NOTICE["readonly"]["shipped_peek_board"]
+     suffix = peek["new_files"][0][len("deep1000.json"):]
+@@ -618,13 +633,17 @@ async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
+     assert not built["paths"]["legal"].exists()
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the deep and locked boards are named as panel rows
++# (incP0 LLR-5806.3) and the roadblocks counted; no folder gains a file, as before. The
++# `--open` notice raised after the start replaces the start toast row (incP0 LLR-5803.5),
++# so this node reads the counter and the panel, not the clock row.
+ async def test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched(
+         tmp_path, frozen):
+-    """TC-6460 / TC-6465 (LLR-5733.1, LLR-5733.3): an unlisted Desarrollo (`--open`, so no
+-    home peeks a board) beside Operación, a 1,000-deep valid-JSON board and a board in a
+-    mode-000 folder: both are named `<name>: file unreadable` (never `file missing`), the
+-    two silent roadblocks are listed, and no folder gains a file (`.corrupt` included)."""
+-    import json
++    """TC-6460 / TC-6465 (LLR-5733.1, LLR-5733.3 as amended): an unlisted Desarrollo
++    (`--open`, so no home peeks a board) beside Operación, a 1,000-deep valid-JSON board
++    and a board in a mode-000 folder: the panel names both `<name>: file unreadable`
++    (never `file missing`), the two silent roadblocks are counted (`▲ 2`), no toolkit
++    follow-up notification exists, and no folder gains a file (`.corrupt` included)."""
+     from taskboard.app import TaskboardApp
+     from taskboard.boards import Registry
+     from followup_present_fixture import write_fx_board, write_registry
+@@ -647,14 +666,14 @@ async def test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouche
+     try:
+         async with app.run_test(size=(196, 62), notifications=True) as pilot:
+             await settle(pilot)
+-            got = followup_toasts(app)
+-            assert len(got) == 1 and got[0].title == NOTICE["title_two"]
+-            lines = got[0].message.split("\n")
+-            assert "Profundo: file unreadable" in lines
++            assert followup_toasts(app) == []
++            assert counter(app).startswith(counter_form(app, N_TWO, 0, False)), counter(app)
++            await press(pilot, "y")
++            rows = [r.rstrip() for r in tray_rows(app)]
++            assert "Profundo: file unreadable" in rows, rows
+             if lock:
+-                assert "Cerrado: file unreadable" in lines
+-                assert "Cerrado: file missing" not in lines
+-            assert sorted(lines[:2]) == sorted(NOTICE["196"]["lines"][:2])
++                assert "Cerrado: file unreadable" in rows
++                assert "Cerrado: file missing" not in rows
+     finally:
+         if lock:
+             os.chmod(locked.parent, 0o700)
+@@ -662,10 +681,12 @@ async def test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouche
+     assert not list(tmp_path.rglob("*.corrupt"))
+ 
+ 
++# re-baselined (R-E1-P0-1, incP0): the start toast row and the counter instead of the
++# notice's title and lines (LLR-5738.5 on incP0's start).
+ async def test_TC_6452_AT_5733_a_hostile_board_does_not_stop_the_start(tmp_path, frozen):
+     """TC-6452 (LLR-5738.5): a hostile board (`7`, `[None, {"text": 12}]`, a 40-deep list,
+-    a 100,000-character text) in place of Calidad — the start shows `notice.title_two`
+-    with the readable boards' two roadblock lines and no traceback."""
++    a 100,000-character text) in place of Calidad — the start paints the start toast row
++    for the readable boards' two roadblocks, counts `▲ 2`, and raises no traceback."""
+     hostile = write_board(board_fx_path(tmp_path, "qa"), _hostile_projects())
+     lanes = [lane for lane in LANES if lane[0] in ("dev", "com", "ops")]
+     app, _built = fixture_g_app(tmp_path, lanes=lanes,
+@@ -673,6 +694,7 @@ async def test_TC_6452_AT_5733_a_hostile_board_does_not_stop_the_start(tmp_path,
+     async with app.run_test(size=(196, 62), notifications=True) as pilot:
+         await settle(pilot)
+         await press(pilot, "enter")
+-        got = followup_toasts(app)
+-        assert [n.title for n in got] == [NOTICE["title_two"]]
+-        assert got[0].message.split("\n") == NOTICE["196"]["lines"][:2] + [NOTICE["footer"]]
++        assert followup_toasts(app) == []
++        assert clock_row(app).endswith(start_row(app, N_TWO)), clock_row(app)
++        assert counter(app).startswith(counter_form(app, N_TWO, 0, False)), counter(app)
++        assert app.is_running
+diff --git a/tests/test_markup_sites.py b/tests/test_markup_sites.py
+index c922e48..f7648b9 100644
+--- a/tests/test_markup_sites.py
++++ b/tests/test_markup_sites.py
+@@ -620,6 +620,79 @@ async def test_TC_412_the_sync_failure_toast_shows_the_exception_text(tmp_path):
+     _verdict(failures, len(arms))
+ 
+ 
++# ======================================================== AT-401 (incP0) ==
++# site added (R-E1-P0-4, incP0): HLR-401 / LLR-401.2 amended — a notification's painted
++# forms are now the toast row on the clock row and the `y` panel's row; the `Toast` read
++# above (`str(toast.render())`) is a widget the app hides (R-E1-P0-2), so these two sites
++# are read off the painted screen. The toast row's `  · y ` suffix is read off incP0's
++# committed row (`incP0/examples/examples.json`), never typed.
++_P0 = json.loads((Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-18-batch-01"
++                  / "incP0" / "examples" / "examples.json").read_text(encoding="utf-8"))
++_P0_TOAST = _P0["toasts"]["short_info"]
++TOAST_SUFFIX = _P0_TOAST["rows"]["196"].split(_P0_TOAST["body"], 1)[1]
++
++
++async def _toast_row_arm(path: Path, keys, title: str, message: str):
++    """The painted toast row: the main screen's clock row (`H − 3`, incP0's toast seat)
++    ends with the toast row `▌ <glyph> <title>: <message…>  · y ` (incP0 LLR-5803.1/.2),
++    whose body holds `<title>: <message>` exactly (a longer notice is cut at its end,
++    LLR-5803.4, never inside the payload here)."""
++    app = _app(path)
++    async with app.run_test(size=SIZE, notifications=True) as pilot:
++        await _press_select(app, pilot, *keys)
++        row = _rows(app)[SIZE[1] - 3]
++        toast = row.rsplit("▌ ", 1)[-1] if "▌ " in row else ""
++        want = f"{title}: {message}"
++        if toast.endswith(TOAST_SUFFIX) and want in toast:
++            return None
++        return f"the clock row {row.strip()!r} holds no toast row with {want!r}"
++
++
++async def _panel_row_arm(path: Path, keys, title: str, message: str):
++    """The painted panel row: after `y`, the `#tray` panel paints the notice's row
++    `<at> <glyph> <title>  <message>` (incP0 LLR-5810.4/.5)."""
++    app = _app(path)
++    async with app.run_test(size=SIZE, notifications=True) as pilot:
++        await _press_select(app, pilot, *keys)
++        await pilot.press("y")
++        await _settle(pilot)
++        rows = _rows(app, "#tray")
++        want = f"{title}  {message}"
++        return None if _shows(rows, want) else _miss("#tray", want, rows)
++
++
++async def test_AT_401_the_toast_row_and_the_panel_row_paint_exactly(tmp_path):
++    """AT-401 (HLR-401, LLR-401.2 as amended by incP0 R-E1-P0-4) — a notice's painted
++    toast row and panel row.
++
++    Field report: incP0 hides the toolkit's toast box and paints every notice as ONE
++    toast row on the clock row and as a row of the `y` panel; a board title or project
++    name reaches both through the notice's text. Law: for each payload, each in its own
++    run, the archive (`x`) and project-pin (`T`) notices — raised with markup off — paint
++    their text exactly at the end of the clock row, and the archive notice's panel row
++    paints it exactly (read off the panel's painted content). RED on base: no toast row
++    (the toolkit's box paints title and message on separate rows) and no `#tray` panel."""
++    failures: list[str] = []
++    arms = []
++    n = iter(range(10_000))
++
++    def d():
++        return tmp_path / f"a{next(n)}"
++
++    for p in PAYLOADS:
++        arms += [
++            (f"archive toast row x [{p!r}]", lambda p=p: _toast_row_arm(
++                _one(d(), title=p), ["x"], "Archive", f'"{p}" archived')),
++            (f"pin toast row T [{p!r}]", lambda p=p: _toast_row_arm(
++                _one(d(), project=p), ["T"], "Pin project", f'"{p}" pinned')),
++            (f"archive panel row x y [{p!r}]", lambda p=p: _panel_row_arm(
++                _one(d(), title=p), ["x"], "Archive", f'"{p}" archived')),
++        ]
++    for name, fn in arms:
++        await _collect(failures, name, fn)
++    _verdict(failures, len(arms))
++
++
+ # ================================================================== TC-415 ==
+ FLAGS = ("bold", "dim", "reverse", "underline")
+ HIGHLIGHT_NOTE = "a ==soon== b !!over!! c ++green++ d"
+diff --git a/tests/test_status_line.py b/tests/test_status_line.py
+index 6b04ae9..8eb6eb8 100644
+--- a/tests/test_status_line.py
++++ b/tests/test_status_line.py
+@@ -15,6 +15,7 @@ from __future__ import annotations
+ 
+ import importlib
+ import inspect
++import json
+ from datetime import date
+ from types import SimpleNamespace
+ 
+@@ -82,6 +83,31 @@ def _empty_board(tmp_path, name: str = "board.json") -> Board:
+     return fx.make_board(tmp_path / name, [], [])
+ 
+ 
++# re-baselined (R-E3-B8-3, E3-P0-5, incP0): once an outcome is shown it is a notice in the
++# session tray (incP0 LLR-5801.2), so the tray holds a row and the main screen's counter
++# shows its `y` part in its own span `#counter` at the row's right end (LLR-5804.2, .3;
++# `LLR-5671.2`/`.3` amended). `#statusline` keeps the outcome room beside it:
++# `ribbon.outcome_room(W − 2, cells(counter))`. The counter on these boards (no roadblock,
++# no notice) is incP0's committed `counter.<w>.forms.n0_m0_rows`.
++_P0 = json.loads(
++    (fx._REPO / ".dev-flow" / "2026-12-18-batch-01" / "incP0" / "examples"
++     / "examples.json").read_text(encoding="utf-8"))
++
++
++def _p0_room(key: str) -> int:
++    """incP0's outcome room at width `key` beside the counter `y notices` / `y`."""
++    room_of = getattr(_ribbon_module(), "outcome_room", None)
++    assert callable(room_of), "ribbon.outcome_room is missing (incP0 not built yet)"
++    counter = _P0["counter"][key]["forms"]["n0_m0_rows"]
++    assert _P0["counter"][key]["content_width"] == ex("widths", key, "content")
++    return room_of(ex("widths", key, "content"), views.vis(counter))
++
++
++def _p0_line(text: str, undo: bool, key: str) -> str:
++    """The outcome as `#statusline` paints it at incP0's outcome room (the shipped rule)."""
++    return _plain(_format_outcome(text, undo, _p0_room(key)))
++
++
+ # =========================================================================== #
+ # HLR-5671 — the seat, rows, widths, styles and untouched neighbours
+ # =========================================================================== #
+@@ -275,7 +301,10 @@ async def test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast(frozen,
+             await pilot.pause()
+             outcome(message, True)
+             await pilot.pause()
+-            assert fx.status_text(app) == final
++            # re-baselined (R-E3-B8-3, E3-P0-5, incP0): beside the counter's `y notices`
++            # span the outcome room is 105 at 118, not 107, so the 106-cell week line is
++            # cut by the shipped rule; the two short ones read as before
++            assert fx.status_text(app) == _p0_line(message, True, "118")
+             assert fx.status_text(app).count(ex("suffix")) == 1
+             assert not any(final in t for t in fx.toast_texts(app))
+             assert not any(str(n.message) == final for n in app._notifications)
+@@ -645,8 +674,10 @@ async def test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width(
+             _say_outcome(app, ex("long", "text"), undo=True)
+             await pilot.pause()
+             line = fx.status_text(app)
+-            assert line == ex("long", "lines", key)
+-            assert views.vis(line) == ex("widths", key, "content")
++            # re-baselined (R-E3-B8-3, E3-P0-5, incP0): cut to the outcome room beside the
++            # counter span (incP0 LLR-5804.3; `LLR-5675.2`'s room), not the content width
++            assert line == _p0_line(ex("long", "text"), True, key)
++            assert views.vis(line) == _p0_room(key)
+             assert line.endswith(suffix)
+             assert line[:-len(suffix)].endswith("…")
+             assert fx.status_widget(app).content_size.height == 1
+@@ -667,8 +698,10 @@ async def test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width(frozen, tmp_
+             _say_outcome(app, ex("long_no_undo", "text"), undo=False)
+             await pilot.pause()
+             line = fx.status_text(app)
+-            assert line == ex("long_no_undo", "lines", key)
+-            assert views.vis(line) == ex("widths", key, "content")
++            # re-baselined (R-E3-B8-3, E3-P0-5, incP0): an outcome with no undo is kept in
++            # the tray too, so the counter's `y` part narrows the room (`LLR-5675.3` amended)
++            assert line == _p0_line(ex("long_no_undo", "text"), False, key)
++            assert views.vis(line) == _p0_room(key)
+             assert line.endswith("…")
+             assert ex("suffix") not in line
+ 
+@@ -682,15 +715,18 @@ async def test_TC_6200_LLR_5675_4_resize_redraws_cut(frozen, tmp_path):
+         await _boot(pilot, app)
+         _say_outcome(app, ex("long", "text"), undo=True)
+         await pilot.pause()
+-        assert fx.status_text(app) == ex("long", "lines", "196")
++        # re-baselined (R-E3-B8-3, E3-P0-5, incP0): at each width the outcome room beside
++        # the counter span (`y notices`, then `y` at 80), not the whole content width
++        long_text = ex("long", "text")
++        assert fx.status_text(app) == _p0_line(long_text, True, "196")
+         await pilot.resize_terminal(80, 24)
+         await pilot.pause()
+-        assert fx.status_text(app) == ex("long", "lines", "80")
+-        assert views.vis(fx.status_text(app)) == ex("widths", "80", "content")
++        assert fx.status_text(app) == _p0_line(long_text, True, "80")
++        assert views.vis(fx.status_text(app)) == _p0_room("80")
+         await pilot.resize_terminal(118, 30)
+         await pilot.pause()
+-        assert fx.status_text(app) == ex("long", "lines", "118")
+-        assert views.vis(fx.status_text(app)) == ex("widths", "118", "content")
++        assert fx.status_text(app) == _p0_line(long_text, True, "118")
++        assert views.vis(fx.status_text(app)) == _p0_room("118")
+ 
+ 
+ async def test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row(frozen, tmp_path):
+@@ -703,9 +739,10 @@ async def test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row(frozen, tmp_path):
+         _say_outcome(app, ex("wide", "text"), undo=True)
+         await pilot.pause()
+         line = fx.status_text(app)
+-        assert line == ex("wide", "line_80")
+-        assert views.vis(line) == ex("wide", "cell_width_80")
+-        assert len(line) == ex("wide", "codepoints_80")
++        # re-baselined (R-E3-B8-3, E3-P0-5, incP0): at 80 the counter's `y` span leaves
++        # `LLR-5675.5` incP0 LLR-5804.3's outcome room; still cut in cells, on a glyph
++        assert line == _p0_line(ex("wide", "text"), True, "80")
++        assert views.vis(line) == _p0_room("80")
+         assert fx.status_widget(app).content_size.height == 1
+         await pilot.resize_terminal(118, 30)
+         await pilot.pause()
+@@ -1348,8 +1385,10 @@ async def test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row(frozen,
+         _say_outcome(app, ex("wide", "text"), undo=True)
+         await pilot.pause()
+         line = fx.status_text(app)
+-        assert line == ex("wide", "line_80")
+-        assert views.vis(line) == ex("widths", "80", "content")
++        # re-baselined (R-E3-B8-3, E3-P0-5, incP0): the CJK line fills the outcome room
++        # beside the counter's `y` span, not the whole 78-cell content width
++        assert line == _p0_line(ex("wide", "text"), True, "80")
++        assert views.vis(line) == _p0_room("80")
+         before_suffix = line[:-len(ex("suffix"))]
+         assert before_suffix[-1] == "…"
+         assert fx.status_widget(app).content_size.height == 1

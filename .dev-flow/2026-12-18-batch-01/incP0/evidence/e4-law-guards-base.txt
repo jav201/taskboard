@@ -1,0 +1,124 @@
+# law guards + re-baselined files on base 9cf0f6c, 2026-12-18T10:37:57-06:00
+taskboard: /home/javierg/github/taskboard-wt/p0-test/taskboard/__init__.py
+..........F............................................................. [ 48%]
+...........FFFFFF...FFFFFFFFFFF...............F.........FFFF............ [ 96%]
+...F.                                                                    [100%]
+=================================== FAILURES ===================================
+E   AssertionError: 9 of 9 site x payload arms failed:
+        archive toast row x ['[LINK=http://e]x']: the clock row '10:39:02 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · New York 11:39       ▌ it back' holds no toast row with 'Archive: "[LINK=http://e]x" archived'
+        pin toast row T ['[LINK=http://e]x']: the clock row '10:39:03 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · New York 11:39       ▌ "[LINK=http://e]x" pinned' holds no toast row with 'Pin project: "[LINK=http://e]x" pinned'
+        archive panel row x y ['[LINK=http://e]x']: NoMatches: No nodes match '#tray' on Screen(id='_default')
+        archive toast row x ['x\\\\\\']: the clock row '10:39:03 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · New York 11:39       ▌ "x\\\\\\" archived · v shows it, then x brings it back' holds no toast row with 'Archive: "x\\\\\\" archived'
+        pin toast row T ['x\\\\\\']: the clock row '10:39:04 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · New York 11:39       ▌ "x\\\\\\" pinned' holds no toast row with 'Pin project: "x\\\\\\" pinned'
+        archive panel row x y ['x\\\\\\']: NoMatches: No nodes match '#tray' on Screen(id='_default')
+        archive toast row x [':smile: [b]y[/b]']: the clock row '10:39:04 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · New York 11:39       ▌ it back' holds no toast row with 'Archive: ":smile: [b]y[/b]" archived'
+        pin toast row T [':smile: [b]y[/b]']: the clock row '10:39:05 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · New York 11:39       ▌ ":smile: [b]y[/b]" pinned' holds no toast row with 'Pin project: ":smile: [b]y[/b]" pinned'
+        archive panel row x y [':smile: [b]y[/b]']: NoMatches: No nodes match '#tray' on Screen(id='_default')
+    assert not ['archive toast row x [\'[LINK=http://e]x\']: the clock row \'10:39:02 · Fri 18 Dec 2026 · W51 · Mexico City 10:39 · N... pinned\'', "archive panel row x y ['x\\\\\\\\\\\\']: NoMatches: No nodes match '#tray' on Screen(id='_default')", ...]
+/home/javierg/github/taskboard-wt/p0-test/tests/test_markup_sites.py:153: AssertionError: 9 of 9 site x payload arms failed:
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   AssertionError: [('1 roadblock without follow-up', '«El proveedor no entrega la API de pagos» · @maria · 2d …
+      3 opens the gantt · # every board shows them all')]
+    assert [Notification...c6e7d165bac')] == []
+      
+      Left contains one more item: Notification(message='«El proveedor no entrega la API de pagos» · @maria · 2d …\n3 opens the gantt · # every board sho...ity='warning', timeout=60, markup=False, raised_at=1797612002.2714016, identity='3bef999d-e317-48b2-8b57-4c6e7d165bac')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:424: AssertionError: [('1 roadblock without follow-up', '«El proveedor no entrega la API de pagos» · @maria · 2d …
+E   AssertionError: TaskboardApp._tray_clock does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.app.TaskboardApp'>, '_tray_clock')
+     +    where <class 'taskboard.app.TaskboardApp'> = type(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:399: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.app.TaskboardApp'>, '_tray_clock')
+     +    where <class 'taskboard.app.TaskboardApp'> = type(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:399: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: no #counter span on the status line's row (incP0 LLR-5804.3)
+    assert <DOMQuery query='#counter'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:373: AssertionError: no #counter span on the status line's row (incP0 LLR-5804.3)
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   AssertionError: no #counter span on the status line's row (incP0 LLR-5804.3)
+    assert <DOMQuery query='#counter'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:373: AssertionError: no #counter span on the status line's row (incP0 LLR-5804.3)
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   AssertionError: assert [Notification...7dd4d529113')] == []
+      
+      Left contains one more item: Notification(message='«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» ·...ity='warning', timeout=60, markup=False, raised_at=1797612004.6254842, identity='a3481179-1741-4958-98da-07dd4d529113')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:623: AssertionError: assert [Notification...7dd4d529113')] == []
+E   AssertionError: assert [Notification...5cd7f7ea556')] == []
+      
+      Left contains one more item: Notification(message='«Falta acceso VPN a la red de Acme» · no owner · 3d · So…\n«El proveedor no entrega la API de pa...ity='warning', timeout=60, markup=False, raised_at=1797612004.8023884, identity='15169787-ce8b-473d-a9fa-45cd7f7ea556')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:669: AssertionError: assert [Notification...5cd7f7ea556')] == []
+E   AssertionError: assert [Notification...5656d23b331')] == []
+      
+      Left contains one more item: Notification(message='«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» ·...ity='warning', timeout=60, markup=False, raised_at=1797612005.1485562, identity='590421bf-2329-46fe-9b34-a5656d23b331')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p0-test/tests/test_followup_notice.py:697: AssertionError: assert [Notification...5656d23b331')] == []
+E   AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+    assert False
+     +  where False = callable(None)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_status_line.py:100: AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+E   AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+    assert False
+     +  where False = callable(None)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_status_line.py:100: AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+E   AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+    assert False
+     +  where False = callable(None)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_status_line.py:100: AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+E   AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+    assert False
+     +  where False = callable(None)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_status_line.py:100: AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+E   AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+    assert False
+     +  where False = callable(None)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_status_line.py:100: AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+E   AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+    assert False
+     +  where False = callable(None)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_status_line.py:100: AssertionError: ribbon.outcome_room is missing (incP0 not built yet)
+=========================== short test summary info ============================
+FAILED tests/test_markup_sites.py::test_AT_401_the_toast_row_and_the_panel_row_paint_exactly
+FAILED tests/test_followup_notice.py::test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries
+FAILED tests/test_followup_notice.py::test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer
+FAILED tests/test_followup_notice.py::test_TC_6464_LLR_5733_2_only_bad_boards_give_no_notice
+FAILED tests/test_followup_notice.py::test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line
+FAILED tests/test_followup_notice.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened
+FAILED tests/test_followup_notice.py::test_TC_6452_LLR_5738_5_hostile_stored_entries_never_raise
+FAILED tests/test_followup_notice.py::test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount
+FAILED tests/test_followup_notice.py::test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home
+FAILED tests/test_followup_notice.py::test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start
+FAILED tests/test_followup_notice.py::test_TC_6455_LLR_5739_3_no_silent_roadblock_no_notice
+FAILED tests/test_followup_notice.py::test_AT_5732_the_notice_at_start_equals_the_examples[196]
+FAILED tests/test_followup_notice.py::test_AT_5732_the_notice_at_start_equals_the_examples[80]
+FAILED tests/test_followup_notice.py::test_TC_6464_AT_5732_only_bad_boards_show_no_toast_and_write_nothing
+FAILED tests/test_followup_notice.py::test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write
+FAILED tests/test_followup_notice.py::test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing
+FAILED tests/test_followup_notice.py::test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched
+FAILED tests/test_followup_notice.py::test_TC_6452_AT_5733_a_hostile_board_does_not_stop_the_start
+FAILED tests/test_status_line.py::test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast
+FAILED tests/test_status_line.py::test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width
+FAILED tests/test_status_line.py::test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width
+FAILED tests/test_status_line.py::test_TC_6200_LLR_5675_4_resize_redraws_cut
+FAILED tests/test_status_line.py::test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row
+FAILED tests/test_status_line.py::test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row
+24 failed, 125 passed in 157.61s (0:02:37)
