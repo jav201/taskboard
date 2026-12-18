@@ -359,10 +359,11 @@ def _person_name(people: dict, handle: str, mail: bool = False) -> str:
 
 
 def _log_full(project) -> bool:
-    """A stored list already at `ENTRIES_MAX` takes no more (LLR-5717.7): one
-    more would make the whole value unreadable to the one reader."""
+    """A stored list at or over `ENTRIES_MAX` takes no more (LLR-5717.7, R-E5-3):
+    one more would make the whole value unreadable to the one reader, and an
+    over-cap list is never replaced — its entries stay on disk."""
     raw = project.extra.get("entries") if isinstance(project.extra, dict) else None
-    return isinstance(raw, list) and len(raw) == entries.ENTRIES_MAX
+    return isinstance(raw, list) and len(raw) >= entries.ENTRIES_MAX
 
 
 def echo_entry(board, selection, text: str, today: date) -> Echo:

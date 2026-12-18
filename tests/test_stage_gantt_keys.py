@@ -22,12 +22,14 @@ from __future__ import annotations
 import importlib
 import json
 
+import pytest
+
 from stage_gantt_fixture import (HEXES, PEOPLE, SIZES, BOARDS, as_key, block_at, boot,  # noqa: F401
                                  build, cols, ex, fg, fixture_projects, focus, frame, frozen,
                                  gantt_rows, lines, make_app, need, no_clipboard,
                                  no_stage_projects, open_scope, pick_tag, press, rows_map,
                                  rule_at, search, section, shot, state, status_plain, stripped,
-                                 style_at, to_gantt, toasts, walk_to)
+                                 settle, style_at, to_gantt, toasts, walk_to)
 
 H = ex("literal", "hostile")
 
@@ -588,6 +590,44 @@ async def test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values(tmp_path):
                                                                  "rows")]
 
 
+@pytest.mark.parametrize("field,value", [
+    ("start", "0001-01-01"), ("start", "9999-12-31"), ("end", "0001-01-01"),
+    ("end", "9999-12-31"), ("closed", "0001-01-01"), ("closed", "9999-12-31"),
+    ("at", "0001-01-01"), ("at", "9999-12-31")])
+async def test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises(
+        tmp_path, field, value):
+    """TC-6414 (LLR-5729.4 as amended by R-E5-5): `0001-01-01` and `9999-12-31` — the
+    first and last days Python can hold — in a stage's start, end or closed day, or in an
+    entry's `at`, never raise: `3` draws the stage gantt (its head and the stage's row) on
+    the one-project and the whole-board scope, and the app keeps running. Why: the axis
+    took a day's margin past the extreme date and raised `OverflowError` out of
+    `refresh_view`, so one hostile, synced or lens-read board killed the app on `3`
+    (E5-G3-1). NC: take the axis margins without clamping → `OverflowError`: RED."""
+    projects = fixture_projects()
+    portal = projects["dev"][0]
+    if field == "at":
+        portal["entries"].append(
+            {"id": "x-edge", "stage": "s3", "kind": "note", "at": value, "text": "Borde",
+             "owner": None, "next": None, "stakeholders": [], "parent": None,
+             "task_id": None})
+    else:
+        def edge(st):
+            if st[0] != "s3":
+                return st
+            rec = {"id": "s3", "name": st[1], "start": "2026-12-07", "end": "2026-12-23",
+                   "state": "done" if field == "closed" else st[4], "closed": "2026-12-23"
+                   if field == "closed" else None}
+            rec[field] = value
+            return rec
+        portal["stages"] = [edge(st) for st in portal["stages"]]
+    for name in ("project", "board"):
+        txt, _st = await shot(tmp_path / name, "118x30", name, projects=projects)
+        ls = lines(txt)
+        assert "◆ GANTT · STAGES" in ls[0], (name, ls[0])
+        label_w, _chip_w, _fw = cols(118)
+        assert any(x[:label_w].rstrip().endswith("Integración") for x in ls), (name, ls)
+
+
 # =========================================================================== #
 # LLR-5729.5 .. .8 — the stage move
 # =========================================================================== #
@@ -750,6 +790,123 @@ async def test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage(tmp_path):
         assert _task(app, tid).stage == ue["from_none"]["fields"]["stage"]
         assert len(app._undo_stack) == n0
     assert "stage" not in _record(built["paths"]["dev"], tid)
+
+
+# =========================================================================== #
+# LLR-5729.10 — a selection made outside the row walk (TC-6494, R-E5-6, E5-G3-2)
+# =========================================================================== #
+_NOT_DRAWN = "is not drawn in this view"
+
+
+def _not_drawn(app) -> list:
+    return [m for m, _s, _k in toasts(app) if m.endswith(_NOT_DRAWN)]
+
+
+def _drawn_tasks(app) -> set:
+    return {k[1] for k in app._stage_rows.values() if k[0] == "task"}
+
+
+def _landed(app, tid: str) -> None:
+    """The task's row is the one selection, mirrored, and nothing said it is not drawn."""
+    assert app.view_mode == "gantt" and app._stage_scope() is not None
+    assert app.stage_sel == ("task", tid), app.stage_sel
+    assert app.selected_task_id == tid
+    assert ("task", tid) in app._stage_rows.values()
+    assert _not_drawn(app) == [], toasts(app)
+
+
+async def test_TC_6494_LLR_5729_10_lens_enter_selects_the_task_on_its_board(tmp_path):
+    """TC-6494 (LLR-5729.10, R-E5-6): in `# acme`, `↵` on another board's row
+    (`ops:t-mesa`) opens Operación in the stage gantt with `t-mesa`'s row selected and no
+    "is not drawn" notice. Why: `refresh_view` mirrored the empty `stage_sel` over the
+    jump's selection and then reported a false «is not drawn», a dead end the `<`/`>`
+    refusal itself points to (E5-G3-2). NC: `jump_to` sets only `selected_task_id` →
+    `stage_sel` None and the notice: RED."""
+    app = make_app(build(tmp_path / "a"))
+    async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
+        await open_scope(pilot, "lens_acme")
+        assert await walk_to(pilot, ("task", "ops:t-mesa"))
+        app.clear_notifications()
+        await press(pilot, "enter")
+        assert app.board_id == "ops"
+        _landed(app, "t-mesa")
+
+
+async def test_TC_6494_LLR_5729_10_agenda_and_list_enter_select_a_drawn_task(tmp_path):
+    """TC-6494 (LLR-5729.10, R-E5-6): with a stage row selected (no task), `A` → `↵` and
+    `N` → `↵` on a Desarrollo task the stage gantt draws come back to the gantt with that
+    task's row selected and no "is not drawn" notice. NC: the jump's selection overwritten
+    by the stage row's empty mirror → RED."""
+    projects = fixture_projects()
+    portal = projects["dev"][0]
+    # the agenda lists open work due on or before Sunday: t-sso is made due this Friday
+    next(t for t in portal["tasks"] if t["id"] == "t-sso")["e"] = "12-18"
+    app = make_app(build(tmp_path / "a", projects))
+    async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
+        await open_scope(pilot, "board")
+        drawn = _drawn_tasks(app)
+        assert drawn
+        for key in ("A", "N"):
+            for _ in range(40):                 # back up to the first stage row
+                if app.stage_sel == ("stage", "p-portal", "s1"):
+                    break
+                await press(pilot, "up")
+            assert await walk_to(pilot, ("stage", "p-portal", "s1"))
+            assert app.selected_task_id is None
+            app.clear_notifications()
+            await press(pilot, key)
+            scr = app.screen
+            mod = importlib.import_module(type(scr).__module__)
+            if key == "A":
+                pick = next(x for x in scr.items
+                            if scr.ids[x.lane] == "dev" and x.task.id in drawn)
+                buckets = [b[0] for b in mod.agenda_buckets(scr.today)]
+                scr.day = buckets.index(pick.bucket)
+                scr.row = scr._chosen().index(pick)
+            else:
+                rows = scr._ordered()
+                pick = next(r for r in rows if scr.ids[r.lane] == "dev" and r.task.id in drawn)
+                scr.sel = rows.index(pick)
+            await press(pilot, "enter")
+            assert app.board_id == "dev", key
+            _landed(app, pick.task.id)
+
+
+async def test_TC_6494_LLR_5729_10_undo_and_jump_to_reselect_the_task(tmp_path):
+    """TC-6494 (LLR-5729.10, R-E5-6): `<` on t-pagos, a walk up to a stage row, then `u`
+    puts t-pagos back in its stage AND selects its row; `jump_to` (the details links) from
+    a stage row selects a drawn task with no notice; a task the stage gantt does not draw
+    (t-pagos at 80×24, fold 3) is still reported and healed to its stage row. NC: undo or
+    `jump_to` leave `stage_sel` on the stage row → the restored task is not selected, or
+    the notice is suppressed for every task → the 80×24 control: RED."""
+    app = make_app(build(tmp_path / "a"))
+    async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
+        await open_scope(pilot, "project")
+        assert await walk_to(pilot, ("task", "t-pagos"))
+        await press(pilot, "less_than_sign")
+        for _ in range(12):
+            if app.stage_sel[0] == "stage":
+                break
+            await press(pilot, "up")
+        assert app.stage_sel[0] == "stage" and app.selected_task_id is None
+        app.clear_notifications()
+        await press(pilot, "u")
+        assert _task(app, "t-pagos").stage == "s3"
+        _landed(app, "t-pagos")
+        assert await walk_to(pilot, ("stage", "p-portal", "s4"))
+        app.clear_notifications()
+        app.jump_to("t-sso")
+        await settle(pilot)
+        _landed(app, "t-sso")
+    app = make_app(build(tmp_path / "b"))
+    async with app.run_test(size=SIZES["80x24"], notifications=True) as pilot:
+        await open_scope(pilot, "project")
+        assert ("task", "t-pagos") not in app._stage_rows.values()
+        app.clear_notifications()
+        app.jump_to("t-pagos")
+        await settle(pilot)
+        assert len(_not_drawn(app)) == 1, toasts(app)
+        assert app.stage_sel == ("stage", "p-portal", "s3")
 
 
 # =========================================================================== #

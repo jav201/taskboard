@@ -279,6 +279,54 @@ def test_TC_6460_TC_6427_TC_6429_LLR_5733_1_the_quiet_read_writes_nothing(tmp_pa
     assert not (folder / "legal.json").exists()
 
 
+def test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened(tmp_path,
+                                                                             monkeypatch):
+    """TC-6466 (LLR-5733.6, R-E5-7): a registry path that is not a regular file — a FIFO,
+    a folder, the `/dev/null` device — reads `notice.readonly.locked_state` (`file
+    unreadable`) and is never opened, so the start cannot hang on it; a regular board
+    and a missing one still read as before. Why: the read opened every path, and a FIFO
+    in `boards.json` blocked the start for ever with no writer (E5-G4-1). NC: open the
+    path before checking what it is → the FIFO read blocks (released by this test after
+    2 s) and every such path shows in the opened list: RED."""
+    import threading
+    quiet = need("taskboard.app", "read_board_quiet")
+    unreadable = NOTICE["readonly"]["locked_state"]
+    opened: list[str] = []
+    real = Path.read_text
+
+    def spy(self, *args, **kwargs):
+        opened.append(str(self))
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", spy)
+    odd = [tmp_path / "folder.json"]
+    odd[0].mkdir()
+    if Path("/dev/null").exists():
+        odd.append(Path("/dev/null"))
+    if hasattr(os, "mkfifo"):
+        fifo = tmp_path / "fifo.json"
+        os.mkfifo(fifo)
+        got: dict = {}
+        t = threading.Thread(target=lambda: got.setdefault("fifo", quiet(fifo)), daemon=True)
+        t.start()
+        t.join(2.0)
+        hung = t.is_alive()
+        if hung:                    # release the blocked open so the test can end
+            os.close(os.open(fifo, os.O_WRONLY | os.O_NONBLOCK))
+            t.join(2.0)
+        assert not hung, "the read opened the FIFO and blocked"
+        assert got["fifo"] == (None, unreadable)
+        odd.append(fifo)
+    for path in odd:
+        assert quiet(path) == (None, unreadable), path
+    assert [o for o in opened if o in {str(p) for p in odd}] == []
+    good = tmp_path / "good.json"
+    good.write_text('{"projects": []}', encoding="utf-8")
+    board, state = quiet(good)
+    assert board is not None and state == ""
+    assert quiet(tmp_path / "absent.json") == (None, "file missing")
+
+
 @pytest.mark.skipif(os.name != "posix" or (hasattr(os, "geteuid") and os.geteuid() == 0),
                     reason="a mode-000 folder denies reading only to a non-root POSIX user")
 def test_TC_6465_LLR_5733_3_a_locked_board_is_unreadable_not_missing(tmp_path):
@@ -447,6 +495,39 @@ async def test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write(tmp_p
         got = followup_toasts(app)
         assert len(got) == 1 and got[0].message.split("\n")[:2] == NOTICE["196"]["lines"][:2]
     assert snapshot(tmp_path) == before
+    assert not built["paths"]["legal"].exists()
+
+
+async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
+        tmp_path, frozen):
+    """TC-6427 / AT-5733 (LLR-5733.1 as amended by R-E5-8): a registry start through the
+    boards home, Fixture G plus a 1,000-deep valid-JSON board: the notice's own read
+    (after `↵` leaves the home) changes no file — every byte and mtime equal to the
+    moment the home was up — and names the deep board `file unreadable`; the only file
+    the whole start adds is the shipped home's `peek_board` backup beside that
+    already-corrupt board (`notice.readonly.shipped_peek_board`'s `.corrupt` suffix,
+    R-E3-4, backlog). Why: LLR-5733.1 claimed the whole start wrote nothing, which only an
+    `--open` start meets (E5-G4-2). NC: read the boards for the notice through
+    `peek_board` or `Board.load` → a write after `↵`: RED."""
+    import json
+    deep = board_fx_path(tmp_path, "deep")
+    deep.parent.mkdir(parents=True)
+    deep.write_text(json.dumps(FX["_deep1000"]), encoding="utf-8")
+    app, built = fixture_g_app(tmp_path, extra=[("deep", "Profundo", "orange", deep)])
+    before = snapshot(tmp_path)
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await settle(pilot)
+        assert type(app.screen).__name__ == "BoardsHome"
+        at_home = snapshot(tmp_path)
+        await press(pilot, "enter")
+        got = followup_toasts(app)
+        assert len(got) == 1 and "Profundo: file unreadable" in got[0].message.split("\n")
+        assert snapshot(tmp_path) == at_home
+    peek = NOTICE["readonly"]["shipped_peek_board"]
+    suffix = peek["new_files"][0][len("deep1000.json"):]
+    added = sorted(set(at_home) - set(before))
+    assert added == [str(deep.relative_to(tmp_path)) + suffix]
+    assert {k: v for k, v in at_home.items() if k in before} == before
     assert not built["paths"]["legal"].exists()
 
 

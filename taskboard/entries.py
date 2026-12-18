@@ -33,12 +33,14 @@ ENTRY_KEYS = ("id", "stage", "kind", "at", "text", "owner", "next",
               "stakeholders", "parent", "task_id")
 ENTRY_KINDS = ("roadblock", "note", "task", "followup", "resolved")
 
-# the kind word: a non-empty folded prefix of one of these (LLR-5714.1)
+# the kind word: exactly one of these, folded (LLR-5714.1, R-E5-4) — the single
+# letter, the full Spanish word, the full English word. Any other colon-ended word
+# (`Re:`, `No:`) stays text: a prefix match resolved a roadblock by accident.
 KIND_WORDS = (
-    ("roadblock", ("block", "bloqueo")),
-    ("note", ("note", "nota")),
-    ("task", ("task", "tarea")),
-    ("resolved", ("resolved", "resuelto", "resolve")),
+    ("roadblock", ("b", "bloqueo", "roadblock")),
+    ("note", ("n", "nota", "note")),
+    ("task", ("t", "tarea", "task")),
+    ("resolved", ("r", "resuelto", "resolved")),
 )
 
 # the fixed English weekday table (never `strftime`, which follows the locale)
@@ -220,7 +222,7 @@ def _kind_of(head: str) -> str | None:
     if not h:
         return None
     for kind, words in KIND_WORDS:
-        if any(w.startswith(h) for w in words):
+        if h in words:
             return kind
     return None
 

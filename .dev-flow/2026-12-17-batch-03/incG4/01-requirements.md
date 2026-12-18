@@ -200,7 +200,7 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
 - **Traceability:** US-5704 · COMMISSION incG4 · I-G2-1 · batch-5 `lens.tag_notices`
   (`ref-batch5/taskboard/lens.py:195`).
 - **Statement:** The system shall read every active board read-only, name each missing or
-  unreadable board in the notice, cap the listed roadblocks at 8 with an elision line, and cut
+  unreadable board (a path that is not a regular file included, never opened) in the notice, cap the listed roadblocks at 8 with an elision line, and cut
   every notice line to the toast content width with `…` on a glyph boundary.
 - **Validation:** `test` — pure notice formatter with good, missing, unreadable and hostile
   boards; the running app over `tmp_path` boards; board bytes unchanged.
@@ -366,17 +366,23 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
   active board read-only — the open board as the app holds it, each other unarchived registry
   board from its file through the no-write read (`read_board_quiet`, never `Board.load` or
   `peek_board`) — and never write, seed, quarantine or create a file beside another board for
-  it.
-  - Threshold: Fixture G on disk with a missing Legal board: after the start, every board
-    file's bytes and mtime and every `boards.json` byte are unchanged (no file created for
-    Legal); Portal Acme and Soporte Acme roadblocks are listed; a valid-JSON board nested
+  it. *(Amended by R-E5-8, E5-G4-2: the guarantee is the notice's own read. A start through
+  the boards home can still write the shipped `peek_board`'s `.corrupt` backup beside a board
+  that is already corrupt, before the notice runs — R-E3-4, backlog.)*
+  - Threshold: Fixture G on disk with a missing Legal board: after the notice's read, every
+    board file's bytes and mtime and every `boards.json` byte are unchanged (no file created
+    for Legal); Portal Acme and Soporte Acme roadblocks are listed; a valid-JSON board nested
     1,000 objects deep is named `file unreadable` (`examples.json`
-    `notice.readonly.states["deep1000.json"]`) and no folder gains a file, `*.corrupt`
-    included (`notice.readonly.new_files` is `[]`); 3/3. (TC-6427, TC-6460)
+    `notice.readonly.states["deep1000.json"]`) and, on an `--open` start (no home), no folder
+    gains a file, `*.corrupt` included (`notice.readonly.new_files` is `[]`); on a registry
+    start through the home with that deep board, every file is byte- and mtime-identical
+    after `↵` to the moment the home was up, and the only file the whole start added is the
+    home's backup beside the deep board (`notice.readonly.shipped_peek_board`'s `.corrupt`
+    suffix); 4/4. (TC-6427, TC-6460)
   - *NC:* call `Board.load` on the missing board (which seeds and saves demo data), or read
     the deep board through `peek_board` (which writes the sidecar of
     `notice.readonly.shipped_peek_board.new_files`) → a new Legal board file or a `.corrupt`
-    file exists / bytes changed: RED. (TC-6427, TC-6460)
+    file exists / bytes changed after `↵`: RED. (TC-6427, TC-6460)
 - **LLR-5733.2 — Unwanted.** If an active board's file is missing (the no-write read meets
   `FileNotFoundError`) when the notice of HLR-5731 is shown, then the system shall name it
   `<name>: file missing` on its own message line after the roadblock lines and before the
@@ -419,6 +425,17 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
     most its content width and a cut line ends `…`; 4/4.
   - *NC:* cut with Python `len()` or do not cut → a line exceeds the content width or the
     last cell is not `…`: RED. (TC-6431)
+- **LLR-5733.6 — Unwanted.** If an active board's registry path exists but is not a regular
+  file (a FIFO, a folder, a device), then the system shall name it `<name>: file unreadable`
+  as LLR-5733.3 does without ever opening it, so the start can never block or read without
+  end on it. *(Added by R-E5-7, E5-G4-1.)*
+  - Threshold: `read_board_quiet` on a folder, on `/dev/null` and (where the OS has FIFOs) on
+    a FIFO each returns no board and `notice.readonly.locked_state` (`file unreadable`)
+    within 2 s, and none of the three paths is opened (`Path.read_text` never called on it);
+    a regular board still reads with state `""` and an absent path still reads `file
+    missing`; 5/5. (TC-6466)
+  - *NC:* open the path before checking what it is → the FIFO read blocks past 2 s and each
+    path shows in the opened list: RED. (TC-6466)
 
 ### 4.4 The entries toggle in the presentation (HLR-5734)
 
@@ -773,8 +790,10 @@ prototype's shape) and read through the shipped I-G1-1/I-G2-1 readers once those
 - **AT-5733 — read-only and hostile boards.** After the notice on Fixture G, every board file
   and `boards.json` is byte-identical and no Legal file was created; an unreadable JSON board
   is named `Calidad: file unreadable`; a valid-JSON board nested 1,000 deep and a board in a
-  mode-000 folder are named `file unreadable` and no `.corrupt` or other file appears
-  (`notice.readonly`); a board with hostile `extra["entries"]` (`7`, `[None, {"text": 12}]`,
+  mode-000 folder are named `file unreadable` and, on an `--open` start, no `.corrupt` or
+  other file appears (`notice.readonly`); on a start through the home the notice's read adds
+  or changes no file, the home's shipped `.corrupt` backup beside the deep board being the
+  start's only write (amended by R-E5-8); a board with hostile `extra["entries"]` (`7`, `[None, {"text": 12}]`,
   a list nested 40 deep, 100,000-character text) does not crash the start and its valid
   entries are clipped in the frame. Covers HLR-5733, LLR-5733.1–.3, LLR-5738.5.
 - **AT-5734 — the entries toggle and its keys.** Open `R` on Fixture G at 118×30: the LOG
@@ -860,9 +879,10 @@ adds `<`/`>`); incG4 adds rows only to `PRESENT_KEYS`.
 
 ## 8. Counts
 
-9 HLR (HLR-5731..5739), 36 LLR (LLR-5731.1..LLR-5739.3, LLR-5735.6 added at E3), 9 AT
-(AT-5731..5739), 45 TC (TC-6421..TC-6465, with TC-6456..TC-6465 as extra thresholds); 4 source
-files, 20 slice units. Total 45 requirements (HLR + LLR).
+9 HLR (HLR-5731..5739), 37 LLR (LLR-5731.1..LLR-5739.3, LLR-5735.6 added at E3, LLR-5733.6
+added at E5 by R-E5-7), 9 AT (AT-5731..5739), 46 TC (TC-6421..TC-6466, with TC-6456..TC-6466 as
+extra thresholds); 4 source files, 20 slice units. Total 46 requirements (HLR + LLR). E5 also
+amended LLR-5733.1 and AT-5733 (R-E5-8).
 
 ## Amended or superseded canon requirements
 

@@ -259,10 +259,11 @@
    "e-new"
   ],
   "non_dict_items_stored_len": 4,
-  "over_max": [
-   "e-new"
-  ],
   "at_max_echo": {
+   "text": "This project's log is full — it keeps at most 1000 entries.",
+   "ok": false
+  },
+  "over_max_echo": {
    "text": "This project's log is full — it keeps at most 1000 entries.",
    "ok": false
   }
@@ -505,8 +506,8 @@
   },
   "resolve: servidor de QA reinstalado": {
    "cleaned": "resolve: servidor de QA reinstalado",
-   "kind": "resolved",
-   "text": "Servidor de QA reinstalado",
+   "kind": "note",
+   "text": "Resolve: servidor de QA reinstalado",
    "owner": null,
    "stakeholders": [],
    "next": null,
@@ -654,6 +655,106 @@
    "next": null,
    "due": null,
    "errors": []
+  },
+  "roadblock: api caída @maria": {
+   "cleaned": "roadblock: api caída @maria",
+   "kind": "roadblock",
+   "text": "Api caída",
+   "owner": "maria",
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "note: acme pide facturación": {
+   "cleaned": "note: acme pide facturación",
+   "kind": "note",
+   "text": "Acme pide facturación",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "task: revisar contrato": {
+   "cleaned": "task: revisar contrato",
+   "kind": "task",
+   "text": "Revisar contrato",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "resolved: servidor de QA reinstalado": {
+   "cleaned": "resolved: servidor de QA reinstalado",
+   "kind": "resolved",
+   "text": "Servidor de QA reinstalado",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "Re: llamada con el proveedor": {
+   "cleaned": "Re: llamada con el proveedor",
+   "kind": "note",
+   "text": "Re: llamada con el proveedor",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "No: hay acuerdo": {
+   "cleaned": "No: hay acuerdo",
+   "kind": "note",
+   "text": "No: hay acuerdo",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "Ta: pendiente": {
+   "cleaned": "Ta: pendiente",
+   "kind": "note",
+   "text": "Ta: pendiente",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "block: api caída": {
+   "cleaned": "block: api caída",
+   "kind": "note",
+   "text": "Block: api caída",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "bloq: api caída": {
+   "cleaned": "bloq: api caída",
+   "kind": "note",
+   "text": "Bloq: api caída",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "res: servidor de QA reinstalado": {
+   "cleaned": "res: servidor de QA reinstalado",
+   "kind": "note",
+   "text": "Res: servidor de QA reinstalado",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
   }
  },
  "clean": {
@@ -693,6 +794,8 @@
   "resolve_no_roadblock_e5": "r resolves the SELECTED roadblock: select it first",
   "resolve_no_roadblock_none_single": "r resolves the SELECTED roadblock: select it first",
   "empty_single_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
+  "re_on_roadblock": "follow-up on «El proveedor no entrega la API de pagos» · «Re: llamada con el proveedor» · no new date (add next <day>) · clears «no follow-up»",
+  "no_on_stage": "note «No: hay acuerdo» · in Integración (Portal Acme) · Thu Dec 17",
   "resolve_back_on_track": "resolves «Ambiente de QA caído» · open 2 days · Integración back on track",
   "resolve_back_on_track_no_stage": "Integración"
  },

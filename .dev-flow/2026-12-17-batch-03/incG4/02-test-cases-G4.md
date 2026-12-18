@@ -57,10 +57,11 @@ see the reason in the row.
 
 | case | example | test | status |
 |---|---|---|---|
-| HLR-5733/1 | AT-5733: bytes unchanged, bad boards named | `test_followup_notice.py::test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write`, `test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched` | full |
+| HLR-5733/1 | AT-5733: bytes unchanged, bad boards named (R-E5-8: through the home, the notice's read) | `test_followup_notice.py::test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write`, `test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched`, `test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing` | full |
 | LLR-5733.1/1 | `notice.readonly.states`, `new_files []`, `deep40_*` | `test_followup_notice.py::test_TC_6460_TC_6427_TC_6429_LLR_5733_1_the_quiet_read_writes_nothing` | full |
 | LLR-5733.1/2 | Fixture G start: every file + `boards.json` byte/mtime-identical, no Legal file | `test_followup_notice.py::test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write` | full |
-| LLR-5733.1/3 | 1,000-deep board in the app: `file unreadable`, no `.corrupt` | `test_followup_notice.py::test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched` | full |
+| LLR-5733.1/3 | 1,000-deep board in the app (`--open` start): `file unreadable`, no `.corrupt` | `test_followup_notice.py::test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched` | full |
+| LLR-5733.1/4 | R-E5-8: start through the home: no write after `↵`; the home's `.corrupt` backup the only added file | `test_followup_notice.py::test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing` | full |
 | LLR-5733.2/1 | `notice.unreadable.missing` after the roadblocks, before the footer | `test_followup_notice.py::test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer` | full |
 | LLR-5733.2/2 | `notice.only_bad` (count 0, no Toast, nothing written) | `test_followup_notice.py::test_TC_6464_LLR_5733_2_only_bad_boards_give_no_notice`, `test_TC_6464_AT_5732_only_bad_boards_show_no_toast_and_write_nothing` | full |
 | LLR-5733.2/3 | `notice.readonly.states["legal.json"]` `file missing` | `test_followup_notice.py::test_TC_6460_TC_6427_TC_6429_LLR_5733_1_the_quiet_read_writes_nothing` | full |
@@ -71,6 +72,9 @@ see the reason in the row.
 | LLR-5733.4/1 | `notice.many` (`… +2 more`) | `test_followup_notice.py::test_TC_6430_LLR_5733_4_eight_rows_then_the_elision` | full |
 | LLR-5733.5/1 | `toast.content_width`, `notice.<w>.lines` ×4 | `test_followup_notice.py::test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width` | full |
 | LLR-5733.5/2 | `notice.long.<w>.lines` ×4 | `test_followup_notice.py::test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width` | full |
+| LLR-5733.6/1 | FIFO: `locked_state` within 2 s, never opened (R-E5-7) | `test_followup_notice.py::test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened` | full (the FIFO part runs where `os.mkfifo` exists) |
+| LLR-5733.6/2 | a folder and `/dev/null`: `locked_state`, never opened | `test_followup_notice.py::test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened` | full |
+| LLR-5733.6/3 | a regular board reads `""`; an absent path `file missing` | `test_followup_notice.py::test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened` | full |
 
 ### HLR-5734 — `e` / `E` in the presentation
 

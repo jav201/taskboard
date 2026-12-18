@@ -44,6 +44,7 @@ SHIPPED_ORDER = ("f-name", "f-color", "f-status", "f-pinned", "f-start", "cal-f-
                  "f-due", "cal-f-due", "f-team", "f-date-links", "save", "cancel")
 SHIPPED_BUTTONS = {"save", "cancel", "cal-f-start", "cal-f-due"}
 PREFILL = ex("form", "prefill")
+EMPTY_HINT = "alt+n adds a stage"      # R-E5-2's exact words (LLR-5708.5)
 
 
 def _fields_of(stage: dict) -> dict:
@@ -63,9 +64,10 @@ def _assert_editor(screen) -> None:
     assert plain(label.content) == EX["stage_label"]
     assert cell_len(EX["stage_label"]) == EX["stage_label_width"]
     assert label.outer_size.width <= EX["modal_content_width"]
-    stage_list(screen)
     ph = PREFILL["placeholders"]
-    assert screen.query_one("#f-stage-name", Input).placeholder == ph["name"]
+    # an empty list shows the hint in the name field instead (LLR-5708.5, R-E5-2)
+    name_ph = EMPTY_HINT if stage_list(screen).option_count == 0 else ph["name"]
+    assert screen.query_one("#f-stage-name", Input).placeholder == name_ph
     assert screen.query_one("#f-stage-start", Input).placeholder == ph["start"]
     assert screen.query_one("#f-stage-end", Input).placeholder == ph["end"]
     sel = screen.query_one("#f-stage-state", Select)
@@ -664,6 +666,76 @@ async def test_tc_6512_the_date_echo_runs_once_and_stage_typing_leaves_it(frozen
         assert rows(screen)[0] == PORTAL[1]["name"] + " 2"
         assert _key_line(screen) == EX["project_key_line"]
         assert runs.count("f-start") == 1, runs
+
+
+# =========================================================================== #
+# LLR-5708.5 — an empty stage list disables the fields (TC-6514, R-E5-2, E5-G1-2)
+# =========================================================================== #
+def _stage_fields_state(screen) -> list[bool]:
+    return [screen.query_one(f"#{wid}").disabled for wid in STAGE_FIELDS]
+
+
+async def test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint(frozen,
+                                                                                   tmp_path):
+    """TC-6514 (LLR-5708.5, R-E5-2): while the stage list is empty — a new project, and
+    an edit after its last stage is deleted — the four stage fields are disabled, the
+    name field shows `alt+n adds a stage`, focus never rests on one of them (`tab` goes
+    from the list straight to Save) and text typed then lands in the focused enabled
+    field, never in a stage field; `alt+n` enables them with the shipped placeholders
+    and the typed name becomes the saved stage. Why: the owner's first move on a new
+    project is to type a stage name, and text typed with no stage to hold it was
+    dropped on save without a word (E5-G1-2). NC: leave the fields enabled with no
+    draft → the typed name is accepted and silently lost on save: RED."""
+    path = portal_board(tmp_path / "board.json")
+    app = make_app(path)
+    async with app.run_test(size=(118, 30)) as pilot:
+        await boot(pilot)
+        # 1. a new project: the list is empty
+        screen = await open_new(pilot)
+        assert rows(screen) == []
+        assert _stage_fields_state(screen) == [True] * 4
+        assert screen.query_one("#f-stage-name", Input).placeholder == EMPTY_HINT
+        await focus(pilot, screen, "f-stage-name")
+        assert focused_id(app) not in STAGE_FIELDS
+        await focus(pilot, screen, "f-date-links")
+        await pilot.press("tab")
+        await pilot.pause()
+        assert focused_id(app) == "f-stages"
+        await pilot.press("tab")
+        await pilot.pause()
+        assert focused_id(app) == "save"
+        await focus(pilot, screen, "f-name")
+        await type_text(pilot, "Obra")
+        assert screen.query_one("#f-name", Input).value == "Obra"
+        assert fields(screen)["name"] == ""
+        # 2. alt+n: the fields wake with the shipped placeholders
+        await post_key(pilot, "alt+n", "n")
+        ph = PREFILL["placeholders"]
+        assert _stage_fields_state(screen) == [False] * 4
+        assert screen.query_one("#f-stage-name", Input).placeholder == ph["name"]
+        assert focused_id(app) == "f-stage-name"
+        await type_text(pilot, "Diseño")
+        assert rows(screen) == ["Diseño"]
+        await save(pilot)
+        assert [st["name"] for st in record_named(path, "Obra")["stages"]] == ["Diseño"]
+        # 3. an edit: delete every stage from inside the name field
+        screen = await open_edit(pilot, "p1")
+        assert _stage_fields_state(screen) == [False] * 4
+        await focus(pilot, screen, "f-stage-name")
+        for _ in PORTAL:
+            await post_key(pilot, "alt+x", "x")
+        assert rows(screen) == []
+        assert _stage_fields_state(screen) == [True] * 4
+        assert screen.query_one("#f-stage-name", Input).placeholder == EMPTY_HINT
+        # the list takes the focus (its `n` adds a stage), never the project name,
+        # whose selected text the next key would replace
+        assert focused_id(app) == "f-stages"
+        await type_text(pilot, "abc")
+        assert rows(screen) == [] and fields(screen)["name"] == ""
+        assert screen.query_one("#f-name", Input).value == "Portal"
+        await post_key(pilot, "alt+n", "n")
+        assert _stage_fields_state(screen) == [False] * 4
+        assert screen.query_one("#f-stage-name", Input).placeholder == ph["name"]
 
 
 # =========================================================================== #
