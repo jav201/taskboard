@@ -251,3 +251,40 @@ LLR-5729.9 stage move bound to shift+comma: KILLED (exit 1) target -k TC_6419 in
     1 failed, 19 deselected in 0.26s
 
 counts: KILLED 56, SURVIVED 3 — total 59
+
+== ruled re-run (conductor ruling, Claude subagent)
+2026-12-17 · worktree taskboard-wt/b7-mutfix (branch e5-batch07-mutfix, HEAD 59a4174 + this round) · every line above this section is the first pass, untouched.
+driver: incG3/evidence/e5-ruled-rerun.py. It runs mutant_runner.py UNCHANGED with three overrides: REPO = this worktree, OUT = a scratch file (never this transcript), MUTANTS = the ruled subset (the runner's own three mutants, unchanged: every incG3 fix of this round is a test strengthening, so no anchor moved). The runner has no per-mutant selector, and run whole it would overwrite this file.
+F-1 (LLR-5721.1): new node test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out (App móvil focused: right summary exactly `0 open roadblocks`).
+F-2 (LLR-5727.9): TC-6486 now spies on the selection strip.echo_entry receives at E and asserts it (and app._entry_selection()) equals stage_sel for stage_s3 and open_e4.
+F-3 (LLR-5729.3): TC-6413's _literal_ok checks EVERY occurrence of literal.hostile on a line (the head's focus suffix included), and asserts `(focused: <hostile>)` closed by `)`.
+$ S=$(mktemp -d /tmp/incG3-e5-XXXXXX); HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-03/incG3/evidence/e5-ruled-rerun.py "$S"   # exit 0
+mutant-run: 3 mutants from the planned E1 negative controls (incG3, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG3-e5-tyyOMS/tree of /home/javierg/github/taskboard-wt/b7-mutfix (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG3-e5-tyyOMS/tree/taskboard/__init__.py
+baseline tests/test_stage_gantt_frame.py: exit 0 target -k TC_6381
+    ..                                                                       [100%]
+    2 passed, 26 deselected in 4.94s
+baseline tests/test_stage_gantt_keys.py: exit 0 target -k TC_6413 or TC_6486
+    ..                                                                       [100%]
+    2 passed, 30 deselected in 12.86s
+
+LLR-5721.1 always draw the blocked-stages part (0 blocked stages): KILLED (exit 1) target -k TC_6381 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out
+    1 failed, 1 passed, 26 deselected in 4.83s
+
+LLR-5727.9 hand incG2 selected_task_id instead of stage_sel: KILLED (exit 1) target -k TC_6486 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection
+    1 failed, 31 deselected in 2.45s
+
+LLR-5729.3 cut name painted through rich.markup.escape after rstrip: KILLED (exit 1) target -k TC_6413 in tests/test_stage_gantt_keys.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6413_LLR_5729_3_every_surface_paints_names_literally
+    1 failed, 31 deselected in 1.09s
+
+counts: KILLED 3 — total 3
+cause check (--tb=line, same scratch tree, each mutant applied alone):
+  LLR-5721.1 -> test_stage_gantt_frame.py:77 AssertionError: head right `▲0 blocked stage · 0 open roadblocks`
+  LLR-5727.9 -> test_stage_gantt_keys.py:265 AssertionError: stage_s3 strip received (project, p-portal)
+  LLR-5729.3 -> test_stage_gantt_keys.py:539 AssertionError: head `(focused: [Ops] «[b]x[/b]» \\)` (two backslashes)
+incG3 after the ruled re-run: KILLED 59 of 59 (first pass 56 + these 3), SURVIVED 0.

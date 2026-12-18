@@ -214,6 +214,42 @@ async def test_TC_4704_LLR_4501_4_all_bytes_equal_independent_url_free_H_fixture
     assert _deck_bytes(_present_path(board, f"present-{DAY}.html")) == reference
 
 
+# incG4 (batch 2026-12-17-batch-03, E4 case rows): LLR-4501.3 / LLR-4501.4 as amended by
+# LLR-5737.2 — the byte identity with `H`'s deck also holds on a board whose scope HAS
+# entries once `e` hides them (the oracle is the same independent entry-free `H` fixture:
+# hidden entries leave no trace); shown, the same press writes the `Entries` section, so
+# the comparison is not vacuous.
+_LOG_TEXT = "LOG-NOTE-ALPHA"
+
+
+def _with_log(board: Board) -> Board:
+    """One stored note entry per project (the I-G2-1 shape, in the project's `extra`)."""
+    for p in board.projects:
+        p.extra["entries"] = [{"id": f"{p.id}-n1", "stage": None, "kind": "note",
+                               "at": "2026-10-30", "text": f"{_LOG_TEXT} {p.id}",
+                               "owner": None, "next": None, "stakeholders": [],
+                               "parent": None, "task_id": None}]
+    return board
+
+
+@pytest.mark.parametrize("view", [1, 2, 3])
+async def test_LLR_4501_3_LLR_4501_4_hidden_entries_keep_the_H_deck_bytes(tmp_path, view):
+    reference = await _h_deck(tmp_path, "all" if view == 3 else "project")
+    name = f"present-{DAY}.html" if view == 3 else f"present-alpha-{DAY}.html"
+    for hide in (True, False):
+        board = _with_log(_default_board(tmp_path / f"presented-{hide}" / "board.json"))
+        app = _app(board)
+        async with app.run_test(size=(118, 31)) as pilot:
+            await _present(pilot, view)
+            if hide:
+                await _press(pilot, "e")
+            await _press(pilot, "x")
+        got = _deck_bytes(_present_path(board, name))
+        assert (got == reference) is hide, (view, hide)
+        assert (b"<h3>Entries</h3>" in got) is not hide, (view, hide)
+        assert (_LOG_TEXT.encode() in got) is not hide, (view, hide)
+
+
 @pytest.mark.parametrize("shown", [True, False])
 async def test_TC_4705_LLR_4501_5_project_scope_ignores_own_rail_flag(tmp_path, shown):
     projects = [Project("Alpha", "sky", id="pA", show_in_present=shown),

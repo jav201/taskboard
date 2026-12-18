@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from .report_html import esc
+from .report_html import esc, flat
 
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -519,6 +519,10 @@ NAV = ('<div class="bar-nav"><button id="prev" type="button" aria-label="Previou
 def render(d: dict) -> str:
     """The deck page: cover, overview, one slide per project in scope that holds a task."""
     today = date.fromisoformat(d["meta"]["today"])
+    # every project name on one line — controls gone, each whitespace run one
+    # space — on the cover, the overview and its slide (LLR-5738.3, E5 ruling F-3);
+    # here, so `H`'s deck and `x`'s keep the same bytes (LLR-4501.3/.4)
+    d = dict(d, projects=[dict(p, name=flat(p["name"])) for p in d["projects"]])
     boards = {b["key"]: b["name"] for b in d["boards"]}
     marks = {m["key"]: m for m in d["marks"]}
     entries = slide_projects(d)

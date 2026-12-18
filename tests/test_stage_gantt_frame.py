@@ -59,6 +59,26 @@ async def test_TC_6381_LLR_5721_1_head_title_right_and_lens_chip(tmp_path):
             assert f" {word}  {rest} " in head, (name, head)
 
 
+async def test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out(tmp_path):
+    """TC-6381 (LLR-5721.1, E5 mutant ruling F-1): every fixture scope above has a blocked
+    stage and a roadblock without follow-up, so none can see the clause "each part omitted
+    when its count is 0 except the open count". App móvil focused has neither (no blocked
+    task or open roadblock; its one roadblock is resolved): its head's right summary is the
+    open count alone, `0 open roadblocks` — no `▲<n> blocked stage` part and no `without
+    follow-up` part, while the open count stays even at 0 (1/1)."""
+    app = make_app(build(tmp_path / "app"))
+    async with app.run_test(size=SIZES["196x62"]) as pilot:
+        await to_gantt(pilot)
+        await focus(pilot, "p-app")
+        head = lines(frame(app))[0].rstrip()
+    title = "◆ GANTT · STAGES (focused: App móvil)"
+    assert title in head, head
+    right = head[head.index(title) + len(title):].strip()
+    assert right == "0 open roadblocks", head
+    assert "▲" not in head and "blocked stage" not in head, head
+    assert "without follow-up" not in head, head
+
+
 async def test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today(tmp_path):
     """TC-6382 (LLR-5721.2): the axis is fitted to the stages, entries, goals and TODAY
     with a day's margin (32-day past cap for several projects): the ruler's field equals

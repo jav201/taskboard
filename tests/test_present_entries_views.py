@@ -467,6 +467,64 @@ def test_TC_6450_LLR_5738_3_controls_flattened_in_a_row(tmp_path):
     assert not any(ord(ch) < 0x20 for ln in lines for ch in ln)
 
 
+def test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_name_flat_in_the_view_3_suffix(tmp_path):
+    """TC-6450 (LLR-5738.3, E5 mutant ruling F-3): the control above sits in an entry's
+    text, which the entries reader already flattens; a project NAME reaches view 3's row
+    suffix only through the row's own flatten. Fixture P's first project named
+    `Portal\\tAcme\\r\\nDos`: every LOG row names it ` · Portal Acme Dos` on one line, and
+    view 3's LOG block holds no control byte (2/2). (View 3's own project header row, a
+    surface older than LLR-5738.3, still paints the raw name — reported, not ruled here.)"""
+    v = views_mod()
+    rec = project_rec(SMALL_P1)
+    rec["name"] = "Portal\tAcme\r\nDos"
+    board = load(write_board(tmp_path / "p.json", [rec]))
+    block = v.present_entries_block(board, (SMALL_P1.id,), TODAY, 200, project_suffix=True)
+    rows = [v._strip(r) for r in block[1:]]
+    named = [r for r in rows if "more entries" not in r]
+    assert named and all(" · Portal Acme Dos" in r for r in named), rows    # a tail may follow
+    assert not any(ord(ch) < 0x20 for r in rows for ch in r), rows
+    tl = present_all(board, ("proj", SMALL_P1.id)).timeline.plain.split("\n")
+    i = log_block_at(tl)
+    assert i is not None, tl
+    log = tl[i + 1:i + 1 + len(rows)]
+    assert [ln for ln in log if " · Portal Acme Dos" in ln], log
+    assert not any(ord(ch) < 0x20 for ln in log for ch in ln), log
+
+
+def test_LLR_4502_1_the_LOG_block_holds_no_entry_of_a_hidden_task(tmp_path):
+    """HLR-4502 / LLR-4502.1 as amended by incG4 ("no entry of a hidden project/task"; E5
+    mutant ruling F-4), the presentation's side of the deck's test: Portal Acme logging e5,
+    e6, e6f1 and e7 — e7 the `task` entry whose `task_id` is `t-sso`. With `t-sso` shown,
+    views 1, 2 and 3 each draw e7's row; with `t-sso` hidden from the presentation none
+    draws it and the other three rows stay; the hidden task's title is drawn nowhere
+    (2 x 3)."""
+    import json
+    from followup_present_fixture import entry_rec
+    keep = [entry_rec(e) for e in PORTAL.entries if e.id in ("e5", "e6", "e6f1", "e7")]
+    (e7,) = [e for e in PORTAL.entries if e.task_id == "t-sso"]
+    others = [e.text[:20] for e in PORTAL.entries if e.id in ("e5", "e6", "e6f1")]
+    for hide in (False, True):
+        path = dev_board(tmp_path / f"hide-{hide}" / "g.json", portal_entries=keep)
+        if hide:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for t in data["tasks"]:
+                if t["id"] == "t-sso":
+                    t["show_in_present"] = False
+            path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        board = load(path)
+        frames = {"gantt": present(board, "gantt").plain.split("\n"),
+                  "split": present(board, "split").plain.split("\n"),
+                  "all": present_all(board, ("proj", PORTAL.id)).timeline.plain.split("\n")}
+        for view, ls in frames.items():
+            i = log_block_at(ls)
+            assert i is not None, (hide, view, ls)
+            block = ls[i:i + 6]
+            assert any(e7.text[:20] in ln for ln in block) is not hide, (hide, view, block)
+            assert all(any(t in ln for ln in block) for t in others), (hide, view, block)
+            if hide:
+                assert not any("Login con SSO" in ln for ln in ls), (view, ls)
+
+
 def test_TC_6452_LLR_5738_5_hostile_entries_draw_only_the_valid_ones_clipped(tmp_path):
     """TC-6452 (LLR-5738.5): stored entries `7`, `[None, {"text": 12}]`, a 40-deep list
     beside a valid entry, and a 100,000-character text — no raise; the first two projects
