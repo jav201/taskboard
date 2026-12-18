@@ -43,6 +43,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      normalise_stages, normalise_tags, project_tags,
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
+                     clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar)
 from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
@@ -67,7 +68,7 @@ from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agend
                     clip, filtered_board, focus_tasks, gantt_group_key, group_key,
                     gantt_plan, gantt_lane, nav_model, present_name, present_project_id,
                     present_hidden, present_hidden_rows, present_stop_order, present_tasks_m,
-                    render_present,
+                    render_present, present_entries_data, _entry_flat,
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
@@ -246,7 +247,9 @@ class PresentScreen(ModalScreen[None]):
     The keys and the hidden count ride the hint row only — the frame is what
     the room sees. With a board chip (batch 2026-10-20-batch-03)
     the hint row opens with it; `?` lists every key (`PresentKeys`); `K`/`J` reorder
-    beside `shift+↑/↓`."""
+    beside `shift+↑/↓`. `e`/`E` show or hide the entries — the LOG block of every
+    view and the deck's `Entries` — for this presentation only (batch
+    2026-12-17-batch-03)."""
 
     # GENERATED from the presentation's seat (batch 2026-10-20-batch-03): every key
     # priority, so the screen's own `a`/`u`/`1`-`3` beat the app's; the app's
@@ -284,6 +287,7 @@ class PresentScreen(ModalScreen[None]):
         self._all_cur: tuple[str, str] | None = None   # view 3: ("proj" | "task", id)
         self._folded: set[str] = set()                  # view 3, this presentation only
         self._rail = False                              # view 3: the rail has the focus
+        self._entries = True        # `e`/`E`: the entries shown, this presentation only
 
     def compose(self) -> ComposeResult:
         with Vertical(id="present"):
@@ -309,7 +313,8 @@ class PresentScreen(ModalScreen[None]):
     def _render_all(self) -> PresentAll:
         return render_present_all(self._board, self._all_cur, self._today,
                                   self.size.width or 0, self._frame_height(),
-                                  frozenset(self._folded), self._on_rail())
+                                  frozenset(self._folded), self._on_rail(),
+                                  entries=self._entries)
 
     def _frame_text(self, scroll: int | None = None) -> Text:
         """The current view's frame at the panel's size — what is painted."""
@@ -318,7 +323,8 @@ class PresentScreen(ModalScreen[None]):
         return render_present(self._board, self._project_id, self._cursor_id,
                               self._today, self.size.width or 0, self._frame_height(),
                               PRESENT_SCREEN_VIEWS[self._view],
-                              self._scroll if scroll is None else scroll)
+                              self._scroll if scroll is None else scroll,
+                              entries=self._entries)
 
     def _paint(self) -> None:
         if self._all() and not self._narrow():
@@ -388,28 +394,31 @@ class PresentScreen(ModalScreen[None]):
         if self._all() and w >= PRESENT_RAIL_MIN:
             wordings = (
                 ("  ", "⇥ next · ↑↓ move · ←→ rail/timeline · ␣ hide · ⇧↑↓/K J reorder"
-                       " · enter fold · a show all · x export · esc leave"),
-                ("  ", "⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc"),
-                (" ", "⇥ ↑↓ ←→ ␣ K J enter a x esc"),
+                       " · enter fold · a show all · e entries · x export · esc leave"),
+                ("  ", "⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all"
+                       " · e entries · x · esc"),
+                (" ", "⇥ ↑↓ ←→ ␣ K J enter a e x esc"),
                 (" ", "esc"),
             )
         elif self._all():
             wordings = (
                 ("  ", "⇥ next · ←→ ↑↓ move · ␣ hide · ⇧↑↓/K J reorder · enter fold"
-                       " · a show all · x export · esc leave"),
-                ("  ", "⇥ · ←→ ↑↓ · ␣ hide · K J order · enter fold · a all · x · esc"),
-                (" ", "⇥ ←→ ↑↓ ␣ K J enter a x esc"),
+                       " · a show all · e entries · x export · esc leave"),
+                ("  ", "⇥ · ←→ ↑↓ · ␣ hide · K J order · enter fold · a all"
+                       " · e entries · x · esc"),
+                (" ", "⇥ ←→ ↑↓ ␣ K J enter a e x esc"),
                 (" ", "esc"),
             )
         else:
             split = PRESENT_SCREEN_VIEWS[self._view] == "split"
             wordings = (
                 ("  ", ("pgdn notes · " if split else "")
-                 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"),
+                 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave"),
                 ("  ", ("pgdn · " if split else "")
-                 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc"),
-                (" ", ("pgdn · " if split else "") + "⇥ · ←→ · ␣ hide · a all · x export · esc"),
-                (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ x esc"),
+                 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc"),
+                (" ", ("pgdn · " if split else "")
+                 + "⇥ · ←→ · ␣ hide · a all · e entries · x export · esc"),
+                (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ e x esc"),
                 (" ", "esc"),
             )
         help_ = "  ? keys"              # `?` opens every key (batch 2026-10-20-batch-03)
@@ -551,6 +560,17 @@ class PresentScreen(ModalScreen[None]):
         self._board.save()
         rest = ids[:i] + ids[i + 1:]
         self._cursor_id = rest[min(i, len(rest) - 1)] if rest else None
+        self._scroll = 0
+        self._paint()
+
+    def action_entries(self) -> None:
+        """`e` / `E` — show or hide the entries (the LOG block, and the deck `x`
+        writes) in every view of this presentation; the split view's notes back
+        to the top. Presentation state only: no board field, no save
+        (batch 2026-12-17-batch-03, LLR-5734.1-.2)."""
+        if self._narrow():
+            return
+        self._entries = not self._entries
         self._scroll = 0
         self._paint()
 
@@ -708,6 +728,18 @@ class PresentScreen(ModalScreen[None]):
         today = date.today()
         d = report_html.extract(boards, self.app.people.people, self.app.marks.marks,
                                 today, project=key)
+        if self._entries:
+            # the scope's entries under the keys `extract` gives the projects
+            # (`<board key>:<project id>`), read from the same proxy lanes; hidden:
+            # no entry data at all (LLR-5737.1-.3)
+            log = {}
+            for pos, (bid, _name, _colour, proxy) in enumerate(boards):
+                bkey = bid if bid is not None else f"#{pos}"
+                ids = tuple(p.id for p in proxy.projects)
+                for pid, rows in present_entries_data(proxy, ids, today).items():
+                    if rows:
+                        log[f"{bkey}:{pid}"] = rows
+            d["entries"] = log
         folder = Path(self._board.path).parent / "reports"
         path = folder / present_name(project_name, today)
 
@@ -962,6 +994,91 @@ def board_lanes(app) -> tuple[list, list]:
         lanes.append((label[0], label[1], open_board, ""))
         ids.append(None)
     return lanes, ids
+
+
+# --- the follow-up notice at start (batch 2026-12-17-batch-03, incG4) --------
+# Textual 8.2.8's own `Toast` stylesheet: `width: 60`, `max-width: 50%`,
+# `padding: 1 1` — the notice's lines are cut to the content width it leaves.
+TOAST_WIDTH, TOAST_PAD_H = 60, 1
+START_NOTICE_MAX = 8            # roadblock lines before `… +<K> more`
+NOTICE_FOOTER = "3 opens the gantt · # every board shows them all"
+
+
+def read_board_quiet(path) -> tuple[Board | None, str]:
+    """Another active board read for the notice WITHOUT any write (R-E3-4): one
+    `read_text`, the load door's `clean_strings(json.loads(...))`, each stored
+    project object through `Project.from_dict` into an unsaved Board — never
+    `Board.load` (which seeds a missing file) or `peek_board` (which writes a
+    `.corrupt` sidecar). `FileNotFoundError` is `file missing`; any other
+    `OSError`, a decode, type or recursion error, or a value that is not an
+    object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5)."""
+    p = Path(path)
+    try:
+        raw = clean_strings(json.loads(p.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        return None, "file missing"
+    except (OSError, ValueError, TypeError, RecursionError):
+        return None, "file unreadable"
+    if not isinstance(raw, dict):
+        return None, "file unreadable"
+    stored = raw.get("projects")
+    projects = []
+    for d in stored if isinstance(stored, list) else []:
+        if isinstance(d, dict):
+            try:
+                projects.append(Project.from_dict(d))
+            except Exception:           # an unreadable project holds no readable entry
+                pass
+    return Board(projects, [], p), ""
+
+
+def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
+    """The notice's lanes `(name, colour, board | None, state)` in `board_lanes`'
+    order: every active registry board (the open one as the app holds it, every
+    other through `read_board_quiet`), an unlisted `--open` board last. The
+    agenda, the list and the lens keep `board_lanes` (LLR-5733.1)."""
+    lanes = []
+    open_board = app._real_board() if hasattr(app, "_real_board") else app.board
+    for e in app.registry.active():
+        if e.id == app.board_id:
+            board, state = open_board, ""
+        else:
+            board, state = read_board_quiet(e.path)
+        lanes.append((e.name, e.color, board, state))
+    if app.board_id is None:                        # an unlisted board (`--open`)
+        label = open_board.label or ("this board", "pink")
+        lanes.append((label[0], label[1], open_board, ""))
+    return lanes
+
+
+def followup_notice_lines(lanes, today: date, width: int) -> tuple[str, str, int]:
+    """(title, message, count) of the start notice: one line
+    `«<text>» · <@handle | sin responsable> · <N>d · <project>` per roadblock
+    without follow-up in lane, project and stored order (at most 8, then
+    `… +<K> more`), then each missing/unreadable board, then the footer — every
+    line cut to the toast's content width at terminal width `width` with `…`
+    on a glyph boundary. `count` 0: nothing to show (HLR-5732, HLR-5733)."""
+    rows, bad = [], []
+    for name, _colour, board, state in lanes:
+        if state:
+            bad.append(f"{_entry_flat(name)}: {state}")
+            continue
+        for p in (board.projects if board is not None else []):
+            for rb in entries.open_roadblocks(p, today):
+                if rb.silent_days is None:
+                    continue
+                owner = _entry_flat(rb.owner)
+                rows.append(f"«{_entry_flat(rb.entry.text)}» · "
+                            f"{'@' + owner if owner else 'sin responsable'} · "
+                            f"{rb.silent_days}d · {_entry_flat(p.name)}")
+    n = len(rows)
+    shown = rows[:START_NOTICE_MAX]
+    if n > START_NOTICE_MAX:
+        shown.append(f"… +{n - START_NOTICE_MAX} more")
+    cw = max(1, min(TOAST_WIDTH, width // 2) - 2 * TOAST_PAD_H)
+    lines = [clip(line, cw) for line in shown + bad + [NOTICE_FOOTER]]
+    title = f"{n} roadblock{'' if n == 1 else 's'} without follow-up"
+    return title, "\n".join(lines), n
 
 
 def open_on_board(app, bid, task_id: str) -> None:
@@ -2929,6 +3046,8 @@ class TaskboardApp(App):
         self._presence = None              # this window's marker of the open board
         self._started_board: str | None = None   # the board key the start has run
                                            # for (batch 2026-10-24-batch-02, LLR-2702.1)
+        self._followup_noticed = False     # the start's follow-up notice was evaluated
+                                           # (incG4, LLR-5731.3): once per app, never saved
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -3333,8 +3452,24 @@ class TaskboardApp(App):
         # LAST: the one-time milestone offer covers whatever start opened (the
         # identity picker included) until it is answered (D-615)
         self._offer_milestones()
+        # the follow-up notice: once per application start, never under the home
+        # (batch 2026-12-17-batch-03, LLR-5731.1-.2)
+        if not any(isinstance(sc, BoardsHome) for sc in self.screen_stack):
+            self._notify_followups()
         self._started_board = self._started_key()
         return True
+
+    def _notify_followups(self) -> None:
+        """The roadblocks without follow-up across every active board, said once
+        per application start as a warning toast (markup off, 60 s); nothing
+        when there is none. Reads the other boards without writing (HLR-5731)."""
+        if self._followup_noticed:
+            return
+        self._followup_noticed = True
+        title, message, count = followup_notice_lines(notice_lanes(self), date.today(),
+                                                      self.size.width or 0)
+        if count:
+            self.notify(message, title=title, severity="warning", timeout=60, markup=False)
 
     def _warn_registry(self) -> None:
         missing = self.registry.load_report.get("missing")
