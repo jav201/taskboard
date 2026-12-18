@@ -242,15 +242,36 @@ def no_clipboard(monkeypatch):
 
 @pytest.fixture
 def nothing_sent(monkeypatch):
-    """The stakeholder's email is never sent: no connection is opened."""
+    """The stakeholder's email is never sent: no connection is opened.
+
+    One connect is not the app's and passes: the stdlib's own `socket.socketpair()`.
+    Windows has no AF_UNIX pair, so it builds one by connecting two of this process's
+    sockets over loopback, and asyncio's event loop makes its self-pipe that way at
+    the test's setup — refusing it stopped the loop from starting (CI, windows-latest).
+    Every other `connect` and `create_connection` is still refused and recorded."""
     calls: list = []
+    real_connect, real_socketpair = socket.socket.connect, socket.socketpair
+    pairing: list = []
 
     def refuse(*args, **kwargs):
         calls.append(args)
         raise OSError("no network in this test")
 
+    def connect(sock, *args, **kwargs):
+        if pairing:                      # inside socket.socketpair() only
+            return real_connect(sock, *args, **kwargs)
+        return refuse(sock, *args, **kwargs)
+
+    def socketpair(*args, **kwargs):
+        pairing.append(True)
+        try:
+            return real_socketpair(*args, **kwargs)
+        finally:
+            pairing.pop()
+
     monkeypatch.setattr(socket, "create_connection", refuse)
-    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket, "socketpair", socketpair)
     import webbrowser
     monkeypatch.setattr(webbrowser, "open", refuse)
     return calls

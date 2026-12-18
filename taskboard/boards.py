@@ -304,7 +304,7 @@ class Registry:
         order = ([last] if last is not None and not last.archived else []) \
             + self.active() + self.entries
         for e in order:
-            if self._is_main(e) or Path(e.path).exists():
+            if self._is_main(e) or not file_state(e.path):
                 if e is not order[0]:
                     self.load_report.setdefault("missing", order[0].path)
                 return e
@@ -611,14 +611,26 @@ def open_elsewhere(path, mine: Path | None = None) -> list[datetime | None]:
     return out
 
 
+def file_state(path) -> str:
+    """Another board's file before it is read: "" when it exists, "file missing"
+    when it does not, "file unreadable" when the OS cannot check it — Python < 3.14
+    raises there (a locked folder, a drive that answers with an error) where 3.14
+    returns False (R-CI-1)."""
+    try:
+        return "" if Path(path).exists() else "file missing"
+    except OSError:
+        return "file unreadable"
+
+
 def peek_board(path) -> Board:
     """A board read without writing: `Board.load` for a file that exists (it
     writes nothing then), an empty unsaved board for one that does not —
-    `Board.load` would seed and SAVE sample data there."""
+    `Board.load` would seed and SAVE sample data there. One the OS cannot check
+    is `file_unreadable` (R-CI-1)."""
     p = Path(path)
-    if not p.exists():
-        return Board([], [], p)
     try:
+        if not p.exists():
+            return Board([], [], p)
         readable = isinstance(json.loads(p.read_text(encoding="utf-8")), dict)
     except (OSError, ValueError, RecursionError):
         readable = False
@@ -677,10 +689,14 @@ def _samefile(a, b) -> bool:
 
 
 def _stamp(path: Path) -> tuple | None:
-    """What a stale plan is checked against: the file's mtime and size."""
-    if not path.exists():
+    """What a stale plan is checked against: the file's mtime and size (None for
+    a file that is missing or that the OS cannot check, R-CI-1)."""
+    try:
+        if not path.exists():
+            return None
+        st = path.stat()
+    except OSError:
         return None
-    st = path.stat()
     return (st.st_mtime_ns, st.st_size)
 
 
@@ -691,9 +707,10 @@ def _refusal(src, dst, pid, mine, src_team, dst_team) -> str | None:
         # history.jsonl and images/ live beside the board file: one folder, one
         # history — moving lines inside it would erase them (code review F1)
         return "the two boards share a folder (their history and images are one)"
-    if not dst.path.exists():
+    state = file_state(dst.path)
+    if state == "file missing":
         return "the target board's file is missing"
-    if dst.load_report.get("file_unreadable"):
+    if state or dst.load_report.get("file_unreadable"):
         return "the target board's file cannot be read"
     if src_team is None or dst_team is None:
         return "a board is in team mode and its team configuration cannot be read"
@@ -906,9 +923,10 @@ def _task_refusal(src, dst, tid, task, src_team, dst_team) -> str | None:
     if _key(src.path.parent) == _key(dst.path.parent):
         # history.jsonl and images/ live beside the board file (code review F1)
         return "the two boards share a folder (their history and images are one)"
-    if not dst.path.exists():
+    state = file_state(dst.path)
+    if state == "file missing":
         return "the target board's file is missing"
-    if dst.load_report.get("file_unreadable"):
+    if state or dst.load_report.get("file_unreadable"):
         return "the target board's file cannot be read"
     if src_team is None or dst_team is None:
         return "a board is in team mode and its team configuration cannot be read"
