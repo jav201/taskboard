@@ -12,6 +12,7 @@ by a mock, so every origin and every copied foreign id is the shipped one.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib
 import json
 from datetime import date, timedelta
@@ -25,6 +26,18 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES_PATH = (ROOT / ".dev-flow" / "2026-12-17-batch-01" / "incT4"
                  / "examples" / "examples.json")
 EXAMPLES = json.loads(EXAMPLES_PATH.read_text(encoding="utf-8"))
+
+
+def golden_sha256(path: Path) -> str:
+    """The SHA-256 of a shipped golden file as git stores it (LF line ends).
+
+    A Windows checkout (`core.autocrlf`, the runner's default) writes every LF of
+    these text files as CRLF, so the raw bytes on disk hash differently while the
+    committed content is the same. The recorded `goldens.*.sha256` were taken
+    from the LF bytes; folding CRLF back to LF compares the content, every other
+    byte still counts, and on an LF checkout the bytes are hashed unchanged."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
 
 TODAY = date.fromisoformat(EXAMPLES["today"])
 PHASES = ["Backlog", "Next", "Doing", "Review", "Done"]

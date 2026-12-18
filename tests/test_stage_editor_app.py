@@ -346,10 +346,13 @@ async def test_tc_6510_a_stage_name_holding_markup_is_shown_literally(frozen, tm
             assert prompt.plain == h["row_plain"]
             assert len(prompt.spans) == h["row_spans"]
             await highlight(pilot, screen, i)
-            ol.scroll_visible()
+            # no scroll animation: an animated scroll runs 0.2 s of wall clock, and
+            # two pauses outlast it on Linux but not on Windows (CI windows-latest:
+            # the row was not on the frame — the form not yet scrolled down to it)
+            ol.scroll_visible(animate=False)
             await settle(pilot, 2)
             assert h["row_plain"] in _painted(app), h["raw"]
-        ol.scroll_visible()
+        ol.scroll_visible(animate=False)
         await settle(pilot, 2)
         for y in range(ol.option_count + 2):
             for x in range(1, 4):

@@ -23,8 +23,8 @@ from rich.console import Console
 
 from lens_drawn_fixture import (EXAMPLES, LONG_BOARD, LONG_PROJECT, PHASES,
                                 ROOT, TODAY, app_custom, build_three,
-                                compose_three, make_board, one_project_spec,
-                                single_board, three_lens)
+                                compose_three, golden_sha256, make_board,
+                                one_project_spec, single_board, three_lens)
 
 _CONSOLE = Console(width=400, color_system="truecolor", force_terminal=True)
 WIDTHS = (196, 194, 118, 80)
@@ -802,14 +802,14 @@ def test_TC_6054_no_lens_goldens_unchanged(tmp_path, monkeypatch):
     for key in ("band_base", "band_app"):
         g = gold[key]
         path = ROOT / g["path"]
-        assert hashlib.sha256(path.read_bytes()).hexdigest() == g["sha256"], key
+        assert golden_sha256(path) == g["sha256"], key
         data = json.loads(path.read_text(encoding="utf-8"))
         lines = sum(len(m) for vs in data.values() for m in vs.values())
         assert lines == g["lines"] == 17
         counts[key] = lines
     gp = gold["present"]
     ppath = ROOT / gp["path"]
-    assert hashlib.sha256(ppath.read_bytes()).hexdigest() == gp["sha256"]
+    assert golden_sha256(ppath) == gp["sha256"]
     pdata = json.loads(ppath.read_text(encoding="utf-8"))
     assert sum(len(r) for r in pdata["rows"].values()) == gp["rows"] == 22
     assert len(pdata["rows"]) == gp["row_frames"] == 6

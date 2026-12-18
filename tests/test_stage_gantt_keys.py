@@ -67,6 +67,23 @@ def _task(app, tid):
     return app.board.task_by_id(tid)
 
 
+async def _resize(pilot, size) -> None:
+    """`resize_terminal`, then wait until `#board` is laid out at the new size and its
+    own Resize (`refresh_view`, where the heal runs) is handled. Textual hands the
+    screen the Resize from a 1/120 s timer, and `Pilot.pause()` calls the app idle by
+    the CPU clock — 15.6 ms ticks on Windows — so there one pause can end before that
+    timer fires (CI windows-latest: the selection was read before the heal)."""
+    before = pilot.app.query_one("#board").size
+    await pilot.resize_terminal(*size)
+    for _ in range(200):
+        if pilot.app.query_one("#board").size != before:
+            break
+        await pilot.pause(0.01)
+    else:
+        raise AssertionError(f"#board never laid out at {size}")
+    await settle(pilot, 2)
+
+
 # =========================================================================== #
 # LLR-5721.6 / LLR-5721.7 — off the stage mode; the `no stage` group
 # =========================================================================== #
@@ -334,8 +351,7 @@ async def test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock(tmp_pa
     async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
         await open_scope(pilot, "project")
         assert await walk_to(pilot, ("task", "t-pagos"))
-        await pilot.resize_terminal(*SIZES["80x24"])
-        await press(pilot)
+        await _resize(pilot, SIZES["80x24"])
         assert app.stage_sel == as_key(heal["task_t_pagos_80x24"])
         assert app.stage_sel in [k for _i, k in rows_map(app)]
     app = make_app(build(tmp_path / "b"))
@@ -343,8 +359,7 @@ async def test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock(tmp_pa
         await open_scope(pilot, "all")
         await press(pilot, "down")
         assert app.stage_sel == ("stage", "p-portal", "s1")
-        await pilot.resize_terminal(*SIZES["194x29"])
-        await press(pilot)
+        await _resize(pilot, SIZES["194x29"])
         assert app.stage_sel == as_key(heal["stage_s1_all_194x29_fold4"])
     app = make_app(build(tmp_path / "c"))
     async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
@@ -414,8 +429,7 @@ async def test_TC_6411_LLR_5729_1_addendum_E3_G3_14_scroll_and_heal_repaint(tmp_
     async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
         await open_scope(pilot, "project")
         assert await walk_to(pilot, ("task", "t-pagos"))
-        await pilot.resize_terminal(*SIZES["80x24"])
-        await press(pilot)
+        await _resize(pilot, SIZES["80x24"])
         healed = app.stage_sel
         row = next(i for i, k in rows_map(app) if k == healed)
         txt = frame(app)

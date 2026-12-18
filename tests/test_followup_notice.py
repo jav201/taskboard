@@ -381,7 +381,13 @@ def test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened(tm
                     reason="a mode-000 folder denies reading only to a non-root POSIX user")
 def test_TC_6465_LLR_5733_3_a_locked_board_is_unreadable_not_missing(tmp_path):
     """TC-6465 (LLR-5733.3): a board in a mode-000 folder reads `notice.readonly.
-    locked_state` although `Path.exists()` says `locked_path_exists_says` (1/1)."""
+    locked_state` although `Path.exists()` says `locked_path_exists_says` (1/1).
+
+    The existence probe is `os.path.exists`, which is what `Path.exists()` calls on
+    Python 3.14 (where the examples were computed): False for a path it cannot stat.
+    On 3.12 — the floor `pyproject.toml` declares and CI runs — `Path.exists()`
+    re-raises the EACCES as `PermissionError` instead, so calling it here crashed the
+    test rather than show the trap; `os.path.exists` says False on both."""
     import json
     quiet = need("taskboard.app", "read_board_quiet")
     locked = tmp_path / "locked"
@@ -391,7 +397,7 @@ def test_TC_6465_LLR_5733_3_a_locked_board_is_unreadable_not_missing(tmp_path):
     os.chmod(locked, 0)
     try:
         board, state = quiet(locked / "board.json")
-        exists = (locked / "board.json").exists()
+        exists = os.path.exists(locked / "board.json")
     finally:
         os.chmod(locked, 0o700)
     assert (board, state) == (None, NOTICE["readonly"]["locked_state"])
