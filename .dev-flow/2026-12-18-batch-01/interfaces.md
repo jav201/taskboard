@@ -86,3 +86,8 @@ by one group alone.
   `with_solo(line, on: bool) -> str`. P2's alt chords call them (R-E3-B8-5).
 - **P0's size:** 81 requirements, one past the bound. There is no split: the ruling is accepted,
   and the P0a/P0b boundary in `incP0/e1-notes.md` stays available.
+- **I-P1-3 (amended at E3):** `finished_stages(boards: Iterable[(key, name, Board, Calendar)])`.
+- **I-P1-8 (new):** `Finished` gains `board_key` and `words`; `size_of(step, finished, board_key)`.
+  The rest of the list is in `incP1/e3-corrections.md` "For P2/P3" (a)–(n).
+- **P1's size:** 81 requirements, one past the bound. There is no split: the ruling is accepted,
+  and the `models.py` group (HLR-5828) stays available as the boundary.

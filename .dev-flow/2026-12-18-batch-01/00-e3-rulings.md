@@ -87,3 +87,12 @@ to E4 as addenda in the increment's `e3-corrections.md`.
 - The toast sits on a modal's last row when no clock row shows.
 - Below 120 columns, the tray panel closes before any board key acts.
 - There is no `y` hint off the main screen, the Plan included.
+
+## Accepted deviations (P1's corrector)
+
+- **The 520-working-day search window.** A solo slot held beyond it, which takes a stored stage
+  about 2 years long, is not waited for, and the plan starts today. That data is hostile
+  (stages over 260 working days are not learned from either). It is accepted and recorded, with no
+  requirement added.
+- **The bisection assumes the layout's end grows with its start.** That is checked on 402 cases,
+  not proven. E4's mutant battery keeps a control on it.

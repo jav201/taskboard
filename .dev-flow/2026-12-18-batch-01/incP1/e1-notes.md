@@ -8,7 +8,8 @@ round's engine `prototypes/ux_revamp/engine.py`, batch 7's incG1 record and cano
 
 Deliverables: `01-requirements.md` (10 HLR, 66 LLR, 10 AT, 66 TC), `examples/compute_examples.py`
 + `examples/examples.json`, `graph-baseline-P1.cw.md`, `graph-P1.cw.md`, `02-test-cases-P1.md`
-(124 rows), this file.
+(124 rows), this file. **After E3** (`e3-corrections.md`): 10 HLR, 71 LLR, 71 TC, 141 test-case
+rows; the notes below marked *E3* changed with it.
 
 ## Proposed rulings
 
@@ -20,6 +21,8 @@ Deliverables: `01-requirements.md` (10 HLR, 66 LLR, 10 AT, 66 TC), `examples/com
   `deadline.prototype_start_*`): `by mar 26` still starts by Tue Jan 12, 15 working days from
   today; `by feb 26` is still 7 working days short and should have started Dec 9; the one change
   is that QA waits 3 working days for App móvil's QA instead of 2.
+  - *E3 (E3-P1-12):* kept. The batch-end review page states it, as R-E1-B8-3 set the precedent:
+    «QA waits 3 working days, not 2: the plan now starts today, as the verdict said».
 - **R-E1-P1-2 — the grammar is the commission's forms only.** `N`/`Nd`/`Nw`, `!`, `|`, `- `,
   `by <day>`, blank lines. `from`, three-point and t-shirt sizes, `*`, `<`, `#` and `//` are
   backlog and read as ordinary stage names (the echo shows them). Reason: the commission's
@@ -30,6 +33,11 @@ Deliverables: `01-requirements.md` (10 HLR, 66 LLR, 10 AT, 66 TC), `examples/com
   is not a size is refused, its message saying how to keep the number. Full-width digits are
   text. Four digits at most, so no huge integer is ever converted. Open question Q1 asks the
   owner to confirm.
+  - *E3:* the owner confirmed it and added the escape (R-OWN-8-1). A last word that is exactly
+    `~` is the size slot with no typed size ("size from history"): `Fase 2 ~` is «Fase 2» from
+    history, `Fase 2 5d` is «Fase 2» sized 5 (LLR-5820.12). `~<digit>…` (`QA ~5`) and `Fase 2~`
+    are size attempts, refused. Both size refusals now name the way out: `…; to keep a number in
+    the name, end the line with ~ or a size.`
 - **R-E1-P1-4 — bounds, refused not cut.** A size takes 1–260 working days (52 weeks: catches a
   year typed as a size and bounds the plan to 32 × 260 working days); at most 200 tasks per plan
   and 200 characters per task title (the entry log's field bound); the shipped 80-character stage
@@ -64,7 +72,14 @@ Deliverables: `01-requirements.md` (10 HLR, 66 LLR, 10 AT, 66 TC), `examples/com
   have started, searched back at most 520 working days (two working years, the round engine's
   `_SCAN`), `None` when none clears the slots. A deadline in the past is a late plan, not a
   problem.
-- **R-E1-P1-10 — the records.** Every kept stage is `planned` (the round's prototype marked a
+  - *E3 (R-E3-B8-6):* both searches are a bisection over a window of at most 520 working days.
+    The fit search no longer walks down without bound: when no day of its window fits, the plan
+    is laid from the first day (`performance.schedule_fit`, a 15-year plan with a slot in 2042).
+    The bisection assumes a later start never ends the layout earlier; it matched a scan of the
+    whole window on 402 cases (`schedule.bisection_check`), which is evidence, not proof.
+- **R-E1-P1-10 — the records.** *E3 (I-P1-6, E3-P1-2):* the stages are the stored dicts the
+  amended loader returns, not `Stage` objects, which the loader would drop on save. Every kept
+  stage is `planned` (the round's prototype marked a
   stage starting on or before today `active`; a plan says when work should happen, not that it
   began); ids are 8 lowercase hex like the stage editor's (LLR-5704.4); tasks are dated with their
   stage, in the phase P2 passes, with no `created` (P2's insert stamps it).
@@ -90,7 +105,9 @@ Deliverables: `01-requirements.md` (10 HLR, 66 LLR, 10 AT, 66 TC), `examples/com
 - **I-P1-1 — `Step.task_lines: tuple[int, ...]`**, parallel to `Step.tasks`. P2 draws each task
   line's bar on its own row (the round's A view), so it needs each task's line number.
 - **I-P1-2 — `PlanText.deadline_line: int | None`.** P2 draws `▼` on the `by` row.
-- **I-P1-3 — `finished_stages(boards: Iterable[(board_name, Board, Calendar)])`** replaces
+- **I-P1-3 — `finished_stages(boards: Iterable[(board_name, Board, Calendar)])`** — *E3
+  (E3-P1-6): amended to `(board_key, board_name, Board, Calendar)`; `size_of` matches the board
+  rung on the key, since the registry makes ids unique, not names.* It replaces
   `finished_stages(boards, cal)`. "Real working days … on that board's calendar" needs one calendar
   per board, and `plan.py` cannot build one: `models.board_calendar` reads the clock (`date.today()`
   for its holiday window). P2 passes `models.board_calendar(board)` for each readable board.
@@ -104,11 +121,21 @@ Deliverables: `01-requirements.md` (10 HLR, 66 LLR, 10 AT, 66 TC), `examples/com
   "QA waits 2 wd: App móvil · QA is solo too".
 - **I-P1-6 — `plan_records(schedule, project_id, phase)`**: the tasks' phase (P2 passes
   `board.phases[0]`); tasks carry `created=None` and P2's insert stamps it. P2 keeps only into a
-  stageless project (the commission), so ids need no `taken` set.
+  stageless project (the commission), so ids need no `taken` set. *E3:* returns
+  `(list[dict], list[Task])`, as the conductor ruled.
+- **I-P1-7 (E3, R-E3-B8-5) — `with_size(line, days | None) -> str` and
+  `with_solo(line, on: bool) -> str`**, over one raw editor line, through the same anatomy of a
+  stage line `read_plan` uses. P2's `alt+<n>`, `alt+0` and `alt+s` call them and keep no grammar
+  of their own.
+- **I-P1-8 (E3, E3-P1-4, E3-P1-6) — `Finished(project, stage, board, days, board_key, words)`**:
+  the key the board rung matches, and the stage name's words computed once, so the list
+  `finished_stages` returns is the index R-E3-B8-6 builds when the Plan opens.
+  `size_of(step, finished, board_key)`; `schedule`'s busy parameter is named `busy`.
 
 ## Open questions for the owner
 
-- **Q1 (R-E1-P1-3).** A number at the end of a step is read as its size, as in the round:
+- **Q1 (R-E1-P1-3)** — *answered by R-OWN-8-1 («Como en la ronda + escape ~»); closed at E3.*
+  A number at the end of a step is read as its size, as in the round:
   `Fase 2` is the stage «Fase» sized 2 working days, and `Fase 2 3` is «Fase 2» sized 3. Proposed
   answer: keep it (the commission lists `3` as a size, and the problem text says how to keep a
   number in a name). The alternative — only `3d`/`2w` are sizes and a bare number stays in the
@@ -120,6 +147,11 @@ Not needed: 76 requirements (10 HLR + 66 LLR), under the ~80 bound. The E2 slice
 nodes in 2 files (15 in `plan.py`, 3 in `models.py`); if E3 splits the build by file, the three
 `models.py` nodes (`Stage`, `normalise_stage_entry`, `apply_project_stages`) and their LLR-5828.x
 are a group of their own with no dependency on `plan.py` except `plan_records` building `Stage`.
+
+*E3:* 81 requirements (10 HLR + 71 LLR), one over the ~80 bound; the graph has 21 nodes. The split,
+if the conductor wants one, is the same `models.py` group: HLR-5828 and LLR-5828.1–.5 (6
+requirements), whose only link to `plan.py` is that `plan_records`' dicts carry `solo` through
+the amended loader. P1 would keep 75.
 
 ## Checks run
 
