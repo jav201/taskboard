@@ -139,3 +139,20 @@
   - "your" is dropped from P2's legend and cues.
   - The examples keep their base-state asserts by reading ecfb236 through read-only `git show`.
     This replaces R-E4-B8-14's "drop": the requirement's before/after check stays meaningful.
+
+## Mutant battery P2+P3 (first pass, `evidence/e4-mutants-p2p3.md`)
+
+- **Result:** 87 rows: 78 killed, 7 survived, 2 n/a.
+  - LLR-5849.3 is withdrawn.
+  - In LLR-5860.2, `q` and `ctrl+q` share `App.action_quit`.
+  - Every anchor matched exactly once.
+- **R-E4-B8-26, survivors.**
+  - **Four test gaps go to the E5 fix pass, test first:**
+    - LLR-5841.8: assert that the gantt field is at least 10 at 40 columns;
+    - LLR-5843.5: two solo slots, so "first slot" differs from `Row.behind`;
+    - LLR-5844.8: a board with US holidays only;
+    - LLR-5846.4: a solo slot at `date.max` reaches `plan_axis`'s clamp.
+  - **Equivalent:**
+    - LLR-5844.5: the planned project has no stage; the stronger 5844.5b is killed.
+    - LLR-5845.6: on Textual 8.2.8 the priority seat never fires inside the field. The probe is
+      recorded in the table.
