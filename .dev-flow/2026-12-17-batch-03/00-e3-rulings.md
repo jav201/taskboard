@@ -71,3 +71,19 @@ Four MiniMax-M4 reviewers ran in parallel, one per increment. The reviews are in
 - incG4's Roadblock dates are ISO strings read through `parse_iso`, matching the I-G2-1 amendment.
 - The incG2 seam, `E` on another board's row in a lens, places nothing for now. It is listed for
   E4 as an addendum. The lens refuses edit keys on another board's rows anyway.
+
+## R-E4-1. incG2's mutant survivors (first pass 43/45)
+
+- **F-1 (HLR-5713, the one-strip guard in `action_entry_strip`).** The key path cannot reach it:
+  the strip's input takes `E` as text, and `check_action` refuses `entry_strip` while a strip is
+  open. The guard is still a real code path, for example the command palette.
+  - Add a test that calls `action_entry_strip()` twice and asserts there is ONE strip.
+  - Re-run the mutant and append the ruled re-run.
+- **F-2 (LLR-5711.3, the list check in `project_entries`).** EQUIVALENT: the reader's catch-all
+  already turns a non-list into `()`, the required result.
+  - The NC is rewritten to a change that can be observed: drop the catch-all, so a non-list
+    raises and the test goes RED.
+  - The equivalence and the proof are recorded in the transcript's ruled section.
+- **Tool note for the batch end.** `trace_check` reads only the FIRST id of a §9 amended-canon
+  table row. Every amended id in such a row gets its case row at the batch end, in this batch and
+  in batches 5 and 6.
