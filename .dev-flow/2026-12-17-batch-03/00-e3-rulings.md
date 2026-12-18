@@ -87,3 +87,15 @@ Four MiniMax-M4 reviewers ran in parallel, one per increment. The reviews are in
 - **Tool note for the batch end.** `trace_check` reads only the FIRST id of a §9 amended-canon
   table row. Every amended id in such a row gets its case row at the batch end, in this batch and
   in batches 5 and 6.
+
+## R-E4-2. incG4 at integration
+
+- **The `e`/`E` row in `PRESENT_KEYS`** (`keymap.py`, slice unit 10) lands at integration:
+  `PresentKey((("e", "entries"), ("E", "entries")), "e E", "show / hide the entries", "CURATE")`.
+  The brief had left out `keymap.py`. incG4 now uses 4 source files: `app.py`, `views.py`,
+  `report_deck.py` and `keymap.py`.
+- **Archived projects** are not counted by the start notice, as the lens and tags leave them out.
+- **The examples' mirror** takes a roadblock's `next` from its latest follow-up, incG2's rule
+  (R-E4-1, E3-G2-10).
+- **E3-G4-9.** At small heights, view 3's LOG block shortens before projects are cut, and below 2
+  rows it is not drawn. This rule is written into LLR-5735.2 and the graph at integration.
