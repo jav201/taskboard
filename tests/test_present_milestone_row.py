@@ -660,6 +660,9 @@ def test_TC_4926_LLR_4653_6_the_keys_and_the_window_are_base(tmp_path):
     design (the oracle is base's)."""
     from taskboard import modals
     from taskboard.app import PresentScreen
+    # incG4 (batch 2026-12-17-batch-03, LLR-5734.3/.5): the oracle's `bindings` and
+    # `keys_lines` are re-baselined with the entries row (`e E` · `show / hide the
+    # entries`, after `u`), computed from `incG4/examples/examples.json` `keys.new`
     gold = mp.golden()
     pairs = sorted({(k.strip(), bd.action) for bd in PresentScreen.BINDINGS
                     for k in bd.key.split(",")})

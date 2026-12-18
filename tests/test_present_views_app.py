@@ -251,31 +251,9 @@ async def test_AT_1803_the_view_keys_and_what_the_views_share(tmp_path, monkeypa
 # --------------------------------------------------------------------------- #
 # TC-1808 — the hint row carries the keys (LLR-1803.2)
 # --------------------------------------------------------------------------- #
-LONG = "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"
-SHORT = "⇥ · ←→ · ␣ hide · a all · x export · esc"
-MIDDLE = "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc"   # 2026-10-18-batch-03
-
-
-H = "  ? keys"       # batch 2026-10-20-batch-03 (law-driven, D-14): every wording ends with it,
-N2, N1 = "1 gantt  2 split  3 all  ", "1 gantt 2 split 3 all "   # so each first width is +8
-
-
-@pytest.mark.parametrize("size, gantt, split, split_hidden", [
-    # three view names and the `u` tail since batch 2026-10-19-batch-01 (the first
-    # widths of `.dev-flow/2026-10-19-batch-01/evidence/hint-widths.txt`), + 8 since `? keys`
-    ((118, 31), N2 + LONG + H, N2 + "pgdn notes · " + LONG + H,
-     N2 + "pgdn · " + MIDDLE + " · u 1 hidden" + H),
-    ((100, 31), N2 + LONG + H, N2 + "pgdn · " + MIDDLE + H,
-     N1 + "pgdn · " + SHORT + " · u 1 hidden" + H),
-    ((99, 31), N2 + LONG + H, N2 + "pgdn · " + MIDDLE + H,
-     N1 + "pgdn · " + SHORT + " · u 1 hidden" + H),
-    ((96, 31), N2 + MIDDLE + H, N2 + "pgdn · " + MIDDLE + H,
-     N1 + "pgdn · " + SHORT + " · u 1 hidden" + H),
-    ((80, 25), N1 + SHORT + H, N1 + "pgdn · " + SHORT + H,
-     N1 + "pgdn ⇥ ←→ ␣ x esc · u 1 hidden" + H),
-], ids=["118", "100", "99", "96", "80"])
-async def test_TC_1808_the_hint_row_per_view(tmp_path, monkeypatch, frozen, size, gantt, split,
-                                             split_hidden):
+@pytest.mark.parametrize("size", [(118, 31), (100, 31), (99, 31), (96, 31), (80, 25)],
+                         ids=["118", "100", "99", "96", "80"])
+async def test_TC_1808_the_hint_row_per_view(tmp_path, monkeypatch, frozen, size):
     """TC-1808 (LLR-1803.2): the hint names both views, the current one bright
     and bold, then `pgdn` in the split view only, then the moves and the
     hidden count — in the long wording when it fits the hint's cells, else the
@@ -283,6 +261,12 @@ async def test_TC_1808_the_hint_row_per_view(tmp_path, monkeypatch, frozen, size
     keys a first-time presenter does not guess), else the short one, so the hint
     is never cut (code-review: at 100 columns the long split hint with a count is
     107 cells in a 98-cell row)."""
+    # incG4 (batch 2026-12-17-batch-03, LLR-5734.4 re-baseline): every wording carries the
+    # entries key (`e entries` / `e`); the expected rows are the first-fits rule over the
+    # committed amended wordings (`incG4/examples/examples.json` `hints.narrow_rebaseline`)
+    from followup_present_fixture import expected_hint
+    gantt, split = expected_hint("gantt", size[0]), expected_hint("split", size[0])
+    split_hidden = expected_hint("split", size[0], 1)
     s = _Presenting(tmp_path, monkeypatch, size)
     async with s.app.run_test(size=s.size) as pilot:
         await s.open(pilot)

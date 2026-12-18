@@ -766,56 +766,30 @@ def test_TC_4763_LLR_4506_3_present_bindings_are_base_plus_only_o():
                 "left,h", "right,l", "pageup", "pagedown", "space", "a", "u",
                 "shift+up,K", "shift+down,J", "enter", "x", "escape,q",
                 "question_mark", "o"}
+    # incG4 (batch 2026-12-17-batch-03, LLR-4506.3 amended by LLR-5734.5): the entries
+    # toggle `e` / `E` (`incG4/examples/examples.json` `keys.new`) joins the base keys and `o`
+    from followup_present_fixture import EX as G4
+    expected |= set(G4["keys"]["new"])
     assert {b.key for b in PresentScreen.BINDINGS} == expected
     offer = next(b for b in PresentScreen.BINDINGS if b.key == "o")
     assert offer.action == "open_export" and offer.priority
 
 
-HINT_BASE = {
-    (0, 130, 0): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (0, 130, 2): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave · u 2 hidden  ? keys',
-    (0, 118, 0): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (0, 118, 2): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave · u 2 hidden  ? keys',
-    (0, 100, 0): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (0, 100, 2): '1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc · u 2 hidden  ? keys',
-    (0, 80, 0): '1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys',
-    (0, 80, 2): '1 gantt 2 split 3 all ⇥ ←→ ␣ x esc · u 2 hidden  ? keys',
-    (0, 60, 0): '1 gantt 2 split 3 all ⇥ ←→ ␣ x esc  ? keys',
-    (0, 60, 2): '1 gantt 2 split 3 all ⇥ ←→ ␣ x esc · u 2 hidden  ? keys',
-    (0, 36, 0): '1 gantt 2 split 3 all esc  ? keys',
-    (0, 36, 2): '1 gantt 2 split 3 all esc…  ? keys',
-    (1, 130, 0): '1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (1, 130, 2): '1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave · u 2 hidden  ? keys',
-    (1, 118, 0): '1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (1, 118, 2): '1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc · u 2 hidden  ? keys',
-    (1, 100, 0): '1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc  ? keys',
-    (1, 100, 2): '1 gantt 2 split 3 all pgdn · ⇥ · ←→ · ␣ hide · a all · x export · esc · u 2 hidden  ? keys',
-    (1, 80, 0): '1 gantt 2 split 3 all pgdn · ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys',
-    (1, 80, 2): '1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ x esc · u 2 hidden  ? keys',
-    (1, 60, 0): '1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ x esc  ? keys',
-    (1, 60, 2): '1 gantt 2 split 3 all esc · u 2 hidden  ? keys',
-    (1, 36, 0): '1 gantt 2 split 3 all esc  ? keys',
-    (1, 36, 2): '1 gantt 2 split 3 all esc…  ? keys',
-    (2, 130, 0): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc  ? keys',
-    (2, 130, 2): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc · u 2 hidden  ? keys',
-    (2, 118, 0): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc  ? keys',
-    (2, 118, 2): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc · u 2 hidden  ? keys',
-    (2, 100, 0): '1 gantt 2 split 3 all ⇥ ↑↓ ←→ ␣ K J enter a x esc  ? keys',
-    (2, 100, 2): '1 gantt 2 split 3 all ⇥ ↑↓ ←→ ␣ K J enter a x esc · u 2 hidden  ? keys',
-    (2, 80, 0): '1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc  ? keys',
-    (2, 80, 2): '1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc · u 2 hidden  ? keys',
-    (2, 60, 0): '1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc  ? keys',
-    (2, 60, 2): '1 gantt 2 split 3 all esc · u 2 hidden  ? keys',
-    (2, 36, 0): '1 gantt 2 split 3 all esc  ? keys',
-    (2, 36, 2): '1 gantt 2 split 3 all esc…  ? keys',
-}
+# incG4 (batch 2026-12-17-batch-03, LLR-4506.4 amended by LLR-5734.4): every wording carries
+# the entries key; each row is the shipped first-fits rule over the committed amended
+# wordings (`followup_present_fixture.expected_hint`, from `incG4/examples/examples.json`
+# `hints`), replacing the literal base table
+HINT_BASE = [(view, width, hidden) for view in (0, 1, 2) for width in (130, 118, 100, 80, 60, 36)
+             for hidden in (0, 2)]
 
 
 @pytest.mark.parametrize("view,width,hidden", list(HINT_BASE))
 def test_TC_4764_LLR_4506_4_hint_text_is_byte_stable_with_base(view, width, hidden):
     screen = PresentScreen(Board([], [], Path("unused.json")), "missing", None, None)
     screen._view = view
-    assert screen._keys_hint(width, hidden, width - 2).plain == HINT_BASE[view, width, hidden]
+    from followup_present_fixture import expected_hint
+    want = expected_hint(("gantt", "split", "all")[view], width, hidden)
+    assert screen._keys_hint(width, hidden, width - 2).plain == want
 
 
 def test_TC_4765_LLR_4506_5_readme_names_html_deck_not_svg_or_png():
