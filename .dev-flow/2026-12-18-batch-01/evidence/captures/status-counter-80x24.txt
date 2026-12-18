@@ -1,0 +1,24 @@
+ Desarrollo  KANBAN · grouped                                           8 tasks
+BACKLOG                             6│DOING                          2/3│✓0
+─────────────────────────────────────┼──────────────────────────────────┼───────
+▐ Portal Acme  4 open · ends Jan 8 · no due ────────────────────────────┼───────
+▊ == Pruebas de carga                │▊ == Pasarela de pagos            │
+▊                                    │▊ +3d                             │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│
+▊ == Manual de usuario               │▊ == Login con SSO                │
+▊ +21d                               │▊ +5d                             │
+▐ App móvil  1 open ─────────────────┼──────────────────────────────────┼───────
+▊ == Build 1.2                       │                                  │
+▊                                    │                                  │
+▐ Portal Globex  3 open ─────────────┼──────────────────────────────────┼───────
+▊ == Accesos a SAP                   │                                  │
+▊                                    │                                  │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                                  │
+▊ == Kickoff con Globex              │                                  │
+▊                                    │                                  │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                                  │
+▊ == Contrato firmado                │                                  │
+▊                                    │                                  │
+  10:30:00 · Fri 18 Dec 2026 · W51 · Mexico City 10:30 · New York 11:30
+ Plan undone — 7 stages and 2 tasks removed from Portal Globex        ▲1 · 3  y
+ ?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  #  ⇥  H +2

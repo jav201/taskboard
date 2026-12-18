@@ -22,3 +22,4 @@ E5 review | code-reviewer subagent (Opus) | 0 BLOCKER / 1 MAJOR / 6 MINOR; rulin
 E5 fixes | Claude subagent (Opus) + conductor re-read | 9/9 test first; repaint 56.9 → 6.0 ms; 22 files GREEN; backlog B8-6/B8-7
 batch end: full suite | conductor | once on 5ed8b40: 6,406 passed / 43 skipped / 3 failed (all pre-existing Linux); no corrective pass
 batch end: records | Claude subagent (Opus) | 04-validation x4; E2 extraction 0 drift (R-E2X-7 applied); canon +273/44 amended/6 superseded; trace --canon 0 gaps
+batch end: captures | Claude subagent (Opus) | 39 captures (13 scenes x 3 sizes), PNG font fixed (DejaVu Sans Mono, per-cell placement); kitty cell-grid check 536/536 rows, 13,043 glyphs in the same column; 2 controls fail as expected

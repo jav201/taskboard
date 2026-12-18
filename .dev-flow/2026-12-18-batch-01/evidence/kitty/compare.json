@@ -1,0 +1,516 @@
+{
+ "font_size": "7",
+ "glyph_tally": {
+  "┆": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 959,
+   "same_column": 959
+  },
+  "┊": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 8,
+   "same_column": 8
+  },
+  "╎": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 59,
+   "same_column": 59
+  },
+  "┃": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 24,
+   "same_column": 24
+  },
+  "┣": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 54,
+   "same_column": 54
+  },
+  "┫": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 60,
+   "same_column": 60
+  },
+  "▲": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 19,
+   "same_column": 19
+  },
+  "▼": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 7,
+   "same_column": 7
+  },
+  "~": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 51,
+   "same_column": 51
+  },
+  "↵": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 15,
+   "same_column": 15
+  },
+  "·": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 6175,
+   "same_column": 6175
+  },
+  "╍": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 179,
+   "same_column": 179
+  },
+  "━": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 319,
+   "same_column": 319
+  },
+  "┄": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 25,
+   "same_column": 25
+  },
+  "●": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 7,
+   "same_column": 7
+  },
+  "▸": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 7,
+   "same_column": 7
+  },
+  "◂": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 7,
+   "same_column": 7
+  },
+  "◇": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 4,
+   "same_column": 4
+  },
+  "✓": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 14,
+   "same_column": 14
+  },
+  "!": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 30,
+   "same_column": 30
+  },
+  "│": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 318,
+   "same_column": 318
+  },
+  "─": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 4702,
+   "same_column": 4702
+  }
+ },
+ "kitty": "kitty 0.51.1 created by Kovid Goyal",
+ "results": [
+  {
+   "scene": "plan-typed",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "esc, q, y (quit question)",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 2527,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "plan-late",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "esc, q, y (quit question)",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 2674,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "keep-outcome",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 2477,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "toast-clock-row",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 370,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "status-counter",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q, y (quit question)",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 731,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "tray-panel",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q, y (quit question)",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 56,
+   "differing": [],
+   "watched_glyphs": 665,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "help-keys",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q, q",
+   "rows": 58,
+   "rows_equal": 58,
+   "rows_equal_unmasked": 58,
+   "differing": [],
+   "watched_glyphs": 360,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 57,
+   "kitty_rows_written": 58
+  },
+  {
+   "scene": "plan-typed",
+   "size": "194x29",
+   "kitty_grid": "194x29",
+   "closed_by": "esc, q, y (quit question)",
+   "rows": 29,
+   "rows_equal": 29,
+   "rows_equal_unmasked": 28,
+   "differing": [],
+   "watched_glyphs": 1888,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 28,
+   "kitty_rows_written": 29
+  },
+  {
+   "scene": "tray-panel",
+   "size": "194x29",
+   "kitty_grid": "194x29",
+   "closed_by": "q, y (quit question)",
+   "rows": 29,
+   "rows_equal": 29,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 624,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 28,
+   "kitty_rows_written": 29
+  },
+  {
+   "scene": "plan-typed",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "esc, q, y (quit question)",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 527,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "tray-panel",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q, y (quit question)",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 18,
+   "differing": [],
+   "watched_glyphs": 200,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  }
+ ],
+ "widths": {
+  "«": {
+   "app": 1,
+   "kitty": 1
+  },
+  "·": {
+   "app": 1,
+   "kitty": 1
+  },
+  "»": {
+   "app": 1,
+   "kitty": 1
+  },
+  "í": {
+   "app": 1,
+   "kitty": 1
+  },
+  "ñ": {
+   "app": 1,
+   "kitty": 1
+  },
+  "ó": {
+   "app": 1,
+   "kitty": 1
+  },
+  "–": {
+   "app": 1,
+   "kitty": 1
+  },
+  "—": {
+   "app": 1,
+   "kitty": 1
+  },
+  "•": {
+   "app": 1,
+   "kitty": 1
+  },
+  "…": {
+   "app": 1,
+   "kitty": 1
+  },
+  "←": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↑": {
+   "app": 1,
+   "kitty": 1
+  },
+  "→": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↓": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↗": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↵": {
+   "app": 1,
+   "kitty": 1
+  },
+  "⇥": {
+   "app": 1,
+   "kitty": 1
+  },
+  "−": {
+   "app": 1,
+   "kitty": 1
+  },
+  "─": {
+   "app": 1,
+   "kitty": 1
+  },
+  "━": {
+   "app": 1,
+   "kitty": 1
+  },
+  "│": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┃": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┄": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┆": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┈": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┊": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┣": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┤": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┫": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┼": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╌": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╍": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╎": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╭": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╮": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╯": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╰": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╴": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╶": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▊": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▌": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▐": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▲": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▸": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▼": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▾": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◂": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◆": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◇": {
+   "app": 1,
+   "kitty": 1
+  },
+  "○": {
+   "app": 1,
+   "kitty": 1
+  },
+  "●": {
+   "app": 1,
+   "kitty": 1
+  },
+  "✓": {
+   "app": 1,
+   "kitty": 1
+  }
+ },
+ "width_mismatches": {},
+ "controls": {
+  "cross_scene": {
+   "headless": "status-counter-196x62",
+   "kitty": "tray-panel-196x62",
+   "rows_differing": 60
+  },
+  "simulated_wide_bar_start": {
+   "scene": "plan-typed-196x62",
+   "rows_with_moved_glyphs": 11
+  }
+ }
+}

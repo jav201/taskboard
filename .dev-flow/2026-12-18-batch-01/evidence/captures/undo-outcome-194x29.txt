@@ -1,0 +1,29 @@
+ Desarrollo  ◆ GANTT (focused: Portal Globex)                                                                                                                                    nothing past due
+◆ dates · Portal Globex        Dec 18                          ┃January 2027                                                 ┃February                                               ┃Mar
+           selected: no dates      ╎     21            28            4             11            18            25            1             8             15            22            1
+▾ Portal Globex                ····╎·····┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆····  no due
+  Accesos a SAP                ····╎·····┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆····  no due
+  Kickoff con Globex           ····╎·····┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆····  no due
+  Contrato firmado             ····╎·····┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆····  no due
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+ Plan undone — 7 stages and 2 tasks removed from Portal Globex                                                                                           ▲ 1 without follow-up · 1 new  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del  d  L  O  C  #  H  ↓  ↑

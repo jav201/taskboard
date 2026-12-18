@@ -1,0 +1,62 @@
+ Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages
+ STEPS · one per line                                                                                               ┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot  ▼ deadline
+                            today Fri Dec 18    18 December 2026            ┃January 2027                                                 ┃February
+                                                ╎     21            28            4             11            18            25            1             8             15            22
+ ▾ Portal Globex                              ··╎·····┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·······
+                                   ← type the project's stages, one per line — no dates, no sizes needed
+
+
+
+
+
+
+
+── HOW TO WRITE IT ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Diseño              a stage; with no size it takes one from finished stages (~)
+  Desarrollo 3w       a size: 3 or 3d working days, 2w weeks
+  Phase 2 ~           a name that ends in a number: ~ takes the size from history
+    - Mockups         a task inside the stage above
+  ! QA                solo: never overlaps another solo stage, here or in another project
+  | Integración       runs alongside the stage above
+  by mar 26           a deadline: the plan is laid back from it
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+                                                                                                                                                                      ▲ 1 without follow-up · 1 new
+ ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0 Size from history ~   alt+s Solo   ↵ New line

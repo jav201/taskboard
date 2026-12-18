@@ -1,0 +1,62 @@
+
+
+
+
+                                           ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+                                           │                                                                                                            │
+                                           │  Help · kanban                                                                                             │
+                                           │                                                                                                            │
+                                           │  Usage                                           Legend                                                    │
+                                           │                                                                                                            │
+                                           │  what it is for                                  ▐  project band, by colour                                │
+                                           │    • run the work: move tasks between phases,    ▊  a task card, in its project's colour                   │
+                                           │    • group by project, priority or horizon.      ==  normal priority, open                                 │
+                                           │  first thing to do                               Example                                                   │
+                                           │    • j/k down and up · ↵ opens the card.                                                                   │
+                                           │    • then: s sort · g group · z collapse.        ▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d                          │
+                                           │    • more phases than fit — the window follows   !! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wa  │
+                                           │    • the selection (j/k into a later column) ·                                                             │
+                                           │    • ◂ ▸ mark the hidden sides                                                                             │
+                                           │  the card's numbers                                                                                        │
+                                           │    • ·Nd = days IN the phase (ageing)                                                                      │
+                                           │    • +Nd = days UNTIL the deadline (countdown)                                                             │
+                                           │    • +/- move a date · m: the move again,                                                                  │
+                                           │    • next mode (stay / push / together)                                                                    │
+                                           │    • ◂N = waits on N open tasks · L links                                                                  │
+                                           │    • ▸N = N open tasks wait on this one                                                                    │
+                                           │  the board                                                                                                 │
+                                           │    • !! high · == normal · ++ low (open only)                                                              │
+                                           │    • open highs ride one band on top of the                                                                │
+                                           │    • grouped board; +N more ↓ when it is full                                                              │
+                                           │    • ▐ band rule: a project once, across columns                                                           │
+                                           │    • ◆ on a band rule: a milestone, never a card                                                           │
+                                           │    • ┈ splits cards · ✓ the done rail (✓N narrow)                                                          │
+                                           │    • ▲ above · ▼ below: bands folded off screen                                                            │
+                                           │    • I inserts · New template... authors                                                                   │
+                                           │    • notes stay JSON-only at this version                                                                  │
+                                           │    • a class's shape + colour names it —                                                                   │
+                                           │    • ◆ = no class · # manage the classes,                                                                  │
+                                           │    • /#cls filters to one class                                                                            │
+                                           │  Keys · this view                                                                                          │
+                                           │                                                                                                            │
+                                           │  ?   Map           8   Standup       X   Purge done    +   Due+          esc Focus off                     │
+                                           │  ;   More          9   People        v   Archived      -   Due-          /   Search                        │
+                                           │  q   Quit          0   Setup         u   Undo          w   Week later    #   Tags                          │
+                                           │  B   Boards        ↵   Details       t   Pin task      W   Week earlier  ⇥   Layout                        │
+                                           │  1   Lanes         a   Add           T   Pin proj      m   Chain         H   Report                        │
+                                           │  2   Agenda        E   Entry         O   Move board    s   Sort          ↓   Down                          │
+                                           │  3   Gantt         e   Edit          M   Milestone     g   Group         ↑   Up                            │
+                                           │  4   Kanban        del Del           [   Phase−        z   Collapse      ←   Left                          │
+                                           │  5   Focus         d   Due           ]   Phase+        K   Proj↑         →   Right                         │
+                                           │  6   Chains        L   Link          !   Prio          J   Proj↓                                           │
+                                           │  7   Flow          x   Archive       b   Blocked       F   Focus                                           │
+                                           │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards      │
+                                           │          N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup          │
+                                           │          y Notices                                                                                         │
+                                           │  m full map · ? palette · esc/q closes                                                                     │
+                                           │                                                                                                            │
+                                           ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+
+
+
+                                                                                                             ▌ ! Capture: inbox.json changed in another window: its notes were merged into the pad.

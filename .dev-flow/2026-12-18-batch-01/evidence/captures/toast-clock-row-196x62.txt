@@ -1,0 +1,62 @@
+ Desarrollo  KANBAN · grouped · focus: Portal Acme                                                                                                                                          4 tasks
+BACKLOG                                                                                 2│DOING                                                                                 2/3│✓ DONE 0
+─────────────────────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────┼────────────────
+▐ Portal Acme  4 open · ends Jan 8 · no due ─────────────────────────────────────────────┼─────────────────────────────────────────────────────────────────────────────────────────┼────────────────
+▊ == Pruebas de carga                                                                    │▊ == Pasarela de pagos                                                                   │
+▊                                                                                        │▊ +3d                                                                                    │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│
+▊ == Manual de usuario                                                                   │▊ == Login con SSO                                                                       │
+▊ +21d                                                                                   │▊ +5d                                                                                    │
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05                                  ▌ ! Plan: Portal Acme already has stages: the Plan opens on a project without stages.  · y
+                                                                                                                                                           ▲ 1 without follow-up · 2 new  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  #  ⇥  H  ↓  ↑
