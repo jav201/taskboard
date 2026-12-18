@@ -40,7 +40,8 @@ REPO = P2.REPO
 TODAY, ENG, DEV, OPS, CAL = P2.TODAY, P2.ENG, P2.DEV, P2.OPS, P2.CAL
 day, md, plural = P2.day, P2.md, P2.plural
 OUT: dict = {"provenance": {"engine": P2.ENGINE, "p2_script": "incP2/examples/compute_examples.py",
-                            "taskboard_file": P2.taskboard.__file__, "today": TODAY.isoformat()}}
+                            "taskboard_file": P2.taskboard.__file__, "today": TODAY.isoformat(),
+                            "base": P2.OUT["provenance"]["base"]}}
 
 # =============================================================================
 # 1. the keep: P1's records for the planned project (I-P1-6, item (m)), the outcome, the due date
@@ -222,7 +223,8 @@ OUT["seat"] = {
     "Q": {"keys": "Q", "show": "Q", "action": "add_project", "label": "New proj", "bar": False,
           "views": None},
     "p": P2.OUT["seat"]["p"],
-    "Q_free_before": all(k.keys != "Q" for k in keymap.KEYMAP),
+    # R-E4-B8-14/23: the seat before this increment, read from P2's base (read-only git show)
+    "Q_free_before": all(k.keys != "Q" for k in P2.BASE_KEYMAP.KEYMAP),
 }
 assert OUT["seat"]["Q_free_before"]
 _after_p2 = P2.OUT["help_global"]["after_p2"]
@@ -241,11 +243,11 @@ OUT["key_delivery"] = {"Q": {"legacy": ["Q", P2.parse("Q")], "kitty": ["Q", P2.p
 
 # the product strings that name `p` as the new-project key (E3-P2-4): the law's pattern
 LAW = re.compile(r"press '?p'? to add|then p to add|'p' to add")
-_hits = []
-for f in sorted((REPO / "taskboard").glob("*.py")):
-    for no, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+_hits = []                     # on the increment base (R-E4-B8-14/23: read-only git show)
+for _name in (n for n in P2.base_names("taskboard") if n.endswith(".py")):
+    for no, line in enumerate(P2.base_source(f"taskboard/{_name}").splitlines(), 1):
         if LAW.search(line):
-            _hits.append(f"taskboard/{f.name}:{no}")
+            _hits.append(f"taskboard/{_name}:{no}")
 OUT["law"] = {"pattern": LAW.pattern, "hits_on_base": _hits,
               "modals_string": {"before": "No projects yet — press esc, then p to add one.",
                                 "after": "No projects yet — press esc, then Q to add one.",
@@ -255,11 +257,11 @@ assert len(_hits) == 3, _hits
 
 # the shipped tests that press `p` for the new-project form (E4 changes each to `Q`)
 _P_PRESS = re.compile(r"""press\([^)]*["']p["'][,)]""")
-_press_hits = []
-for f in sorted((REPO / "tests").glob("*.py")):
-    for no, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-        if _P_PRESS.search(line) or (f.name == "test_emoji_picker.py" and '("p", ProjectModal)' in line):
-            _press_hits.append(f"tests/{f.name}:{no}")
+_press_hits = []               # on the increment base (R-E4-B8-14/23: read-only git show)
+for _name in (n for n in P2.base_names("tests") if n.endswith(".py")):
+    for no, line in enumerate(P2.base_source(f"tests/{_name}").splitlines(), 1):
+        if _P_PRESS.search(line) or (_name == "test_emoji_picker.py" and '("p", ProjectModal)' in line):
+            _press_hits.append(f"tests/{_name}:{no}")
 OUT["tests_pressing_p"] = {
     "grep": _press_hits,
     "not_new_project": ["tests/test_present_html_export.py:146", "tests/test_report_export_app.py:213",

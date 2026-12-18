@@ -177,7 +177,7 @@ The bottom key bar is generated from one single source (`taskboard/keymap.py`) a
 | `#` / `%` | Cross-board tag lens / Milestone classes | `M` / `!` / `b` | Toggle milestone / Priority / External block (`▲`) |
 | `K` / `J` | Reorder project up / down (`shift+↑`/`↓`) | `t` / `T` | Pin task / Pin project (Focus) |
 | `H` / `R` | Export HTML report / Open Presentation | `/` / `@` / `c` | Filter / People directory / City clocks |
-| `u` / `x` / `v` | Undo / Archive / Show archived (`X` purge done) | `p` / `P` / `f` | Add project / Manage projects / Phases |
+| `u` / `x` / `v` | Undo / Archive / Show archived (`X` purge done) | `p` / `Q` / `P` / `f` | Plan / Add project / Manage projects / Phases |
 
 ---
 
@@ -309,7 +309,8 @@ between the short and the full layer. Every key below is also in the command pal
 | `t` / `T` | Pin | Pin the task / its whole project (Focus view) |
 | `O` | Move board | The selected task moves to another board: pick the board, then the project there (Inbox is a choice), then confirm with `y`. Its notes, images, dates, milestone and mark go with it; links between it and this board's tasks are dropped and listed, both board files are backed up first (`*.pre-move-DATE`), and `u` cannot undo it — the backups are the way back, as with a project move |
 | `o` / `i` | Links / Images | Open the task's http(s) links / view its images |
-| `p` / `P` | Projects | Add a project / manage projects |
+| `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
+| `Q` / `P` | Projects | Add a project / manage projects |
 | `f` | Phases | Add, rename, reorder or delete the board's phases |
 | `s` `g` `z` | Kanban | Sort, group, collapse the last phase |
 | `K,shift+up` / `J,shift+down` | Kanban | Move the selected card's project one place up or down in the board's project order (project grouping, or matrix in any grouping); the kanban and gantt keep this order, the presentation's ranked projects keep their rank and unranked projects follow the board order (`K`/`J` in the presentation) |
@@ -346,7 +347,7 @@ the capture pad.
 - **Finished work.** A task 20 days in its done phase is archived at startup (archived, never
   deleted). `X` archives all finished work that has no completion date (asks first); `v` shows archived
   tasks and `x` brings one back.
-- **Projects.** `p` adds one; `P` manages them (edit, archive, delete). Archiving a project
+- **Projects.** `Q` adds one; `P` manages them (edit, archive, delete). Archiving a project
   archives its open tasks too; deleting a project moves its tasks to the Inbox.
 
 ## Gantt

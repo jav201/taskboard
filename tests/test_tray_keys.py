@@ -298,7 +298,10 @@ def test_TC_6646_LLR_5808_4_keymap_row():
     assert k.priority is False and k.views is None
     order = [x.keys for x in keymap.KEYMAP]
     assert order.index(NEW_ROW["keys"]) == order.index("S") + 1
-    assert len(keymap.KEYMAP) == EX["keys"]["keymap_len_after"]
+    # re-baselined (R-E4-B8-22, batch 2026-12-18-batch-01): incP3's `Q` New project row
+    # (LLR-5851.2) lands after P0: 74 → 75; `p` stays one row (the Plan, incP2 LLR-5840.6)
+    assert len(keymap.KEYMAP) == EX["keys"]["keymap_len_after"] + 1
+    assert [x.keys for x in keymap.KEYMAP].count("Q") == 1
     assert len(TaskboardApp.BINDINGS) == len(keymap.KEYMAP)
     binds = _k_tray_bindings(TaskboardApp)
     assert [(b.key, b.priority) for b in binds] == [(NEW_ROW["keys"], False)]

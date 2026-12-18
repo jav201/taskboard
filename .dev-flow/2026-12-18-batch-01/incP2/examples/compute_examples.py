@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import types
@@ -40,6 +41,36 @@ os.environ["USERPROFILE"] = _HOME
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 sys.path.insert(0, str(REPO))
+
+# R-E4-B8-14 (E4 integration of P2+P3): the script runs on the integrated tree. The few values
+# that describe the seat BEFORE this increment (the shipped `p` row, the help's shipped list, the
+# hint sites in views.py) are read from the increment base with the read-only `git show` (the
+# seam incP3's script uses for the README), never typed; the base is P0+P1 integrated, so the
+# help's lists hold P0's `y` row.
+BASE = "ecfb236"                   # P2's and P3's increment base (the testers' RED base)
+
+
+def base_source(rel: str) -> str:
+    """`rel` (a repository path) as the increment base holds it (read-only `git show`)."""
+    return subprocess.run(["git", "-C", str(REPO), "show", f"{BASE}:{rel}"], check=True,
+                          capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def base_names(folder: str) -> list[str]:
+    """The file names under `folder` at the increment base (read-only `git ls-tree`)."""
+    out = subprocess.run(["git", "-C", str(REPO), "ls-tree", "--name-only", f"{BASE}:{folder}"],
+                         check=True, capture_output=True, text=True, encoding="utf-8").stdout
+    return sorted(out.split())
+
+
+def base_module(rel: str):
+    """A `taskboard` module as the increment base holds it, executed beside the tree's package
+    (its relative imports resolve to the tree's modules)."""
+    mod = types.ModuleType(f"taskboard._base_{Path(rel).stem}")
+    mod.__package__ = "taskboard"
+    mod.__file__ = f"{BASE}:{rel}"
+    exec(compile(base_source(rel), mod.__file__, "exec"), mod.__dict__)
+    return mod
 
 # Textual's raw ESC-digit table, read BEFORE anything imports `taskboard.modals` (whose import
 # runs the shipped `_unshadow_alt_digits`, LLR-4203.16)
@@ -240,6 +271,8 @@ OUT["fixture"] = {
 
 OUT["provenance"] = {"engine": ENGINE, "p1_script": "incP1/examples/compute_examples.py",
                      "taskboard_file": taskboard.__file__,
+                     "base": BASE + " (read-only git show: the seat, the help and the hint "
+                             "sites before this increment; R-E4-B8-14)",
                      "home": "a throwaway mkdtemp folder", "today": TODAY.isoformat()}
 
 # =============================================================================
@@ -571,7 +604,8 @@ for name, (w, h) in SIZES.items():
 OUT["copy"] = {
     "title": "◆ PLAN · <project> · <N> task(s), no stages",
     "legend_left": "STEPS · one per line",
-    "legend_full": "┣━┫ typed size  ┣╍┫ ~ from your finished stages  ┄ waits for a solo slot"
+    # E4-P23-5 (E4 integration): no second person (test_prism_laws), R-E4-B8-13's rule
+    "legend_full": "┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot"
                    "  ▼ deadline",
     "legend_short": "┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
     "hint": "← type the project's stages, one per line — no dates, no sizes needed",
@@ -589,9 +623,10 @@ OUT["copy"] = {
     "rule_where": "WHERE EACH ~ COMES FROM · real working days of finished stages",
     "rule_board": "THE BOARD IN THOSE WEEKS · <board>'s other projects",
     "rule_how": "HOW TO WRITE IT",
-    "cues": [["Diseño", "a stage; with no size it takes one from your finished stages (~)"],
+    "cues": [["Diseño", "a stage; with no size it takes one from finished stages (~)"],
              ["Desarrollo 3w", "a size: 3 or 3d working days, 2w weeks"],
-             ["Fase 2 ~", "a name that ends in a number: ~ takes the size from your history"],
+             # R-E4-B8-13 (E4 integration): the cue is English, `Phase 2 ~` (was `Fase 2 ~`)
+             ["Phase 2 ~", "a name that ends in a number: ~ takes the size from history"],
              ["  - Mockups", "a task inside the stage above"],
              ["! QA", "solo: never overlaps another solo stage, here or in another project"],
              ["| Integración", "runs alongside the stage above"],
@@ -607,8 +642,8 @@ OUT["copy"] = {
 }
 # each cue's typed form reads as its words say (R-OWN-8-1 for the `~` row)
 OUT["cue_readings"] = {c[0]: one_line(c[0]) for c in OUT["copy"]["cues"]}
-assert OUT["cue_readings"]["Fase 2 ~"] == {"name": "Fase 2", "size": None, "solo": False,
-                                           "alongside": False, "problem": None}
+assert OUT["cue_readings"]["Phase 2 ~"] == {"name": "Phase 2", "size": None, "solo": False,
+                                            "alongside": False, "problem": None}
 
 
 class _Boom(Exception):
@@ -627,7 +662,7 @@ OUT["copy_examples"] = {
                            "the text is not empty; painted literally, cut with … to the row",
 }
 # the empty-board hints of views.py that name the new-project key (E3-P2-4, views.py part)
-_VSRC = Path(views.__file__).read_text(encoding="utf-8")
+_VSRC = base_source("taskboard/views.py")          # before P2 (R-E4-B8-14)
 _HINT_BEFORE = "  (no projects — press 'p' to add one)"
 OUT["views_hints"] = {"before": _HINT_BEFORE, "after": "  (no projects — press 'Q' to add one)",
                       "sites_before": _VSRC.count(_HINT_BEFORE),
@@ -645,17 +680,18 @@ OUT["key_line"] = {"pairs": PLAN_KEYS,
                                   "them as ¶ • ª; the shipped unshadowing covers ESC 0..6 only"}
 for name, (w, h) in {**SIZES, **SMALL}.items():
     OUT["key_line"][name] = keymap.key_line(PLAN_KEYS, max(1, w - 2)).plain
+BASE_KEYMAP = base_module("taskboard/keymap.py")   # the seat before P2 (R-E4-B8-14)
 OUT["seat"] = {
     "p": {"keys": "p", "show": "p", "action": "plan", "label": "Plan", "bar": False,
           "views": None},
-    "shipped_p": next({"action": k.action, "label": k.label} for k in keymap.KEYMAP
+    "shipped_p": next({"action": k.action, "label": k.label} for k in BASE_KEYMAP.KEYMAP
                       if k.keys == "p"),
 }
 
 # the `?` help's pinned global line (HLR-1603) with P2's row alone: `p Plan` for `p New proj`
 from taskboard.modals import global_lines  # noqa: E402
 
-_shipped = [f"{k.show} {k.label}" for k in keymap.global_keys("kanban")]
+_shipped = [f"{k.show} {k.label}" for k in BASE_KEYMAP.global_keys("kanban")]
 _after = ["p Plan" if e == "p New proj" else e for e in _shipped]
 assert "p New proj" in _shipped
 OUT["help_global"] = {"shipped": _shipped, "after_p2": _after, "rows": {}}
@@ -667,7 +703,8 @@ OUT["help_global"]["after_p2_76"] = global_lines(_after, 76)
 # =============================================================================
 # 8. every glyph the view draws: one cell, narrow or ambiguous (capture honesty)
 # =============================================================================
-GLYPHS = "◆┣━┫╍┄▼┊●─┤╶╴▾▸!~←→«»…┃╎┆·◂▲–│"
+# R-E4-B8-15 (E4 integration): the key line's `↵` and the copy's `—` are the Plan's own too
+GLYPHS = "◆┣━┫╍┄▼┊●─┤╶╴▾▸!~←→«»…┃╎┆·◂▲–│↵—"
 OUT["glyphs"] = {g: {"codepoint": f"U+{ord(g):04X}", "cell_len": cell_len(g),
                      "east_asian_width": unicodedata.east_asian_width(g)} for g in GLYPHS}
 assert all(v["cell_len"] == 1 and v["east_asian_width"] in ("N", "Na", "A")

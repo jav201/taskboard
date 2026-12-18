@@ -285,9 +285,9 @@ cue_rows
 req: LLR-5844.7
 in: int width
 out: list[Text] rows
-func: NEW: the HOW TO WRITE IT rule and the seven `copy.cues` rows (the typed form bright, cut to 18; the words mut), the `Fase 2 ~` row among them (R-OWN-8-1, item (k))
+func: NEW: the HOW TO WRITE IT rule and the seven `copy.cues` rows (the typed form bright, cut to 18; the words mut), the `Phase 2 ~` row among them (R-OWN-8-1, item (k); English cue, R-E4-B8-13)
 module: taskboard/plan_view.py
-examples: (TC-6832) width `196` → 8 rows, the second `  Diseño              a stage; with no size it takes one from your finished stages (~)`, the fourth `  Fase 2 ~            a name that ends in a number: ~ takes the size from your history`
+examples: (TC-6832) width `196` → 8 rows, the second `  Diseño              a stage; with no size it takes one from finished stages (~)`, the fourth `  Phase 2 ~           a name that ends in a number: ~ takes the size from history` (no second person, E4-P23-5)
 
 rule_text
 req: LLR-5843.4, LLR-5844.1, LLR-5844.5, LLR-5846.3

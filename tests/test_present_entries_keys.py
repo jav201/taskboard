@@ -35,6 +35,11 @@ INCG3_KEYS = {"<", ">", "less_than_sign", "greater_than_sign"}
 # incP0's own main-screen key (batch 2026-12-18-batch-01, LLR-5808.4): `y` Notices; LLR-5739.1
 # is scoped to its own increment's tree (E3-P0-6), as incG3's keys above
 INCP0_KEYS = {"y"}
+# incP2's `p` Plan (LLR-5840.6) and incP3's `Q` New project (LLR-5851.1/.2): the shipped
+# `p` → `add_project` pair moved to `Q` (R-E3-B8-1); LLR-5739.1 is scoped to its own tree
+# (E3-P0-6), so these are set apart as incP0's `y` is (E4-P23-7, the cause of R-E4-B8-22)
+INCP23_PAIRS = {("p", "plan"), ("Q", "add_project")}
+MOVED_PAIR = ("p", "add_project")
 
 
 def _pairs(bindings) -> set[tuple[str, str]]:
@@ -93,13 +98,19 @@ def test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added():
              for k in keys.split(",")}
     assert bound == set(KEYS["bound_before"]) | set(NEW)
     app_now = {p for p in _pairs(TaskboardApp.BINDINGS)
-               if p[0] not in INCG3_KEYS | INCP0_KEYS}   # re-baselined (E3-P0-6)
-    assert app_now == {tuple(p) for p in SHIPPED["app_pairs"]}
+               if p[0] not in INCG3_KEYS | INCP0_KEYS
+               and p not in INCP23_PAIRS}   # re-baselined (E3-P0-6; E4-P23-7)
+    assert MOVED_PAIR in {tuple(p) for p in SHIPPED["app_pairs"]}
+    assert app_now == {tuple(p) for p in SHIPPED["app_pairs"]} - {MOVED_PAIR}
     assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCP0_KEYS} == {("y", "tray")}
+    assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in {"p", "Q"}} == INCP23_PAIRS
     assert not any(a == ACTION for _k, a in _pairs(TaskboardApp.BINDINGS))
     km = {(k.keys, k.action) for k in keymap.KEYMAP
-          if not set(k.keys.split(",")) & (INCG3_KEYS | INCP0_KEYS)}   # re-baselined (E3-P0-6)
-    assert km == {tuple(p) for p in SHIPPED["keymap"]}
+          if not set(k.keys.split(",")) & (INCG3_KEYS | INCP0_KEYS)
+          and (k.keys, k.action) not in INCP23_PAIRS}   # re-baselined (E3-P0-6; E4-P23-7)
+    assert MOVED_PAIR in {tuple(p) for p in SHIPPED["keymap"]}
+    assert km == {tuple(p) for p in SHIPPED["keymap"]} - {MOVED_PAIR}
+    assert {(k.keys, k.action) for k in keymap.KEYMAP if k.keys in ("p", "Q")} == INCP23_PAIRS
 
 
 @pytest.mark.parametrize("view", ["gantt", "split", "all"])

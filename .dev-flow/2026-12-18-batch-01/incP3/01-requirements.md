@@ -307,8 +307,9 @@ answers R-OWN-8-2 and R-OWN-8-3 (`00-e1-rulings.md`); conductor rulings `00-e3-r
     (`seat.Q_free_before`); the help's pinned line at width 76 equals
     `help_global.after_p3_76`; the painted `HelpModal` at 80×24, 110×24 and 118×30 shows every
     pinned row without scrolling, with `help_global.rows.<w>.after_p3` rows for `<w>` its
-    content width read off the modal — at 110×24 the line grows by one row
-    (`help_global.grows`, HLR-1603; E3-P2-19.2); Textual 8.2.8 reads `Q` as `Q` from both the
+    content width read off the modal — at 118×30 (content width 103) the line grows by one
+    row, 2 → 3, with P0's `y` row on the seat (`help_global.grows`, HLR-1603; E3-P2-19.2;
+    R-E4-B8-23, amended at E4: before P0's row it grew at 110×24, width 96–97); Textual 8.2.8 reads `Q` as `Q` from both the
     legacy and the kitty form (`key_delivery.Q`); 4/4.
   - *NC:* put `Q` on the bar (`bar=True`): the kanban bar gains `Q`: RED. (TC-6861)
 - **LLR-5851.3 — Ubiquitous.** The system shall document `p` and `Q` in PR #12's README key
@@ -345,9 +346,10 @@ answers R-OWN-8-2 and R-OWN-8-3 (`00-e1-rulings.md`); conductor rulings `00-e3-r
     `trailing_space_only`) → its `waits`; one key typed in the open Plan and `ctrl+q` at once,
     before any `TextArea.Changed` is handled → it waits; 9/9.
   - *NC:* count every draft entry: `kept_unchanged` waits: RED. (TC-6904)
-- **LLR-5860.2 — Event.** When `q` or `ctrl+q` is pressed while at least one draft waits and
-  the capture view's guard has not acted, the system shall push the quit question instead of
-  quitting.
+- **LLR-5860.2 — Event.** When `q` or `ctrl+q` is pressed while at least one draft waits, the
+  system shall push the quit question instead of quitting, once the capture view's guard has
+  acted as shipped where it would quit (an unsaved pad written, or a failed write armed);
+  R-E4-B8-21, amended at E4: a failed write's first quit still only warns and arms.
   - Threshold: a waiting draft of Portal Globex, the kanban, `q` → the quit question on top,
     `exit` not called; the Plan open with typed text, `ctrl+q` → the same; 2/2. (Under Caps
     Lock the owner's `shift+q` sends `q`: the first arm is that case, R-OWN-8-3's reason.)
@@ -374,7 +376,8 @@ answers R-OWN-8-2 and R-OWN-8-3 (`00-e1-rulings.md`); conductor rulings `00-e3-r
   shall quit as it did before this batch, the capture view's guard acting first and unchanged.
   - Threshold: no draft → `q` exits; only `kept_unchanged` drafts → `q` exits; the capture view
     with an unsaved pad and a waiting draft → the capture view's write runs first, as shipped
-    (LLR-4407.46/47); 3/3.
+    (LLR-4407.46/47), then the quit question (R-E4-B8-21); the pad's write failing → the first
+    `ctrl+q` warns and arms, the second asks before it quits without the pad; 4/4.
   - *NC:* run the draft question before the capture view's guard: the unsaved pad's write is
     skipped: RED. (TC-6909)
 - **LLR-5860.7 — Event.** When a keep is accepted, the system shall hold the kept text as the
@@ -464,7 +467,7 @@ hold 98 of the batch's Plan requirements (P2 had 80 before the owner's answers a
 
 Checked and left unchanged: HLR-2409 (the last save wins — applied by LLR-5848.6), LLR-4301.3
 (one stamp per insert — LLR-5848.2), HLR-1603 (the help's pinned line stays visible — LLR-5851.2;
-at a content width of 96–97 it grows from 2 to 3 rows, `help_global.grows`), HLR-5706 (the form
+at a content width of 103, 118×30, it grows from 2 to 3 rows with P0's `y` row, `help_global.grows`, R-E4-B8-23), HLR-5706 (the form
 pushes no undo entry — LLR-5850.2's arms), LLR-5701.4 (an unknown stage id reads as no stage),
 LLR-4407.46/47 (the capture view's quit guard — LLR-5860.6). No canon requirement is
 superseded.

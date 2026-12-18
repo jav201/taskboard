@@ -1,9 +1,10 @@
 {
  "provenance": {
-  "engine": "P1's mirror: incP1/examples/compute_examples.py executed up to its examples (taskboard/plan.py absent)",
+  "engine": "taskboard.plan (P1)",
   "p2_script": "incP2/examples/compute_examples.py",
-  "taskboard_file": "/home/javierg/github/taskboard-wt/b8/taskboard/__init__.py",
-  "today": "2026-12-18"
+  "taskboard_file": "/home/javierg/github/taskboard-wt/p23-integ/taskboard/__init__.py",
+  "today": "2026-12-18",
+  "base": "ecfb236 (read-only git show: the seat, the help and the hint sites before this increment; R-E4-B8-14)"
  },
  "phase": {
   "board_phases": [
@@ -406,7 +407,8 @@
    "@ People directory",
    "% Milestone classes",
    "I Templates",
-   "S Standup"
+   "S Standup",
+   "y Notices"
   ],
   "after_p3": [
    "o URL",
@@ -423,24 +425,25 @@
    "@ People directory",
    "% Milestone classes",
    "I Templates",
-   "S Standup"
+   "S Standup",
+   "y Notices"
   ],
   "rows": {
    "36": {
-    "after_p2": 8,
-    "after_p3": 8
+    "after_p2": 9,
+    "after_p3": 9
    },
    "40": {
     "after_p2": 7,
     "after_p3": 7
    },
    "56": {
-    "after_p2": 4,
-    "after_p3": 4
+    "after_p2": 5,
+    "after_p3": 5
    },
    "60": {
     "after_p2": 4,
-    "after_p3": 4
+    "after_p3": 5
    },
    "69": {
     "after_p2": 4,
@@ -451,16 +454,16 @@
     "after_p3": 3
    },
    "96": {
-    "after_p2": 2,
+    "after_p2": 3,
     "after_p3": 3
    },
    "97": {
-    "after_p2": 2,
+    "after_p2": 3,
     "after_p3": 3
    },
    "103": {
     "after_p2": 2,
-    "after_p3": 2
+    "after_p3": 3
    },
    "116": {
     "after_p2": 2,
@@ -472,17 +475,18 @@
    },
    "192": {
     "after_p2": 1,
-    "after_p3": 1
+    "after_p3": 2
    }
   },
   "after_p3_76": [
    "Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks",
    "        R Present  A All boards  N Added list  n Capture  @ People directory",
-   "        % Milestone classes  I Templates  S Standup"
+   "        % Milestone classes  I Templates  S Standup  y Notices"
   ],
   "grows": [
-   96,
-   97
+   60,
+   103,
+   192
   ],
   "screens": [
    "80x24",
@@ -544,7 +548,9 @@
    "tests/test_team_country.py:549",
    "tests/test_team_country.py:555",
    "tests/test_team_country.py:566",
-   "tests/test_team_country_app.py:170"
+   "tests/test_team_country_app.py:170",
+   "tests/test_tray_app.py:88",
+   "tests/test_tray_app.py:1615"
   ],
   "not_new_project": [
    "tests/test_present_html_export.py:146",

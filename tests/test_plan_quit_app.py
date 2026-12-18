@@ -232,12 +232,17 @@ async def test_tc_6908_no_second_question(tmp_path, frozen):
 # =========================================================================== #
 # LLR-5860.6 — no waiting draft: quit as today
 # =========================================================================== #
-@pytest.mark.parametrize("arm", ["none", "kept", "capture-guard-first"])
+@pytest.mark.parametrize("arm", ["none", "kept", "capture-guard-first", "capture-armed"])
 async def test_tc_6909_no_waiting_draft_quits_as_today(tmp_path, frozen, monkeypatch, arm):
     """TC-6909 (LLR-5860.6): no draft (`waiting_drafts()` empty) → `q` exits; only a kept,
     unchanged draft → `q` exits; the capture view holding an unsaved pad while a draft waits
     → the capture view's write runs first, before any question (LLR-4407.46/47).
-    NC run the draft question before the capture view's guard: the write is skipped: RED."""
+    NC run the draft question before the capture view's guard: the write is skipped: RED.
+    R-E4-B8-21 (the P3 tester's finding, E4 integration): the capture pad does not lose a
+    draft — after the pad is written the quit question asks while the draft waits, `exit` not
+    called until `y`; `capture-armed`: the pad's write fails, the first `ctrl+q` warns and arms
+    (as shipped, nothing asked), the second asks before it quits without the pad.
+    NC exit right after the pad's write (or on the armed quit): `exit` called, no question: RED."""
     waiting_drafts = fx.need_app("waiting_drafts")
     from taskboard.app import CaptureView
     app, _built = await _start(tmp_path)
@@ -274,11 +279,27 @@ async def test_tc_6909_no_waiting_draft_quits_as_today(tmp_path, frozen, monkeyp
                 events.append(("push", type(screen).__name__))
                 return real_push(screen, *a, **k)
 
+            if arm == "capture-armed":
+                def flush(self):                      # the pad's write fails (shipped guard)
+                    events.append(("flush", False))
+                    return False
             monkeypatch.setattr(CaptureView, "_flush", flush)
             app.push_screen = push
             await fx.press(pilot, "ctrl+q")
-            assert events and events[0] == ("flush", True), events
-            assert "x" in app.inbox.pad_now(), app.inbox.pad_now()
+            if arm == "capture-armed":
+                assert events == [("flush", False)], events
+                assert fx.quit_questions(app) == [] and exits == []
+                assert app.screen._quit_armed
+                await fx.press(pilot, "ctrl+q")      # armed: quits without the pad's write
+                assert events == [("flush", False), ("push", "ConfirmModal")], events
+            else:
+                assert events and events[0] == ("flush", True), events
+                assert "x" in app.inbox.pad_now(), app.inbox.pad_now()
+                assert events == [("flush", True), ("push", "ConfirmModal")], events
+            # R-E4-B8-21: then the quit question asks while the draft waits; `y` quits
+            _asked(app, exits, ex("quit", "one"))
+            await fx.press(pilot, "y")
+            assert len(exits) == 1, exits
 
 
 # =========================================================================== #

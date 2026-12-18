@@ -744,9 +744,9 @@ def main() -> None:
         "refusals": {
             "missing": "Legal: its file is missing (<boards>/legal.json). Nothing was opened.",
             "unreadable_template": "<name>: its file cannot be read (<path>). Nothing was opened.",
-            "unregistered": "Archivo is no longer one of your boards. Nothing was opened.",
+            "unregistered": "Archivo is no longer a listed board. Nothing was opened.",
             # E3-P0-14: the unlisted board this run was opened on (`--open`), once left
-            "unlisted_template": "<name> is not open and not one of your boards. Nothing was opened.",
+            "unlisted_template": "<name> is not open and not a listed board. Nothing was opened.",
             "gone_roadblock": "No longer on Desarrollo: «El proveedor no entrega la API de pagos»",
             "gone_notice": "No longer on Desarrollo: "
                            + views.clip("Pruebas de carga moved to Integración", 40),

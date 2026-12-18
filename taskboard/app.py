@@ -3441,19 +3441,19 @@ class TaskboardApp(App):
     async def action_quit(self) -> None:
         """`q` / `ctrl+q` (Inc K, SEC-5, LLR-4407.46/47): with the capture view
         holding an unsaved pad, write first; a failed write warns and arms, and
-        a second quit exits without saving."""
+        a second quit exits without saving. Then, while a Plan draft waits, the quit question
+        asks first (batch 2026-12-18-batch-01, HLR-5860, R-E4-B8-21)."""
         view = next((sc for sc in self.screen_stack if isinstance(sc, CaptureView)), None)
+        guarded = False
         if view is not None and view._unsaved():
-            if view._quit_armed:
-                self.exit()
+            # the capture view's guard acts first and as shipped; where it would quit (the pad
+            # written, or armed) a waiting Plan draft is still asked about (R-E4-B8-21)
+            if not view._quit_armed and not view._flush():
+                view._quit_armed = True
+                self.notify("inbox.json could not be saved — quit again exits without saving.",
+                            title="Capture", severity="warning", timeout=15, markup=False)
                 return
-            if view._flush():
-                self.exit()
-                return
-            view._quit_armed = True
-            self.notify("inbox.json could not be saved — quit again exits without saving.",
-                        title="Capture", severity="warning", timeout=15, markup=False)
-            return
+            guarded = True
         if any(getattr(sc, "is_quit_question", False) for sc in self.screen_stack):
             return                      # one question at a time (LLR-5860.5)
         names = self.waiting_drafts()
@@ -3463,12 +3463,14 @@ class TaskboardApp(App):
 
             def answered(yes) -> None:
                 if yes:
-                    self._retry_pending_once()
+                    if not guarded:
+                        self._retry_pending_once()
                     self.exit()
 
             self.push_screen(ask, answered)
             return
-        self._retry_pending_once()
+        if not guarded:
+            self._retry_pending_once()
         self.exit()
 
     def waiting_drafts(self) -> list[str]:
@@ -3810,10 +3812,10 @@ class TaskboardApp(App):
             entry = next((e for e in self.registry.active() if Path(e.path) == where), None)
             if entry is None:
                 if self._unlisted_path is not None and Path(self._unlisted_path) == where:
-                    refuse(f"{name} is not open and not one of your boards. "
+                    refuse(f"{name} is not open and not a listed board. "
                            "Nothing was opened.")
                 else:
-                    refuse(f"{name} is no longer one of your boards. Nothing was opened.")
+                    refuse(f"{name} is no longer a listed board. Nothing was opened.")
                 return
             self.switch_board(entry.id)
             if self.board_id != entry.id:

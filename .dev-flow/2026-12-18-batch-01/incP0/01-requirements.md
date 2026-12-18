@@ -140,8 +140,8 @@ or superseded below, each with a ruling in `e1-notes.md`.
 - *Label* of a row: `«<text>»` for a roadblock row or an entry target; otherwise the notice's
   text cut to 40 cells with `views.clip`.
 - *Exact texts* (title `Notices`, severity `warning`, markup off, for the new ones):
-  `<name> is no longer one of your boards. Nothing was opened.`, `<name> is not open and not
-  one of your boards. Nothing was opened.` (E3-P0-14), `No longer on <board>:
+  `<name> is no longer a listed board. Nothing was opened.`, `<name> is not open and not
+  a listed board. Nothing was opened.` (E3-P0-14), `No longer on <board>:
   <label>`, `<label> is not drawn in the gantt`; the shipped switch refusals (title `Boards`)
   `<name>: its file is missing (<path>). Nothing was opened.` and `<name>: its file cannot be
   read (<path>). Nothing was opened.` (`examples.json` `jump.refusals`).
@@ -829,16 +829,16 @@ or superseded below, each with a ruling in `e1-notes.md`.
     a board in a mode-000 folder → `jump.refusals.unreadable_template`; no file created; 3/3.
   - *NC:* open it through `Board.load` → `legal.json` is created: RED. (TC-6670)
 - **LLR-5813.2 — Unwanted.** If the target's board is not registered and is not the open board,
-  then the system shall refuse the jump with `<name> is no longer one of your boards. Nothing
-  was opened.`, or with `<name> is not open and not one of your boards. Nothing was opened.`
+  then the system shall refuse the jump with `<name> is no longer a listed board. Nothing
+  was opened.`, or with `<name> is not open and not a listed board. Nothing was opened.`
   when it is the unlisted board this run was opened on (`--open`), and change nothing else.
   (E3-P0-14)
   - Threshold: `jump.refusals.unregistered` after removing `Archivo` from the registry; an
     `--open` board left through `B` → `jump.refusals.unlisted_template` with its label; the
     target's path is matched to the registry by `Path` equality (on windows-latest a path that
     differs only in letter case names the same entry); 3/3.
-  - *NC:* look the board up by name → a renamed board is opened: RED; say "no longer one of your
-    boards" for the `--open` board → untrue, RED; compare path strings → on Windows `C:\Boards\x.json`
+  - *NC:* look the board up by name → a renamed board is opened: RED; say "no longer a listed
+  board" for the `--open` board → untrue, RED; compare path strings → on Windows `C:\Boards\x.json`
     and `c:\boards\X.json` miss: RED. (TC-6671)
 - **LLR-5813.3 — Unwanted.** If the target's project, entry, stage or task is no longer on its
   board, then the system shall say `No longer on <board>: <label>` and leave the selection

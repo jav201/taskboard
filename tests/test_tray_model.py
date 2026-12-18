@@ -177,6 +177,9 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
             if isinstance(title, ast.Constant) and title.value == ex("jump", "refusals",
                                                                      "title"):
                 continue                                  # the tray's own refusals
+            if isinstance(title, ast.Name) and title.id == "PLAN_TITLE":
+                continue        # incP2/incP3's own `Plan` notices: new sites, not shipped ones
+                                # (E4-P23-8, the P2/P3 integration; LLR-5801.1 counts shipped)
             n += 1
         shipped[f] = n
     assert target_kw == census["passing_target"]

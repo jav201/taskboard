@@ -267,11 +267,11 @@ async def test_tc_6805_rows_in_order_each_exactly_the_width(tmp_path, monkeypatc
         assert ex("ruler_label") in rows[2]
         month, day_row = shipped_ruler(axis(size))
         assert text_of(cells[3], g.gantt_at, g.gantt_at + g.gantt) == day_row
-        assert g.label_of(cells[4]).startswith(f"▾ {PROJECT}")
+        assert g.label_of(cells[4]).startswith(f" ▾ {PROJECT}")  # E4-P23-1: the margin of the approved A (v_plan_a.py)
         f = field(app)
         assert (f.region.y, f.region.height) == (5, g.lay["field_rows_9_lines"])
         assert len(foot_rows(app)) == g.lay["foot_rows_9_lines"]
-        assert rows[foot_rows(app)[0]].startswith("▸ ")
+        assert rows[foot_rows(app)[0]].startswith(" ▸ ")  # E4-P23-1: the margin of the approved A (v_plan_a.py)
         assert rows[-1].strip() == ex("key_line", size)
         sl = plan_screen(app).query_one("#statusline")
         assert sl.region.y == g.H - 2
@@ -434,7 +434,10 @@ async def test_tc_6810_the_bottom_rows_and_the_clock(tmp_path, monkeypatch, arm)
             await settle(pilot)
             assert clock.now.strftime("%H:%M:%S") in lines(app)[-3]
             screen = plan_screen(app)
-            own = [t for t in screen._timers if getattr(t, "_repeat", 0) != 0]
+            # E4-P23-2: Textual 8.2.8 gives every Screen its own `screen_update` interval
+            # (`Screen._update_timer`); it is the toolkit's, not an interval the Plan runs
+            own = [t for t in screen._timers if getattr(t, "_repeat", 0) != 0
+                   and t.name != "screen_update"]
             for rib in screen.query("#ribbon"):
                 own += [t for t in rib._timers if getattr(t, "_repeat", 0) != 0]
             assert own == [], own
@@ -483,8 +486,8 @@ async def test_tc_6811_every_own_glyph_is_one_cell(tmp_path, monkeypatch, scenar
         own = {ch for ch in painted
                if ord(ch) > 127 and ch not in stored
                and not unicodedata.category(ch).startswith(("L", "N"))}
-        # FINDING (reported): the key line's `↵` (and the copy's `—`) are the Plan's own but
-        # not in `glyphs`; they are held to the same one-cell rule below
+        # the key line's `↵` and the copy's `—` are in `glyphs` (R-E4-B8-15, the tester's
+        # finding 2); every own glyph is held to the one-cell rule below
         assert own <= set(glyphs) | copy_chars, sorted(own - set(glyphs) - copy_chars)
         for ch in own:
             assert cell_len(ch) == 1 and unicodedata.east_asian_width(ch) in ("N", "Na", "A"), ch
@@ -669,7 +672,7 @@ async def test_tc_6817_project_row(tmp_path, monkeypatch, arm):
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await _open(pilot, app, TEXT if arm == "typed" else None)
         row = grid(app)[field(app).region.y - 1]
-        assert g.label_of(row).startswith(f"▾ {PROJECT}")
+        assert g.label_of(row).startswith(f" ▾ {PROJECT}")  # E4-P23-1: the margin of the approved A (v_plan_a.py)
         gantt = text_of(g.gantt_of(row))
         if arm == "typed":
             assert g.chip_of(row).strip() == pr["chip"]
@@ -918,7 +921,7 @@ async def test_tc_6823_readback_by_line_kind(tmp_path, monkeypatch, arm):
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await _open(pilot, app, text, cursor, tid=tid)
         first = lines(app)[foot_rows(app)[0]].rstrip()
-        full = "▸ " + want
+        full = " ▸ " + want  # E4-P23-1: the margin of the approved A (v_plan_a.py)
         if cell_len(full) <= 196:
             assert first == full, (first, full)
         else:
@@ -1153,7 +1156,7 @@ async def test_tc_6828_unreadable_boards(tmp_path, monkeypatch, arm):
         path = root / "boards" / f"locked{k}" / "board.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         if arm == "fifo":
-            os.mkfifo(path)
+            pass        # made after the start (E4-P23-4): the home's start-up peek is B8-3
         else:
             write_board(path, [{"id": f"x{k}", "name": f"Cerrado {k}", "colour": "sky",
                                 "stages": [{"id": "z", "name": "Diseño", "start": "2026-11-02",
@@ -1162,13 +1165,19 @@ async def test_tc_6828_unreadable_boards(tmp_path, monkeypatch, arm):
         more.append((f"locked{k}", f"Bloqueado {k}", "sky", path))
         bad.append(path)
     built = build(root, more=more)
-    spy = FileSpy(monkeypatch, [root], blocked=tuple(bad) if arm == "fifo" else ())
+    spy = FileSpy(monkeypatch, [root])     # the FIFO is blocked once made (E4-P23-4)
     if arm != "fifo":
         _blocked_reader(monkeypatch, bad)
     app = make_app(built)
     s = scn("typed")
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await boot(pilot, app)
+        if arm == "fifo":
+            # E4-P23-4 (R-E4-B8-17): `BoardsHome._load` → `peek_board` opens a FIFO registered
+            # at start-up (pre-existing, backlog B8-3); the FIFO is made once the home is left,
+            # so this arm checks the Plan's own path, which never opens it
+            os.mkfifo(bad[0])
+            spy.blocked = {bad[0].resolve()}
         await select(pilot, app, SAP_CARD)
         spy.clear()
         t0 = wall()
@@ -1330,12 +1339,12 @@ async def test_tc_6831_foot_order_and_overflow(tmp_path, monkeypatch, size):
             assert not any("more rows" in r for r in foot)
         else:
             n = composed - (len(foot) - 1)
-            want = fill(ex("copy", "overflow"), N=n)
+            want = "  " + fill(ex("copy", "overflow"), N=n)  # E4-P23-1: the margin of the approved A (v_plan_a.py)
             last = foot[-1].rstrip()
             if cell_len(want) <= g.W:
                 assert last == want, (last, want)
             else:
-                assert last.startswith(f"… {n} more rows") and last.endswith("…"), last
+                assert last.startswith(f"  … {n} more rows") and last.endswith("…"), last
 
 
 @pytest.mark.parametrize("arm", ["196x62", "194x29", "cues-read-as-written"])
@@ -1701,7 +1710,7 @@ async def test_tc_6842_text_is_painted_literally(tmp_path, monkeypatch, arm):
         if arm == "markup":
             for k, name in enumerate(steps, 1):
                 await cursor_to(pilot, app, k)
-                assert lines(app)[foot_rows(app)[0]].startswith(f"▸ {name} · "), name
+                assert lines(app)[foot_rows(app)[0]].startswith(f" ▸ {name} · "), name  # E4-P23-1: the margin of the approved A (v_plan_a.py)
             foot = _foot(app)
             where = _section(foot, ex("copy", "rule_where"))
             assert [r.strip()[:len(n)] for r, n in zip(where, steps)] == steps, where
@@ -1738,7 +1747,7 @@ async def test_tc_6843_dates_at_the_calendar_ends(tmp_path, monkeypatch, arm, wo
         assert isinstance(app.screen, PlanView)
         rows = lines(app)
         assert scn("typed")["header_left"] in rows[0]
-        assert rows[foot_rows(app)[0]].startswith("▸ ")
+        assert rows[foot_rows(app)[0]].startswith(" ▸ ")  # E4-P23-1: the margin of the approved A (v_plan_a.py)
         assert status_text(app) == ""
         assert app.return_code is None
 
@@ -1908,7 +1917,7 @@ async def test_tc_6864_accent_only_on_focus_roles(tmp_path, monkeypatch, arm):
                 continue
             if ch == views.RULE and col == tc:
                 continue
-            if y == foot0 and ch == "▸" and x == 0:
+            if y == foot0 and ch == "▸" and x == 1:  # E4-P23-1: the margin of the approved A (v_plan_a.py)
                 continue
             bad.append((y, x, ch))
         assert bad == [], bad
@@ -1982,7 +1991,8 @@ async def test_tc_6865_each_mark_in_its_tone(tmp_path, monkeypatch, arm):
         else:
             tone_at(vy, rows[vy].index("▲"), "verdict_short")
         w0 = s["where"][0]
-        wy = foot[index_of([rows[k] for k in foot], _rule(s["rule_where"])) + 1]
+        # E4-P23-3: the rule's words are `copy.rule_where`; only `scenarios.typed` repeats them
+        wy = foot[index_of([rows[k] for k in foot], _rule(ex("copy", "rule_where"))) + 1]
         tone_at(wy, rows[wy].index(w0["source"]), "source")
         cy = bar_row(app, s["cursor_line"])
         for x in range(g.chip_at, g.chip_at + g.chip):
@@ -2148,7 +2158,7 @@ async def test_at_5843_the_words(tmp_path, monkeypatch):
             rows = lines(app)
             assert s["header_left"] in rows[0]
             assert rows[0].rstrip().endswith(s["header_right"]), name
-            assert rows[foot_rows(app)[0]].rstrip() == "▸ " + s["readback"], name
+            assert rows[foot_rows(app)[0]].rstrip() == " ▸ " + s["readback"], name  # E4-P23-1: the margin of the approved A (v_plan_a.py)
             foot = _foot(app)
             i = index_of(foot, _rule(s["plan_rule"]))
             assert [foot[i + 1].strip(), foot[i + 2].strip()] == s["verdict"], name
@@ -2177,17 +2187,19 @@ async def test_at_5844_the_foot(tmp_path, monkeypatch):
     blocked = []
     if hasattr(os, "mkfifo"):
         fifo = root / "boards" / "fifo" / "board.json"
-        fifo.parent.mkdir(parents=True)
-        os.mkfifo(fifo)
+        fifo.parent.mkdir(parents=True)        # the FIFO itself is made after the start
         more.append(("fifo", "Tubería", "sky", fifo))
         blocked.append(fifo)
     built = build(root, more=more)
-    spy = FileSpy(monkeypatch, [root], blocked=tuple(blocked))
+    spy = FileSpy(monkeypatch, [root])     # the FIFO is blocked once made (E4-P23-4)
     _blocked_reader(monkeypatch, [locked])
     app = make_app(built)
     s = scn("typed")
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await boot(pilot, app)
+        for f in blocked:
+            os.mkfifo(f)        # E4-P23-4 (R-E4-B8-17): after the home's start-up peek (B8-3)
+        spy.blocked = {f.resolve() for f in blocked}
         await select(pilot, app, SAP_CARD)
         spy.clear()
         await press(pilot, "p")
@@ -2277,7 +2289,7 @@ async def test_at_5846_hostile_text(tmp_path, monkeypatch):
         assert field(app).text == ex("paste", "mixed", "clean")
         for name in ("[LINK=http://e]x", ":smile: [b]y[/b]", "日本語 🚀 Diseño"):
             await replace_text(pilot, app, name)
-            assert lines(app)[foot_rows(app)[0]].startswith(f"▸ {name} · ")
+            assert lines(app)[foot_rows(app)[0]].startswith(f" ▸ {name} · ")  # E4-P23-1: the margin of the approved A (v_plan_a.py)
             assert all(len(r) == 196 for r in grid(app))
         for word in ("by 9999-12-30", "by 0001-01-02"):
             await replace_text(pilot, app, f"Diseño 3\n{word}")

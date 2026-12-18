@@ -387,9 +387,10 @@
   ]
  },
  "provenance": {
-  "engine": "P1's mirror: incP1/examples/compute_examples.py executed up to its examples (taskboard/plan.py absent)",
+  "engine": "taskboard.plan (P1)",
   "p1_script": "incP1/examples/compute_examples.py",
-  "taskboard_file": "/home/javierg/github/taskboard-wt/b8/taskboard/__init__.py",
+  "taskboard_file": "/home/javierg/github/taskboard-wt/p23-integ/taskboard/__init__.py",
+  "base": "ecfb236 (read-only git show: the seat, the help and the hint sites before this increment; R-E4-B8-14)",
   "home": "a throwaway mkdtemp folder",
   "today": "2026-12-18"
  },
@@ -2409,7 +2410,7 @@
  "copy": {
   "title": "◆ PLAN · <project> · <N> task(s), no stages",
   "legend_left": "STEPS · one per line",
-  "legend_full": "┣━┫ typed size  ┣╍┫ ~ from your finished stages  ┄ waits for a solo slot  ▼ deadline",
+  "legend_full": "┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot  ▼ deadline",
   "legend_short": "┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
   "hint": "← type the project's stages, one per line — no dates, no sizes needed",
   "task_chip": "task",
@@ -2430,15 +2431,15 @@
   "cues": [
    [
     "Diseño",
-    "a stage; with no size it takes one from your finished stages (~)"
+    "a stage; with no size it takes one from finished stages (~)"
    ],
    [
     "Desarrollo 3w",
     "a size: 3 or 3d working days, 2w weeks"
    ],
    [
-    "Fase 2 ~",
-    "a name that ends in a number: ~ takes the size from your history"
+    "Phase 2 ~",
+    "a name that ends in a number: ~ takes the size from history"
    ],
    [
     "  - Mockups",
@@ -2479,8 +2480,8 @@
    "alongside": false,
    "problem": null
   },
-  "Fase 2 ~": {
-   "name": "Fase 2",
+  "Phase 2 ~": {
+   "name": "Phase 2",
    "size": null,
    "solo": false,
    "alongside": false,
@@ -2600,7 +2601,8 @@
    "@ People directory",
    "% Milestone classes",
    "I Templates",
-   "S Standup"
+   "S Standup",
+   "y Notices"
   ],
   "after_p2": [
    "o URL",
@@ -2616,20 +2618,21 @@
    "@ People directory",
    "% Milestone classes",
    "I Templates",
-   "S Standup"
+   "S Standup",
+   "y Notices"
   ],
   "rows": {
    "36": {
-    "shipped": 8,
-    "after_p2": 8
+    "shipped": 9,
+    "after_p2": 9
    },
    "40": {
     "shipped": 7,
     "after_p2": 7
    },
    "56": {
-    "shipped": 4,
-    "after_p2": 4
+    "shipped": 5,
+    "after_p2": 5
    },
    "60": {
     "shipped": 4,
@@ -2640,8 +2643,8 @@
     "after_p2": 3
    },
    "96": {
-    "shipped": 2,
-    "after_p2": 2
+    "shipped": 3,
+    "after_p2": 3
    },
    "116": {
     "shipped": 2,
@@ -2652,14 +2655,14 @@
     "after_p2": 2
    },
    "192": {
-    "shipped": 1,
+    "shipped": 2,
     "after_p2": 1
    }
   },
   "after_p2_76": [
    "Global  o URL  i Images  p Plan  P Projects  f Phases  c Clocks  R Present",
    "        A All boards  N Added list  n Capture  @ People directory",
-   "        % Milestone classes  I Templates  S Standup"
+   "        % Milestone classes  I Templates  S Standup  y Notices"
   ]
  },
  "glyphs": {
@@ -2810,6 +2813,16 @@
   },
   "│": {
    "codepoint": "U+2502",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "↵": {
+   "codepoint": "U+21B5",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "—": {
+   "codepoint": "U+2014",
    "cell_len": 1,
    "east_asian_width": "A"
   }
@@ -3225,7 +3238,7 @@
    "project": "<the project's name>"
   },
   "example": [
-   "/tmp/incP2-home-kq9ync6o/desarrollo/board.json",
+   "/tmp/incP2-home-fc5cqyom/desarrollo/board.json",
    "p-globex"
   ]
  },

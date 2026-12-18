@@ -121,3 +121,21 @@
 - **R-E4-B8-24, one clock (P3 tester).** The Plan reads the day as `date.today()` through its
   module's `date` name, the same seam the tests freeze. The integrator checks that `plan_view.py`
   does.
+
+## P2+P3 integration (`evidence/e4-integ-p2p3.md`)
+
+- **R-E4-B8-25, the second-person law (F-1, conductor).** P0's two jump refusals broke
+  `test_prism_laws` and now read `<name> is no longer a listed board. Nothing was opened.` and
+  `<name> is not open and not a listed board. Nothing was opened.` "Listed" is the home's own word
+  (`· not listed`). The change is made in the product, the requirement (LLR-5813.2), the examples
+  (the two strings taken from the script's output; the base-state fields kept) and the test
+  docstring. The law guard is not touched.
+- **The integrator's own rulings are accepted:**
+  - E4-P23-1, the variant-A margins;
+  - the toolkit timer excluded from the clock test;
+  - TC-6865 reads `copy.rule_where`;
+  - the FIFO arms come after the start-up home;
+  - the notify census is 195;
+  - "your" is dropped from P2's legend and cues.
+  - The examples keep their base-state asserts by reading ecfb236 through read-only `git show`.
+    This replaces R-E4-B8-14's "drop": the requirement's before/after check stays meaningful.

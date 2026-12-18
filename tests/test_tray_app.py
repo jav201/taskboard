@@ -400,8 +400,10 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
     # re-baselined (R-E4-B8-6, integrator): the real counts on the built tree — app.py 154
     # less the start-notice call R-E1-P0-1 deletes, plus the override's `super().notify`
     # forward and the one `Notices` refusal site: 155; modals.py 37; total 192 (the shipped
-    # 153 + 37 call sites keep their calls, TC-6601)
-    real = {"app.py": census["per_file"]["app.py"] - 1 + 2,
+    # 153 + 37 call sites keep their calls, TC-6601); re-baselined again (E4-P23-8, R-E4-B8-6's
+    # rule, the P2/P3 integration): incP2/incP3 add 3 `Plan`-titled warnings in app.py
+    # (`action_plan`'s refusal, `keep_plan`'s two), each `markup=False`: 158; total 195
+    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3,
             "modals.py": census["per_file"]["modals.py"]}
     assert (total, per_file, target_kw) == (sum(real.values()), real,
                                             census["passing_target"])
@@ -3352,7 +3354,7 @@ async def test_TC_6671_LLR_5813_2_windows_path_case(tmp_path, frozen):
     """TC-6671 (LLR-5813.2, E3-P0-14; partial: windows-latest): Desarrollo's registry path
     re-cased after the `11:15` outcome was recorded; from Comercial, `↵` on that outcome
     finds Desarrollo by `Path` equality and selects Pruebas de carga. NC: compare path
-    strings → "no longer one of your boards": RED."""
+    strings → "no longer a listed board": RED."""
     app, built = fixture_app(tmp_path)
     async with app.run_test(size=_A3_SIDE, notifications=True) as pilot:
         await _a3_ready(app, pilot, frozen)

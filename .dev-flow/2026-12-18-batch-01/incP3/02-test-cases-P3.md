@@ -97,7 +97,8 @@ absence, so its real RED control is its mutant (the requirement's *NC*), run by 
 | LLR-5860.5/1 | `q`, `ctrl+q`, `Q` under the question | Q::test_tc_6908_no_second_question | full |
 | LLR-5860.6/1 | no draft | Q::test_tc_6909_no_waiting_draft_quits_as_today[none] | full |
 | LLR-5860.6/2 | `waiting.kept_unchanged` | Q::test_tc_6909_no_waiting_draft_quits_as_today[kept] | full |
-| LLR-5860.6/3 | the capture view's unsaved pad | Q::test_tc_6909_no_waiting_draft_quits_as_today[capture-guard-first] | full |
+| LLR-5860.6/3 | the capture view's unsaved pad, then the question (R-E4-B8-21) | Q::test_tc_6909_no_waiting_draft_quits_as_today[capture-guard-first] | full |
+| LLR-5860.6/4 | the pad's write fails: warn and arm, then the question (R-E4-B8-21, E4) | Q::test_tc_6909_no_waiting_draft_quits_as_today[capture-armed] | full |
 | LLR-5860.7/1 | `P2:scenarios.deadline.text` | K::test_tc_6910_the_kept_text_stays_the_draft[kept] | full |
 | LLR-5860.7/2 | `u`, `4`, `p` | K::test_tc_6910_the_kept_text_stays_the_draft[after-undo-p-reopens] | full |
 | LLR-5860.8/1 | `waiting.kept_then_undone` | Q::test_tc_6911_the_undo_makes_the_text_wait[entry] | full |
@@ -123,6 +124,6 @@ absence, so its real RED control is its mutant (the requirement's *NC*), run by 
   TC-6900..6911) names one test. LLR-5849.3 is withdrawn and has no row; its TC-6855 is
   LLR-5849.1's arm.
 - E3-P2-19.1: HLR-1603's visibility (LLR-5851.2/3) is a pilot on the painted modal, not layer
-  0; E3-P2-19.2: the 110×24 arm is the one where the line grows (`help_global.grows`).
+  0; E3-P2-19.2: the 118×30 arm is the one where the line grows (`help_global.grows`; 110×24 before P0's `y` row, R-E4-B8-23).
 - Negative controls: the *NC* of each LLR in `01-requirements.md`, run by E4 as a mutant on the
   implementation (one per TC).

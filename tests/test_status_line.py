@@ -92,6 +92,9 @@ def _empty_board(tmp_path, name: str = "board.json") -> Board:
 _P0 = json.loads(
     (fx._REPO / ".dev-flow" / "2026-12-18-batch-01" / "incP0" / "examples"
      / "examples.json").read_text(encoding="utf-8"))
+_P2, _P3 = (json.loads((fx._REPO / ".dev-flow" / "2026-12-18-batch-01" / inc / "examples"
+                        / "examples.json").read_text(encoding="utf-8"))
+            for inc in ("incP2", "incP3"))
 
 
 def _p0_room(key: str) -> int:
@@ -1389,8 +1392,16 @@ async def test_TC_6214_LLR_5679_1_no_key_changes_and_bindings(frozen, tmp_path):
              "priority": False}
     want = list(ex("bindings"))
     want.insert(next(i for i, b in enumerate(want) if b["action"] == "standup") + 1, y_row)
+    # re-baselined (E4-P23-6, the cause of R-E4-B8-22): incP2's `p` row is the Plan
+    # (`seat.p`, LLR-5840.6) and incP3's `Q` New project row (`seat.Q`, LLR-5851.2) follows it;
+    # the snapshot is otherwise unchanged (LLR-5679.1 is scoped to incS3's tree, E3-P0-6)
+    seat = [{"keys": r["keys"], "action": r["action"], "label": r["label"], "priority": False}
+            for r in (_P2["seat"]["p"], _P3["seat"]["Q"])]
+    at = next(i for i, b in enumerate(want) if b["keys"] == "p")
+    assert want[at]["action"] == _P2["seat"]["shipped_p"]["action"]
+    want[at:at + 1] = seat
     assert got == want
-    assert len(got) == len(ex("bindings")) + 1
+    assert len(got) == len(ex("bindings")) + 2
     board = _empty_board(tmp_path)
     app = fx.outcome_app(board)
     async with app.run_test(size=(118, 30), notifications=True) as pilot:

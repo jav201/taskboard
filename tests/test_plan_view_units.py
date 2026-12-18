@@ -239,8 +239,9 @@ def test_tc_6839_each_key_reaches_the_app(key, form):
 # =========================================================================== #
 def _help_entries() -> tuple[list[str], list[str]]:
     """The `?` help's pinned entries on the tree's seat, and the ones a later increment added
-    (rows absent from the examples' shipped list that are not P2's `p Plan`: P0's `y Notices`
-    on this tree — the examples were computed before P0 merged; a seam, reported)."""
+    (rows absent from the examples' shipped list that are not P2's `p Plan`: P3's `Q New proj`
+    on the integrated tree. R-E4-B8-14: the examples are re-run there and read the seat before
+    P2 from P2's base, which holds P0's `y Notices`, so `y` is no longer among them)."""
     entries = [f"{k.show} {k.label}" for k in keymap.global_keys("kanban")]
     shipped = ex("help_global", "shipped")
     added = [e for e in entries if e not in shipped and e != "p Plan"]
@@ -252,8 +253,8 @@ def test_tc_6867_the_seat_p_row_and_the_help(arm):
     """TC-6867 (LLR-5840.6): `keymap.KEYMAP` holds `seat.p` (palette-only, action `plan`) and no
     other row on `p`, and no row binds `add_project` to `p`; the help's pinned line at width 76
     equals `help_global.after_p2_76` and its row count at each width of `help_global.rows`
-    equals `after_p2` — both read on the tree's seat less the rows a later increment added (P0's
-    `y Notices`; see `_help_entries`). NC: `p` kept on `add_project` beside the Plan."""
+    equals `after_p2` — both read on the tree's seat less the rows a later increment added (P3's
+    `Q New proj`; see `_help_entries`). NC: `p` kept on `add_project` beside the Plan."""
     from taskboard.modals import global_lines
     if arm == "seat":
         rows = [k for k in keymap.KEYMAP if "p" in k.keys.split(",")]

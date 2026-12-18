@@ -655,13 +655,12 @@ def law_hits() -> list[str]:
 
 
 def help_entries() -> list[str]:
-    """The help's pinned entries: `help_global.after_p3`, with the seat rows merged since E3
-    (P0's `y` row, `incP0 keys.new_row`, right after `S`) in their seat place. The E3 examples
-    were computed before P0's merge, so they hold no `y Notices` entry."""
+    """The help's pinned entries: `help_global.after_p3`. R-E4-B8-14/23 (E4 integration): the
+    examples are re-run on the integrated tree, their base (P2/P3's) holding P0, so they hold
+    P0's `y` row (`incP0 keys.new_row`) in its seat place, right after `S`: checked here, no
+    longer merged in (merging it again would pin it twice)."""
     row = EX0["keys"]["new_row"]
-    out = []
-    for entry in ex("help_global", "after_p3"):
-        out.append(entry)
-        if entry.startswith("S "):
-            out.append(f"{row['show']} {row['label']}")
+    out = list(ex("help_global", "after_p3"))
+    at = next(i for i, e in enumerate(out) if e.startswith("S "))
+    assert out[at + 1] == f"{row['show']} {row['label']}", out
     return out

@@ -1861,8 +1861,8 @@
   "refusals": {
    "missing": "Legal: its file is missing (<boards>/legal.json). Nothing was opened.",
    "unreadable_template": "<name>: its file cannot be read (<path>). Nothing was opened.",
-   "unregistered": "Archivo is no longer one of your boards. Nothing was opened.",
-   "unlisted_template": "<name> is not open and not one of your boards. Nothing was opened.",
+   "unregistered": "Archivo is no longer a listed board. Nothing was opened.",
+   "unlisted_template": "<name> is not open and not a listed board. Nothing was opened.",
    "gone_roadblock": "No longer on Desarrollo: «El proveedor no entrega la API de pagos»",
    "gone_notice": "No longer on Desarrollo: Pruebas de carga moved to Integración",
    "gone_notice_long": "No longer on Desarrollo: Pruebas de carga moved to Integración ·…",

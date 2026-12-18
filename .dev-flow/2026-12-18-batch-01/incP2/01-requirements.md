@@ -597,11 +597,12 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     (TC-6831)
 - **LLR-5844.7 — State.** While the text has no stage line and no problem line, the system
   shall draw `copy.hint` on the first field row's bar area and, as the foot, only the rule `──
-  HOW TO WRITE IT ──…` and the rows of `copy.cues` (7, the `Fase 2 ~` row among them:
-  R-OWN-8-1, item (k)).
+  HOW TO WRITE IT ──…` and the rows of `copy.cues` (7, the `Phase 2 ~` row among them:
+  R-OWN-8-1, item (k); the cue is English, R-E4-B8-13, amended at E4 — the owner's
+  `Fase 2 ~` reads the same way).
   - Threshold: the empty text at 196×62 and 194×29 (shots `empty-*`) → the hint on row 6, the
     foot equal to the HOW TO WRITE IT rule and `copy.cues`; each cue's typed form, read by P1,
-    reads as its words say (`cue_readings`: `Fase 2 ~` is the stage `Fase 2` with no typed
+    reads as its words say (`cue_readings`: `Phase 2 ~` is the stage `Phase 2` with no typed
     size); 3/3.
   - *NC:* draw the PLAN rule with `0 stages`: the empty foot holds `PLAN`: RED. (TC-6832)
 - **LLR-5844.8 — Ubiquitous.** The system shall build the index from one `(registry id, name,
@@ -885,8 +886,9 @@ LLR-5708.2 moved to P3 with the key (`incP3/01-requirements.md`).
 
 Checked and left unchanged: LLR-4203.16 (the unshadowing stays 0–6; the Plan drops
 `alt+7`…`alt+9` instead of extending it in `modals.py`, outside this increment's files),
-HLR-1603 (the help's pinned line stays visible — with `p Plan` alone its rows do not change,
-`help_global.rows`; the growth at 96 cells comes with P3's `Q`), HLR-201/HLR-202 (applied by
+HLR-1603 (the help's pinned line stays visible — with `p Plan` alone its rows do not change
+but at 192 cells, 2 → 1, `help_global.rows`; the growth at 103 cells comes with P3's `Q`;
+re-run on the merged seat with P0's `y` row, R-E4-B8-14), HLR-201/HLR-202 (applied by
 LLR-5852.1/.2 and the key line's shipped style), HLR-401 (applied by LLR-5846.3), LLR-5729.4
 (the axis clamp, applied by LLR-5846.4), LLR-2202.2 (a non-regular path is unreadable, applied
 by LLR-5844.3). No canon requirement is superseded.

@@ -50,7 +50,9 @@ NOTICE_TITLE = "Plan"
 
 # --- the copy (every fixed text; exact, `incP2/examples/examples.json` `copy`) ----------------
 LEGEND_LEFT = "STEPS · one per line"
-LEGEND_FULL = ("┣━┫ typed size  ┣╍┫ ~ from your finished stages  ┄ waits for a solo slot"
+# E4-P23-5: no second person (test_prism_laws' register law; R-E4-B8-13's rule: a law guard
+# gets no exemption, the copy changes)
+LEGEND_FULL = ("┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot"
                "  ▼ deadline")
 LEGEND_SHORT = "┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼"
 HINT = "← type the project's stages, one per line — no dates, no sizes needed"
@@ -63,9 +65,10 @@ PREVIEW_FAILED = "plan preview failed: "
 OVERFLOW = "… {n} more rows: a taller window shows every source; the cursor line's is above"
 UNREADABLE_ONE = "1 board could not be read: its finished stages are not counted"
 UNREADABLE_MANY = "{n} boards could not be read: their finished stages are not counted"
-CUES = (("Diseño", "a stage; with no size it takes one from your finished stages (~)"),
+CUES = (("Diseño", "a stage; with no size it takes one from finished stages (~)"),
         ("Desarrollo 3w", "a size: 3 or 3d working days, 2w weeks"),
-        ("Fase 2 ~", "a name that ends in a number: ~ takes the size from your history"),
+        # R-E4-B8-13: the cue is English (`test_english`), the owner's `Fase 2 ~` reads the same
+        ("Phase 2 ~", "a name that ends in a number: ~ takes the size from history"),
         ("  - Mockups", "a task inside the stage above"),
         ("! QA", "solo: never overlaps another solo stage, here or in another project"),
         ("| Integración", "runs alongside the stage above"),
@@ -320,7 +323,7 @@ def legend_text(width: int, hue: str = "dim") -> Text:
     def key(full: bool) -> Text:
         if full:
             return _piece(("┣━┫", HEX[hue]), (" typed size  ", HEX["dim"]),
-                          ("┣╍┫", HEX[hue]), (" ~ from your finished stages  ", HEX["dim"]),
+                          ("┣╍┫", HEX[hue]), (" ~ from finished stages  ", HEX["dim"]),
                           ("┄", HEX["soon"]), (" waits for a solo slot  ", HEX["dim"]),
                           ("▼", _st("bright", True)), (" deadline", HEX["dim"]))
         return _piece(("┣━┫", HEX[hue]), (" typed  ", HEX["dim"]), ("┣╍┫", HEX[hue]),
