@@ -455,7 +455,14 @@ async def boot(pilot) -> None:
 
 def select(app, *, stage_sel=None, task=None, project=None) -> None:
     """incG3's one selection seam `stage_sel` (set directly until incG3 lands, R-E3-3),
-    the selected task and the focused project."""
+    the selected task and the focused project.
+
+    incG3 has landed (E4 integration of incG3+G4): `stage_sel` lives only while the stage
+    mode holds (LLR-5721.6 keeps it `None` elsewhere) and is healed to the drawn rows
+    (LLR-5729.1), so a stage selection is set with the gantt showing — the action the `3`
+    key runs — never in another view, where the next repaint clears it."""
+    if stage_sel is not None and app.view_mode != "gantt":
+        app.action_view("gantt")
     app.stage_sel = sel(stage_sel)
     app.selected_task_id = task
     app.focused_project_id = project

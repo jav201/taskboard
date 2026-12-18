@@ -1611,8 +1611,9 @@ async def test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged(frozen, tmp_path)
     assert any(k.action == "focus_exit" and k.keys == "escape" for k in KEYMAP)
     assert any(k.action == "details" and k.keys == "enter" for k in KEYMAP)
     # merged batch 5/6 seat: base 64 + 6 new keys; incG2 (batch 2026-12-17-batch-03)
-    # adds `E` Entry (LLR-5713.1): 71, computed from the merged KEYMAP
-    assert len(KEYMAP) == 71
+    # adds `E` Entry (LLR-5713.1): 71; incG3 (same batch) adds `<` Stage− and `>`
+    # Stage+ (LLR-5729.2, R-E4-3): 73, computed from the merged KEYMAP
+    assert len(KEYMAP) == 73
     assert not [k for k in KEYMAP if "ctrl+i" in k.keys or "ctrl+m" in k.keys
                 or "ctrl+[" in k.keys or "left_square_brace" in k.keys]
     for view, by_width in ex("key_bar", "views").items():

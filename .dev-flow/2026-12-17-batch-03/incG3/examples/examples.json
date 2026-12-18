@@ -414,7 +414,8 @@
     "frame_rows": 37,
     "total_rows": 38,
     "height": 59,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 196
    },
    "194x29": {
     "chosen": 1,
@@ -431,7 +432,8 @@
     "frame_rows": 25,
     "total_rows": 26,
     "height": 26,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 194
    },
    "118x30": {
     "chosen": 1,
@@ -448,7 +450,8 @@
     "frame_rows": 26,
     "total_rows": 27,
     "height": 27,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 118
    },
    "80x24": {
     "chosen": 3,
@@ -467,7 +470,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    },
    "selected_stage_s3_80x24": {
     "chosen": 3,
@@ -486,7 +490,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    }
   },
   "board": {
@@ -504,7 +509,8 @@
     "frame_rows": 43,
     "total_rows": 44,
     "height": 59,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 196
    },
    "194x29": {
     "chosen": 2,
@@ -522,7 +528,8 @@
     "frame_rows": 25,
     "total_rows": 26,
     "height": 26,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 194
    },
    "118x30": {
     "chosen": 2,
@@ -540,7 +547,8 @@
     "frame_rows": 25,
     "total_rows": 26,
     "height": 27,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 118
    },
    "80x24": {
     "chosen": 3,
@@ -559,7 +567,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    },
    "selected_stage_s3_80x24": {
     "chosen": 3,
@@ -578,7 +587,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    }
   },
   "lens_acme": {
@@ -596,7 +606,8 @@
     "frame_rows": 42,
     "total_rows": 43,
     "height": 59,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 196
    },
    "194x29": {
     "chosen": 3,
@@ -615,7 +626,8 @@
     "frame_rows": 24,
     "total_rows": 25,
     "height": 26,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 194
    },
    "118x30": {
     "chosen": 3,
@@ -634,7 +646,8 @@
     "frame_rows": 24,
     "total_rows": 25,
     "height": 27,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 118
    },
    "80x24": {
     "chosen": 4,
@@ -654,7 +667,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    },
    "selected_stage_s3_80x24": {
     "chosen": 4,
@@ -674,7 +688,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    }
   },
   "all": {
@@ -692,7 +707,8 @@
     "frame_rows": 51,
     "total_rows": 52,
     "height": 59,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 196
    },
    "194x29": {
     "chosen": 4,
@@ -712,7 +728,8 @@
     "frame_rows": 25,
     "total_rows": 26,
     "height": 26,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 194
    },
    "118x30": {
     "chosen": 4,
@@ -732,7 +749,8 @@
     "frame_rows": 26,
     "total_rows": 27,
     "height": 27,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 118
    },
    "80x24": {
     "chosen": 4,
@@ -752,7 +770,8 @@
     "frame_rows": 24,
     "total_rows": 25,
     "height": 21,
-    "scrolls": true
+    "scrolls": true,
+    "content_w": 79
    },
    "selected_stage_s3_80x24": {
     "chosen": 4,
@@ -772,25 +791,27 @@
     "frame_rows": 24,
     "total_rows": 25,
     "height": 21,
-    "scrolls": true
+    "scrolls": true,
+    "content_w": 79
    }
   },
   "retro": {
    "196x62": {
     "chosen": 0,
-    "room": 29,
+    "room": 23,
     "fixed": 8,
-    "low": 22,
+    "low": 28,
     "log_rows": 3,
     "rows_by_fold": {
      "0": 11
     },
     "rows": 11,
-    "spare": 18,
-    "frame_rows": 42,
-    "total_rows": 43,
+    "spare": 12,
+    "frame_rows": 48,
+    "total_rows": 49,
     "height": 59,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 196
    },
    "194x29": {
     "chosen": 1,
@@ -807,7 +828,8 @@
     "frame_rows": 21,
     "total_rows": 22,
     "height": 26,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 194
    },
    "118x30": {
     "chosen": 0,
@@ -823,7 +845,8 @@
     "frame_rows": 26,
     "total_rows": 27,
     "height": 27,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 118
    },
    "80x24": {
     "chosen": 1,
@@ -840,7 +863,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    },
    "selected_stage_s3_80x24": {
     "chosen": 1,
@@ -857,7 +881,8 @@
     "frame_rows": 20,
     "total_rows": 21,
     "height": 21,
-    "scrolls": false
+    "scrolls": false,
+    "content_w": 80
    }
   }
  },
@@ -1087,14 +1112,14 @@
     "  ▲ Mesa de ayuda 2▸           ·┆······┆······┆······┆······┣━━╎━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫··┆  Jan 29"
    ],
    "80x24": [
-    "▌▾ Portal Acme ▲1 ✓2 ────────────────●─────────────◆·┆··┆···┆··┆···┆··┆·· Jan 15",
-    "  ▲ Integración 3▸   ┆···┆··┆···┣━━━━╎━━┫·┆···┆··┆···┆··┆···┆··┆···┆··┆·· Dec 23",
-    "  ○ Lanzamiento 3▸   ┆···┆··┆···┆··┆·╎·┆··┣━━━━━━━━┫·┆··┆···┆··┆···┆··┆·· Jan 15",
-    "▌▾ App móvil         ┆···┆··┆────────╎─●───────────────◆┆···┆··┆···┆··┆·· Jan 22",
-    "  ● MVP 2▸           ┆···┆··┆┣━━━━━━━╎━┫··┆···┆··┆···┆··┆···┆··┆···┆··┆·· Dec 22",
-    "  ○ Publicación 2▸   ┆···┆··┆···┆··┆·╎·┆··┆···┣━━━━━━━━┫┆···┆··┆···┆··┆·· Jan 22",
-    "▌▾ Soporte Ac… ▲1 ✓1 ┆···┆··┆────────╎────────●───────────◆·┆··┆···┆··┆·· Jan 29",
-    "  ▲ Mesa de ayuda 2▸ ┆···┆··┆···┆··┣━╎━━━━━━━━━━━━━━━━━━━━┫·┆··┆···┆··┆·· Jan 29"
+    "▌▾ Portal Acme ▲1 ✓2 ────────────────●─────────────◆·┆··┆···┆··┆···┆··┆· Jan 15",
+    "  ▲ Integración 3▸   ┆···┆··┆···┣━━━━╎━━┫·┆···┆··┆···┆··┆···┆··┆···┆··┆· Dec 23",
+    "  ○ Lanzamiento 3▸   ┆···┆··┆···┆··┆·╎·┆··┣━━━━━━━━┫·┆··┆···┆··┆···┆··┆· Jan 15",
+    "▌▾ App móvil         ┆···┆··┆────────╎─●───────────────◆┆···┆··┆···┆··┆· Jan 22",
+    "  ● MVP 2▸           ┆···┆··┆┣━━━━━━━╎━┫··┆···┆··┆···┆··┆···┆··┆···┆··┆· Dec 22",
+    "  ○ Publicación 2▸   ┆···┆··┆···┆··┆·╎·┆··┆···┣━━━━━━━━┫┆···┆··┆···┆··┆· Jan 22",
+    "▌▾ Soporte Ac… ▲1 ✓1 ┆···┆··┆────────╎────────●───────────◆·┆··┆···┆··┆· Jan 29",
+    "  ▲ Mesa de ayuda 2▸ ┆···┆··┆···┆··┣━╎━━━━━━━━━━━━━━━━━━━━┫·┆··┆···┆··┆· Jan 29"
    ]
   },
   "retro": {
@@ -1296,14 +1321,14 @@
     ]
    },
    "80x24": {
-    "rule": "── LOG · the entries on the same days ──────────────────────────────────────────",
+    "rule": "── LOG · the entries on the same days ─────────────────────────────────────────",
     "rows": [
-     "▌ Portal Acme        ●···●··┆△•─✓·●┆+╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆··      7",
-     "    ▲ El proveedor…  ┆···┆··┆···┆▲━•◇╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆··     2d",
-     "    ▲ Ambiente de …  ┆···┆··┆···┆··┆▲◇·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆··   open",
-     "▌ App móvil          ┆···┆··┆·●─•✓·┆●╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆··      3",
-     "▌ Soporte Acme       ┆···┆··┆●··┆··┆●╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆··      3",
-     "    ▲ Falta acceso…  ┆···┆··┆···┆·▲◇┄╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆··     3d"
+     "▌ Portal Acme        ●···●··┆△•─✓·●┆+╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·      7",
+     "    ▲ El proveedor…  ┆···┆··┆···┆▲━•◇╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·     2d",
+     "    ▲ Ambiente de …  ┆···┆··┆···┆··┆▲◇·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·   open",
+     "▌ App móvil          ┆···┆··┆·●─•✓·┆●╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·      3",
+     "▌ Soporte Acme       ┆···┆··┆●··┆··┆●╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·      3",
+     "    ▲ Falta acceso…  ┆···┆··┆···┆·▲◇┄╎·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·     3d"
     ]
    }
   },
@@ -1387,7 +1412,7 @@
     "owner_w": 8
    },
    "80x24": {
-    "rule": "── OPEN ROADBLOCKS 2 · 1 without follow-up  owner · open since · next follow-up · last note ──",
+    "rule": "── OPEN ROADBLOCKS 2 · 1 without follow-up ─────────────────────────────────────",
     "rows": [
      " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d",
      " ▲ Ambiente de QA caído    @luis     since Tue Dec 15 · 2d   next Fri Dec 18"
@@ -1445,7 +1470,7 @@
     "owner_w": 8
    },
    "80x24": {
-    "rule": "── OPEN ROADBLOCKS 2 · 1 without follow-up  owner · open since · next follow-up · last note ──",
+    "rule": "── OPEN ROADBLOCKS 2 · 1 without follow-up ─────────────────────────────────────",
     "rows": [
      " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d",
      " ▲ Ambiente de QA caído    @luis     since Tue Dec 15 · 2d   next Fri Dec 18"
@@ -1509,7 +1534,7 @@
     "owner_w": 8
    },
    "80x24": {
-    "rule": "── OPEN ROADBLOCKS 3 · 2 without follow-up  owner · open since · next follow-up · last note ──",
+    "rule": "── OPEN ROADBLOCKS 3 · 2 without follow-up ─────────────────────────────────────",
     "rows": [
      " ▲ Falta acceso VPN a la…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d",
      " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d",
@@ -1575,11 +1600,11 @@
     "owner_w": 8
    },
    "80x24": {
-    "rule": "── OPEN ROADBLOCKS 3 · 2 without follow-up  owner · open since · next follow-up · last note ──",
+    "rule": "── OPEN ROADBLOCKS 3 · 2 without follow-up ────────────────────────────────────",
     "rows": [
-     " ▲ Falta acceso VPN a la…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d",
-     " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d",
-     " ▲ Ambiente de QA caído    @luis     since Tue Dec 15 · 2d   next Fri Dec 18"
+     " ▲ Falta acceso VPN a l…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d",
+     " ▲ El proveedor no entr…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d",
+     " ▲ Ambiente de QA caído   @luis     since Tue Dec 15 · 2d   next Fri Dec 18"
     ],
     "order": [
      "o-e2",
@@ -1637,51 +1662,39 @@
     ]
    },
    "194x29": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
      "   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>",
      "   Thu Dec 10  • María escribió al proveedor; promete el viernes",
      "   Mon Dec 14  • Sin respuesta; escalado a Jorge López",
      "   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days",
      "               + Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "118x30": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ────────────────────────────────────",
      "   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>",
      "   Thu Dec 10  • María escribió al proveedor; promete el viernes",
      "   Mon Dec 14  • Sin respuesta; escalado a Jorge López",
      "   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days",
      "               + Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "80x24": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme",
      "   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>",
      "   Thu Dec 10  • María escribió al proveedor; promete el viernes",
      "   Mon Dec 14  • Sin respuesta; escalado a Jorge López",
      "   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days",
      "               + Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ─────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    }
   },
@@ -1703,51 +1716,39 @@
     ]
    },
    "194x29": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
      "   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>",
      "   Thu Dec 10  • María escribió al proveedor; promete el viernes",
      "   Mon Dec 14  • Sin respuesta; escalado a Jorge López",
      "   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days",
      "               + Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "118x30": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ────────────────────────────────────",
      "   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>",
      "   Thu Dec 10  • María escribió al proveedor; promete el viernes",
      "   Mon Dec 14  • Sin respuesta; escalado a Jorge López",
      "   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days",
      "               + Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "80x24": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme",
      "   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>",
      "   Thu Dec 10  • María escribió al proveedor; promete el viernes",
      "   Mon Dec 14  • Sin respuesta; escalado a Jorge López",
      "   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days",
      "               + Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ─────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    }
   },
@@ -1767,45 +1768,33 @@
     ]
    },
    "194x29": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
      "   Fri Dec 11  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
      "   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days",
      "               + Laura Méndez · Product owner · Acme · laura.mendez@acme.com"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "118x30": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme ───────────────────────────────────────",
      "   Fri Dec 11  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
      "   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days",
      "               + Laura Méndez · Product owner · Acme · laura.mendez@acme.com"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "80x24": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme ─",
      "   Fri Dec 11  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
      "   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days",
      "               + Laura Méndez · Product owner · Acme · laura.mendez@acme.com"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ─────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    }
   },
@@ -1825,45 +1814,33 @@
     ]
    },
    "194x29": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
      "   Fri Dec 11  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
      "   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days",
      "               + Laura Méndez · Product owner · Acme · laura.mendez@acme.com"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "118x30": {
-    "sel_none": [
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
      "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme ───────────────────────────────────────",
      "   Fri Dec 11  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
      "   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days",
      "               + Laura Méndez · Product owner · Acme · laura.mendez@acme.com"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ───────────────────────────────────────────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    },
    "80x24": {
-    "sel_none": [
-     "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme ─",
+    "sel_none": [],
+    "sel_e6": [],
+    "suppressed": [
+     "── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte Acme",
      "   Fri Dec 11  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
      "   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days",
      "               + Laura Méndez · Product owner · Acme · laura.mendez@acme.com"
-    ],
-    "sel_e6": [
-     "── THREAD · «Ambiente de QA caído» · Integración · Portal Acme ─────────────────",
-     "   Tue Dec 15  ▲ opened · owner Luis Pérez <luis.perez@estudio.mx>",
-     "   Wed Dec 16  • Luis reinstala el servidor de QA",
-     "   Fri Dec 18  ◇ next follow-up"
     ]
    }
   }
@@ -4562,14 +4539,7 @@
    "frame_height": 57,
    "log_rows": 5,
    "roadblock_rows": 2,
-   "first_selectable_row": [
-    6,
-    [
-     "stage",
-     "p-portal",
-     "s1"
-    ]
-   ],
+   "first_selectable_row": 6,
    "hits": 1,
    "total": 14
   },
@@ -4588,14 +4558,7 @@
    "frame_height": 57,
    "log_rows": 4,
    "roadblock_rows": 2,
-   "first_selectable_row": [
-    6,
-    [
-     "stage",
-     "p-portal",
-     "s1"
-    ]
-   ],
+   "first_selectable_row": 6,
    "hits": 1,
    "total": 14
   },
@@ -4703,7 +4666,8 @@
   "196": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry",
   "194": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry",
   "118": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no …",
-  "80": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock…"
+  "80": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock…",
+  "79": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadbloc…"
  },
  "legend_raw": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry",
  "ownerless": {

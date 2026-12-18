@@ -1,9 +1,11 @@
 """incG2 — the entry log on `E`, layer 0 (batch 2026-12-17-batch-03 · US-5702).
 
 HLR-5711..HLR-5717 · LLR-5711.1-.4, LLR-5712.1-.3, LLR-5713.1, LLR-5713.5, LLR-5714.1-.4,
-LLR-5715.1-.3, LLR-5716.1-.4, LLR-5717.1-.5, LLR-5717.7 · TC-6341..TC-6348, TC-6352,
-TC-6354..TC-6368, TC-6378, TC-6379 (their pure parts; the pilot parts are in
-`tests/test_entries_app.py`).
+LLR-5715.1-.3, LLR-5716.1-.4, LLR-5717.1-.5, LLR-5717.7, LLR-5719.2 · TC-6341..TC-6348,
+TC-6352, TC-6354..TC-6368, TC-6373, TC-6378, TC-6379 (their pure parts; the pilot parts are
+in `tests/test_entries_app.py`). A selection the stage gantt never draws (a note, a resolved
+roadblock, an unknown stage) is a premise of this layer only (conductor ruling at the
+incG3+G4 integration).
 
 Why it matters: nothing that happens on a project may be lost, and nothing the owner did
 not mean may be written. The one reader must hand back exactly what the board file holds,
@@ -33,7 +35,7 @@ from entries_fixture import (ECHO_IN, EX, FX, GHOST_IN, KEYS, MSG, NAMED, PLAN_I
                              echo, entries_mod, entry_dict, ex, frozen, full_board, ghost_board,
                              iso, load, main_board, need, no_clipboard, plan_get, plan_matches,
                              read_entries, records, sel, single_board, write_board,
-                             project_rec)
+                             project_rec, OUTCOME_IN)
 from taskboard.models import Project
 
 # every echo reads the project calendar, whose holidays are read for `date.today()`'s year
@@ -647,6 +649,23 @@ def test_tc_6368_the_exact_echoes(tmp_path):
         assert got.text == ex("echo", key), key
     owner = ex("people", "maria")
     assert owner["email"] not in ex("echo", "roadblock_owner_mail")
+
+
+def test_tc_6373_the_note_outcome_on_the_selected_note_e5(tmp_path):
+    """TC-6373 (LLR-5719.2, layer-0 half of the note case): `n: diseño entregado a
+    desarrollo` with the note `e5` selected plans a note on `e5`'s stage `s2`, and its
+    exact outcome is `outcomes.note`. The stage gantt draws no row for a note (incG3,
+    LLR-5729.1), so this premise lives here; the pilot commits the line from the `s2`
+    stage row (conductor ruling at the incG3+G4 integration).
+    NC: the selected entry's stage ignored → the outcome names another stage."""
+    board = load(main_board(tmp_path / "board.json"))
+    line, selection = OUTCOME_IN["note"]
+    assert sel(selection)[0] == "entry"
+    got = echo(board, selection, line)
+    assert got.ok, got.text
+    plan_matches(got.plan, ex("plans", "note_s2"))
+    outcome = need("taskboard.strip", "entry_outcome")
+    assert outcome(board, got.plan) == ex("outcomes", "note")
 
 
 def test_tc_6378_a_full_log_refuses_the_line(tmp_path):

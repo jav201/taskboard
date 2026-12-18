@@ -30,6 +30,15 @@ A finding that shaped the pilot cases: the app's `_select_first` puts the select
 visible task whenever one exists, so "no selection" is reachable only on a board with no task;
 every pilot case that needs no selection runs on such a board (`tasks=[]`).
 
+E4 integration of incG3+incG4 (conductor ruling on the integrator's proposal, E4 hand-back
+`incG3/evidence/e4-integration.md` item 9): with incG3 landed, `stage_sel` lives only in the stage
+gantt and is healed to the rows it draws (a stage, a task, an OPEN roadblock; LLR-5729.1), so a
+selected note (`e5`), a resolved roadblock (`e3`) or an unknown stage (`nope`) cannot reach `E`.
+Those premises stay at layer 0 only (L: pure calls of `entry_target`/`echo_entry`/`entry_outcome`
+with that selection); each pilot case re-expresses them on a row the gantt draws, with the same
+target, selected with the keys (`3`, then `down`/`up`): `e3`/`e5` on their stage row `s2`, and the
+unknown stage on the `t-ghost` task row, whose stage `s9` is an unknown stage id too.
+
 ## Cases
 
 | case | example id | test | full / partial |
@@ -90,6 +99,7 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5713.2/2 | `placeholder` — `E` on the kanban | A::test_tc_6349_E_opens_one_docked_entry_strip | full |
 | LLR-5713.2/3 | `E` again, `E` over the due strip and the add strip → one strip | A::test_tc_6349_E_opens_one_docked_entry_strip | full |
 | LLR-5713.2/4 | `E` over the home, a modal, the capture view, the Added list → no strip | A::test_tc_6349_E_opens_no_strip_over_another_screen | full |
+| LLR-5713.2/5 | `action_entry_strip()` called twice → ONE strip (the one-strip guard with no key check in front: R-E4-1 F-1, HLR-5713's NC) | A::test_tc_6349_a_second_entry_strip_action_mounts_no_second_strip | full |
 | LLR-5713.3/1 | `echo.state_only_cue` | A::test_tc_6350_echo_and_hint_rows_at_196 | full |
 | LLR-5713.3/2 | `echo.partial_cue` | A::test_tc_6350_echo_and_hint_rows_at_196 | full |
 | LLR-5713.3/3 | `echo.empty_no_target` (two-project board) | A::test_tc_6350_hint_and_no_target_at_118_and_80 | full |
@@ -169,8 +179,8 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5716.2/4 | `echo.resolve_with_stake` | L::test_tc_6362_r_resolves_the_selected_roadblock | full |
 | LLR-5716.2/5 | after commit on `e6`: open list only `e4`, `s3` still blocked | A::test_tc_6362_resolving_e6_leaves_s3_blocked_by_e4 | full |
 | LLR-5716.3/1 | `echo.resolve_no_roadblock` (stage `s3`) | L::test_tc_6363_r_without_a_selected_open_roadblock_is_refused; A::test_tc_6363_r_without_a_selected_open_roadblock_writes_nothing[resolve_no_roadblock] | full |
-| LLR-5716.3/2 | `echo.resolve_no_roadblock_e3` | L::test_tc_6363_...; A::test_tc_6363_...[resolve_no_roadblock_e3] | full |
-| LLR-5716.3/3 | `echo.resolve_no_roadblock_e5` | L::test_tc_6363_...; A::test_tc_6363_...[resolve_no_roadblock_e5] | full |
+| LLR-5716.3/2 | `echo.resolve_no_roadblock_e3` — premise (`e3` selected) at layer 0; the pilot on `e3`'s stage row `s2` (E4 ruling) | L::test_tc_6363_...; A::test_tc_6363_...[resolve_no_roadblock_e3] | full |
+| LLR-5716.3/3 | `echo.resolve_no_roadblock_e5` — premise (`e5` selected) at layer 0; the pilot on `e5`'s stage row `s2` (E4 ruling) | L::test_tc_6363_...; A::test_tc_6363_...[resolve_no_roadblock_e5] | full |
 | LLR-5716.3/4 | `echo.resolve_no_roadblock_none_single` | L::test_tc_6363_...; A::test_tc_6363_...[resolve_no_roadblock_none_single] | full |
 | LLR-5716.3/5 | `echo.resolve_none_multi` (`messages.no_target`) | L::test_tc_6363_...; A::test_tc_6363_...[resolve_none_multi] | full |
 | LLR-5716.4/1 | `ghost.target_e6` | L::test_tc_6379_a_roadblock_on_a_deleted_stage_can_still_be_followed_and_resolved | full |
@@ -181,14 +191,14 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5716.4/6 | `ghost.note_on_task_entry_refused` | L::test_tc_6379_a_roadblock_on_a_deleted_stage_can_still_be_followed_and_resolved | full |
 | LLR-5717.1/1 | `targets.project` | L::test_tc_6364_the_target_follows_the_selection | full |
 | LLR-5717.1/2 | `targets.stage_s2` | L::test_tc_6364_the_target_follows_the_selection | full |
-| LLR-5717.1/3 | `targets.entry_e5` | L::test_tc_6364_the_target_follows_the_selection; A::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage | full |
+| LLR-5717.1/3 | `targets.entry_e5` — premise at layer 0; the pilot lands from `e5`'s stage row `s2` (E4 ruling) | L::test_tc_6364_the_target_follows_the_selection; A::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage | full |
 | LLR-5717.1/4 | `targets.entry_e4` | L::test_tc_6364_the_target_follows_the_selection | full |
 | LLR-5717.1/5 | `targets.task_t_sso` | L::test_tc_6364_the_target_follows_the_selection | full |
 | LLR-5717.1/6 | `targets.unknown_stage` | L::test_tc_6364_the_target_follows_the_selection | full |
 | LLR-5717.1/7 | `targets.none` | L::test_tc_6364_the_target_follows_the_selection | full |
 | LLR-5717.1/8 | `current_stage` (six days; no stages → none) | L::test_tc_6364_the_target_follows_the_selection | full |
 | LLR-5717.2/1 | `targets.none`, `echo.no_target` | L::test_tc_6365_no_target_refuses_and_writes_nothing; A::test_tc_6365_no_target_writes_nothing[none] | full |
-| LLR-5717.2/2 | `targets.unknown_stage` | L::test_tc_6365_...; A::test_tc_6365_...[unknown_stage] | full |
+| LLR-5717.2/2 | `targets.unknown_stage` — premise (stage `nope`) at layer 0; the pilot on the drawn `t-ghost` task row, its stage `s9` an unknown stage id (E4 ruling) | L::test_tc_6364_...; L::test_tc_6365_...; A::test_tc_6365_...[unknown_stage] | full |
 | LLR-5717.2/3 | `targets.task_no_stage` | L::test_tc_6365_...; A::test_tc_6365_...[task_no_stage] | full |
 | LLR-5717.2/4 | `targets.task_ghost_stage` | L::test_tc_6365_...; A::test_tc_6365_...[task_ghost_stage] | full |
 | LLR-5717.2/5 | `targets.foreign_entry` | L::test_tc_6365_...; A::test_tc_6365_...[foreign_entry] | full |
@@ -214,7 +224,7 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5717.7/1 | `commit_hostile.at_max_echo`, `messages.entries_full` | L::test_tc_6378_a_full_log_refuses_the_line; A::test_tc_6378_a_full_log_refuses_and_writes_nothing | full |
 | LLR-5717.7/2 | bytes, entries, undo stack unchanged; strip open | A::test_tc_6378_a_full_log_refuses_and_writes_nothing | full |
 | LLR-5717.7/3 | one item fewer accepts the line | L::test_tc_6378_a_full_log_refuses_the_line | full |
-| LLR-5717.8/1 | `selection.stage_sel_entry_e5` (the landing through `E`) | A::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage | full |
+| LLR-5717.8/1 | the landing through `E`: `stage_sel` on `e5`'s drawn twin, the `s2` stage row (`selection.stage_sel_stage_s2`, the same target stage as `selection.stage_sel_entry_e5`), wins over the focused `p-portal`; the `e5` premise itself is /2 (E4 ruling) | A::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage | full |
 | LLR-5717.8/2 | `selection.stage_sel_entry_e5` | A::test_tc_6380_the_selection_comes_from_stage_sel_then_task_then_project | partial (`_entry_selection` called directly) |
 | LLR-5717.8/3 | `selection.stage_sel_stage_s2` | A::test_tc_6380_... | partial (direct call) |
 | LLR-5717.8/4 | `selection.stage_sel_task_t_sso` | A::test_tc_6380_... | partial (direct call) |
@@ -226,7 +236,7 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5719.1/3 | a refused line: bytes, undo stack unchanged, no save, strip open | A::test_tc_6372_one_commit_one_save_one_undo_record | full |
 | LLR-5719.2/1 | `outcomes.roadblock_owner`, `outcomes.status_line.roadblock_owner` | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
 | LLR-5719.2/2 | `outcomes.roadblock_no_owner` | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
-| LLR-5719.2/3 | `outcomes.note` | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
+| LLR-5719.2/3 | `outcomes.note` — premise (`e5` selected) at layer 0 through `strip.entry_outcome`; the pilot commits from `e5`'s stage row `s2` (E4 ruling) | L::test_tc_6373_the_note_outcome_on_the_selected_note_e5; A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
 | LLR-5719.2/4 | `outcomes.followup_next` | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
 | LLR-5719.2/5 | `outcomes.followup_no_next` | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
 | LLR-5719.2/6 | `outcomes.resolved` | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |

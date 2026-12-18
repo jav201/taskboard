@@ -355,6 +355,18 @@
    "priority": false
   },
   {
+   "keys": "less_than_sign",
+   "action": "stage_move(-1)",
+   "label": "Stage−",
+   "priority": false
+  },
+  {
+   "keys": "greater_than_sign",
+   "action": "stage_move(1)",
+   "label": "Stage+",
+   "priority": false
+  },
+  {
    "keys": "!",
    "action": "prio_cycle",
    "label": "Prio",

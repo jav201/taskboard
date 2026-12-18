@@ -211,3 +211,62 @@ LLR-5719.5 pop the undo record before saving without re-pushing: KILLED (exit 1)
     2 failed, 51 deselected in 1.71s
 
 counts: KILLED 43, SURVIVED 2 — total 45
+
+== ruled re-run (conductor ruling R-E4-1, Claude subagent)
+2026-12-17 · worktree taskboard-wt/g34-integ (the E4 integration of incG3+incG4, incG1..incG4 merged) · every line above this section is the first pass, untouched.
+driver: incG2/evidence/e4-ruled-rerun.py. It runs mutant_runner.py UNCHANGED with three overrides: REPO = this worktree, OUT = a scratch file (never this transcript), MUTANTS = the ruled subset. The runner has no per-mutant selector, and run whole it would overwrite this file.
+F-1 (HLR-5713): new node tests/test_entries_app.py::test_tc_6349_a_second_entry_strip_action_mounts_no_second_strip calls app.action_entry_strip() twice and asserts ONE strip. The runner's own HLR-5713 mutant, unchanged, is now KILLED by it (below).
+F-2 (LLR-5711.3): the first-pass mutant (list check dropped) is EQUIVALENT. Re-run unchanged it SURVIVES, and the probe below shows why. With the list check dropped, a number/float/bool makes len() raise TypeError, which the reader's catch-all (`except Exception: return ()`) turns into (). A string or an object is iterated as characters/keys, none of them a dict, so every item is skipped -> (). null is stopped by `raw is None`. Every JSON non-list reads () exactly as under the pristine reader, so no test can tell the two apart.
+  The NC of LLR-5711.3 (incG2/01-requirements.md) is rewritten to the observable change: the list check AND the catch-all dropped -> `7` raises TypeError -> TC-6343 RED (KILLED below). The catch-all alone, list check kept, also SURVIVES (4th row, a probe, not an NC): the rewritten NC needs both halves.
+$ S=$(mktemp -d /tmp/incG2-ruled-XXXXXX); HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-03/incG2/evidence/e4-ruled-rerun.py "$S"   # exit 0
+mutant-run: 4 mutants from the planned E1 negative controls (incG2, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG2-ruled-Sb7wMX/tree of /home/javierg/github/taskboard-wt/g34-integ (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG2-ruled-Sb7wMX/tree/taskboard/__init__.py
+baseline tests/test_entries.py: exit 0 target -k tc_6343
+    .                                                                        [100%]
+    1 passed, 52 deselected in 0.53s
+baseline tests/test_entries_app.py: exit 0 target -k tc_6349 or tc_6350 or tc_6351
+    ..........                                                               [100%]
+    10 passed, 44 deselected in 10.64s
+
+HLR-5713 a second strip mounted on a second E (the one-strip guard dropped): KILLED (exit 1) target -k tc_6349 or tc_6350 or tc_6351 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6349_a_second_entry_strip_action_mounts_no_second_strip
+    1 failed, 9 passed, 44 deselected in 10.67s
+
+LLR-5711.3 iterate a non-list as a list (the list check dropped): SURVIVED (exit 0) target -k tc_6343 in tests/test_entries.py [mutated: taskboard/entries.py]
+    .                                                                        [100%]
+    1 passed, 52 deselected in 0.26s
+
+LLR-5711.3 (NC rewritten, R-E4-1 F-2) iterate a non-list as a list with the reader's catch-all dropped: KILLED (exit 1) target -k tc_6343 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6343_an_unreadable_stored_value_reads_as_no_entries
+    1 failed, 52 deselected in 0.25s
+
+probe: catch-all only (list check kept) — not an NC: SURVIVED (exit 0) target -k tc_6343 in tests/test_entries.py [mutated: taskboard/entries.py]
+    .                                                                        [100%]
+    1 passed, 52 deselected in 0.21s
+
+counts: KILLED 2, SURVIVED 2 — total 4
+equivalence probe: entries.project_entries on each JSON non-list stored value
+  pristine reader: exit 0
+    number  7                                                              -> ()
+    float   3.5                                                            -> ()
+    bool    True                                                           -> ()
+    string  'abc'                                                          -> ()
+    object  {'id': 'a', 'kind': 'note', 'at': '2026-12-17', 'text': 'x'}   -> ()
+    null    None                                                           -> ()
+  first-pass mutant (list check dropped): exit 0
+    number  7                                                              -> ()
+    float   3.5                                                            -> ()
+    bool    True                                                           -> ()
+    string  'abc'                                                          -> ()
+    object  {'id': 'a', 'kind': 'note', 'at': '2026-12-17', 'text': 'x'}   -> ()
+    null    None                                                           -> ()
+  rewritten NC (list check and catch-all dropped): exit 0
+    number  7                                                              -> RAISES TypeError: object of type 'int' has no len()
+    float   3.5                                                            -> RAISES TypeError: object of type 'float' has no len()
+    bool    True                                                           -> RAISES TypeError: object of type 'bool' has no len()
+    string  'abc'                                                          -> ()
+    object  {'id': 'a', 'kind': 'note', 'at': '2026-12-17', 'text': 'x'}   -> ()
+    null    None                                                           -> ()
+ruled outcome: both first-pass survivors are resolved. HLR-5713 is KILLED here by the new TC-6349 node. LLR-5711.3's first-pass mutant is EQUIVALENT (ruled), and its rewritten NC is KILLED here. The other 43 first-pass verdicts (KILLED) were not re-run in this section.

@@ -111,6 +111,12 @@ KEYMAP: tuple[Key, ...] = (
     # -- phase / priority -----------------------------------------------------
     Key("[", "[", "phase_move(-1)", "Phase−", group="phase"),
     Key("]", "]", "phase_move(1)", "Phase+", group="phase"),
+    # `<` / `>` — the selected task to the previous / next stage of its project
+    # (batch 2026-12-17-batch-03 incG3, R-E1-2, LLR-5729.2): gantt only; on a
+    # latam layout Shift+`,`/Shift+`.`, delivered as `less_than_sign` /
+    # `greater_than_sign`; the palette `;` is their fallback.
+    Key("less_than_sign", "<", "stage_move(-1)", "Stage−", views=("gantt",), group="task"),
+    Key("greater_than_sign", ">", "stage_move(1)", "Stage+", views=("gantt",), group="task"),
     Key("!", "!", "prio_cycle", "Prio", group="phase"),
     Key("b", "b", "toggle_blocked", "Blocked", group="phase"),
 
@@ -277,6 +283,9 @@ PRESENT_KEYS: tuple[PresentKey, ...] = (
     PresentKey((("space", "hide"),), "␣", "hide the cursor's row", "CURATE"),
     PresentKey((("a", "show_all"),), "a", "show everything hidden", "CURATE"),
     PresentKey((("u", "hidden_picker"),), "u", "list what is hidden", "CURATE"),
+    # `e`/`E` — show / hide the entry log in `R` and its `x` deck (batch
+    # 2026-12-17-batch-03 incG4, LLR-5734.5; landed at integration, R-E4-2)
+    PresentKey((("e", "entries"), ("E", "entries")), "e E", "show / hide the entries", "CURATE"),
     # `K`/`J` beside shift+arrows: letters every terminal passes (the round's item 5 A)
     PresentKey((("shift+up,K", "reorder(-1)"), ("shift+down,J", "reorder(1)")),
                "⇧↑↓ K J", "move a project up / down", "CURATE", "all"),

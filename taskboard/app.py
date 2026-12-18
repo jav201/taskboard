@@ -43,8 +43,9 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      normalise_stages, normalise_tags, project_tags,
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
+                     clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
-                     snapshot, stamp, task_calendar)
+                     snapshot, stamp, task_calendar, task_stage)
 from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
@@ -67,11 +68,12 @@ from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agend
                     clip, filtered_board, focus_tasks, gantt_group_key, group_key,
                     gantt_plan, gantt_lane, nav_model, present_name, present_project_id,
                     present_hidden, present_hidden_rows, present_stop_order, present_tasks_m,
-                    render_present,
+                    render_present, present_entries_data, _entry_flat,
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
-                    milestone_mark, render_marks)
+                    milestone_mark, render_marks, stage_order,
+                    _stage_scope as views_stage_scope)
 
 
 # The app's ONE shared clock. Every animated surface counts in these ticks, so
@@ -246,7 +248,9 @@ class PresentScreen(ModalScreen[None]):
     The keys and the hidden count ride the hint row only — the frame is what
     the room sees. With a board chip (batch 2026-10-20-batch-03)
     the hint row opens with it; `?` lists every key (`PresentKeys`); `K`/`J` reorder
-    beside `shift+↑/↓`."""
+    beside `shift+↑/↓`. `e`/`E` show or hide the entries — the LOG block of every
+    view and the deck's `Entries` — for this presentation only (batch
+    2026-12-17-batch-03)."""
 
     # GENERATED from the presentation's seat (batch 2026-10-20-batch-03): every key
     # priority, so the screen's own `a`/`u`/`1`-`3` beat the app's; the app's
@@ -284,6 +288,7 @@ class PresentScreen(ModalScreen[None]):
         self._all_cur: tuple[str, str] | None = None   # view 3: ("proj" | "task", id)
         self._folded: set[str] = set()                  # view 3, this presentation only
         self._rail = False                              # view 3: the rail has the focus
+        self._entries = True        # `e`/`E`: the entries shown, this presentation only
 
     def compose(self) -> ComposeResult:
         with Vertical(id="present"):
@@ -309,7 +314,8 @@ class PresentScreen(ModalScreen[None]):
     def _render_all(self) -> PresentAll:
         return render_present_all(self._board, self._all_cur, self._today,
                                   self.size.width or 0, self._frame_height(),
-                                  frozenset(self._folded), self._on_rail())
+                                  frozenset(self._folded), self._on_rail(),
+                                  entries=self._entries)
 
     def _frame_text(self, scroll: int | None = None) -> Text:
         """The current view's frame at the panel's size — what is painted."""
@@ -318,7 +324,8 @@ class PresentScreen(ModalScreen[None]):
         return render_present(self._board, self._project_id, self._cursor_id,
                               self._today, self.size.width or 0, self._frame_height(),
                               PRESENT_SCREEN_VIEWS[self._view],
-                              self._scroll if scroll is None else scroll)
+                              self._scroll if scroll is None else scroll,
+                              entries=self._entries)
 
     def _paint(self) -> None:
         if self._all() and not self._narrow():
@@ -388,28 +395,31 @@ class PresentScreen(ModalScreen[None]):
         if self._all() and w >= PRESENT_RAIL_MIN:
             wordings = (
                 ("  ", "⇥ next · ↑↓ move · ←→ rail/timeline · ␣ hide · ⇧↑↓/K J reorder"
-                       " · enter fold · a show all · x export · esc leave"),
-                ("  ", "⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc"),
-                (" ", "⇥ ↑↓ ←→ ␣ K J enter a x esc"),
+                       " · enter fold · a show all · e entries · x export · esc leave"),
+                ("  ", "⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all"
+                       " · e entries · x · esc"),
+                (" ", "⇥ ↑↓ ←→ ␣ K J enter a e x esc"),
                 (" ", "esc"),
             )
         elif self._all():
             wordings = (
                 ("  ", "⇥ next · ←→ ↑↓ move · ␣ hide · ⇧↑↓/K J reorder · enter fold"
-                       " · a show all · x export · esc leave"),
-                ("  ", "⇥ · ←→ ↑↓ · ␣ hide · K J order · enter fold · a all · x · esc"),
-                (" ", "⇥ ←→ ↑↓ ␣ K J enter a x esc"),
+                       " · a show all · e entries · x export · esc leave"),
+                ("  ", "⇥ · ←→ ↑↓ · ␣ hide · K J order · enter fold · a all"
+                       " · e entries · x · esc"),
+                (" ", "⇥ ←→ ↑↓ ␣ K J enter a e x esc"),
                 (" ", "esc"),
             )
         else:
             split = PRESENT_SCREEN_VIEWS[self._view] == "split"
             wordings = (
                 ("  ", ("pgdn notes · " if split else "")
-                 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"),
+                 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave"),
                 ("  ", ("pgdn · " if split else "")
-                 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc"),
-                (" ", ("pgdn · " if split else "") + "⇥ · ←→ · ␣ hide · a all · x export · esc"),
-                (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ x esc"),
+                 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc"),
+                (" ", ("pgdn · " if split else "")
+                 + "⇥ · ←→ · ␣ hide · a all · e entries · x export · esc"),
+                (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ e x esc"),
                 (" ", "esc"),
             )
         help_ = "  ? keys"              # `?` opens every key (batch 2026-10-20-batch-03)
@@ -551,6 +561,17 @@ class PresentScreen(ModalScreen[None]):
         self._board.save()
         rest = ids[:i] + ids[i + 1:]
         self._cursor_id = rest[min(i, len(rest) - 1)] if rest else None
+        self._scroll = 0
+        self._paint()
+
+    def action_entries(self) -> None:
+        """`e` / `E` — show or hide the entries (the LOG block, and the deck `x`
+        writes) in every view of this presentation; the split view's notes back
+        to the top. Presentation state only: no board field, no save
+        (batch 2026-12-17-batch-03, LLR-5734.1-.2)."""
+        if self._narrow():
+            return
+        self._entries = not self._entries
         self._scroll = 0
         self._paint()
 
@@ -708,6 +729,18 @@ class PresentScreen(ModalScreen[None]):
         today = date.today()
         d = report_html.extract(boards, self.app.people.people, self.app.marks.marks,
                                 today, project=key)
+        if self._entries:
+            # the scope's entries under the keys `extract` gives the projects
+            # (`<board key>:<project id>`), read from the same proxy lanes; hidden:
+            # no entry data at all (LLR-5737.1-.3)
+            log = {}
+            for pos, (bid, _name, _colour, proxy) in enumerate(boards):
+                bkey = bid if bid is not None else f"#{pos}"
+                ids = tuple(p.id for p in proxy.projects)
+                for pid, rows in present_entries_data(proxy, ids, today).items():
+                    if rows:
+                        log[f"{bkey}:{pid}"] = rows
+            d["entries"] = log
         folder = Path(self._board.path).parent / "reports"
         path = folder / present_name(project_name, today)
 
@@ -962,6 +995,91 @@ def board_lanes(app) -> tuple[list, list]:
         lanes.append((label[0], label[1], open_board, ""))
         ids.append(None)
     return lanes, ids
+
+
+# --- the follow-up notice at start (batch 2026-12-17-batch-03, incG4) --------
+# Textual 8.2.8's own `Toast` stylesheet: `width: 60`, `max-width: 50%`,
+# `padding: 1 1` — the notice's lines are cut to the content width it leaves.
+TOAST_WIDTH, TOAST_PAD_H = 60, 1
+START_NOTICE_MAX = 8            # roadblock lines before `… +<K> more`
+NOTICE_FOOTER = "3 opens the gantt · # every board shows them all"
+
+
+def read_board_quiet(path) -> tuple[Board | None, str]:
+    """Another active board read for the notice WITHOUT any write (R-E3-4): one
+    `read_text`, the load door's `clean_strings(json.loads(...))`, each stored
+    project object through `Project.from_dict` into an unsaved Board — never
+    `Board.load` (which seeds a missing file) or `peek_board` (which writes a
+    `.corrupt` sidecar). `FileNotFoundError` is `file missing`; any other
+    `OSError`, a decode, type or recursion error, or a value that is not an
+    object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5)."""
+    p = Path(path)
+    try:
+        raw = clean_strings(json.loads(p.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        return None, "file missing"
+    except (OSError, ValueError, TypeError, RecursionError):
+        return None, "file unreadable"
+    if not isinstance(raw, dict):
+        return None, "file unreadable"
+    stored = raw.get("projects")
+    projects = []
+    for d in stored if isinstance(stored, list) else []:
+        if isinstance(d, dict):
+            try:
+                projects.append(Project.from_dict(d))
+            except Exception:           # an unreadable project holds no readable entry
+                pass
+    return Board(projects, [], p), ""
+
+
+def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
+    """The notice's lanes `(name, colour, board | None, state)` in `board_lanes`'
+    order: every active registry board (the open one as the app holds it, every
+    other through `read_board_quiet`), an unlisted `--open` board last. The
+    agenda, the list and the lens keep `board_lanes` (LLR-5733.1)."""
+    lanes = []
+    open_board = app._real_board() if hasattr(app, "_real_board") else app.board
+    for e in app.registry.active():
+        if e.id == app.board_id:
+            board, state = open_board, ""
+        else:
+            board, state = read_board_quiet(e.path)
+        lanes.append((e.name, e.color, board, state))
+    if app.board_id is None:                        # an unlisted board (`--open`)
+        label = open_board.label or ("this board", "pink")
+        lanes.append((label[0], label[1], open_board, ""))
+    return lanes
+
+
+def followup_notice_lines(lanes, today: date, width: int) -> tuple[str, str, int]:
+    """(title, message, count) of the start notice: one line
+    `«<text>» · <@handle | sin responsable> · <N>d · <project>` per roadblock
+    without follow-up in lane, project and stored order (at most 8, then
+    `… +<K> more`), then each missing/unreadable board, then the footer — every
+    line cut to the toast's content width at terminal width `width` with `…`
+    on a glyph boundary. `count` 0: nothing to show (HLR-5732, HLR-5733)."""
+    rows, bad = [], []
+    for name, _colour, board, state in lanes:
+        if state:
+            bad.append(f"{_entry_flat(name)}: {state}")
+            continue
+        for p in (board.projects if board is not None else []):
+            for rb in entries.open_roadblocks(p, today):
+                if rb.silent_days is None:
+                    continue
+                owner = _entry_flat(rb.owner)
+                rows.append(f"«{_entry_flat(rb.entry.text)}» · "
+                            f"{'@' + owner if owner else 'sin responsable'} · "
+                            f"{rb.silent_days}d · {_entry_flat(p.name)}")
+    n = len(rows)
+    shown = rows[:START_NOTICE_MAX]
+    if n > START_NOTICE_MAX:
+        shown.append(f"… +{n - START_NOTICE_MAX} more")
+    cw = max(1, min(TOAST_WIDTH, width // 2) - 2 * TOAST_PAD_H)
+    lines = [clip(line, cw) for line in shown + bad + [NOTICE_FOOTER]]
+    title = f"{n} roadblock{'' if n == 1 else 's'} without follow-up"
+    return title, "\n".join(lines), n
 
 
 def open_on_board(app, bid, task_id: str) -> None:
@@ -2912,6 +3030,12 @@ class TaskboardApp(App):
         self._lens_home_board: Board | None = None
         self._lens_prev_selection: str | None = None
         self._lens_sources: list | None = None
+        # the stage gantt's ONE selection (R-E3-3, incG3): ("stage", project_id,
+        # stage_id), ("task", task_id), ("entry", project_id, entry_id) or None,
+        # in the ids of the board in scope; `_stage_rows` is the last stage
+        # frame's row map (frame line -> key), empty outside the stage mode.
+        self.stage_sel: tuple | None = None
+        self._stage_rows: dict[int, tuple] = {}
         # the report `H` just wrote and when `o` stops opening it: (path, deadline)
         self._report_offer: tuple[Path, float] | None = None
         # the gantt group the selection is in, and the one before it: the
@@ -2929,6 +3053,8 @@ class TaskboardApp(App):
         self._presence = None              # this window's marker of the open board
         self._started_board: str | None = None   # the board key the start has run
                                            # for (batch 2026-10-24-batch-02, LLR-2702.1)
+        self._followup_noticed = False     # the start's follow-up notice was evaluated
+                                           # (incG4, LLR-5731.3): once per app, never saved
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -3181,6 +3307,7 @@ class TaskboardApp(App):
         self.search_query = None
         self.focused_project_id = None
         self.selected_task_id = None
+        self.stage_sel = None            # a new scope: no stage row selected (LLR-5727.7)
         self._select_first()
         self._refresh_keybar()
         self.refresh_view()
@@ -3203,6 +3330,7 @@ class TaskboardApp(App):
         self._label_board()
         self.selected_task_id = prev if (prev is not None
                                          and home.task_by_id(prev) is not None) else None
+        self.stage_sel = None            # the lens ids no longer resolve (LLR-5729.1)
         self._select_first()
         self.refresh_view()
 
@@ -3333,8 +3461,24 @@ class TaskboardApp(App):
         # LAST: the one-time milestone offer covers whatever start opened (the
         # identity picker included) until it is answered (D-615)
         self._offer_milestones()
+        # the follow-up notice: once per application start, never under the home
+        # (batch 2026-12-17-batch-03, LLR-5731.1-.2)
+        if not any(isinstance(sc, BoardsHome) for sc in self.screen_stack):
+            self._notify_followups()
         self._started_board = self._started_key()
         return True
+
+    def _notify_followups(self) -> None:
+        """The roadblocks without follow-up across every active board, said once
+        per application start as a warning toast (markup off, 60 s); nothing
+        when there is none. Reads the other boards without writing (HLR-5731)."""
+        if self._followup_noticed:
+            return
+        self._followup_noticed = True
+        title, message, count = followup_notice_lines(notice_lanes(self), date.today(),
+                                                      self.size.width or 0)
+        if count:
+            self.notify(message, title=title, severity="warning", timeout=60, markup=False)
 
     def _warn_registry(self) -> None:
         missing = self.registry.load_report.get("missing")
@@ -4094,6 +4238,12 @@ class TaskboardApp(App):
         """Selection must be a currently-visible task (data validity). It may
         not be individually navigable in a compact view (e.g. a non-first
         swimlane task) — navigation snaps to nav order on the next key."""
+        if self._stage_scope() is not None:
+            # the stage gantt (LLR-5729.1): its one selection is `stage_sel`,
+            # healed against the drawn rows right after each paint
+            # (`refresh_view`); the task id only mirrors a task row
+            self._mirror_stage_sel()
+            return
         board = self._view_board()
         tasks = board.visible_tasks(self.show_archived)
         if self.view_mode == "focus":
@@ -4186,9 +4336,67 @@ class TaskboardApp(App):
     def selected_task(self) -> Task | None:
         return self.board.task_by_id(self.selected_task_id)
 
+    # ---- the stage gantt (batch 2026-12-17-batch-03, incG3) -----------------
+    def _stage_scope(self):
+        """The stage-mode predicate (E3-G3-5): the scope of the board in scope
+        (the lens board in a lens), unfiltered, when the gantt is shown and it
+        holds a staged project; else None. Reads only."""
+        if self.view_mode != "gantt":
+            return None
+        return views_stage_scope(self.board, self.focused_project_id, self.show_archived,
+                                 date.today())
+
+    def _mirror_stage_sel(self) -> None:
+        """`selected_task_id` is the task of a task row, None on any other row."""
+        sel = self.stage_sel
+        tid = sel[1] if isinstance(sel, tuple) and len(sel) == 2 and sel[0] == "task" else None
+        self.selected_task_id = tid if self.board.task_by_id(tid) is not None else None
+
+    def _stage_sel_reset(self, rows: dict | None = None) -> tuple | None:
+        """`stage_sel` healed against a row map (LLR-5729.1): a drawn key stays;
+        a task -> its stage row when drawn; a stage (or a task whose stage row is
+        hidden) -> the first drawn stage row of its project; anything else ->
+        None. None when the stage mode is false."""
+        if self._stage_scope() is None:
+            return None
+        keys = list((self._stage_rows if rows is None else rows).values())
+        sel = self.stage_sel
+        if sel is None or sel in keys:
+            return sel
+        if not isinstance(sel, tuple) or not sel:
+            return None
+        if sel[0] == "task" and len(sel) == 2:
+            task = self.board.task_by_id(sel[1])
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+            if project is None:
+                return None
+            cand = ("stage", project.id, task_stage(project, task))
+            if cand in keys:
+                return cand
+            sel = cand
+        if sel[0] == "stage" and len(sel) == 3:
+            return next((k for k in keys if k[0] == "stage" and k[1] == sel[1]), None)
+        return None
+
     def action_cursor(self, delta: int) -> None:
         """Up/Down: move WITHIN the current column (no jump off the ends), or
-        move the setup cursor up/down within the active section."""
+        move the setup cursor up/down within the active section. In the stage
+        gantt: one drawn row of the row map, clamped (LLR-5729.1)."""
+        if self._stage_scope() is not None:
+            keys = [self._stage_rows[i] for i in sorted(self._stage_rows)]
+            if not keys:
+                return
+            if self.stage_sel in keys:
+                i = keys.index(self.stage_sel)
+                j = max(0, min(len(keys) - 1, i + delta))
+                if j == i:
+                    return
+            else:
+                j = 0
+            self.stage_sel = keys[j]
+            self._mirror_stage_sel()
+            self.refresh_view()
+            return
         if self.view_mode == "setup" and self._setup_state is not None:
             section, row, max_rows = self._setup_cursor_item()
             new_row = max(0, min(max_rows - 1, row + delta))
@@ -4296,6 +4504,69 @@ class TaskboardApp(App):
                 # only done work leaves the nav: the task was counted
                 self.say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)
             self._say_ready(waiting, task)
+
+    def action_stage_move(self, delta: int) -> None:
+        """`<` / `>` — move the selected task to the previous / next stage of its
+        project, in the stages' start order (R-E1-2, LLR-5729.5-.8): from no
+        stage `>` enters the first stage and `<` refuses; the ends refuse; a
+        lens row of another board refuses as batch 5 does. An accepted move
+        writes the `Task.stage` field, pushes one undo entry (restored by the
+        plain-entry path of `action_undo`), saves atomically — rolled back with
+        a warning when the save fails (R-E5-1) — and reports on the status line.
+        Gantt only; no selected task is a no-op."""
+        if self.view_mode != "gantt":
+            return
+        task = self.selected_task
+        if task is None:
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title="Stage", severity="warning", markup=False)
+        if self._stage_scope() is None:
+            refuse("This task's project has no stages.")
+            return
+        if self._foreign_refusal():
+            return
+        project = self.board.project_by_id(task.project_id)
+        order = list(stage_order(project)) if project is not None else []
+        if not order:
+            refuse("This task's project has no stages.")
+            return
+        ids = [s.id for s in order]
+        current = task_stage(project, task)
+        if current is None:
+            if delta < 0:
+                refuse("This task is in no stage: < has no previous stage.")
+                return
+            j = 0
+        else:
+            j = ids.index(current) + delta
+            if j < 0:
+                refuse("This task is already in the first stage.")
+                return
+            if j >= len(ids):
+                refuse("This task is already in the last stage.")
+                return
+        target = order[j]
+        before = task.stage
+        entry = {"task_id": task.id, "fields": {"stage": before}}
+        task.stage = target.id
+        self._undo_stack.append(entry)
+        try:
+            self.board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            task.stage = before
+            if self._undo_stack and self._undo_stack[-1] is entry:
+                self._undo_stack.pop()
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="Stage",
+                        severity="warning", markup=False)
+            return
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
+        self._outcome(f"{task.title} moved to {target.name}", undo=True, title="Stage")
 
     def _say_ready(self, waiting_before: set[str], task: Task) -> None:
         """When `task` has just reached the last phase, say once which waiting
@@ -5367,34 +5638,61 @@ class TaskboardApp(App):
 
     def refresh_view(self) -> None:
         self._validate_focus()
+        # the stage gantt (incG3, E3-G3-5): its selection lives only while the
+        # stage mode holds; outside it `stage_sel` is None and the row map empty
+        stage = self._stage_scope() is not None
+        if not stage:
+            self.stage_sel = None
+        elif isinstance(self.stage_sel, list):
+            self.stage_sel = tuple(self.stage_sel)
         self._select_first()
         self._track_gantt_group()
         boards = self.query("#board")
         if not boards:
+            self._stage_rows = {}
             return
         board_widget = boards.first(BoardView)
         w = board_widget.size.width or 0
         vps = self.query("#viewport")
         h = vps.first().size.height if vps else (board_widget.size.height or 0)
-        self._line_map: dict[str, int] = {}
-        content = render_view(self.view_mode, self.board, self.show_archived,
-                              self.selected_task_id, width=w, height=h,
-                              line_map=self._line_map,
-                              presentation=self.kanban_presentation, tick=_RENDER_TICK,
-                              kanban_sort=self.kanban_sort,
-                              kanban_group=self.kanban_group,
-                              kanban_collapsed=self.kanban_collapsed,
-                              kanban_focus=self.focused_project_id,
-                              gantt_focus=self.focused_project_id,
-                              gantt_previous=self._gantt_previous,
-                              lanes_presentation=self.lanes_presentation,
-                              focus_presentation=self.focus_presentation,
-                              search_query=self.search_query,
-                              team_state=self.team_state,
-                              team_filter=self.team_filter,
-                              setup_state=self._setup_state)
+        for _pass in range(3):
+            # ONE `#board` update fed by `render_view` (E3-G3-11); a stage
+            # selection the fresh row map no longer draws is healed and painted
+            # again before the update (E3-G3-14), at most twice
+            self._line_map: dict[str, int] = {}
+            stage_rows: dict[int, tuple] = {}
+            content = render_view(self.view_mode, self.board, self.show_archived,
+                                  self.selected_task_id, width=w, height=h,
+                                  line_map=self._line_map,
+                                  presentation=self.kanban_presentation, tick=_RENDER_TICK,
+                                  kanban_sort=self.kanban_sort,
+                                  kanban_group=self.kanban_group,
+                                  kanban_collapsed=self.kanban_collapsed,
+                                  kanban_focus=self.focused_project_id,
+                                  gantt_focus=self.focused_project_id,
+                                  gantt_previous=self._gantt_previous,
+                                  lanes_presentation=self.lanes_presentation,
+                                  focus_presentation=self.focus_presentation,
+                                  search_query=self.search_query,
+                                  team_state=self.team_state,
+                                  team_filter=self.team_filter,
+                                  setup_state=self._setup_state,
+                                  stage_sel=self.stage_sel, stage_rows=stage_rows)
+            self._stage_rows = stage_rows
+            if not stage:
+                break
+            healed = self._stage_sel_reset(stage_rows)
+            if healed == self.stage_sel:
+                break
+            self.stage_sel = healed
+            self._mirror_stage_sel()
         board_widget.update(content)
-        self._scroll_selected_into_view()
+        if stage:
+            at = next((i for i, key in self._stage_rows.items() if key == self.stage_sel), None)
+            if at is not None:
+                self._scroll_selected_into_view(at)
+        else:
+            self._scroll_selected_into_view()
         self._heal_selection_after_repaint()
         self._last_render_date = date.today()
         if getattr(self, "_when_strip", None) is not None:
@@ -5433,8 +5731,9 @@ class TaskboardApp(App):
                 self._gantt_previous = self._gantt_group
             self._gantt_group = group
 
-    def _scroll_selected_into_view(self) -> None:
-        idx = getattr(self, "_line_map", {}).get(self.selected_task_id)
+    def _scroll_selected_into_view(self, idx: int | None = None) -> None:
+        if idx is None:     # the stage gantt passes its selected row (E3-G3-14)
+            idx = getattr(self, "_line_map", {}).get(self.selected_task_id)
         if idx is None:
             return
         vps = self.query("#viewport")
@@ -6034,7 +6333,13 @@ class TaskboardApp(App):
         only holds the input."""
         if self.view_mode not in ("kanban", "gantt"):
             return
-        ids = [p.id for p in self.board.visible_projects(self.show_archived)]
+        if self._stage_scope() is not None:
+            # the stage gantt (LLR-5727.2): the scope's staged projects in
+            # composition order, then off — never a project without stages
+            unfocused = views_stage_scope(self.board, None, self.show_archived, date.today())
+            ids = [sc.project.id for sc in unfocused.scoped] if unfocused is not None else []
+        else:
+            ids = [p.id for p in self.board.visible_projects(self.show_archived)]
         cycle = ids + [None]
         try:
             nxt = cycle[(cycle.index(self.focused_project_id) + 1) % len(cycle)]
@@ -6052,12 +6357,18 @@ class TaskboardApp(App):
             return
         if self.view_mode not in ("kanban", "gantt"):
             return
+        # the stage gantt resets its selection at each change (LLR-5727.8)
+        stage = self._stage_scope() is not None
         if self.search_query:
             self.search_query = None
+            if stage:
+                self.stage_sel = None
             self.refresh_view()
             return
         if self.focused_project_id is not None:
             self.focused_project_id = None
+            if stage:
+                self.stage_sel = None
             self.refresh_view()
             return
         if self._lens_on():

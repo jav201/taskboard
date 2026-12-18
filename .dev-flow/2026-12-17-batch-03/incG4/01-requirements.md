@@ -483,12 +483,22 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
 - **LLR-5735.2 — State.** While entries are shown in view 3, the timeline shall draw the LOG
   block inside its timeline width, without the rail column, after the last project's row, over
   the entries of every shown project in presentation order, and leave room for the block in
-  project folding so the `+N more rows not shown` overflow row never covers it.
+  project folding so the `+N more rows not shown` overflow row never covers it; when the rows
+  left under the projects cannot hold the whole block, the block shortens first — its rule,
+  then as many of its rows as fit, then one `  … +<K> more entries` line (K the entries not
+  drawn) — before any project row is cut, and with fewer than 2 rows left it is not drawn
+  (E3-G4-9, R-E4-2).
   - Threshold: on Fixture P at 118 columns the timeline width is
     `examples.json` `entries.view3.118.timeline_width` (93) and the block lines equal
     `entries.view3.118.block` (two projects' entries with the project suffix), at 80 the same
     at width 80 (`entries.view3.80`); at 118×30 the frame holds every block line and no
-    `+N more rows not shown` line overwrites one; 3/3. (TC-6438, TC-6457)
+    `+N more rows not shown` line overwrites one; 3/3. Small heights on Fixture G's
+    Desarrollo (two projects): at 80×11 the block is its rule, its first row and `  … +<K>
+    more entries` with K the entries less one, at 80×10 its rule and `  … +<K> more entries`
+    with K every entry, at 80×9 and 118×8 no `── LOG` rule, and both project heads are drawn
+    at each of the four sizes; 4/4; 7/7. (TC-6438, TC-6457)
+  - *Amended at E4 integration (R-E4-2, E3-G4-9):* the small-height rule — the block
+    shortens before projects are cut, and below 2 rows it is not drawn.
   - *NC:* draw the view 3 block across the full screen width (over the rail) or hide it under
     the overflow row → rows differ from `entries.view3.118.block` or a block row is missing:
     RED. (TC-6438)
@@ -876,7 +886,7 @@ observable channel/output changes while its text stays):
 | HLR-1001 / LLR-1001.1 / HLR-2103 / LLR-2103.1 | the presentation frames gain the entries LOG block only when entries are shown and the scope has entries; boards with no entries and hidden entries stay byte-identical to the shipped frames; view 3's project header/tasks structure stands | incG4 HLR-5735–5736 |
 | HLR-401 / LLR-401.1–.3 / markup census | unchanged: the notice uses `notify(..., markup=False)`; the presentation LOG block stays in the views seat (plain clip first, then `views._literal`); no new Textual sink or EXEMPT row | incG4 LLR-5738.2, LLR-5739.1 |
 | HLR-2402 / LLR-2402.1 | unchanged algorithm: a chip still comes first and the shortened hint still fits the remaining cells, now with the amended `e entries` token | incG4 LLR-5734.4 |
-| HLR-4504 / HLR-4506.1, .2, .5 | unchanged: the presentation exports only the HTML deck, `?` names `x` `export this view · HTML deck` and `o` `open the last export (10 s)`, and README keeps naming HTML only | incG4 (no format change) |
+| HLR-4504 / HLR-4506.1, .2, .5 | unchanged: the presentation exports only the HTML deck, `?` names `x` `export this view · HTML deck` and `o` `open the last export (10 s)`, and README keeps naming HTML only | incG4 (no format change); pinned by the shipped TC-4741, TC-4742, TC-4743 (E4 integration) |
 
 Tests that must be re-baselined or added (named for the later test-case increment): the hint
 assertions in `tests/test_present_views_app.py` (TC-1808), `tests/test_present_polish.py`

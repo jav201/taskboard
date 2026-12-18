@@ -163,6 +163,8 @@ between the short and the full layer. Every key below is also in the command pal
 | `L` | Link | Make the selected task wait on another one (a picker; on the gantt, a link mode) |
 | `M` | Milestone | Make the selected task a milestone — one date, its due — or a task again |
 | `[` `]` | Phase | Move the selected task one phase back / forward |
+| `<` | Stage− | Gantt with stages: move the selected task to its project's previous stage (stages in start order); `u` undoes |
+| `>` | Stage+ | Gantt with stages: move the selected task to its project's next stage — a task with no stage goes to the first; `u` undoes |
 | `!` | Priority | Cycle low → normal → high |
 | `b` | Blocked | Mark an outside block (`▲`) on the task, or clear it |
 | `+` `=` / `-` | Due | Due date one day later / earlier — what waits on it follows by the project's rule |

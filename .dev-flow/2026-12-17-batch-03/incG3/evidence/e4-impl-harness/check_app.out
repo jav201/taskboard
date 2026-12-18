@@ -1,0 +1,79 @@
+HELD   AT-5721 open board head
+HELD   AT-5721 rows.board.196x62
+HELD   key_counts.board.196x62
+HELD   stage_sel None at start
+HELD   F focuses Portal Acme
+HELD   rows.project.196x62 via F
+HELD   stage_rows.project.196x62
+HELD   selection.walk_project_196x62_first4
+HELD   task row mirrors selected_task_id
+HELD   ↑ to a task row sets selected_task_id
+HELD   stage row clears selected_task_id
+HELD   ↑ at first row stays
+HELD   j walks to the last open roadblock and clamps
+HELD   selecting e6 switches THREAD to sel_e6
+HELD   k back to e4
+HELD   F moves focus to App móvil
+HELD   next F clears focus
+HELD   # opens the tag picker from the stage gantt
+HELD   lens acme on
+HELD   lens: stage_sel None
+HELD   lens head chip
+HELD   rows.lens_acme.194x29
+HELD   F cycles on # acme
+HELD   esc clears search, then focus, then leaves lens; stage_sel None each
+HELD   stage_rows.lens_acme.194x29
+HELD   lens task selected: fold 2 draws its stage's tasks, so it stays
+HELD   stage_rows.lens_acme.196x62
+HELD   selecting ops:t-mesa sets selected_task_id
+HELD   < on a foreign lens row refuses and writes nothing
+HELD   E keeps stage_sel (lens_stage_o2)
+NOTE   E refused in a lens by incG2's _board_wide_refusal (strip not opened)
+HELD   E keeps stage_sel (lens_entry_o_e2)
+NOTE   E refused in a lens by incG2's _board_wide_refusal (strip not opened)
+HELD   E keeps stage_sel (lens_task_t_mesa)
+NOTE   E refused in a lens by incG2's _board_wide_refusal (strip not opened)
+HELD   < t-pagos -> s2
+HELD   status line says moved
+HELD   undo entry
+HELD   saved Task.stage field s2, no extra stage
+HELD   u restores s3
+HELD   > t-pagos -> s4
+HELD   first stage refuses
+HELD   last stage refuses
+HELD   no stage group drawn
+HELD   no-stage task reachable
+HELD   < from no stage refuses
+HELD   > from no stage -> s1
+HELD   u -> None and no stage key saved
+HELD   save failure rolls back
+HELD   key_counts.project.80x24
+HELD   selection.heal task_t_pagos_80x24
+HELD   80x24 no THREAD
+HELD   selection.heal entry_gone -> None
+HELD   no stages: stage_sel None, rows empty
+HELD   no stages: shipped head
+HELD   ↓ moves selected_task_id as shipped
+HELD   no stages: < refuses
+HELD   no stages: F cycles visible projects
+HELD   all 80x24 keeps AHEAD/roadblocks/finished line (scrolls)
+HELD   selection.heal stage_s1_all_194x29_fold4
+HELD   F on every board cycles the 4 staged projects
+HELD   retro read back via lens focus
+HELD   stage_rows.retro.194x29
+
+60/60 held
+HELD   off-screen selected roadblock row scrolled into view
+HELD   back up: first stage row in view
+
+2/2 held
+HELD   no-stage board draws the shipped head
+HELD   no stages: esc clears search then focus as shipped, stage_sel None, rows empty
+HELD   a scope that becomes staged draws the stage frame on the next refresh
+
+3/3 held
+HELD   E opens the strip with stage_sel unchanged (stage_s3)
+HELD   E opens the strip with stage_sel unchanged (open_e4)
+HELD   E with no row selected: stage_sel None
+
+3/3 held
