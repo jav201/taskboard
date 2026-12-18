@@ -780,3 +780,47 @@ async def test_AT_5729_HLR_5729_selection_keys_and_markup_safety(tmp_path):
     projects["dev"][0]["name"] = H
     txt, _st = await shot(tmp_path / "h", "196x62", "project", projects=projects)
     assert _literal_ok(lines(txt)[0])
+
+
+# =========================================================================== #
+# Amended canon (§8 of incG3/01-requirements.md): HLR-5624.5 / LLR-5624.5
+# (added at the E4 mutant pass; an amendment that only extends: no RED-on-base run)
+# =========================================================================== #
+async def test_HLR_5624_5_LLR_5624_5_lens_refusals_on_every_stage_gantt_row(tmp_path):
+    """HLR-5624.5 / LLR-5624.5 as amended by incG3: in `# acme` the stage gantt refuses the
+    board-wide `a` on a stage row, a task row and an open roadblock row alike — one warning
+    under the lens's title, no strip, no screen, no write; a selected stage or roadblock
+    row has no task edit action (`b` changes no task); on a task row the row-edit key
+    follows the row's origin (another board's row refuses with `stage_move.foreign`). Why:
+    stage and roadblock rows are new selectable rows of a lens; batch 5's refusal rule must
+    still hold on them, or a key would edit a board the owner is not on."""
+    fo = ex("stage_move", "foreign")
+    built = build(tmp_path / "lens")
+    app = make_app(built)
+    async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
+        await open_scope(pilot, "lens_acme")
+        before = {k: p.read_bytes() for k, p in built["paths"].items()}
+        keys = [k for _i, k in rows_map(app)]
+        picks = [next(k for k in keys if k[0] == kind) for kind in ("stage", "task", "entry")]
+        title = app._lens_title()
+        assert title.endswith("acme")
+        for key in picks:
+            assert await walk_to(pilot, key) or await _walk_from_top(pilot, key)
+            app.clear_notifications()
+            await press(pilot, "a")
+            assert [(n.title, n.severity) for n in app._notifications] == \
+                [(title, "warning")], key
+            assert getattr(app, "_when_strip", None) is None and len(app.screen_stack) == 1
+        blocked = {t.id: t.blocked for t in app.board.tasks}
+        for key in (picks[0], picks[2]):
+            assert await walk_to(pilot, key) or await _walk_from_top(pilot, key)
+            assert app.selected_task_id is None
+            await press(pilot, "b")
+            assert {t.id: t.blocked for t in app.board.tasks} == blocked, key
+        foreign = ("task", "ops:" + fo["task"])
+        assert await walk_to(pilot, foreign) or await _walk_from_top(pilot, foreign)
+        app.clear_notifications()
+        await press(pilot, "b")
+        assert _said(app, fo["message"])
+        assert {t.id: t.blocked for t in app.board.tasks} == blocked
+        assert {k: p.read_bytes() for k, p in built["paths"].items()} == before
