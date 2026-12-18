@@ -103,3 +103,21 @@
   - LLR-5826.1, LLR-5807.1 and LLR-5808.3, which are claimed equivalent or dead code.
 
   The first pass is kept, and re-runs are appended.
+
+## E4 findings of P3
+
+- **R-E4-B8-21, the capture pad does not lose a draft (P3 tester).** This is a product defect against
+  R-OWN-8-3. From the capture view, an unsaved pad is written first, as the shipped guard does,
+  and then the quit question asks while a Plan draft waits. The integrator fixes it test first;
+  the tester's test is the RED.
+- **R-E4-B8-22, the `Q` row's key-count re-baselines.** Each gets a comment naming this ruling:
+  - `test_quick_add` TC-6175 (`len(KEYMAP)`);
+  - `test_stage_gantt_keys` TC-6412;
+  - `test_tray_keys` `keymap_len_after` (74→75);
+  - `test_added_list` `global_keys` (`Q` after `p`).
+- **R-E4-B8-23, `help_global` examples after P0 (P3 tester).** At 118×30 the pinned line is 3 rows,
+  as the P3 tester computed on the integrated tree. The examples are re-run and not retyped
+  (R-E4-B8-14).
+- **R-E4-B8-24, one clock (P3 tester).** The Plan reads the day as `date.today()` through its
+  module's `date` name, the same seam the tests freeze. The integrator checks that `plan_view.py`
+  does.
