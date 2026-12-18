@@ -1,0 +1,213 @@
+mutant-run: 45 mutants from the planned E1 negative controls (incG2, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG2-mut-AsvnWR/tree of /home/javierg/github/taskboard-wt/g2-mut (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG2-mut-AsvnWR/tree/taskboard/__init__.py
+baseline tests/test_entries.py: exit 0 target -k tc_6341 or tc_6342 or tc_6343 or tc_6344 or tc_6345 or tc_6346 or tc_6347 or tc_6348 or tc_6352 or tc_6354 or tc_6355 or tc_6356 or tc_6357 or tc_6358 or tc_6359 or tc_6360 or tc_6361 or tc_6362 or tc_6363 or tc_6364 or tc_6365 or tc_6366 or tc_6367 or tc_6368 or tc_6378 or tc_6379
+    .............................                                            [100%]
+    29 passed, 23 deselected in 0.59s
+baseline tests/test_entries_app.py: exit 0 target -k tc_6341 or tc_6342 or tc_6348 or tc_6349 or tc_6350 or tc_6351 or tc_6352 or tc_6353 or tc_6361 or tc_6362 or tc_6363 or tc_6364 or tc_6365 or tc_6366 or tc_6367 or tc_6368 or tc_6372 or tc_6373 or tc_6374 or tc_6375 or tc_6376 or tc_6377 or tc_6378 or tc_6379 or tc_6380
+    ...............................................                          [100%]
+    47 passed, 6 deselected in 40.34s
+
+HLR-5711 keep the entry only in memory (the non-task commit never saved): KILLED (exit 1) target -k tc_6341 or tc_6342 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6341_a_roadblock_commit_writes_one_ten_key_object
+    1 failed, 2 passed, 102 deselected in 0.89s
+
+HLR-5712 count a resolved roadblock as open (resolutions keyed on their own id): KILLED (exit 1) target -k tc_6345 or tc_6347 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6345_open_roadblocks_in_stored_order - ...
+    FAILED tests/test_entries.py::test_tc_6347_a_stage_is_blocked_only_by_its_open_roadblocks
+    2 failed, 1 passed, 49 deselected in 0.27s
+
+HLR-5713 a second strip mounted on a second E (the one-strip guard dropped): SURVIVED (exit 0) target -k tc_6349 or tc_6350 or tc_6351 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    .........                                                                [100%]
+    9 passed, 44 deselected in 9.71s
+
+HLR-5714 exact b:/n:/t:/r: spelling only (the kind-word table cut to the letters): KILLED (exit 1) target -k tc_6354 or tc_6356 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6354_the_kind_word - AssertionError: ('...
+    1 failed, 1 passed, 50 deselected in 0.29s
+
+HLR-5715 refuse a roadblock with no @owner (in the parser): KILLED (exit 1) target -k tc_6358 or tc_6360 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6358_the_owner_and_sin_responsable - As...
+    FAILED tests/test_entries.py::test_tc_6360_the_default_follow_up_is_two_working_days
+    2 failed, 1 passed, 49 deselected in 0.25s
+
+HLR-5716 a follow-up written with parent None (at the commit): KILLED (exit 1) target -k tc_6361 or tc_6363 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6361_a_follow_up_commit_on_e4[followup-followup_next-plan]
+    FAILED tests/test_entries_app.py::test_tc_6361_a_follow_up_commit_on_e4[followup_no_next-followup_no_next-kept]
+    2 failed, 8 passed, 95 deselected in 4.41s
+
+HLR-5717 land on the project's first stage regardless of selection: KILLED (exit 1) target -k tc_6364 or tc_6367 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6364_the_target_follows_the_selection
+    FAILED tests/test_entries.py::test_tc_6367_a_task_plan_carries_its_due_and_stage
+    FAILED tests/test_entries_app.py::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage
+    FAILED tests/test_entries_app.py::test_tc_6367_a_task_line_creates_one_task_in_the_stage
+    4 failed, 101 deselected in 1.28s
+
+HLR-5719 leave the created entry on the board when the save fails: KILLED (exit 1) target -k tc_6372 or tc_6375 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[note]
+    FAILED tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[task]
+    2 failed, 1 passed, 50 deselected in 2.69s
+
+LLR-5711.1 always write "entries": [] on every project: KILLED (exit 1) target -k tc_6341 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/models.py]
+    FAILED tests/test_entries.py::test_tc_6341_a_board_with_no_entries_keeps_its_bytes
+    FAILED tests/test_entries_app.py::test_tc_6341_a_roadblock_commit_writes_one_ten_key_object
+    2 failed, 103 deselected in 0.89s
+
+LLR-5711.2 sort the returned entries by at: KILLED (exit 1) target -k tc_6342 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6342_the_one_reader_keeps_stored_order_and_shape
+    1 failed, 51 deselected in 0.24s
+
+LLR-5711.3 iterate a non-list as a list (the list check dropped): SURVIVED (exit 0) target -k tc_6343 in tests/test_entries.py [mutated: taskboard/entries.py]
+    .                                                                        [100%]
+    1 passed, 51 deselected in 0.20s
+
+LLR-5711.4 keep control characters in a stored field: KILLED (exit 1) target -k tc_6344 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6344_a_hostile_field_is_coerced - Asser...
+    1 failed, 51 deselected in 0.23s
+
+LLR-5712.1 include a resolved roadblock: KILLED (exit 1) target -k tc_6345 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6345_open_roadblocks_in_stored_order - ...
+    1 failed, 1 passed, 50 deselected in 0.23s
+
+LLR-5712.2 count days from any passed next, ignoring last_note: KILLED (exit 1) target -k tc_6346 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6346_silent_days_count_only_unanswered_passed_dates
+    1 failed, 51 deselected in 0.23s
+
+LLR-5712.3 every stage blocked while any roadblock is open: KILLED (exit 1) target -k tc_6347 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6347_a_stage_is_blocked_only_by_its_open_roadblocks
+    1 failed, 51 deselected in 0.22s
+
+LLR-5713.1 bind e instead of E: KILLED (exit 1) target -k tc_6348 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_entries.py::test_tc_6348_the_e_row_in_keymap - AssertionErr...
+    FAILED tests/test_entries_app.py::test_tc_6348_the_key_bar_shows_E_Entry - As...
+    2 failed, 103 deselected in 0.43s
+
+LLR-5713.2 open a ModalScreen for the entry line: KILLED (exit 1) target -k tc_6349 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6349_E_opens_one_docked_entry_strip
+    1 failed, 1 passed, 51 deselected in 2.57s
+
+LLR-5713.3 show the cue only on a fully empty line: KILLED (exit 1) target -k tc_6350 in tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries_app.py::test_tc_6350_echo_and_hint_rows_at_196 - As...
+    1 failed, 5 passed, 47 deselected in 2.60s
+
+LLR-5713.4 the view's focus_exit acts on esc: KILLED (exit 1) target -k tc_6351 in tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries_app.py::test_tc_6351_esc_closes_enter_and_ctrl_m_commit_tab_stays
+    1 failed, 52 deselected in 1.34s
+
+LLR-5713.5 keep a control byte in the cleaned line: KILLED (exit 1) target -k tc_6352 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6352_one_cleaning_rule_and_one_cap - As...
+    FAILED tests/test_entries_app.py::test_tc_6352_pasted_and_long_lines_are_cleaned
+    2 failed, 1 passed, 102 deselected in 0.81s
+
+LLR-5713.6 a seat action (e: edit) fires while the strip input has focus: KILLED (exit 1) target -k tc_6353 in tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries_app.py::test_tc_6353_terminal_key_names_type_text_and_run_no_seat_action
+    1 failed, 52 deselected in 2.96s
+
+LLR-5714.1 match only the exact literals b:, n:, t:, r:: KILLED (exit 1) target -k tc_6354 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6354_the_kind_word - AssertionError: ('...
+    1 failed, 51 deselected in 0.25s
+
+LLR-5714.2 leave the kind word in the text: KILLED (exit 1) target -k tc_6355 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6355_owner_stakeholders_next_due_and_text
+    1 failed, 51 deselected in 0.23s
+
+LLR-5714.3 swallow an unreadable next word: KILLED (exit 1) target -k tc_6356 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6356_an_unreadable_date_word_stays_in_the_text
+    1 failed, 51 deselected in 0.25s
+
+LLR-5714.4 accept a roadblock with empty text: KILLED (exit 1) target -k tc_6357 in tests/test_entries.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6357_a_blank_text_shows_the_cue_unless_resolved
+    1 failed, 51 deselected in 0.25s
+
+LLR-5715.1 refuse a roadblock without an owner (in the echo): KILLED (exit 1) target -k tc_6358 in tests/test_entries.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6358_the_owner_and_sin_responsable - As...
+    1 failed, 51 deselected in 0.23s
+
+LLR-5715.2 keep duplicate stakeholders: KILLED (exit 1) target -k tc_6359 in tests/test_entries.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6359_stakeholders_resolved_deduplicated_and_capped
+    1 failed, 51 deselected in 0.24s
+
+LLR-5715.3 the default follow-up in calendar days (today + 2): KILLED (exit 1) target -k tc_6360 in tests/test_entries.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6360_the_default_follow_up_is_two_working_days
+    1 failed, 1 passed, 50 deselected in 0.23s
+
+LLR-5716.1 write the follow-up's parent null (in the plan): KILLED (exit 1) target -k tc_6361 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6361_a_note_on_a_selected_roadblock_is_its_follow_up
+    FAILED tests/test_entries_app.py::test_tc_6361_a_follow_up_commit_on_e4[followup-followup_next-plan]
+    FAILED tests/test_entries_app.py::test_tc_6361_a_follow_up_commit_on_e4[followup_no_next-followup_no_next-kept]
+    3 failed, 1 passed, 101 deselected in 1.84s
+
+LLR-5716.2 leave the roadblock open (the resolution written with no parent): KILLED (exit 1) target -k tc_6362 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6362_r_resolves_the_selected_roadblock
+    FAILED tests/test_entries_app.py::test_tc_6362_resolving_e6_leaves_s3_blocked_by_e4
+    2 failed, 1 passed, 102 deselected in 1.24s
+
+LLR-5716.3 resolve the stage's only open roadblock without a selection: KILLED (exit 1) target -k tc_6363 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6363_r_without_a_selected_open_roadblock_is_refused
+    1 failed, 5 passed, 99 deselected in 2.90s
+
+LLR-5716.4 no target for a deleted-stage entry: KILLED (exit 1) target -k tc_6379 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6379_a_roadblock_on_a_deleted_stage_can_still_be_followed_and_resolved
+    FAILED tests/test_entries_app.py::test_tc_6379_a_stage_deleted_in_the_form_keeps_its_roadblocks_workable
+    2 failed, 103 deselected in 1.67s
+
+LLR-5717.1 ignore the selected entry's stage (its project's current stage): KILLED (exit 1) target -k tc_6364 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/entries.py]
+    FAILED tests/test_entries.py::test_tc_6364_the_target_follows_the_selection
+    FAILED tests/test_entries_app.py::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage
+    2 failed, 103 deselected in 0.82s
+
+LLR-5717.2 write an entry with stage None instead of refusing: KILLED (exit 1) target -k tc_6365 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/entries.py, taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6365_no_target_refuses_and_writes_nothing
+    FAILED tests/test_entries_app.py::test_tc_6365_no_target_writes_nothing[task_no_stage]
+    FAILED tests/test_entries_app.py::test_tc_6365_no_target_writes_nothing[task_ghost_stage]
+    3 failed, 3 passed, 99 deselected in 2.67s
+
+LLR-5717.3 omit stage from the written entry: KILLED (exit 1) target -k tc_6366 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage
+    1 failed, 1 passed, 103 deselected in 0.86s
+
+LLR-5717.4 write the task's stage into extra["stage"]: KILLED (exit 1) target -k tc_6367 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6367_a_task_line_creates_one_task_in_the_stage
+    1 failed, 1 passed, 103 deselected in 0.86s
+
+LLR-5717.5 show the owner's email in the owner clause: KILLED (exit 1) target -k tc_6368 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6368_the_exact_echoes - AssertionError:...
+    1 failed, 2 passed, 102 deselected in 0.76s
+
+LLR-5717.6 append to the stored value as it is: KILLED (exit 1) target -k tc_6377 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6377_committing_onto_a_hostile_stored_value[not_a_list]
+    FAILED tests/test_entries_app.py::test_tc_6377_committing_onto_a_hostile_stored_value[over_max]
+    2 failed, 1 passed, 50 deselected in 2.55s
+
+LLR-5717.7 append the 1,001st item (no full-log refusal): KILLED (exit 1) target -k tc_6378 in tests/test_entries.py tests/test_entries_app.py [mutated: taskboard/strip.py]
+    FAILED tests/test_entries.py::test_tc_6378_a_full_log_refuses_the_line - asse...
+    FAILED tests/test_entries_app.py::test_tc_6378_a_full_log_refuses_and_writes_nothing
+    2 failed, 103 deselected in 0.82s
+
+LLR-5717.8 read an incG2-defined selection attribute, not stage_sel: KILLED (exit 1) target -k tc_6380 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6380_the_selection_comes_from_stage_sel_then_task_then_project
+    1 failed, 52 deselected in 0.44s
+
+LLR-5719.1 board.save() after Board.add_task (two saves): KILLED (exit 1) target -k tc_6372 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6372_one_commit_one_save_one_undo_record
+    1 failed, 52 deselected in 1.20s
+
+LLR-5719.2 post a toast instead of the status line: KILLED (exit 1) target -k tc_6373 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo
+    1 failed, 52 deselected in 0.83s
+
+LLR-5719.3 undo removes the last entry regardless of which commit it was: KILLED (exit 1) target -k tc_6374 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6374_stale_records_are_skipped_without_a_write
+    1 failed, 4 passed, 48 deselected in 8.63s
+
+LLR-5719.4 leave the appended entry/task in memory after a failed save: KILLED (exit 1) target -k tc_6375 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[note]
+    FAILED tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[task]
+    2 failed, 51 deselected in 1.41s
+
+LLR-5719.5 pop the undo record before saving without re-pushing: KILLED (exit 1) target -k tc_6376 in tests/test_entries_app.py [mutated: taskboard/app.py]
+    FAILED tests/test_entries_app.py::test_tc_6376_a_failed_save_on_undo_restores_and_repushes[note]
+    FAILED tests/test_entries_app.py::test_tc_6376_a_failed_save_on_undo_restores_and_repushes[task]
+    2 failed, 51 deselected in 1.71s
+
+counts: KILLED 43, SURVIVED 2 — total 45
