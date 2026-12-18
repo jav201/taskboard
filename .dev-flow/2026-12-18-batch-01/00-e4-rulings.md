@@ -85,3 +85,21 @@
   form.
 - **R-E4-B8-18, no key for New project between P2 and P3 (implementer).** P2 and P3 are
   integrated together (R-E4-B8-4), so no build reaches the owner without `Q`.
+
+## Mutant battery P0+P1 (first pass, `evidence/e4-mutants-p0p1.md`)
+
+- **Result:** 156 mutants: 145 killed, 9 survived, 0 timeouts, 2 n/a. Every anchor matched exactly
+  once.
+- **R-E4-B8-19, R-E4-B8-11 is withdrawn.** The battery's `closed or end` mutant of LLR-5822.3 was
+  killed by TC-6728. The requirement is not equivalent, and its control stands.
+- **R-E4-B8-20, the survivors go to a mutfix pass.** Each survivor gets one of:
+  - a test that kills it: RED with the mutant, GREEN without;
+  - a demonstrated equivalence, recorded with its reason;
+  - for dead code, the code removed. Removal is preferred over a guard.
+
+  The survivors are:
+  - LLR-5806.2, LLR-5813.2a, LLR-5803.7, LLR-5803.1d, LLR-5804.3c and LLR-5806.4b, which are test
+    or fixture gaps;
+  - LLR-5826.1, LLR-5807.1 and LLR-5808.3, which are claimed equivalent or dead code.
+
+  The first pass is kept, and re-runs are appended.
