@@ -50,7 +50,7 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
     word its due; unreadable date words stay in the text;
   - the text is the remaining words, first character upper-cased when it is a letter; blank
     text refused with the cue for every kind except `resolved`.
-- A roadblock with no `@owner` is accepted with `owner = None` and marked `sin responsable`;
+- A roadblock with no `@owner` is accepted with `owner = None` and marked `no owner`;
   a new roadblock with no readable `next` defaults its follow-up to 2 working days after today
   on the project's calendar (`dates.add_workdays` with `project_calendar`).
 - With an open roadblock selected, a note (`n:`, `nota:` or no kind) is its `followup` entry and
@@ -93,7 +93,7 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 **Definitions.**
 - *Entry*: the I-G2-1 record with fields `id`, `stage`, `kind` (`roadblock` | `note` | `task` |
   `followup` | `resolved`), `at` (ISO date `YYYY-MM-DD`), `text`, `owner` (people handle or
-  `None` = «sin responsable»), `next` (ISO date or `None`), `stakeholders` (tuple of handles),
+  `None` = «no owner»), `next` (ISO date or `None`), `stakeholders` (tuple of handles),
   `parent` (the roadblock id a `followup`/`resolved` entry belongs to), `task_id` (for `task`).
   Its ten stored keys are `constants.entry_keys` in that order.
 - *Stored entries*: the value of a project's `entries` key in its board file (or another board's
@@ -155,7 +155,9 @@ allowed, a roadblock without an owner accepted and marked «sin responsable», f
 - *The cue* (`messages.cue`, `cue`): `b roadblock · n note · t task · r resolve — then what
   happened; @owner +stakeholder next <day>`.
 - *The placeholder* (`messages.placeholder`, `placeholder`):
-  `b: el proveedor no entrega la API @maria next fri`.
+  `b: vendor won't deliver the API @maria next fri`. *(Amended at the batch end by R-BE-5: the
+  painted copy is English, HLR-204/TC-206; it read `b: el proveedor no entrega la API @maria next
+  fri`.)*
 - *The key hint* (`hint.pairs`, `hint.plain_194`, `hint.plain_118`): `keymap.key_line` of the
   pairs `b: roadblock · n: note · t: task · r: resolve · @ owner · + stakeholder · next <day> ·
   ↵ log it · esc close` (no `⇥ form`: the form is not in incG2).
@@ -244,13 +246,13 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 - **Negative control:** require exact `b:`/`n:`/`t:`/`r:` spelling only, or swallow an
   unreadable `next` word → TC-6354 / TC-6356 RED.
 
-### HLR-5715 — owner, stakeholders, «sin responsable» and the default follow-up
+### HLR-5715 — owner, stakeholders, «no owner» and the default follow-up
 - **Traceability:** US-5702 · commission "His answers" (`sin responsable`) and "The entry line
   on E" · verdict 2026-12-17.
 - **Statement:** The system shall resolve `@owner` and `+stakeholder` tokens through the people
   directory by unique folded prefix, refuse unknown, ambiguous, repeated-owner or too-many
   stakeholders with the exact messages, accept a roadblock with no owner as `owner = None`
-  marked `sin responsable`, and give a new roadblock without a readable `next` a follow-up two
+  marked `no owner`, and give a new roadblock without a readable `next` a follow-up two
   working days after today on the project's calendar.
 - **Validation:** `test` — the pure parser/echo/plan at layer 0; the entry through the pilot.
 - **Numeric pass threshold:** all LLR-5715.n thresholds.
@@ -516,19 +518,19 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     and echo `echo.resolve_blank_stays_blocked`; 4/4.
   - *NC:* accept a roadblock with empty text, or refuse a blank `r:` → RED. (TC-6357)
 
-### 4.5 Owner, stakeholders, «sin responsable» and the default follow-up (HLR-5715)
+### 4.5 Owner, stakeholders, «no owner» and the default follow-up (HLR-5715)
 
 - **LLR-5715.1 — Ubiquitous.** The system shall resolve an `@<name>` owner through the people
   directory by case/accent-folded unique prefix of handle or any word of the name, accepting at
   most one `@` token, refusing unknown, ambiguous or repeated owners with
   `messages.owner_unknown`, `messages.owner_ambiguous` and `messages.owner_many`, and accepting
-  a roadblock with no owner with `owner = None`, marked `sin responsable` in its echo and
-  ` · sin responsable` in its commit outcome.
+  a roadblock with no owner with `owner = None`, marked `no owner` in its echo and
+  ` · no owner` in its commit outcome. *(Amended at the batch end by R-BE-5: the painted copy is English, HLR-204/TC-206; it read `sin responsable`.)*
   - Threshold: `parse["b: api caída @maria next fri +jlo"].owner == "maria"`; `echo.unknown_owner`
     `@nadie is not in the people directory — add them in People (@).`; `echo.ambiguous_owner` `@ma matches more than one
     person — type more of the name.`; `echo.many_owners` `One owner per entry — keep one @name.`;
-    `echo.roadblock_no_owner_default` holds `sin responsable`; `plans.roadblock_no_owner.owner`
-    null and `stored.with_no_owner`; `outcomes.roadblock_no_owner` ends ` · sin responsable`;
+    `echo.roadblock_no_owner_default` holds `no owner`; `plans.roadblock_no_owner.owner`
+    null and `stored.with_no_owner`; `outcomes.roadblock_no_owner` ends ` · no owner`;
     6/6.
   - *NC:* refuse a roadblock without an owner (prototype rule) or accept the first of an
     ambiguous prefix → RED. (TC-6358)
@@ -669,7 +671,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   clause> · follow-up <Weekday> <Mon D><default clause><stakeholder clause> · the stage turns
   blocked`, note `note «<text>» · in <stage> (<project>) · <today label><stakeholder clause>`,
   task `new task «<text>» · in <stage> (<project>) · due <Weekday> <Mon D>|no due<stakeholder
-  clause>`, with `<owner clause>` `owner <name>` or `sin responsable`, `<default clause>`
+  clause>`, with `<owner clause>` `owner <name>` or `no owner`, `<default clause>`
   ` (2 wd, default)` only when no readable `next` was given, and `<stakeholder clause>`
   ` · stakeholder <name>` or ` · stakeholder <name> <email>` for each, joined `, `.
   - Threshold: `echo.roadblock_owner_mail`, `echo.roadblock_no_owner_default`, `echo.note`,
@@ -733,8 +735,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     undo records for a `t:` commit → RED. (TC-6372)
 - **LLR-5719.2 — Event.** When an entry is committed, the system shall pass its exact suffix-less
   outcome to `_outcome(outcome, undo=True)` so the status line shows it with ` · u undo` and no
-  toast is posted: roadblock `Logged roadblock «<text>» · <stage> is blocked` (+ ` · sin
-  responsable` when owner is null), note `Noted «<text>» · <stage>`, follow-up `Follow-up on
+  toast is posted: roadblock `Logged roadblock «<text>» · <stage> is blocked` (+ ` · no
+  owner` when owner is null), note `Noted «<text>» · <stage>`, follow-up `Follow-up on
   «<roadblock text>»` (+ ` · next <Weekday> <Mon D>` when a new next was given), resolved
   `Resolved «<roadblock text>»`, task `Added task «<text>» · <stage>`.
   - Threshold: `outcomes.roadblock_owner`, `outcomes.roadblock_no_owner`, `outcomes.note`,
@@ -841,7 +843,7 @@ log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `u`).
   alone and `b: @maria next fri` show the cue and Enter does nothing; `r:` with `e6` selected
   shows `echo.resolve_blank_stays_blocked` and commits empty text. Covers HLR-5714,
   LLR-5714.1–.4.
-- **AT-5715** — owner, stakeholders, «sin responsable», default follow-up. On `s3`: `b: el
+- **AT-5715** — owner, stakeholders, «no owner», default follow-up. On `s3`: `b: el
   proveedor no entrega los certificados @maria next mon +jlo` echoes
   `echo.roadblock_owner_mail`; `b: ambiente de QA caído` echoes
   `echo.roadblock_no_owner_default`, commits with `owner` null and the outcome

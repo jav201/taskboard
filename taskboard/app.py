@@ -1094,7 +1094,7 @@ def toast_content_width(app, severity: str = "warning") -> int:
 
 def followup_notice_lines(lanes, today: date, content_width: int) -> tuple[str, str, int]:
     """(title, message, count) of the start notice: one line
-    `«<text>» · <@handle | sin responsable> · <N>d · <project>` per roadblock
+    `«<text>» · <@handle | no owner> · <N>d · <project>` per roadblock
     without follow-up in lane, project and stored order (at most 8, then
     `… +<K> more`), then each missing/unreadable board, then the footer — every
     line cut to `content_width` (the painted toast's, `toast_content_width`) with
@@ -1110,7 +1110,7 @@ def followup_notice_lines(lanes, today: date, content_width: int) -> tuple[str, 
                     continue
                 owner = _entry_flat(rb.owner)
                 rows.append(f"«{_entry_flat(rb.entry.text)}» · "
-                            f"{'@' + owner if owner else 'sin responsable'} · "
+                            f"{'@' + owner if owner else 'no owner'} · "
                             f"{rb.silent_days}d · {_entry_flat(p.name)}")
     n = len(rows)
     shown = rows[:START_NOTICE_MAX]

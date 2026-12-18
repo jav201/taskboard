@@ -83,7 +83,7 @@ MESSAGES = {
     "stake_many": "Too many stakeholders — an entry takes at most 20.",
     "cue": "b roadblock · n note · t task · r resolve — then what happened; "
            "@owner +stakeholder next <day>",
-    "placeholder": "b: el proveedor no entrega la API @maria next fri",
+    "placeholder": "b: vendor won't deliver the API @maria next fri",
     "save_failure_prefix": "Could not save the board: ",
     "entries_full": f"This project's log is full — it keeps at most {ENTRIES_MAX} entries.",
 }
@@ -638,7 +638,7 @@ def echo_entry(raw: str, selection, today: date) -> dict:
         nxt = r["next"] or default_follow(today)
         default_clause = "" if r["next"] else " (2 wd, default)"
         owner_clause = (f"owner {PEOPLE[r['owner']].name}" if r["owner"]
-                        else "sin responsable")
+                        else "no owner")
         body = (f"roadblock «{r['text']}» · in {where} · {owner_clause} · "
                 f"follow-up {day_label(nxt)}{default_clause}{stake} · "
                 f"the stage turns blocked")
@@ -673,7 +673,7 @@ def outcome_for(plan, extra=None) -> str:
     if kind == "roadblock":
         text = f"Logged roadblock «{plan['text']}» · {stage.name} is blocked"
         if plan["owner"] is None:
-            text += " · sin responsable"
+            text += " · no owner"
         return text
     if kind == "note":
         return f"Noted «{plan['text']}» · {stage.name}"
@@ -1057,7 +1057,7 @@ PROJECTS = _PROJECTS_SAVE
 holiday_follow = default_follow(TODAY, date(2026, 12, 21))
 o["echo"]["roadblock_default_with_holiday"] = (
     f"roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · "
-    f"sin responsable · follow-up {day_label(holiday_follow)} (2 wd, default) · "
+    f"no owner · follow-up {day_label(holiday_follow)} (2 wd, default) · "
     f"the stage turns blocked")
 
 # echo cut at the 194-column screen (strip content width 194)

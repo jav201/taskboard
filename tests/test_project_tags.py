@@ -15,6 +15,7 @@ from __future__ import annotations
 import copy
 import importlib
 import json
+import re
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -340,8 +341,11 @@ def test_TC_5928_keymap_keeps_p_P_and_binds_no_tags_key():
             bound[part.strip()] = action
     assert bound.get("e") == "edit"
     # R-E4-1: incT1 binds no tags key; the only tags action is incT3's picker (I-T3-2).
+    # Matched as a WORD (batch 7 R-BE-4, as R-BE-3): incG3's `stage_move` action
+    # holds the letters "tag" inside "stage".
     for k in keys:
-        assert "tag" not in k.action.lower() or k.action == "tag_lens", k
+        assert (not re.search(r"(^|[^a-z])tags?([^a-z]|$)", k.action.lower())
+                or k.action == "tag_lens"), k
 
 
 @pytest.mark.parametrize("mode, render", [

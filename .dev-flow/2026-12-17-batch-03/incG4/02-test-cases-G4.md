@@ -50,7 +50,7 @@ see the reason in the row.
 | LLR-5732.1/2 | `notice.title_one`, `notice.one` | `test_followup_notice.py::test_TC_6424_LLR_5732_1_plural_title_and_footer` | full |
 | LLR-5732.1/3 | `notice.footer` last (cut as `notice.<w>.lines[-1]`) | `test_followup_notice.py::test_TC_6424_LLR_5732_1_plural_title_and_footer` | full |
 | LLR-5732.2/1 | `notice.sources.silent[0]` `@maria`, `notice.<w>.lines[0]` | `test_followup_notice.py::test_TC_6425_LLR_5732_2_line_format_and_owner_text` | full |
-| LLR-5732.2/2 | `notice.sources.silent[1]` `sin responsable` (`entries.owner_none`) | `test_followup_notice.py::test_TC_6425_LLR_5732_2_line_format_and_owner_text` | full |
+| LLR-5732.2/2 | `notice.sources.silent[1]` `no owner` (`entries.owner_none`) | `test_followup_notice.py::test_TC_6425_LLR_5732_2_line_format_and_owner_text` | full |
 | LLR-5732.3/1 | `notice.sources.silent` order; swapped lanes swap it | `test_followup_notice.py::test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries` | full |
 
 ### HLR-5733 — every active board read without a write; bad boards named; cap; cut
@@ -110,7 +110,7 @@ see the reason in the row.
 | LLR-5735.3/1 | `entries.portal_rows`, `entries.sample_rows`, `entries.glyphs` | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | full |
 | LLR-5735.3/2 | `@maria · NO FOLLOW-UP · 2d` (`sample_rows.roadblock_silent`) | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | full |
 | LLR-5735.3/3 | `entries.tails.next_date` (` · @luis · next Dec 18`) | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | full |
-| LLR-5735.3/4 | `sin responsable · NO FOLLOW-UP · 3d` (Soporte, `notice.sources.silent[1]`) | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | full |
+| LLR-5735.3/4 | `no owner · NO FOLLOW-UP · 3d` (Soporte, `notice.sources.silent[1]`) | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | full |
 | LLR-5735.3/5 | `entries.tails.next_none` | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | full |
 | LLR-5735.3/6 | `entries.tails.next_bad` (` · @luis`, `raised` null) | `test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails` | partial — incG2's shipped reader already reads `2026-13-45` as None, so incG4's own unparsable branch is never reached (finding F-2) |
 | LLR-5735.3/7 | uncut `NO FOLLOW-UP · 2d` in one reverse `over` span at 118 | `test_present_entries_views.py::test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole` | full |

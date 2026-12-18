@@ -6,7 +6,7 @@ LLR-5726.1-.5, LLR-5727.1, LLR-5727.3-.6, LLR-5727.10 · TC-6392..TC-6401, TC-64
 TC-6417, TC-6482, TC-6483, TC-6487.
 
 Why it matters: under the gantt the owner reads whether anyone follows each problem up —
-who owns it (or that nobody does: «sin responsable»), how long it has been open, the
+who owns it (or that nobody does: «no owner»), how long it has been open, the
 follow-up that was missed and by how many days — what is coming next, and the story of
 one roadblock; a finished project reads back as a retrospective. A roadblock left out,
 a missed follow-up shown as fine, or a past date shown as ahead, would hide exactly what
@@ -137,7 +137,7 @@ async def test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note(tmp_pat
 
 async def test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable(tmp_path):
     """TC-6394 (LLR-5724.3): e4 with no owner is listed at 196/118/80 as
-    `ownerless.row_<w>` (`sin responsable` whole, in `over` bold, the owner column widened
+    `ownerless.row_<w>` (`no owner` whole, in `over` bold, the owner column widened
     to 15) and stays counted in the head (`2 open roadblocks`)."""
     for size in ("196x62", "118x30", "80x24"):
         w = SIZES[size][0]
@@ -323,7 +323,7 @@ async def test_TC_6399_LLR_5726_2_thread_fact_lines(tmp_path):
 async def test_TC_6400_LLR_5726_3_stakeholder_lines(tmp_path):
     """TC-6400 (LLR-5726.3): e4's thread ends with `threads.project.196x62.sel_none[5]`
     (`+ ` in `accent`, the name in `bright`), o-e2's with `threads.all.196x62.sel_none[3]`;
-    an ownerless roadblock reads `opened · owner sin responsable`; a stakeholder handle
+    an ownerless roadblock reads `opened · owner no owner`; a stakeholder handle
     the directory does not hold draws no line."""
     txt, _st = await shot(tmp_path / "p", "196x62", "project")
     ls = lines(txt)
@@ -339,7 +339,10 @@ async def test_TC_6400_LLR_5726_3_stakeholder_lines(tmp_path):
     projects = _set_e4(fixture_projects(), owner=None)
     txt, _st = await shot(tmp_path / "own", "196x62", "project", projects=projects)
     th = _thread(lines(txt))
-    assert th and th[1].endswith("opened · owner " + ex("ownerless", "owner_text")), th[:2]
+    # batch-end R-BE-8: an ownerless roadblock reads `opened · no owner`, never
+    # `opened · owner no owner`
+    assert th and th[1].endswith("opened · " + ex("ownerless", "owner_text")), th[:2]
+    assert "owner " + ex("ownerless", "owner_text") not in th[1], th[:2]
     projects = _set_e4(fixture_projects(), stakeholders=["jlopez", "ghost"])
     txt, _st = await shot(tmp_path / "ghost", "196x62", "project", projects=projects)
     assert _thread(lines(txt)) == [x.rstrip() for x in want]

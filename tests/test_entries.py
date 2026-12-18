@@ -14,7 +14,7 @@ roadblock counts as open until a resolution names it, and as silent only while n
 after its passed follow-up date; one typed line must land on the stage the owner selected,
 with the owner, stakeholders and dates he typed — a word that is not a date stays his text,
 a name the directory cannot resolve is refused in place, and a roadblock without an owner
-is kept, marked «sin responsable», with a follow-up two WORKING days out.
+is kept, marked «no owner», with a follow-up two WORKING days out.
 
 Every expected value is read from `incG2/examples/examples.json`; every typed line and its
 selection is read from the committed examples script (`entries_fixture`). The new
@@ -399,13 +399,13 @@ def test_tc_6357_a_blank_text_shows_the_cue_unless_resolved(tmp_path):
 
 
 # =========================================================================== #
-# HLR-5715 — owner, stakeholders, «sin responsable», the default follow-up
+# HLR-5715 — owner, stakeholders, «no owner», the default follow-up
 # =========================================================================== #
 def test_tc_6358_the_owner_and_sin_responsable(tmp_path):
     """TC-6358 (LLR-5715.1): owner `maria`; `@nadie`, `@ma`, `@maria @luis` refused with
     the exact messages; a roadblock with no owner accepted (`owner` null, echo
-    `roadblock_no_owner_default` with `sin responsable`) — 6/6 (the outcome's
-    ` · sin responsable` is checked through the pilot). NC: refusing an ownerless roadblock
+    `roadblock_no_owner_default` with `no owner`) — 6/6 (the outcome's
+    ` · no owner` is checked through the pilot). NC: refusing an ownerless roadblock
     or taking the first of an ambiguous prefix."""
     board = load(main_board(tmp_path / "board.json"))
     _assert_row(board, "b: api caída @maria next fri +jlo", ("owner",))
@@ -416,7 +416,7 @@ def test_tc_6358_the_owner_and_sin_responsable(tmp_path):
     line, selection = PLAN_IN["roadblock_no_owner"]
     got = echo(board, selection, line)
     assert got.ok and got.text == ex("echo", "roadblock_no_owner_default")
-    assert "sin responsable" in got.text
+    assert "no owner" in got.text
     plan_matches(got.plan, ex("plans", "roadblock_no_owner"))
     assert plan_get(got.plan, "owner") is None
 

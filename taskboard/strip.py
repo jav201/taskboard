@@ -443,7 +443,7 @@ def echo_entry(board, selection, text: str, today: date) -> Echo:
                                            models.project_calendar(board, project.id))
         default = "" if nxt else f" ({entries.DEFAULT_FOLLOW_WD} wd, default)"
         owner = (f"owner {_person_name(people, r['owner'])}" if r["owner"]
-                 else "sin responsable")
+                 else "no owner")
         body = (f"roadblock «{r['text']}» · in {where} · {owner} · "
                 f"follow-up {entries.day_label(follow)}{default}{stake} · "
                 f"the stage turns blocked")
@@ -468,7 +468,7 @@ def entry_outcome(board, plan: EntryPlan) -> str:
     where = stage.name if stage is not None else entries.STAGE_GONE
     if plan.kind == "roadblock":
         text = f"Logged roadblock «{plan.text}» · {where} is blocked"
-        return text + (" · sin responsable" if plan.owner is None else "")
+        return text + (" · no owner" if plan.owner is None else "")
     if plan.kind == "note":
         return f"Noted «{plan.text}» · {where}"
     if plan.kind == "task":

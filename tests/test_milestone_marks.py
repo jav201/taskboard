@@ -182,6 +182,7 @@ EXCLUSION_LINES = {
     'head.append("◆ " + PEOPLE_TITLE': 1,
     'Text("◆ " + PEOPLE_TITLE': 1,
     'c("◆ GANTT · LINK", "bright", bold=True)': 1,
+    'c("◆ GANTT · STAGES", "bright", bold=True)': 1,    # the stage gantt's head (LLR-5721.1)
     'left = "◆ ALL BOARDS"': 1,
     'cells[c1] = ("◆", project.color)': 1,            # _gantt_span's due
     'marks[ax.cell(pd)] = ("◆", sel_p.color)': 1,     # the gantt ruler's project due

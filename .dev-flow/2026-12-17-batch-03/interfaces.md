@@ -20,7 +20,7 @@ An increment may PROPOSE a change in its E1/E2 output; it never changes an inter
   - `kind: str` — `roadblock` | `note` | `task` | `followup` | `resolved`;
   - `at: str` (ISO date);
   - `text: str`;
-  - `owner: str | None` (people handle; None = «sin responsable»);
+  - `owner: str | None` (people handle; None = «no owner»);
   - `next: str | None` (follow-up date);
   - `stakeholders: tuple[str, ...]`;
   - `parent: str | None` (the roadblock that a `followup` or `resolved` entry belongs to);

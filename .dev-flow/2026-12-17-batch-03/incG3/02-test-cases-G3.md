@@ -89,7 +89,7 @@ except TC-6412 and TC-6419, which read the key seat at layer 0.
 | LLR-5726.2/3 | resolved thread ends `✓` in `done` (`retro.facts[1]`, `retro.blocks`) | `test_TC_6399_LLR_5726_2_thread_fact_lines` | full |
 | LLR-5726.3/1 | `threads.project.196x62.sel_none[5]` and tones | `test_TC_6400_LLR_5726_3_stakeholder_lines` | full |
 | LLR-5726.3/2 | `threads.all.196x62.sel_none[3]` | `test_TC_6400_LLR_5726_3_stakeholder_lines` | full |
-| LLR-5726.3/3 | `opened · owner sin responsable` | `test_TC_6400_LLR_5726_3_stakeholder_lines` | full |
+| LLR-5726.3/3 | `opened · owner no owner` | `test_TC_6400_LLR_5726_3_stakeholder_lines` | full |
 | LLR-5726.3/4 | unknown handle draws no line | `test_TC_6400_LLR_5726_3_stakeholder_lines` | full |
 | LLR-5726.4/1 | no THREAD at 194×29, 118×30, 80×24 | `test_TC_6482_LLR_5726_4_no_thread_below_45_rows` | full |
 | LLR-5726.5/1 | `caps.thread` | `test_TC_6483_LLR_5726_5_thread_keeps_the_8_latest_follow_ups` | full |

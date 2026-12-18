@@ -159,7 +159,7 @@ unknown stage on the `t-ghost` task row, whose stage `s9` is an unknown stage id
 | LLR-5715.1/3 | `echo.ambiguous_owner` | L::test_tc_6358_the_owner_and_sin_responsable; A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |
 | LLR-5715.1/4 | `echo.many_owners` | L::test_tc_6358_the_owner_and_sin_responsable; A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |
 | LLR-5715.1/5 | `echo.roadblock_no_owner_default`, `plans.roadblock_no_owner`, `stored.with_no_owner` | L::test_tc_6358_the_owner_and_sin_responsable; A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |
-| LLR-5715.1/6 | `outcomes.roadblock_no_owner` (` · sin responsable`) | A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |
+| LLR-5715.1/6 | `outcomes.roadblock_no_owner` (` · no owner`) | A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |
 | LLR-5715.2/1 | `parse[...].stakeholders` `["jlopez"]` | L::test_tc_6359_stakeholders_resolved_deduplicated_and_capped | full |
 | LLR-5715.2/2 | `echo.unknown_stake` | L::test_tc_6359_stakeholders_resolved_deduplicated_and_capped; A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |
 | LLR-5715.2/3 | `echo.ambiguous_stake` | L::test_tc_6359_stakeholders_resolved_deduplicated_and_capped; A::test_at_5715_owner_stakeholders_and_the_default_follow_up | full |

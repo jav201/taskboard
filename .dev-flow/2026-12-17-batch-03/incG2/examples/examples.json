@@ -38,7 +38,7 @@
   "stake_ambiguous": "+{raw} matches more than one person — type more of the name.",
   "stake_many": "Too many stakeholders — an entry takes at most 20.",
   "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
-  "placeholder": "b: el proveedor no entrega la API @maria next fri",
+  "placeholder": "b: vendor won't deliver the API @maria next fri",
   "save_failure_prefix": "Could not save the board: ",
   "entries_full": "This project's log is full — it keeps at most 1000 entries."
  },
@@ -48,7 +48,7 @@
   "non_task_gone": "Undone — the entry left the log.",
   "task_gone": "Undone — the task and its entry left the log."
  },
- "placeholder": "b: el proveedor no entrega la API @maria next fri",
+ "placeholder": "b: vendor won't deliver the API @maria next fri",
  "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
  "labels": {
   "2026-12-09": {
@@ -767,8 +767,8 @@
  },
  "echo": {
   "roadblock_owner_mail": "roadblock «El proveedor no entrega los certificados» · in Integración (Portal Acme) · owner María Torres · follow-up Mon Dec 21 · stakeholder Jorge López <jlopez@pagosya.mx> · the stage turns blocked",
-  "roadblock_no_owner_default": "roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · sin responsable · follow-up Mon Dec 21 (2 wd, default) · the stage turns blocked",
-  "roadblock_default_with_holiday": "roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · sin responsable · follow-up Tue Dec 22 (2 wd, default) · the stage turns blocked",
+  "roadblock_no_owner_default": "roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · no owner · follow-up Mon Dec 21 (2 wd, default) · the stage turns blocked",
+  "roadblock_default_with_holiday": "roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · no owner · follow-up Tue Dec 22 (2 wd, default) · the stage turns blocked",
   "note": "note «Acme pide facturación» · in Integración (Portal Acme) · Thu Dec 17 · stakeholder Laura Méndez <laura.mendez@acme.com>",
   "note_no_email_stakeholder": "note «Avisar al soporte» · in Integración (Portal Acme) · Thu Dec 17 · stakeholder Pedro Ruiz",
   "task_with_due": "new task «Probar pagos en sandbox» · in Integración (Portal Acme) · due Fri Dec 18 · stakeholder Jorge López <jlopez@pagosya.mx>",
@@ -952,7 +952,7 @@
  },
  "outcomes": {
   "roadblock_owner": "Logged roadblock «El proveedor no entrega los certificados» · Integración is blocked",
-  "roadblock_no_owner": "Logged roadblock «Ambiente de QA caído» · Integración is blocked · sin responsable",
+  "roadblock_no_owner": "Logged roadblock «Ambiente de QA caído» · Integración is blocked · no owner",
   "note": "Noted «Diseño entregado a desarrollo» · Diseño",
   "followup_next": "Follow-up on «El proveedor no entrega la API de pagos» · next Fri Dec 18",
   "followup_no_next": "Follow-up on «El proveedor no entrega la API de pagos»",

@@ -517,7 +517,7 @@ async def test_at_5714_the_grammar_through_the_strip(frozen, tmp_path):
 
 
 # =========================================================================== #
-# AT-5715 / HLR-5715 — owner, stakeholders, «sin responsable», default follow-up
+# AT-5715 / HLR-5715 — owner, stakeholders, «no owner», default follow-up
 # =========================================================================== #
 async def test_at_5715_owner_stakeholders_and_the_default_follow_up(frozen, tmp_path,
                                                                     nothing_sent):

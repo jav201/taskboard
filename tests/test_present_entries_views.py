@@ -123,7 +123,7 @@ def test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails(tmp_path):
     """TC-6439 / TC-6463 (LLR-5735.3): every Portal Acme row drawn at 196 is one of
     `entries.portal_rows` (`●` note, `✓` resolved roadblock with `@ana`, `•` follow-up,
     `✓` resolved, `▲ … @maria · NO FOLLOW-UP · 2d`, `▲ … @luis · next Dec 18`, `+` task);
-    Soporte's owner-less roadblock ends `sin responsable · NO FOLLOW-UP · 3d`; the open
+    Soporte's owner-less roadblock ends `no owner · NO FOLLOW-UP · 3d`; the open
     roadblock with no `next` and the one with an unparsable `next` end ` · @luis`, nothing
     raised (`entries.tails`) (10/10)."""
     from taskboard import entries as ent_mod
@@ -141,7 +141,7 @@ def test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails(tmp_path):
     nd = ENT["tails"]["next_date"]
     e6 = next(e for e in ent_mod.project_entries(portal) if e.id == nd["entry"])
     assert paint([row(portal, e6, TODAY, 196)], 196)[0].rstrip().endswith(nd["tail"])
-    # Soporte Acme's roadblock has no owner: `sin responsable`
+    # Soporte Acme's roadblock has no owner: `no owner`
     src = EX["notice"]["sources"]["silent"][1]
     sup = one_project_board(tmp_path, FX["SUPPORT"], "s.json").projects[0]
     o_e2 = next(e for e in ent_mod.project_entries(sup) if e.id == src["id"])

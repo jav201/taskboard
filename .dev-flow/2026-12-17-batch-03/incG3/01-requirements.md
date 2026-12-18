@@ -38,7 +38,7 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 - The LOG band on the same axis: one row per stage (single-project scope) or per project
   (multi-project scope), the entry marks (note, task, resolved roadblock life), and one lane per
   open roadblock (its life and silence).
-- The OPEN ROADBLOCKS list: owner or `sin responsable`, open since and age, next follow-up or
+- The OPEN ROADBLOCKS list: owner or `no owner`, open since and age, next follow-up or
   `NO FOLLOW-UP · <N>d` in reverse rose with the missed date, last note and stakeholders; the
   header count and the `all followed up` / `N without follow-up` suffix.
 - The AHEAD line: next follow-ups, stage starts and ends, the project's main milestone, from
@@ -62,7 +62,7 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 
 **Not in (commission, brief):**
 - Storing stages and their editor in the project form (incG1), task stage assignment (incG1).
-- The `E` entry line, its cues and blanks, kinds, owner and follow-up, «sin responsable» as an
+- The `E` entry line, its cues and blanks, kinds, owner and follow-up, «no owner» as an
   entry outcome, stakeholders `+handle`, the people directory's `email` field, follow-up and
   resolve on a selected roadblock, undo (incG2). incG3 draws what incG2 stores and reads its
   selection target; it adds no entry UI and no strip kind.
@@ -109,11 +109,11 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 - *Palette*: `views.HEX` as shipped (`over` `#f43f5e`, `reached` `#7a828c`, `soon` `#fbbf24`,
   `done` `#3f9c6d`, `mut` `#8b98a5`, `dim` `#5b6675`, `ink` `#e6edf3`, `bright` `#e6edf7`,
   `accent` `#2dd4bf`, `hd` `#c9d4e0`; `examples.json` `hex`).
-- *Owner text*: `@<handle>` when the roadblock has an owner; `sin responsable` (exact, no
+- *Owner text*: `@<handle>` when the roadblock has an owner; `no owner` (exact, no
   guillemets) when `owner` is None. *Owner display*: the directory person's name followed by a
   space and the email in angle brackets — `María Torres <maria.torres@estudio.mx>` — when an
   email is held, the name alone when no email, `@<handle>` when the handle is not in the
-  directory, `sin responsable` when None (`examples.json` `roadblock_fields.*.owner_display`).
+  directory, `no owner` when None (`examples.json` `roadblock_fields.*.owner_display`). *(Amended at the batch end by R-BE-5: the painted copy is English, HLR-204/TC-206; it read `sin responsable`.)*
 - *Stakeholder line*: `+ <name> · <role> · <email>`, each part the directory's, omitting any
   empty part and its separator (`examples.json` `threads.*.*.sel_none` holds
   `+ Jorge López · Proveedor · PagosYa · jlopez@pagosya.mx` and `+ Laura Méndez · Product
@@ -260,14 +260,14 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 ### HLR-5724 — OPEN ROADBLOCKS with owner, age and follow-up
 - **Traceability:** US-5703 · I-G2-1 · commission «sin responsable».
 - **Statement:** When the stage gantt is drawn for active projects, the system shall list every
-  open roadblock below the LOG band with its owner or `sin responsable`, its opening date and
+  open roadblock below the LOG band with its owner or `no owner`, its opening date and
   age, its follow-up state or `NO FOLLOW-UP · <N>d`, and its last note, fitted to the width.
 - **Validation:** `test` — the list's plain rows and styles at 196×62, 194×29, 118×30, 80×24;
   an ownerless roadblock.
 - **Numeric pass threshold:** all LLR-5724.n thresholds.
 - **Acceptance test(s):** AT-5724.
 - **Negative control:** skip a roadblock with no owner (or refuse it): the list misses it or
-  reads no `sin responsable` → TC-6394 RED.
+  reads no `no owner` → TC-6394 RED.
 
 ### HLR-5725 — the AHEAD line
 - **Traceability:** US-5703 · brief «hacia dónde vamos … cuándo debe terminar esa fase … o el
@@ -567,17 +567,17 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   - *NC:* omit `was <md next>` after `NO FOLLOW-UP`, or draw the last note without the
     two-space `+<names>` suffix: the row differs from the example → RED. (TC-6393)
 - **LLR-5724.3 — State.** While an OPEN ROADBLOCKS row's roadblock has no owner, the system
-  shall accept it and draw its owner cell as `sin responsable` whole in `over` bold, with the
+  shall accept it and draw its owner cell as `no owner` whole in `over` bold, with the
   owner column widened to 15 cells for every row of that list (8 cells otherwise), keeping
   the roadblock counted, ordered and linked to its thread like any other.
   - Threshold: the fixture's e4 with `owner` None at 196/118/80 equals `examples.json`
-    `ownerless.row_196`, `ownerless.row_118`, `ownerless.row_80`, each holding `sin
-    responsable` whole (3/3); it stays counted in the header (`2 open roadblocks`) and in the
+    `ownerless.row_196`, `ownerless.row_118`, `ownerless.row_80`, each holding `no
+    owner` whole (3/3); it stays counted in the header (`2 open roadblocks`) and in the
     list (1/1); 4/4. (TC-6394) *E4 integration (R-E4-3):* at 80 columns the shipped `header`
     drops its right summary, so there the count is read in the list (`OPEN ROADBLOCKS 2`)
     only; at 196 and 118 in the head and the list.
-  - *NC:* render no row when the owner is None, or cut `sin responsable` in an 8-cell column:
-    the row is absent or holds `sin re…` → RED. (TC-6394)
+  - *NC:* render no row when the owner is None, or draw its owner column 8 cells wide: the row
+    is absent or differs from `ownerless.row_<w>` → RED. (TC-6394) *(Amended at the batch end by R-BE-5: the painted copy is English, HLR-204/TC-206; it read `sin responsable`.)*
 - **LLR-5724.4 — State.** While an OPEN ROADBLOCKS row is drawn below 180 columns, the system
   shall use the narrow column set — 100–179 columns: title 26 cells (shrunk as needed), where
   20, owner 8 (15 when the list has an ownerless roadblock), `since` 22, follow-up 31; below
@@ -668,8 +668,8 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   - Threshold: Portal Acme's e4 thread ends with `               + Jorge López · Proveedor ·
     PagosYa · jlopez@pagosya.mx` (`threads.project.196x62.sel_none[5]`), 1/1; o-e2's thread
     ends with `+ Laura Méndez · Product owner · Acme · laura.mendez@acme.com`
-    (`threads.all.196x62.sel_none[3]`), 1/1; an ownerless roadblock reads `opened · owner sin
-    responsable` (1/1); a stakeholder handle missing from the directory draws no line (1/1);
+    (`threads.all.196x62.sel_none[3]`), 1/1; an ownerless roadblock reads `opened · no owner`, never `opened · owner no owner`
+    (1/1, batch-end R-BE-8); a stakeholder handle missing from the directory draws no line (1/1);
     4/4. (TC-6400)
   - *NC:* omit the email, or draw an unknown handle as `+ @ghost`: the stakeholder line differs
     or an extra line appears → RED. (TC-6400)
@@ -1197,7 +1197,7 @@ holds the fixture's seven people with their emails. Terminal sizes are the app's
 | 7 | views.py | `_stage_cells` (new) | new: `┣━┫` bar, overrun `┅┫`, `◂`/`▸` clipping, the today-rule crossing, tone by display state | LLR-5722.2, LLR-5722.3, LLR-5729.4 |
 | 8 | views.py | `_stage_state` / `_stage_chip` (new) | new: display state from `Stage.state`, dates and `entries.stage_blocked`; glyph, name tone and chip | LLR-5722.1, LLR-5729.4 |
 | 9 | views.py | `_log_rows` / `_log_cells` / `_log_block_marks` / `_log_point_marks` (new) | new: LOG rule, per-stage/per-project rows with count chips, closed-entry marks, open-roadblock lanes and their labels/chips | LLR-5723.1–.4, LLR-5729.4 |
-| 10 | views.py | `_roadblock_rows` / `_roadblock_row` (new) | new: OPEN ROADBLOCKS rule and counts, roadblock order, responsive row layout at ≥180 / 100–179 / <100 columns, owner column widening for `sin responsable`, follow-up cell, last note and stakeholders | LLR-5724.1–.4, LLR-5729.3 |
+| 10 | views.py | `_roadblock_rows` / `_roadblock_row` (new) | new: OPEN ROADBLOCKS rule and counts, roadblock order, responsive row layout at ≥180 / 100–179 / <100 columns, owner column widening for `no owner`, follow-up cell, last note and stakeholders | LLR-5724.1–.4, LLR-5729.3 |
 | 11 | views.py | `_ahead_line` (new) | new: AHEAD events, order, piece formats, fit to `width - 1` | LLR-5725.1–.2 |
 | 12 | views.py | `_thread_lines` (new) | new: roadblock pick (`stage_sel` entry else most urgent), THREAD rule, fact lines (at most 8 latest follow-ups plus `… +K more`), stakeholder lines; absent below 45 rows | LLR-5726.1–.5 |
 | 13 | views.py | `_is_finished` / `_goal_of` / `_retro_facts` / `_retro_rows` (new) | new: finished rule, project goal, RETRO rule/facts, resolved roadblock rows (at most 20 plus `… +K more`, each added to the row map), `THE LOG, READ BACK` (at most 60 lines plus `… +K more`), the finished one-line | LLR-5727.3–.5, LLR-5727.10 |

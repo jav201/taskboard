@@ -4059,7 +4059,7 @@ THREAD_FOLLOW_MAX = 8          # the THREAD's latest follow-ups kept (LLR-5726.5
 RETRO_ROWS_MAX = 20            # the RETRO roadblock rows kept (LLR-5727.10)
 READ_BACK_MAX = 60             # THE LOG, READ BACK lines kept (LLR-5727.10)
 STAGE_NO_STAGE = "no stage"    # the group of a staged project's open tasks in no stage (R-E3-5)
-STAGE_OWNERLESS = "sin responsable"
+STAGE_OWNERLESS = "no owner"
 _STAGE_GLYPH = {"done": ("✓", "done"), "blocked": ("▲", "over"), "late": ("▲", "over"),
                 "upcoming": ("○", "dim"), "on track": ("●", None)}
 _STAGE_TOP_KINDS = ("roadblock", "note", "task")
@@ -4312,7 +4312,7 @@ def _stage_proj(board, sc: StageScoped, today: date) -> _StageProj:
                       _goal_of(board, p))
 
 
-def _stage_axis(projs, field_w: int, today: date) -> tuple[GanttAxis, dict]:
+def _stage_axis(projs, field_w: int, today: date, board) -> tuple[GanttAxis, dict]:
     """The window (LLR-5721.2): the stages (start to plan end or closed day),
     the entries' dates, the active goals and TODAY, one day's margin either
     side, no more than 32 days back when several projects; the smallest
@@ -4342,7 +4342,10 @@ def _stage_axis(projs, field_w: int, today: date) -> tuple[GanttAxis, dict]:
         if sp.goal is not None and (d := parse_iso(sp.goal.due_date)) is not None:
             x = ax.cell(d)
             if 0 <= x < ax.w:
-                marks[x] = ("◆", _stage_hue(sp.project))
+                # the goal is a milestone task: its glyph comes from the seat
+                # (LLR-2604.2, batch 7 R-BE-7); its hue stays the project's (LLR-5721.5)
+                glyph, _style, _chip = milestone_mark(sp.goal, board, today)
+                marks[x] = (glyph, _stage_hue(sp.project))
     return ax, marks
 
 
@@ -4399,7 +4402,9 @@ def _stage_gantt_rows(projs, board, ax: GanttAxis, geo, label_w: int, chip_w: in
         hue = _stage_hue(sp.project)
         on = sel == ("task", t.id)
         if t.milestone:
-            label = "     " + c("◆", hue) + " " + _stage_title(t, label_w - 7, on)
+            # the glyph from the seat (LLR-2604.2, R-BE-7); the stage rows keep the project hue
+            glyph, _style, _chip = milestone_mark(t, board, today)
+            label = "     " + c(glyph, hue) + " " + _stage_title(t, label_w - 7, on)
             cells = gantt_milestone_cells(t, board, ax, today)
             chip = gantt_due_chip(t.due_date, today, chip_w, board, task=t)
         elif board.is_done(t):
@@ -4621,7 +4626,7 @@ def _owner_text(owner) -> str:
 
 def _owner_display(people, owner) -> str:
     """`<name> <<email>>`, the name alone, `@<handle>` when the directory does
-    not hold it, `sin responsable` when there is no owner."""
+    not hold it, `no owner` when there is no owner."""
     if not owner:
         return STAGE_OWNERLESS
     person = (people or {}).get(owner)
@@ -4744,7 +4749,7 @@ def _roadblock_rows(projs, width: int, sel, rows: dict, top: int, today: date,
     return out
 
 
-def _ahead_line(projs, width: int, today: date) -> str:
+def _ahead_line(projs, width: int, today: date, board) -> str:
     """AHEAD (LLR-5725.1/.2): from TODAY on, the open roadblocks' next
     follow-ups, the non-done stages' starts and ends and the goals, by date
     (a goal first on a shared day), as many whole pieces as fit `width - 1`."""
@@ -4773,7 +4778,9 @@ def _ahead_line(projs, width: int, today: date) -> str:
         g = sp.goal
         due = parse_iso(g.due_date) if g is not None else None
         if due is not None and due >= today:
-            ev.append((due, 0, c("◆", hue), f"{g.title} · {sp.project.name}", "bright"))
+            # the goal's glyph from the seat (LLR-2604.2, R-BE-7), in the project hue
+            glyph, _style, _chip = milestone_mark(g, board, today)
+            ev.append((due, 0, c(glyph, hue), f"{g.title} · {sp.project.name}", "bright"))
     ev.sort(key=lambda x: (x[0], x[1]))
     out = c(" AHEAD ", "bright", bold=True)
     used = vis(" AHEAD ")
@@ -4827,7 +4834,8 @@ def _thread_lines(projs, sel, width: int, height: int, today: date, people) -> l
                               + c(_literal_cell(words, room, pad=False), wtone), width)
 
     out.append(ln(parse_iso(e.at), "▲", "over",
-                  f"opened · owner {_owner_display(people, e.owner)}"))
+                  (f"opened · owner {_owner_display(people, e.owner)}" if e.owner
+                   else f"opened · {STAGE_OWNERLESS}")))
     fs = list(sp.follows.get(e.id, ()))
     more = max(0, len(fs) - THREAD_FOLLOW_MAX)
     if more:
@@ -5031,7 +5039,7 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     label_w, chip_w, field_w = gantt_columns(w)
     people = getattr(board, "people", None) or {}
     projs = [_stage_proj(board, sc, today) for sc in scope.active]
-    ax, marks = _stage_axis(projs, field_w, today)
+    ax, marks = _stage_axis(projs, field_w, today, board)
     geo = (ax.guides(), ax.weekends())
 
     title = c("◆ GANTT · STAGES", "bright", bold=True)
@@ -5054,7 +5062,7 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
         low = _retro_rows(board, projs[0], w, h, sel, low_keys, 0, today)
     else:
         low = _roadblock_rows(projs, w, sel, low_keys, 0, today, people)
-        low.append(_ahead_line(projs, w, today))
+        low.append(_ahead_line(projs, w, today, board))
     for sc in scope.finished:
         p = sc.project
         fin = _finish_date(p)
@@ -8444,7 +8452,7 @@ def present_entry_glyph(project, entry, today: date, *, ctx=None) -> str:
 
 
 def present_entry_tail(project, entry, today: date, *, ctx=None) -> str:
-    """A roadblock's plain tail: ` · @<handle>` (` · sin responsable` with no
+    """A roadblock's plain tail: ` · @<handle>` (` · no owner` with no
     owner), then for an open one ` · NO FOLLOW-UP · <N>d` while it is without
     follow-up, else ` · next <Mon D>` when its `Roadblock.next` (an ISO string)
     reads through `parse_iso`; an absent or unreadable next adds nothing. Other
@@ -8453,7 +8461,7 @@ def present_entry_tail(project, entry, today: date, *, ctx=None) -> str:
         return ""
     rb = (ctx or _entry_ctx(project, today))[0].get(entry.id)
     handle = _entry_flat(rb.owner if rb is not None else entry.owner)
-    tail = f" · @{handle}" if handle else " · sin responsable"
+    tail = f" · @{handle}" if handle else " · no owner"
     if rb is not None:
         if rb.silent_days is not None:
             tail += f" · {PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"

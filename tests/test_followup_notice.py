@@ -3,7 +3,7 @@
 HLR-5731 / LLR-5731.1-.3 · AT-5731 · TC-6421, TC-6422, TC-6423 — when it shows: once per
 application start, after the first board starts, never under the boards home.
 HLR-5732 / LLR-5732.1-.3 · AT-5732 · TC-6424, TC-6425, TC-6426 — its exact title, lines,
-owner text (`sin responsable`) and order.
+owner text (`no owner`) and order.
 HLR-5733 / LLR-5733.1-.5 · AT-5733 · TC-6427 … TC-6431, TC-6460, TC-6464, TC-6465 — every
 active board read without a write, unreadable and missing boards named, the 8-row cap and
 the cut to the toast's content width.
@@ -104,7 +104,7 @@ def test_TC_6424_LLR_5732_1_plural_title_and_footer(tmp_path):
 def test_TC_6425_LLR_5732_2_line_format_and_owner_text(tmp_path):
     """TC-6425 (LLR-5732.2): at 118 columns the two roadblock lines are
     `notice.118.lines[:2]`, each the cut of its full row `«<text>» · <owner text> · <N>d ·
-    <project>` from `notice.sources.silent` — `@maria` for Portal's, `sin responsable` for
+    <project>` from `notice.sources.silent` — `@maria` for Portal's, `no owner` for
     Soporte's owner-less one, never `@None` (2/2)."""
     lanes = g_lanes(tmp_path / "g")
     from taskboard import views

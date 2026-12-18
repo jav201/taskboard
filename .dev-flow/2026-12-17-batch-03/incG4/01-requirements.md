@@ -29,7 +29,7 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
 **In:**
 - The notice shown once at application start when at least one active board holds a roadblock
   without follow-up: when it shows and does not show, its title, its exact body lines, its
-  owner/`sin responsable` text, its order across every active board, its footer, its row and
+  owner/`no owner` text, its order across every active board, its footer, its row and
   line cuts and its elision, its read-only read of every active board, and its naming of
   unreadable and missing boards (`examples.json` `notice`, `toast`).
 - It is shown after the first board starts — never while the boards home is on the screen
@@ -42,7 +42,7 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
   frame's `─` separator (the presented project's entries, order and cap), the per-project
   entries block in view 3 (every shown project in presentation order, no rail, reserved rows),
   the row format, kind glyphs, stage/project/owner/follow-up tails, `NO FOLLOW-UP · <N>d`,
-  `sin responsable`, the 5-row cap and `… +<K> more entries` elision, and no block when entries
+  `no owner`, the 5-row cap and `… +<K> more entries` elision, and no block when entries
   are hidden or the scope holds none (`examples.json` `entries`).
 - The HTML deck `x` writes follows the presentation's shown/hidden state: with entries shown
   each project slide lists its entries under `Entries` (`<h3>Entries</h3>`, one
@@ -102,8 +102,8 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
   follow-up* when it is open and `silent_days` is not None (its `next` date is before TODAY and
   its last write is before `next`); *`<N>d`* is `silent_days`, the days since `next` with
   nothing written since.
-- *Owner text*: `@<handle>` for a roadblock whose `owner` is a handle, else `sin responsable`
-  (the owner's words for a roadblock with no owner, which is accepted).
+- *Owner text*: `@<handle>` for a roadblock whose `owner` is a handle, else `no owner` (the
+  English of the owner's «sin responsable» for a roadblock with no owner, which is accepted). *(Amended at the batch end by R-BE-5: the painted copy is English, HLR-204/TC-206; it read `sin responsable`.)*
 - *Flatten*: `models.strip_controls` (C0/C1/DEL removed except tab and newline), then every
   run of whitespace (including tab and newline) replaced by one space and outer whitespace
   stripped. Every board-derived string is flattened before a notice line, presentation row or
@@ -350,13 +350,13 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
     line differs from `examples.json` `notice.title_one`/`notice.footer`: RED. (TC-6424)
 - **LLR-5732.2 — State.** While the notice lists a roadblock without follow-up, the system
   shall draw its line as `«<text>» · <owner text> · <N>d · <project>`, with `<owner text>`
-  `@<handle>` when the roadblock has an owner and `sin responsable` otherwise, `<N>` its silent
+  `@<handle>` when the roadblock has an owner and `no owner` otherwise, `<N>` its silent
   days and `<project>` its project's name.
   - Threshold: Fixture G at 118 columns gives the two roadblock lines of
     `examples.json` `notice.118.lines` (truncated to the content width 57) and the full source
     rows in `notice.sources.silent`: one `@maria · 2d · Portal Acme`, one
-    `sin responsable · 3d · Soporte Acme`; 2/2.
-  - *NC:* print `@None` or drop `sin responsable` → the line differs from
+    `no owner · 3d · Soporte Acme`; 2/2.
+  - *NC:* print `@None` or drop `no owner` → the line differs from
     `notice.sources.silent`/trimmed layout: RED. (TC-6425)
 - **LLR-5732.3 — State.** While the notice lists roadblocks without follow-up, the system
   shall list them in the order of active boards (registry order, an unlisted open board last),
@@ -534,20 +534,20 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
     RED. (TC-6438)
 - **LLR-5735.3 — State.** While the LOG block draws an entry, the system shall draw its glyph
   by kind and state, and for a roadblock entry its owner and follow-up tail — `@<handle>`, or
-  `sin responsable` when owner is None, then `NO FOLLOW-UP · <N>d` when open and without
+  `no owner` when owner is None, then `NO FOLLOW-UP · <N>d` when open and without
   follow-up, else `next <Mon D>` from `Roadblock.next` (an ISO string read through
   `parse_iso`) when open with a readable next date — with no tail for other kinds.
   - Threshold: Fixture G's `entries.portal_rows` show `●` note, `✓` resolved roadblock, `•`
     follow-up, `✓` resolved entry, `▲` open silent roadblock with `@maria · NO FOLLOW-UP · 2d`
     (the row at `entries.views.196.block[5]`), and `▲` open followed on Dec 15 with
     `@luis · next Dec 18` (`entries.tails.next_date`, from the ISO text `next`); Fixture G's
-    Soporte roadblock line in `notice.sources.silent` shows `sin responsable`; an open
+    Soporte roadblock line in `notice.sources.silent` shows `no owner`; an open
     roadblock whose `next` is None has only ` · @luis` (`entries.tails.next_none`), and one
     whose `next` is unparsable (`entries.tails.next_bad`) has only ` · @luis` with nothing
     raised (`raised` null); in the rendered `Text` the uncut token `NO FOLLOW-UP · 2d` at 118
     lies in one span styled reverse `over`, and the 80-column row cut inside the token
     (`entries.views.80.block[5]`) holds no reverse span; 10/10. (TC-6439, TC-6463)
-  - *NC:* use `✓` for an open roadblock or omit `NO FOLLOW-UP` / `sin responsable`, treat
+  - *NC:* use `✓` for an open roadblock or omit `NO FOLLOW-UP` / `no owner`, treat
     `Roadblock.next` as a `date` (`.month` on the ISO string raises
     `entries.tails.nc_as_date_raises`), or print the raw ISO text instead of `<Mon D>` → a
     row differs from `entries.portal_rows` / `entries.sample_rows` / `entries.tails` or the
@@ -794,7 +794,7 @@ prototype's shape) and read through the shipped I-G1-1/I-G2-1 readers once those
   Covers HLR-5731, LLR-5731.1–.3.
 - **AT-5732 — the notice's exact text, cuts and elision.** Fixture G at 196, 194, 118 and
   80 columns: title `notice.title_two`, the message lines equal `notice.<w>.lines` (the two
-  roadblock lines with `@maria` and `sin responsable`, `Calidad: file unreadable`,
+  roadblock lines with `@maria` and `no owner`, `Calidad: file unreadable`,
   `Legal: file missing`, the footer), the long example equals `notice.long.<w>.lines`; a
   10-silent-roadblock fixture equals `notice.many` (`… +2 more`); a single one equals
   `notice.one`; every line fits its `toast.content_width` with `…` last when cut; a start with
@@ -823,7 +823,7 @@ prototype's shape) and read through the shipped I-G1-1/I-G2-1 readers once those
   width `timeline_width`, with the project suffix and no rail overlap; every frame line is
   exactly the width in views 1, 2 and 3; the glyphs and tails of `entries.sample_rows` show
   `▲`, `✓`, `●`, `•`, `+`, `@maria · NO FOLLOW-UP · 2d` (reverse `over` when uncut),
-  `@luis · next Dec 18` and `sin responsable`, and a roadblock with no or an unparsable next
+  `@luis · next Dec 18` and `no owner`, and a roadblock with no or an unparsable next
   date ends ` · @luis`; hiding App móvil removes its rows. Covers HLR-5735, LLR-5735.1–.6.
 - **AT-5736 — hidden entries leave the frame unchanged.** Toggle entries hidden in views 1,
   2 and 3 at 118×30: no `── LOG`, no entry row, no reserved row, and the frame equals the
@@ -867,7 +867,7 @@ prototype's shape) and read through the shipped I-G1-1/I-G2-1 readers once those
 | 8 | app.py | `PresentScreen._keys_hint` (`364`) | amended wordings for views 1/2 and view 3 with/without rail: insert `· e entries` after `a show all`/`a all`, compact `␣ e x`, keep the first-fits rule and `  ? keys` | LLR-5734.4, LLR-5739.3 |
 | 9 | app.py | `PresentScreen.action_export` (`653`) | when `self._entries` is true, build the deck entries data from the returned proxy lanes and the same project keys `report_html.extract` uses, attach it as `d["entries"]` before `report_deck.render`; when hidden attach nothing; keep the shipped write/error path | LLR-5737.1–.4 |
 | 10 | keymap.py | `PRESENT_KEYS` (`253`) | add one `PresentKey` row after `a`/`u`: `binds=(("e","entries"),("E","entries"))`, `show="e E"`, `label="show / hide the entries"`, `group="CURATE"`, `view=None` | LLR-5734.3–.5, LLR-5739.1–.2 |
-| 11 | views.py | `present_entry_glyph` / `present_entry_tail` / `present_entry_row` (new, near `present_hidden` `7236`) | new pure row helpers over I-G1-1/I-G2-1: flatten, `<Mon D>` via `GRID_MONTHS` (the tail's from `Roadblock.next`, an ISO string read through the total `parse_iso`; unparsable → no date), glyphs, owner/`sin responsable`, `NO FOLLOW-UP · Nd`/`next <Mon D>`, stage/project suffix, clip via `vis`/`clip`, then `views._literal` (never bare `escape`), the whole token styled reverse `over` only when uncut, `_pad` to width | LLR-5735.3–.6, LLR-5738.2–.4 |
+| 11 | views.py | `present_entry_glyph` / `present_entry_tail` / `present_entry_row` (new, near `present_hidden` `7236`) | new pure row helpers over I-G1-1/I-G2-1: flatten, `<Mon D>` via `GRID_MONTHS` (the tail's from `Roadblock.next`, an ISO string read through the total `parse_iso`; unparsable → no date), glyphs, owner/`no owner`, `NO FOLLOW-UP · Nd`/`next <Mon D>`, stage/project suffix, clip via `vis`/`clip`, then `views._literal` (never bare `escape`), the whole token styled reverse `over` only when uncut, `_pad` to width | LLR-5735.3–.6, LLR-5738.2–.4 |
 | 12 | views.py | `present_entries_block(board, project_ids, today, width, *, project_suffix)` (new) | new: sort entries by date (stored order ties), cap at 5, build the LOG rule + rows + `  … +<K> more entries`, every line padded to `width`; returns [] for no entries | LLR-5735.1–.6 |
 | 13 | views.py | `render_present` (`7840`) | add `entries: bool = True`; after the `─` separator and before briefs/notes, insert `present_entries_block` for the resolved project when `entries` and it has entries; hidden/no entries leaves the frame byte-identical | LLR-5735.1, LLR-5735.4, LLR-5736.1 |
 | 14 | views.py | `_all_layout` (`8089`) / `_all_timeline` (`8154`) / `render_present_all` (`8223`) | add `entries: bool = True`; reserve the block's rows in the layout's room, draw the block in the timeline width after the last project row (no rail) over every shown project in `present_order` with the project suffix; hidden/no entries unchanged | LLR-5735.2, LLR-5735.4, LLR-5736.1 |

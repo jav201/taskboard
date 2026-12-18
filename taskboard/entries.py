@@ -57,7 +57,7 @@ MESSAGES = {
     "stake_many": f"Too many stakeholders — an entry takes at most {STAKEHOLDERS_MAX}.",
     "cue": "b roadblock · n note · t task · r resolve — then what happened; "
            "@owner +stakeholder next <day>",
-    "placeholder": "b: el proveedor no entrega la API @maria next fri",
+    "placeholder": "b: vendor won't deliver the API @maria next fri",
     "save_failure_prefix": "Could not save the board: ",
     "entries_full": f"This project's log is full — it keeps at most {ENTRIES_MAX} entries.",
 }
@@ -78,7 +78,7 @@ class Entry:
     kind: str
     at: str                             # ISO date
     text: str
-    owner: str | None                   # people handle; None = «sin responsable»
+    owner: str | None                   # people handle; None = «no owner»
     next: str | None                    # ISO date
     stakeholders: tuple[str, ...]
     parent: str | None                  # the roadblock a followup/resolved belongs to

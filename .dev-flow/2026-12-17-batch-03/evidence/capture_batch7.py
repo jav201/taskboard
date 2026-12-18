@@ -114,7 +114,7 @@ def projects_no_stage() -> dict:
 
 def projects_ownerless() -> dict:
     """The fixture plus one roadblock with no owner on App móvil, its follow-up date
-    (Dec 15) passed with nothing written since: the notice says «sin responsable»."""
+    (Dec 15) passed with nothing written since: the notice says «no owner»."""
     out = sg.fixture_projects()
     app_movil = out["dev"][1]
     assert app_movil["id"] == "p-app"
@@ -422,7 +422,7 @@ async def lens_stages(app, pilot, size):
 # --- incG2: the entry line on `E` -------------------------------------------
 CUE_ECHO = ("b roadblock · n note · t task · r resolve — then what happened; "
             "@owner +stakeholder next <day>")
-CUE_PLACEHOLDER = "b: el proveedor no entrega la API @maria next fri"
+CUE_PLACEHOLDER = "b: vendor won't deliver the API @maria next fri"
 HINT = ("b: roadblock   n: note   t: task   r: resolve   @ owner   + stakeholder   "
         "next <day>   ↵ log it   esc close")
 TYPED = "b: Acme no firma el contrato de SSO @ana +laura next fri"
@@ -500,13 +500,13 @@ async def entry_logged(app, pilot, size):
 # --- incG4: the start notice -------------------------------------------------
 NOTICE_TITLE = "3 roadblocks without follow-up"
 NOTICE_STARTS = ("«El proveedor no entrega la API de pagos» · @maria · 2d",
-                 "«Falta el ícono de la app» · sin responsable · 2d",
+                 "«Falta el ícono de la app» · no owner · 2d",
                  "«Falta acceso VPN a la red de Acme» · @luis · 3d")
 
 
 async def start_notice(app, pilot, size):
     """At start, one warning toast lists the roadblocks without follow-up across every
-    board — the open board's two (one «sin responsable») and Operación's VPN one —
+    board — the open board's two (one «no owner») and Operación's VPN one —
     then the footer; plain text, no markup, painted over the board.
 
     FINDING (printed, not asserted): the lines are cut to LLR-5733.5's content width
@@ -535,7 +535,7 @@ async def start_notice(app, pilot, size):
     for want in ("«El proveedor no", "«Falta el ícono", "«Falta acceso VPN"):
         assert want in painted_toast, (want, painted_toast)
     if size[0] >= 194:
-        assert "sin responsable" in painted_toast and "@luis · 3d" in painted_toast
+        assert "no owner" in painted_toast and "@luis · 3d" in painted_toast
     cw = toasts[0].content_size.width
     widest = max(views.vis(ln) for ln in lines)
     if widest > cw:

@@ -353,7 +353,7 @@ def notice_source(lanes, today: date) -> dict:
             continue
         for p, rb in silent_roadblocks(board, today):
             e = rb.entry
-            owner = f"@{flatten(rb.owner)}" if rb.owner else "sin responsable"
+            owner = f"@{flatten(rb.owner)}" if rb.owner else "no owner"
             rows.append(f"«{flatten(e.text)}» · {owner} · {rb.silent_days}d · "
                         f"{flatten(p.name)}")
     return {"rows": rows, "bad": bad}
@@ -421,7 +421,7 @@ def entry_tail(project: ProjectFx, e: Entry, today: date) -> str:
         return ""
     rb = next((r for r in open_roadblocks(project, today) if r.entry.id == e.id), None)
     handle = rb.owner if rb is not None else e.owner
-    owner = f"@{flatten(handle)}" if handle else "sin responsable"
+    owner = f"@{flatten(handle)}" if handle else "no owner"
     tail = f" · {owner}"
     if rb is not None:
         if rb.silent_days is not None:
@@ -974,7 +974,7 @@ OUT = {
         "elision": f"  … +{len(PORTAL.entries) - PRESENT_ENTRY_MAX} more entries",
         "glyphs": {"roadblock_open": "▲", "resolved": "✓", "note": "●", "task": "+",
                    "followup": "•"},
-        "owner_none": "sin responsable",
+        "owner_none": "no owner",
         "no_follow_up": "NO FOLLOW-UP",
         "tails": TAILS,
         "sample_rows": {

@@ -133,12 +133,12 @@ def follow_narrow(e: dict) -> str:
 
 
 def owner_text(e: dict) -> str:
-    return f"@{e['owner']}" if e.get("owner") else "sin responsable"
+    return f"@{e['owner']}" if e.get("owner") else "no owner"
 
 
 def owner_display(people: dict, handle: str | None) -> str:
     if handle is None:
-        return "sin responsable"
+        return "no owner"
     return cm.person_words(people, handle)
 
 

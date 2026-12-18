@@ -23,10 +23,10 @@
     "196": {
       "content_width": 57,
       "title": "2 roadblocks without follow-up",
-      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» · sin responsable · …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
+      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» · no owner · 3d · So…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
       "lines": [
         "«El proveedor no entrega la API de pagos» · @maria · 2d …",
-        "«Falta acceso VPN a la red de Acme» · sin responsable · …",
+        "«Falta acceso VPN a la red de Acme» · no owner · 3d · So…",
         "Calidad: file unreadable",
         "Legal: file missing",
         "3 opens the gantt · # every board shows them all"
@@ -35,10 +35,10 @@
     "194": {
       "content_width": 57,
       "title": "2 roadblocks without follow-up",
-      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» · sin responsable · …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
+      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» · no owner · 3d · So…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
       "lines": [
         "«El proveedor no entrega la API de pagos» · @maria · 2d …",
-        "«Falta acceso VPN a la red de Acme» · sin responsable · …",
+        "«Falta acceso VPN a la red de Acme» · no owner · 3d · So…",
         "Calidad: file unreadable",
         "Legal: file missing",
         "3 opens the gantt · # every board shows them all"
@@ -47,10 +47,10 @@
     "118": {
       "content_width": 55,
       "title": "2 roadblocks without follow-up",
-      "message": "«El proveedor no entrega la API de pagos» · @maria · 2…\n«Falta acceso VPN a la red de Acme» · sin responsable …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
+      "message": "«El proveedor no entrega la API de pagos» · @maria · 2…\n«Falta acceso VPN a la red de Acme» · no owner · 3d · …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
       "lines": [
         "«El proveedor no entrega la API de pagos» · @maria · 2…",
-        "«Falta acceso VPN a la red de Acme» · sin responsable …",
+        "«Falta acceso VPN a la red de Acme» · no owner · 3d · …",
         "Calidad: file unreadable",
         "Legal: file missing",
         "3 opens the gantt · # every board shows them all"
@@ -491,7 +491,7 @@
       "task": "+",
       "followup": "•"
     },
-    "owner_none": "sin responsable",
+    "owner_none": "no owner",
     "no_follow_up": "NO FOLLOW-UP",
     "tails": {
       "roadblock_next_type": "str",

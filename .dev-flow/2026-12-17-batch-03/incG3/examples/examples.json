@@ -4671,10 +4671,10 @@
  },
  "legend_raw": "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry",
  "ownerless": {
-  "owner_text": "sin responsable",
-  "row_196": " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     sin responsable  since Wed Dec 9 · 8d       NO FOLLOW-UP · 2d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge…",
-  "row_118": " ▲ El proveedor no en…  Integración · Porta…  sin responsable  since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d  was Dec 15",
-  "row_80": " ▲ El proveedor n…  sin responsable  since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d"
+  "owner_text": "no owner",
+  "row_196": " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     no owner         since Wed Dec 9 · 8d       NO FOLLOW-UP · 2d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge…",
+  "row_118": " ▲ El proveedor no en…  Integración · Porta…  no owner         since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d  was Dec 15",
+  "row_80": " ▲ El proveedor n…  no owner         since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d"
  },
  "cuts": {
   "title_fit_40": "El proveedor no entrega la API de pagos",
