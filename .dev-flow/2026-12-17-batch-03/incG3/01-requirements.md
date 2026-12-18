@@ -400,8 +400,9 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   - *NC:* route every gantt through the stage frame: the no-stages board gains a `◆ GANTT ·
     STAGES` head and a LOG band → RED. (TC-6384)
 - **LLR-5721.5 — State.** While the stage gantt is drawn, the system shall draw the shipped
-  two-row ruler on the fitted axis with each active project's goal marked `◆` in its project
-  hue at its due cell (E3-G3-13, split from LLR-5721.2).
+  two-row ruler on the fitted axis with each active project's goal marked by the milestone
+  seat's glyph (`◆` for an unclassed open milestone) in its project hue at its due cell
+  (E3-G3-13, split from LLR-5721.2; amended at the batch end by R-BE-7, LLR-2604.2).
   - Threshold: the ruler's two plain lines at 196 equal `examples.json` `ruler_project_196`
     (2/2); Portal Acme's goal cell is 122 at 196 and 194, 61 at 118 and 30 at 80
     (`axes.project.*.goal_cells`, 3/3); 5/5.
