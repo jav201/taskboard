@@ -100,7 +100,7 @@ with_solo
 req: HLR-5820, LLR-5820.14
 in: str line; bool on
 out: str line
-func: NEW (I-P1-7, R-E3-B8-5): unchanged when the line is not a stage line or its solo mark already equals `on`; else its indentation, then `| ` when its marks hold `|`, then `! ` when `on`, then the line after its marks (controls removed)
+func: NEW (I-P1-7, R-E3-B8-5): unchanged when the line is not a stage line or its solo mark already equals `on`; else its indentation, then `| ` when its marks hold `|`, then `! ` when `on`, then the line after its marks (controls removed); unchanged too when the rewrite would read as another kind (a solo stage named `by …` or `- …`, E5-B8-3)
 module: taskboard/plan.py
 examples: (TC-6768) `| Integración con SAP` + on → `| ! Integración con SAP`; `!! QA` + off → `QA`; `!| QA` + off → `| QA`; `  Diseño 3` + on → `  ! Diseño 3`; `! QA` + on → unchanged (`line_helpers.with_solo`)
 

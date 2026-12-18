@@ -239,7 +239,7 @@ examples: (TC-6620) a call in `on_mount` before the first screen → kept, no to
 
 TaskboardApp._show_toast
 req: LLR-5803.1, LLR-5803.2, LLR-5803.5, LLR-5803.8, LLR-5807.1
-in: TaskboardApp self; callable row_for(int room, bool main) -> Text
+in: TaskboardApp self; (Callable) (int, bool)->Text row_for
 out: None
 func: NEW (R-E3-B8-4, E3-P0-1, E3-P0-2, E3-P0-11): no screen yet → nothing; else `NoticeLine.expire` on every screen of `screen_stack`, then on the screen on top: `main` = it is the main screen (`screen_stack[0]` alone), `clock_seat` = it holds a `Ribbon`, `room` = `toast_room(W, clock cells)`; its `NoticeLine` (mounted on first use) `show_row(row_for(room, main), clock_seat)`
 module: taskboard/app.py
@@ -267,7 +267,7 @@ TaskboardApp._tray_read
 req: LLR-5806.4, LLR-5806.5
 in: TaskboardApp self; bool full
 out: None
-func: NEW: `full` → every active board read again (`notice_lanes`, `live_groups`; every other board through `read_board_quiet` once, R-E3-B8-8); otherwise only the open board recounted from memory, the other boards' rows kept; then the counter repainted and the open panel repainted
+func: NEW: `full` → every active board read again (`notice_lanes`, `live_groups`; every other board through `read_board_quiet` once, R-E3-B8-8); otherwise only the open board recounted from memory, and only when it changed since its last count (`_held_stamp`: the board object, `Board.writes`, TODAY, each project's identity, archive flag and entry list; E5-B8-1), the other boards' rows kept; then the counter repainted and the open panel repainted
 module: taskboard/app.py
 examples: (TC-6638) a follow-up on `e1` then `full=False` → G1 `o-e2`, `g-e1`; counter `▲ 2 without follow-up · 7 new  y notices`; no other board file read
 
@@ -335,12 +335,12 @@ TaskboardApp._tray_jump
 req: LLR-5812.1, LLR-5812.2, LLR-5813.1, LLR-5813.2, LLR-5813.3, LLR-5813.4, LLR-5813.5
 in: TaskboardApp self; int row
 out: None
-func: NEW: no target → nothing; leave a lens; another board → its registry entry by `Path(target path) == Path(entry.path)` (E3-P0-14: Windows paths compare without regard to case); none and not open → `<name> is not open and not one of your boards. Nothing was opened.` when it is the unlisted board this run was opened on (`--open`), else `<name> is no longer one of your boards. Nothing was opened.`; `switch_board(bid)` (its shipped refusals; stop when the board did not change); entry/stage → gone → `No longer on <board>: <label>`, else gantt, focus, `stage_sel`, repaint, not drawn → `<label> is not drawn in the gantt`; task → gone → the same `No longer on …`, else `jump_to(id)`; the cursor kept; the panel stays open from 120 columns, and below 120 a jump that reached its target closes it (E3-P0-3), a refusal leaves it open
+func: NEW: no target → nothing; leave a lens; another board → its registry entry by `boards._key(target path) == boards._key(entry.path)`, the open board and the unlisted `--open` path compared the same way (E5-B8-4; E3-P0-14: Windows paths compare without regard to case or slash); none and not open → `<name> is not open and not a listed board. Nothing was opened.` when it is the unlisted board this run was opened on (`--open`), else `<name> is no longer a listed board. Nothing was opened.` (R-E4-B8-25); `switch_board(bid)` (its shipped refusals; stop when the board did not change); entry/stage → gone → `No longer on <board>: <label>`, else gantt, focus, `stage_sel`, repaint, not drawn → `<label> is not drawn in the gantt`; task → gone → the same `No longer on …`, else `jump_to(id)`; the cursor kept; the panel stays open from 120 columns, and below 120 a jump that reached its target closes it (E3-P0-3), a refusal leaves it open
 module: taskboard/app.py
 examples: (TC-6667) 196×62, row 1 → board Operación, `o-acme` focused, `stage_sel` `("entry", "o-acme", "o-e2")`, the panel open
 examples: (TC-6676) 80×24, row 0 → `jump.portal_e1`, the panel hidden, the gantt shown at `W`
 examples: (TC-6670) a target on the missing Legal → `Legal: its file is missing (<boards>/legal.json). Nothing was opened.`; no file created; the panel open
-examples: (TC-6671) a target on the `--open` board after `B` + `enter` on Desarrollo → `<label> is not open and not one of your boards. Nothing was opened.`
+examples: (TC-6671) a target on the `--open` board after `B` + `enter` on Desarrollo → `<label> is not open and not a listed board. Nothing was opened.`
 examples: (TC-6673) the `g-e1` row → `«Contrato sin firmar» is not drawn in the gantt`
 examples: (TC-6674) the `Calidad: file unreadable` row → nothing changes, nothing recorded
 

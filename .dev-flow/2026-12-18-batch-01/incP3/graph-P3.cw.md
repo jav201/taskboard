@@ -60,7 +60,7 @@ TaskboardApp.action_quit
 req: LLR-5860.2, LLR-5860.4, LLR-5860.5, LLR-5860.6
 in: (none)
 out: None
-func: CHANGED: the capture view's branch first, unchanged; then a quit question already on the stack → return; then `waiting_drafts()` non-empty → push `ConfirmModal(quit_question(names), confirm=copy.quit_confirm)`, `exit()` when it answers True; else as shipped (`_retry_pending_once()`, `exit()`)
+func: CHANGED: with the capture view holding an unsaved pad, its guard acts first as shipped — the pad written, or a failed write warns, arms and returns (a second quit goes on without saving) — and where it would quit the flow goes on (R-E4-B8-21); then a quit question already on the stack → return; then `waiting_drafts()` non-empty → push `ConfirmModal(quit_question(names), confirm=copy.quit_confirm)`, `exit()` when it answers True (no pending retry after the capture guard); else as shipped (`_retry_pending_once()` unless the guard acted, `exit()`)
 module: taskboard/app.py
 examples: (TC-6905) a waiting draft, `q` → `ConfirmModal` with `quit.one` on top, `exit` not called
 examples: (TC-6908) the question up, `q`, `ctrl+q` → still one question, no exit

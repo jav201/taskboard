@@ -125,7 +125,7 @@ in: (none)
 out: None
 func: NEW: `esc` pops the Plan (the draft is already held by `on_text_area_changed`); the kanban as it was
 module: taskboard/plan_view.py
-examples: (TC-6844) text `scenarios.typed.text`, `esc` → `plan_drafts[(<dev board path>, "p-globex")]["text"]` equals it; the board file's bytes unchanged
+examples: (TC-6844) text `scenarios.typed.text`, `esc` → `plan_drafts[(boards._key(<dev board path>), "p-globex")]["text"]` equals it; the board file's bytes unchanged
 
 PlanArea._on_paste
 req: LLR-5846.1, LLR-5846.2
@@ -318,7 +318,7 @@ TaskboardApp.action_plan
 req: LLR-5840.1, LLR-5840.2, LLR-5840.3, LLR-5840.4, LLR-5840.5, LLR-5847.2
 in: (none)
 out: None
-func: NEW (`p`): `_board_wide_refusal("Plan")`; not the kanban → `copy.refuse_not_kanban`; the project — the focused one, else the selected card's — absent → `copy.refuse_no_project`; with a stage → `copy.refuse_has_stages`; else push `PlanView(project_id, str(board.path), plan_drafts.get(key, {}).get("text", ""))`, key `(str(self.board.path), project_id)`
+func: NEW (`p`): `_board_wide_refusal("Plan")`; not the kanban → `copy.refuse_not_kanban`; the project — the focused one, else the selected card's — absent → `copy.refuse_no_project`; with a stage → `copy.refuse_has_stages`; else push `PlanView(project_id, boards._key(board.path), plan_drafts.get(key, {}).get("text", ""))`, key `(boards._key(self.board.path), project_id)` (E5-B8-4, LLR-5847.3)
 module: taskboard/app.py
 examples: (TC-6800) kanban, `Accesos a SAP` selected → `PlanView` for `p-globex` on top
 examples: (TC-6803) `Pruebas de carga` selected → `copy_examples.refuse_has_stages`
@@ -352,7 +352,7 @@ examples: (TC-6828) a FIFO path → `(None, "file unreadable")`, never opened
 render_swimlanes
 req: LLR-5840.7
 in: Board board; bool show_archived; str? selected_id; date? today
-out: list lines
+out: Text lines
 func: CHANGED: the empty-board hint reads `views_hints.after` (`  (no projects — press 'Q' to add one)`)
 module: taskboard/views.py
 examples: (TC-6868) a board with no project → the hint row `views_hints.after`
@@ -376,9 +376,9 @@ examples: (TC-6812) fill `╍` for `Diseño` on `axis.196x62` → `┣╍╍╍�
 
 stage_cells
 req: LLR-5842.1, LLR-5844.4, LLR-5844.5
-in: GanttAxis ax; date start; date end; str tone; date today; str fill = "━"
+in: GanttAxis ax; date start; date end; str tone; date today; str fill = "━"; date? closed = None
 out: list[tuple(str, str)] cells
-func: NEW: the public name of the one bar drawing for two dates: a `Stage` stub over `_stage_cells`
+func: NEW: the public name of the one bar drawing for two dates: a `Stage` stub over `_stage_cells`; `closed`, when given, is the day an overdue active stage's `┅` overrun reaches (R-E4-B8-16)
 module: taskboard/views.py
 examples: (TC-6829) `2027-02-08`→`2027-02-12`, tone `sky` on `axis.196x62` → `┣━━━┫`
 
@@ -406,7 +406,7 @@ desc: NEW: the Plan's reading of its text: `text`, `plan` (P1 `PlanText`), `size
 
 [Data: TaskboardApp.plan_drafts]
 in: dict[tuple[str, str], dict]
-desc: NEW: the session's drafts keyed by `(str(app.board.path), project_id)`, each `{"text", "project"}` (`draft_key`); written on every text change before the preview (R-E3-B8-9); P3 adds `kept` (the keep) and reads them for the quit question; never written to a file
+desc: NEW: the session's drafts keyed by `(boards._key(app.board.path), project_id)` (E5-B8-4, LLR-5847.3), each `{"text", "project"}` (`draft_key`); written on every text change before the preview (R-E3-B8-9); P3 adds `kept` (the keep) and reads them for the quit question; never written to a file
 
 [Interface: KEYMAP seat]
 desc: CHANGED: `Key("p", "p", "plan", "Plan", group="misc", bar=False)` (`seat.p`); the `Q` row is P3's

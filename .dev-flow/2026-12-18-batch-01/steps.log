@@ -20,3 +20,5 @@ E4 integ P2+P3 | Claude subagent (Opus) + conductor | GREEN 3,263 passed / 8 ski
 E4 mutants P0+P1 | Claude subagents (Sonnet battery, Opus mutfix) | first pass 145/156; mutfix: 7 tests, 1 dead guard removed, 1 equivalent; re-run 153/156 killed (1 eq, 1 removed, 1 n/a); branch e4/mutfix-p01 merges after the P2+P3 integration
 E5 review | code-reviewer subagent (Opus) | 0 BLOCKER / 1 MAJOR / 6 MINOR; rulings 00-e5-rulings.md (5 fix-now + 4 mutant gaps, 2 backlog)
 E5 fixes | Claude subagent (Opus) + conductor re-read | 9/9 test first; repaint 56.9 → 6.0 ms; 22 files GREEN; backlog B8-6/B8-7
+batch end: full suite | conductor | once on 5ed8b40: 6,406 passed / 43 skipped / 3 failed (all pre-existing Linux); no corrective pass
+batch end: records | Claude subagent (Opus) | 04-validation x4; E2 extraction 0 drift (R-E2X-7 applied); canon +273/44 amended/6 superseded; trace --canon 0 gaps
