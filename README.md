@@ -283,6 +283,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `;` | More | Toggle the key bar's layer |
 | `q` | Quit | Quit |
 | `B` | Boards | The home of your boards: one card per board; `Enter` opens one (see [Boards](#boards)) |
+| `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this session's notices, newest first; `↑` `↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |
 | `1`–`9`, `0` | Views | Switch view; see the **Ten Views** table above |
 | `↑` `↓` / `k` `j` | Move | Move the selection in the order the view draws |
 | `←` `→` / `h` `l` | Across | Move between columns (kanban) |
@@ -321,7 +322,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `#` | Tags | Kanban and gantt: open the tag picker over every active board — `* every board` first, then each tag by name with its project count, open-task count and boards; `↑↓`/`k j` move, `↵` composes the lens, `esc` cancels. In a lens, `↵` on another board's row opens that task on its board and `esc` leaves the lens (search, then focus, then the lens) |
 | `%` | Milestone classes | The classes of `~/.taskboard/marks.json`: `n`/`e` add and edit a class, `space` hides or shows it, `%` or `esc` closes |
 | `R` / `S` | Present / Standup | Present the selected task's project, or every project (`3`), with gantt + brief, export the HTML deck / show the week's standup |
-| `H` | Report | Export an HTML report into the open board's `reports/` folder: `b` the workspace (filters, print, "download this view"), `c` the deck, `a` both; scope `o` all loaded boards (the default) or `p` the current project (the selected task's, else the focused one); the toast names the file, and `o` opens it while the toast is up (10 s). It sits on the key bar. The file lands beside the open board, and scope `o` writes every loaded board into it: do not export into a folder shared with people who should not see all your boards |
+| `H` | Report | Export an HTML report into the open board's `reports/` folder: `b` the workspace (filters, print, "download this view"), `c` the deck, `a` both; scope `o` all loaded boards (the default) or `p` the current project (the selected task's, else the focused one); the toast names the file, and `o` opens it for 10 s. It sits on the key bar. The file lands beside the open board, and scope `o` writes every loaded board into it: do not export into a folder shared with people who should not see all your boards |
 | `I` | Templates | Insert a process template (a named chain of tasks) into the selected task's project |
 | `comma` | Save chain | Save the selected chain as a template (chain map) |
 | `c` | Clocks | Choose the ribbon's two city clocks |
@@ -483,7 +484,7 @@ project and task of the view, done tasks and folded projects included with their
 notes (nothing the presentation hides is in it; `space` is how a task stays out), with no task
 URLs — as `present-<project>-<date>.html` in the board's `reports`
 folder (view 3: `present-<date>.html`; never `H`'s `deck-…` names, so a same-day export of both
-keeps both). The toast names the file, and `o` opens it while the toast is up (10 s); `esc`
+keeps both). The toast names the file, and `o` opens it for 10 s; `esc`
 leaves. The keys live in the hint row under the frame, never in the frame, so the room sees
 only the projects; with several boards the hint row opens with the board's name, which the
 frame never shows. `?` opens a window with every key of the presentation, the

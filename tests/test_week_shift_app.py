@@ -94,7 +94,9 @@ async def _week_arm(tmp_path: Path, label: str, key: str) -> None:
         for mid, pair in moved.items():
             assert saved[mid] == tuple(pair), (label, mid)
         expected_line = expected["toast_118"]
-        assert _status(app) == expected_line
+        # re-baselined (E3-P0-5 / R-E4-B8-8, incP0): `w`'s 106-cell line is cut beside the
+        # counter span (TC-6124); `W`'s line fits and reads as before
+        assert _status(app) == fx.p0_cut(app, expected_line)
         assert not any(str(n.message) == expected_line for n in app._notifications)
         await pilot.press("u")
         await pilot.pause()

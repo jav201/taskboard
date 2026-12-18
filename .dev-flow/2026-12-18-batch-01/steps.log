@@ -15,3 +15,4 @@ E4 P1 test | Claude subagent (Opus) | 141 cases, RED 142 on base, trace 0 gaps; 
 E4 P0 impl | Claude subagent (Sonnet) | tray.py + app/ribbon/keymap; 245+50 examples held; 2 guards + 14 readers red pending rulings R-E4-B8-6/8
 E4 P0 test | Claude subagent (Opus) | 76 TC + 13 AT; RED 264 on base; trace 0 gaps; re-baselines with rulings
 E4 rulings | conductor (Opus) | R-E4-B8-1..12
+E4 integ P0+P1 | Claude subagent (Opus) + conductor re-run | GREEN, no product change at integration; conductor re-run 777 passed / 1 skipped (Windows-only); product diff = 6 files (P0 4, P1 2)

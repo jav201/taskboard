@@ -123,3 +123,19 @@ def board_snapshot(board: Board) -> str:
         "tasks": [asdict(t) for t in board.tasks],
         "settings": board.settings,
     }, sort_keys=True, default=str)
+
+
+def p0_cut(app, expected: str) -> str:
+    """An incS1 outcome as `#statusline` paints it beside incP0's counter span, re-baselined
+    (E3-P0-5 / R-E4-B8-8, batch 2026-12-18-batch-01 incP0): the cascade ladder picks its rung
+    before the tray's first row shows the counter's `y notices` (LLR-5804.6's first-outcome
+    edge, accepted as MINOR B8-2), and the shipped formatter then cuts that rung to the
+    outcome room `ribbon.outcome_room(W - 2, counter cells)`. A line that fits is unchanged."""
+    from rich.cells import cell_len
+    from taskboard.ribbon import SUFFIX, format_outcome, outcome_room
+    counter = app.query_one("#counter")
+    rendered = counter.render()
+    cells = cell_len(getattr(rendered, "plain", str(rendered))) if counter.display else 0
+    room = outcome_room(app.size.width - 2, cells)
+    undo = expected.endswith(SUFFIX)
+    return format_outcome(expected.removesuffix(SUFFIX) if undo else expected, undo, room).plain

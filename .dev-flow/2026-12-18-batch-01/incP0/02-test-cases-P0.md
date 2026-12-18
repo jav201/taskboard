@@ -139,7 +139,7 @@ named in the row.
 | LLR-5804.2/3 | a stand-in reads `counter_fixture.196.off_main` (no `y` part, E3-P0-11) | `test_tray_app.py::test_TC_6624_LLR_5804_2_no_y_part_off_main` | partial (stand-in, until P2's E5 on `PlanView`) |
 | LLR-5804.3/1 | `status_line.<w>.line`, `outcome_room` | `test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[196..80]` | full |
 | LLR-5804.3/2 | `status_line.<w>.line_long` (outcome cut, ` · u undo` whole) | `test_tray_app.py::test_TC_6625_LLR_5804_3_long_outcome[120,80]` | full |
-| LLR-5804.3/3 | `no_counter_line` | `test_tray_app.py::test_TC_6625_LLR_5804_3_no_counter` | full |
+| LLR-5804.3/3 | `no_counter_line` | `test_tray_app.py::test_TC_6625_LLR_5804_3_no_counter` | n/a (R-E4-B8-10: no product route — any outcome is a tray row; the test drives `#statusline.show` directly and is kept) |
 | LLR-5804.3/4 | statusbar 3 rows, board `H − 3` | `test_tray_app.py::test_TC_6627_LLR_5804_3_no_new_row` | full |
 | LLR-5804.3/5 | `#statusline.render().plain` = `status_line.<w>.statusline_render`; `statusline_width`; `#counter` region `counter_span`; `#statusline` content width `outcome_room` (R-E3-B8-3) | `test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[196..80]` | full |
 | LLR-5804.3/6 | the shipped exact `#statusline` reads pass unchanged (the 17 files, run whole) | `tests/test_gantt_polish.py`, `test_cascade_app.py`, … (shipped; E4 lists any changed read, E3-P0-5) | full |

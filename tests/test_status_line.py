@@ -83,7 +83,7 @@ def _empty_board(tmp_path, name: str = "board.json") -> Board:
     return fx.make_board(tmp_path / name, [], [])
 
 
-# re-baselined (R-E3-B8-3, E3-P0-5, incP0): once an outcome is shown it is a notice in the
+# re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): once an outcome is shown it is a notice in the
 # session tray (incP0 LLR-5801.2), so the tray holds a row and the main screen's counter
 # shows its `y` part in its own span `#counter` at the row's right end (LLR-5804.2, .3;
 # `LLR-5671.2`/`.3` amended). `#statusline` keeps the outcome room beside it:
@@ -301,7 +301,7 @@ async def test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast(frozen,
             await pilot.pause()
             outcome(message, True)
             await pilot.pause()
-            # re-baselined (R-E3-B8-3, E3-P0-5, incP0): beside the counter's `y notices`
+            # re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): beside the counter's `y notices`
             # span the outcome room is 105 at 118, not 107, so the 106-cell week line is
             # cut by the shipped rule; the two short ones read as before
             assert fx.status_text(app) == _p0_line(message, True, "118")
@@ -674,7 +674,7 @@ async def test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width(
             _say_outcome(app, ex("long", "text"), undo=True)
             await pilot.pause()
             line = fx.status_text(app)
-            # re-baselined (R-E3-B8-3, E3-P0-5, incP0): cut to the outcome room beside the
+            # re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): cut to the outcome room beside the
             # counter span (incP0 LLR-5804.3; `LLR-5675.2`'s room), not the content width
             assert line == _p0_line(ex("long", "text"), True, key)
             assert views.vis(line) == _p0_room(key)
@@ -698,7 +698,7 @@ async def test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width(frozen, tmp_
             _say_outcome(app, ex("long_no_undo", "text"), undo=False)
             await pilot.pause()
             line = fx.status_text(app)
-            # re-baselined (R-E3-B8-3, E3-P0-5, incP0): an outcome with no undo is kept in
+            # re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): an outcome with no undo is kept in
             # the tray too, so the counter's `y` part narrows the room (`LLR-5675.3` amended)
             assert line == _p0_line(ex("long_no_undo", "text"), False, key)
             assert views.vis(line) == _p0_room(key)
@@ -715,7 +715,7 @@ async def test_TC_6200_LLR_5675_4_resize_redraws_cut(frozen, tmp_path):
         await _boot(pilot, app)
         _say_outcome(app, ex("long", "text"), undo=True)
         await pilot.pause()
-        # re-baselined (R-E3-B8-3, E3-P0-5, incP0): at each width the outcome room beside
+        # re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): at each width the outcome room beside
         # the counter span (`y notices`, then `y` at 80), not the whole content width
         long_text = ex("long", "text")
         assert fx.status_text(app) == _p0_line(long_text, True, "196")
@@ -739,7 +739,7 @@ async def test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row(frozen, tmp_path):
         _say_outcome(app, ex("wide", "text"), undo=True)
         await pilot.pause()
         line = fx.status_text(app)
-        # re-baselined (R-E3-B8-3, E3-P0-5, incP0): at 80 the counter's `y` span leaves
+        # re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): at 80 the counter's `y` span leaves
         # `LLR-5675.5` incP0 LLR-5804.3's outcome room; still cut in cells, on a glyph
         assert line == _p0_line(ex("wide", "text"), True, "80")
         assert views.vis(line) == _p0_room("80")
@@ -1158,6 +1158,26 @@ async def test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line(frozen, tmp_
         assert not any("Undo" in t for t in fx.toast_texts(app))
 
 
+def _outcome_state(app):
+    """TC-6220's status line before the failed undo: painted text, stored outcome, room."""
+    w = fx.status_widget(app)
+    return fx.status_text(app), w.outcome, w.content_size.width
+
+
+def _same_outcome(app, before) -> None:
+    """TC-6220's "status line unchanged", re-baselined (E3-P0-5 / R-E4-B8-8, incP0): the
+    failed save's warning is a notice, so the counter gains `1 new` and the outcome room
+    beside it narrows; the stored outcome is unchanged and is re-cut by the shipped rule at
+    the room it now has, and while the room is the same the painted text is the same."""
+    text_before, outcome_before, room_before = before
+    w = fx.status_widget(app)
+    assert w.outcome == outcome_before
+    painted = fx.status_text(app)
+    assert painted == _plain(_format_outcome(*outcome_before, w.content_size.width))
+    if w.content_size.width == room_before:
+        assert painted == text_before
+
+
 @pytest.mark.milestone_offer
 async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, tmp_path):
     """TC-6220 (LLR-5678.4): a failed save on any other undo branch restores
@@ -1197,7 +1217,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
         assert task.pinned is True
         before = [(t.id, t.pinned, t.phase, t.due_date) for t in app.board.tasks]
         undo_before = list(app._undo_stack)
-        status_before = fx.status_text(app)
+        status_before = _outcome_state(app)
         selected_before = app.selected_task_id
         app.clear_notifications()
         with fail_saves():
@@ -1208,7 +1228,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
         assert len(app._undo_stack) == len(undo_before), \
             "the failed single-task undo consumed its entry"
         assert app.selected_task_id == selected_before
-        assert fx.status_text(app) == status_before
+        _same_outcome(app, status_before)
         assert_warning(app)
 
     # cascade entry
@@ -1221,7 +1241,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
         await pilot.pause()
         before = [(t.id, t.start_date, t.due_date) for t in app.board.tasks]
         undo_before = list(app._undo_stack)
-        status_before = fx.status_text(app)
+        status_before = _outcome_state(app)
         selected_before = app.selected_task_id
         app.clear_notifications()
         with fail_saves():
@@ -1231,7 +1251,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
             "the failed cascade undo left the restored dates in memory"
         assert len(app._undo_stack) == len(undo_before)
         assert app.selected_task_id == selected_before
-        assert fx.status_text(app) == status_before
+        _same_outcome(app, status_before)
         assert_warning(app)
 
     # milestone-conversion entry
@@ -1246,7 +1266,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
         await _settle(pilot)
         before = [(t.id, t.milestone, t.start_date, t.due_date) for t in app.board.tasks]
         undo_before = list(app._undo_stack)
-        status_before = fx.status_text(app)
+        status_before = _outcome_state(app)
         selected_before = app.selected_task_id
         app.clear_notifications()
         with fail_saves():
@@ -1257,7 +1277,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
             "the failed milestone-conversion undo left the restore in memory"
         assert len(app._undo_stack) == len(undo_before)
         assert app.selected_task_id == selected_before
-        assert fx.status_text(app) == status_before
+        _same_outcome(app, status_before)
         assert_warning(app)
 
     # link-migration entry
@@ -1267,7 +1287,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
         await _boot(pilot, app)
         before = [(t.id, list(t.depends_on), t.blocked) for t in app.board.tasks]
         undo_before = list(app._undo_stack)
-        status_before = fx.status_text(app)
+        status_before = _outcome_state(app)
         selected_before = app.selected_task_id
         app.clear_notifications()
         with fail_saves():
@@ -1278,7 +1298,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
             "the failed link-migration undo left the restore in memory"
         assert len(app._undo_stack) == len(undo_before)
         assert app.selected_task_id == selected_before
-        assert fx.status_text(app) == status_before
+        _same_outcome(app, status_before)
         assert_warning(app)
 
     # template-insert entry
@@ -1293,7 +1313,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
         await pilot.pause()
         before = [(t.id, t.title, t.phase) for t in app.board.tasks]
         undo_before = list(app._undo_stack)
-        status_before = fx.status_text(app)
+        status_before = _outcome_state(app)
         selected_before = app.selected_task_id
         app.clear_notifications()
         with fail_saves():
@@ -1303,7 +1323,7 @@ async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, 
             "the failed template-insert undo removed the tasks in memory"
         assert len(app._undo_stack) == len(undo_before)
         assert app.selected_task_id == selected_before
-        assert fx.status_text(app) == status_before
+        _same_outcome(app, status_before)
         assert_warning(app)
 
 
@@ -1361,7 +1381,16 @@ async def test_TC_6214_LLR_5679_1_no_key_changes_and_bindings(frozen, tmp_path):
     assert keymap.key_bar_plain(content, "swimlanes", "more") == ex("keybar", "more")
     got = [{"keys": b.key, "action": b.action, "label": b.description,
             "priority": b.priority} for b in keymap.app_bindings()]
-    assert got == ex("bindings")
+    # re-baselined (R-E4-B8-8, incP0 LLR-5808.4): the seat gains exactly incP0's `y`
+    # Notices row (`keys.new_row`, 73 → 74 rows), right after `S` Standup; the post-incS1
+    # snapshot is otherwise unchanged (LLR-5679.1 is scoped to incS3's tree, E3-P0-6)
+    new = _P0["keys"]["new_row"]
+    y_row = {"keys": new["keys"], "action": new["action"], "label": new["label"],
+             "priority": False}
+    want = list(ex("bindings"))
+    want.insert(next(i for i, b in enumerate(want) if b["action"] == "standup") + 1, y_row)
+    assert got == want
+    assert len(got) == len(ex("bindings")) + 1
     board = _empty_board(tmp_path)
     app = fx.outcome_app(board)
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
@@ -1385,7 +1414,7 @@ async def test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row(frozen,
         _say_outcome(app, ex("wide", "text"), undo=True)
         await pilot.pause()
         line = fx.status_text(app)
-        # re-baselined (R-E3-B8-3, E3-P0-5, incP0): the CJK line fills the outcome room
+        # re-baselined (R-E3-B8-3, E3-P0-5 / R-E4-B8-8, incP0): the CJK line fills the outcome room
         # beside the counter's `y` span, not the whole 78-cell content width
         assert line == _p0_line(ex("wide", "text"), True, "80")
         assert views.vis(line) == _p0_room("80")

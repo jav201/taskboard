@@ -88,6 +88,11 @@ EXEMPT = {
         "legend_entries: swatches built from the palette (app constants)",
     ("app.py", "PresentScreen._paint", "update", "self._frame_text()"):
         "the presentation seat: PresentScreen._frame_text returns views.render_present, which builds Rich markup with escape (the board-seat family, D-405, out of this census; batch 2026-10-18-batch-01 moved the call into _frame_text; since batch 2026-10-19-batch-01 _frame_text returns views.render_present_all's frame in view 3, the same seat; Inc X's HTML deck export no longer shares this frame)",
+    # R-E4-B8-6 (batch 2026-12-18-batch-01, incP0 LLR-5801.4): the notice tray's override
+    # hands the caller's `message` and `markup` flag to the toolkit unchanged; every caller
+    # is held to escape or pass `markup=False` by this census's own call-site checks
+    ("app.py", "TaskboardApp.notify", "notify", "message"):
+        "the notice tray's notify override: super().notify(message, ..., markup=markup), the caller's flag passed through unchanged (R-E4-B8-6, LLR-5801.4)",
 }
 
 

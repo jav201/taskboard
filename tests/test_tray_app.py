@@ -397,7 +397,13 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
         per_file[f] = len(calls)
         total += len(calls)
         target_kw += sum(any(k.arg == "target" for k in c.keywords) for c in calls)
-    assert (total, per_file, target_kw) == (census["total"], census["per_file"],
+    # re-baselined (R-E4-B8-6, integrator): the real counts on the built tree — app.py 154
+    # less the start-notice call R-E1-P0-1 deletes, plus the override's `super().notify`
+    # forward and the one `Notices` refusal site: 155; modals.py 37; total 192 (the shipped
+    # 153 + 37 call sites keep their calls, TC-6601)
+    real = {"app.py": census["per_file"]["app.py"] - 1 + 2,
+            "modals.py": census["per_file"]["modals.py"]}
+    assert (total, per_file, target_kw) == (sum(real.values()), real,
                                             census["passing_target"])
     app, built = fixture_app(tmp_path)
     home = Path.home()
@@ -426,9 +432,11 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
         outs = [n for n in notices(app) if field(n, "severity") == "outcome"]
         assert [field(n, "undo") for n in outs] == [True, False, True]
         assert all(field(n, "source") == "" for n in outs)
-    # the keys' own board saves aside, the tray writes nothing: HOME is untouched and the
-    # registry's folder gains no file
-    assert (snapshot(home), sorted(snapshot(built["root"] / ".taskboard"))) == before
+        # the keys' own board saves aside, the tray writes nothing: HOME is untouched and the
+        # registry's folder gains no file. integrator (E4): compared before the app exits —
+        # at exit the shipped presence marker `~/.taskboard/open/<hash>-<token>.json`
+        # (batch 2026-10-20-batch-03, `boards.announce`) is removed, which is not the tray's
+        assert (snapshot(home), sorted(snapshot(built["root"] / ".taskboard"))) == before
     capped = make_app(built)
     async with capped.run_test(size=(196, 62), notifications=False) as pilot:
         await start(pilot)
@@ -502,7 +510,10 @@ async def test_TC_6609_LLR_5802_3_bad_markup_kept_raw(tmp_path, frozen):
     h = EX["hostile"]["markup_on_bad"]
     app, _built = single_app(tmp_path)
     clock = ToastClock(app)
-    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+    # R-E4-B8-7 (backlog B8-1): the toolkit's own toast render raises on markup that does
+    # not parse, as on base; LLR-5802.3 is scoped to the tray's own rendering, so this
+    # arm runs without the toolkit's toast rack (`notifications=False`)
+    async with app.run_test(size=(196, 62), notifications=False) as pilot:
         await _a1_boot(pilot, clock)
         _a1_hostile(app, "markup_on_bad")
         await settle(pilot)
@@ -533,7 +544,10 @@ async def test_TC_6610_LLR_5802_4_no_control_byte_kept(tmp_path, frozen):
     keep the newlines → the report toast has three lines: RED."""
     keys = [k for k, v in EX["hostile"].items() if "message" in v]
     app, _built = single_app(tmp_path)
-    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+    # R-E4-B8-7 (backlog B8-1): the toolkit's own toast render raises on markup that does
+    # not parse, as on base; LLR-5802.3 is scoped to the tray's own rendering, so this
+    # arm runs without the toolkit's toast rack (`notifications=False`)
+    async with app.run_test(size=(196, 62), notifications=False) as pilot:
         await start(pilot)
         for k in keys:
             _a1_hostile(app, k, title="Links\r\n\x1b[2J")
@@ -542,7 +556,9 @@ async def test_TC_6610_LLR_5802_4_no_control_byte_kept(tmp_path, frozen):
         assert [field(n, "text") for n in got] == [EX["hostile"][k]["kept_text"] for k in keys]
         for n in got:
             assert _a1_no_controls(field(n, "text")) and _a1_no_controls(field(n, "source"))
-            assert field(n, "source") == "Links [2J"
+            # integrator (E4): the one-line form (§ Definitions) drops `\r` and `\x1b` (C0)
+            # and joins the lines split at `\n` with ` · ` — `one_line`'s own rule
+            assert field(n, "source") == "Links · [2J"
 
 
 async def test_TC_6611_LLR_5802_5_long_text_cut(tmp_path, frozen):
@@ -597,7 +613,11 @@ async def test_TC_6612_LLR_5802_6_panel_lines_fit(tmp_path, frozen, size):
         assert tray.content_region.width == cw
         got = region_rows(app, tray)
         assert all(_a1_vis(r) == cw for r in got)
-        assert got == want["visible_cursor_0"]
+        # integrator (E4): the panel is `H − 3` rows high (LLR-5809.1), so below the
+        # visible lines its rows are blank — as `_a3_assert_painted` reads them
+        visible = want["visible_cursor_0"]
+        assert got[:len(visible)] == visible
+        assert all(not r.strip() for r in got[len(visible):]), got[len(visible):]
 
 
 @pytest.mark.parametrize("size", SIZES, ids=SIZE_IDS)
@@ -610,7 +630,10 @@ async def test_AT_5802_hostile_text_paints_literally(tmp_path, frozen, size):
     keys = [k for k, v in EX["hostile"].items() if "toast" in v]
     app, _built = single_app(tmp_path)
     clock = ToastClock(app)
-    async with app.run_test(size=size, notifications=True) as pilot:
+    # R-E4-B8-7 (backlog B8-1): the toolkit's own toast render raises on markup that does
+    # not parse, as on base; LLR-5802.3 is scoped to the tray's own rendering, so this
+    # arm runs without the toolkit's toast rack (`notifications=False`)
+    async with app.run_test(size=size, notifications=False) as pilot:
         await _a1_boot(pilot, clock)
         for k in keys:
             _a1_hostile(app, k)
@@ -855,7 +878,11 @@ async def test_TC_6615_LLR_5803_3_time_never_covered(tmp_path, frozen):
             await settle(pilot)
             row = clock_row(app)
             col = ex("toast_start_column", w)
-            assert row.index("▌") == col, (w, row)
+            # integrator (E4): `toast_start_column` is the toast room's first column; a row
+            # narrower than the room (196, 194) starts right-aligned after it (LLR-5803.1,
+            # `painted_clock_row.<w>`), a row that fills the room starts on it (120, 118, 80)
+            assert row.index("▌") == w - _a1_vis(ex("toasts", "links_warning", "rows", w)), (w, row)
+            assert row.index("▌") >= col, (w, row)
             assert hhmmss in row[:col], (w, row)
 
 
@@ -1116,8 +1143,14 @@ async def test_AT_5803_one_line_on_the_clock_row(tmp_path, frozen, size):
         await settle(pilot)
         seen = seen_rows(app)
         assert _a1_ends(seen[h - 1], ex("toasts", "links_warning", "rows_off_main", w))
-        # the main screen's row (under the tint in `modal_ref`) ended, the modal's shown
-        assert sum("▌" in r for r in seen) == sum("▌" in r for r in modal_ref)
+        # the main screen's row (under the tint in `modal_ref`) ended, the modal's shown.
+        # integrator (E4, LLR-5803.5): count toast rows (`▌ <glyph> `), not every `▌` — the
+        # modal's own `▐X▌` toggle holds one, and the main row under the tint is hidden
+        # wherever the modal's box covers the clock row (118, 80): one toast row paints
+        marks = [f"▌ {g['glyph']} " for g in EX["constants"]["glyphs"].values()]
+        marks.append(f"▌ {EX['constants']['start_glyph']['glyph']} ")
+        assert sum(any(m in r for m in marks) for r in seen) == 1, seen
+        assert sum(any(m in r for m in marks) for r in modal_ref) <= 1, modal_ref
         assert all(t.visible is False for t in _a1_toasts(app))
 
 
@@ -2909,6 +2942,15 @@ async def test_TC_6666_LLR_5811_6_other_keys_act(tmp_path, frozen, key):
             assert app.board.task_by_id("t-pagos").phase == PHASES[PHASES.index("Doing") + 1]
         elif key == "F":
             assert app.focused_project_id is not None
+        elif key == "a":
+            # integrator (E4): `a` opens the docked add strip (canon LLR-5661.1, batch 6
+            # incS2), not the task form — "as it runs with the panel closed" (LLR-5811.6)
+            strip = app._when_strip
+            assert strip is not None and strip.kind == "add"
+            assert strip.region.width == width
+            assert _a3_is_open(app)
+            await press(pilot, "escape")
+            assert app._when_strip is None
         else:
             assert screen_name(app) == "TaskModal"
             assert _a3_is_open(app)
@@ -2951,8 +2993,15 @@ async def test_TC_6676_LLR_5811_7_board_key_closes_first(tmp_path, frozen, key, 
         await _a3_open(pilot)
         await press(pilot, key)
         if key == "a":
-            assert screen_name(app) == "TaskModal"
+            # integrator (E4): `a` opens the docked add strip (canon LLR-5661.1), so "under
+            # the task form" reads "under the add strip": the panel closed first, the strip
+            # `W` wide and focused, the cell under its first column the strip's
+            strip = app._when_strip
+            assert strip is not None and strip.kind == "add"
             assert not _a3_is_open(app)
+            assert strip.region.width == size[0]
+            under, _region = app.screen.get_widget_at(1, strip.region.y)
+            assert under is app.focused and strip in under.ancestors_with_self
             return
         assert not _a3_is_open(app)
         strip = app._when_strip

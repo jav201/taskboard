@@ -104,8 +104,11 @@ async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
         assert _due(b, "tm2") == _wd(2) and _due(b, "tm3") == iso(13)
         assert _due(b, "tm4") == iso(29) and _due(b, "tm5") == due0["tm5"]
         said = _status(app)
-        assert "pushed Add push, Offline sync +1 wd each" in said, said
-        assert "m change for this move" in said, said
+        # re-baselined (E3-P0-5 / R-E4-B8-8, incP0 LLR-5804.6): the ladder measures the
+        # outcome room beside the counter span `#counter`, so at 118 it takes the narrower
+        # rung (`Offline sync` → `Offline`, `m change`) and the formatter cuts nothing
+        assert "pushed Add push, Offline +1 wd each" in said, said
+        assert said.endswith(" · m change · u undo"), said
         assert not any(t.startswith("Move") for t in _toasts(app))
         await pilot.press("u")
         await pilot.pause()

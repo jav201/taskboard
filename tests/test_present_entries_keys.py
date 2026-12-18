@@ -32,6 +32,9 @@ SHOW = " ".join(NEW)                                # the row's keys as `?` prin
 LABEL, GROUP, ACTION = "show / hide the entries", "CURATE", "entries"   # LLR-5734.5's words
 # incG3's own main-screen keys (R-E1-2: `<` / `>`), theirs in the merged tree
 INCG3_KEYS = {"<", ">", "less_than_sign", "greater_than_sign"}
+# incP0's own main-screen key (batch 2026-12-18-batch-01, LLR-5808.4): `y` Notices; LLR-5739.1
+# is scoped to its own increment's tree (E3-P0-6), as incG3's keys above
+INCP0_KEYS = {"y"}
 
 
 def _pairs(bindings) -> set[tuple[str, str]]:
@@ -89,11 +92,13 @@ def test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added():
     bound = {k.strip() for r in keymap.PRESENT_KEYS for keys, _a in r.binds
              for k in keys.split(",")}
     assert bound == set(KEYS["bound_before"]) | set(NEW)
-    app_now = {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] not in INCG3_KEYS}
+    app_now = {p for p in _pairs(TaskboardApp.BINDINGS)
+               if p[0] not in INCG3_KEYS | INCP0_KEYS}   # re-baselined (E3-P0-6)
     assert app_now == {tuple(p) for p in SHIPPED["app_pairs"]}
+    assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCP0_KEYS} == {("y", "tray")}
     assert not any(a == ACTION for _k, a in _pairs(TaskboardApp.BINDINGS))
     km = {(k.keys, k.action) for k in keymap.KEYMAP
-          if not set(k.keys.split(",")) & INCG3_KEYS}
+          if not set(k.keys.split(",")) & (INCG3_KEYS | INCP0_KEYS)}   # re-baselined (E3-P0-6)
     assert km == {tuple(p) for p in SHIPPED["keymap"]}
 
 

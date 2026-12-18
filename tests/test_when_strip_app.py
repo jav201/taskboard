@@ -388,7 +388,8 @@ async def test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start(frozen, tm
             saved = _saved_dates(app.board.path)
             for moved_id, pair in expected["moved"].items():
                 assert saved[moved_id] == tuple(pair), (arm, moved_id)
-            _assert_outcome(app, toast)
+            # re-baselined (E3-P0-5 / R-E4-B8-8, incP0): cut beside the counter span
+            _assert_outcome(app, fx.p0_cut(app, toast))
             await pilot.press("u")
             await pilot.pause()
             assert _dates(app.board) == before
@@ -988,7 +989,8 @@ async def test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details(frozen, tmp
             assert len(list(app.query(mod.WhenStrip))) == 0, press_key
             assert len(app._undo_stack) == undo_before + 1, press_key
             _assert_moved(app.board, fx.ex("echo", "due_fri", "moved"))
-            _assert_outcome(app, fx.ex("toasts", "due_fri_118"))
+            # re-baselined (E3-P0-5 / R-E4-B8-8, incP0): cut beside the counter span
+            _assert_outcome(app, fx.p0_cut(app, fx.ex("toasts", "due_fri_118")))
 
 
 async def test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip(frozen, tmp_path):
