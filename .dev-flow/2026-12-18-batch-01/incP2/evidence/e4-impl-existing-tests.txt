@@ -1,0 +1,85 @@
+== batch A
+7 failed, 103 passed in 271.63s (0:04:31)
+== batch B
+34 failed, 330 passed, 1 skipped in 326.63s (0:05:26)
+== batch C
+7 failed, 357 passed in 489.67s (0:08:09)
+== batch D
+27 failed, 261 passed in 218.45s (0:03:38)
+== batch E
+2 failed, 166 passed, 2 skipped in 48.01s
+
+== fail in this tree, pass on base HEAD ecfb236 (caused by P2: p is Plan, no Q yet):
+tests/test_app.py::test_add_project
+tests/test_app.py::test_manage_projects_escapes_markup_name
+tests/test_emoji_picker.py::test_both_editors_say_the_key_exists
+tests/test_project_tags_app.py::test_AT_5601_stored_shape_and_round_trip
+tests/test_project_tags_app.py::test_AT_5605_hostile_and_missing_boards_keep_the_form_open
+tests/test_project_tags_app.py::test_AT_5605_new_project_form_label_and_open_board_only
+tests/test_project_tags_app.py::test_AT_5608_keys_geometry_and_typed_input[118x30]
+tests/test_project_tags_app.py::test_AT_5608_keys_geometry_and_typed_input[80x24]
+tests/test_project_tags_app.py::test_TC_5914_tags_field_prefill_and_placeholder
+tests/test_project_tags_app.py::test_TC_5915_in_use_label_and_none
+tests/test_project_tags_app.py::test_TC_5916_archived_excluded_one_read_and_nothing_written
+tests/test_project_tags_app.py::test_TC_5916_duplicates_once_and_unsaved_open_board_tag
+tests/test_project_tags_app.py::test_TC_5917_missing_unreadable_permission_and_windows_path
+tests/test_project_tags_app.py::test_TC_5918_twelve_tag_label_wraps_inside_the_box
+tests/test_project_tags_app.py::test_TC_5919_new_project_saves_normalised_tags
+tests/test_project_tags_app.py::test_TC_5921_cancel_changes_nothing
+tests/test_project_tags_app.py::test_TC_5923_one_distinct_tag_repeated_is_accepted
+tests/test_project_tags_app.py::test_TC_5926_shipped_keys_p_P_e_alt_s_and_escape
+tests/test_project_tags_app.py::test_TC_5927_typed_tags_save_by_tab_to_save_and_enter
+tests/test_project_tags_app.py::test_TC_5927_typed_tags_save_with_alt_s
+tests/test_project_tags_app.py::test_TC_5928_p_and_P_e_open_the_project_form
+tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[118x30]
+tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[80x24]
+tests/test_project_tags_app.py::test_TC_5931_saving_writes_only_the_open_board
+tests/test_project_tags_app.py::test_TC_5935_tab_order_name_tags_color
+tests/test_project_tags_app.py::test_TC_5936_project_key_line_is_unchanged[118x30]
+tests/test_project_tags_app.py::test_TC_5936_project_key_line_is_unchanged[80x24]
+tests/test_stage_save_app.py::test_at_5701_stored_shape_round_trip_and_readers
+tests/test_stage_save_app.py::test_at_5706_saving_new_and_edit_orphans_and_cancel
+tests/test_stage_save_app.py::test_at_5707_a_failed_save_rolls_back
+tests/test_stage_save_app.py::test_tc_6329_a_new_project_saves_its_stages
+tests/test_stage_save_app.py::test_tc_6331_cancel_discards_every_stage_edit
+tests/test_stage_save_app.py::test_tc_6333_a_failed_new_project_save_rolls_back
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[194x29]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[196x62]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[118x30]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[120x30]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[194x29]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[196x62]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[80x24]
+tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[modal]
+tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-196x62]
+tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-80x24]
+tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[modal]
+tests/test_tray_app.py::test_TC_6617_LLR_5803_5_one_row_across_the_stack
+tests/test_tray_app.py::test_TC_6622_LLR_5803_9_no_toast_box[modal]
+tests/test_tray_app.py::test_TC_6628_LLR_5804_5_repainted_under_a_modal
+tests/test_tray_app.py::test_TC_6629_LLR_5805_1_modal_notice_is_new
+tests/test_tray_model.py::test_TC_6601_LLR_5801_1_call_sites_unchanged
+(+ test_lens_app TC_6020, AT_5624: press p expecting 'New project')
+
+== fail on both (pre-existing from P0/P1 re-baselines or the test itself)
+tests/test_stage_gantt_keys.py::test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings
+tests/test_tray_app.py::test_AT_5801_every_notice_is_kept
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[118x30]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[120x30]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[194x29]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[196x62]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[80x24]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[118x30]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[120x30]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[80x24]
+tests/test_tray_app.py::test_TC_6609_LLR_5802_3_bad_markup_kept_raw
+tests/test_tray_app.py::test_TC_6610_LLR_5802_4_no_control_byte_kept
+tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[120x30]
+tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[194x29]
+tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[196x62]
+tests/test_tray_app.py::test_TC_6615_LLR_5803_3_time_never_covered
+tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a]
+tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-118x30]
+tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-80x24]
+tests/test_when_strip_app.py::test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start
+tests/test_when_strip_app.py::test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details

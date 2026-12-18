@@ -60,6 +60,8 @@ from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkM
 from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
                    sources, tag_notices, tag_rows)
 from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
+from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
+                        NOTICE_TITLE as PLAN_TITLE)
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
 from .tray import (PANEL_SIDE_MIN, PANEL_W, LiveGroups, Notice, NoticeLine, Target, Tray,
@@ -67,7 +69,7 @@ from .tray import (PANEL_SIDE_MIN, PANEL_W, LiveGroups, Notice, NoticeLine, Targ
                    toast_room, toast_row)
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
                         probe_setup_health)
-from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agenda,
+from .views import (HEX, _plain_line, ago, added_order, added_rows, agenda_buckets, all_agenda,
                     board_chip_text, board_hex, first_created, render_added_list,
                     board_summary, home_card, home_keys, render_all_agenda,
                     people_by_urgency, person_items, render_people_directory,
@@ -1034,7 +1036,9 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
     `OSError`, a decode, type or recursion error, or a value that is not an
     object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5). A path that is not a
     regular file (a FIFO, a folder, a device) is `file unreadable` and never
-    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7)."""
+    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7). The unsaved
+    board keeps the file's stored `settings` when that is an object, so its calendar is
+    its own (the Plan's index, LLR-5844.8)."""
     p = Path(path)
     try:
         if not stat.S_ISREG(p.stat().st_mode):
@@ -1059,7 +1063,8 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
                 projects.append(Project.from_dict(d))
             except Exception:           # an unreadable project holds no readable entry
                 pass
-    return Board(projects, [], p), ""
+    settings = raw.get("settings")
+    return Board(projects, [], p, settings if isinstance(settings, dict) else None), ""
 
 
 def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
@@ -3019,6 +3024,9 @@ class TaskboardApp(App):
         self._undo_stack: list[dict] = []  # session LIFO of pre-mutation
                                            # snapshots (LLR-010.1) — never a
                                            # file format, gone on restart
+        self.plan_drafts: dict[tuple[str, str], dict] = {}   # the Plan's drafts (LLR-5847.3):
+                                           # `(str(board.path), project_id)` →
+                                           # `{"text", "project"}`, session only
         self.show_archived = False
         self.search_query: str | None = None   # session-level filter (LLR-003.2)
         self.selected_task_id: str | None = None
@@ -3142,7 +3150,8 @@ class TaskboardApp(App):
             return not any(isinstance(sc, ModalScreen) for sc in self.screen_stack)
         if action in SEAT_ACTIONS and any(isinstance(sc, (BoardsHome, AllBoardsAgenda,
                                                           PeopleDirectory, MarksManager,
-                                                          AddedList, CaptureView))
+                                                          AddedList, CaptureView,
+                                                          PlanView))
                                           for sc in self.screen_stack):
             # the home holds the keys — and the modals over it (its form, its
             # confirmation, a board's start-up modal) keep their own: no key of
@@ -4199,6 +4208,12 @@ class TaskboardApp(App):
         ribbons = self.query("#ribbon")
         if ribbons:
             ribbons.first(Ribbon).update_clock()
+        top = self.screen_stack[-1] if self.screen_stack else None
+        if top is not None and top is not self.screen_stack[0]:
+            for ribbon in top.query(Ribbon):        # the Plan's clock row (E3-P2-13)
+                if ribbons and ribbon is ribbons.first(Ribbon):
+                    continue
+                ribbon.update_clock()
         for screen in self.screen_stack:        # a toast row whose 6 s have passed ends
             for line in screen.query(NoticeLine):
                 line.check()
@@ -4211,6 +4226,9 @@ class TaskboardApp(App):
             # (today rule, overdue chips, `ago` labels); the rest of the day rests (R-E5-2).
             # Recorded here too, so a screen with no board cannot make every tick retry.
             self._last_render_date = date.today()
+            for screen in self.screen_stack:        # an open Plan reads again (LLR-5842.10)
+                if isinstance(screen, PlanView):
+                    screen.on_date_change(date.today())
             if self._followup_noticed:
                 self._tray_read(full=True)      # the live groups move with the date
             self.refresh_view()
@@ -7343,6 +7361,28 @@ class TaskboardApp(App):
             ProjectModal(board_hint=calendar_names(self.board),
                          tags_in_use=self.tags_in_use(self.board)),
             self._on_project_added)
+
+    def action_plan(self) -> None:
+        """`p`: the Plan (batch 2026-12-18-batch-01, HLR-5840) — a full screen for the project
+        with no stage that is focused, else the one of the selected card, from the kanban."""
+        if self._board_wide_refusal("Plan"):
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PLAN_TITLE, severity="warning", markup=False)
+
+        if self.view_mode != "kanban":
+            return refuse(REFUSE_NOT_KANBAN)
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return refuse(REFUSE_NO_PROJECT)
+        if models.project_stages(project):
+            return refuse(REFUSE_HAS_STAGES.format(name=_plain_line(project.name)))
+        draft = self.plan_drafts.get((str(self.board.path), project.id), {}).get("text", "")
+        self.push_screen(PlanView(project.id, str(self.board.path), draft))
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:
