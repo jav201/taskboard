@@ -17,3 +17,4 @@ E4 P0 test | Claude subagent (Opus) | 76 TC + 13 AT; RED 264 on base; trace 0 ga
 E4 rulings | conductor (Opus) | R-E4-B8-1..12
 E4 integ P0+P1 | Claude subagent (Opus) + conductor re-run | GREEN, no product change at integration; conductor re-run 777 passed / 1 skipped (Windows-only); product diff = 6 files (P0 4, P1 2)
 E4 integ P2+P3 | Claude subagent (Opus) + conductor | GREEN 3,263 passed / 8 skipped; R-E4-B8-21 capture-pad fix test first; F-1 (second person, P0 copy) fixed by the conductor, R-E4-B8-25
+E4 mutants P0+P1 | Claude subagents (Sonnet battery, Opus mutfix) | first pass 145/156; mutfix: 7 tests, 1 dead guard removed, 1 equivalent; re-run 153/156 killed (1 eq, 1 removed, 1 n/a); branch e4/mutfix-p01 merges after the P2+P3 integration
