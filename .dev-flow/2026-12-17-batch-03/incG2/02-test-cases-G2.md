@@ -65,7 +65,7 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5712.1/2 | `open_roadblocks.e4` | L::test_tc_6345_open_roadblocks_in_stored_order | full |
 | LLR-5712.1/3 | `open_roadblocks.e6` | L::test_tc_6345_open_roadblocks_in_stored_order | full |
 | LLR-5712.1/4 | `open_roadblocks_types`; `e3` absent | L::test_tc_6345_open_roadblocks_in_stored_order | full |
-| LLR-5712.1/5 | E3 addendum E3-G2-10 (latest `at` wins; computed in the test) | L::test_tc_6345_e3_g2_10_the_latest_follow_up_is_the_latest_written | full (addendum, see G-10) |
+| LLR-5712.1/5 | `latest_followup.out_of_order`, `latest_followup.same_day` (E3-G2-10, conductor ruling at E4: latest `at`, ties by stored order) | L::test_tc_6345_e3_g2_10_the_latest_follow_up_is_the_latest_written | full |
 | LLR-5712.1/6 | `open_roadblocks` on the opened board | A::test_at_5712_open_roadblocks_and_a_resolution_through_E | full |
 | LLR-5712.2/1 | `silent_by_today.e4.2026-12-14` | L::test_tc_6346_silent_days_count_only_unanswered_passed_dates | full |
 | LLR-5712.2/2 | `silent_by_today.e4.2026-12-15` | L::test_tc_6346_silent_days_count_only_unanswered_passed_dates | full |
@@ -245,6 +245,25 @@ every pilot case that needs no selection runs on such a board (`tasks=[]`).
 | LLR-5719.4/3 | after the failed `t:`: exactly one birth line in the history | A::test_tc_6375_a_failed_save_on_commit_rolls_back[task] | full |
 | LLR-5719.5/1 | `u` after a note with `PermissionError`: entry kept, record re-pushed, one warning; second `u` removes | A::test_tc_6376_a_failed_save_on_undo_restores_and_repushes[note] | full |
 | LLR-5719.5/2 | `u` after a `t:` with `PermissionError`: entry and task kept; second `u` removes both | A::test_tc_6376_a_failed_save_on_undo_restores_and_repushes[task] | full |
+
+## Amended canon case rows
+
+Cases for the amended canon ids that §9 of the requirement file names (trace_check CASE rows),
+each mapped to the incG2 test that verifies the amendment. Added at E4 integration.
+
+| Case | Example id | Test name | Full or partial |
+|---|---|---|---|
+| HLR-5651/1 | `KEYMAP` gains the `E` row (`key_token`) | L::test_tc_6348_the_e_row_in_keymap; A::test_tc_6348_the_key_bar_shows_E_Entry | full |
+| HLR-5652/1 | `E` opens one `entry` strip; one strip at a time with `d`/`a` | A::test_tc_6349_E_opens_one_docked_entry_strip | full |
+| HLR-5657/1 | `clean.*` through the entry kind | A::test_tc_6352_pasted_and_long_lines_are_cleaned | full |
+| HLR-5659/1 | `esc`/`enter`/`ctrl+m`/`tab`/`shift+tab` on the entry strip | A::test_tc_6351_esc_closes_enter_and_ctrl_m_commit_tab_stays | full |
+| HLR-5661/1 | `a` typed into the mounted entry strip runs no `add_task` | A::test_tc_6353_terminal_key_names_type_text_and_run_no_seat_action | full |
+| HLR-5672/1 | `outcomes.*` on the status line with ` · u undo`, no toast | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
+| HLR-5675/1 | `echo_cut.cut_194`, `echo_cut.cut_80`; `[bold]` painted literally | A::test_tc_6350_a_long_echo_is_cut_with_an_ellipsis; A::test_tc_6350_echo_and_hint_rows_at_196 | full |
+| HLR-5678/1 | `undo.*` confirmations with no suffix | A::test_tc_6373_tc_6374_every_kind_outcome_then_its_undo | full |
+| LLR-4301.2/1 | the `t:` task carries a `created` stamp | A::test_tc_6367_a_task_line_creates_one_task_in_the_stage | full |
+| LLR-5674.1/1 | a refusal is painted in place, the strip stays open, nothing written | A::test_tc_6363_r_without_a_selected_open_roadblock_writes_nothing | full |
+| LLR-5674.1/2 | a failed save warns once (`notify`, markup off) | A::test_tc_6375_a_failed_save_on_commit_rolls_back | full |
 
 ## Gaps left open
 

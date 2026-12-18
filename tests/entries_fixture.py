@@ -64,6 +64,7 @@ _TREE = ast.parse(SCRIPT.read_text(encoding="utf-8"))
 _INPUT_NAMES = {"ENTRIES_MAX", "ENTRY_FIELD_MAX", "STAKEHOLDERS_MAX", "STAGES", "ENTRIES",
                 "PEOPLE", "TASKS", "PROJECT", "PROJECTS", "hostile_cases", "hostile_entry",
                 "many", "exact", "_new", "_valid", "followed_after_due", "_full", "_ghost",
+                "followups_out_of_order", "followups_same_day",
                 "alone", "_sel_cases"}
 
 

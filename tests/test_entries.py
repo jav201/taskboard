@@ -162,21 +162,19 @@ def test_tc_6345_open_roadblocks_in_stored_order(tmp_path):
 
 
 def test_tc_6345_e3_g2_10_the_latest_follow_up_is_the_latest_written(tmp_path):
-    """TC-6345, E3 addendum E3-G2-10: "the latest follow-up carrying `next`" is the one
-    with the latest `at` (ties by stored order), not the last stored. Two follow-ups on
-    `e4` stored out of date order: the later-written one's `next` and `at` win.
-    Expected values computed here from the fixture entry (no example exists yet)."""
-    e4 = next(e for e in FX["ENTRIES"] if e["id"] == "e4")
-    late = {**e4, "id": "fa", "kind": "followup", "at": iso(TODAY - timedelta(days=1)),
-            "next": iso(TODAY + timedelta(days=4)), "parent": "e4", "owner": None,
-            "stakeholders": []}
-    early = {**late, "id": "fb", "at": iso(TODAY - timedelta(days=5)),
-             "next": iso(TODAY + timedelta(days=1))}
-    project = _project([e4, late, early])
-    (rb,) = _open(project)
-    assert rb.last_note == late["at"]
-    assert rb.next == late["next"]
-    assert rb.silent_days is None
+    """TC-6345, E3 addendum E3-G2-10 (conductor ruling at E4): "the latest follow-up
+    carrying `next`" is the one with the latest `at`, ties broken by stored order (the
+    later stored wins), not simply the last stored. `latest_followup.out_of_order`: two
+    follow-ups on `e4` stored out of date order — the later-written one's `next` wins;
+    `latest_followup.same_day`: two written the same day — the later stored wins.
+    NC: taking the last stored follow-up gives `out_of_order.next` 2026-12-18; taking
+    the first stored on a tie gives `same_day.next` 2026-12-18."""
+    for name in ("out_of_order", "same_day"):
+        proj = FX[f"followups_{name}"]
+        (rb,) = _open(_project(proj["entries"], pid=proj["id"]))
+        want = ex("latest_followup", name)
+        assert {"last_note": rb.last_note, "next": rb.next,
+                "silent_days": rb.silent_days} == want, name
 
 
 def test_tc_6346_silent_days_count_only_unanswered_passed_dates(tmp_path):

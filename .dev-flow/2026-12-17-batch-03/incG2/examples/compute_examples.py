@@ -277,9 +277,15 @@ def open_roadblocks(project, today: date) -> list[dict]:
         notes = [date.fromisoformat(e["at"])] + [date.fromisoformat(x["at"]) for x in children]
         last_note = max(notes)
         nxt = date.fromisoformat(e["next"]) if e["next"] else None
+        # E3-G2-10 (conductor ruling at E4): the latest follow-up carrying `next`
+        # is the one with the latest `at`, ties broken by stored order (the later
+        # stored wins) — not simply the last stored
+        latest = None
         for child in children:
-            if child["next"]:
-                nxt = date.fromisoformat(child["next"])
+            if child["next"] and (latest is None or child["at"] >= latest["at"]):
+                latest = child
+        if latest is not None:
+            nxt = date.fromisoformat(latest["next"])
         silent = ((today - nxt).days
                   if nxt is not None and nxt < today and last_note < nxt else None)
         out.append({"id": e["id"], "stage": e["stage"], "entry": e, "opened": e["at"],
@@ -806,6 +812,28 @@ followed_after_due = {"id": "p-portal", "name": "Portal Acme", "stages": STAGES,
 o["silent_after_due_followed"] = next(
     rb["silent_days"] for rb in open_roadblocks(followed_after_due, TODAY)
     if rb["id"] == "e4")
+# E3-G2-10: two follow-ups on `e4` stored out of date order (the later-written
+# one stored first), and two written the same day (stored order breaks the tie)
+followups_out_of_order = {
+    "id": "p-portal", "name": "Portal Acme", "stages": STAGES,
+    "entries": [e for e in ENTRIES if e["id"] == "e4"] + [
+        entry("f-late", "s3", "followup", "2026-12-16", "Escrito después",
+              nxt="2026-12-21", parent="e4"),
+        entry("f-early", "s3", "followup", "2026-12-12", "Escrito antes",
+              nxt="2026-12-18", parent="e4")]}
+followups_same_day = {
+    "id": "p-portal", "name": "Portal Acme", "stages": STAGES,
+    "entries": [e for e in ENTRIES if e["id"] == "e4"] + [
+        entry("f-first", "s3", "followup", "2026-12-16", "Primero del día",
+              nxt="2026-12-18", parent="e4"),
+        entry("f-second", "s3", "followup", "2026-12-16", "Segundo del día",
+              nxt="2026-12-21", parent="e4")]}
+o["latest_followup"] = {
+    name: {k: rb[k] for k in ("last_note", "next", "silent_days")}
+    for name, proj in (("out_of_order", followups_out_of_order),
+                       ("same_day", followups_same_day))
+    for rb in open_roadblocks(proj, TODAY) if rb["id"] == "e4"
+}
 o["stage_blocked"] = {sid: stage_blocked(PROJECT, sid, TODAY)
                       for sid in ("s1", "s2", "s3", "s4", "sx", None)}
 # E3-G2-7: the Roadblock dates are ISO strings (`next` str or None)

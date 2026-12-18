@@ -325,6 +325,18 @@
   }
  },
  "silent_after_due_followed": null,
+ "latest_followup": {
+  "out_of_order": {
+   "last_note": "2026-12-16",
+   "next": "2026-12-21",
+   "silent_days": null
+  },
+  "same_day": {
+   "last_note": "2026-12-16",
+   "next": "2026-12-21",
+   "silent_days": null
+  }
+ },
  "stage_blocked": {
   "s1": false,
   "s2": false,
