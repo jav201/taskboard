@@ -213,6 +213,9 @@ KEYMAP: tuple[Key, ...] = (
     # `S` reads the week (shifted, like X/P/R — a rarer, bigger gesture); it
     # derives from the board in ANY view, so — like `R` — it is not scoped.
     Key("S", "S", "standup", "Standup", group="misc", bar=False),
+    # `y` opens the notice panel (batch 2026-12-18-batch-01, incP0, HLR-5808): main
+    # screen only, palette-only and listed in `?` like `S`, never on the key bar.
+    Key("y", "y", "tray", "Notices", group="misc", bar=False),
 
     # -- navigation -----------------------------------------------------------
     # Declared LAST on purpose, and drawn FIRST in the more layer: `universal`

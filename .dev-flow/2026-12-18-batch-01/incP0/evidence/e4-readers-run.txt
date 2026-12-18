@@ -1,0 +1,528 @@
+...............F.........FFFF.F.........F..FF...F....................... [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 42%]
+........................................................................ [ 53%]
+................s....................................................... [ 64%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+.....................................F...........F.........F............ [ 96%]
+.....F.................                                                  [100%]
+=================================== FAILURES ===================================
+________ test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast ________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6216_LLR_5672_5_incS1_0')
+
+    async def test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast(frozen, tmp_path):
+        """TC-6216 (LLR-5672.5): incS1's `_outcome(text, undo)` seat now draws the
+        message on the status line with exactly one ` · u undo` and no Toast."""
+        incs1_path = (fx._REPO / ".dev-flow" / "2026-12-17-batch-02" / "incS1"
+                      / "examples" / "examples.json")
+        import json
+        incs1 = json.loads(incs1_path.read_text(encoding="utf-8"))
+        board = _empty_board(tmp_path)
+        app = fx.outcome_app(board)
+        messages = [
+            incs1["toasts"]["clear_due"],
+            incs1["toasts"]["direct_due_today"],
+            incs1["week"]["week_later"]["toast_118"],
+        ]
+        async with app.run_test(size=(118, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            outcome = getattr(app, "_outcome", None)
+            assert callable(outcome), "TaskboardApp._outcome seat is missing"
+            for final in messages:
+                message = final.removesuffix(ex("suffix"))
+                app.clear_notifications()
+                await pilot.pause()
+                outcome(message, True)
+                await pilot.pause()
+>               assert fx.status_text(app) == final
+E               AssertionError: assert '▌Desig… due ...0 ·… · u undo' == '▌Desig… due ... · m · u undo'
+E                 
+E                 Skipping 85 identical leading characters in diff, use -v to show
+E                 - → Dec 30 · m · u undo
+E                 ?           ^^
+E                 + → Dec 30 ·… · u undo
+E                 ?           ^
+
+tests/test_status_line.py:278: AssertionError
+_____ test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width ______
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6198_LLR_5675_2_long_o0')
+
+    async def test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width(
+            frozen, tmp_path):
+        """TC-6198 (LLR-5675.2): an over-long undoable outcome is cut to the outcome
+        room with `…`, the suffix ` · u undo` stays whole, at all four widths."""
+        board = _empty_board(tmp_path)
+        app = fx.outcome_app(board)
+        suffix = ex("suffix")
+        async with app.run_test(size=(196, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            for key, (w, h) in zip(["196", "194", "118", "80"],
+                                   [(196, 30), (194, 30), (118, 30), (80, 24)]):
+                if (w, h) != tuple(app.size):
+                    await pilot.resize_terminal(w, h)
+                    await pilot.pause()
+                _say_outcome(app, ex("long", "text"), undo=True)
+                await pilot.pause()
+                line = fx.status_text(app)
+>               assert line == ex("long", "lines", key)
+E               AssertionError: assert 'Rebuild the ... th… · u undo' == 'Rebuild the ...rly… · u undo'
+E                 
+E                 Skipping 163 identical leading characters in diff, use -v to show
+E                 - ber and the quarterly… · u undo
+E                 + ber and th… · u undo
+
+tests/test_status_line.py:648: AssertionError
+__________ test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width ___________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6199_LLR_5675_3_long_n0')
+
+    async def test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width(frozen, tmp_path):
+        """TC-6199 (LLR-5675.3): a too-long no-undo outcome is cut to the full
+        content width with `…` and adds no suffix."""
+        board = _empty_board(tmp_path)
+        app = fx.outcome_app(board)
+        async with app.run_test(size=(196, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            for key, (w, h) in zip(["196", "194", "118", "80"],
+                                   [(196, 30), (194, 30), (118, 30), (80, 24)]):
+                if (w, h) != tuple(app.size):
+                    await pilot.resize_terminal(w, h)
+                    await pilot.pause()
+                _say_outcome(app, ex("long_no_undo", "text"), undo=False)
+                await pilot.pause()
+                line = fx.status_text(app)
+>               assert line == ex("long_no_undo", "lines", key)
+E               AssertionError: assert 'Undone — Reb...ember and th…' == 'Undone — Reb...he quarterly…'
+E                 
+E                 Skipping 172 identical leading characters in diff, use -v to show
+E                 - ber and the quarterly…
+E                 + ber and th…
+
+tests/test_status_line.py:670: AssertionError
+__________________ test_TC_6200_LLR_5675_4_resize_redraws_cut __________________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6200_LLR_5675_4_resize0')
+
+    async def test_TC_6200_LLR_5675_4_resize_redraws_cut(frozen, tmp_path):
+        """TC-6200 (LLR-5675.4): an outcome shown at 196 is re-cut at the new width
+        on resize to 80 and then 118 without a new outcome."""
+        board = _empty_board(tmp_path)
+        app = fx.outcome_app(board)
+        async with app.run_test(size=(196, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            _say_outcome(app, ex("long", "text"), undo=True)
+            await pilot.pause()
+>           assert fx.status_text(app) == ex("long", "lines", "196")
+E           AssertionError: assert 'Rebuild the ... th… · u undo' == 'Rebuild the ...rly… · u undo'
+E             
+E             Skipping 163 identical leading characters in diff, use -v to show
+E             - ber and the quarterly… · u undo
+E             + ber and th… · u undo
+
+tests/test_status_line.py:685: AssertionError
+_______________ test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row _______________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6201_LLR_5675_5_wide_g0')
+
+    async def test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row(frozen, tmp_path):
+        """TC-6201 (LLR-5675.5): the CJK outcome is measured in cells at 80 and 118
+        columns, never split mid-glyph, on one row."""
+        board = _empty_board(tmp_path)
+        app = fx.outcome_app(board)
+        async with app.run_test(size=(80, 24), notifications=True) as pilot:
+            await _boot(pilot, app)
+            _say_outcome(app, ex("wide", "text"), undo=True)
+            await pilot.pause()
+            line = fx.status_text(app)
+>           assert line == ex("wide", "line_80")
+E           AssertionError: assert '重新设计发票导出流水线并...工作 … · u undo' == '重新设计发票导出流水线并...don… · u undo'
+E             
+E             - 重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 don… · u undo
+E             ?                                  ---
+E             + 重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 … · u undo
+
+tests/test_status_line.py:706: AssertionError
+__________ test_TC_6203_LLR_5676_2_census_holds_with_safe_status_sink __________
+
+    def test_TC_6203_LLR_5676_2_census_holds_with_safe_status_sink():
+        """TC-6203 (LLR-5676.2): the package markup census holds with the new
+        status-line sink safe and no StatusLine EXEMPT row; the StatusLine
+        constructor takes no markup string."""
+        import test_markup_census as mc
+        cls = _status_line_class()
+        params = list(inspect.signature(cls.__init__).parameters)
+        assert "text" not in params and "content" not in params, params
+        sites = mc._package_census()
+        unsafe = [s for s in sites
+                  if s["kind"] == "sink" and not s["safe"] and mc._key(s) not in mc.EXEMPT]
+>       assert not unsafe, "Textual sinks fed a markup str:\n" + mc._report(unsafe)
+E       AssertionError: Textual sinks fed a markup str:
+E           app.py:3510 TaskboardApp.notify notify(message)
+E       assert not [{'qual': 'TaskboardApp.notify', 'sink': 'notify', 'line': 3510, 'value': Name(id='message', ctx=Load()), ...}]
+
+tests/test_status_line.py:766: AssertionError
+________ test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back _________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6220_LLR_5678_4_undo_b0')
+
+    @pytest.mark.milestone_offer
+    async def test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back(frozen, tmp_path):
+        """TC-6220 (LLR-5678.4): a failed save on any other undo branch restores
+        the board in memory, re-pushes the entry, leaves selection and status line
+        unchanged and warns plain."""
+        from contextlib import contextmanager
+    
+        def boom(*_args, **_kwargs):
+            raise PermissionError(13, "Permission denied")
+    
+        @contextmanager
+        def fail_saves():
+            with pytest.MonkeyPatch.context() as mp:
+                mp.setattr(Board, "save", boom)
+                mp.setattr(Board, "save_atomic", boom)
+                mp.setattr(models, "write_atomic", boom)
+                yield
+    
+        def assert_warning(app):
+            notes = [n for n in app._notifications if n.markup is False]
+            assert any(n.severity == "warning"
+                       and "Could not save the board" in str(n.message)
+                       and "Permission denied" in str(n.message)
+                       for n in notes), [(str(n.title), str(n.message), n.severity)
+                                         for n in app._notifications]
+    
+        # single-task entry (pin toggle)
+        b = fx.make_board(tmp_path / "single.json", [Project("Plat", "sky", id="p1")],
+                          [Task("Write the migration guide", "p1", "Doing", id="t1")])
+        app = fx.outcome_app(b)
+        async with app.run_test(size=(118, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            await _select(pilot, app, "t1")
+            await pilot.press("t")
+            await pilot.pause()
+            task = app.board.task_by_id("t1")
+            assert task.pinned is True
+            before = [(t.id, t.pinned, t.phase, t.due_date) for t in app.board.tasks]
+            undo_before = list(app._undo_stack)
+            status_before = fx.status_text(app)
+            selected_before = app.selected_task_id
+            app.clear_notifications()
+            with fail_saves():
+                await pilot.press("u")
+                await pilot.pause()
+            assert [(t.id, t.pinned, t.phase, t.due_date) for t in app.board.tasks] == before, \
+                "the failed single-task undo left the mutation in memory"
+            assert len(app._undo_stack) == len(undo_before), \
+                "the failed single-task undo consumed its entry"
+            assert app.selected_task_id == selected_before
+            assert fx.status_text(app) == status_before
+            assert_warning(app)
+    
+        # cascade entry
+        b = fx.cascade_board(tmp_path / "cascade.json")
+        app = fx.outcome_app(b)
+        async with app.run_test(size=(118, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            await _select(pilot, app, "t1")
+            await pilot.press("+")
+            await pilot.pause()
+            before = [(t.id, t.start_date, t.due_date) for t in app.board.tasks]
+            undo_before = list(app._undo_stack)
+            status_before = fx.status_text(app)
+            selected_before = app.selected_task_id
+            app.clear_notifications()
+            with fail_saves():
+                await pilot.press("u")
+                await pilot.pause()
+            assert [(t.id, t.start_date, t.due_date) for t in app.board.tasks] == before, \
+                "the failed cascade undo left the restored dates in memory"
+            assert len(app._undo_stack) == len(undo_before)
+            assert app.selected_task_id == selected_before
+>           assert fx.status_text(app) == status_before
+E           AssertionError: assert '▌Build compo...s m… · u undo' == '▌Build compo...move · u undo'
+E             
+E             Skipping 78 identical leading characters in diff, use -v to show
+E             - for this move · u undo
+E             ?           ^^^
+E             + for this m… · u undo
+E             ?           ^
+
+tests/test_status_line.py:1197: AssertionError
+_____________ test_TC_6214_LLR_5679_1_no_key_changes_and_bindings ______________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6214_LLR_5679_1_no_key0')
+
+    async def test_TC_6214_LLR_5679_1_no_key_changes_and_bindings(frozen, tmp_path):
+        """TC-6214 (LLR-5679.1): app_bindings() equals the post-incS1 snapshot, the
+        key bar at 116 equals examples keybar, and the status line has no bindings."""
+        content = ex("keybar", "width")
+        assert keymap.key_bar_plain(content, "swimlanes", "primary") == ex("keybar", "primary")
+        assert keymap.key_bar_plain(content, "swimlanes", "more") == ex("keybar", "more")
+        got = [{"keys": b.key, "action": b.action, "label": b.description,
+                "priority": b.priority} for b in keymap.app_bindings()]
+>       assert got == ex("bindings")
+E       AssertionError: assert [{'keys': '?'...: False}, ...] == [{'keys': '?'...: False}, ...]
+E         
+E         At index 67 diff: {'keys': 'y', 'action': 'tray', 'label': 'Notices', 'priority': False} != {'keys': 'down,j', 'action': 'cursor(1)', 'label': 'Down', 'priority': True}
+E         Left contains one more item: {'keys': 'ctrl+s', 'action': 'setup_save', 'label': 'Save', 'priority': False}
+E         Use -v to get more diff
+
+tests/test_status_line.py:1327: AssertionError
+________ test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row ________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6215_LLR_5679_2_window0')
+
+    async def test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row(frozen, tmp_path):
+        """TC-6215 (LLR-5679.2): at 80 columns the CJK line is 78 cells with `…` as
+        its last outcome cell; the control line is `Fix bug now`, no control byte,
+        one row."""
+        board = _empty_board(tmp_path)
+        app = fx.outcome_app(board)
+        async with app.run_test(size=(80, 24), notifications=True) as pilot:
+            await _boot(pilot, app)
+            _say_outcome(app, ex("wide", "text"), undo=True)
+            await pilot.pause()
+            line = fx.status_text(app)
+>           assert line == ex("wide", "line_80")
+E           AssertionError: assert '重新设计发票导出流水线并...工作 … · u undo' == '重新设计发票导出流水线并...don… · u undo'
+E             
+E             - 重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 don… · u undo
+E             ?                                  ---
+E             + 重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 … · u undo
+
+tests/test_status_line.py:1351: AssertionError
+_______________ test_AT_607_the_bump_moves_the_chain_and_says_so _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_AT_607_the_bump_moves_the0')
+
+    async def test_AT_607_the_bump_moves_the_chain_and_says_so(tmp_path):
+        """AT-607 (US-604): `+` on tm2 moves tm3 AND tm4 +1 wd (tm5's slack absorbs),
+        the toast at 118 names them (`pushed Add push, Offline sync +1 wd each`), at 80
+        it counts (`pushed 2 +1 wd each`), and ONE `u` restores all three dates.
+        Re-baselined under HLR-5122 (incB3): the bump lands tm2 on the first working
+        day after its due, and the toast speaks working days (LLR-5125.3)."""
+        path, b0 = _board(tmp_path)
+        today = date.today()
+        iso = lambda off: (today + timedelta(days=off)).isoformat()
+        due0 = {tid: _due(b0, tid) for tid in ("tm2", "tm3", "tm4", "tm5")}
+        app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
+        async with app.run_test(size=(118, 30), notifications=True) as pilot:
+            await pilot.press("4")
+            await pilot.pause()
+            app.selected_task_id = "tm2"
+            app.refresh_view()
+            await pilot.press("+")
+            await pilot.pause()
+            b = app.board
+            assert _due(b, "tm2") == _wd(2) and _due(b, "tm3") == iso(13)
+            assert _due(b, "tm4") == iso(29) and _due(b, "tm5") == due0["tm5"]
+            said = _status(app)
+>           assert "pushed Add push, Offline sync +1 wd each" in said, said
+E           AssertionError: ▌Audit dependencies due Dec 14 (+1 wd) · pushed Add push, Offline +1 wd each · m change · u undo
+E           assert 'pushed Add push, Offline sync +1 wd each' in '▌Audit dependencies due Dec 14 (+1 wd) · pushed Add push, Offline +1 wd each · m change · u undo'
+
+tests/test_cascade_app.py:107: AssertionError
+_____________ test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged _____________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6175_LLR_5669_4_keymap0')
+
+    async def test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged(frozen, tmp_path):
+        """TC-6175 (LLR-5669.4): KEYMAP keeps the one a row and adds no strip row;
+        the post-incS1 key bar snapshots equal examples.json key_bar."""
+        from taskboard.keymap import KEYMAP, fit_bar, key_bar_plain
+        a_rows = [k for k in KEYMAP if k.show == "a"]
+        assert len(a_rows) == 1
+        row = a_rows[0]
+        assert (row.keys, row.show, row.action, row.label, row.primary, row.views) == \
+            ("a", "a", "add_task", "Add", True, None)
+        assert any(k.action == "toggle_presentation" and k.keys == "tab" for k in KEYMAP)
+        assert any(k.action == "focus_exit" and k.keys == "escape" for k in KEYMAP)
+        assert any(k.action == "details" and k.keys == "enter" for k in KEYMAP)
+        # merged batch 5/6 seat: base 64 + 6 new keys; incG2 (batch 2026-12-17-batch-03)
+        # adds `E` Entry (LLR-5713.1): 71; incG3 (same batch) adds `<` Stage− and `>`
+        # Stage+ (LLR-5729.2, R-E4-3): 73, computed from the merged KEYMAP
+>       assert len(KEYMAP) == 73
+E       assert 74 == 73
+E        +  where 74 = len((Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group...w('agenda')", label='Agenda', universal=False, priority=False, views=None, primary=True, group='views', bar=True), ...))
+
+tests/test_quick_add.py:1616: AssertionError
+____________ test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade ____________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6124_LLR_5656_1_w_move0')
+
+    async def test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade(frozen, tmp_path):
+        """TC-6124 (LLR-5656.1): w moves both dates, a due-only or start-only task and a milestone by 7 calendar days."""
+        for label in ("week_later", "week_later_dueonly", "week_later_startonly",
+                      "week_later_milestone"):
+>           await _week_arm(tmp_path, label, "w")
+
+tests/test_week_shift_app.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6124_LLR_5656_1_w_move0')
+label = 'week_later', key = 'w'
+
+    async def _week_arm(tmp_path: Path, label: str, key: str) -> None:
+        expected = fx.ex("week", label)
+        tid = expected["task"]
+        board = fx.make_board(tmp_path / f"{label}.json")
+        app = _app(board)
+        async with app.run_test(size=(118, 30), notifications=True) as pilot:
+            await _boot(pilot, app)
+            await _select(pilot, app, tid)
+            before = _dates(app.board)
+            undo_before = len(app._undo_stack)
+            app.clear_notifications()
+            await pilot.press(key)
+            await pilot.pause()
+            assert len(app._undo_stack) == undo_before + 1
+            now = _dates(app.board)
+            moved = expected["moved"]
+            for mid, pair in moved.items():
+                assert now[mid] == tuple(pair), (label, mid, now[mid], tuple(pair))
+            for other in before:
+                if other not in moved:
+                    assert now[other] == before[other], (label, other)
+            saved = _saved_dates(app.board.path)
+            for mid, pair in moved.items():
+                assert saved[mid] == tuple(pair), (label, mid)
+            expected_line = expected["toast_118"]
+>           assert _status(app) == expected_line
+E           AssertionError: assert '▌Desig… due ...0 ·… · u undo' == '▌Desig… due ... · m · u undo'
+E             
+E             Skipping 85 identical leading characters in diff, use -v to show
+E             - → Dec 30 · m · u undo
+E             ?           ^^
+E             + → Dec 30 ·… · u undo
+E             ?           ^
+
+tests/test_week_shift_app.py:97: AssertionError
+_________ test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start __________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6119_LLR_5655_1_enter_0')
+
+    async def test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start(frozen, tmp_path):
+        """TC-6119 (LLR-5655.1): Enter commits due fri and start fri through the cascade, one undo."""
+        for arm, tid, raw in (("due_fri", "t-design", "fri"),
+                              ("start_fri", "t-startonly", "start fri")):
+            board = fx.make_board(tmp_path / f"{arm}.json")
+            app = _app(board)
+            expected = fx.ex("echo", arm)
+            toast = fx.ex("toasts", f"{arm}_118")
+            async with app.run_test(size=(118, 30), notifications=True) as pilot:
+                await _boot(pilot, app)
+                await _select(pilot, app, tid)
+                before = _dates(app.board)
+                await pilot.press("d")
+                await pilot.pause()
+                strip, inp, echo_widget, mod = _probe(app)
+                await _type(pilot, raw)
+                assert _painted(app, echo_widget) == _clip(expected["text"], 118)
+                preview = mod.echo_due(app.board, app.board.task_by_id(tid), raw, fx.TODAY)
+                _assert_plan(preview.plan, expected["plan"])
+                undo_before = len(app._undo_stack)
+                app.clear_notifications()
+                await pilot.press("enter")
+                await pilot.pause()
+                assert len(list(app.query(mod.WhenStrip))) == 0
+                assert len(app._undo_stack) == undo_before + 1
+                _assert_moved(app.board, expected["moved"])
+                saved = _saved_dates(app.board.path)
+                for moved_id, pair in expected["moved"].items():
+                    assert saved[moved_id] == tuple(pair), (arm, moved_id)
+>               _assert_outcome(app, toast)
+
+tests/test_when_strip_app.py:391: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'})
+expected_text = '▌Desig… due Dec 18 (+6 wd) · pushed 3 +5 wd each · Client +9 wd past ◆ · ends Dec 24 → Dec 31 · m · u undo'
+
+    def _assert_outcome(app, expected_text: str):
+        """incS3: the move outcome draws on the status line and posts no toast."""
+>       assert _status(app) == expected_text
+E       AssertionError: assert '▌Desig… due ...1 ·… · u undo' == '▌Desig… due ... · m · u undo'
+E         
+E         Skipping 85 identical leading characters in diff, use -v to show
+E         - → Dec 31 · m · u undo
+E         ?           ^^
+E         + → Dec 31 ·… · u undo
+E         ?           ^
+
+tests/test_when_strip_app.py:116: AssertionError
+__________ test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details __________
+
+frozen = None
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-905/test_TC_6135_LLR_5659_3_enter_0')
+
+    async def test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details(frozen, tmp_path):
+        """TC-6135 (LLR-5659.3): enter and ctrl+m submit the strip and open no TaskDetails."""
+        for press_key in ("enter", "ctrl+m"):
+            board = fx.make_board(tmp_path / f"submit-{press_key.replace('+', '_')}.json")
+            app = _app(board)
+            async with app.run_test(size=(118, 30), notifications=True) as pilot:
+                await _boot(pilot, app)
+                await _select(pilot, app, "t-design")
+                await pilot.press("d")
+                await pilot.pause()
+                strip, inp, echo_widget, mod = _probe(app)
+                await _type(pilot, "fri")
+                undo_before = len(app._undo_stack)
+                app.clear_notifications()
+                await pilot.press(press_key)
+                await pilot.pause()
+                assert type(app.screen).__name__ != "TaskDetails", press_key
+                assert len(list(app.query(mod.WhenStrip))) == 0, press_key
+                assert len(app._undo_stack) == undo_before + 1, press_key
+                _assert_moved(app.board, fx.ex("echo", "due_fri", "moved"))
+>               _assert_outcome(app, fx.ex("toasts", "due_fri_118"))
+
+tests/test_when_strip_app.py:991: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+app = TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'})
+expected_text = '▌Desig… due Dec 18 (+6 wd) · pushed 3 +5 wd each · Client +9 wd past ◆ · ends Dec 24 → Dec 31 · m · u undo'
+
+    def _assert_outcome(app, expected_text: str):
+        """incS3: the move outcome draws on the status line and posts no toast."""
+>       assert _status(app) == expected_text
+E       AssertionError: assert '▌Desig… due ...1 ·… · u undo' == '▌Desig… due ... · m · u undo'
+E         
+E         Skipping 85 identical leading characters in diff, use -v to show
+E         - → Dec 31 · m · u undo
+E         ?           ^^
+E         + → Dec 31 ·… · u undo
+E         ?           ^
+
+tests/test_when_strip_app.py:116: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status_line.py::test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast
+FAILED tests/test_status_line.py::test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width
+FAILED tests/test_status_line.py::test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width
+FAILED tests/test_status_line.py::test_TC_6200_LLR_5675_4_resize_redraws_cut
+FAILED tests/test_status_line.py::test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row
+FAILED tests/test_status_line.py::test_TC_6203_LLR_5676_2_census_holds_with_safe_status_sink
+FAILED tests/test_status_line.py::test_TC_6220_LLR_5678_4_undo_branches_save_failure_rolls_back
+FAILED tests/test_status_line.py::test_TC_6214_LLR_5679_1_no_key_changes_and_bindings
+FAILED tests/test_status_line.py::test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row
+FAILED tests/test_cascade_app.py::test_AT_607_the_bump_moves_the_chain_and_says_so
+FAILED tests/test_quick_add.py::test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged
+FAILED tests/test_week_shift_app.py::test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade
+FAILED tests/test_when_strip_app.py::test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start
+FAILED tests/test_when_strip_app.py::test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details
+14 failed, 656 passed, 1 skipped in 411.15s (0:06:51)

@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from rich.text import Text
+from textual.app import ComposeResult
+from textual.containers import Horizontal
 from textual.widgets import Static
 
 from .models import CITY_TO_ZONE, DEFAULT_CLOCK1, DEFAULT_CLOCK2, strip_controls
@@ -60,6 +62,7 @@ class Ribbon(Static):
 
     clock1_key: str = DEFAULT_CLOCK1   # a city display name
     clock2_key: str = DEFAULT_CLOCK2
+    cells: int = 0
 
     def on_mount(self) -> None:
         self.update_clock()
@@ -79,12 +82,17 @@ class Ribbon(Static):
             # so it sits in the same muted house as the city labels.
             _c(week, "mut"),
         ]
+        plain = [now.strftime("%H:%M:%S"), now.strftime("%a %d %b %Y"), week]
         for city in (self.clock1_key, self.clock2_key):
             iana = CITY_TO_ZONE.get(city, "UTC")
-            parts.append(_c(city, "mut") + " " + _c(clock_hhmm(iana, utc_now), "hd"))
+            hhmm = clock_hhmm(iana, utc_now)
+            parts.append(_c(city, "mut") + " " + _c(hhmm, "hd"))
+            plain.append(f"{city} {hhmm}")
         sep = _c(" · ", "frame")
         markup = " " + sep.join(parts) + " "
         self.update(markup)
+        # the Ribbon's left padding plus its painted clock text: the toast room's `C`
+        self.cells = 1 + vis(" " + " · ".join(plain) + " ")
         return markup
 
 
@@ -138,3 +146,92 @@ class StatusLine(Static):
         self._text = ""
         self._undo = False
         self._paint()
+
+
+# --- the counter (batch 2026-12-18-batch-01, incP0) ---------------------------------
+def format_counter(n: int, m: int, y_part: bool, width: int) -> Text:
+    """The counter's pure formatter: `▲ <n> without follow-up · <m> new  y notices`.
+
+    `width` is the status row's content width (screen width - 2). Parts by width
+    (>= 150: long, >= 100: medium, else short); P1 (`n`) and P2 (`m`) only while their
+    count is above 0, P3 (`y`) only while `y_part` (a row exists and the counter is on
+    the main screen). P1 and P2 joined by ` · `, two spaces before P3."""
+    if width >= 150:
+        p1, p2, p3 = f"▲ {n} without follow-up", f"{m} new", "y notices"
+    elif width >= 100:
+        p1, p2, p3 = f"▲ {n}", f"{m} new", "y notices"
+    else:
+        p1, p2, p3 = f"▲{n}", f"{m}", "y"
+    out = Text(no_wrap=True)
+    if n > 0:
+        head = p1[:p1.index(str(n)) + len(str(n))]      # `▲ <n>` / `▲<n>`
+        out.append(head, style=f"bold {HEX['over']}")
+        out.append(p1[len(head):], style=HEX["over"])
+    if m > 0:
+        if n > 0:
+            out.append(" · ", style=HEX["frame"])
+        out.append(p2, style=f"bold {HEX['bright']}")
+    if y_part:
+        if n > 0 or m > 0:
+            out.append("  ")
+        out.append("y", style=f"bold {HEX['bright']}")
+        out.append(p3[1:], style=HEX["mut"])
+    return out
+
+
+def outcome_room(content_width: int, counter_cells: int) -> int:
+    """The `#statusline`'s content width beside the counter span `#counter` (the
+    counter's cells plus one padding cell each side); the whole row's content width with
+    no counter (E3-P0-5)."""
+    return content_width - counter_cells - 2 if counter_cells > 0 else content_width
+
+
+class Counter(Static):
+    """`#counter`: the counter's own cell span at the right end of the status row.
+    Not displayed while its text is empty."""
+
+    DEFAULT_CSS = """
+    Counter {
+        height: 1;
+        width: auto;
+        padding: 0 1;
+        background: #0b0f17;
+        color: #e6edf3;
+        display: none;
+    }
+    """
+
+    def __init__(self, *, id: str | None = None) -> None:
+        super().__init__("", id=id, markup=False)
+
+    def _paint(self) -> None:
+        make = getattr(self.app, "_counter_text", None)
+        text = make(self.screen) if make is not None else Text("")
+        self.update(Text.assemble(text))        # a Text piece, never parsed (LLR-401.1)
+        self.display = bool(text.plain)
+
+    def on_mount(self) -> None:
+        self._paint()
+
+    def on_resize(self, _event) -> None:
+        self._paint()
+
+
+class StatusRow(Horizontal):
+    """The status line's row: `#statusline` (the outcome) beside `#counter`."""
+
+    DEFAULT_CSS = """
+    StatusRow {
+        height: 1;
+        width: 1fr;
+        background: #0b0f17;
+    }
+    """
+
+    def compose(self) -> ComposeResult:
+        yield StatusLine(id="statusline")
+        yield Counter(id="counter")
+
+    def on_resize(self, _event) -> None:
+        for counter in self.query(Counter):
+            counter._paint()
