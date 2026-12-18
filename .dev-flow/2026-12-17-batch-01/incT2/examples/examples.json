@@ -852,26 +852,26 @@
   "bar": {
    "widths": {
     "196": {
-     "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s  g  z  K  J  F  esc  /  #  ⇥  H  ↓  ↑  ←  →",
+     "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s  g  z  K  J  F  esc  /  #  ⇥  H  ↓  ↑  ←  →",
      "dropped": 0,
      "shows_K": true,
      "shows_J": true
     },
     "194": {
-     "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s  g  z  K  J  F  esc  /  #  ⇥  H  ↓  ↑  ←  →",
+     "plain": "? Map  ; More  q Quit  B Boards  1 Lanes  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s  g  z  K  J  F  esc  /  #  ⇥  H  ↓  ↑  ←  →",
      "dropped": 0,
      "shows_K": true,
      "shows_J": true
     },
     "118": {
-     "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s +14",
-     "dropped": 14,
+     "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +15",
+     "dropped": 15,
      "shows_K": false,
      "shows_J": false
     },
     "80": {
-     "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  e  del  d  L  x  X  v  u  t +27",
-     "dropped": 27,
+     "plain": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +28",
+     "dropped": 28,
      "shows_K": false,
      "shows_J": false
     }

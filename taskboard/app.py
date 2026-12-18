@@ -23,7 +23,7 @@ from textual.keys import format_key
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
-from . import dates, history, report_html, report_deck, strip
+from . import dates, entries, history, report_html, report_deck, strip
 from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
@@ -35,7 +35,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
                     wait_target, with_note, without_note)
 from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
-                     _MAX_DATES, Board, Project, Task,
+                     _MAX_DATES, Board, Project, Task, _new_id, project_stages,
                      archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
@@ -4698,6 +4698,9 @@ class TaskboardApp(App):
         widget = getattr(self, "_when_strip", None)
         if widget is None:
             return
+        if getattr(widget, "kind", "due") == "entry":
+            self._on_entry_changed(text)
+            return
         board = self._real_board()
         task = board.task_by_id(getattr(self, "_when_task_id", None))
         echo = strip.echo_due(board, task, text, date.today())
@@ -4706,6 +4709,9 @@ class TaskboardApp(App):
     def _on_when_submitted(self, text: str) -> None:
         widget = getattr(self, "_when_strip", None)
         if widget is None:
+            return
+        if getattr(widget, "kind", "due") == "entry":
+            self._commit_entry(text)
             return
         board = self._real_board()
         task = board.task_by_id(getattr(self, "_when_task_id", None))
@@ -5136,6 +5142,51 @@ class TaskboardApp(App):
                 done()
                 self._outcome(f"Undone — {created_task.title} left the board.",
                               undo=False, title="Undo")
+                return
+            if "entry" in entry:
+                # one committed entry is ONE step (incG2, LLR-5719.3): that entry
+                # leaves, and the task a `t:` line created with it; a record whose
+                # project or entry is gone, or whose stored value is no longer a
+                # list, is stale: skipped with no write, continuing down the stack
+                info = entry["entry"]
+                project = board.project_by_id(info.get("project_id"))
+                stored = project.extra.get("entries") if project is not None else None
+                if not isinstance(stored, list):
+                    continue
+                idx = next((i for i, item in enumerate(stored)
+                            if isinstance(item, dict) and item.get("id") == info.get("entry_id")),
+                           None)
+                if idx is None:
+                    continue
+                read = next((e for e in entries.project_entries(project)
+                             if e.id == info.get("entry_id")), None)
+                stage = next((s for s in project_stages(project)
+                              if read is not None and s.id == read.stage), None)
+                where = stage.name if stage is not None else entries.STAGE_GONE
+                tid = info.get("task_id")
+                task = board.task_by_id(tid) if tid else None
+                before_tasks = list(board.tasks)
+                rest = stored[:idx] + stored[idx + 1:]
+                if rest:
+                    project.extra["entries"] = rest
+                else:
+                    del project.extra["entries"]       # commit + undo keep the bytes
+                try:
+                    if task is not None:
+                        board.delete_task(tid)          # its own save, the one save
+                    else:
+                        board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        project.extra["entries"] = stored
+                        board.tasks = before_tasks
+                    fail_save(exc, entry, rollback)
+                    return
+                if task is not None and self.selected_task_id == tid:
+                    self.selected_task_id = None
+                done()
+                said = entries.UNDO_TEXTS["task" if task is not None else "non_task"]
+                self._outcome(said.format(stage=where), undo=False, title="Undo")
                 return
             if "milestones" in entry:
                 # the whole conversion is ONE step; the mark stays (D-610)
@@ -6103,6 +6154,132 @@ class TaskboardApp(App):
         self._close_add_strip()
         self.refresh_view()
         self._outcome(strip.add_outcome(self.board, plan), undo=True)
+
+    # ---- the entry log's one line (incG2, HLR-5713..5719) ---------------------
+    def action_entry_strip(self) -> None:
+        """`E` — open the entry kind of the one strip on the main screen: never
+        a modal, never a second strip, never over a pushed screen. In a lens it
+        is refused like `a` (R-E3-7: an entry is placed on no lens row)."""
+        if len(self.screen_stack) > 1 or getattr(self, "_when_strip", None) is not None:
+            return
+        if self._board_wide_refusal("Entry"):
+            return
+        self._refresh_directories()
+        echo = strip.echo_entry(self._real_board(), self._entry_selection(), "",
+                                date.today())
+        widget = strip.WhenStrip(self, None, echo=echo, kind="entry")
+        self._when_strip = widget
+        self._when_task_id = None
+        self.mount(widget, after="#viewport")
+
+    def _entry_selection(self):
+        """The selection the entry lands on (LLR-5717.8): incG3's `stage_sel`
+        when it names an entry, a stage or a task on the open board, else the
+        selected task, else the focused project, else None. incG2 defines no
+        selection attribute of its own."""
+        board = self._real_board()
+        sel = getattr(self, "stage_sel", None)
+        if isinstance(sel, tuple) and sel:
+            named = False
+            if sel[0] == "task" and len(sel) == 2:
+                named = board.task_by_id(sel[1]) is not None
+            elif sel[0] in ("stage", "entry") and len(sel) == 3:
+                proj = board.project_by_id(sel[1])
+                if proj is not None and sel[0] == "stage":
+                    named = any(s.id == sel[2] for s in project_stages(proj))
+                elif proj is not None:
+                    named = any(e.id == sel[2] for e in entries.project_entries(proj))
+            if named:
+                return sel
+        tid = self.selected_task_id
+        if tid is not None and board.task_by_id(tid) is not None:
+            return ("task", tid)
+        pid = self.focused_project_id
+        if pid is not None and board.project_by_id(pid) is not None:
+            return ("project", pid)
+        return None
+
+    def _on_entry_changed(self, text: str) -> None:
+        """`Input.Changed` for the entry strip: recompute the pure echo and paint
+        it as markup-inert `Text`; write nothing."""
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "entry":
+            return
+        widget.paint_echo(strip.echo_entry(self._real_board(), self._entry_selection(),
+                                           text, date.today()))
+
+    def _commit_entry(self, text: str) -> None:
+        """Enter in the entry strip (LLR-5719.1): a refused echo changes nothing
+        and keeps the strip open; an accepted one is written in one save — for a
+        `t:` line the task first (its `stage` field set), the entry holding its
+        id, and `Board.add_task`'s own save — then one undo record, the strip
+        closed, the outcome on the status line. A failed save restores the
+        entries and tasks in memory and warns (R-E5-1, LLR-5719.4)."""
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "entry":
+            return
+        board = self._real_board()
+        today = date.today()
+        echo = strip.echo_entry(board, self._entry_selection(), text, today)
+        widget.paint_echo(echo)
+        plan = echo.plan
+        project = (board.project_by_id(plan.project_id)
+                   if echo.ok and isinstance(plan, strip.EntryPlan) else None)
+
+        def refocus():
+            try:
+                self.screen.set_focus(widget.when_input, scroll_visible=False)
+            except Exception:
+                widget.when_input.focus()
+
+        if project is None:
+            refocus()
+            return
+        outcome = strip.entry_outcome(board, plan)
+        had_key = "entries" in project.extra
+        before_value = project.extra.get("entries")
+        before_tasks = list(board.tasks)
+        task = None
+        if plan.kind == "task":
+            task = Task(title=plan.text, project_id=project.id, phase=board.phases[0],
+                        start_date=plan.at, due_date=plan.due, stage=plan.stage,
+                        extra={"people": list(plan.stakeholders)} if plan.stakeholders else {})
+            plan.task_id = task.id
+        taken = {e.id for e in entries.project_entries(project)}
+        if isinstance(before_value, list):
+            taken |= {item.get("id") for item in before_value if isinstance(item, dict)}
+        eid = _new_id()
+        while eid in taken:
+            eid = _new_id()
+        record = {"id": eid, "stage": plan.stage, "kind": plan.kind, "at": plan.at,
+                  "text": plan.text, "owner": plan.owner, "next": plan.next,
+                  "stakeholders": list(plan.stakeholders), "parent": plan.parent,
+                  "task_id": plan.task_id}
+        if not isinstance(before_value, list) or len(before_value) > entries.ENTRIES_MAX:
+            project.extra["entries"] = [record]        # unreadable as a whole: replaced
+        else:
+            project.extra["entries"] = before_value + [record]
+        try:
+            if task is not None:
+                board.add_task(task)                   # its own save, the one save
+            else:
+                board.save()
+        except (OSError, PermissionError) as exc:
+            if had_key:
+                project.extra["entries"] = before_value
+            else:
+                project.extra.pop("entries", None)
+            board.tasks = before_tasks
+            self.refresh_view()
+            self.notify(f"{entries.MESSAGES['save_failure_prefix']}{exc}", title="Entry",
+                        severity="warning", markup=False)
+            refocus()
+            return
+        self._undo_stack.append({"entry": {"project_id": project.id, "entry_id": eid,
+                                           "task_id": plan.task_id}})
+        self._close_when_strip()
+        self.refresh_view()
+        self._outcome(outcome, undo=True)
 
     def _open_task_modal_from_strip(self, text: str) -> None:
         widget = getattr(self, "_when_strip", None)

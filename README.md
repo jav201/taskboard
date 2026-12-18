@@ -156,6 +156,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `←` `→` / `h` `l` | Across | Move between columns (kanban) |
 | `Enter` | Details | Every field of the selected task; its links can be changed there |
 | `a` / `e` | Add / Edit | Add a task / edit the selected one in the full-screen editor |
+| `E` | Entry | One line logs what happens to the selected stage: `b:` roadblock, `n:` note, `t:` task, `r:` resolve the selected roadblock; `@owner` `+stakeholder` `next <day>`; `enter` logs it, `esc` closes, `u` undoes |
 | `d` | Due | Change the selected task's due date (or `start` date) from the one-line when strip; its live echo shows linked pushes and `ends A → B` before Enter |
 | `w` / `W` | Week | Move the selected task's dates seven calendar days later / earlier through the project's cascade rule |
 | `Delete` | Delete | Delete the selected task (asks first) |

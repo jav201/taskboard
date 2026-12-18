@@ -8,7 +8,9 @@ markup-inert Static.  Dates are read ONLY through `dates.read_date_word`; every
 refusal's words come from `dates.refusal_notice`.  The one cleaning rule
 (`clean_line`, R-E1-2 / R-E2-1) lives in `WhenStripInput` and covers typed
 text, bracketed paste (`events.Paste`) and `ctrl+v`, and is shared by every
-strip kind (incS2 extends this widget, never a second one: R-E3-2).
+strip kind (incS2 extends this widget, never a second one: R-E3-2).  The
+entry log's line on `E` is its third kind, `entry` (batch 2026-12-17-batch-03
+incG2, I-G2-2): the pure `echo_entry(board, selection, text, today)`.
 
 Requirements: HLR-5652, HLR-5653, HLR-5654, HLR-5655, HLR-5657, HLR-5659;
 LLR-5652.1-.3, LLR-5653.1-.7, LLR-5654.1-.6, LLR-5655.1-.3, LLR-5657.1-.5,
@@ -28,7 +30,7 @@ from textual.binding import Binding
 from textual.containers import Vertical
 from textual.widgets import Input, Static
 
-from . import dates, models
+from . import dates, entries, models
 from .models import _md, parse_iso, plan_move, project_end, resolve_mode
 from .keymap import key_line
 from .views import GRID_MONTHS
@@ -40,6 +42,14 @@ STRIP_MAX_CHARS = 200
 ADD_PLACEHOLDER = "Call the printer fri"
 ADD_EMPTY_ECHO = "a title, then a date word if wanted"
 ADD_EMPTY_REFUSAL = "Nothing added: the line has no title."
+
+# The entry strip's exact texts (incG2; examples.json `placeholder`, `cue`,
+# `hint.pairs`). No `⇥ form` pair: the entry form is not in incG2.
+ENTRY_PLACEHOLDER = entries.MESSAGES["placeholder"]
+ENTRY_CUE = entries.MESSAGES["cue"]
+ENTRY_HINT_PAIRS = [("b:", "roadblock"), ("n:", "note"), ("t:", "task"),
+                    ("r:", "resolve"), ("@", "owner"), ("+", "stakeholder"),
+                    ("next", "<day>"), ("↵", "log it"), ("esc", "close")]
 
 _LINEBREAKS = re.compile(r"\r\n|\r|\n")
 _WHITESPACE_RUN = re.compile(r"\s+")
@@ -74,6 +84,25 @@ class AddPlan:
     due_date: str | None          # ISO YYYY-MM-DD, or None for no due
     project_id: str | None        # landing project id, None for Inbox
     phase: str                    # board.phases[0]
+
+
+@dataclass
+class EntryPlan:
+    """The entry strip's commit payload stored in `Echo.plan` (incG2): the
+    fields the committed entry is written with (`examples.json plans.*`), plus
+    the trailing due of a `task` line. Dates are ISO strings."""
+
+    kind: str                     # roadblock | note | task | followup | resolved
+    project_id: str
+    stage: str | None             # a follow-up/resolution keeps its roadblock's stage
+    at: str
+    text: str
+    owner: str | None
+    next: str | None
+    stakeholders: list[str]
+    parent: str | None
+    task_id: str | None = None    # set at commit, once the task exists
+    due: str | None = None        # a `task` line's due, None otherwise
 
 
 def clean_line(raw: str) -> str:
@@ -319,6 +348,140 @@ def add_outcome(board, plan: AddPlan) -> str:
     return text
 
 
+def _person_name(people: dict, handle: str, mail: bool = False) -> str:
+    """A person as an echo shows them: the name, `Name <email>` for a
+    stakeholder with an email (read, never sent); the handle when unknown."""
+    person = people.get(handle)
+    if person is None:
+        return handle
+    email = getattr(person, "email", "") if mail else ""
+    return f"{person.name} <{email}>" if email else person.name
+
+
+def _log_full(project) -> bool:
+    """A stored list already at `ENTRIES_MAX` takes no more (LLR-5717.7): one
+    more would make the whole value unreadable to the one reader."""
+    raw = project.extra.get("entries") if isinstance(project.extra, dict) else None
+    return isinstance(raw, list) and len(raw) == entries.ENTRIES_MAX
+
+
+def echo_entry(board, selection, text: str, today: date) -> Echo:
+    """Pure echo/plan of the entry strip (I-G2-2; HLR-5714..5717). Refusals in
+    the pinned order (E3-G2-6): no target -> the cue for a line with no text
+    (but `r:`) -> the first parse error -> the kind refusal -> a full log ->
+    ok. Never writes the board, its projects or a file."""
+    target = entries.entry_target(board, selection, today)
+    if target is None:
+        return Echo(entries.MESSAGES["no_target"], False, None)
+    project, stage, sel_entry = target
+    people = getattr(board, "people", None)
+    people = people if isinstance(people, dict) else {}
+    r = entries.parse_entry(text, people, today)
+    if not r["text"] and r["kind"] != "resolved":
+        return Echo(ENTRY_CUE, False, None)
+    if r["errors"]:
+        return Echo(r["errors"][0], False, None)
+    open_rbs = entries.open_roadblocks(project, today)
+    block = None
+    if sel_entry is not None and sel_entry.kind == "roadblock":
+        block = next((rb for rb in open_rbs if rb.entry.id == sel_entry.id), None)
+    stake = ""
+    if r["stakeholders"]:
+        stake = " · stakeholder " + ", ".join(
+            _person_name(people, h, mail=True) for h in r["stakeholders"])
+    nxt = r["next"]
+
+    def plan(kind, stage_id, next_iso, parent=None, due=None):
+        return EntryPlan(kind=kind, project_id=project.id, stage=stage_id,
+                         at=today.isoformat(), text=r["text"], owner=r["owner"],
+                         next=next_iso, stakeholders=list(r["stakeholders"]),
+                         parent=parent, due=due)
+
+    if r["kind"] == "resolved":
+        if block is None:
+            return Echo(entries.MESSAGES["resolve_needs_roadblock"], False, None)
+        if _log_full(project):
+            return Echo(entries.MESSAGES["entries_full"], False, None)
+        rb = block.entry
+        days = (today - date.fromisoformat(rb.at)).days
+        body = f"resolves «{rb.text}» · open {days} days"
+        if r["text"]:
+            body += f" · «{r['text']}»"
+        if stage is not None:               # a deleted stage: no stage clause
+            others = [o for o in open_rbs if o.entry.stage == rb.stage and o.entry.id != rb.id]
+            if others:
+                body += f" · {stage.name} stays blocked ({len(others)} more)"
+            else:
+                body += f" · {stage.name} back on track"
+        body += stake
+        return Echo(body, True, plan("resolved", rb.stage,
+                                     nxt.isoformat() if nxt else None, parent=rb.id))
+
+    if r["kind"] == "note" and block is not None:
+        if _log_full(project):
+            return Echo(entries.MESSAGES["entries_full"], False, None)
+        rb = block.entry
+        body = (f"follow-up on «{rb.text}» · «{r['text']}» · "
+                + (f"next follow-up {entries.day_label(nxt)}" if nxt
+                   else "no new date (add next <day>)"))
+        if block.silent_days is not None:
+            body += " · clears «no follow-up»"
+        body += stake
+        return Echo(body, True, plan("followup", rb.stage,
+                                     nxt.isoformat() if nxt else None, parent=rb.id))
+
+    if stage is None:
+        # a selected entry on a deleted stage: only a follow-up or a resolution lands
+        return Echo(entries.MESSAGES["no_target"], False, None)
+    if _log_full(project):
+        return Echo(entries.MESSAGES["entries_full"], False, None)
+    where = f"{stage.name} ({project.name})"
+
+    if r["kind"] == "roadblock":
+        follow = nxt or dates.add_workdays(today, entries.DEFAULT_FOLLOW_WD,
+                                           models.project_calendar(board, project.id))
+        default = "" if nxt else f" ({entries.DEFAULT_FOLLOW_WD} wd, default)"
+        owner = (f"owner {_person_name(people, r['owner'])}" if r["owner"]
+                 else "sin responsable")
+        body = (f"roadblock «{r['text']}» · in {where} · {owner} · "
+                f"follow-up {entries.day_label(follow)}{default}{stake} · "
+                f"the stage turns blocked")
+        return Echo(body, True, plan("roadblock", stage.id, follow.isoformat()))
+
+    if r["kind"] == "task":
+        due = r["due"]
+        body = (f"new task «{r['text']}» · in {where} · "
+                f"{'due ' + entries.day_label(due) if due else 'no due'}{stake}")
+        return Echo(body, True, plan("task", stage.id, nxt.isoformat() if nxt else None,
+                                     due=due.isoformat() if due else None))
+
+    body = f"note «{r['text']}» · in {where} · {entries.day_label(today)}{stake}"
+    return Echo(body, True, plan("note", stage.id, nxt.isoformat() if nxt else None))
+
+
+def entry_outcome(board, plan: EntryPlan) -> str:
+    """The exact outcome of a committed entry plan, without ` · u undo`
+    (LLR-5719.2)."""
+    project = board.project_by_id(plan.project_id)
+    stage = next((s for s in models.project_stages(project) if s.id == plan.stage), None)
+    where = stage.name if stage is not None else entries.STAGE_GONE
+    if plan.kind == "roadblock":
+        text = f"Logged roadblock «{plan.text}» · {where} is blocked"
+        return text + (" · sin responsable" if plan.owner is None else "")
+    if plan.kind == "note":
+        return f"Noted «{plan.text}» · {where}"
+    if plan.kind == "task":
+        return f"Added task «{plan.text}» · {where}"
+    parent = next((e for e in entries.project_entries(project) if e.id == plan.parent), None)
+    rb_text = parent.text if parent is not None else ""
+    if plan.kind == "resolved":
+        return f"Resolved «{rb_text}»"
+    text = f"Follow-up on «{rb_text}»"
+    if plan.next:
+        text += f" · next {entries.day_label(date.fromisoformat(plan.next))}"
+    return text
+
+
 def _cut(text: str, width: int) -> str:
     """Cut `text` to `width` cells with `…` as the last cell (`views.clip`)."""
     if width <= 0:
@@ -465,12 +628,12 @@ class WhenStrip(Vertical):
         self.kind = kind
         self.echo: Echo | None = echo
         self.refusal: str | None = None
-        placeholder = ADD_PLACEHOLDER if kind == "add" else ""
+        placeholder = {"add": ADD_PLACEHOLDER, "entry": ENTRY_PLACEHOLDER}.get(kind, "")
         self.when_input = WhenStripInput(id="when-input", placeholder=placeholder)
         self.echo_line = Static("", id="when-echo", markup=False)
         self.hint_line = (Static("", id="when-hint", markup=False)
-                          if kind == "add" else None)
-        if kind == "add":
+                          if kind in ("add", "entry") else None)
+        if kind in ("add", "entry"):
             self.styles.height = 3
 
     # -- overridable hooks for the shared base (incS2 extends this widget) ----
@@ -485,8 +648,14 @@ class WhenStrip(Vertical):
     def add_hint(self) -> str:
         width = self.echo_width()
         content_width = max(0, width - 2) if width else None
-        return key_line([("↵", "add"), ("⇥", "form"), ("esc", "close")],
-                        content_width).plain
+        pairs = (ENTRY_HINT_PAIRS if self.kind == "entry"
+                 else [("↵", "add"), ("⇥", "form"), ("esc", "close")])
+        return key_line(pairs, content_width).plain
+
+    def _changed_callback(self):
+        """The app's echo callback for the add and entry kinds (None otherwise)."""
+        name = {"add": "_on_add_changed", "entry": "_on_entry_changed"}.get(self.kind)
+        return getattr(self.app, name, None) if name else None
 
     # -- composition and focus -------------------------------------------------
     def compose(self):
@@ -496,8 +665,8 @@ class WhenStrip(Vertical):
             yield self.hint_line
 
     def on_mount(self) -> None:
-        if self.kind == "add":
-            callback = getattr(self.app, "_on_add_changed", None)
+        if self.kind in ("add", "entry"):
+            callback = self._changed_callback()
             if callback is not None:
                 callback(self.when_input.value)
             else:
@@ -561,11 +730,11 @@ class WhenStrip(Vertical):
         self._paint_echo()
 
     def on_resize(self, event) -> None:
-        if self.kind == "add":
+        if self.kind in ("add", "entry"):
             if self.refusal is not None:
                 self._paint_echo()
             else:
-                callback = getattr(self.app, "_on_add_changed", None)
+                callback = self._changed_callback()
                 if callback is not None:
                     callback(self.when_input.value)
                 else:
@@ -582,6 +751,8 @@ class WhenStrip(Vertical):
     def on_input_changed(self, event: Input.Changed) -> None:
         if self.kind == "add":
             self.app._on_add_changed(event.value)
+        elif self.kind == "entry":
+            self.app._on_entry_changed(event.value)
         else:
             self.app._on_when_changed(event.value)
 
@@ -589,12 +760,16 @@ class WhenStrip(Vertical):
         event.stop()
         if self.kind == "add":
             self.app._commit_add_strip(event.value)
+        elif self.kind == "entry":
+            self.app._commit_entry(event.value)
         else:
             self.app._on_when_submitted(event.value)
 
     def action_close(self) -> None:
         if self.kind == "add":
             self.app._on_add_cancelled()
+        elif self.kind == "entry":
+            self.app._close_when_strip()    # unchanged: nothing was written
         else:
             self.app._on_when_cancelled()
 
@@ -609,6 +784,8 @@ class WhenStrip(Vertical):
     def action_submit(self) -> None:
         if self.kind == "add":
             self.app._commit_add_strip(self.when_input.value)
+        elif self.kind == "entry":
+            self.app._commit_entry(self.when_input.value)
         else:
             self.app._on_when_submitted(self.when_input.value)
 
