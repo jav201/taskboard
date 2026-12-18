@@ -326,12 +326,14 @@ def test_TC_5933_team_json_hostile_tags_new_project_no_raise(tmp_path):
 # HLR-5607 / HLR-5608 — keys and scope guards at layer 0
 # =========================================================================== #
 def test_TC_5928_keymap_keeps_p_P_and_binds_no_tags_key():
-    """LLR-5607.3 (layer-0 half): p → add_project, P → manage_projects,
-    ProjectPicker `e` → edit, no keymap entry mentions tags, key list
-    unchanged."""
+    """LLR-5607.3 (layer-0 half, amended by batch 2026-12-18-batch-01): Q → add_project,
+    p → plan, P → manage_projects, ProjectPicker `e` → edit, no keymap entry mentions
+    tags, key list unchanged."""
     from taskboard.modals import ProjectPicker
     keys = keymap.KEYMAP
-    assert any(k.keys == "p" and k.action == "add_project" for k in keys)
+    # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan (P2's LLR-5840.6)
+    assert any(k.keys == "Q" and k.action == "add_project" for k in keys)
+    assert any(k.keys == "p" and k.action == "plan" for k in keys)
     assert any(k.keys == "P" and k.action == "manage_projects" for k in keys)
     bound = {}
     for b in ProjectPicker.BINDINGS:

@@ -1028,7 +1028,7 @@ async def _delete_project_through_app(app, pilot, pid):
 
 
 async def _add_project_through_app(app, pilot, name: str) -> str:
-    await _press(pilot, "p")
+    await _press(pilot, "Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
     assert type(app.screen).__name__ == "ProjectModal"
     app.screen.query_one("#f-name", Input).value = name
     app.screen.query_one("#save", Button).press()

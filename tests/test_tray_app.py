@@ -85,7 +85,7 @@ async def _a1_boot(pilot, clock: ToastClock) -> None:
 async def _a1_push(app, pilot, where: str) -> None:
     """`p` → ProjectModal; `B` → the boards home; `e` on Pruebas de carga → TaskModal."""
     if where == "modal":
-        await press(pilot, "p")
+        await press(pilot, "Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         assert screen_name(app) == "ProjectModal", screen_name(app)
     elif where == "home":
         await press(pilot, "B")
@@ -1612,7 +1612,7 @@ async def test_TC_6629_LLR_5805_1_modal_notice_is_new(tmp_path, frozen):
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await start(pilot)
         await replay_session(app, pilot, frozen)
-        await press(pilot, "p")
+        await press(pilot, "Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         assert screen_name(app) == "ProjectModal"
         app.screen.notify("A project needs a name.", title="Project", severity="warning",
                           markup=False)

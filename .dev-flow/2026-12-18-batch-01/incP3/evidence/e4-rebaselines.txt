@@ -1,0 +1,132 @@
+# incP3 E4 tester — the p→Q re-baselines (R-E4-B8-4): the touched shipped suites on the base tree and on the throwaway stand-in
+# files: test_app test_date_echo test_date_echo_app test_edit_window test_modal_keys test_project_order_app test_project_tags_app test_team_country test_team_country_app test_tray_app test_stage_editor_app (+ test_keymap test_project_tags test_emoji_picker test_lens_app)
+
+## base (worktree e4/p3-test ecfb236, Q unbound): 102 failed, 640 passed, 3 skipped in 708.49s (0:11:48)
+taskboard: /home/javierg/github/taskboard-wt/p3-test/taskboard/__init__.py
+
+## pre-existing on base, fail with or without the re-baselines (18 in test_tray_app, also failing on the stand-in):
+tests/test_tray_app.py::test_AT_5801_every_notice_is_kept
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[118x30]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[120x30]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[194x29]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[196x62]
+tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[80x24]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[118x30]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[120x30]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[80x24]
+tests/test_tray_app.py::test_TC_6609_LLR_5802_3_bad_markup_kept_raw
+tests/test_tray_app.py::test_TC_6610_LLR_5802_4_no_control_byte_kept
+tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[120x30]
+tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[194x29]
+tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[196x62]
+tests/test_tray_app.py::test_TC_6615_LLR_5803_3_time_never_covered
+tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a]
+tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-118x30]
+tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-80x24]
+plus tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat (P0's 'y' row is not yet in README.md; the integrator adds it)
+
+## RED on base only because Q is unbound (the re-baselined presses / law rows), GREEN on the stand-in:
+tests/test_app.py::test_add_project
+tests/test_app.py::test_manage_projects_escapes_markup_name
+tests/test_date_echo_app.py::test_AT_5541_the_echo_while_typing
+tests/test_date_echo_app.py::test_AT_5542_the_calendar_is_the_dialogs
+tests/test_date_echo_app.py::test_AT_5543_the_examples_and_the_save_untouched
+tests/test_date_echo.py::test_TC_5861_the_echo_is_the_key_line
+tests/test_date_echo.py::test_TC_5863_a_date_word_echoes_day_mon_d
+tests/test_date_echo.py::test_TC_5864_the_line_names_the_focused_field
+tests/test_date_echo.py::test_TC_5865_a_non_working_day_appends_off
+tests/test_date_echo.py::test_TC_5866_a_working_day_appends_nothing
+tests/test_date_echo.py::test_TC_5867_the_suffix_follows_the_boards_countries
+tests/test_date_echo.py::test_TC_5869_an_unreadable_text_says_not_a_date
+tests/test_date_echo.py::test_TC_5874_an_empty_field_shows_the_examples
+tests/test_date_echo.py::test_TC_5875_a_filled_field_shows_no_examples
+tests/test_date_echo.py::test_TC_5876_an_echo_writes_nothing
+tests/test_date_echo.py::test_TC_5877_the_refusal_is_the_shipped_one
+tests/test_date_echo.py::test_TC_5878_the_save_stores_the_resolved_date
+tests/test_date_echo.py::test_TC_5880_the_keys_come_back_on_blur
+tests/test_date_echo.py::test_TC_5881_the_team_country_decides
+tests/test_date_echo.py::test_TC_5884_the_placeholders_name_the_fields
+tests/test_edit_window.py::test_project_modal_keeps_its_box
+tests/test_emoji_picker.py::test_both_editors_say_the_key_exists
+tests/test_keymap.py::test_the_palette_includes_palette_only_globals
+tests/test_lens_app.py::test_AT_5624_editing_in_a_lens
+tests/test_lens_app.py::test_TC_6020_board_wide_keys_refuse_on_own_and_foreign_rows
+tests/test_modal_keys.py::test_AT_2407_alt_s_saves_and_letters_type[size0]
+tests/test_modal_keys.py::test_AT_2407_alt_s_saves_and_letters_type[size1]
+tests/test_project_order_app.py::test_AT_5615_one_undo_entry_per_move
+tests/test_project_tags_app.py::test_AT_5601_stored_shape_and_round_trip
+tests/test_project_tags_app.py::test_AT_5605_hostile_and_missing_boards_keep_the_form_open
+tests/test_project_tags_app.py::test_AT_5605_new_project_form_label_and_open_board_only
+tests/test_project_tags_app.py::test_AT_5608_keys_geometry_and_typed_input[118x30]
+tests/test_project_tags_app.py::test_AT_5608_keys_geometry_and_typed_input[80x24]
+tests/test_project_tags_app.py::test_TC_5914_tags_field_prefill_and_placeholder
+tests/test_project_tags_app.py::test_TC_5915_in_use_label_and_none
+tests/test_project_tags_app.py::test_TC_5916_archived_excluded_one_read_and_nothing_written
+tests/test_project_tags_app.py::test_TC_5916_duplicates_once_and_unsaved_open_board_tag
+tests/test_project_tags_app.py::test_TC_5917_missing_unreadable_permission_and_windows_path
+tests/test_project_tags_app.py::test_TC_5918_twelve_tag_label_wraps_inside_the_box
+tests/test_project_tags_app.py::test_TC_5919_new_project_saves_normalised_tags
+tests/test_project_tags_app.py::test_TC_5921_cancel_changes_nothing
+tests/test_project_tags_app.py::test_TC_5923_one_distinct_tag_repeated_is_accepted
+tests/test_project_tags_app.py::test_TC_5926_shipped_keys_p_P_e_alt_s_and_escape
+tests/test_project_tags_app.py::test_TC_5927_typed_tags_save_by_tab_to_save_and_enter
+tests/test_project_tags_app.py::test_TC_5927_typed_tags_save_with_alt_s
+tests/test_project_tags_app.py::test_TC_5928_p_and_P_e_open_the_project_form
+tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[118x30]
+tests/test_project_tags_app.py::test_TC_5930_project_form_geometry_is_unchanged[80x24]
+tests/test_project_tags_app.py::test_TC_5931_saving_writes_only_the_open_board
+tests/test_project_tags_app.py::test_TC_5935_tab_order_name_tags_color
+tests/test_project_tags_app.py::test_TC_5936_project_key_line_is_unchanged[118x30]
+tests/test_project_tags_app.py::test_TC_5936_project_key_line_is_unchanged[80x24]
+tests/test_project_tags.py::test_TC_5928_keymap_keeps_p_P_and_binds_no_tags_key
+tests/test_stage_editor_app.py::test_at_5708_keys_windows_first_and_the_modal_geometry[size0]
+tests/test_stage_editor_app.py::test_at_5708_keys_windows_first_and_the_modal_geometry[size1]
+tests/test_stage_editor_app.py::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form
+tests/test_stage_editor_app.py::test_tc_6320_the_list_and_the_fields_are_prefilled
+tests/test_stage_editor_app.py::test_tc_6325_stage_dates_are_read_through_the_date_words
+tests/test_stage_editor_app.py::test_tc_6336_the_shipped_keys_key_line_ids_and_tab_order_stand[size0]
+tests/test_stage_editor_app.py::test_tc_6336_the_shipped_keys_key_line_ids_and_tab_order_stand[size1]
+tests/test_stage_editor_app.py::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint
+tests/test_stage_editor_app.py::test_tc_6515_every_row_of_the_form_keeps_its_readable_height[size0]
+tests/test_stage_editor_app.py::test_tc_6515_every_row_of_the_form_keeps_its_readable_height[size1]
+tests/test_stage_editor_app.py::test_tc_6515_every_row_of_the_form_keeps_its_readable_height[size2]
+tests/test_team_country_app.py::test_AT_5422_the_project_dialog_sets_and_clears_the_country
+tests/test_team_country.py::test_TC_5631_the_project_team_select_lists_board_then_the_five_names
+tests/test_team_country.py::test_TC_5632_the_project_hint_names_the_boards_on_countries
+tests/test_team_country.py::test_TC_5633_saving_a_country_stores_the_code
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[194x29]
+tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[196x62]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[118x30]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[120x30]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[194x29]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[196x62]
+tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[80x24]
+tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[modal]
+tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-196x62]
+tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-80x24]
+tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[modal]
+tests/test_tray_app.py::test_TC_6617_LLR_5803_5_one_row_across_the_stack
+tests/test_tray_app.py::test_TC_6622_LLR_5803_9_no_toast_box[modal]
+tests/test_tray_app.py::test_TC_6628_LLR_5804_5_repainted_under_a_modal
+tests/test_tray_app.py::test_TC_6629_LLR_5805_1_modal_notice_is_new
+
+## stand-in (p→plan, Q→add_project, README p/Q/y rows), the 11 pilot suites: 18 failed, 604 passed, 3 skipped in 696.11s (0:11:36)
+FAILED tests/test_tray_app.py::test_AT_5801_every_notice_is_kept - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6609_LLR_5802_3_bad_markup_kept_raw - ...
+FAILED tests/test_tray_app.py::test_TC_6610_LLR_5802_4_no_control_byte_kept
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[196x62]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[194x29]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[120x30]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[196x62]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[194x29]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[120x30]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[118x30]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[80x24]
+FAILED tests/test_tray_app.py::test_TC_6615_LLR_5803_3_time_never_covered - A...
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[120x30]
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[118x30]
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[80x24]
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a] - As...
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-80x24]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-118x30]
+the 4 law/lens suites on the stand-in: 1 failed, 119 passed (test_every_image_the_readme_shows_exists: docs/ was not copied to the stand-in at that run)

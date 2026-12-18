@@ -1,0 +1,32 @@
+# incP3 E4 tester — the requirements' negative controls run as mutants on a THROWAWAY STAND-IN
+# (NOT the implementation): a copy of this worktree under /tmp/p3standin patched by
+# e4_tester_standin_patch.py with a minimal P2+P3 (PlanView, keep_plan, the plan undo branch,
+# the quit question, the p/Q seat, the strings, the README rows + P0's y row). It exists only
+# to prove these tests run and can fail; E4's real control is each NC on the implementation.
+# Each mutant: one replacement in the stand-in, the named tests run, the file restored.
+KILLED  TC-6847 NC convert dicts to Stage (solo dropped)  ->  1 failed, 2 passed in 5.12s
+KILLED  TC-6848 NC one stamp per task  ->  1 failed in 1.88s
+KILLED  TC-6849 NC add_task per task  ->  1 failed, 1 passed in 3.53s
+KILLED  TC-6850 NC toast instead of status line  ->  4 failed in 6.59s
+KILLED  TC-6851 NC stay in kanban  ->  2 failed in 3.38s
+KILLED  TC-6900 NC set due whatever  ->  2 failed, 3 passed in 8.13s
+KILLED  TC-6856 NC keep due in memory on failure  ->  1 failed in 1.80s
+KILLED  TC-6901 NC no re-check  ->  2 failed, 1 passed in 5.14s
+KILLED  TC-6857 NC one entry per stage  ->  1 failed in 1.87s
+KILLED  TC-6858 NC restore stages to [] and due to before  ->  2 failed, 2 passed in 9.80s
+KILLED  TC-6866 NC entry counts  ->  1 failed, 1 passed in 4.74s
+KILLED  TC-6902 NC write for nothing  ->  1 failed in 3.45s
+KILLED  TC-6910 NC clear draft on keep  ->  2 failed in 3.95s
+KILLED  TC-6904 NC count every entry  ->  2 failed, 1 passed in 3.95s
+KILLED  TC-6904/3 NC read the entry only  ->  1 failed, 1 passed in 7.89s
+KILLED  TC-6908 NC second question  ->  1 failed in 1.98s
+KILLED  TC-6911 NC leave kept after undo  ->  2 failed in 3.87s
+KILLED  TC-6907 NC quit on esc  ->  2 failed, 1 passed in 4.32s
+KILLED  TC-6906 NC no plain_line  ->  2 failed, 1 passed in 4.07s
+KILLED  TC-6861 NC Q on the bar  ->  6 failed in 2.37s
+KILLED  TC-6863 NC drop lens check  ->  1 failed in 1.39s
+KILLED  TC-6903 NC modals string left  ->  2 failed in 0.87s
+KILLED  TC-6909 NC question before the capture guard  ->  1 failed, 2 passed in 4.12s
+KILLED  TC-6853 NC keep the steps that read  ->  3 failed, 1 passed in 6.75s
+KILLED  TC-6859 NC raise on missing project  ->  1 failed in 3.12s
+KILLED  TC-6860 NC p stays add_project  ->  3 failed, 2 passed in 2.34s

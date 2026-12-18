@@ -397,7 +397,7 @@ async def test_AT_2407_alt_s_saves_and_letters_type(home, size):
         assert not isinstance(app.screen, ModalScreen)
         assert (home / "board.json").read_bytes() == kept       # cancelled: nothing written
         # the project form opens on its box (as shipped); `tab` reaches the name
-        await _press(pilot, "p")
+        await _press(pilot, "Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         # the form's box scrolls at these heights: its key line stays on screen, docked
         # at the box's foot (DDR ux UX-DDR-1)
         painted = await _screen(pilot, w, h)
