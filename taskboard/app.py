@@ -114,6 +114,22 @@ class BoardView(Static, can_focus=True):
         self.app.refresh_view()
 
 
+class Viewport(VerticalScroll):
+    """`#viewport`, the board's scroll surface. `refresh_view` renders the view
+    for THIS widget's height, but `#board` is `height: auto`, so a change of the
+    viewport's height alone resizes no `BoardView` and re-renders nothing: the
+    when/add strip closing left its rows blank under the board until the next
+    repaint (batch-end R-BE-2, LLR-5652.4). Re-render when the height changes —
+    not on a scroll-size change, which every taller or shorter render makes."""
+
+    _height: int | None = None
+
+    def on_resize(self, event: events.Resize) -> None:
+        height, self._height = self._height, event.size.height
+        if height is not None and height != event.size.height:
+            self.app.refresh_view()
+
+
 def binding_map(screen, shown: bool | None = None) -> list[tuple[str, str, Binding]]:
     """Every binding that ACTUALLY fires on `screen`, one row per action.
 
@@ -3181,7 +3197,7 @@ class TaskboardApp(App):
         return True
 
     def compose(self) -> ComposeResult:
-        with VerticalScroll(id="viewport"):
+        with Viewport(id="viewport"):
             yield BoardView(id="board")
         with Vertical(id="statusbar"):     # ribbon + status line + key bar
             yield Ribbon(id="ribbon")

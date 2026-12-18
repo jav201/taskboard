@@ -268,3 +268,196 @@ The 2 skips are not caused by this pass. They come from the environment and were
 `-rs`: `SKIPPED [2] tests/report_browser.py:28: could not import 'playwright.sync_api': No module
 named 'playwright'`. These are the browser arms of `tests/test_report_export_app.py`, and
 Playwright is not installed in this venv.
+
+---
+
+# Batch-end visual defects — R-BE-1 (batch 5) and R-BE-2 (batch 6), HEAD `ce1c5c5`
+
+Both defects were seen in the batch-end captures, and no test covered either one. Each was fixed
+test first. The new test was RED on this tree before the edit and GREEN after it. Every pytest
+ran with a throwaway `HOME`. Nothing was committed, staged or checked out.
+
+## R-BE-1. tests/test_lens_drawn_app.py::test_R_BE_1_the_lens_chip_rest_is_muted_on_the_normal_background
+
+- **Batch:** 5 (`2026-12-17-batch-01`, incT4, the cross-board lens).
+- **Cause:** the lens branch of `views.board_chip_text` built
+  `Text(" <word> ", style="bold #0d1117 on #2dd4bf")` and then appended `" <B> boards · <P> projects "`
+  with `style="#8b98a5"`. A `Text`'s `style` is a base style that sits under every span of the
+  whole text, so the appended rest was painted bold `#8b98a5` on the turquoise accent.
+  `board_chip`, the markup form used by the kanban and gantt heads, closes the word's tag before
+  the rest, which is why the heads looked right. The shipped TC-6040 checked only the rest's ink,
+  not its background or bold. Executed probe of the painted key line at 118x30 (`# acme`) before
+  the fix:
+  ```
+  ' # acme ' bold #0d1117 on #2dd4bf
+  ' 3 boards · 3 projects ' bold #8b98a5 on #2dd4bf
+  '1 gantt' bold #e6edf7 on #0d1117
+  ```
+- **Side:** product.
+- **Requirement:** batch 5 incT4 **LLR-5634.1**: ` <word> ` in bold `#0d1117` on `#2dd4bf`,
+  followed by ` <B> boards · <P> projects ` in `#8b98a5`. Also **LLR-5634.3**: the presentation's
+  key line opens with the lens chip. And the *Lens chip* definition, which requires the same chip
+  "as markup `board_chip` and as `Text` `board_chip_text`". Sources:
+  `.dev-flow/2026-12-17-batch-01/incT4/01-requirements.md:102`, `:409`, `:439`; canon
+  `REQUIREMENTS.md:1575`, `:1577`.
+- **Fix:** `taskboard/views.py:751-754`. The chip is now `Text.assemble((" <word> ", "bold
+  #0d1117 on #2dd4bf"), (" <rest> ", "#8b98a5"))`, so each part has its own span and there is no
+  base style. `plain` and `cell_len` (31 and 37) do not change.
+- **Test:** `tests/test_lens_drawn_app.py:942`, with helpers at `:919-940`. The test covers both
+  chips (`# acme` and `every board`).
+  1. It first checks the reference, so a wrong reference cannot pass: `board_chip`'s markup has
+     the word cells as (`#0d1117`, accent, bold) and the rest cells as (mut, no background, not bold).
+  2. `board_chip_text`'s cells (ink, background, bold) must equal the markup form's, cell by cell.
+  3. The painted `#present-hint` row after `R` must equal the same reference. A reference cell
+     with no background maps to the key line's own painted background, which is asserted to differ
+     from the accent.
+- **RED** (before the edit):
+  ```
+  taskboard.__file__ = /home/javierg/github/taskboard-wt/integ56/taskboard/__init__.py
+  E               AssertionError: ('acme', [(8, (' ', '#8b98a5', '#2dd4bf', True), (' ', '#8b98a5', None, False)), (9, ('3', '#8b98a5', '#2dd4bf', True), ('3', '#8b98a5', None, False)), (10, (' ', '#8b98a5', '#2dd4bf', True), (' ', '#8b98a5', None, False))])
+  E                 At index 8 diff: (' ', '#8b98a5', '#2dd4bf', True) != (' ', '#8b98a5', None, False)
+  tests/test_lens_drawn_app.py:968: AssertionError
+  FAILED tests/test_lens_drawn_app.py::test_R_BE_1_the_lens_chip_rest_is_muted_on_the_normal_background
+  1 failed, 13 deselected in 1.07s
+  ```
+- **GREEN** (after the edit):
+  ```
+  taskboard.__file__ = /home/javierg/github/taskboard-wt/integ56/taskboard/__init__.py
+  PASSED tests/test_lens_drawn_app.py::test_R_BE_1_the_lens_chip_rest_is_muted_on_the_normal_background
+  1 passed, 13 deselected in 2.11s
+  ```
+- **Sibling, not fixed (out of scope):** the board-name branch of `board_chip_text`
+  (`views.py:755-759`, outside any lens) has the same base-style pattern. Its trailing separator
+  space is painted on the board's colour (`' Desarrollo  '`, last cell `bold #0d1117 on #38bdf8`),
+  while `board_chip` leaves that space unstyled. That adds one coloured cell after the chip in the
+  presentation key line and in the modal titles. It is left for a ruling.
+
+## R-BE-2. tests/test_when_strip_app.py::test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close[194x29|80x24]
+
+- **Batch:** 6 (`2026-12-17-batch-02`, incS1 when strip; incS2's add strip shares the close).
+- **Cause:** the board is not re-rendered when the viewport gets its rows back.
+  1. `refresh_view` renders the view for `#viewport`'s height.
+  2. The only re-render on a layout change is `BoardView.on_resize`, and `#board` is
+     `height: auto`. When the strip mounts, the viewport shrinks by 2 rows for `d` or 3 for `a`,
+     and the board is re-rendered short (the transient scrollbar path).
+  3. When `_close_when_strip` removes the strip, the viewport grows back. The board's own size
+     does not change, so no `Resize` reaches it and nothing re-renders.
+  4. The rows the strip used stay blank until the next `refresh_view` (for example after `u`).
+
+  The add strip's commit calls `refresh_view` synchronously right after `remove()`, before the
+  layout has run, so it renders for the shrunk height too. The height is not fixed: the board's
+  region after the close is 24 rows inside a 26-row viewport (194x29). Executed probe, before
+  the fix:
+  ```
+  194 29 d escape 4 viewport Region(x=0, y=0, width=194, height=26) board Region(x=0, y=0, width=194, height=24)
+  DIFF row 21 '▐ Clearable project  1 open · ends Dec 30 · no due ─────────' -> '                    '
+  DIFF row 25 '▼ 2 below: A very long project name for the echo width examp' -> '                    '
+  ```
+  This is the same mechanism as finding **F-3** above (a taller terminal does not repaint the
+  board).
+- **Side:** product.
+- **Requirement:** no incS1 clause said that the board returns when the strip closes. LLR-5652.3
+  covers only focus and the unchanged task and file. **LLR-5652.4 was added** in
+  `.dev-flow/2026-12-17-batch-02/incS1/01-requirements.md:320-333`:
+  - EARS Event: "When the strip closes (`esc`, or an Enter that commits or changes nothing), the
+    system shall re-render the board for the viewport's restored height…"
+  - Threshold: 16 arms, 32/32 checks.
+  - NC: remove the strip without re-rendering, which leaves blank rows: RED.
+  - It is under HLR-5652, whose threshold is "all LLR-5652.n thresholds".
+- **Fix:** `taskboard/app.py:113-126`, new `Viewport(VerticalScroll)`. Its `on_resize` calls
+  `app.refresh_view()` when the viewport's own **height** changes. It skips the first resize (the
+  mount) and every virtual-size-only resize. `taskboard/app.py:3034`: `compose` yields
+  `Viewport(id="viewport")` in place of `VerticalScroll(id="viewport")`. The id, the CSS and
+  `query("#viewport")` are unchanged, and it is still a `VerticalScroll`.
+
+  Executed `render_view` counts at 118x30, with the hook disabled vs enabled:
+  | Action | Renders (disabled → enabled) |
+  |---|---|
+  | `down` key | 1 → 1 |
+  | width-only resize | 1 → 1 |
+  | height-only shrink | 3 → 4 |
+  | `d` open | 3 → 4 |
+  | height grow | 0 → 2 |
+  | `esc` close | 0 → 2 |
+
+  The second render of the grow and close comes from the existing `BoardView.on_resize`, because
+  the board's content height changes. Key and tick costs are unchanged.
+- **Test:** `tests/test_when_strip_app.py:1033`, with helper `_frame` at `:1026`. It is
+  parametrised at 194x29 and 80x24, and runs on the kanban and the gantt with `t-design` selected.
+  - Arms: `d`·`esc`, `d`·empty Enter, `d`·`fri`·Enter (commit) and `a`·`esc`.
+  - Preconditions: the board paints the viewport's last row before the open, and the strip takes
+    exactly its rows from the viewport.
+  - Checks right after the close, with no further key:
+    1. No `#viewport` row is blank that was not blank before the open.
+    2. The viewport rows equal the before-frame (no-change arms) or the frame of the next
+       `refresh_view` (the commit arm).
+  - Every arm runs and every miss is reported.
+- **RED** (before the edit — all 16 arms miss both checks):
+  ```
+  taskboard.__file__ = /home/javierg/github/taskboard-wt/integ56/taskboard/__init__.py
+  E       AssertionError: (('4', 'd', '', 'escape'), 'blank rows', [21, 22, 25])
+  E         (('4', 'd', '', 'escape'), 'differs from the frame before', [21, 22, 23, 25])
+  E         (('4', 'd', '', 'enter'), 'blank rows', [21, 22, 25])
+  E         (('4', 'd', '', 'enter'), 'differs from the frame before', [21, 22, 23, 25])
+  E         (('4', 'a', '', 'escape'), 'blank rows', [21, 23, 25])
+  E         (('4', 'a', '', 'escape'), 'differs from the frame before', [21, 22, 23, 25])
+  E         (('4', 'd', 'fri', 'enter'), 'blank rows', [21, 22, 25])
+  E         (('4', 'd', 'fri', 'enter'), 'differs from the next repaint', [21, 22, 23, 25])
+  E         (('3', 'd', '', 'escape'), 'blank rows', [25])
+  E         (('3', 'd', '', 'escape'), 'differs from the frame before', [23, 25])
+  E         (('3', 'd', '', 'enter'), 'blank rows', [25])
+  E         (('3', 'd', '', 'enter'), 'differs from the frame before', [23, 25])
+  E         (('3', 'a', '', 'escape'), 'blank rows', [25])
+  E         (('3', 'a', '', 'escape'), 'differs from the frame before', [22, 25])
+  E         (('3', 'd', 'fri', 'enter'), 'blank rows', [25])
+  E         (('3', 'd', 'fri', 'enter'), 'differs from the next repaint', [23, 25])
+  E       AssertionError: (('4', 'd', '', 'escape'), 'blank rows', [20])
+  E         (('4', 'd', '', 'escape'), 'differs from the frame before', [18, 20])
+  E         (('4', 'd', '', 'enter'), 'blank rows', [20])
+  E         (('4', 'd', '', 'enter'), 'differs from the frame before', [18, 20])
+  E         (('4', 'a', '', 'escape'), 'blank rows', [15, 16, 20])
+  E         (('4', 'a', '', 'escape'), 'differs from the frame before', [15, 16, 17, 20])
+  E         (('4', 'd', 'fri', 'enter'), 'blank rows', [20])
+  E         (('4', 'd', 'fri', 'enter'), 'differs from the next repaint', [18, 20])
+  E         (('3', 'd', '', 'escape'), 'blank rows', [16, 17, 19, 20])
+  E         (('3', 'd', '', 'escape'), 'differs from the frame before', [15, 16, 17, 18, 19, 20])
+  E         (('3', 'd', '', 'enter'), 'blank rows', [16, 17, 19, 20])
+  E         (('3', 'd', '', 'enter'), 'differs from the frame before', [15, 16, 17, 18, 19, 20])
+  E         (('3', 'a', '', 'escape'), 'blank rows', [16, 18, 19, 20])
+  E         (('3', 'a', '', 'escape'), 'differs from the frame before', [15, 16, 17, 18, 19, 20])
+  E         (('3', 'd', 'fri', 'enter'), 'blank rows', [16, 17, 19, 20])
+  E         (('3', 'd', 'fri', 'enter'), 'differs from the next repaint', [15, 16, 17, 18, 19, 20])
+  FAILED tests/test_when_strip_app.py::test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close[194x29]
+  FAILED tests/test_when_strip_app.py::test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close[80x24]
+  2 failed, 27 deselected in 9.80s
+  ```
+- **GREEN** (after the edit):
+  ```
+  taskboard.__file__ = /home/javierg/github/taskboard-wt/integ56/taskboard/__init__.py
+  PASSED tests/test_when_strip_app.py::test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close[194x29]
+  PASSED tests/test_when_strip_app.py::test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close[80x24]
+  2 passed, 27 deselected in 10.24s
+  ```
+- **Side effect (same cause):** F-3 is also fixed, because a taller terminal now repaints the
+  board. `tests/test_milestone_row_at.py`'s `board_frame` still calls `refresh_view` itself. That
+  call is now redundant but harmless. The file was not run in this pass (scope rule).
+
+## Final run (R-BE-1 + R-BE-2): touched test files + the law guards
+
+Command (throwaway `HOME`, from the worktree root):
+`HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -m pytest -q -p no:cacheprovider
+-rfEs tests/test_lens_drawn_app.py tests/test_lens_drawn.py tests/test_when_strip_app.py
+tests/test_when_strip.py tests/test_quick_add.py tests/test_status_line.py
+tests/test_markup_census.py tests/test_markup_sites.py tests/test_keymap.py tests/test_readme.py
+tests/test_colour_budget_app.py tests/test_hygiene.py`
+
+```
+taskboard.__file__ = /home/javierg/github/taskboard-wt/integ56/taskboard/__init__.py
+268 passed in 376.37s (0:06:16)
+```
+
+Pending for the conductor:
+- LLR-5652.4 is not yet in the canon `REQUIREMENTS.md` (next to `:1613`) or in the trace.
+- The R-BE-2 hook adds renders only on viewport-height changes. The files that probe resizes and
+  render counts were not run in this pass, per the scope rule: `tests/test_chainmap_app.py`
+  (AT-801c), `tests/test_milestone_row_at.py` and `tests/test_perf_floor.py`.

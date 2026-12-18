@@ -1018,3 +1018,74 @@ async def test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip(frozen, 
             await pilot.press("escape")
             await pilot.pause()
             assert len(list(app.query(mod.WhenStrip))) == 0, view
+
+
+# =========================================================================== #
+# Batch-end R-BE-2 — the board fills the strip's rows when it closes (LLR-5652.4)
+# =========================================================================== #
+def _frame(app) -> list[str]:
+    """Every painted row of the screen, as the compositor paints it."""
+    strips = app.screen._compositor.render_strips(app.screen.size)
+    return [s.text for s in strips]
+
+
+@pytest.mark.parametrize("size", [(194, 29), (80, 24)], ids=["194x29", "80x24"])
+async def test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close(
+        frozen, tmp_path, size):
+    """Batch-end R-BE-2 (LLR-5652.4): the strip borrows its rows from
+    `#viewport`; right after it closes — `esc`, a no-change Enter, a committing
+    Enter, and the add strip's `esc` (the same `_close_when_strip`) — the board
+    fills those rows again, on the kanban and the gantt. Why: a board left
+    rendered for the shrunk viewport shows blank rows between its last row and
+    the status line until some later repaint (`u`), so the board looks cut and
+    its fold/`▼ below` tail sits in the wrong place. Oracle: the frame before
+    the strip opened — every viewport row blank after the close was blank
+    before; with no change the viewport rows equal the before-frame, and after
+    a commit they equal the frame the next repaint draws."""
+    mod = _strip_mod()
+    arms = (("d", "", "escape"), ("d", "", "enter"),
+            ("a", "", "escape"), ("d", "fri", "enter"))
+    problems = []                            # every arm runs; all misses are reported
+    for view in ("4", "3"):                  # kanban, gantt
+        for opener, typed, closer in arms:
+            arm = (view, opener, typed, closer)
+            board = fx.make_board(
+                tmp_path / f"rbe2-{view}-{opener}-{typed or 'x'}-{closer}.json")
+            app = _app(board)
+            async with app.run_test(size=size, notifications=True) as pilot:
+                await _boot(pilot, app)
+                await pilot.press(view)
+                await pilot.pause()
+                await _select(pilot, app, "t-design")
+                viewport = app.query_one("#viewport")
+                region = viewport.region
+                rows = range(region.y, region.bottom)
+                before = _frame(app)
+                # the scene can show the defect: the board paints the viewport's last row
+                assert before[region.bottom - 1].strip(), arm
+                await pilot.press(opener)
+                await pilot.pause()
+                strip = app.query_one(mod.WhenStrip)
+                # the strip took its rows from the viewport
+                assert viewport.region.height == region.height - strip.region.height, arm
+                if typed:
+                    await _type(pilot, typed)
+                await pilot.press(closer)
+                for _ in range(2):
+                    await pilot.pause()
+                assert list(app.query(mod.WhenStrip)) == [], arm
+                assert viewport.region == region, arm
+                after = _frame(app)
+                stale = [y for y in rows if not after[y].strip() and before[y].strip()]
+                if stale:
+                    problems.append((arm, "blank rows", stale))
+                if typed:
+                    app.refresh_view()
+                    await pilot.pause()
+                    oracle, what = _frame(app), "differs from the next repaint"
+                else:
+                    oracle, what = before, "differs from the frame before"
+                moved = [y for y in rows if after[y] != oracle[y]]
+                if moved:
+                    problems.append((arm, what, moved))
+    assert problems == [], "\n".join(map(str, problems))

@@ -317,6 +317,20 @@ LLR-5541.x..5546.x).
   - Threshold: `d`, type `fri`, `esc` → strip gone, focus back on the board, task dates and
     board file bytes as before, no undo entry; the same after typing `none`; 2/2.
   - *NC:* let `esc` close but keep the typed change or leave the strip mounted: RED. (TC-6105)
+- **LLR-5652.4 — Event.** When the strip closes (`esc`, or an Enter that commits or changes
+  nothing), the system shall re-render the board for the viewport's restored height, so that
+  the board fills the rows the strip used as it filled them before the strip opened.
+  *(Added at the batch end, R-BE-2, 2026-12-17: no clause stated that the board returns.)*
+  - Threshold: pilot at 194×29 and 80×24 on the incS1 fixture board with `t-design` selected,
+    on the kanban and the gantt, four arms — `d`·`esc`, `d`·empty Enter, `d`·`fri`·Enter and
+    `a`·`esc` (the incS2 add strip closes through the same `_close_when_strip`) — 16 arms.
+    Right after the close, with no further key: every `#viewport` row that is blank was blank in
+    the frame before the strip opened, and the `#viewport` rows equal that frame (no-change
+    arms) or the frame the next `refresh_view` draws (the commit arm); 32/32.
+  - *NC:* remove the strip without re-rendering the board (the board stays rendered for the
+    viewport the strip shrank) → blank rows between the last board row and the status line,
+    e.g. rows 21, 22 and 25 at 194×29 on the kanban after `d`·`esc`: RED.
+    (`tests/test_when_strip_app.py::test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close`)
 
 ### 4.3 Reading the typed text (HLR-5653)
 

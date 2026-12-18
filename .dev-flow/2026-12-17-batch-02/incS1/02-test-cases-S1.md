@@ -38,6 +38,7 @@ requirement. Expected values come from `.dev-flow/2026-12-17-batch-02/incS1/exam
 | LLR-5652.2/2 | `board bytes` | `test_TC_6104_LLR_5652_2_no_selection_opens_nothing` | partial |
 | LLR-5652.3/1 | `ordering.design` | `test_TC_6105_LLR_5652_3_esc_closes_unchanged` | partial |
 | LLR-5652.3/2 | `ordering.design` | `test_TC_6105_LLR_5652_3_esc_closes_unchanged` | partial |
+| LLR-5652.4/1 | R-BE-2 (16 arms, 194×29 and 80×24) | `test_R_BE_2_LLR_5652_4_the_board_fills_the_strip_rows_on_close` | full |
 | LLR-5653.1/1 | `date_words` | `test_TC_6106_LLR_5653_1_one_parser_and_no_none_sent` | full |
 | LLR-5653.1/2 | `date_words` | `test_TC_6106_LLR_5653_1_one_parser_and_no_none_sent` | full |
 | LLR-5653.2/1 | `echo.due_fri.text` | `test_TC_6107_LLR_5653_2_start_word_and_due_default` | full |

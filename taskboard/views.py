@@ -750,9 +750,10 @@ def board_chip_text(label: tuple[str, str] | None) -> Text:
         return Text()
     if len(label) == 2 and label[1] == "lens":
         word, _, rest = label[0].partition(" · ")
-        out = Text(f" {word} ", style=f"bold {HEX['lens-chip']}")
-        out.append(f" {rest} ", style=HEX["mut"])
-        return out
+        # each part its own span: a `Text(..., style=)` base style would paint the
+        # appended rest on the accent too (batch-end R-BE-1)
+        return Text.assemble((f" {word} ", f"bold {HEX['lens-chip']}"),
+                             (f" {rest} ", HEX["mut"]))
     name, colour = label
     out = Text(f" {fit(_board_name(name), 24).rstrip()} ",
                style=f"bold #0d1117 on {board_hex(colour)}")

@@ -911,3 +911,73 @@ async def test_LLR_2408_1_the_start_modals_show_the_lens_chip(tmp_path):
         title = _plain(app.screen.query(".modal-title").first())
         assert title.startswith(chip + "Operator identity"), title
         assert _plain(app.screen.query_one("#identity-keys")) == "↵ pick   esc cancel"
+
+
+# --------------------------------------------------------------------------- #
+# Batch-end R-BE-1 — the lens chip's rest on the normal background (LLR-5634.1/.3)
+# --------------------------------------------------------------------------- #
+def _cell(style) -> tuple[str | None, str | None, bool]:
+    """(ink hex, background hex, bold) of one rendered cell's style."""
+    def _hex(colour):
+        if colour is None:
+            return None
+        return colour.triplet.hex.lower() if colour.triplet else colour.name
+    return _hex(style.color), _hex(style.bgcolor), bool(style.bold)
+
+
+def _text_cells(text, n: int) -> list[tuple]:
+    """The first `n` cells of a Rich `Text` as Rich renders them — the base
+    style AND the spans, so a base style that leaks onto appended parts shows."""
+    return [(text.plain[i], *_cell(text.get_style_at_offset(_CONSOLE, i)))
+            for i in range(n)]
+
+
+def _painted_row_cells(app, region) -> list[tuple]:
+    """The painted cells of a one-row widget, read from the compositor."""
+    strips = app.screen._compositor.render_strips(app.screen.size)
+    row = strips[region.y].crop(region.x, region.x + region.width)
+    return [(ch, *_cell(seg.style)) for seg in row for ch in seg.text]
+
+
+async def test_R_BE_1_the_lens_chip_rest_is_muted_on_the_normal_background(tmp_path):
+    """Batch-end R-BE-1 (batch 5, LLR-5634.1/.3): the lens chip is ` <word> ` in
+    bold board-background ink on the accent, then ` <B> boards · <P> projects `
+    in `mut` on the NORMAL background — exactly as `board_chip`'s markup form
+    draws it in the kanban/gantt heads. Why: the rest painted grey on the
+    turquoise accent is barely legible, and the presentation's key line (the
+    `board_chip_text` caller) is where the lens is read during a review. The
+    comparison is cell by cell (ink, background, bold) against the markup form,
+    first on `board_chip_text` itself, then on the painted key line."""
+    from rich.text import Text
+    v = _views()
+    accent, mut = EXAMPLES["accent"].lower(), EXAMPLES["mut"].lower()
+    for key, tag in (("acme", "acme"), ("every", None)):
+        exp = EXAMPLES["head"][key]
+        n = exp["chip_text_cells"]
+        word_cells = len(exp["label"].split(" · ")[0]) + 2      # ` <word> `
+        app, _built = app_three(tmp_path / f"rbe1-{key}")
+        async with app.run_test(size=(118, 30)) as pilot:
+            await _enter_board(pilot, app, "4")
+            await _pick_tag(pilot, app, tag, PROBES)
+            label = app.board.label
+            ref = _text_cells(Text.from_markup(v.board_chip(label), emoji=False), n)
+            # the reference itself: the word on the accent, the rest on no background
+            assert all(c[1:] == ("#0d1117", accent, True) for c in ref[:word_cells]), ref
+            assert all(c[1:] == (mut, None, False) for c in ref[word_cells:]), ref
+            got = _text_cells(v.board_chip_text(label), n)
+            assert got == ref, (key, [(i, g, r) for i, (g, r)
+                                      in enumerate(zip(got, ref)) if g != r][:3])
+            # the painted key line of the presentation
+            await _press(pilot, "R")
+            assert type(app.screen).__name__ == "PresentScreen"
+            cells = _painted_row_cells(app, app.screen.query_one("#present-hint").region)
+            plain = "".join(c[0] for c in cells)
+            at = plain.find(exp["chip_text_plain"])
+            assert at >= 1, (key, plain)
+            normal = cells[at - 1][2]          # the key line's own background
+            assert normal is not None and normal != accent, (key, normal)
+            want = [(ch, ink, normal if bg is None else bg, bold)
+                    for ch, ink, bg, bold in ref]
+            painted = cells[at:at + n]
+            assert painted == want, (key, [(i, p, w) for i, (p, w)
+                                           in enumerate(zip(painted, want)) if p != w][:3])
