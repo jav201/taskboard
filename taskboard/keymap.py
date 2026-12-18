@@ -76,8 +76,16 @@ KEYMAP: tuple[Key, ...] = (
     # -- task -----------------------------------------------------------------
     Key("enter", "↵", "details", "Details", primary=True, group="task"),
     Key("a", "a", "add_task", "Add", primary=True, group="task"),
+    # `E` — the entry log's one line (batch 2026-12-17-batch-03 incG2,
+    # LLR-5713.1): the `entry` kind of the one strip, live in every view;
+    # lowercase `e` stays Edit.
+    Key("E", "E", "entry_strip", "Entry", primary=True, group="task"),
     Key("e", "e", "edit", "Edit", primary=True, group="task"),
-    Key("d,delete", "d", "delete", "Del", primary=True, group="task"),
+    Key("delete", "del", "delete", "Del", primary=True, group="task"),
+    # `d` — the one-line when strip for the selected task (incS1, HLR-5651):
+    # the due field by default, `start <date word>` for the start field.
+    Key("d", "d", "due", "Due", primary=True, group="task",
+        views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")),
     # `L` — "this task waits on…": the picker, or the link mode in the gantt
     # (batch 2026-10-04-batch-01, LLR-502.1). Only where a task is selected.
     Key("L", "L", "link", "Link", primary=True, group="task",
@@ -103,12 +111,25 @@ KEYMAP: tuple[Key, ...] = (
     # -- phase / priority -----------------------------------------------------
     Key("[", "[", "phase_move(-1)", "Phase−", group="phase"),
     Key("]", "]", "phase_move(1)", "Phase+", group="phase"),
+    # `<` / `>` — the selected task to the previous / next stage of its project
+    # (batch 2026-12-17-batch-03 incG3, R-E1-2, LLR-5729.2): gantt only; on a
+    # latam layout Shift+`,`/Shift+`.`, delivered as `less_than_sign` /
+    # `greater_than_sign`; the palette `;` is their fallback.
+    Key("less_than_sign", "<", "stage_move(-1)", "Stage−", views=("gantt",), group="task"),
+    Key("greater_than_sign", ">", "stage_move(1)", "Stage+", views=("gantt",), group="task"),
     Key("!", "!", "prio_cycle", "Prio", group="phase"),
     Key("b", "b", "toggle_blocked", "Blocked", group="phase"),
 
     # -- date -----------------------------------------------------------------
     Key("+,=", "+", "due_bump(1)", "Due+", group="date"),
     Key("-", "-", "due_bump(-1)", "Due-", group="date"),
+    # `w` / `W` — the selected task's dates one week later / earlier through
+    # the cascade (incS1, HLR-5656); scoped like `L`/`O` to where a task can
+    # be selected.
+    Key("w", "w", "week_later", "Week later", group="date",
+        views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")),
+    Key("W", "W", "week_earlier", "Week earlier", group="date",
+        views=("swimlanes", "agenda", "gantt", "kanban", "focus", "chainmap")),
     # `m` — re-apply the last date move under the next mode (B2b, LLR-604.4):
     # the chain's rule is per project, the override is per move. (Was reserved
     # for this batch since the milestone key landed.)
@@ -130,12 +151,21 @@ KEYMAP: tuple[Key, ...] = (
     # scoping as its sort/group siblings, but it needs no selection and fires
     # from anywhere in the view (§6.5 AMD-02).
     Key("z", "z", "collapse_toggle", "Collapse", views=("kanban",), group="kanban"),
+    # `K`/`J` move the selected card's project one place up/down in the board's
+    # file order (`project_move`); `shift+up`/`shift+down` are the secondary
+    # aliases (Windows first: the letters are the guaranteed delivery).
+    Key("K,shift+up", "K", "project_move(-1)", "Proj↑", views=("kanban",), group="kanban"),
+    Key("J,shift+down", "J", "project_move(1)", "Proj↓", views=("kanban",), group="kanban"),
     # `F` focuses ONE project (kanban and gantt); the escape companion leaves
     # it — and is a guarded no-op with no focus active, so it never eats
     # another screen's escape (§6.5 AMD-03).
     Key("F", "F", "focus_cycle", "Focus", views=("kanban", "gantt"), group="kanban"),
     Key("escape", "esc", "focus_exit", "Focus off", views=("kanban", "gantt", "setup"), group="kanban"),
     Key("/", "/", "search", "Search", views=("kanban", "gantt"), group="kanban"),
+    # `#` — the tag picker of every board (I-T3-2, LLR-5627.1): kanban/gantt,
+    # on the bar; `%` below opens/closes the milestone classes everywhere.
+    Key("number_sign", "#", "tag_lens", "Tags", primary=True,
+        views=("kanban", "gantt"), group="kanban"),
     # Tab does something in kanban, focus and swimlanes, so it is claimed in
     # all three — the action itself (toggle_presentation) decides which view
     # state to cycle.
@@ -168,9 +198,10 @@ KEYMAP: tuple[Key, ...] = (
     # `@` — the people directory's view (batch 2026-10-21-batch-01, the round's item 1):
     # global, off the bar, like `A`; named apart from view 9's team `People` (D4)
     Key("at", "@", "people_directory", "People directory", group="misc", bar=False),
-    # `#` — the milestone classes (batch 2026-10-24-batch-01, HLR-2606): global,
-    # off the bar, like `@`; the manager's own key line names its keys
-    Key("number_sign", "#", "marks_manager", "Milestone classes", group="misc", bar=False),
+    # `%` — the milestone classes (I-T3-2, LLR-5627.1; amended HLR-2606): global,
+    # off the bar, like `@`; the manager's own key line names its keys. `#` is
+    # the tag picker in the kanban and gantt above.
+    Key("percent_sign", "%", "marks_manager", "Milestone classes", group="misc", bar=False),
     # `I` — insert a process template (batch 2026-10-07-batch-07, HLR-1301):
     # global, palette-only, like `R` (shifted, not scoped to a view).
     Key("I", "I", "templates", "Templates", group="misc", bar=False),
@@ -252,6 +283,9 @@ PRESENT_KEYS: tuple[PresentKey, ...] = (
     PresentKey((("space", "hide"),), "␣", "hide the cursor's row", "CURATE"),
     PresentKey((("a", "show_all"),), "a", "show everything hidden", "CURATE"),
     PresentKey((("u", "hidden_picker"),), "u", "list what is hidden", "CURATE"),
+    # `e`/`E` — show / hide the entry log in `R` and its `x` deck (batch
+    # 2026-12-17-batch-03 incG4, LLR-5734.5; landed at integration, R-E4-2)
+    PresentKey((("e", "entries"), ("E", "entries")), "e E", "show / hide the entries", "CURATE"),
     # `K`/`J` beside shift+arrows: letters every terminal passes (the round's item 5 A)
     PresentKey((("shift+up,K", "reorder(-1)"), ("shift+down,J", "reorder(1)")),
                "⇧↑↓ K J", "move a project up / down", "CURATE", "all"),

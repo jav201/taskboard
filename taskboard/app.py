@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import copy
+import json
 import os
+import stat
 import time
 import webbrowser
 from datetime import date, datetime
@@ -22,7 +25,7 @@ from textual.keys import format_key
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
-from . import dates, history, report_html, report_deck
+from . import dates, entries, history, report_html, report_deck, strip
 from .dates import add_workdays
 from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
 from .people import PEOPLE_NAME, Directory
@@ -34,25 +37,29 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
                     wait_target, with_note, without_note)
 from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
-                     _MAX_DATES, Board, Project, Task,
+                     _MAX_DATES, Board, Project, Task, _new_id, project_stages,
                      archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
+                     normalise_stages, normalise_tags, project_tags,
                      ready_messages, run_link_migration, run_milestone_offer,
                      set_milestone, staged_calendar, stash_clipboard_text, strip_controls, templates, waiting_ids,
+                     clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
-                     snapshot, stamp, task_calendar)
+                     snapshot, stamp, task_calendar, task_stage)
 from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
-                     TaskDetails, TaskModal,
+                     TagPicker, TaskDetails, TaskModal,
                      TeamIdentityPicker,
                      TemplateEditor, TemplatePicker, TextPrompt,
                      _byte_offsets, ink_highlights)
+from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
+                   sources, tag_notices, tag_rows)
 from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
-from .ribbon import Ribbon
+from .ribbon import Ribbon, StatusLine
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
                         probe_setup_health)
 from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agenda,
@@ -63,11 +70,12 @@ from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agend
                     clip, filtered_board, focus_tasks, gantt_group_key, group_key,
                     gantt_plan, gantt_lane, nav_model, present_name, present_project_id,
                     present_hidden, present_hidden_rows, present_stop_order, present_tasks_m,
-                    render_present,
+                    render_present, present_entries_data, _entry_flat,
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
-                    milestone_mark, render_marks)
+                    milestone_mark, render_marks, stage_order,
+                    _stage_scope as views_stage_scope)
 
 
 # The app's ONE shared clock. Every animated surface counts in these ticks, so
@@ -94,7 +102,7 @@ VIEW_KEYS = {"1": "swimlanes", "2": "agenda", "3": "gantt", "4": "kanban",
              "9": "people", "0": "setup"}
 
 
-class BoardView(Static):
+class BoardView(Static, can_focus=True):
     """The main board surface; re-renders the active view whenever it resizes."""
 
     # The idle floor: no link tracking repaint on hover, no drag selection
@@ -104,6 +112,22 @@ class BoardView(Static):
 
     def on_resize(self, event: events.Resize) -> None:
         self.app.refresh_view()
+
+
+class Viewport(VerticalScroll):
+    """`#viewport`, the board's scroll surface. `refresh_view` renders the view
+    for THIS widget's height, but `#board` is `height: auto`, so a change of the
+    viewport's height alone resizes no `BoardView` and re-renders nothing: the
+    when/add strip closing left its rows blank under the board until the next
+    repaint (batch-end R-BE-2, LLR-5652.4). Re-render when the height changes —
+    not on a scroll-size change, which every taller or shorter render makes."""
+
+    _height: int | None = None
+
+    def on_resize(self, event: events.Resize) -> None:
+        height, self._height = self._height, event.size.height
+        if height is not None and height != event.size.height:
+            self.app.refresh_view()
 
 
 def binding_map(screen, shown: bool | None = None) -> list[tuple[str, str, Binding]]:
@@ -242,7 +266,9 @@ class PresentScreen(ModalScreen[None]):
     The keys and the hidden count ride the hint row only — the frame is what
     the room sees. With a board chip (batch 2026-10-20-batch-03)
     the hint row opens with it; `?` lists every key (`PresentKeys`); `K`/`J` reorder
-    beside `shift+↑/↓`."""
+    beside `shift+↑/↓`. `e`/`E` show or hide the entries — the LOG block of every
+    view and the deck's `Entries` — for this presentation only (batch
+    2026-12-17-batch-03)."""
 
     # GENERATED from the presentation's seat (batch 2026-10-20-batch-03): every key
     # priority, so the screen's own `a`/`u`/`1`-`3` beat the app's; the app's
@@ -280,6 +306,7 @@ class PresentScreen(ModalScreen[None]):
         self._all_cur: tuple[str, str] | None = None   # view 3: ("proj" | "task", id)
         self._folded: set[str] = set()                  # view 3, this presentation only
         self._rail = False                              # view 3: the rail has the focus
+        self._entries = True        # `e`/`E`: the entries shown, this presentation only
 
     def compose(self) -> ComposeResult:
         with Vertical(id="present"):
@@ -305,7 +332,8 @@ class PresentScreen(ModalScreen[None]):
     def _render_all(self) -> PresentAll:
         return render_present_all(self._board, self._all_cur, self._today,
                                   self.size.width or 0, self._frame_height(),
-                                  frozenset(self._folded), self._on_rail())
+                                  frozenset(self._folded), self._on_rail(),
+                                  entries=self._entries)
 
     def _frame_text(self, scroll: int | None = None) -> Text:
         """The current view's frame at the panel's size — what is painted."""
@@ -314,7 +342,8 @@ class PresentScreen(ModalScreen[None]):
         return render_present(self._board, self._project_id, self._cursor_id,
                               self._today, self.size.width or 0, self._frame_height(),
                               PRESENT_SCREEN_VIEWS[self._view],
-                              self._scroll if scroll is None else scroll)
+                              self._scroll if scroll is None else scroll,
+                              entries=self._entries)
 
     def _paint(self) -> None:
         if self._all() and not self._narrow():
@@ -332,6 +361,18 @@ class PresentScreen(ModalScreen[None]):
         """Below `PRESENT_MIN_WIDTH` the frame shows only how wide it must be:
         no key but `esc`/`q` acts there, since nothing would show what it did."""
         return (self.size.width or 0) < PRESENT_MIN_WIDTH
+
+    def _lens_refusal(self, verb: str) -> bool:
+        """A presentation curation key on a lens is refused: the lens is
+        read-only curation here (R-E5-3, LLR-5635.5). Returns True when refused."""
+        if not isinstance(self._board, LensBoard):
+            return False
+        title_fn = getattr(self.app, "_lens_title", None)
+        title = title_fn() if callable(title_fn) else "Present"
+        self.app.notify(
+            f"{verb} works on one board — esc leaves the lens first.",
+            title=title, severity="warning", markup=False)
+        return True
 
     def _hidden_count(self) -> int:
         """What `u` would list as hidden: the project's hidden tasks (views 1/2);
@@ -372,28 +413,31 @@ class PresentScreen(ModalScreen[None]):
         if self._all() and w >= PRESENT_RAIL_MIN:
             wordings = (
                 ("  ", "⇥ next · ↑↓ move · ←→ rail/timeline · ␣ hide · ⇧↑↓/K J reorder"
-                       " · enter fold · a show all · x export · esc leave"),
-                ("  ", "⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc"),
-                (" ", "⇥ ↑↓ ←→ ␣ K J enter a x esc"),
+                       " · enter fold · a show all · e entries · x export · esc leave"),
+                ("  ", "⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all"
+                       " · e entries · x · esc"),
+                (" ", "⇥ ↑↓ ←→ ␣ K J enter a e x esc"),
                 (" ", "esc"),
             )
         elif self._all():
             wordings = (
                 ("  ", "⇥ next · ←→ ↑↓ move · ␣ hide · ⇧↑↓/K J reorder · enter fold"
-                       " · a show all · x export · esc leave"),
-                ("  ", "⇥ · ←→ ↑↓ · ␣ hide · K J order · enter fold · a all · x · esc"),
-                (" ", "⇥ ←→ ↑↓ ␣ K J enter a x esc"),
+                       " · a show all · e entries · x export · esc leave"),
+                ("  ", "⇥ · ←→ ↑↓ · ␣ hide · K J order · enter fold · a all"
+                       " · e entries · x · esc"),
+                (" ", "⇥ ←→ ↑↓ ␣ K J enter a e x esc"),
                 (" ", "esc"),
             )
         else:
             split = PRESENT_SCREEN_VIEWS[self._view] == "split"
             wordings = (
                 ("  ", ("pgdn notes · " if split else "")
-                 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"),
+                 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave"),
                 ("  ", ("pgdn · " if split else "")
-                 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc"),
-                (" ", ("pgdn · " if split else "") + "⇥ · ←→ · ␣ hide · a all · x export · esc"),
-                (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ x esc"),
+                 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc"),
+                (" ", ("pgdn · " if split else "")
+                 + "⇥ · ←→ · ␣ hide · a all · e entries · x export · esc"),
+                (" ", ("pgdn " if split else "") + "⇥ ←→ ␣ e x esc"),
                 (" ", "esc"),
             )
         help_ = "  ? keys"              # `?` opens every key (batch 2026-10-20-batch-03)
@@ -518,6 +562,8 @@ class PresentScreen(ModalScreen[None]):
         toggles the cursor project, the cursor staying on it."""
         if self._narrow():
             return
+        if self._lens_refusal("Hide"):
+            return
         if self._all():
             self._hide_all()
             return
@@ -526,19 +572,37 @@ class PresentScreen(ModalScreen[None]):
         if cur is None:
             return
         i = ids.index(cur)
-        self._board.task_by_id(cur).show_in_present = False
+        task = self._board.task_by_id(cur)
+        if task is None:
+            return
+        task.show_in_present = False
         self._board.save()
         rest = ids[:i] + ids[i + 1:]
         self._cursor_id = rest[min(i, len(rest) - 1)] if rest else None
         self._scroll = 0
         self._paint()
 
+    def action_entries(self) -> None:
+        """`e` / `E` — show or hide the entries (the LOG block, and the deck `x`
+        writes) in every view of this presentation; the split view's notes back
+        to the top. Presentation state only: no board field, no save
+        (batch 2026-12-17-batch-03, LLR-5734.1-.2)."""
+        if self._narrow():
+            return
+        self._entries = not self._entries
+        self._scroll = 0
+        self._paint()
+
     def _hide_all(self) -> None:
+        if self._lens_refusal("Hide"):
+            return
         if self._all_cur is None:
             return
         kind, oid = self._all_cur
         if self._on_rail():
             proj = self._board.project_by_id(oid)
+            if proj is None:
+                return
             proj.show_in_present = not proj.show_in_present
             self._board.save()
             self._paint()
@@ -548,6 +612,8 @@ class PresentScreen(ModalScreen[None]):
             return
         i = stops.index(self._all_cur)
         item = self._board.project_by_id(oid) if kind == "proj" else self._board.task_by_id(oid)
+        if item is None:
+            return
         item.show_in_present = False
         self._board.save()
         after = self._render_all().stops
@@ -561,6 +627,8 @@ class PresentScreen(ModalScreen[None]):
         project and every visible project's hidden tasks, said in a notice);
         nothing hidden, nothing written."""
         if self._narrow():
+            return
+        if self._lens_refusal("Show all"):
             return
         if self._all():
             projects = [p for p in present_order(self._board) if not p.show_in_present]
@@ -591,8 +659,13 @@ class PresentScreen(ModalScreen[None]):
         """`shift+↑` / `shift+↓` — view 3 only: the cursor's project one place up /
         down in the presentation order (among every project on the rail, among
         the shown on the timeline), every visible project's place renumbered;
-        nothing at either end."""
-        if self._narrow() or not self._all():
+        nothing at either end. In a lens every curation key is refused
+        (R-E5-3, LLR-5635.5)."""
+        if self._narrow():
+            return
+        if self._lens_refusal("Presentation order"):
+            return
+        if not self._all():
             return
         proj = self._cursor_project()
         if proj is None:
@@ -634,6 +707,8 @@ class PresentScreen(ModalScreen[None]):
         repaints when it closes."""
         if self._narrow():
             return
+        if self._lens_refusal("Hidden list"):
+            return
         rows = present_hidden_rows(self._board, self._project_id, self._all())
         self.app.push_screen(PresentHiddenPicker(self._board, rows), lambda _: self._paint())
 
@@ -659,8 +734,12 @@ class PresentScreen(ModalScreen[None]):
         pid = None if self._all() else self._project_id
         boards = present_deck_boards(lane, pid)   # read at this press: never cached on self
         if self._view < 2:
-            project = boards[0][3].projects[0] if boards[0][3].projects else None
-            key = None if project is None else f"{lane[0] if lane[0] is not None else '#0'}:{project.id}"
+            out_lane = boards[0] if boards else None
+            project = (out_lane[3].projects[0]
+                       if out_lane is not None and out_lane[3].projects else None)
+            lane_id = out_lane[0] if out_lane is not None else None
+            key = (None if project is None
+                   else f"{lane_id if lane_id is not None else '#0'}:{project.id}")
             project_name = None if project is None else (
                 self._project_name if self._board.project_by_id(pid) is not None else project.name)
         else:
@@ -668,6 +747,20 @@ class PresentScreen(ModalScreen[None]):
         today = date.today()
         d = report_html.extract(boards, self.app.people.people, self.app.marks.marks,
                                 today, project=key)
+        if self._entries:
+            # the scope's entries under the keys `extract` gives the projects
+            # (`<board key>:<project id>`): the projects of the same proxy lanes,
+            # their rows read through the presented board, which still holds the
+            # tasks the proxy drops, so no entry of a hidden task is attached
+            # (LLR-4502.1 as amended); hidden: no entry data at all (LLR-5737.1-.3)
+            log = {}
+            for pos, (bid, _name, _colour, proxy) in enumerate(boards):
+                bkey = bid if bid is not None else f"#{pos}"
+                ids = tuple(p.id for p in proxy.projects)
+                for pid, rows in present_entries_data(self._board, ids, today).items():
+                    if rows:
+                        log[f"{bkey}:{pid}"] = rows
+            d["entries"] = log
         folder = Path(self._board.path).parent / "reports"
         path = folder / present_name(project_name, today)
 
@@ -743,12 +836,14 @@ class BoardsHome(Screen[None]):
         self._paint()
 
     def _load(self) -> None:
-        """Every active board, read once: the open one is the app's own."""
+        """Every active board, read once: the open one is the app's own (the
+        real open board behind a lens, never the lens — LLR-5628.4)."""
         self.entries = self.app.registry.active()
         self.boards = {}
+        open_board = self.app._real_board() if hasattr(self.app, "_real_board") else self.app.board
         for e in self.entries:
             if e.id == self.app.board_id:
-                self.boards[e.id] = self.app.board
+                self.boards[e.id] = open_board
             elif Path(e.path).exists():
                 self.boards[e.id] = peek_board(e.path)
             else:
@@ -893,13 +988,15 @@ ADDED_KEYS = [("↑↓", "move"), ("↵", "open on board"), ("o", "newest/oldest
 
 def board_lanes(app) -> tuple[list, list]:
     """Every active board as a plain lane `(name, colour, board | None, state)` and
-    its registry id: the open board as the app holds it, another read once
-    (`peek_board`), None when its file is missing or unreadable; an unlisted board
-    (`--open`) last, id None. What the agenda and the people view read."""
+    its registry id: the open board as the app holds it (the real open board
+    behind a lens), another read once (`peek_board`), None when its file is
+    missing or unreadable; an unlisted board (`--open`) last, id None. What the
+    agenda, the people view and the `H` report read."""
     lanes, ids = [], []
+    open_board = (app._real_board() if hasattr(app, "_real_board") else app.board)
     for e in app.registry.active():
         if e.id == app.board_id:
-            board, state = app.board, ""
+            board, state = open_board, ""
         elif Path(e.path).exists():
             board = peek_board(e.path)
             state = "file unreadable" if board.load_report.get("file_unreadable") else ""
@@ -914,10 +1011,131 @@ def board_lanes(app) -> tuple[list, list]:
         lanes.append((e.name, e.color, board, state))
         ids.append(e.id)
     if app.board_id is None:                        # an unlisted board (`--open`)
-        label = app.board.label or ("this board", "pink")
-        lanes.append((label[0], label[1], app.board, ""))
+        label = open_board.label or ("this board", "pink")
+        lanes.append((label[0], label[1], open_board, ""))
         ids.append(None)
     return lanes, ids
+
+
+# --- the follow-up notice at start (batch 2026-12-17-batch-03, incG4) --------
+START_NOTICE_MAX = 8            # roadblock lines before `… +<K> more`
+NOTICE_FOOTER = "3 opens the gantt · # every board shows them all"
+
+
+def read_board_quiet(path) -> tuple[Board | None, str]:
+    """Another active board read for the notice WITHOUT any write (R-E3-4): one
+    `read_text`, the load door's `clean_strings(json.loads(...))`, each stored
+    project object through `Project.from_dict` into an unsaved Board — never
+    `Board.load` (which seeds a missing file) or `peek_board` (which writes a
+    `.corrupt` sidecar). `FileNotFoundError` is `file missing`; any other
+    `OSError`, a decode, type or recursion error, or a value that is not an
+    object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5). A path that is not a
+    regular file (a FIFO, a folder, a device) is `file unreadable` and never
+    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7)."""
+    p = Path(path)
+    try:
+        if not stat.S_ISREG(p.stat().st_mode):
+            return None, "file unreadable"
+    except FileNotFoundError:
+        return None, "file missing"
+    except OSError:
+        return None, "file unreadable"
+    try:
+        raw = clean_strings(json.loads(p.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        return None, "file missing"
+    except (OSError, ValueError, TypeError, RecursionError):
+        return None, "file unreadable"
+    if not isinstance(raw, dict):
+        return None, "file unreadable"
+    stored = raw.get("projects")
+    projects = []
+    for d in stored if isinstance(stored, list) else []:
+        if isinstance(d, dict):
+            try:
+                projects.append(Project.from_dict(d))
+            except Exception:           # an unreadable project holds no readable entry
+                pass
+    return Board(projects, [], p), ""
+
+
+def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
+    """The notice's lanes `(name, colour, board | None, state)` in `board_lanes`'
+    order: every active registry board (the open one as the app holds it, every
+    other through `read_board_quiet`), an unlisted `--open` board last. The
+    agenda, the list and the lens keep `board_lanes` (LLR-5733.1)."""
+    lanes = []
+    open_board = app._real_board() if hasattr(app, "_real_board") else app.board
+    for e in app.registry.active():
+        if e.id == app.board_id:
+            board, state = open_board, ""
+        else:
+            board, state = read_board_quiet(e.path)
+        lanes.append((e.name, e.color, board, state))
+    if app.board_id is None:                        # an unlisted board (`--open`)
+        label = open_board.label or ("this board", "pink")
+        lanes.append((label[0], label[1], open_board, ""))
+    return lanes
+
+
+def toast_content_width(app, severity: str = "warning") -> int:
+    """The cells one line of a `severity` toast holds on `app`'s screen, as
+    Textual lays it out (LLR-5733.5 as amended by R-BE-2, F-CAP-2) — never typed:
+    the app's stylesheet plus Textual's own `ToastRack` and `Toast` rules is
+    applied to a detached rack and toast; the rack spans the screen less its
+    vertical scrollbar (`overflow-y: scroll`), the toast's box is resolved in it
+    (`width: 60`, `max-width: 50%`) and its gutter (padding and `border-left`)
+    taken off. A line cut any wider wraps in the paint, its `…` alone below."""
+    from fractions import Fraction
+    from textual.geometry import Size
+    from textual.notifications import Notification
+    from textual.widgets._toast import Toast, ToastRack
+    width, height = app.size
+    sheet = app.stylesheet.copy()
+    rack, toast = ToastRack(), Toast(Notification("", severity=severity))
+    for node in (rack, toast):
+        for read_from, css, tie_breaker, scope in node._get_default_css():
+            sheet.add_source(css, read_from=read_from, is_default_css=True,
+                             tie_breaker=tie_breaker, scope=scope)
+    sheet.parse()
+    sheet.apply(rack)
+    sheet.apply(toast)
+    screen = Size(width, height)
+    box = rack._get_box_model(screen, screen, Fraction(width), Fraction(height))
+    bar = rack.styles.scrollbar_size_vertical if rack.styles.overflow_y == "scroll" else 0
+    holder = Size(int(box.width) - rack.styles.gutter.width - bar, height)
+    box = toast._get_box_model(holder, screen, Fraction(holder.width), Fraction(height))
+    return max(1, int(box.width) - toast.styles.gutter.width)
+
+
+def followup_notice_lines(lanes, today: date, content_width: int) -> tuple[str, str, int]:
+    """(title, message, count) of the start notice: one line
+    `«<text>» · <@handle | no owner> · <N>d · <project>` per roadblock
+    without follow-up in lane, project and stored order (at most 8, then
+    `… +<K> more`), then each missing/unreadable board, then the footer — every
+    line cut to `content_width` (the painted toast's, `toast_content_width`) with
+    `…` on a glyph boundary. `count` 0: nothing to show (HLR-5732, HLR-5733)."""
+    rows, bad = [], []
+    for name, _colour, board, state in lanes:
+        if state:
+            bad.append(f"{_entry_flat(name)}: {state}")
+            continue
+        for p in (board.projects if board is not None else []):
+            for rb in entries.open_roadblocks(p, today):
+                if rb.silent_days is None:
+                    continue
+                owner = _entry_flat(rb.owner)
+                rows.append(f"«{_entry_flat(rb.entry.text)}» · "
+                            f"{'@' + owner if owner else 'no owner'} · "
+                            f"{rb.silent_days}d · {_entry_flat(p.name)}")
+    n = len(rows)
+    shown = rows[:START_NOTICE_MAX]
+    if n > START_NOTICE_MAX:
+        shown.append(f"… +{n - START_NOTICE_MAX} more")
+    cw = max(1, content_width)
+    lines = [clip(line, cw) for line in shown + bad + [NOTICE_FOOTER]]
+    title = f"{n} roadblock{'' if n == 1 else 's'} without follow-up"
+    return title, "\n".join(lines), n
 
 
 def open_on_board(app, bid, task_id: str) -> None:
@@ -1281,7 +1499,7 @@ class MarksManager(Screen[None]):
     are inert, and deletion is not offered. The frame's last row names the keys.
     It edits no task: no seat action but `quit` acts while it holds the keys."""
 
-    BINDINGS = [Binding("escape,number_sign", "back", "", priority=True),
+    BINDINGS = [Binding("escape,percent_sign", "back", "", priority=True),
                 Binding("up,k", "move(-1)", "", priority=True),
                 Binding("down,j", "move(1)", "", priority=True),
                 Binding("space", "toggle", "", priority=True),
@@ -2800,6 +3018,9 @@ class TaskboardApp(App):
     """Frameless kanban desktop widget."""
 
     CSS_PATH = "taskboard.tcss"
+    CSS = """
+    #statusbar { height: 3; }
+    """
     TITLE = "taskboard"
 
     # GENERATED, never hand-written: the same KEYMAP that draws the key bar.
@@ -2855,6 +3076,22 @@ class TaskboardApp(App):
         self.show_archived = False
         self.search_query: str | None = None   # session-level filter (LLR-003.2)
         self.selected_task_id: str | None = None
+        self._when_strip = None            # the one open WhenStrip or None
+        self._when_task_id: str | None = None   # the task the strip opened for
+        # the lens across boards (I-T3-1/I-T3-2): `lens_tag` is "*" or the tag
+        # while a lens is on (None off); `_lens_home_board` is the real open
+        # board behind it; `_lens_prev_selection` the task selected before the
+        # no-lens → lens entry; `_lens_sources` the snapshot for recomposition.
+        self.lens_tag: str | None = None
+        self._lens_home_board: Board | None = None
+        self._lens_prev_selection: str | None = None
+        self._lens_sources: list | None = None
+        # the stage gantt's ONE selection (R-E3-3, incG3): ("stage", project_id,
+        # stage_id), ("task", task_id), ("entry", project_id, entry_id) or None,
+        # in the ids of the board in scope; `_stage_rows` is the last stage
+        # frame's row map (frame line -> key), empty outside the stage mode.
+        self.stage_sel: tuple | None = None
+        self._stage_rows: dict[int, tuple] = {}
         # the report `H` just wrote and when `o` stops opening it: (path, deadline)
         self._report_offer: tuple[Path, float] | None = None
         # the gantt group the selection is in, and the one before it: the
@@ -2872,10 +3109,25 @@ class TaskboardApp(App):
         self._presence = None              # this window's marker of the open board
         self._started_board: str | None = None   # the board key the start has run
                                            # for (batch 2026-10-24-batch-02, LLR-2702.1)
+        self._followup_noticed = False     # the start's follow-up notice was evaluated
+                                           # (incG4, LLR-5731.3): once per app, never saved
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
         return self.board_id if self.board_id is not None else f"unlisted:{self.board.path}"
+
+    def _lens_on(self) -> bool:
+        return self.lens_tag is not None and self._lens_home_board is not None
+
+    def _real_board(self) -> Board:
+        """The real open board behind a lens, or the board itself."""
+        return self._lens_home_board if self._lens_on() else self.board
+
+    def _lens_title(self) -> str:
+        """`# <tag>` or `every board` — the lens title of a notice."""
+        if self.lens_tag in (None, "*"):
+            return "every board"
+        return f"# {self.lens_tag}"
 
     # keys that act on the BOARD. They stay live on pushed screens (e.g. a
     # modal) and were indicated by nothing. FALSE, not None: Textual drops a
@@ -2886,7 +3138,7 @@ class TaskboardApp(App):
         "details", "edit", "delete", "archive", "purge_done", "present",
         "toggle_archived", "open_url", "open_images", "clocks", "templates",
         "phase_move", "prio_cycle", "toggle_blocked", "link",
-        "kanban_sort", "kanban_group", "collapse_toggle",
+        "kanban_sort", "kanban_group", "collapse_toggle", "project_move",
         "focus_cycle", "focus_exit", "due_bump", "undo", "standup",
         "toggle_presentation", "cursor", "hmove",
         "pin_toggle", "project_pin_toggle", "milestone_toggle"})
@@ -2906,6 +3158,20 @@ class TaskboardApp(App):
             # but not started, and a dump would save it before `_open_board`'s backup;
             # the home's own `n` is "new board" and answers first.
             return False
+        if (getattr(self, "_when_strip", None) is not None
+                and (action in SEAT_ACTIONS
+                     or action in ("focus_next", "focus_previous",
+                                   "escape", "tab", "shift+tab"))):
+            # while the when strip is mounted only its own keys act: no key of
+            # the seat and no Textual focus traversal (tab/shift+tab) fires
+            # behind it (E3-S1-6; LLR-5659.1-.5).
+            return False
+        if action == "tag_lens":
+            # `#` opens the tag picker only on the main screen in kanban/gantt
+            # (LLR-5627.1, LLR-5621.1): never behind the home, the marks
+            # manager, the picker, a modal or any pushed screen.
+            return (len(self.screen_stack) == 1
+                    and self.view_mode in ("kanban", "gantt"))
         if action in ("agenda_all", "people_directory", "marks_manager", "added_list",
                       "capture"):
             # the main screen and the home (batch 2026-10-20-batch-03, 2026-10-21-batch-01,
@@ -2931,10 +3197,11 @@ class TaskboardApp(App):
         return True
 
     def compose(self) -> ComposeResult:
-        with VerticalScroll(id="viewport"):
+        with Viewport(id="viewport"):
             yield BoardView(id="board")
-        with Vertical(id="statusbar"):     # ribbon (top row) + key bar (bottom row)
+        with Vertical(id="statusbar"):     # ribbon + status line + key bar
             yield Ribbon(id="ribbon")
+            yield StatusLine(id="statusline")
             yield KeyBar(id="keybar")
 
     def on_mount(self) -> None:
@@ -2962,9 +3229,18 @@ class TaskboardApp(App):
     def _label_board(self) -> None:
         """The chip (HLR-2203): the open board's name and colour, only when more
         than one board is active; an unlisted board (`--open`, batch
-        2026-10-20-batch-03) always, as `<name> · not listed`."""
+        2026-10-20-batch-03) always, as `<name> · not listed`. While a lens is
+        on, the lens label tuple stays and the directories are applied to both
+        the lens board and the real open board (LLR-5623.3)."""
+        lens_on = self._lens_on()
         self.board.people = self.people.people
         self.board.marks = self.marks.marks
+        if lens_on:
+            home = self._lens_home_board
+            if home is not None and home is not self.board:
+                home.people = self.people.people
+                home.marks = self.marks.marks
+            return
         entry = self.registry.get(self.board_id) if self.board_id else None
         if self.board_id is None:
             self.board.label = (f"{name_for(self.board.path)} · not listed", "pink")
@@ -3047,9 +3323,126 @@ class TaskboardApp(App):
         self._bring(PeopleDirectory, PeopleDirectory)
 
     def action_marks_manager(self) -> None:
-        """`#`: the milestone classes (batch 2026-10-24-batch-01, HLR-2606)."""
+        """`%`: the milestone classes (batch 2026-10-24-batch-01, HLR-2606;
+        key moved from `#` by I-T3-2, LLR-5627.1)."""
         self._refresh_directories()
         self._bring(MarksManager, MarksManager)
+
+    # ---- the lens across boards (I-T3-1/I-T3-2) -----------------------------
+    def action_tag_lens(self) -> None:
+        """`#` in kanban/gantt: read every active board now, open the picker."""
+        if self.view_mode not in ("kanban", "gantt") or len(self.screen_stack) > 1:
+            return
+        srcs = sources(self)
+        rows = tag_rows(srcs)
+        notices = tag_notices(srcs)
+        self.push_screen(TagPicker(rows, self.lens_tag, notices), self._on_tag)
+
+    def _on_tag(self, choice: str | None) -> None:
+        """The picker's result: choose a tag (or `*`) composes the lens; cancel
+        keeps everything as it was (LLR-5621.5/.6)."""
+        if choice is None:
+            return
+        self.enter_lens(choice)
+
+    def enter_lens(self, tag: str | None) -> None:
+        """Compose the lens for `tag` (or `*`/None for every board), reading the
+        other active boards again now (LLR-5622.1, LLR-5628.2)."""
+        was_on = self._lens_on()
+        if not was_on:
+            self._lens_home_board = self._real_board()
+            self._lens_prev_selection = self.selected_task_id
+        stored = "*" if tag in (None, "*") else str(tag)
+        compose_tag = None if stored == "*" else stored
+        srcs = sources(self)
+        self._lens_sources = srcs
+        lens = compose(srcs, self.board_id, compose_tag)
+        self.lens_tag = stored
+        self.board = lens
+        self._label_board()
+        self.search_query = None
+        self.focused_project_id = None
+        self.selected_task_id = None
+        self.stage_sel = None            # a new scope: no stage row selected (LLR-5727.7)
+        self._select_first()
+        self._refresh_keybar()
+        self.refresh_view()
+        for line in tag_notices(srcs):
+            self.notify(line, title="Tags", severity="warning", markup=False)
+
+    def leave_lens(self) -> None:
+        """Leave the lens: restore the open board, its ordinary label and the
+        pre-lens selection when that task still exists (LLR-5626.3). Writes
+        nothing."""
+        if not self._lens_on():
+            return
+        home = self._lens_home_board
+        prev = self._lens_prev_selection
+        self.board = home
+        self.lens_tag = None
+        self._lens_home_board = None
+        self._lens_prev_selection = None
+        self._lens_sources = None
+        self._label_board()
+        self.selected_task_id = prev if (prev is not None
+                                         and home.task_by_id(prev) is not None) else None
+        self.stage_sel = None            # the lens ids no longer resolve (LLR-5729.1)
+        self._select_first()
+        self.refresh_view()
+
+    def recompose_lens(self) -> None:
+        """Compose the lens again from the held `_lens_sources` snapshot and the
+        open board as it now stands, never re-reading another board."""
+        if not self._lens_on() or self._lens_sources is None:
+            if self._lens_on():
+                self.refresh_view()
+            return
+        before = self.board
+        before_tasks = list(getattr(before, "tasks", []))
+        sel_id = self.selected_task_id
+        old_idx = next((i for i, t in enumerate(before_tasks) if t.id == sel_id), None)
+        band = before_tasks[old_idx].project_id if old_idx is not None else None
+        tag = None if self.lens_tag == "*" else self.lens_tag
+        new = compose(self._lens_sources, self.board_id, tag)
+        new_tasks = list(new.tasks)
+        new_ids = [t.id for t in new_tasks]
+        if sel_id is not None and old_idx is not None:
+            same = [t for t in new_tasks if t.project_id == band]
+            if same:
+                pick = min((t.id for t in same),
+                           key=lambda tid: abs(new_ids.index(tid) - old_idx))
+            else:
+                pick = new_ids[0] if new_ids else None
+        else:
+            pick = new_ids[0] if new_ids else None
+        self.board = new
+        self._label_board()
+        self.selected_task_id = pick
+        self._select_first()
+        self.refresh_view()
+
+    def _foreign_refusal(self) -> bool:
+        """Refuse an edit key on another board's row, with the exact message
+        (LLR-5624.1). Returns True when refused."""
+        if not self._lens_on():
+            return False
+        task = self.selected_task
+        if task is None:
+            return False
+        rec = origin(self.board, task)
+        if rec is None or rec.own:
+            return False
+        msg = f"{clip(task.title, 40)} lives on {rec.board_name}. ↵ opens it there."
+        self.notify(msg, title=self._lens_title(), severity="warning", markup=False)
+        return True
+
+    def _board_wide_refusal(self, verb: str) -> bool:
+        """Refuse a board-wide key in a lens on any row (LLR-5624.4/.5)."""
+        if not self._lens_on():
+            return False
+        msg = f"{verb} works on one board — esc leaves the lens first."
+        self.notify(msg, title=self._lens_title(), severity="warning", markup=False)
+        return True
 
     def action_agenda_all(self) -> None:
         """`A`: the agenda of every board (batch 2026-10-20-batch-03)."""
@@ -3124,8 +3517,24 @@ class TaskboardApp(App):
         # LAST: the one-time milestone offer covers whatever start opened (the
         # identity picker included) until it is answered (D-615)
         self._offer_milestones()
+        # the follow-up notice: once per application start, never under the home
+        # (batch 2026-12-17-batch-03, LLR-5731.1-.2)
+        if not any(isinstance(sc, BoardsHome) for sc in self.screen_stack):
+            self._notify_followups()
         self._started_board = self._started_key()
         return True
+
+    def _notify_followups(self) -> None:
+        """The roadblocks without follow-up across every active board, said once
+        per application start as a warning toast (markup off, 60 s); nothing
+        when there is none. Reads the other boards without writing (HLR-5731)."""
+        if self._followup_noticed:
+            return
+        self._followup_noticed = True
+        title, message, count = followup_notice_lines(notice_lanes(self), date.today(),
+                                                      toast_content_width(self))
+        if count:
+            self.notify(message, title=title, severity="warning", timeout=60, markup=False)
 
     def _warn_registry(self) -> None:
         missing = self.registry.load_report.get("missing")
@@ -3155,11 +3564,15 @@ class TaskboardApp(App):
     def switch_board(self, bid: str) -> None:
         """Open another board IN PLACE (LLR-2202.1): its file, and with it its
         history, images and reports; the per-board session state starts over, the
-        view and its layouts stay."""
+        view and its layouts stay. While a lens is on, choosing a board (the
+        open one included) drops the lens; a failed switch rolls the lens state
+        back too (LLR-5628.5)."""
         entry = self.registry.get(bid)
         if entry is None:
             return
         if bid == self.board_id:
+            if self._lens_on():
+                self.leave_lens()
             # the home's enter lands here; a start the home deferred still owes the
             # board its start (LLR-2702.3), an already-started board re-runs nothing
             if self._started_board != self._started_key():
@@ -3172,14 +3585,21 @@ class TaskboardApp(App):
         keep = ("board", "board_id", "_started_board", "selected_task_id",
                 "focused_project_id", "search_query", "_undo_stack", "_gantt_group",
                 "_gantt_previous", "team_state", "view_mode", "_setup_state",
-                "_last_history_error")
+                "_last_history_error", "lens_tag", "_lens_home_board",
+                "_lens_prev_selection", "_lens_sources")
         before = {k: getattr(self, k) for k in keep}
+        lines = self.query("#statusline")
+        prior_outcome = lines.first(StatusLine).outcome if lines else None
         board = Board.load(entry.path)
         if self._team_timer is not None:
             self._team_timer.stop()
             self._team_timer = None
         self.board = board
         self.board_id = bid
+        self.lens_tag = None
+        self._lens_home_board = None
+        self._lens_prev_selection = None
+        self._lens_sources = None
         self.selected_task_id = None
         self.focused_project_id = None
         self.search_query = None
@@ -3192,16 +3612,21 @@ class TaskboardApp(App):
         self._last_history_error = None
         self._label_board()
         self._refresh_keybar()
+        self._clear_outcome()
         if not self._open_board():
             # its migration failed: the board that was open comes back as it was
-            # — its undo stack, search and setup staging too — without its start
-            # notices again (architect A-6, ux UX-12)
+            # — its undo stack, search, setup staging and lens state too — without
+            # its start notices again (architect A-6, ux UX-12)
             for k, v in before.items():
                 setattr(self, k, v)
             self._label_board()
             self._refresh_keybar()
             self.refresh_view()
             self._start_team_daemon()
+            if prior_outcome is not None:
+                lines = self.query("#statusline")
+                if lines:
+                    lines.first(StatusLine).show(*prior_outcome)
             return
         self.registry.touch(bid, datetime.now())
         # the board is open; only its record as the last one may not be (code review N1)
@@ -3244,8 +3669,8 @@ class TaskboardApp(App):
                             "due_date": ch["due_before"]}}
                 for ch in result.changes]})
             n = len(result.changes)
-            self.notify(f"Milestones: {n} converted{late} · backup {result.backup} · u undo",
-                        title="Milestones", timeout=30, markup=False)
+            self.say_outcome(f"Milestones: {n} converted{late} · backup {result.backup}",
+                             undo=True)
         elif late:
             self.notify(f"Milestones: 0 converted{late}", title="Milestones", timeout=30,
                         markup=False)
@@ -3283,10 +3708,8 @@ class TaskboardApp(App):
                  "fields": {"blocked": ch.before[0], "depends_on": list(ch.before[1])}}
                 for ch in result.changes]})
             n = len(result.changes)
-            self.notify(f"Links migrated: {n} task{'s' if n != 1 else ''} · "
-                        f"backup {result.backup} · u undo",
-                        title="Dependencies", severity="information", timeout=30,
-                        markup=False)
+            self.say_outcome(f"Links migrated: {n} task{'s' if n != 1 else ''} · "
+                             f"backup {result.backup}", undo=True)
         return True
 
     def _announce_working_days(self) -> None:
@@ -3413,11 +3836,13 @@ class TaskboardApp(App):
         self._team_timer = self.set_interval(self.team_sync_interval, self._team_sync_tick)
 
     def _run_team_sync(self) -> None:
-        """One sync pass: push/pull then inherit authoritative config."""
+        """One sync pass: push/pull then inherit authoritative config. While a
+        lens is on, the real open board behind it is synced (LLR-5628.6)."""
         if self.team_state is None:
             return
-        self.team_state.sync(self.board)
-        self.team_state.apply_config_to_board(self.board)
+        board = self._real_board()
+        self.team_state.sync(board)
+        self.team_state.apply_config_to_board(board)
 
     def _team_sync_tick(self) -> None:
         """Daemon callback.  Never crashes the app; a failure surfaces as a
@@ -3521,6 +3946,21 @@ class TaskboardApp(App):
         ribbon.clock1_key, ribbon.clock2_key = self.board.get_clocks()
         ribbon.update_clock()
 
+    def say_outcome(self, text: str, undo: bool = True) -> None:
+        """The one status-line outcome seat (I-S3-1): one outcome at a time,
+        the ` · u undo` suffix when `undo` is true, replacing the previous one;
+        never posts a toast. Refusals, warnings and unlisted notices stay on
+        `notify`."""
+        lines = self.query("#statusline")
+        if lines:
+            lines.first(StatusLine).show(text, undo)
+
+    def _clear_outcome(self) -> None:
+        """Clear the status line outcome (board switch and undo clears)."""
+        lines = self.query("#statusline")
+        if lines:
+            lines.first(StatusLine).clear()
+
     def action_legend(self) -> None:
         """`?` — the per-view help modal: usage, legend, example and keys.
 
@@ -3557,9 +3997,15 @@ class TaskboardApp(App):
                                    kanban_focus=self.focused_project_id))
 
     async def _on_palette_run(self, action: str | None) -> None:
-        """Execute the action selected from the palette, if any."""
+        """Execute the action selected from the palette, if any.
+
+        The palette opens over the `?` help modal; choosing a command closes
+        that help first so the command's screen opens over the main screen
+        (LLR-5627.4: `# Tags` and `% Milestone classes` reachable by `;`)."""
         if not action:
             return
+        while isinstance(self.screen, HelpModal):
+            self.pop_screen()
         await self.run_action(action)
 
     def action_layer_toggle(self) -> None:
@@ -3599,16 +4045,17 @@ class TaskboardApp(App):
         boards = [(bid, name, colour, board)
                   for (name, colour, board, _state), bid in zip(lanes, ids) if board is not None]
         skipped = len(lanes) - len(boards)
-        task = self.selected_task
+        home = self._real_board()
+        task = home.task_by_id(self.selected_task_id)
         pid = task.project_id if task is not None else self.focused_project_id
-        proj = self.board.project_by_id(pid)
-        pos = next((i for i, b in enumerate(boards) if b[3] is self.board), None)
+        proj = home.project_by_id(pid)
+        pos = next((i for i, b in enumerate(boards) if b[3] is home), None)
         key = project = None
         if proj is not None and pos is not None:
             bid, bname = boards[pos][0], boards[pos][1]
             key = f"{bid if bid is not None else f'#{pos}'}:{proj.id}"   # extract's project key (C5)
             project = (proj.name, bname)
-        folder = Path(self.board.path).parent / "reports"
+        folder = Path(home.path).parent / "reports"
         self.push_screen(ReportExport(folder, [b[1] for b in boards], project),
                          lambda res: self._on_report_chosen(res, boards, skipped, key, folder))
 
@@ -3665,7 +4112,10 @@ class TaskboardApp(App):
         focused project when set) as ONE undo step. `New template...` routes to
         the scratch editor instead (HLR-1501). Resolves the target project
         exactly like `action_present`; no resolvable project -> the
-        `No project to insert into.` toast."""
+        `No project to insert into.` toast. In a lens `I` is refused on any
+        row before the picker opens (R-E5-2, LLR-5624.7)."""
+        if self._board_wide_refusal("Templates"):
+            return
         project_id = present_project_id(self.board, self.selected_task_id,
                                         self.focused_project_id)
         if project_id is None:
@@ -3844,6 +4294,12 @@ class TaskboardApp(App):
         """Selection must be a currently-visible task (data validity). It may
         not be individually navigable in a compact view (e.g. a non-first
         swimlane task) — navigation snaps to nav order on the next key."""
+        if self._stage_scope() is not None:
+            # the stage gantt (LLR-5729.1): its one selection is `stage_sel`,
+            # healed against the drawn rows right after each paint
+            # (`refresh_view`); the task id only mirrors a task row
+            self._mirror_stage_sel()
+            return
         board = self._view_board()
         tasks = board.visible_tasks(self.show_archived)
         if self.view_mode == "focus":
@@ -3936,9 +4392,67 @@ class TaskboardApp(App):
     def selected_task(self) -> Task | None:
         return self.board.task_by_id(self.selected_task_id)
 
+    # ---- the stage gantt (batch 2026-12-17-batch-03, incG3) -----------------
+    def _stage_scope(self):
+        """The stage-mode predicate (E3-G3-5): the scope of the board in scope
+        (the lens board in a lens), unfiltered, when the gantt is shown and it
+        holds a staged project; else None. Reads only."""
+        if self.view_mode != "gantt":
+            return None
+        return views_stage_scope(self.board, self.focused_project_id, self.show_archived,
+                                 date.today())
+
+    def _mirror_stage_sel(self) -> None:
+        """`selected_task_id` is the task of a task row, None on any other row."""
+        sel = self.stage_sel
+        tid = sel[1] if isinstance(sel, tuple) and len(sel) == 2 and sel[0] == "task" else None
+        self.selected_task_id = tid if self.board.task_by_id(tid) is not None else None
+
+    def _stage_sel_reset(self, rows: dict | None = None) -> tuple | None:
+        """`stage_sel` healed against a row map (LLR-5729.1): a drawn key stays;
+        a task -> its stage row when drawn; a stage (or a task whose stage row is
+        hidden) -> the first drawn stage row of its project; anything else ->
+        None. None when the stage mode is false."""
+        if self._stage_scope() is None:
+            return None
+        keys = list((self._stage_rows if rows is None else rows).values())
+        sel = self.stage_sel
+        if sel is None or sel in keys:
+            return sel
+        if not isinstance(sel, tuple) or not sel:
+            return None
+        if sel[0] == "task" and len(sel) == 2:
+            task = self.board.task_by_id(sel[1])
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+            if project is None:
+                return None
+            cand = ("stage", project.id, task_stage(project, task))
+            if cand in keys:
+                return cand
+            sel = cand
+        if sel[0] == "stage" and len(sel) == 3:
+            return next((k for k in keys if k[0] == "stage" and k[1] == sel[1]), None)
+        return None
+
     def action_cursor(self, delta: int) -> None:
         """Up/Down: move WITHIN the current column (no jump off the ends), or
-        move the setup cursor up/down within the active section."""
+        move the setup cursor up/down within the active section. In the stage
+        gantt: one drawn row of the row map, clamped (LLR-5729.1)."""
+        if self._stage_scope() is not None:
+            keys = [self._stage_rows[i] for i in sorted(self._stage_rows)]
+            if not keys:
+                return
+            if self.stage_sel in keys:
+                i = keys.index(self.stage_sel)
+                j = max(0, min(len(keys) - 1, i + delta))
+                if j == i:
+                    return
+            else:
+                j = 0
+            self.stage_sel = keys[j]
+            self._mirror_stage_sel()
+            self.refresh_view()
+            return
         if self.view_mode == "setup" and self._setup_state is not None:
             section, row, max_rows = self._setup_cursor_item()
             new_row = max(0, min(max_rows - 1, row + delta))
@@ -4005,20 +4519,31 @@ class TaskboardApp(App):
         write the `phase_changed` stamp (assigning `task.phase` here would
         leave the stamp behind and momentum unknowable). Both ends clamp to a
         silent no-op: no wrap, no re-stamp, no save, no re-render — a key that
-        did nothing by design says nothing."""
+        did nothing by design says nothing. In a lens a foreign row is refused
+        first; an own row acts on the real open board and recomposes."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
-        idx = self.board.phase_index(task) + delta
-        idx = max(0, min(idx, len(self.board.phases) - 1))
+        board = self._real_board()
+        lens_on = self._lens_on()
+        idx = board.phase_index(task) + delta
+        idx = max(0, min(idx, len(board.phases) - 1))
         snap = self._snapshot(task)      # BEFORE the mutation (LLR-010.1); a
         kanban = self.view_mode == "kanban" and self.kanban_presentation == "grouped"
         was = self._locate(self._nav_columns()) if kanban else None
-        waiting = waiting_ids(self.board)
-        if self.board.set_task_phase(task, self.board.phases[idx]):
+        waiting = waiting_ids(board)
+        if board.set_task_phase(task, board.phases[idx]):
             self._undo_stack.append(snap)  # clamped end is a no-op — nothing
-            self.board.save()              # executed, nothing recorded
+            board.save()                   # executed, nothing recorded
             self._warn_history_error()
+            if lens_on:
+                self.recompose_lens()
+                if self.view_mode == "gantt" and board.is_done(task):
+                    self._notify_folded(task)
+                self._say_ready(waiting, task)
+                return
             if was is not None:
                 cols = self._nav_columns()
                 if not any(task.id in col for col in cols):
@@ -4029,27 +4554,90 @@ class TaskboardApp(App):
                     if col:
                         self.selected_task_id = col[min(was[1], len(col) - 1)]
             self.refresh_view()
-            if self.view_mode == "gantt" and self.board.is_done(task):
+            if self.view_mode == "gantt" and board.is_done(task):
                 self._notify_folded(task)
             elif was is not None and self.selected_task_id != task.id:
                 # only done work leaves the nav: the task was counted
-                # board text: shown raw with markup OFF, never escaped (C-17)
-                self.notify(f"{task.title} done · counted in the ✓ rail · u undo",
-                            markup=False)
+                self.say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)
             self._say_ready(waiting, task)
+
+    def action_stage_move(self, delta: int) -> None:
+        """`<` / `>` — move the selected task to the previous / next stage of its
+        project, in the stages' start order (R-E1-2, LLR-5729.5-.8): from no
+        stage `>` enters the first stage and `<` refuses; the ends refuse; a
+        lens row of another board refuses as batch 5 does. An accepted move
+        writes the `Task.stage` field, pushes one undo entry (restored by the
+        plain-entry path of `action_undo`), saves atomically — rolled back with
+        a warning when the save fails (R-E5-1) — and reports on the status line.
+        Gantt only; no selected task is a no-op."""
+        if self.view_mode != "gantt":
+            return
+        task = self.selected_task
+        if task is None:
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title="Stage", severity="warning", markup=False)
+        if self._stage_scope() is None:
+            refuse("This task's project has no stages.")
+            return
+        if self._foreign_refusal():
+            return
+        project = self.board.project_by_id(task.project_id)
+        order = list(stage_order(project)) if project is not None else []
+        if not order:
+            refuse("This task's project has no stages.")
+            return
+        ids = [s.id for s in order]
+        current = task_stage(project, task)
+        if current is None:
+            if delta < 0:
+                refuse("This task is in no stage: < has no previous stage.")
+                return
+            j = 0
+        else:
+            j = ids.index(current) + delta
+            if j < 0:
+                refuse("This task is already in the first stage.")
+                return
+            if j >= len(ids):
+                refuse("This task is already in the last stage.")
+                return
+        target = order[j]
+        before = task.stage
+        entry = {"task_id": task.id, "fields": {"stage": before}}
+        task.stage = target.id
+        self._undo_stack.append(entry)
+        try:
+            self.board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            task.stage = before
+            if self._undo_stack and self._undo_stack[-1] is entry:
+                self._undo_stack.pop()
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="Stage",
+                        severity="warning", markup=False)
+            return
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
+        self._outcome(f"{task.title} moved to {target.name}", undo=True, title="Stage")
 
     def _say_ready(self, waiting_before: set[str], task: Task) -> None:
         """When `task` has just reached the last phase, say once which waiting
         tasks it let go (LLR-501.4). Titles are board text: raw, markup OFF."""
-        if not self.board.is_done(task):
+        board = self._real_board()
+        if not board.is_done(task):
             return
-        for line in ready_messages(self.board, waiting_before, {task.id}):
+        for line in ready_messages(board, waiting_before, {task.id}):
             self.notify(line, title="Ready", severity="information", markup=False)
 
     def _refuse(self, task: Task, verb: str, extra: str = "") -> bool:
         """The guard (HLR-504): an open task that open tasks wait on is not
         archived or deleted. True when refused — said with the waiters named."""
-        why = archive_refusal(self.board, task, verb)
+        board = self._real_board()
+        why = archive_refusal(board, task, verb)
         if why is None:
             return False
         self.notify(why + extra, title="Links", severity="warning", markup=False)
@@ -4069,29 +4657,38 @@ class TaskboardApp(App):
             if g is not None and any(t is task for t in g.rows):
                 # a reached milestone stays drawn among its group's rows (D-606, D-614)
                 glyph, _style, chip = milestone_mark(task, board, date.today())
-                self.notify(f"{clip(task.title, 40)} reached · {glyph}{chip} · u undo",
-                            markup=False)
+                self.say_outcome(f"{clip(task.title, 40)} reached · {glyph}{chip}",
+                                 undo=True)
                 return
-        self.notify(f"{task.title} done · kept on the gantt · u undo", markup=False)
+        self.say_outcome(f"{task.title} done · kept on the gantt", undo=True)
 
     def action_prio_cycle(self) -> None:
         """`!` — cycle the selected task's priority low→normal→high→low."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
+        board = self._real_board()
         self._undo_stack.append(self._snapshot(task))
         task.priority = next_priority(task.priority)
-        self.board.save()
-        self.refresh_view()
+        board.save()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
 
     def action_milestone_toggle(self) -> None:
         """`M` — the selected task becomes a milestone (one date, its due) or a
         task again (LLR-601.2). A task with no date is refused and nothing is
         written; otherwise ONE undo step, taken before the change, and a toast
         saying where the milestone now shows."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
+        board = self._real_board()
         snap = self._snapshot(task)
         old_start = parse_iso(task.start_date)
         err = set_milestone(task, not task.milestone)
@@ -4099,30 +4696,33 @@ class TaskboardApp(App):
             self.notify(err, title="Milestone", severity="warning", markup=False)
             return
         self._undo_stack.append(snap)
-        self.board.save()
-        self.refresh_view()
+        board.save()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
         name = clip(task.title, 40)
         if not task.milestone:
-            self.notify(f"{name} is a task again · u undo", title="Milestone", markup=False)
+            self.say_outcome(f"{name} is a task again", undo=True)
             return
         day = parse_iso(task.due_date)
         moved = (f" · start was {_md(old_start)}"
                  if old_start is not None and old_start != day else "")
-        glyph, _style, chip = milestone_mark(task, self.board, date.today())
+        glyph, _style, chip = milestone_mark(task, board, date.today())
         late = f" · {chip}" if chip.startswith("▲") else ""
-        self.notify(f"{name} is a milestone · {glyph} {_md(day)}{moved}{late} · "
-                    f"{self._milestone_where(task)} · u undo",
-                    title="Milestone", markup=False)
+        self.say_outcome(f"{name} is a milestone · {glyph} {_md(day)}{moved}{late} · "
+                         f"{self._milestone_where(task)}", undo=True)
 
     def _milestone_where(self, task: Task) -> str:
         """Where a milestone shows: on its project's kanban band only when that
         band is drawn here — the grouped project grouping and a project that
         still has an open card that is not a milestone (D-607, D-623)."""
-        p = self.board.project_by_id(task.project_id)
+        board = self._real_board()
+        p = board.project_by_id(task.project_id)
         if (self.view_mode == "kanban" and self.kanban_presentation == "grouped"
                 and self.kanban_group == "project" and p is not None
                 and any(t.project_id == p.id and not t.milestone
-                        and is_open(self.board, t) for t in self.board.tasks)):
+                        and is_open(board, t) for t in board.tasks)):
             return f"on the {p.name} band"
         return "shown on the gantt"
 
@@ -4152,18 +4752,27 @@ class TaskboardApp(App):
         """`b` — the EXTERNAL block (`▲`): a block with no task to point at.
         It flips the flag and nothing else; waiting on another task is a link
         (`L`), never this flag (HLR-501, D-504)."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
+        board = self._real_board()
         self._undo_stack.append(self._snapshot(task))
         task.blocked = not task.blocked
-        self.board.save()
-        self.refresh_view()
+        board.save()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
 
     # ---- links: `L` (HLR-502, LLR-502.1) -------------------------------------
     def action_link(self) -> None:
         """`L` — "this task waits on…": the picker (D-B2), or in the gantt the
-        link mode drawn on the chart (D-A). Nothing without a selected task."""
+        link mode drawn on the chart (D-A). Nothing without a selected task.
+        In a lens `L` is refused on any row before either flow opens."""
+        if self._board_wide_refusal("Link"):
+            return
         task = self.selected_task
         if task is None:
             return
@@ -4174,13 +4783,17 @@ class TaskboardApp(App):
             self.open_link_picker(task)
 
     def open_link_picker(self, waiter: Task, after=None) -> None:
-        self.push_screen(LinkPicker(self.board, waiter),
+        if self._board_wide_refusal("Link"):
+            return
+        board = self._real_board()
+        self.push_screen(LinkPicker(board, waiter),
                          lambda result: self._on_link_picked(waiter, result, after))
 
     def _on_link_picked(self, waiter: Task, result, after=None) -> None:
         if result:
             kind, value = result
-            pred = self.board.task_by_id(value)
+            board = self._real_board()
+            pred = board.task_by_id(value)
             if kind == "link" and pred is not None:
                 self.link_tasks(waiter, pred)
             elif kind == "unlink" and pred is not None:
@@ -4203,8 +4816,17 @@ class TaskboardApp(App):
     def link_tasks(self, waiter: Task, pred: Task) -> bool:
         """Add the link `waiter` waits on `pred` — refused with the reason when it
         is the task itself, a closed task or a loop (named by its path). One
-        undo step. Titles are board text: raw, markup OFF (S1)."""
-        why = link_refusal(self.board, waiter, pred)
+        undo step. Titles are board text: raw, markup OFF (S1). Defence in
+        depth: a predecessor id that is not a task of the open board is refused
+        and never written (R-E5-1, LLR-5624.8)."""
+        if self._real_board().task_by_id(pred.id) is None:
+            if self._lens_on():
+                self._board_wide_refusal("Link")
+            else:
+                self.notify(f"{clip(pred.title, 40)} is not a task of this board.",
+                            title="Links", severity="warning", markup=False)
+            return False
+        why = link_refusal(self._real_board(), waiter, pred)
         if why is not None:
             self.notify(why, title="Links", severity="warning", markup=False)
             return False
@@ -4214,8 +4836,8 @@ class TaskboardApp(App):
         waiter.depends_on = [*waiter.depends_on, pred.id]
         self.board.save()
         self.refresh_view()
-        self.notify(f"{clip(waiter.title, 40)} waits on {clip(pred.title, 40)} · u undo",
-                    title="Links", markup=False)
+        self.say_outcome(f"{clip(waiter.title, 40)} waits on {clip(pred.title, 40)}",
+                         undo=True)
         return True
 
     def unlink_tasks(self, waiter: Task, pred: Task) -> None:
@@ -4226,8 +4848,8 @@ class TaskboardApp(App):
         waiter.depends_on = [x for x in waiter.depends_on if x != pred.id]
         self.board.save()
         self.refresh_view()
-        self.notify(f"{clip(waiter.title, 40)} no longer waits on {clip(pred.title, 40)} "
-                    "· u undo", title="Links", markup=False)
+        self.say_outcome(f"{clip(waiter.title, 40)} no longer waits on "
+                         f"{clip(pred.title, 40)}", undo=True)
 
     def _chainmap_unlink(self) -> None:
         """`x` on the chain map (LLR-801.2): remove the selected task's FIRST
@@ -4251,7 +4873,9 @@ class TaskboardApp(App):
         `y`/`n`) — same lock, backups, history lines and move log. Links between
         the task and this board's other tasks are dropped, listed in the confirm
         and the log, exactly as a project move lists them. `u` cannot undo it;
-        a task shared in team mode is refused."""
+        a task shared in team mode is refused. In a lens `O` is refused."""
+        if self._board_wide_refusal("Move to board"):
+            return
         task = self.selected_task
         if task is None or self.board is None:
             return
@@ -4353,6 +4977,10 @@ class TaskboardApp(App):
         self.focused_project_id = None
         self.search_query = None
         self.selected_task_id = task.id
+        # the stage gantt's one selection is `stage_sel`: the task's row, set
+        # before the paint mirrors it (LLR-5729.10, R-E5-6); a row it does not
+        # draw is healed by the paint, and then said below
+        self.stage_sel = ("task", task.id)
         self.refresh_view()
         if self.selected_task_id != task.id:
             # this view does not draw it (finished work folded away, a view of
@@ -4369,13 +4997,183 @@ class TaskboardApp(App):
         other quick keys. The move ROUTES THROUGH THE CASCADE (LLR-604.2,
         batch 2026-10-06-batch-01): the chain follows by the project's rule,
         the toast names what moved, and one `u` takes the whole move back."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
-        cal = task_calendar(self.board, task)
+        board = self._real_board()
+        cal = task_calendar(board, task)
         base = parse_iso(task.due_date) or date.today()
         target = add_workdays(base, delta, cal)
         self._apply_cascade(task, 0, (target - base).days)
+
+    # ---- the when strip and the week shift (incS1, HLR-5651..5659) ----------
+    def action_due(self) -> None:
+        """`d` — open the one-line when strip for the selected task."""
+        if self._foreign_refusal():
+            return
+        if getattr(self, "_when_strip", None) is not None:
+            return
+        task = self.selected_task
+        if task is None:
+            return
+        board = self._real_board()
+        echo = strip.echo_due(board, task, "", date.today())
+        widget = strip.WhenStrip(self, task, echo=echo)
+        self._when_strip = widget
+        self._when_task_id = task.id
+        self.mount(widget, after="#viewport")
+
+    def _on_when_changed(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None:
+            return
+        if getattr(widget, "kind", "due") == "entry":
+            self._on_entry_changed(text)
+            return
+        board = self._real_board()
+        task = board.task_by_id(getattr(self, "_when_task_id", None))
+        echo = strip.echo_due(board, task, text, date.today())
+        widget.paint_echo(echo)
+
+    def _on_when_submitted(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None:
+            return
+        if getattr(widget, "kind", "due") == "entry":
+            self._commit_entry(text)
+            return
+        board = self._real_board()
+        task = board.task_by_id(getattr(self, "_when_task_id", None))
+        if task is None:
+            return
+        echo = strip.echo_due(board, task, text, date.today())
+        widget.paint_echo(echo)
+        if echo.ok:
+            if self._commit_when(task, echo):
+                self._close_when_strip()
+            return
+        kind = strip.parse_when(text)[0]
+        if kind == "empty" or echo.text.endswith(" (unchanged) · ↵ keeps it"):
+            self._close_when_strip()
+            return
+        # a refusal (parser, ordering, milestone): stay open and focused, no write
+        try:
+            self.screen.set_focus(widget.when_input, scroll_visible=False)
+        except Exception:
+            widget.when_input.focus()
+
+    def _on_when_cancelled(self) -> None:
+        self._close_when_strip()
+
+    def _close_when_strip(self) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None:
+            return
+        self._when_strip = None
+        self._when_task_id = None
+        try:
+            widget.when_input.value = ""
+            widget.when_input.cursor_position = 0
+        except Exception:
+            pass
+        try:
+            widget.remove()
+        except Exception:
+            pass
+        board = self.query_one("#board", BoardView)
+        try:
+            self.screen.set_focus(board, scroll_visible=False)
+        except Exception:
+            board.focus()
+
+    def _commit_when(self, task: Task, echo: strip.Echo) -> bool:
+        """Dispatch on the `WhenPlan` payload: cascade, direct set or clear."""
+        plan = echo.plan
+        if not isinstance(plan, strip.WhenPlan):
+            return False
+        if plan.kind == "cascade":
+            return self._apply_cascade(task, plan.sd, plan.dd)
+        board = self._real_board()
+        snap = self._snapshot(task)          # BEFORE touching the dates (E3-S1-2)
+        old_date = parse_iso(plan.old_iso)
+        target = parse_iso(plan.target_iso)
+        if plan.kind == "set":
+            if target is None:
+                return False
+            if plan.field == "start":
+                task.start_date = plan.target_iso
+            else:
+                task.due_date = plan.target_iso
+        elif plan.kind == "clear":
+            if plan.field == "start":
+                task.start_date = None
+            else:
+                task.due_date = None
+        else:
+            return False
+        self._undo_stack.append(snap)
+        try:
+            board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            for f, v in snap["fields"].items():
+                setattr(task, f, list(v) if f == "depends_on" else v)
+            if self._undo_stack and self._undo_stack[-1] is snap:
+                self._undo_stack.pop()
+            if self._lens_on():
+                self.recompose_lens()
+            else:
+                self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+            return False
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
+        if plan.kind == "clear":
+            was = _md(old_date) if old_date is not None else "none"
+            base = (f"▌{clip(task.title, 40)} {plan.field} cleared "
+                    f"(was {was})")
+        else:
+            word = "due" if plan.field == "due" else "starts"
+            shown = _md(target) if target is not None else "none"
+            base = f"▌{clip(task.title, 40)} {word} {shown}"
+        self._outcome(base, title="When")
+        return True
+
+    def _outcome(self, text: str, undo: bool = True, title: str = "Move") -> None:
+        """The ONE outcome seat (I-S3-1 / R-E3-3): `text` arrives WITHOUT
+        ` · u undo`; `undo` appends it. The status line replaces the toast."""
+        self.say_outcome(text, undo)
+
+    def _week_shift(self, delta: int) -> None:
+        if self._foreign_refusal():
+            return
+        task = self.selected_task
+        if task is None:
+            self.notify("A week shift needs a task with dates.", title="Week",
+                        severity="warning", markup=False)
+            return
+        s = parse_iso(task.start_date)
+        d = parse_iso(task.due_date)
+        if s is None and d is None:
+            self.notify("A week shift needs a task with dates.", title="Week",
+                        severity="warning", markup=False)
+            return
+        if task.milestone:
+            sd, dd = 0, delta
+        else:
+            sd = delta if s is not None else 0
+            dd = delta if d is not None else 0
+        self._apply_cascade(task, sd, dd)
+
+    def action_week_later(self) -> None:
+        self._week_shift(7)
+
+    def action_week_earlier(self) -> None:
+        self._week_shift(-7)
 
     # ---- moving linked dates (batch 2026-10-06-batch-01) --------------------
     CASCADE_VERB = {"flag": "flagged", "push_delta": "pushed", "together": "moved",
@@ -4398,12 +5196,13 @@ class TaskboardApp(App):
         law is that no toast parses markup (TC-401), so the prototype frame's
         colours stay out — the text the contract pins is the whole toast. The
         dependents sort tolerates a planned `None` due (code review 1-1)."""
-        width = self.screen.size.width
+        width = self.screen.size.width - 11   # status-line outcome room (content - 9)
         deps = sorted((t for t in plan.moved if t != task.id
                        and plan.moved[t] != (None, None)),   # an undated dependent
                       key=lambda t: (plan.moved[t][1] is None, plan.moved[t][1] or date.min))
         nd = plan.moved[task.id][1]
-        pr = self.board.project_by_id(task.project_id)
+        board = self._real_board()
+        pr = board.project_by_id(task.project_id)
         over = plan.project_over.get(pr.id, 0) if pr else 0
         over_before = plan.project_over_before.get(pr.id, 0) if pr else 0
 
@@ -4425,13 +5224,13 @@ class TaskboardApp(App):
                 verb = self.CASCADE_VERB[plan.mode]
                 if names_w:
                     names = ", ".join(self._short_title(
-                        self.board.task_by_id(w).title, names_w)
+                        board.task_by_id(w).title, names_w)
                         for w, _, _ in plan.new_conflicts)
                     days = {n for _, _, n in plan.new_conflicts}
                     if len(days) == 1:
                         return f"{verb} {names} +{days.pop()}d"
                     return (f"{verb} {len(plan.new_conflicts)} overlaps (" + ", ".join(
-                        f"{self._short_title(self.board.task_by_id(w).title, names_w)} +{n}d"
+                        f"{self._short_title(board.task_by_id(w).title, names_w)} +{n}d"
                         for w, _, n in plan.new_conflicts) + ")")
                 days = sorted({n for _, _, n in plan.new_conflicts})
                 if len(days) == 1:
@@ -4444,10 +5243,10 @@ class TaskboardApp(App):
             verb = self.CASCADE_VERB[plan.mode]
             if names_w and len(shifts) == 1:
                 names = ", ".join(self._short_title(
-                    self.board.task_by_id(t).title, names_w) for t in deps)
+                    board.task_by_id(t).title, names_w) for t in deps)
                 return f"{verb} {names} {next(iter(shifts)):+d} wd each"
             if names_w:
-                names = ", ".join(f"{self._short_title(self.board.task_by_id(t).title, names_w)} "
+                names = ", ".join(f"{self._short_title(board.task_by_id(t).title, names_w)} "
                                   f"{plan.shift[t]:+d} wd" for t in deps)
                 return f"{verb} {len(deps)} dependents ({names})"
             if len(shifts) == 1:
@@ -4470,8 +5269,7 @@ class TaskboardApp(App):
             if ends_seg:
                 segs.append(ends_seg)
             label = ("change for this move", "change", "")[keys]
-            segs.append(" · ".join(f"{k} {v}" if v else k for k, v in
-                                   [("u", "undo"), ("m", label)]))
+            segs.append(f"m {label}" if label else "m")
             return " · ".join(segs)
 
         ladder = [(None, 12, True, 0), (None, 12, False, 0), (None, 12, False, 1),
@@ -4483,28 +5281,48 @@ class TaskboardApp(App):
         return row
 
     def _apply_cascade(self, task: Task, sd: int, dd: int, *,
-                       mode: str | None = None, say_solo: bool = True) -> None:
+                       mode: str | None = None, say_solo: bool = True) -> bool:
         """The ONE seat for a date move (LLR-604.2): plan against the resolved
         mode, snapshot, apply, push ONE multi-task undo entry, save (atomically
         when the write touches more than one task — D-634) and say it. The bump
         and `m` say every move (say_solo, the default); the EDITOR passes
         say_solo=False — LLR-604.3/D-629: its save stays silent unless the
-        cascade moved others or `flag` added overlaps."""
-        plan = plan_move(self.board, task.id, sd, dd,
-                         mode or resolve_mode(self.board, task.id), date.today())
-        snap = snapshot(self.board, plan)
-        apply_plan(self.board, plan)
-        self._undo_stack.append({"cascade": {
+        cascade moved others or `flag` added overlaps. A failed board write
+        restores the pre-move dates and undo stack, warns plain and returns
+        False (LLR-5655.6)."""
+        board = self._real_board()
+        plan = plan_move(board, task.id, sd, dd,
+                         mode or resolve_mode(board, task.id), date.today())
+        snap = snapshot(board, plan)
+        apply_plan(board, plan)
+        entry = {"cascade": {
             "task_id": task.id, "sd": sd, "dd": dd, "mode": plan.mode,
             "tasks": [{"task_id": i, "fields": {"start_date": s, "due_date": d}}
-                      for i, (s, d) in snap.items()]}})
-        if len(plan.moved) > 1:
-            self.board.save_atomic()
+                      for i, (s, d) in snap.items()]}}
+        self._undo_stack.append(entry)
+        try:
+            if len(plan.moved) > 1:
+                board.save_atomic()
+            else:
+                board.save()
+        except (OSError, PermissionError) as exc:
+            restore(board, snap)
+            if self._undo_stack and self._undo_stack[-1] is entry:
+                self._undo_stack.pop()
+            if self._lens_on():
+                self.recompose_lens()
+            else:
+                self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+            return False
+        if self._lens_on():
+            self.recompose_lens()
         else:
-            self.board.save()
-        self.refresh_view()
+            self.refresh_view()
         if say_solo or len(plan.moved) > 1 or plan.new_conflicts:
-            self.notify(self._cascade_toast(task, plan, sd), title="Move", markup=False)
+            self._outcome(self._cascade_toast(task, plan, sd))
+        return True
 
     def action_cascade_mode(self) -> None:
         """`m` — re-apply the last date move under the next mode (LLR-604.4):
@@ -4512,24 +5330,27 @@ class TaskboardApp(App):
         top of the undo stack; otherwise the refusal, verbatim, and nothing
         moves. The cycle never offers strict `push`. On the chain map the same
         key is view-dispatched: it cycles the selected task's PROJECT rule."""
+        if self._foreign_refusal():
+            return
         if self.view_mode == "chainmap":
             self._chainmap_cycle_rule()
             return
+        board = self._real_board()
         entry = self._undo_stack[-1] if self._undo_stack else None
         if entry is None or "cascade" not in entry:
             self.notify("m re-applies the last date move — nothing to re-apply",
                         title="Move", severity="information", markup=False)
             return
         cas = entry["cascade"]
-        task = self.board.task_by_id(cas["task_id"])
+        task = board.task_by_id(cas["task_id"])
         if task is None:                       # C-5: the moved task is gone
             self.notify("m re-applies the last date move — nothing to re-apply",
                         title="Move", severity="information", markup=False)
             return
         self._undo_stack.pop()                 # undo the entry's writes first
-        restore(self.board, {one["task_id"]: (one["fields"]["start_date"],
-                                              one["fields"]["due_date"])
-                             for one in cas["tasks"]})
+        restore(board, {one["task_id"]: (one["fields"]["start_date"],
+                                         one["fields"]["due_date"])
+                        for one in cas["tasks"]})
         nxt = CASCADE_MODES[(CASCADE_MODES.index(cas["mode"]) + 1) % len(CASCADE_MODES)]
         self._apply_cascade(task, cas["sd"], cas["dd"], mode=nxt)
 
@@ -4593,7 +5414,7 @@ class TaskboardApp(App):
         entry = {"task_id": task.id, "fields": fields}
         if deleted:
             entry["task"] = task
-            entry["index"] = self.board.tasks.index(task)
+            entry["index"] = self._real_board().tasks.index(task)
         return entry
 
     def action_undo(self) -> None:
@@ -4606,79 +5427,262 @@ class TaskboardApp(App):
         original id; an entry whose task was PURGED since the snapshot (the
         one destructive route undo does not cover) is skipped; an empty or
         fully-stale stack says so through the notification channel and
-        writes nothing."""
+        writes nothing. In a lens it undoes the open-board entry on the real
+        open board behind the lens, never the lens copies, and recomposes.
+        A failed board write restores the pre-key board in memory, re-pushes
+        the entry and warns plain (LLR-5667.4, LLR-5678.4)."""
+        board = self._real_board()
+        lens_on = self._lens_on()
+
+        def done():
+            if lens_on:
+                self.recompose_lens()
+            else:
+                self.refresh_view()
+
+        def fail_save(exc, entry, rollback):
+            self._undo_stack.append(entry)
+            rollback()
+            done()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+
         while self._undo_stack:
             entry = self._undo_stack.pop()
+            if "created" in entry:
+                # the add strip's commit is ONE step (incS2, LLR-5667.2): look
+                # the task up by id; a stale entry is skipped with no write and
+                # no notice, continuing down the stack
+                info = entry["created"]
+                tid = info.get("task_id")
+                task = board.task_by_id(tid)
+                if task is None:
+                    continue
+                created_task = task
+                idx = board.tasks.index(created_task)
+                try:
+                    board.delete_task(tid)
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        if board.task_by_id(tid) is None:
+                            board.tasks.insert(min(idx, len(board.tasks)), created_task)
+                    fail_save(exc, entry, rollback)
+                    return
+                if self.selected_task_id == tid:
+                    self.selected_task_id = None
+                done()
+                self._outcome(f"Undone — {created_task.title} left the board.",
+                              undo=False, title="Undo")
+                return
+            if "entry" in entry:
+                # one committed entry is ONE step (incG2, LLR-5719.3): that entry
+                # leaves, and the task a `t:` line created with it; a record whose
+                # project or entry is gone, or whose stored value is no longer a
+                # list, is stale: skipped with no write, continuing down the stack
+                info = entry["entry"]
+                project = board.project_by_id(info.get("project_id"))
+                stored = project.extra.get("entries") if project is not None else None
+                if not isinstance(stored, list):
+                    continue
+                idx = next((i for i, item in enumerate(stored)
+                            if isinstance(item, dict) and item.get("id") == info.get("entry_id")),
+                           None)
+                if idx is None:
+                    continue
+                read = next((e for e in entries.project_entries(project)
+                             if e.id == info.get("entry_id")), None)
+                stage = next((s for s in project_stages(project)
+                              if read is not None and s.id == read.stage), None)
+                where = stage.name if stage is not None else entries.STAGE_GONE
+                tid = info.get("task_id")
+                task = board.task_by_id(tid) if tid else None
+                before_tasks = list(board.tasks)
+                rest = stored[:idx] + stored[idx + 1:]
+                # the stored value as it was before the commit, exactly (R-E5-3):
+                # a replaced non-list comes back, a stored `[]` stays `[]`, and a
+                # key the commit created goes — commit + undo keep the bytes
+                if not rest and "prior" in info:
+                    project.extra["entries"] = copy.deepcopy(info["prior"])
+                elif rest or info.get("had", False):
+                    project.extra["entries"] = rest
+                else:
+                    del project.extra["entries"]
+                try:
+                    if task is not None:
+                        board.delete_task(tid)          # its own save, the one save
+                    else:
+                        board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        project.extra["entries"] = stored
+                        board.tasks = before_tasks
+                    fail_save(exc, entry, rollback)
+                    return
+                if task is not None and self.selected_task_id == tid:
+                    self.selected_task_id = None
+                done()
+                said = entries.UNDO_TEXTS["task" if task is not None else "non_task"]
+                self._outcome(said.format(stage=where), undo=False, title="Undo")
+                return
             if "milestones" in entry:
                 # the whole conversion is ONE step; the mark stays (D-610)
+                prior = []
                 for one in entry["milestones"]:
-                    t = self.board.task_by_id(one["task_id"])
+                    t = board.task_by_id(one["task_id"])
                     if t is not None:
                         for f, v in one["fields"].items():
+                            cur = getattr(t, f)
+                            prior.append((t, f, list(cur) if isinstance(cur, list) else cur))
                             setattr(t, f, v)
-                self.board.save()
-                self.refresh_view()
-                self.notify("Milestone conversion undone — the tasks are back as they were",
-                            title="Undo", severity="information", markup=False)
+                try:
+                    board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        for t, f, v in reversed(prior):
+                            setattr(t, f, list(v) if isinstance(v, list) else v)
+                    fail_save(exc, entry, rollback)
+                    return
+                done()
+                self.say_outcome("Milestone conversion undone — the tasks are back as they were",
+                                 undo=False)
                 return
             if "migration" in entry:
                 # the whole link migration is ONE step; the mark stays, so it
                 # never runs again on its own (D-517)
+                prior = []
                 for one in entry["migration"]:
-                    t = self.board.task_by_id(one["task_id"])
+                    t = board.task_by_id(one["task_id"])
                     if t is not None:
                         for f, v in one["fields"].items():
+                            cur = getattr(t, f)
+                            prior.append((t, f, list(cur) if f == "depends_on" else cur))
                             setattr(t, f, list(v) if f == "depends_on" else v)
-                self.board.save()
-                self.refresh_view()
-                self.notify("Links migration undone — the old links now read as waits.",
-                            title="Undo", severity="information", markup=False)
+                try:
+                    board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        for t, f, v in reversed(prior):
+                            setattr(t, f, list(v) if f == "depends_on" else v)
+                    fail_save(exc, entry, rollback)
+                    return
+                done()
+                self.say_outcome("Links migration undone — the old links now read as waits.",
+                                 undo=False)
                 return
             if "cascade" in entry:
                 # one date move is ONE step — every moved task's dates come back
                 # together (LLR-604.2; a task purged since is skipped, the
                 # shipped stale-entry rule)
                 cas = entry["cascade"]
-                restore(self.board, {one["task_id"]: (one["fields"]["start_date"],
-                                                      one["fields"]["due_date"])
-                                     for one in cas["tasks"]})
-                if len(cas["tasks"]) > 1:
-                    self.board.save_atomic()
-                else:
-                    self.board.save()
-                self.refresh_view()
+                snap = {one["task_id"]: (one["fields"]["start_date"],
+                                         one["fields"]["due_date"])
+                        for one in cas["tasks"]}
+                current = {}
+                for tid in snap:
+                    t = board.task_by_id(tid)
+                    if t is not None:
+                        current[tid] = (t.start_date, t.due_date)
+                restore(board, snap)
+                try:
+                    if len(cas["tasks"]) > 1:
+                        board.save_atomic()
+                    else:
+                        board.save()
+                except (OSError, PermissionError) as exc:
+                    fail_save(exc, entry, lambda: restore(board, current))
+                    return
+                done()
+                self._clear_outcome()
                 return
             if "templates" in entry:
                 # one insert is ONE step — every created task goes together
                 # (the milestones pattern, applied to removal)
                 n = len(entry["templates"])
-                self.board.tasks = [t for t in self.board.tasks
-                                    if t.id not in entry["templates"]]
+                before_tasks = list(board.tasks)
+                before_selected = self.selected_task_id
+                board.tasks = [t for t in board.tasks
+                               if t.id not in entry["templates"]]
                 self.selected_task_id = None
-                self.board.save()
-                self.refresh_view()
-                self.notify(f"Template insert undone — {n} task"
-                            f"{'s' if n != 1 else ''} removed",
-                            title="Undo", severity="information", markup=False)
+                try:
+                    board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        board.tasks = before_tasks
+                        self.selected_task_id = before_selected
+                    fail_save(exc, entry, rollback)
+                    return
+                done()
+                self.say_outcome(f"Template insert undone — {n} task"
+                                 f"{'s' if n != 1 else ''} removed", undo=False)
                 return
-            task = self.board.task_by_id(entry["task_id"])
+            if "project_order" in entry:
+                # one project move is ONE step (HLR-5615): restore the recorded
+                # project ids over the current objects (per-id queues, so a
+                # duplicate id restores positionally; missing skipped, new ones
+                # after in their current order), save atomically, and roll back
+                # in memory (keeping the consumed entry) if the write fails.
+                before = list(board.projects)
+                recorded = list(entry["project_order"])
+                by_id: dict[object, list[Project]] = {}
+                for p in board.projects:
+                    by_id.setdefault(p.id, []).append(p)
+                taken: dict[object, int] = {}
+                restored: list[Project] = []
+                for pid in recorded:
+                    rows = by_id.get(pid)
+                    i = taken.get(pid, 0)
+                    if rows is not None and i < len(rows):
+                        restored.append(rows[i])
+                        taken[pid] = i + 1
+                placed = {id(p) for p in restored}
+                restored.extend(p for p in board.projects
+                                if id(p) not in placed)
+                board.projects[:] = restored
+                try:
+                    board.save_atomic()
+                except OSError as exc:
+                    board.projects[:] = before
+                    self._undo_stack.append(entry)
+                    self.notify(f"The project order could not be saved: {exc}.",
+                                title="Order", severity="warning", markup=False)
+                    return
+                done()
+                self._outcome("Project order undone — the projects are back as they were.",
+                              undo=False, title="Undo")
+                return
+            task = board.task_by_id(entry["task_id"])
+            before_tasks = list(board.tasks)
+            prior_fields = []
             if task is None:
                 gone = entry.get("task")
                 if gone is None:
                     continue            # purged since the snapshot: stale, skip
-                idx = min(entry["index"], len(self.board.tasks))
-                self.board.tasks.insert(idx, gone)   # SAME object, SAME id
+                idx = min(entry["index"], len(board.tasks))
+                board.tasks.insert(idx, gone)   # SAME object, SAME id
                 task = gone
             else:
                 for f, v in entry["fields"].items():
+                    cur = getattr(task, f)
+                    prior_fields.append((task, f, list(cur) if f == "depends_on" else cur))
                     setattr(task, f, v)
-            self.notify(f"Undone — {task.title} is back as it was.",
-                        title="Undo", severity="information", markup=False)
-            self.board.save()
+            try:
+                board.save()
+            except (OSError, PermissionError) as exc:
+                def rollback():
+                    if prior_fields:
+                        for t, f, v in reversed(prior_fields):
+                            setattr(t, f, list(v) if f == "depends_on" else v)
+                    else:
+                        board.tasks = before_tasks
+                fail_save(exc, entry, rollback)
+                return
             self.selected_task_id = task.id
-            self.refresh_view()
+            self.stage_sel = ("task", task.id)     # the stage gantt's row too (R-E5-6)
+            done()
+            self.say_outcome(f"Undone — {task.title} is back as it was.", undo=False)
             return
-        self.notify("Nothing to undo.", title="Undo", severity="information")
+        self._clear_outcome()
+        self.notify("Nothing to undo.", title="Undo", severity="information", markup=False)
 
     # ---- rendering ---------------------------------------------------------
     def _view_board(self) -> Board:
@@ -4700,36 +5704,69 @@ class TaskboardApp(App):
 
     def refresh_view(self) -> None:
         self._validate_focus()
+        # the stage gantt (incG3, E3-G3-5): its selection lives only while the
+        # stage mode holds; outside it `stage_sel` is None and the row map empty
+        stage = self._stage_scope() is not None
+        if not stage:
+            self.stage_sel = None
+        elif isinstance(self.stage_sel, list):
+            self.stage_sel = tuple(self.stage_sel)
         self._select_first()
         self._track_gantt_group()
         boards = self.query("#board")
         if not boards:
+            self._stage_rows = {}
             return
         board_widget = boards.first(BoardView)
         w = board_widget.size.width or 0
         vps = self.query("#viewport")
         h = vps.first().size.height if vps else (board_widget.size.height or 0)
-        self._line_map: dict[str, int] = {}
-        content = render_view(self.view_mode, self.board, self.show_archived,
-                              self.selected_task_id, width=w, height=h,
-                              line_map=self._line_map,
-                              presentation=self.kanban_presentation, tick=_RENDER_TICK,
-                              kanban_sort=self.kanban_sort,
-                              kanban_group=self.kanban_group,
-                              kanban_collapsed=self.kanban_collapsed,
-                              kanban_focus=self.focused_project_id,
-                              gantt_focus=self.focused_project_id,
-                              gantt_previous=self._gantt_previous,
-                              lanes_presentation=self.lanes_presentation,
-                              focus_presentation=self.focus_presentation,
-                              search_query=self.search_query,
-                              team_state=self.team_state,
-                              team_filter=self.team_filter,
-                              setup_state=self._setup_state)
+        for _pass in range(3):
+            # ONE `#board` update fed by `render_view` (E3-G3-11); a stage
+            # selection the fresh row map no longer draws is healed and painted
+            # again before the update (E3-G3-14), at most twice
+            self._line_map: dict[str, int] = {}
+            stage_rows: dict[int, tuple] = {}
+            content = render_view(self.view_mode, self.board, self.show_archived,
+                                  self.selected_task_id, width=w, height=h,
+                                  line_map=self._line_map,
+                                  presentation=self.kanban_presentation, tick=_RENDER_TICK,
+                                  kanban_sort=self.kanban_sort,
+                                  kanban_group=self.kanban_group,
+                                  kanban_collapsed=self.kanban_collapsed,
+                                  kanban_focus=self.focused_project_id,
+                                  gantt_focus=self.focused_project_id,
+                                  gantt_previous=self._gantt_previous,
+                                  lanes_presentation=self.lanes_presentation,
+                                  focus_presentation=self.focus_presentation,
+                                  search_query=self.search_query,
+                                  team_state=self.team_state,
+                                  team_filter=self.team_filter,
+                                  setup_state=self._setup_state,
+                                  stage_sel=self.stage_sel, stage_rows=stage_rows)
+            self._stage_rows = stage_rows
+            if not stage:
+                break
+            healed = self._stage_sel_reset(stage_rows)
+            if healed == self.stage_sel:
+                break
+            self.stage_sel = healed
+            self._mirror_stage_sel()
         board_widget.update(content)
-        self._scroll_selected_into_view()
+        if stage:
+            at = next((i for i, key in self._stage_rows.items() if key == self.stage_sel), None)
+            if at is not None:
+                self._scroll_selected_into_view(at)
+        else:
+            self._scroll_selected_into_view()
         self._heal_selection_after_repaint()
         self._last_render_date = date.today()
+        if getattr(self, "_when_strip", None) is not None:
+            widget = self._when_strip
+            if getattr(widget, "kind", "due") == "add":
+                self._on_add_changed(widget.when_input.value)  # type: ignore[union-attr]
+            else:
+                self._on_when_changed(widget.when_input.value)  # type: ignore[union-attr]
 
     def _heal_selection_after_repaint(self) -> None:
         """The resize heal in one pass (LLR-1105.1): re-verify the selection
@@ -4760,8 +5797,9 @@ class TaskboardApp(App):
                 self._gantt_previous = self._gantt_group
             self._gantt_group = group
 
-    def _scroll_selected_into_view(self) -> None:
-        idx = getattr(self, "_line_map", {}).get(self.selected_task_id)
+    def _scroll_selected_into_view(self, idx: int | None = None) -> None:
+        if idx is None:     # the stage gantt passes its selected row (E3-G3-14)
+            idx = getattr(self, "_line_map", {}).get(self.selected_task_id)
         if idx is None:
             return
         vps = self.query("#viewport")
@@ -4780,6 +5818,11 @@ class TaskboardApp(App):
     def action_view(self, mode: str) -> None:
         if mode not in VIEW_ORDER:
             return
+        if self._lens_on() and mode not in ("kanban", "gantt"):
+            # the lens lives in the kanban and the gantt only (R-E1-5,
+            # LLR-5628.3): leave it first, restoring the open board and its
+            # ordinary label, before switching or staging setup
+            self.leave_lens()
         if mode == "setup":
             self._pre_setup_view = self.view_mode
             self._setup_state = self._stage_setup_state()
@@ -5212,30 +6255,42 @@ class TaskboardApp(App):
 
     def action_pin_toggle(self) -> None:
         """`t` — pin/unpin the selected task so it appears in the Focus Board."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
+        board = self._real_board()
         self._undo_stack.append(self._snapshot(task))
         task.pinned = not task.pinned
-        self.board.save()
-        self.refresh_view()
+        board.save()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
 
     def action_project_pin_toggle(self) -> None:
         """`T` — pin/unpin the whole project of the selected task."""
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
-        proj = self.board.project_by_id(task.project_id)
+        board = self._real_board()
+        proj = board.project_by_id(task.project_id)
         if proj is None:
             self.notify("Inbox tasks have no project to pin.", title="Pin project",
                         severity="information")
             return
         proj.pinned = not proj.pinned
-        self.board.save()
+        board.save()
         shown = clip(proj.name, 40)
         self.notify(f'"{shown}" {"pinned" if proj.pinned else "unpinned"}',
                     title="Pin project", severity="information", markup=False)
-        self.refresh_view()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
 
     def action_kanban_sort(self) -> None:
         """`s` — cycle the kanban column sort project→priority→due→recent→unblock;
@@ -5254,6 +6309,59 @@ class TaskboardApp(App):
         modes = ("project", "priority", "horizon")
         self.kanban_group = modes[(modes.index(self.kanban_group) + 1) % len(modes)]
         self.refresh_view()
+
+    def action_project_move(self, delta: int) -> None:
+        """`K`/`shift+up` and `J`/`shift+down` — move the selected card's project
+        one place up/down in `board.projects` (HLR-5611..5619). Kanban only, and
+        only where project bands are drawn (refused in a priority/horizon
+        grouping unless the matrix layout is showing). One undo entry per move,
+        saved atomically; a refused or failed save changes nothing. In a lens
+        `K`/`J` are refused on any row."""
+        if self._board_wide_refusal("Project order"):
+            return
+        if self.view_mode != "kanban":
+            return
+        if (self.kanban_presentation != "matrix"
+                and self.kanban_group in ("priority", "horizon")):
+            self.notify("Project order moves in the project grouping — press g.",
+                        title="Order", severity="warning", markup=False)
+            return
+        task = self.selected_task
+        if task is None:
+            self.notify("No card selected.", title="Order",
+                        severity="warning", markup=False)
+            return
+        proj = self.board.project_by_id(task.project_id)
+        if proj is None:
+            self.notify("Inbox tasks have no project to move.", title="Order",
+                        severity="warning", markup=False)
+            return
+        shown = clip(proj.name, 40)
+        if proj.archived:
+            self.notify(f"{shown} is archived — an archived project keeps its place.",
+                        title="Order", severity="warning", markup=False)
+            return
+        before = list(self.board.projects)
+        if not self.board.move_project(proj.id, delta):
+            text = (f"{shown} is already first." if delta == -1
+                    else f"{shown} is already last.")
+            self.notify(text, title="Order", severity="warning", markup=False)
+            return
+        entry = {"project_order": [p.id for p in before]}
+        self._undo_stack.append(entry)
+        try:
+            self.board.save_atomic()
+        except OSError as exc:
+            self.board.projects[:] = before
+            self._undo_stack.pop()
+            self.notify(f"The project order could not be saved: {exc}.",
+                        title="Order", severity="warning", markup=False)
+            return
+        self.refresh_view()
+        direction = "up" if delta == -1 else "down"
+        self._outcome(f"{shown} moved {direction} — the kanban and the gantt keep "
+                      "this order; the presentation's ranked projects keep their "
+                      "rank (K J there)", undo=True, title="Order")
 
     def action_collapse_toggle(self) -> None:
         """`z` — collapse THE LAST phase column to one `✓ N` summary row, or
@@ -5291,7 +6399,13 @@ class TaskboardApp(App):
         only holds the input."""
         if self.view_mode not in ("kanban", "gantt"):
             return
-        ids = [p.id for p in self.board.visible_projects(self.show_archived)]
+        if self._stage_scope() is not None:
+            # the stage gantt (LLR-5727.2): the scope's staged projects in
+            # composition order, then off — never a project without stages
+            unfocused = views_stage_scope(self.board, None, self.show_archived, date.today())
+            ids = [sc.project.id for sc in unfocused.scoped] if unfocused is not None else []
+        else:
+            ids = [p.id for p in self.board.visible_projects(self.show_archived)]
         cycle = ids + [None]
         try:
             nxt = cycle[(cycle.index(self.focused_project_id) + 1) % len(cycle)]
@@ -5302,20 +6416,29 @@ class TaskboardApp(App):
 
     def action_focus_exit(self) -> None:
         """escape — clear search/focus in kanban/gantt, cancel setup, and do
-        NOTHING otherwise (§6.5 AMD-03)."""
+        NOTHING otherwise (§6.5 AMD-03). In a lens it clears the search first,
+        then the focus, and only with neither leaves the lens (LLR-5626.2)."""
         if self.view_mode == "setup":
             self.action_setup_exit()
             return
         if self.view_mode not in ("kanban", "gantt"):
             return
+        # the stage gantt resets its selection at each change (LLR-5727.8)
+        stage = self._stage_scope() is not None
         if self.search_query:
             self.search_query = None
+            if stage:
+                self.stage_sel = None
             self.refresh_view()
             return
-        if self.focused_project_id is None:
+        if self.focused_project_id is not None:
+            self.focused_project_id = None
+            if stage:
+                self.stage_sel = None
+            self.refresh_view()
             return
-        self.focused_project_id = None
-        self.refresh_view()
+        if self._lens_on():
+            self.leave_lens()
 
     def action_search(self) -> None:
         """`/` — prompt for a live filter query; applies to kanban and gantt.
@@ -5340,12 +6463,225 @@ class TaskboardApp(App):
 
     # ---- task CRUD ---------------------------------------------------------
     def action_add_task(self) -> None:
+        if self._board_wide_refusal("Add task"):
+            return
         if self.view_mode == "setup":
             self.action_setup_add()
             return
+        if getattr(self, "_when_strip", None) is not None:
+            return
+        echo = strip.echo_add(self.board, self.selected_task, "",
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        widget = strip.WhenStrip(self, None, echo=echo, kind="add")
+        self._when_strip = widget
+        self._when_task_id = None
+        self.mount(widget, after="#viewport")
+
+    def _on_add_changed(self, text: str) -> None:
+        """`Input.Changed` for the add strip: recompute the pure echo and paint
+        it as markup-inert `Text`; clear any in-place refusal; write nothing."""
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "add":
+            return
+        echo = strip.echo_add(self.board, self.selected_task, text,
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        widget.paint_echo(echo)
+
+    def _on_add_cancelled(self) -> None:
+        self._close_add_strip()
+
+    def _close_add_strip(self) -> None:
+        self._close_when_strip()
+
+    def _commit_add_strip(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "add":
+            return
+        echo = strip.echo_add(self.board, self.selected_task, text,
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        if not echo.ok or not isinstance(echo.plan, strip.AddPlan):
+            widget.show_refusal(strip.ADD_EMPTY_REFUSAL)
+            try:
+                self.screen.set_focus(widget.when_input, scroll_visible=False)
+            except Exception:
+                widget.when_input.focus()
+            return
+        plan = echo.plan
+        task = Task(title=plan.title, project_id=plan.project_id,
+                    phase=plan.phase, due_date=plan.due_date)
+        before_tasks = list(self.board.tasks)
+        try:
+            self.board.add_task(task)
+        except (OSError, PermissionError) as exc:
+            self.board.tasks = before_tasks
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="When",
+                        severity="warning", markup=False)
+            try:
+                self.screen.set_focus(widget.when_input, scroll_visible=False)
+            except Exception:
+                widget.when_input.focus()
+            return
+        self._undo_stack.append(
+            {"created": {"task_id": task.id, "title": task.title}})
+        self.selected_task_id = task.id
+        self._close_add_strip()
+        self.refresh_view()
+        self._outcome(strip.add_outcome(self.board, plan), undo=True)
+
+    # ---- the entry log's one line (incG2, HLR-5713..5719) ---------------------
+    def action_entry_strip(self) -> None:
+        """`E` — open the entry kind of the one strip on the main screen: never
+        a modal, never a second strip, never over a pushed screen. In a lens it
+        is refused like `a` (R-E3-7: an entry is placed on no lens row)."""
+        if len(self.screen_stack) > 1 or getattr(self, "_when_strip", None) is not None:
+            return
+        if self._board_wide_refusal("Entry"):
+            return
         self._refresh_directories()
-        self.push_screen(TaskModal(self.board, people=self.people, marks=self.marks),
-                         self._on_task_added)
+        echo = strip.echo_entry(self._real_board(), self._entry_selection(), "",
+                                date.today())
+        widget = strip.WhenStrip(self, None, echo=echo, kind="entry")
+        self._when_strip = widget
+        self._when_task_id = None
+        self.mount(widget, after="#viewport")
+
+    def _entry_selection(self):
+        """The selection the entry lands on (LLR-5717.8): incG3's `stage_sel`
+        when it names an entry, a stage or a task on the open board, else the
+        selected task, else the focused project, else None. incG2 defines no
+        selection attribute of its own."""
+        board = self._real_board()
+        sel = getattr(self, "stage_sel", None)
+        if isinstance(sel, tuple) and sel:
+            named = False
+            if sel[0] == "task" and len(sel) == 2:
+                named = board.task_by_id(sel[1]) is not None
+            elif sel[0] in ("stage", "entry") and len(sel) == 3:
+                proj = board.project_by_id(sel[1])
+                if proj is not None and sel[0] == "stage":
+                    named = any(s.id == sel[2] for s in project_stages(proj))
+                elif proj is not None:
+                    named = any(e.id == sel[2] for e in entries.project_entries(proj))
+            if named:
+                return sel
+        tid = self.selected_task_id
+        if tid is not None and board.task_by_id(tid) is not None:
+            return ("task", tid)
+        pid = self.focused_project_id
+        if pid is not None and board.project_by_id(pid) is not None:
+            return ("project", pid)
+        return None
+
+    def _on_entry_changed(self, text: str) -> None:
+        """`Input.Changed` for the entry strip: recompute the pure echo and paint
+        it as markup-inert `Text`; write nothing."""
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "entry":
+            return
+        widget.paint_echo(strip.echo_entry(self._real_board(), self._entry_selection(),
+                                           text, date.today()))
+
+    def _commit_entry(self, text: str) -> None:
+        """Enter in the entry strip (LLR-5719.1): a refused echo changes nothing
+        and keeps the strip open; an accepted one is written in one save — for a
+        `t:` line the task first (its `stage` field set), the entry holding its
+        id, and `Board.add_task`'s own save — then one undo record, the strip
+        closed, the outcome on the status line. A failed save restores the
+        entries and tasks in memory and warns (R-E5-1, LLR-5719.4)."""
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "entry":
+            return
+        board = self._real_board()
+        today = date.today()
+        echo = strip.echo_entry(board, self._entry_selection(), text, today)
+        widget.paint_echo(echo)
+        plan = echo.plan
+        project = (board.project_by_id(plan.project_id)
+                   if echo.ok and isinstance(plan, strip.EntryPlan) else None)
+
+        def refocus():
+            try:
+                self.screen.set_focus(widget.when_input, scroll_visible=False)
+            except Exception:
+                widget.when_input.focus()
+
+        if project is None:
+            refocus()
+            return
+        outcome = strip.entry_outcome(board, plan)
+        had_key = "entries" in project.extra
+        before_value = project.extra.get("entries")
+        before_tasks = list(board.tasks)
+        task = None
+        if plan.kind == "task":
+            task = Task(title=plan.text, project_id=project.id, phase=board.phases[0],
+                        start_date=plan.at, due_date=plan.due, stage=plan.stage,
+                        extra={"people": list(plan.stakeholders)} if plan.stakeholders else {})
+            plan.task_id = task.id
+        taken = {e.id for e in entries.project_entries(project)}
+        if isinstance(before_value, list):
+            taken |= {item.get("id") for item in before_value if isinstance(item, dict)}
+        eid = _new_id()
+        while eid in taken:
+            eid = _new_id()
+        record = {"id": eid, "stage": plan.stage, "kind": plan.kind, "at": plan.at,
+                  "text": plan.text, "owner": plan.owner, "next": plan.next,
+                  "stakeholders": list(plan.stakeholders), "parent": plan.parent,
+                  "task_id": plan.task_id}
+        # a list is only ever appended to (R-E5-3): one at or over the cap was
+        # refused by the echo above; a value that is not a list is replaced, and
+        # the undo record keeps it so `u` puts it back exactly (LLR-5719.3)
+        undo_info = {"project_id": project.id, "entry_id": eid, "task_id": plan.task_id,
+                     "had": had_key}
+        if isinstance(before_value, list):
+            project.extra["entries"] = before_value + [record]
+        else:
+            project.extra["entries"] = [record]
+            if had_key:
+                undo_info["prior"] = copy.deepcopy(before_value)
+        try:
+            if task is not None:
+                board.add_task(task)                   # its own save, the one save
+            else:
+                board.save()
+        except (OSError, PermissionError) as exc:
+            if had_key:
+                project.extra["entries"] = before_value
+            else:
+                project.extra.pop("entries", None)
+            board.tasks = before_tasks
+            self.refresh_view()
+            self.notify(f"{entries.MESSAGES['save_failure_prefix']}{exc}", title="Entry",
+                        severity="warning", markup=False)
+            refocus()
+            return
+        self._undo_stack.append({"entry": undo_info})
+        self._close_when_strip()
+        self.refresh_view()
+        self._outcome(outcome, undo=True)
+
+    def _open_task_modal_from_strip(self, text: str) -> None:
+        widget = getattr(self, "_when_strip", None)
+        if widget is None or getattr(widget, "kind", "due") != "add":
+            return
+        echo = strip.echo_add(self.board, self.selected_task, text,
+                              date.today(),
+                              focused_project_id=self.focused_project_id)
+        plan = echo.plan if isinstance(echo.plan, strip.AddPlan) else None
+        title = plan.title if plan is not None else ""
+        due = plan.due_date if plan is not None else None
+        project_id = plan.project_id if plan is not None else None
+        self._close_add_strip()
+        self._refresh_directories()
+        self.push_screen(
+            TaskModal(self._real_board(), None, people=self.people, marks=self.marks,
+                      initial_title=title, initial_due=due,
+                      initial_project=project_id),
+            self._on_task_added)
 
     def _on_task_added(self, data: dict | None) -> None:
         if not data:
@@ -5362,27 +6698,55 @@ class TaskboardApp(App):
 
     def action_details(self) -> None:
         """Read-only details view of the selected task (Enter), or edit the
-        selected setup row when in setup view."""
+        selected setup row when in setup view. On another board's row in a
+        lens, leave the lens and open that task on its board (LLR-5626.1)."""
         if self.view_mode == "setup":
             self.action_setup_edit()
             return
         task = self.selected_task
         if task is None:
             return
+        if self._lens_on():
+            rec = origin(self.board, task)
+            if rec is not None and not rec.own:
+                entry = self.registry.get(rec.board_id) if rec.board_id else None
+                name = entry.name if entry is not None else rec.board_name
+                # E3-T3-19: check the target before leaving the lens; a missing
+                # or unreadable file keeps the lens with an exact notice.
+                if entry is None or not Path(entry.path).exists():
+                    self.notify(f"{name}: file missing", title="Boards",
+                                severity="warning", markup=False)
+                    return
+                try:
+                    _read_board_path(entry.path)
+                except Exception:
+                    self.notify(f"{name}: file unreadable", title="Boards",
+                                severity="warning", markup=False)
+                    return
+                # switch_board drops the lens and rolls its state back if the
+                # target's migration refuses
+                open_on_board(self, rec.board_id, rec.original_id)
+                return
+            self.push_screen(TaskDetails(task, self._real_board()))
+            return
         self.push_screen(TaskDetails(task, self.board))
 
     def action_edit(self) -> None:
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
         self._refresh_directories()
-        self.push_screen(TaskModal(self.board, task, people=self.people, marks=self.marks),
+        board = self._real_board()
+        self.push_screen(TaskModal(board, task, people=self.people, marks=self.marks),
                         lambda data, t=task: self._on_task_edited(t, data))
 
     def _on_task_edited(self, task: Task, data: dict | None) -> None:
         if not data:
             return
-        waiting = waiting_ids(self.board)
+        board = self._real_board()
+        waiting = waiting_ids(board)
         archive = data.pop("archived", None)
         want = data.pop("milestone", None)
         country = data.pop("country", None)   # the code, or None for Default (R-E1-14)
@@ -5402,7 +6766,7 @@ class TaskboardApp(App):
             if k == "phase":
                 # routed through the board so the move is DATED; assigning it
                 # here would leave the stamp behind and momentum unknowable
-                self.board.set_task_phase(task, v)
+                board.set_task_phase(task, v)
                 continue
             setattr(task, k, v)
         # the DATE fields ride the cascade when they actually move (LLR-604.3):
@@ -5451,9 +6815,12 @@ class TaskboardApp(App):
             self._warn_history_error()
             self._say_ready(waiting, task)
             return
-        self.board.save()
+        board.save()
         self._warn_history_error()
-        self.refresh_view()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
         self._say_ready(waiting, task)
 
     def action_purge_done(self) -> None:
@@ -5463,6 +6830,8 @@ class TaskboardApp(App):
         waits for a yes. The standing 20-day sweep cannot reach these tasks —
         an undated task is not old — so this is the only way they leave the
         board, and it is the user's decision rather than a timer's."""
+        if self._board_wide_refusal("Purge done"):
+            return
         pending = self.board.unstamped_done()
         if not pending:
             self.notify("No finished tasks are missing a completion date.",
@@ -5487,6 +6856,8 @@ class TaskboardApp(App):
                     title="Archived", severity="information", timeout=8, markup=False)
 
     def action_delete(self) -> None:
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None or self._refuse(task, "delete"):
             return
@@ -5496,12 +6867,16 @@ class TaskboardApp(App):
     def _on_delete(self, task: Task, ok: bool) -> None:
         # judged again: a sync tick could have changed the board while the
         # confirm was open (security S-7)
-        if not ok or self._refuse(task, "delete"):
+        if not ok or self._foreign_refusal() or self._refuse(task, "delete"):
             return
+        board = self._real_board()
         self._undo_stack.append(self._snapshot(task, deleted=True))
-        self.board.delete_task(task.id)
+        board.delete_task(task.id)
         self.selected_task_id = None
-        self.refresh_view()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
 
     def action_archive(self) -> None:
         """`x` — put a task away, bring it back, or remove a setup row. It SAYS
@@ -5525,14 +6900,17 @@ class TaskboardApp(App):
             # there is none. The shipped archive meaning is inert here.
             self._chainmap_unlink()
             return
+        if self._foreign_refusal():
+            return
         task = self.selected_task
         if task is None:
             return
         if not task.archived and self._refuse(task, "archive"):
             return
+        board = self._real_board()
         self._undo_stack.append(self._snapshot(task))
         task.archived = not task.archived
-        self.board.save()
+        board.save()
         # the title is the user's text: shown raw with markup OFF, never escaped
         # (S1) — a title holding markup must never render as markup here
         shown = clip(task.title, 40)
@@ -5546,7 +6924,10 @@ class TaskboardApp(App):
         else:
             body = f'"{shown}" restored'
         self.notify(body, title="Archive", severity="information", markup=False)
-        self.refresh_view()
+        if self._lens_on():
+            self.recompose_lens()
+        else:
+            self.refresh_view()
 
     def action_toggle_archived(self) -> None:
         self.show_archived = not self.show_archived
@@ -5605,26 +6986,89 @@ class TaskboardApp(App):
             pass
 
     # ---- project -----------------------------------------------------------
+    def tags_in_use(self, open_board) -> list[tuple[str, int]]:
+        """`(tag, count)` pairs over every non-archived project on the active
+        boards, sorted count descending then tag ascending. `open_board` is the
+        real open board as the app holds it; each other active board's file is
+        read once with `read_text` + `json.loads`, never `Board.load`, skipped
+        on OSError/ValueError/non-dict, and never written (no sidecar)."""
+        counts: dict[str, int] = {}
+
+        def add(tags) -> None:
+            for tag in tags:
+                counts[tag] = counts.get(tag, 0) + 1
+
+        def add_board_object(board) -> None:
+            try:
+                projects = board.projects
+            except Exception:
+                return
+            for p in projects:
+                if getattr(p, "archived", False) is True:
+                    continue
+                add(project_tags(p))
+
+        def add_raw_board(raw: dict) -> None:
+            projects = raw.get("projects")
+            if not isinstance(projects, list):
+                return
+            for p in projects:
+                if not isinstance(p, dict) or p.get("archived") is True:
+                    continue
+                add(normalise_tags(p.get("tags")))
+
+        for e in self.registry.active():
+            if e.id == self.board_id:
+                add_board_object(open_board)
+                continue
+            try:
+                raw = json.loads(Path(e.path).read_text(encoding="utf-8"))
+            except (OSError, ValueError, RecursionError):
+                continue
+            if isinstance(raw, dict):
+                add_raw_board(raw)
+        if self.board_id is None and open_board is not None:
+            add_board_object(open_board)
+        return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
     def action_add_project(self) -> None:
-        self.push_screen(ProjectModal(board_hint=calendar_names(self.board)),
-                         self._on_project_added)
+        if self._board_wide_refusal("New project"):
+            return
+        self.push_screen(
+            ProjectModal(board_hint=calendar_names(self.board),
+                         tags_in_use=self.tags_in_use(self.board)),
+            self._on_project_added)
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:
             return
         date_links = data.pop("date_links", None)
         country = data.pop("country", None)   # the code, or None for Board (R-E1-14)
-        proj = Project(**data)
+        stages = data.pop("stages", [])       # the form always sends it (incG1, E3-G1-3)
+        proj = Project(**data, stages=list(normalise_stages(stages)))
         if date_links:
             proj.extra["date_links"] = date_links
         if country is not None:
             proj.extra["country"] = country
-        self.board.add_project(proj)
+        try:
+            self.board.add_project(proj)
+        except (OSError, PermissionError) as exc:
+            # the R-E5-1 rollback (LLR-5707.1): the project leaves memory too, so a
+            # later save cannot write what this one could not; no undo entry
+            self.board.projects[:] = [p for p in self.board.projects if p is not proj]
+            self.refresh_view()
+            self.notify(f"Could not save the board: {exc}", title="Project",
+                        severity="warning", markup=False)
+            return
         self.refresh_view()
 
     def action_manage_projects(self) -> None:
+        if self._board_wide_refusal("Projects"):
+            return
         self.push_screen(ProjectPicker(self.board))
 
     # ---- phases ------------------------------------------------------------
     def action_manage_phases(self) -> None:
+        if self._board_wide_refusal("Phases"):
+            return
         self.push_screen(PhaseEditor(self.board))

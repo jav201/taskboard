@@ -1,0 +1,327 @@
+mutant-run: 46 mutants from the planned HLR/LLR negative controls (incS1, batch 2026-12-17-batch-02)
+
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch: /home/javierg/.hermes/cache/scratch/tmp.RorNkSsjpf
+per-mutant timeout: 300 s
+
+baseline (pristine scratch tree)
+  tests/test_when_strip.py: GREEN (exit 0)
+    .......................                                                  [100%]
+    23 passed in 0.52s
+  tests/test_when_strip_app.py: GREEN (exit 0)
+    ........................                                                 [100%]
+    24 passed in 30.63s
+  tests/test_week_shift_app.py: GREEN (exit 0)
+    ...                                                                      [100%]
+    3 passed in 2.68s
+
+NC-HLR-5651: KILLED (exit 1) target -k TC_6101 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6101_TC_6136_LLR_5659_4_delete_confirms_and_d_opens_strip
+    1 failed, 23 deselected in 0.98s
+
+NC-HLR-5652: KILLED (exit 1) target -k TC_6103 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6103_LLR_5652_1_d_opens_one_docked_focused_strip
+    1 failed, 23 deselected in 0.79s
+
+NC-HLR-5653: KILLED (exit 1) target -k TC_6108 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6108_LLR_5653_3_none_clears_and_clear_is_refused
+    1 failed, 22 deselected in 0.47s
+
+NC-HLR-5654: KILLED (exit 1) target -k TC_6117 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6117_LLR_5654_5_echo_leaves_board_identical
+    1 failed, 22 deselected in 0.48s
+
+NC-HLR-5655: KILLED (exit 1) target -k TC_6119 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start
+    1 failed, 23 deselected in 1.11s
+
+NC-HLR-5656: KILLED (exit 1) target -k TC_6124 tests/test_week_shift_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_week_shift_app.py::test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade
+    1 failed, 2 deselected in 0.68s
+
+NC-HLR-5657: KILLED (exit 1) target -k TC_6127 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6127_LLR_5657_1_app_paste_keeps_the_cap
+    1 failed, 23 deselected in 0.83s
+
+NC-HLR-5658: KILLED (exit 1) target -k TC_6132 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6132_LLR_5658_1_apply_plan_writes_missing_start
+    1 failed, 22 deselected in 0.52s
+
+NC-HLR-5659: KILLED (exit 1) target -k TC_6137 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip
+    1 failed, 23 deselected in 1.09s
+
+NC-LLR-5651.1: KILLED (exit 1) target -k TC_6101 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6101_LLR_5651_1_delete_row_has_no_d_alias
+    1 failed, 22 deselected in 0.50s
+
+NC-LLR-5651.2: KILLED (exit 1) target -k TC_6102 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6102_LLR_5651_2_d_w_W_rows_and_bar_scope
+    1 failed, 22 deselected in 0.49s
+
+NC-LLR-5652.1: KILLED (exit 1) target -k TC_6103 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6103_LLR_5652_1_d_opens_one_docked_focused_strip
+    1 failed, 23 deselected in 0.83s
+
+NC-LLR-5652.2: KILLED (exit 1) target -k TC_6104 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6104_LLR_5652_2_no_selection_opens_nothing
+    1 failed, 23 deselected in 1.25s
+
+NC-LLR-5652.3: KILLED (exit 1) target -k TC_6105 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6105_LLR_5652_3_esc_closes_unchanged
+    1 failed, 23 deselected in 1.07s
+
+NC-LLR-5653.1: KILLED (exit 1) target -k TC_6106 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6106_LLR_5653_1_one_parser_and_no_none_sent
+    1 failed, 22 deselected in 0.50s
+
+NC-LLR-5653.2: KILLED (exit 1) target -k TC_6107 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6107_LLR_5653_2_start_word_and_due_default
+    1 failed, 22 deselected in 0.52s
+
+NC-LLR-5653.3: KILLED (exit 1) target -k TC_6108 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6108_LLR_5653_3_none_clears_and_clear_is_refused
+    1 failed, 22 deselected in 0.49s
+
+NC-LLR-5653.4: KILLED (exit 1) target -k TC_6109 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6109_LLR_5653_4_parser_refusal_notices
+    1 failed, 22 deselected in 0.50s
+
+NC-LLR-5653.5: KILLED (exit 1) target -k TC_6110 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6110_LLR_5653_5_ordering_refusals - ...
+    1 failed, 22 deselected in 0.51s
+
+NC-LLR-5653.6: KILLED (exit 1) target -k TC_6111 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6111_LLR_5653_6_milestone_start_refused
+    1 failed, 22 deselected in 0.49s
+
+NC-LLR-5653.7: KILLED (exit 1) target -k TC_6112 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6112_LLR_5653_7_empty_unchanged_clear_absent
+    1 failed, 22 deselected in 0.51s
+
+NC-LLR-5654.1: KILLED (exit 1) target -k TC_6113 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6113_LLR_5654_1_change_echo_texts - ...
+    1 failed, 22 deselected in 0.50s
+
+NC-LLR-5654.2: KILLED (exit 1) target -k TC_6114 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6114_LLR_5654_2_push_clause - Assert...
+    1 failed, 22 deselected in 0.52s
+
+NC-LLR-5654.3: KILLED (exit 1) target -k TC_6115 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6115_LLR_5654_3_ends_clause - Assert...
+    1 failed, 22 deselected in 0.51s
+
+NC-LLR-5654.4: KILLED (exit 1) target -k TC_6116 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6116_LLR_5654_4_clear_echo - Asserti...
+    1 failed, 22 deselected in 0.51s
+
+NC-LLR-5654.5: KILLED (exit 1) target -k TC_6117 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6117_LLR_5654_5_typing_leaves_board_file_bytes
+    1 failed, 23 deselected in 1.02s
+
+NC-LLR-5654.6: KILLED (exit 1) target -k TC_6118 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6118_LLR_5654_6_echo_line_cut_and_markup_inert
+    1 failed, 23 deselected in 1.67s
+
+NC-LLR-5655.1: KILLED (exit 1) target -k TC_6119 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6119_LLR_5655_1_enter_commits_cascade_due_and_start
+    1 failed, 23 deselected in 1.13s
+
+NC-LLR-5655.2: KILLED (exit 1) target -k TC_6120 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6120_LLR_5655_2_enter_direct_today_due_and_start
+    1 failed, 23 deselected in 1.27s
+
+NC-LLR-5655.3: KILLED (exit 1) target -k TC_6121 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6121_LLR_5655_3_enter_clear_due_and_start
+    1 failed, 23 deselected in 2.40s
+
+NC-LLR-5655.4: KILLED (exit 1) target -k TC_6122 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6122_LLR_5655_4_no_change_enter_closes_unchanged
+    1 failed, 23 deselected in 0.93s
+
+NC-LLR-5655.5: KILLED (exit 1) target -k TC_6123 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6123_LLR_5655_5_refusal_enter_keeps_strip_and_writes_nothing
+    1 failed, 23 deselected in 1.18s
+
+NC-LLR-5656.1: KILLED (exit 1) target -k TC_6124 tests/test_week_shift_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_week_shift_app.py::test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade
+    1 failed, 2 deselected in 0.70s
+
+NC-LLR-5656.2: KILLED (exit 1) target -k TC_6125 tests/test_week_shift_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_week_shift_app.py::test_TC_6125_LLR_5656_2_W_moves_earlier_through_cascade
+    1 failed, 2 deselected in 0.69s
+
+NC-LLR-5656.3: KILLED (exit 1) target -k TC_6126 tests/test_week_shift_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_week_shift_app.py::test_TC_6126_LLR_5656_3_week_refusal_warns_and_writes_nothing
+    1 failed, 2 deselected in 0.85s
+
+NC-LLR-5657.1: KILLED (exit 1) target -k TC_6127 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6127_LLR_5657_1_clean_line_caps_the_long_paste
+    1 failed, 22 deselected in 0.50s
+
+NC-LLR-5657.2: KILLED (exit 1) target -k TC_6128 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6128_LLR_5657_2_clean_line_removes_controls_and_tab
+    1 failed, 22 deselected in 0.49s
+
+NC-LLR-5657.3: KILLED (exit 1) target -k TC_6129 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6129_LLR_5657_3_clean_line_reads_line_breaks_as_space
+    1 failed, 22 deselected in 0.51s
+
+NC-LLR-5657.4: KILLED (exit 1) target -k TC_6130 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6130_LLR_5657_4_ime_composition_refused
+    1 failed, 22 deselected in 0.53s
+
+NC-LLR-5657.5: KILLED (exit 1) target -k TC_6131 tests/test_when_strip.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip.py::test_TC_6131_LLR_5657_5_out_of_range_date_refused
+    1 failed, 22 deselected in 0.51s
+
+NC-LLR-5658.1: KILLED (exit 1) target -k TC_6132 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6132_LLR_5658_1_strip_start_fri_on_undated_task
+    1 failed, 23 deselected in 1.52s
+
+NC-LLR-5659.1: SURVIVED (exit 0) target -k TC_6133 tests/test_when_strip_app.py  <-- finding
+    .                                                                        [100%]
+    1 passed, 23 deselected in 1.05s
+
+NC-LLR-5659.2: KILLED (exit 1) target -k TC_6134 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6134_LLR_5659_2_esc_on_gantt_and_kanban_keeps_focus_state
+    1 failed, 23 deselected in 0.99s
+
+NC-LLR-5659.3: KILLED (exit 1) target -k TC_6135 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6135_LLR_5659_3_enter_and_ctrl_m_submit_no_details
+    1 failed, 23 deselected in 1.17s
+
+NC-LLR-5659.4: KILLED (exit 1) target -k TC_6136 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6101_TC_6136_LLR_5659_4_delete_confirms_and_d_opens_strip
+    1 failed, 23 deselected in 1.01s
+
+NC-LLR-5659.5: KILLED (exit 1) target -k TC_6137 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6137_LLR_5659_5_tab_and_shift_tab_keep_focus_on_strip
+    1 failed, 23 deselected in 1.06s
+
+TABLE
+mutant             target     test file                          verdict
+NC-HLR-5651        TC_6101    tests/test_when_strip_app.py       KILLED
+NC-HLR-5652        TC_6103    tests/test_when_strip_app.py       KILLED
+NC-HLR-5653        TC_6108    tests/test_when_strip.py           KILLED
+NC-HLR-5654        TC_6117    tests/test_when_strip.py           KILLED
+NC-HLR-5655        TC_6119    tests/test_when_strip_app.py       KILLED
+NC-HLR-5656        TC_6124    tests/test_week_shift_app.py       KILLED
+NC-HLR-5657        TC_6127    tests/test_when_strip_app.py       KILLED
+NC-HLR-5658        TC_6132    tests/test_when_strip.py           KILLED
+NC-HLR-5659        TC_6137    tests/test_when_strip_app.py       KILLED
+NC-LLR-5651.1      TC_6101    tests/test_when_strip.py           KILLED
+NC-LLR-5651.2      TC_6102    tests/test_when_strip.py           KILLED
+NC-LLR-5652.1      TC_6103    tests/test_when_strip_app.py       KILLED
+NC-LLR-5652.2      TC_6104    tests/test_when_strip_app.py       KILLED
+NC-LLR-5652.3      TC_6105    tests/test_when_strip_app.py       KILLED
+NC-LLR-5653.1      TC_6106    tests/test_when_strip.py           KILLED
+NC-LLR-5653.2      TC_6107    tests/test_when_strip.py           KILLED
+NC-LLR-5653.3      TC_6108    tests/test_when_strip.py           KILLED
+NC-LLR-5653.4      TC_6109    tests/test_when_strip.py           KILLED
+NC-LLR-5653.5      TC_6110    tests/test_when_strip.py           KILLED
+NC-LLR-5653.6      TC_6111    tests/test_when_strip.py           KILLED
+NC-LLR-5653.7      TC_6112    tests/test_when_strip.py           KILLED
+NC-LLR-5654.1      TC_6113    tests/test_when_strip.py           KILLED
+NC-LLR-5654.2      TC_6114    tests/test_when_strip.py           KILLED
+NC-LLR-5654.3      TC_6115    tests/test_when_strip.py           KILLED
+NC-LLR-5654.4      TC_6116    tests/test_when_strip.py           KILLED
+NC-LLR-5654.5      TC_6117    tests/test_when_strip_app.py       KILLED
+NC-LLR-5654.6      TC_6118    tests/test_when_strip_app.py       KILLED
+NC-LLR-5655.1      TC_6119    tests/test_when_strip_app.py       KILLED
+NC-LLR-5655.2      TC_6120    tests/test_when_strip_app.py       KILLED
+NC-LLR-5655.3      TC_6121    tests/test_when_strip_app.py       KILLED
+NC-LLR-5655.4      TC_6122    tests/test_when_strip_app.py       KILLED
+NC-LLR-5655.5      TC_6123    tests/test_when_strip_app.py       KILLED
+NC-LLR-5656.1      TC_6124    tests/test_week_shift_app.py       KILLED
+NC-LLR-5656.2      TC_6125    tests/test_week_shift_app.py       KILLED
+NC-LLR-5656.3      TC_6126    tests/test_week_shift_app.py       KILLED
+NC-LLR-5657.1      TC_6127    tests/test_when_strip.py           KILLED
+NC-LLR-5657.2      TC_6128    tests/test_when_strip.py           KILLED
+NC-LLR-5657.3      TC_6129    tests/test_when_strip.py           KILLED
+NC-LLR-5657.4      TC_6130    tests/test_when_strip.py           KILLED
+NC-LLR-5657.5      TC_6131    tests/test_when_strip.py           KILLED
+NC-LLR-5658.1      TC_6132    tests/test_when_strip_app.py       KILLED
+NC-LLR-5659.1      TC_6133    tests/test_when_strip_app.py       SURVIVED
+NC-LLR-5659.2      TC_6134    tests/test_when_strip_app.py       KILLED
+NC-LLR-5659.3      TC_6135    tests/test_when_strip_app.py       KILLED
+NC-LLR-5659.4      TC_6136    tests/test_when_strip_app.py       KILLED
+NC-LLR-5659.5      TC_6137    tests/test_when_strip_app.py       KILLED
+
+TOTALS  KILLED=45  SURVIVED=1  TIMEOUT=0  NO-TESTS=0  mutants=46
+
+== ruled re-run (worker, MiniMax-M4): NC-LLR-5659.1 survived the first pass because TC-6133 did not check that the d/w/W seat actions are refused while the strip is mounted. The mutant's WhenStripInput._on_key half is neutralised by Textual MRO dispatch (the base Input._on_key still runs and stops printable keys, so d/w/W still insert); its check_action half removed the strip guard, which TC-6133 could not see. TC-6133 now asserts check_action(seat action) is False for each key in d/w/W while the strip is mounted. Same mutant, filtered runner over the strengthened tree:
+mutant-run: 1 mutants from the planned HLR/LLR negative controls (incS1, batch 2026-12-17-batch-02)
+
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch: /home/javierg/.hermes/cache/scratch/s1-surv-ruling.zjyRX8
+per-mutant timeout: 300 s
+
+baseline (pristine scratch tree)
+  tests/test_when_strip.py: GREEN (exit 0)
+    .......................                                                  [100%]
+    23 passed in 0.51s
+  tests/test_when_strip_app.py: GREEN (exit 0)
+    ........................                                                 [100%]
+    24 passed in 30.64s
+  tests/test_week_shift_app.py: GREEN (exit 0)
+    ...                                                                      [100%]
+    3 passed in 2.68s
+
+NC-LLR-5659.1: KILLED (exit 1) target -k TC_6133 tests/test_when_strip_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_when_strip_app.py::test_TC_6133_LLR_5659_1_typed_d_w_W_insert_text_no_action
+    1 failed, 23 deselected in 0.77s
+
+TABLE
+mutant             target     test file                          verdict
+NC-LLR-5659.1      TC_6133    tests/test_when_strip_app.py       KILLED
+
+TOTALS  KILLED=1  SURVIVED=0  TIMEOUT=0  NO-TESTS=0  mutants=1
+
+verdict after the ruling: KILLED. Battery: 46/46 killed.

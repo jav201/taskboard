@@ -1,0 +1,6 @@
+$ /home/javierg/github/taskboard/.venv/bin/python /home/javierg/github/code-wire/tools/codewire_lint.py .dev-flow/2026-12-17-batch-03/incG3/graph-baseline-G3.cw.md
+not read=0 nodes=15 entities=6 edges=13
+
+$ /home/javierg/github/taskboard/.venv/bin/python /home/javierg/github/code-wire/tools/codewire_lint.py .dev-flow/2026-12-17-batch-03/incG3/graph-proto-G3.cw.md
+not read=0 nodes=37 entities=5 edges=63
+

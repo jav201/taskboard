@@ -1,0 +1,43 @@
+# E3-G1-4 dispatch probe (incG1 E3 correction pass, 2026-12-17)
+$ cd $(mktemp -d) && HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I probe.py
+
+```python
+# E3-G1-4 probe: does Textual 8.2.8 run a mixin's on_input_changed when the
+# screen subclass defines its own? (Python MRO would shadow it; Textual's
+# MessagePump._get_dispatch_methods walks every class's __dict__.)
+import asyncio
+import textual
+from textual.app import App
+from textual.screen import ModalScreen
+from textual.widgets import Input
+calls = []
+class Mixin:                                  # stands for DatePickerMixin
+    def on_input_changed(self, event):
+        calls.append(("mixin", event.input.id))
+class Dialog(Mixin, ModalScreen):             # stands for ProjectModal
+    def compose(self):
+        yield Input(id="f-start")
+        yield Input(id="f-stage-name")
+    def on_input_changed(self, event):        # no super() call
+        calls.append(("dialog", event.input.id))
+class Probe(App):
+    def on_mount(self):
+        self.push_screen(Dialog())
+async def main():
+    app = Probe()
+    async with app.run_test() as pilot:
+        await pilot.pause()
+        app.screen.query_one("#f-start", Input).value = "fri"
+        await pilot.pause()
+        app.screen.query_one("#f-stage-name", Input).value = "x"
+        await pilot.pause()
+    print("textual", textual.__version__)
+    print(calls)
+asyncio.run(main())
+```
+
+output:
+textual 8.2.8
+[('dialog', 'f-start'), ('mixin', 'f-start'), ('dialog', 'f-stage-name'), ('mixin', 'f-stage-name')]
+
+Reading: both handlers run for every change, so ProjectModal.on_input_changed must not call super()/DatePickerMixin.on_input_changed (it would run the echo twice); source: textual/message_pump.py:743-800 (_get_dispatch_methods).

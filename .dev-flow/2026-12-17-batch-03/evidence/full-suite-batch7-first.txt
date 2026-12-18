@@ -1,0 +1,42 @@
+tree: feat/ux-a-batch7-stages 85d68c4 (batches 5+6+7)
+taskboard /home/javierg/github/taskboard-wt/b7/taskboard/__init__.py
+            assert type(app.screen).__name__ == "ProjectModal"
+            assert app.screen.query_one("#f-name", Input).value == "Alpha"
+    
+            assert app.screen.query_one("#modal-box").region.width == EXAMPLES["project_box_width"]
+            _assert_tags_directly_under_name(app.screen)
+            heights = [w.region.height
+                       for w in app.screen.query_one(".modal-grid").children]
+            assert heights == [2, 3, 2, 3, 2, 3, 2, 3, 2, 3]
+            grid = app.screen.query_one(".modal-grid")
+            assert len(grid.query("#f-tags")) == 0
+            assert len(grid.query("#f-tags-label")) == 0
+            assert _plain(app.screen.query_one(".modal-keys")) == EXAMPLES["project_key_line"]
+            for k in keymap.KEYMAP:
+                text = " ".join(str(getattr(k, f, "")) for f in
+                                ("keys", "action", "label", "show")).lower()
+                # R-E4-1: incT1 binds no tags key; the only tags action is incT3's
+                # tag picker (LLR-5607.3, I-T3-2).
+>               assert "tag" not in text or k.action == "tag_lens", k
+E               AssertionError: Key(keys='less_than_sign', show='<', action='stage_move(-1)', label='Stage−', universal=False, priority=False, views=('gantt',), primary=False, group='task', bar=True)
+E               assert ('tag' not in 'less_than_s...-1) stage− <'
+E                 
+E                 'tag' is contained here:
+E                   less_than_sign stage_move(-1) stage− <
+E                 ?                 +++ or 'stage_move(-1)' == 'tag_lens'
+E                 
+E                 - tag_lens
+E                 + stage_move(-1))
+
+tests/test_project_tags_app.py:685: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_english.py::test_TC_206_no_literal_in_the_source_carries_the_old_copy
+FAILED tests/test_link_picker.py::test_TC_508_L_is_one_new_key_painted_at_80_columns
+FAILED tests/test_milestone_marks.py::test_TC_2604_the_sites_enumeration_every_milestone_mark_routes_through_the_seat
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_project_tags.py::test_TC_5928_keymap_keeps_p_P_and_binds_no_tags_key
+FAILED tests/test_project_tags_app.py::test_AT_5608_keys_geometry_and_typed_input[118x30]
+FAILED tests/test_project_tags_app.py::test_AT_5608_keys_geometry_and_typed_input[80x24]
+9 failed, 5636 passed, 39 skipped in 2494.99s (0:41:34)

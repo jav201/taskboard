@@ -1,0 +1,5 @@
+E0 batch-06 | (owner) + Opus 5.5 | PLAN-A batch 3 remainder approved in parallel with batch 5: incS1 (A5 when strip), incS2 (A6 quick add), incS3 (A8 status line); A7 to backlog after a check; Windows CI + checklist
+E1 incS1-S3 | MiniMax-M4 drafts (Hermes, parallel), Opus 5.5 rulings R-E1-1..8 | S1 48, S2 46, S3 45 requirements; changed S2 (landing project, two-word date, outcome text); one strip cap
+E2 incS1-S3 | MiniMax-M4 graphs (Hermes, parallel), Opus 5.5 lint re-run | 6 graphs not read=0 (conductor re-run); coverage S1 45/45, S2 all, S3 44/44; S2 corrected per R-E1-2..5 first (e1-corrections.md); rulings R-E2-1 (clean_line joins lines), R-E2-2 (echo_add/TaskModal optional args)
+E3 incS1-S3 | MiniMax-M4 reviewers + correctors (Hermes, parallel), Opus 5.5 rulings R-E3-1..4 | S1 2B 7M, S2 1B 7M, S3 1B 5M (grep counts); all B/M applied (one strip widget, one outcome seat, clean_line joins lines); graphs re-linted not read=0 (conductor re-run)
+owner verdict | (owner) | see 2026-12-17-batch-03/evidence/owner-verdict.json: push of the batch-7 branch (5+6+7) and merge approved; incG4 notice objected (follow-up); Windows test at the end

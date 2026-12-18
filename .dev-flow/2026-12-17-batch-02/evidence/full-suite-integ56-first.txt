@@ -1,0 +1,42 @@
+tree: integ/batch5-batch6 9d1e99e
+taskboard /home/javierg/github/taskboard-wt/integ56/taskboard/__init__.py
+        assert len(rows) == 1
+        h = rows[0]
+        assert (h.keys, h.action, h.label, h.group, h.bar, h.primary) == (
+            "H", "report_export", "Report", "misc", True, True)
+        for view in keymap.VIEWS:
+            assert ("H", "Report", "report_export") in keymap.palette_commands(view)
+            assert h in keymap.bar_keys(view, "primary")
+            assert h in keymap.bar_keys(view, "more")
+            assert h not in keymap.global_keys(view)
+        assert next(k for k in keymap.KEYMAP if k.action == "hmove(-1)").keys == "left,h"
+        app = open_home(home)
+        async with app.run_test(size=(118, 30)) as pilot:
+            await start(pilot)
+            bar = painted(app).splitlines()[-1]
+            assert "  H  " in bar and "H Report" not in bar
+            await press(pilot, "question_mark")
+            await pilot.pause()
+            # The Keys band can sit below the fold at 30 rows, so read the help's text.
+            texts = [app.screen.query_one(i).content.plain for i in ("#help-keys", "#help-global")]
+            assert sum(len(re.findall(r"(?:^|\s)H\s+Report(?:\s|$)", t)) for t in texts) == 1
+        app = open_home(home)
+        async with app.run_test(size=(210, 30)) as pilot:
+            await start(pilot)
+>           assert "H Report" in painted(app).splitlines()[-1]
+E           AssertionError: assert 'H Report' in ' ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  e Edit  del Del  d Due  L Link  O Move board  ⇥  H  ↓  ↑       '
+
+tests/test_report_export_app.py:272: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_added_list.py::test_TC_4321_N_is_one_global_key_of_the_seat
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_capture_view.py::test_TC_4415_the_other_n_keys_keep_their_meaning
+FAILED tests/test_chainmap_app.py::test_AT_802_the_rule_switch_cycles_and_bumps_follow_it
+FAILED tests/test_chainmap_app.py::test_AT_801c_a_resize_heals_the_selection_in_one_refresh
+FAILED tests/test_help_keys.py::test_AT_1603_the_help_shows_the_global_keys_without_scrolling[80x24]
+FAILED tests/test_milestone_row_at.py::test_AT_4601_the_row_at_rest[size1] - ...
+FAILED tests/test_milestone_row_at.py::test_AT_4602_folding - AssertionError:...
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_report_export_app.py::test_TC_3117_H_is_seated_once_on_the_bar
+11 failed, 5265 passed, 39 skipped in 2034.54s (0:33:54)

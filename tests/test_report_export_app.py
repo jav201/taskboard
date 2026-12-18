@@ -244,7 +244,10 @@ async def test_TC_3117_H_is_seated_once_on_the_bar(home):
     terminal); the wide arm paints at 201. Updated hotfix 2026-11-05: `O` (Move
     board) joined the primary layer, so `H Report` now first fits at 207 and the
     wide arm paints at 210 — words shed from the right before any key, per the
-    seat's own fit law. RED: the row dropped or moved off the bar."""
+    seat's own fit law. Re-baseline 2026-12-17 (batch 6, LLR-5651.1/.2): `del`/`d`
+    widen the primary layer, so the wide arm is the COMPUTED first fit (216 + the
+    bar's chrome today), and one cell narrower has no `H Report`. RED: the row
+    dropped or moved off the bar."""
     rows = [k for k in keymap.KEYMAP if k.show == "H"]
     assert len(rows) == 1
     h = rows[0]
@@ -266,8 +269,20 @@ async def test_TC_3117_H_is_seated_once_on_the_bar(home):
         # The Keys band can sit below the fold at 30 rows, so read the help's text.
         texts = [app.screen.query_one(i).content.plain for i in ("#help-keys", "#help-global")]
         assert sum(len(re.findall(r"(?:^|\s)H\s+Report(?:\s|$)", t)) for t in texts) == 1
+        await press(pilot, "escape")
+        # Re-baseline 2026-12-17 (batch 6 incS1 LLR-5651.1/.2: `del Del` and `d Due` joined
+        # the primary layer): the wide arm is COMPUTED, not typed — the first terminal width
+        # whose bar holds `H Report` under the seat's fit law, the bar's chrome measured here.
+        bar = app.query_one(keymap.KeyBar)
+        chrome = app.size.width - bar.content_size.width
+        first = chrome + next(w for w in range(bar.content_size.width, 1000)
+                              if "H Report" in keymap.key_bar_plain(w, bar.view_mode, bar.bar_layer))
     app = open_home(home)
-    async with app.run_test(size=(210, 30)) as pilot:
+    async with app.run_test(size=(first - 1, 30)) as pilot:
+        await start(pilot)
+        assert "H Report" not in painted(app).splitlines()[-1]   # words shed from the right
+    app = open_home(home)
+    async with app.run_test(size=(first, 30)) as pilot:
         await start(pilot)
         assert "H Report" in painted(app).splitlines()[-1]
 

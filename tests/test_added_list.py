@@ -878,8 +878,10 @@ def test_TC_4321_N_is_one_global_key_of_the_seat():
     assert (n.show, n.action, n.label, n.bar, n.views, n.priority, n.group) == \
         ("N", "added_list", "Added list", False, None, False, "misc")
     assert hasattr(TaskboardApp, "action_added_list")
+    # `%` for `#`: batch 5 incT3 LLR-5627.1 moved the milestone classes to `%` (global) and
+    # made `#` the bar-seated tag picker, so `#` is no global key (re-baseline 2026-12-17).
     assert [k.show for k in keymap.global_keys("gantt")] == [
-        "o", "i", "p", "P", "f", "c", "R", "A", "N", "n", "@", "#", "I", "S"]  # n: Inc K, LLR-4401.1
+        "o", "i", "p", "P", "f", "c", "R", "A", "N", "n", "@", "%", "I", "S"]  # n: Inc K, LLR-4401.1
     assert keymap.palette_commands("swimlanes").count(("N", "Added list", "added_list")) == 1
 
 
@@ -1143,7 +1145,7 @@ async def test_TC_4341_added_list_is_refused_under_a_modal(home):
     async with app.run_test(size=W118) as pilot:
         await _leave_home(pilot, app)
         assert app.check_action("added_list", ()) is True
-        await press(pilot, "a")
+        await press(pilot, "a", "tab")
         assert names(app) == ["Screen", "TaskModal"]
         assert app.check_action("added_list", ()) is False
         await press(pilot, "N")

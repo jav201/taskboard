@@ -163,6 +163,7 @@ Unchanged from the draft, plus: no built-in national holiday table; no `history.
 
 - Working-day default for boards without `settings.calendar` (flip or keep calendar days until set).
 - The Plan key: `p` for Plan and New project on `Q`, or another free key.
+  - **Answered 2026-12-17 by the owner:** «p para Plan, nuevo proyecto en Q».
 - Keyboard layout: confirm `w`/`W` and `d` are unshifted on his layout (they are on US and latam).
 - Is a national holiday default wanted, or only a per-board list?
 - The sizing ladder from **stored spans** of his own finished tasks — does that satisfy his standard (FIXED 8), or does he want it behind an option card?
@@ -227,3 +228,59 @@ Unchanged from the draft, plus: no built-in national holiday table; no `history.
 | 50 | batch 1 | major | The first batch is not the lowest-risk/highest-value start: it contains the riskiest increment and an open owner question | plan §3 vs §6 | Reorder (see corrected plan) |
 | 51 | coverage | minor | P1's "sizes with one key" is never bound | `VERDICT.md` P1 | Bind `alt+1…9`/`alt+0` in the Plan screen |
 | 52 | §5 | minor | "capture store must expose an unsorted-task list" — the store holds notes, not tasks | `inbox.py:1-18` | Reword |
+
+## Added by the owner on 2026-12-17: project stages, the entry log, and the plan merged
+
+- **Stages.** Each project has stages: date ranges in which a series of tasks completes, with a
+  state and a colour. Each task belongs to a stage. In the app they are called "etapas", so they
+  never clash with the kanban's phase columns.
+- **The entry log.** Entries are dated records attached to a stage:
+  - a **roadblock** colours the stage while it is open, and has an owner and a next follow-up date;
+  - an **informative note** is kept for the retrospective;
+  - a **task** is created inside the stage.
+- **Stakeholders** (people with email and description) attach to tasks or entries. They are not an
+  entry kind.
+- **The view.** It sits under the gantt, or beside it, on the same axis, with today as the pivot:
+  backward to when problems started, forward to stage ends and milestones. It works per project,
+  through the tag lens, or for every board.
+- **Merged with A9/A10** (the Plan view). The plan estimates the stages.
+- **Next after that:** templates grouped by stage per project type, and a retrospective of a
+  finished project's log to improve the next estimate.
+- **Brief:** `prototypes/stages/BRIEF.md`. A prototype round comes first.
+
+### Verdict of the stages round (2026-12-17, `prototypes/stages/round.html`)
+
+- **Variant A**, the log under the gantt: stages with their tasks; under them, on the same axis, the
+  log band, the open roadblocks with their follow-up, and the AHEAD line.
+- **The entry line on `E` as shown, with cues.** The owner, verbatim: «Si a la linea de entrada pero
+  con queues para poder llenarla o dejar espacios sin llenar (no siempre se tiene toda la
+  información)».
+  - The conductor reads "queues" as **cues**: the line shows what each field takes, and any field
+    may stay empty. To confirm at E0.
+- **Follow-up** shows in the view and as a notice at start.
+- **Colour:** the whole stage is drawn red while a roadblock is open.
+- **Build together with the Plan** (A9/A10).
+- **New, verbatim:** «En el report (binding R) valdría la pena tener keys para mostrar y ocultar los
+  entries».
+
+## Added by the owner on 2026-12-17: project postmortem metrics, as batch 9 (after the Plan)
+
+The owner, verbatim: «también podrías perfilar un compilado de métricas al final de cada proyecto,
+cada acción cuenta así cada postmortem tiene datos para revisarse.» His choice: «Todo junto en un
+lote 9». The extended action log and the report go in one batch, after batch 8 (the Plan). Until
+then, `history.jsonl` keeps recording phase moves only.
+
+- **Every action is logged.** `history.jsonl` grows beyond phase moves:
+  - date changes;
+  - blocked on and off;
+  - log entries and their follow-ups;
+  - reassignments (project, stage, board);
+  - stage changes.
+- **When a project closes, a metrics compilation is built (screen + HTML):**
+  - planned against actual, per stage;
+  - roadblocks: count, days open, days without follow-up, by owner;
+  - entries by kind over time;
+  - tasks added after the start (the unforeseen);
+  - date slips (how many times, how many days);
+  - phase lead times.
+- **It feeds the Plan's sizing ladder:** the sizes come from finished stages.

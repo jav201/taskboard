@@ -1,0 +1,1030 @@
+{
+ "today": "2026-12-17",
+ "today_weekday": "Thursday",
+ "today_label": "Thu Dec 17",
+ "constants": {
+  "strip_max_chars": 200,
+  "entries_max": 1000,
+  "entry_field_max": 200,
+  "stakeholders_max": 20,
+  "default_follow_wd": 2,
+  "entry_keys": [
+   "id",
+   "stage",
+   "kind",
+   "at",
+   "text",
+   "owner",
+   "next",
+   "stakeholders",
+   "parent",
+   "task_id"
+  ],
+  "entry_kinds": [
+   "roadblock",
+   "note",
+   "task",
+   "followup",
+   "resolved"
+  ]
+ },
+ "messages": {
+  "no_target": "select a stage, a task or a roadblock first",
+  "resolve_needs_roadblock": "r resolves the SELECTED roadblock: select it first",
+  "owner_unknown": "@{raw} is not in the people directory — add them in People (@).",
+  "owner_ambiguous": "@{raw} matches more than one person — type more of the name.",
+  "owner_many": "One owner per entry — keep one @name.",
+  "stake_unknown": "+{raw} is not in the people directory — add them in People (@).",
+  "stake_ambiguous": "+{raw} matches more than one person — type more of the name.",
+  "stake_many": "Too many stakeholders — an entry takes at most 20.",
+  "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
+  "placeholder": "b: vendor won't deliver the API @maria next fri",
+  "save_failure_prefix": "Could not save the board: ",
+  "entries_full": "This project's log is full — it keeps at most 1000 entries."
+ },
+ "undo_texts": {
+  "non_task": "Undone — the entry left {stage}.",
+  "task": "Undone — the task and its entry left {stage}.",
+  "non_task_gone": "Undone — the entry left the log.",
+  "task_gone": "Undone — the task and its entry left the log."
+ },
+ "placeholder": "b: vendor won't deliver the API @maria next fri",
+ "cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
+ "labels": {
+  "2026-12-09": {
+   "mon_d": "Dec 9",
+   "day_label": "Wed Dec 9"
+  },
+  "2026-12-15": {
+   "mon_d": "Dec 15",
+   "day_label": "Tue Dec 15"
+  },
+  "2026-12-17": {
+   "mon_d": "Dec 17",
+   "day_label": "Thu Dec 17"
+  },
+  "2026-12-18": {
+   "mon_d": "Dec 18",
+   "day_label": "Fri Dec 18"
+  },
+  "2026-12-21": {
+   "mon_d": "Dec 21",
+   "day_label": "Mon Dec 21"
+  },
+  "2026-12-22": {
+   "mon_d": "Dec 22",
+   "day_label": "Tue Dec 22"
+  }
+ },
+ "day_label": {
+  "2026-12-09": "Wed Dec 9",
+  "2026-12-15": "Tue Dec 15",
+  "2026-12-17": "Thu Dec 17",
+  "2026-12-18": "Fri Dec 18",
+  "2026-12-21": "Mon Dec 21",
+  "2026-12-22": "Tue Dec 22"
+ },
+ "default_follow": {
+  "from_today": "2026-12-21",
+  "from_today_label": "Mon Dec 21",
+  "from_friday": "2026-12-22",
+  "from_saturday": "2026-12-22",
+  "from_sunday": "2026-12-22",
+  "with_holiday_monday": "2026-12-22",
+  "with_holiday_label": "Tue Dec 22",
+  "board_calendar_from_today": "2026-12-21"
+ },
+ "people": {
+  "maria": {
+   "name": "María Torres",
+   "email": "maria.torres@estudio.mx",
+   "shown_mail": "María Torres <maria.torres@estudio.mx>",
+   "shown_plain": "María Torres"
+  },
+  "ana": {
+   "name": "Ana Ruiz",
+   "email": "ana.ruiz@estudio.mx",
+   "shown_mail": "Ana Ruiz <ana.ruiz@estudio.mx>",
+   "shown_plain": "Ana Ruiz"
+  },
+  "luis": {
+   "name": "Luis Pérez",
+   "email": "luis.perez@estudio.mx",
+   "shown_mail": "Luis Pérez <luis.perez@estudio.mx>",
+   "shown_plain": "Luis Pérez"
+  },
+  "laura": {
+   "name": "Laura Méndez",
+   "email": "laura.mendez@acme.com",
+   "shown_mail": "Laura Méndez <laura.mendez@acme.com>",
+   "shown_plain": "Laura Méndez"
+  },
+  "jlopez": {
+   "name": "Jorge López",
+   "email": "jlopez@pagosya.mx",
+   "shown_mail": "Jorge López <jlopez@pagosya.mx>",
+   "shown_plain": "Jorge López"
+  },
+  "marta": {
+   "name": "Marta Gil",
+   "email": "marta@estudio.mx",
+   "shown_mail": "Marta Gil <marta@estudio.mx>",
+   "shown_plain": "Marta Gil"
+  },
+  "pedro": {
+   "name": "Pedro Ruiz",
+   "email": "",
+   "shown_mail": "Pedro Ruiz",
+   "shown_plain": "Pedro Ruiz"
+  }
+ },
+ "stored": {
+  "roadblock": {
+   "id": "e-new-rb",
+   "stage": "s3",
+   "kind": "roadblock",
+   "at": "2026-12-17",
+   "text": "El proveedor no entrega los certificados",
+   "owner": "maria",
+   "next": "2026-12-21",
+   "stakeholders": [
+    "jlopez"
+   ],
+   "parent": null,
+   "task_id": null
+  },
+  "with_no_owner": {
+   "id": "e-new-rb2",
+   "stage": "s3",
+   "kind": "roadblock",
+   "at": "2026-12-17",
+   "text": "Ambiente de QA caído",
+   "owner": null,
+   "next": "2026-12-21",
+   "stakeholders": [],
+   "parent": null,
+   "task_id": null
+  },
+  "note": {
+   "id": "e-new-n",
+   "stage": "s3",
+   "kind": "note",
+   "at": "2026-12-17",
+   "text": "Acme pide facturación",
+   "owner": null,
+   "next": null,
+   "stakeholders": [
+    "laura"
+   ],
+   "parent": null,
+   "task_id": null
+  },
+  "task": {
+   "id": "e-new-t",
+   "stage": "s3",
+   "kind": "task",
+   "at": "2026-12-17",
+   "text": "Probar pagos en sandbox",
+   "owner": null,
+   "next": null,
+   "stakeholders": [
+    "jlopez"
+   ],
+   "parent": null,
+   "task_id": "t-new"
+  },
+  "followup": {
+   "id": "e-new-f",
+   "stage": "s3",
+   "kind": "followup",
+   "at": "2026-12-17",
+   "text": "Llamada al proveedor",
+   "owner": null,
+   "next": "2026-12-18",
+   "stakeholders": [],
+   "parent": "e4",
+   "task_id": null
+  },
+  "resolved": {
+   "id": "e-new-r",
+   "stage": "s3",
+   "kind": "resolved",
+   "at": "2026-12-17",
+   "text": "",
+   "owner": null,
+   "next": null,
+   "stakeholders": [],
+   "parent": "e6",
+   "task_id": null
+  }
+ },
+ "hostile_read": {
+  "not_a_list": [],
+  "non_dicts": [],
+  "bad_kind": [],
+  "bad_at": [],
+  "no_id": [],
+  "duplicate_id": [
+   "a|one"
+  ],
+  "hostile_fields": [
+   {
+    "id": "e1",
+    "stage": "s3",
+    "kind": "note",
+    "at": "2026-12-17",
+    "text": "hola mundoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "owner": null,
+    "next": null,
+    "stakeholders": [
+     "laura",
+     "jlo"
+    ],
+    "parent": null,
+    "task_id": null
+   }
+  ],
+  "hostile_fields_text_len": 200,
+  "over_max_len": 0,
+  "at_max_len": 1000,
+  "none_project_len": 0,
+  "non_project_len": 0
+ },
+ "commit_hostile": {
+  "not_a_list": [
+   "e-new"
+  ],
+  "non_dict_items": [
+   "e1",
+   "e-new"
+  ],
+  "non_dict_items_stored_len": 4,
+  "at_max_echo": {
+   "text": "This project's log is full — it keeps at most 1000 entries.",
+   "ok": false
+  },
+  "over_max_echo": {
+   "text": "This project's log is full — it keeps at most 1000 entries.",
+   "ok": false
+  }
+ },
+ "open_roadblocks": {
+  "e4": {
+   "stage": "s3",
+   "entry": {
+    "id": "e4",
+    "stage": "s3",
+    "kind": "roadblock",
+    "at": "2026-12-09",
+    "text": "El proveedor no entrega la API de pagos",
+    "owner": "maria",
+    "next": "2026-12-15",
+    "stakeholders": [
+     "jlopez"
+    ],
+    "parent": null,
+    "task_id": null
+   },
+   "opened": "2026-12-09",
+   "last_note": "2026-12-14",
+   "next": "2026-12-15",
+   "owner": "maria",
+   "silent_days": 2
+  },
+  "e6": {
+   "stage": "s3",
+   "entry": {
+    "id": "e6",
+    "stage": "s3",
+    "kind": "roadblock",
+    "at": "2026-12-15",
+    "text": "Ambiente de QA caído",
+    "owner": "luis",
+    "next": "2026-12-18",
+    "stakeholders": [],
+    "parent": null,
+    "task_id": null
+   },
+   "opened": "2026-12-15",
+   "last_note": "2026-12-16",
+   "next": "2026-12-18",
+   "owner": "luis",
+   "silent_days": null
+  }
+ },
+ "silent_by_today": {
+  "e4": {
+   "2026-12-14": null,
+   "2026-12-15": null,
+   "2026-12-16": 1,
+   "2026-12-17": 2
+  },
+  "e6": {
+   "2026-12-17": null,
+   "2026-12-18": null,
+   "2026-12-19": 1
+  }
+ },
+ "silent_after_due_followed": null,
+ "latest_followup": {
+  "out_of_order": {
+   "last_note": "2026-12-16",
+   "next": "2026-12-21",
+   "silent_days": null
+  },
+  "same_day": {
+   "last_note": "2026-12-16",
+   "next": "2026-12-21",
+   "silent_days": null
+  }
+ },
+ "stage_blocked": {
+  "s1": false,
+  "s2": false,
+  "s3": true,
+  "s4": false,
+  "sx": false,
+  "null": false
+ },
+ "open_roadblocks_types": {
+  "e4": {
+   "opened": "str",
+   "last_note": "str",
+   "next": "str"
+  },
+  "e6": {
+   "opened": "str",
+   "last_note": "str",
+   "next": "str"
+  }
+ },
+ "current_stage": {
+  "2026-11-01": "s1",
+  "2026-11-20": "s1",
+  "2026-12-05": "s2",
+  "2026-12-17": "s3",
+  "2026-12-31": "s4",
+  "2027-02-01": "s4"
+ },
+ "targets": {
+  "project": {
+   "project": "p-portal",
+   "stage": "s3",
+   "entry": null
+  },
+  "stage_s2": {
+   "project": "p-portal",
+   "stage": "s2",
+   "entry": null
+  },
+  "entry_e5": {
+   "project": "p-portal",
+   "stage": "s2",
+   "entry": "e5"
+  },
+  "entry_e4": {
+   "project": "p-portal",
+   "stage": "s3",
+   "entry": "e4"
+  },
+  "task_t_sso": {
+   "project": "p-portal",
+   "stage": "s3",
+   "entry": null
+  },
+  "none": null,
+  "unknown_stage": null,
+  "task_no_stage": null,
+  "task_ghost_stage": null,
+  "foreign_entry": null
+ },
+ "selection": {
+  "stage_sel_entry_e5": {
+   "selection": [
+    "entry",
+    "p-portal",
+    "e5"
+   ],
+   "target_stage": "s2"
+  },
+  "stage_sel_stage_s2": {
+   "selection": [
+    "stage",
+    "p-portal",
+    "s2"
+   ],
+   "target_stage": "s2"
+  },
+  "stage_sel_task_t_sso": {
+   "selection": [
+    "task",
+    "t-sso"
+   ],
+   "target_stage": "s3"
+  },
+  "foreign_entry_then_task": {
+   "selection": [
+    "task",
+    "t-sso"
+   ],
+   "target_stage": "s3"
+  },
+  "stale_stage_then_project": {
+   "selection": [
+    "project",
+    "p-portal"
+   ],
+   "target_stage": "s3"
+  },
+  "nothing": {
+   "selection": null,
+   "target_stage": null
+  }
+ },
+ "parse": {
+  "el proveedor no entrega la API": {
+   "cleaned": "el proveedor no entrega la API",
+   "kind": "note",
+   "text": "El proveedor no entrega la API",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "b: api caída @maria next fri +jlo": {
+   "cleaned": "b: api caída @maria next fri +jlo",
+   "kind": "roadblock",
+   "text": "Api caída",
+   "owner": "maria",
+   "stakeholders": [
+    "jlopez"
+   ],
+   "next": "2026-12-18",
+   "due": null,
+   "errors": []
+  },
+  "bloqueo: api caída @maria": {
+   "cleaned": "bloqueo: api caída @maria",
+   "kind": "roadblock",
+   "text": "Api caída",
+   "owner": "maria",
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "nota: acme pide facturación": {
+   "cleaned": "nota: acme pide facturación",
+   "kind": "note",
+   "text": "Acme pide facturación",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "tarea: revisar contrato": {
+   "cleaned": "tarea: revisar contrato",
+   "kind": "task",
+   "text": "Revisar contrato",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "resuelto: servidor de QA reinstalado": {
+   "cleaned": "resuelto: servidor de QA reinstalado",
+   "kind": "resolved",
+   "text": "Servidor de QA reinstalado",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "resolve: servidor de QA reinstalado": {
+   "cleaned": "resolve: servidor de QA reinstalado",
+   "kind": "note",
+   "text": "Resolve: servidor de QA reinstalado",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "x: no es tipo": {
+   "cleaned": "x: no es tipo",
+   "kind": "note",
+   "text": "X: no es tipo",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "t: probar pagos en sandbox fri +jlopez": {
+   "cleaned": "t: probar pagos en sandbox fri +jlopez",
+   "kind": "task",
+   "text": "Probar pagos en sandbox",
+   "owner": null,
+   "stakeholders": [
+    "jlopez"
+   ],
+   "next": null,
+   "due": "2026-12-18",
+   "errors": []
+  },
+  "t: revisar contrato": {
+   "cleaned": "t: revisar contrato",
+   "kind": "task",
+   "text": "Revisar contrato",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "t: mañana": {
+   "cleaned": "t: mañana",
+   "kind": "task",
+   "text": "Mañana",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "t: llamar jan 11": {
+   "cleaned": "t: llamar jan 11",
+   "kind": "task",
+   "text": "Llamar",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": "2027-01-11",
+   "errors": []
+  },
+  "t: llamar 9999-12-31": {
+   "cleaned": "t: llamar 9999-12-31",
+   "kind": "task",
+   "text": "Llamar 9999-12-31",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "b: con next no fecha @maria": {
+   "cleaned": "b: con next no fecha @maria",
+   "kind": "roadblock",
+   "text": "Con next no fecha",
+   "owner": "maria",
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "b: con next fri": {
+   "cleaned": "b: con next fri",
+   "kind": "roadblock",
+   "text": "Con",
+   "owner": null,
+   "stakeholders": [],
+   "next": "2026-12-18",
+   "due": null,
+   "errors": []
+  },
+  "b: next 2026-12-20 y listo": {
+   "cleaned": "b: next 2026-12-20 y listo",
+   "kind": "roadblock",
+   "text": "Y listo",
+   "owner": null,
+   "stakeholders": [],
+   "next": "2026-12-20",
+   "due": null,
+   "errors": []
+  },
+  "r:": {
+   "cleaned": "r:",
+   "kind": "resolved",
+   "text": "",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "  b:  api   caída  ": {
+   "cleaned": "b: api caída",
+   "kind": "roadblock",
+   "text": "Api caída",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "B: mayúscula": {
+   "cleaned": "B: mayúscula",
+   "kind": "roadblock",
+   "text": "Mayúscula",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "n: ácido": {
+   "cleaned": "n: ácido",
+   "kind": "note",
+   "text": "Ácido",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "n: texto next": {
+   "cleaned": "n: texto next",
+   "kind": "note",
+   "text": "Texto next",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "roadblock: api caída @maria": {
+   "cleaned": "roadblock: api caída @maria",
+   "kind": "roadblock",
+   "text": "Api caída",
+   "owner": "maria",
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "note: acme pide facturación": {
+   "cleaned": "note: acme pide facturación",
+   "kind": "note",
+   "text": "Acme pide facturación",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "task: revisar contrato": {
+   "cleaned": "task: revisar contrato",
+   "kind": "task",
+   "text": "Revisar contrato",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "resolved: servidor de QA reinstalado": {
+   "cleaned": "resolved: servidor de QA reinstalado",
+   "kind": "resolved",
+   "text": "Servidor de QA reinstalado",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "Re: llamada con el proveedor": {
+   "cleaned": "Re: llamada con el proveedor",
+   "kind": "note",
+   "text": "Re: llamada con el proveedor",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "No: hay acuerdo": {
+   "cleaned": "No: hay acuerdo",
+   "kind": "note",
+   "text": "No: hay acuerdo",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "Ta: pendiente": {
+   "cleaned": "Ta: pendiente",
+   "kind": "note",
+   "text": "Ta: pendiente",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "block: api caída": {
+   "cleaned": "block: api caída",
+   "kind": "note",
+   "text": "Block: api caída",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "bloq: api caída": {
+   "cleaned": "bloq: api caída",
+   "kind": "note",
+   "text": "Bloq: api caída",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  },
+  "res: servidor de QA reinstalado": {
+   "cleaned": "res: servidor de QA reinstalado",
+   "kind": "note",
+   "text": "Res: servidor de QA reinstalado",
+   "owner": null,
+   "stakeholders": [],
+   "next": null,
+   "due": null,
+   "errors": []
+  }
+ },
+ "clean": {
+  "crlf": "b: api caída @maria",
+  "control": "n: hola mundo",
+  "tabs": "n: uno dos",
+  "unicode": "t: mañana ñ",
+  "long_len": 200,
+  "long_tail": "xxxx"
+ },
+ "echo": {
+  "roadblock_owner_mail": "roadblock «El proveedor no entrega los certificados» · in Integración (Portal Acme) · owner María Torres · follow-up Mon Dec 21 · stakeholder Jorge López <jlopez@pagosya.mx> · the stage turns blocked",
+  "roadblock_no_owner_default": "roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · no owner · follow-up Mon Dec 21 (2 wd, default) · the stage turns blocked",
+  "roadblock_default_with_holiday": "roadblock «Ambiente de QA caído» · in Integración (Portal Acme) · no owner · follow-up Tue Dec 22 (2 wd, default) · the stage turns blocked",
+  "note": "note «Acme pide facturación» · in Integración (Portal Acme) · Thu Dec 17 · stakeholder Laura Méndez <laura.mendez@acme.com>",
+  "note_no_email_stakeholder": "note «Avisar al soporte» · in Integración (Portal Acme) · Thu Dec 17 · stakeholder Pedro Ruiz",
+  "task_with_due": "new task «Probar pagos en sandbox» · in Integración (Portal Acme) · due Fri Dec 18 · stakeholder Jorge López <jlopez@pagosya.mx>",
+  "task_no_due": "new task «Revisar contrato» · in Integración (Portal Acme) · no due",
+  "followup_next": "follow-up on «El proveedor no entrega la API de pagos» · «Llamada al proveedor» · next follow-up Fri Dec 18 · clears «no follow-up»",
+  "followup_no_next": "follow-up on «El proveedor no entrega la API de pagos» · «Sin fecha» · no new date (add next <day>) · clears «no follow-up»",
+  "followup_followed": "follow-up on «Ambiente de QA caído» · «Revisado con luis» · next follow-up Mon Dec 21",
+  "resolve_stays_blocked": "resolves «Ambiente de QA caído» · open 2 days · «Servidor de QA reinstalado» · Integración stays blocked (1 more)",
+  "resolve_blank_stays_blocked": "resolves «Ambiente de QA caído» · open 2 days · Integración stays blocked (1 more)",
+  "resolve_no_roadblock": "r resolves the SELECTED roadblock: select it first",
+  "no_target": "select a stage, a task or a roadblock first",
+  "state_only_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
+  "partial_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
+  "unknown_owner": "@nadie is not in the people directory — add them in People (@).",
+  "ambiguous_owner": "@ma matches more than one person — type more of the name.",
+  "many_owners": "One owner per entry — keep one @name.",
+  "unknown_stake": "+nadie is not in the people directory — add them in People (@).",
+  "ambiguous_stake": "+ma matches more than one person — type more of the name.",
+  "resolve_with_stake": "resolves «Ambiente de QA caído» · open 2 days · «Listo» · Integración stays blocked (1 more) · stakeholder Laura Méndez <laura.mendez@acme.com>",
+  "empty_no_target": "select a stage, a task or a roadblock first",
+  "resolve_none_multi": "select a stage, a task or a roadblock first",
+  "resolve_no_roadblock_e3": "r resolves the SELECTED roadblock: select it first",
+  "resolve_no_roadblock_e5": "r resolves the SELECTED roadblock: select it first",
+  "resolve_no_roadblock_none_single": "r resolves the SELECTED roadblock: select it first",
+  "empty_single_cue": "b roadblock · n note · t task · r resolve — then what happened; @owner +stakeholder next <day>",
+  "re_on_roadblock": "follow-up on «El proveedor no entrega la API de pagos» · «Re: llamada con el proveedor» · no new date (add next <day>) · clears «no follow-up»",
+  "no_on_stage": "note «No: hay acuerdo» · in Integración (Portal Acme) · Thu Dec 17",
+  "resolve_back_on_track": "resolves «Ambiente de QA caído» · open 2 days · Integración back on track",
+  "resolve_back_on_track_no_stage": "Integración"
+ },
+ "ghost": {
+  "deleted_stage": "s3",
+  "target_e6": {
+   "project": "p-portal",
+   "stage": null,
+   "entry": "e6"
+  },
+  "open_roadblocks": [
+   "e4",
+   "e6"
+  ],
+  "stage_blocked_s3": false,
+  "followup_echo": "follow-up on «Ambiente de QA caído» · «Revisado con luis» · next follow-up Mon Dec 21",
+  "followup_plan_stage": "s3",
+  "followup_plan_parent": "e6",
+  "resolve_echo": "resolves «Ambiente de QA caído» · open 2 days · «Listo»",
+  "resolve_plan_stage": "s3",
+  "resolve_plan_parent": "e6",
+  "roadblock_refused": "select a stage, a task or a roadblock first",
+  "note_on_task_entry_refused": "select a stage, a task or a roadblock first",
+  "undo_text": "Undone — the entry left the log.",
+  "undo_task_text": "Undone — the task and its entry left the log."
+ },
+ "echo_cut": {
+  "full_len": 259,
+  "cut_194": "roadblock «El proveedor no entrega los certificados de la API de pagos ni la documentación técnica del servicio» · in Integración (Portal Acme) · owner María Torres · follow-up Mon Dec 21 · sta…",
+  "cut_194_len": 194,
+  "cut_80": "roadblock «El proveedor no entrega los certificados de la API de pagos ni la do…",
+  "cut_80_len": 80
+ },
+ "plans": {
+  "roadblock_owner": {
+   "kind": "roadblock",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "El proveedor no entrega los certificados",
+   "owner": "maria",
+   "next": "2026-12-21",
+   "stakeholders": [
+    "jlopez"
+   ],
+   "parent": null,
+   "task_id": null
+  },
+  "roadblock_no_owner": {
+   "kind": "roadblock",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "Ambiente de QA caído",
+   "owner": null,
+   "next": "2026-12-21",
+   "stakeholders": [],
+   "parent": null,
+   "task_id": null
+  },
+  "note_s2": {
+   "kind": "note",
+   "project_id": "p-portal",
+   "stage": "s2",
+   "at": "2026-12-17",
+   "text": "Diseño entregado a desarrollo",
+   "owner": null,
+   "next": null,
+   "stakeholders": [],
+   "parent": null,
+   "task_id": null
+  },
+  "followup": {
+   "kind": "followup",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "Llamada al proveedor",
+   "owner": null,
+   "next": "2026-12-18",
+   "stakeholders": [],
+   "parent": "e4",
+   "task_id": null
+  },
+  "followup_no_next": {
+   "kind": "followup",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "Sin fecha",
+   "owner": null,
+   "next": null,
+   "stakeholders": [],
+   "parent": "e4",
+   "task_id": null
+  },
+  "resolved": {
+   "kind": "resolved",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "Servidor de QA reinstalado",
+   "owner": null,
+   "next": null,
+   "stakeholders": [],
+   "parent": "e6",
+   "task_id": null
+  },
+  "resolved_blank": {
+   "kind": "resolved",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "",
+   "owner": null,
+   "next": null,
+   "stakeholders": [],
+   "parent": "e6",
+   "task_id": null
+  },
+  "task": {
+   "kind": "task",
+   "project_id": "p-portal",
+   "stage": "s3",
+   "at": "2026-12-17",
+   "text": "Probar pagos en sandbox",
+   "owner": null,
+   "next": null,
+   "due": "2026-12-18",
+   "stakeholders": [
+    "jlopez"
+   ],
+   "parent": null,
+   "task_id": null
+  },
+  "task_fields": {
+   "title": "Probar pagos en sandbox",
+   "project_id": "p-portal",
+   "phase": "Backlog",
+   "start_date": "2026-12-17",
+   "due_date": "2026-12-18",
+   "stage": "s3",
+   "extra": {
+    "people": [
+     "jlopez"
+    ]
+   }
+  },
+  "task_stage": {
+   "before_save": "s3",
+   "after_reload": "s3",
+   "plan_stage": "s3"
+  }
+ },
+ "outcomes": {
+  "roadblock_owner": "Logged roadblock «El proveedor no entrega los certificados» · Integración is blocked",
+  "roadblock_no_owner": "Logged roadblock «Ambiente de QA caído» · Integración is blocked · no owner",
+  "note": "Noted «Diseño entregado a desarrollo» · Diseño",
+  "followup_next": "Follow-up on «El proveedor no entrega la API de pagos» · next Fri Dec 18",
+  "followup_no_next": "Follow-up on «El proveedor no entrega la API de pagos»",
+  "resolved": "Resolved «Ambiente de QA caído»",
+  "task": "Added task «Probar pagos en sandbox» · Integración",
+  "status_line": {
+   "roadblock_owner": "Logged roadblock «El proveedor no entrega los certificados» · Integración is blocked · u undo",
+   "task": "Added task «Probar pagos en sandbox» · Integración · u undo"
+  }
+ },
+ "undo": {
+  "roadblock": "Undone — the entry left Integración.",
+  "task": "Undone — the task and its entry left Integración.",
+  "resolved": "Undone — the entry left Integración.",
+  "stage_gone": "Undone — the entry left the log.",
+  "task_stage_gone": "Undone — the task and its entry left the log."
+ },
+ "hint": {
+  "pairs": [
+   [
+    "b:",
+    "roadblock"
+   ],
+   [
+    "n:",
+    "note"
+   ],
+   [
+    "t:",
+    "task"
+   ],
+   [
+    "r:",
+    "resolve"
+   ],
+   [
+    "@",
+    "owner"
+   ],
+   [
+    "+",
+    "stakeholder"
+   ],
+   [
+    "next",
+    "<day>"
+   ],
+   [
+    "↵",
+    "log it"
+   ],
+   [
+    "esc",
+    "close"
+   ]
+  ],
+  "plain_194": "b: roadblock   n: note   t: task   r: resolve   @ owner   + stakeholder   next <day>   ↵ log it   esc close",
+  "plain_118": "b: roadblock   n: note   t: task   r: resolve   @ owner   + stakeholder   next <day>   ↵ log it   esc close",
+  "plain_80": "b: roadblock   n: note   t: task   r: resolve   @ owner   +   next   ↵   esc",
+  "plain_80_len": 76
+ },
+ "key_row": {
+  "keys": "E",
+  "show": "E",
+  "action": "entry_strip",
+  "label": "Entry",
+  "universal": false,
+  "priority": false,
+  "views": null,
+  "primary": true,
+  "group": "task",
+  "bar": true
+ },
+ "key_token": "E Entry"
+}

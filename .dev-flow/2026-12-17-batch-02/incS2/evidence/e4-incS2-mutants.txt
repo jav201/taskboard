@@ -1,0 +1,285 @@
+mutant-run: 45 mutants from the planned HLR/LLR negative controls (incS2, batch 2026-12-17-batch-02)
+
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch: /home/javierg/.hermes/cache/scratch/e4-incS2-mut2-qdSaLY
+per-mutant timeout: 300 s
+
+baseline (pristine scratch tree)
+  tests/test_quick_add.py: GREEN (exit 0)
+    ..............................................                           [100%]
+    46 passed in 138.93s (0:02:18)
+
+NC-HLR-5661: KILLED (exit 1) target -k TC_6141 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6141_LLR_5661_1_a_opens_the_docked_add_strip
+    1 failed, 45 deselected in 1.07s
+
+NC-HLR-5662: KILLED (exit 1) target -k TC_6148 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6148_LLR_5662_4_not_trailing_date_stays_in_title
+    1 failed, 45 deselected in 0.77s
+
+NC-HLR-5663: KILLED (exit 1) target -k TC_6151 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6151_LLR_5663_3_empty_echo - Assertio...
+    1 failed, 45 deselected in 0.78s
+
+NC-HLR-5664: KILLED (exit 1) target -k TC_6154 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6154_LLR_5664_2_landing_project_phase_defaults
+    1 failed, 45 deselected in 2.40s
+
+NC-HLR-5665: KILLED (exit 1) target -k TC_6157 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6157_LLR_5665_1_empty_refusal_in_place
+    1 failed, 45 deselected in 1.10s
+
+NC-HLR-5666: KILLED (exit 1) target -k TC_6159 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal
+    1 failed, 45 deselected in 2.44s
+
+NC-HLR-5667: KILLED (exit 1) target -k TC_6164 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6164_LLR_5667_1_one_undo_entry_per_commit
+    1 failed, 45 deselected in 2.07s
+
+NC-HLR-5668: KILLED (exit 1) target -k TC_6167 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6167_LLR_5668_1_controls_removed - As...
+    1 failed, 45 deselected in 0.65s
+
+NC-HLR-5669: KILLED (exit 1) target -k TC_6173 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6173_LLR_5669_2_tab_does_not_toggle_layout
+    1 failed, 45 deselected in 1.03s
+
+NC-LLR-5661.1: KILLED (exit 1) target -k TC_6141 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6141_LLR_5661_1_a_opens_the_docked_add_strip
+    1 failed, 45 deselected in 1.03s
+
+NC-LLR-5661.2: KILLED (exit 1) target -k TC_6142 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6142_LLR_5661_2_setup_keeps_its_own_a
+    1 failed, 45 deselected in 1.06s
+
+NC-LLR-5661.3: KILLED (exit 1) target -k TC_6143 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6143_LLR_5661_3_seat_gating_with_screens
+    1 failed, 45 deselected in 0.79s
+
+NC-LLR-5661.4: KILLED (exit 1) target -k TC_6144 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6144_LLR_5661_4_add_strip_key_hint - ...
+    1 failed, 45 deselected in 0.92s
+
+NC-LLR-5662.1: KILLED (exit 1) target -k TC_6145 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6145_LLR_5662_1_longest_trailing_date_word
+    1 failed, 45 deselected in 0.65s
+
+NC-LLR-5662.2: KILLED (exit 1) target -k TC_6146 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6146_LLR_5662_2_no_date_word_keeps_whole_title
+    1 failed, 45 deselected in 0.70s
+
+NC-LLR-5662.3: KILLED (exit 1) target -k TC_6147 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6147_LLR_5662_3_date_only_line_is_the_title
+    1 failed, 45 deselected in 0.66s
+
+NC-LLR-5662.4: KILLED (exit 1) target -k TC_6148 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6148_LLR_5662_4_not_trailing_date_stays_in_title
+    1 failed, 45 deselected in 0.69s
+
+NC-LLR-5663.1: KILLED (exit 1) target -k TC_6149 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6149_LLR_5663_1_echo_without_due - As...
+    1 failed, 45 deselected in 0.66s
+
+NC-LLR-5663.2: KILLED (exit 1) target -k TC_6150 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6150_LLR_5663_2_echo_with_due - Asser...
+    1 failed, 45 deselected in 0.65s
+
+NC-LLR-5663.3: KILLED (exit 1) target -k TC_6151 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6151_LLR_5663_3_empty_echo - Assertio...
+    1 failed, 45 deselected in 0.65s
+
+NC-LLR-5663.4: KILLED (exit 1) target -k TC_6152 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6152_LLR_5663_4_live_echo_inert_and_markup_inert
+    1 failed, 45 deselected in 2.23s
+
+NC-LLR-5663.5: KILLED (exit 1) target -k TC_6176 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6176_LLR_5663_5_echo_cut_at_widths - ...
+    1 failed, 45 deselected in 0.98s
+
+NC-LLR-5664.1: KILLED (exit 1) target -k TC_6153 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6153_LLR_5664_1_enter_creates_one_task_stamped
+    1 failed, 45 deselected in 2.35s
+
+NC-LLR-5664.2: KILLED (exit 1) target -k TC_6154 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6154_LLR_5664_2_landing_project_phase_defaults
+    1 failed, 45 deselected in 2.42s
+
+NC-LLR-5664.3: KILLED (exit 1) target -k TC_6155 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6155_LLR_5664_3_strip_closed_task_selected_saved
+    1 failed, 45 deselected in 2.35s
+
+NC-LLR-5664.4: KILLED (exit 1) target -k TC_6156 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6156_LLR_5664_4_outcome_text - Assert...
+    1 failed, 45 deselected in 2.12s
+
+NC-LLR-5665.1: KILLED (exit 1) target -k TC_6157 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6157_LLR_5665_1_empty_refusal_in_place
+    1 failed, 45 deselected in 1.03s
+
+NC-LLR-5665.2: KILLED (exit 1) target -k TC_6158 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6158_LLR_5665_2_esc_closes_unchanged
+    1 failed, 45 deselected in 2.37s
+
+NC-LLR-5666.1: KILLED (exit 1) target -k TC_6159 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6159_LLR_5666_1_tab_opens_prefilled_new_task_modal
+    1 failed, 45 deselected in 7.01s
+
+NC-LLR-5666.2: KILLED (exit 1) target -k TC_6160 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6160_LLR_5666_2_modal_defaults_ids_and_key_line
+    1 failed, 45 deselected in 6.48s
+
+NC-LLR-5666.3: KILLED (exit 1) target -k TC_6161 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6161_LLR_5666_3_modal_save_creates_without_undo
+    1 failed, 45 deselected in 2.61s
+
+NC-LLR-5666.4: KILLED (exit 1) target -k TC_6162 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6162_LLR_5666_4_modal_esc_cancels_cleanly
+    1 failed, 45 deselected in 2.64s
+
+NC-LLR-5666.5: KILLED (exit 1) target -k TC_6163 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6163_LLR_5666_5_hostile_prefill_is_cleaned
+    1 failed, 45 deselected in 1.14s
+
+NC-LLR-5667.1: KILLED (exit 1) target -k TC_6164 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6164_LLR_5667_1_one_undo_entry_per_commit
+    1 failed, 45 deselected in 2.10s
+
+NC-LLR-5667.2: KILLED (exit 1) target -k TC_6165 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6165_LLR_5667_2_u_removes_created_and_skips_stale
+    1 failed, 45 deselected in 3.35s
+
+NC-LLR-5667.3: KILLED (exit 1) target -k TC_6166 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6166_LLR_5667_3_modal_save_stays_outside_undo
+    1 failed, 45 deselected in 2.31s
+
+NC-LLR-5668.1: KILLED (exit 1) target -k TC_6167 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6167_LLR_5668_1_controls_removed - As...
+    1 failed, 45 deselected in 0.63s
+
+NC-LLR-5668.2: KILLED (exit 1) target -k TC_6168 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6168_LLR_5668_2_line_breaks_read_as_space
+    1 failed, 45 deselected in 0.64s
+
+NC-LLR-5668.3: KILLED (exit 1) target -k TC_6169 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6169_LLR_5668_3_cap_at_strip_max_chars
+    1 failed, 45 deselected in 0.63s
+
+NC-LLR-5668.4: KILLED (exit 1) target -k TC_6170 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6170_LLR_5668_4_out_of_range_trailing_word
+    1 failed, 45 deselected in 0.65s
+
+NC-LLR-5668.5: KILLED (exit 1) target -k TC_6171 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6171_LLR_5668_5_unicode_kept_literally
+    1 failed, 45 deselected in 0.63s
+
+NC-LLR-5669.1: KILLED (exit 1) target -k TC_6172 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6172_LLR_5669_1_printable_keys_and_seat_release
+    1 failed, 45 deselected in 1.02s
+
+NC-LLR-5669.2: KILLED (exit 1) target -k TC_6173 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6173_LLR_5669_2_tab_does_not_toggle_layout
+    1 failed, 45 deselected in 0.98s
+
+NC-LLR-5669.3: KILLED (exit 1) target -k TC_6174 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6174_LLR_5669_3_esc_keeps_search_and_focus
+    1 failed, 45 deselected in 2.04s
+
+NC-LLR-5669.4: KILLED (exit 1) target -k TC_6175 tests/test_quick_add.py
+    =========================== short test summary info ============================
+    FAILED tests/test_quick_add.py::test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged
+    1 failed, 45 deselected in 0.63s
+
+TABLE
+mutant             target     test file                          verdict
+NC-HLR-5661        TC_6141    tests/test_quick_add.py            KILLED
+NC-HLR-5662        TC_6148    tests/test_quick_add.py            KILLED
+NC-HLR-5663        TC_6151    tests/test_quick_add.py            KILLED
+NC-HLR-5664        TC_6154    tests/test_quick_add.py            KILLED
+NC-HLR-5665        TC_6157    tests/test_quick_add.py            KILLED
+NC-HLR-5666        TC_6159    tests/test_quick_add.py            KILLED
+NC-HLR-5667        TC_6164    tests/test_quick_add.py            KILLED
+NC-HLR-5668        TC_6167    tests/test_quick_add.py            KILLED
+NC-HLR-5669        TC_6173    tests/test_quick_add.py            KILLED
+NC-LLR-5661.1      TC_6141    tests/test_quick_add.py            KILLED
+NC-LLR-5661.2      TC_6142    tests/test_quick_add.py            KILLED
+NC-LLR-5661.3      TC_6143    tests/test_quick_add.py            KILLED
+NC-LLR-5661.4      TC_6144    tests/test_quick_add.py            KILLED
+NC-LLR-5662.1      TC_6145    tests/test_quick_add.py            KILLED
+NC-LLR-5662.2      TC_6146    tests/test_quick_add.py            KILLED
+NC-LLR-5662.3      TC_6147    tests/test_quick_add.py            KILLED
+NC-LLR-5662.4      TC_6148    tests/test_quick_add.py            KILLED
+NC-LLR-5663.1      TC_6149    tests/test_quick_add.py            KILLED
+NC-LLR-5663.2      TC_6150    tests/test_quick_add.py            KILLED
+NC-LLR-5663.3      TC_6151    tests/test_quick_add.py            KILLED
+NC-LLR-5663.4      TC_6152    tests/test_quick_add.py            KILLED
+NC-LLR-5663.5      TC_6176    tests/test_quick_add.py            KILLED
+NC-LLR-5664.1      TC_6153    tests/test_quick_add.py            KILLED
+NC-LLR-5664.2      TC_6154    tests/test_quick_add.py            KILLED
+NC-LLR-5664.3      TC_6155    tests/test_quick_add.py            KILLED
+NC-LLR-5664.4      TC_6156    tests/test_quick_add.py            KILLED
+NC-LLR-5665.1      TC_6157    tests/test_quick_add.py            KILLED
+NC-LLR-5665.2      TC_6158    tests/test_quick_add.py            KILLED
+NC-LLR-5666.1      TC_6159    tests/test_quick_add.py            KILLED
+NC-LLR-5666.2      TC_6160    tests/test_quick_add.py            KILLED
+NC-LLR-5666.3      TC_6161    tests/test_quick_add.py            KILLED
+NC-LLR-5666.4      TC_6162    tests/test_quick_add.py            KILLED
+NC-LLR-5666.5      TC_6163    tests/test_quick_add.py            KILLED
+NC-LLR-5667.1      TC_6164    tests/test_quick_add.py            KILLED
+NC-LLR-5667.2      TC_6165    tests/test_quick_add.py            KILLED
+NC-LLR-5667.3      TC_6166    tests/test_quick_add.py            KILLED
+NC-LLR-5668.1      TC_6167    tests/test_quick_add.py            KILLED
+NC-LLR-5668.2      TC_6168    tests/test_quick_add.py            KILLED
+NC-LLR-5668.3      TC_6169    tests/test_quick_add.py            KILLED
+NC-LLR-5668.4      TC_6170    tests/test_quick_add.py            KILLED
+NC-LLR-5668.5      TC_6171    tests/test_quick_add.py            KILLED
+NC-LLR-5669.1      TC_6172    tests/test_quick_add.py            KILLED
+NC-LLR-5669.2      TC_6173    tests/test_quick_add.py            KILLED
+NC-LLR-5669.3      TC_6174    tests/test_quick_add.py            KILLED
+NC-LLR-5669.4      TC_6175    tests/test_quick_add.py            KILLED
+
+TOTALS  KILLED=45  SURVIVED=0  TIMEOUT=0  NO-TESTS=0  mutants=45

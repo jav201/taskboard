@@ -123,7 +123,7 @@ async def test_TC_4302_a_task_added_in_the_editor_is_stamped(tmp_path):
     async with app.run_test(size=(118, 30)) as pilot:
         await pilot.pause()
         t0 = datetime.now().replace(microsecond=0)
-        await press(pilot, "a")
+        await press(pilot, "a", "tab")
         assert type(app.screen).__name__ == "TaskModal"
         await pilot.press(*"Call the bank")
         await press(pilot, "alt+s")
@@ -296,7 +296,7 @@ async def test_TC_4310_undo_restores_a_deleted_task_with_its_created(tmp_path, m
         await pilot.pause()
         for tid in ("ta1", "ta2"):
             app.selected_task_id = tid
-            await press(pilot, "d", "y")
+            await press(pilot, "delete", "y")
             assert app.board.task_by_id(tid) is None
             await press(pilot, "u")
             assert app.board.task_by_id(tid) is not None
@@ -532,7 +532,7 @@ async def test_AT_4302_a_task_added_on_an_old_board_is_first_in_the_list(home):
         await pilot.pause()
         await press(pilot, "escape")
         old = _file(alpha)["tasks"]
-        await press(pilot, "a")
+        await press(pilot, "a", "tab")
         await pilot.press(*"Call the bank")
         await press(pilot, "alt+s")
         new = next(t for t in app.board.tasks if t.title == "Call the bank")

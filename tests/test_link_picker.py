@@ -20,7 +20,7 @@ from rich.text import Text
 
 import kg_board
 from taskboard.app import TaskboardApp
-from taskboard.keymap import KEYMAP, key_bar_plain
+from taskboard.keymap import KEYMAP, bar_keys, fit_bar, key_bar_plain
 from taskboard.modals import LinkPicker
 from taskboard.models import link_candidates, link_refusal
 
@@ -113,6 +113,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: the link outcome is the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _plains(ol) -> list[str]:
     return [ol.get_option_at_index(i).prompt.plain for i in range(ol.option_count)]
 
@@ -163,17 +170,28 @@ def test_TC_507_a_link_is_refused_when_it_is_self_closed_or_a_loop():
 def test_TC_508_L_is_one_new_key_painted_at_80_columns():
     """TC-508 (LLR-502.1, ux UX-3): `L` → `link` is the keymap's only new row, in
     the primary layer of group `task`, scoped to the five views with a selection;
-    it is painted in the primary key bar at 80 columns in kanban and gantt with no
-    key counted as dropped; `BlockerPicker` is gone from the package. RED on base:
-    `L` unbound (P-13)."""
+    it is painted in the primary key bar at 80 columns in kanban and gantt, any key
+    shed there lying after it and counted (LLR-4505.2 as amended, R-BE-6);
+    `BlockerPicker` is gone from the package. RED on base: `L` unbound (P-13)."""
     rows = [k for k in KEYMAP if k.keys == "L"]
     assert len(rows) == 1 and rows[0].action == "link" and rows[0].primary
     assert rows[0].group == "task"
     assert set(rows[0].views) == {"swimlanes", "agenda", "gantt", "kanban", "focus",
                                     "chainmap"}
+    # R-BE-6 (batch 7): incG2's primary `E Entry` (LLR-5713.1) fills the 80-column
+    # kanban/gantt bar, so the shipped fit rule sheds the rightmost keys and counts
+    # them (LLR-4505.2 as amended by batch 2026-12-17-batch-03). `L` stays painted:
+    # what is drawn is the head of the bar's order, `L` inside it, and the painted
+    # count is exactly the keys shed — computed from the seat, never typed.
     for view in ("kanban", "gantt"):
         bar = key_bar_plain(80, view, "primary")
-        assert " L" in bar and not re.search(r"\+\d+$", bar), bar
+        entries, dropped = fit_bar(80, view, "primary")
+        shown = [show for show, _label in entries]
+        order = [k.show for k in bar_keys(view, "primary")]
+        assert " L" in bar and "L" in shown and shown == order[:len(shown)], bar
+        assert dropped == len(order) - len(shown), bar
+        count = re.search(r" \+(\d+)$", bar)
+        assert (int(count.group(1)) if count else 0) == dropped, bar
     pkg = Path(__file__).resolve().parents[1] / "taskboard"
     assert not any("BlockerPicker" in p.read_text(encoding="utf-8") for p in pkg.glob("*.py"))
 
@@ -243,14 +261,18 @@ async def test_AT_502_L_links_from_the_picker(tmp_path):
         # the card now says it waits on three (code review N1)
         painted = [s.text for s in app.screen._compositor.render_strips(app.screen.size)]
         assert any("◂3" in r for r in painted)
-        assert any("Launch new homepage waits on Crash [b]reporting[/b] · u undo" in t
-                   for t in _toasts(app))
+        assert _status(app) == ("Launch new homepage waits on Crash [b]reporting[/b] "
+                                "· u undo")
+        assert not any("waits on Crash" in t for t in _toasts(app))
         await pilot.press("L")
         await pilot.pause()
         await pilot.press(*"crash")
         await pilot.press("enter")
         await pilot.pause()
         assert app.board.task_by_id("tw5").depends_on == ["tw2", "tw4"]
+        assert _status(app) == ("Launch new homepage no longer waits on "
+                                "Crash [b]reporting[/b] · u undo")
+        assert not any("no longer waits on Crash" in t for t in _toasts(app))
         await pilot.press("u")
         await pilot.pause()
         assert app.board.task_by_id("tw5").depends_on == ["tw2", "tw4", "tm6"]

@@ -460,7 +460,7 @@ async def test_AT_505_work_others_wait_on_is_not_put_away(tmp_path):
         await pilot.pause()
         raw = path.read_bytes()                   # after the start's own saves
         app.selected_task_id = "ta3"
-        for key in ("x", "d"):
+        for key in ("x", "delete"):
             app.clear_notifications()
             await pilot.press(key)
             await pilot.pause()
@@ -519,7 +519,7 @@ async def test_TC_517_delete_is_judged_again_after_its_confirm(tmp_path):
         await pilot.press("4")
         await pilot.pause()
         app.selected_task_id = "to4"                  # nobody waits on it
-        await pilot.press("d")
+        await pilot.press("delete")
         await pilot.pause()
         assert len(app.screen_stack) == 2
         app.board.task_by_id("to5").depends_on.append("to4")   # arrives meanwhile

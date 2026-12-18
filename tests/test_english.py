@@ -125,6 +125,13 @@ def test_TC_206_no_literal_in_the_source_carries_the_old_copy():
     from taskboard.models import CITY_TO_ZONE        # place names are data
     from taskboard.inbox import RESERVED_STEMS       # Windows device names are data (`con`, SEC-7)
     from taskboard.suggest import STOP               # the tokenizer's stop words are data, never painted
+    from taskboard.entries import KIND_WORDS         # typed kind words are input, never painted (R-BE-5)
+
+    # the entry line's kind words: the owner asked that "the Spanish words also
+    # work" (batch 7 commission; LLR-5714.1, R-E5-4) — `tarea` is what he TYPES,
+    # matched whole, never painted. Exact literals only: a painted sentence that
+    # merely holds `tarea` stays seen.
+    kind_words = {w for _kind, words in KIND_WORDS for w in words}
 
     def stop_words(value: str) -> bool:
         # the exemption covers a literal only when EVERY word of it is a stop word:
@@ -132,6 +139,7 @@ def test_TC_206_no_literal_in_the_source_carries_the_old_copy():
         return bool(value.split()) and set(value.split()) <= STOP
 
     assert not stop_words("abre la columna para ver que hay")    # guard: not a blind spot
+    assert "tarea" in kind_words and "revisa la tarea" not in kind_words   # guard: exact only
     offenders = []
     for path in sorted(Path(pkg.__file__).parent.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -143,6 +151,7 @@ def test_TC_206_no_literal_in_the_source_carries_the_old_copy():
             if (isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
                     and n.value not in STORED and n.value not in CITY_TO_ZONE
                     and n.value not in RESERVED_STEMS and not stop_words(n.value)
+                    and n.value not in kind_words
                     and WORD_ONLY.search(n.value)):
                 offenders.append((path.name, n.lineno, n.value[:50]))
     assert not offenders, offenders[:5]

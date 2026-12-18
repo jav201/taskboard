@@ -120,10 +120,11 @@ def test_the_seat_has_no_duplicate_keys_or_labels():
 
 
 def test_every_key_alias_is_bound_not_just_the_shown_one():
-    """`d,delete` and the vim aliases must all still work even though the bar
-    prints one of them."""
+    """`delete` and the vim aliases must all still work even though the bar
+    prints one of them; `d` is the when strip, not a delete alias (incS1)."""
     bound = {b.key for b in app_bindings()}
-    assert "d,delete" in bound and "down,j" in bound and "right,l" in bound
+    assert "delete" in bound and "down,j" in bound and "right,l" in bound
+    assert "d,delete" not in bound and "d" in bound
     assert all(isinstance(b, Binding) for b in app_bindings())
 
 
@@ -418,10 +419,11 @@ def test_the_readme_keybinding_table_matches_the_seat():
 
     # the seat's own keys, in the spelling the README uses
     spelled = {"?": "?", "q": "q", "enter": "Enter", "tab": "Tab",
-               "d,delete": "d", "+,=": "+", "escape": "esc",
+               "delete": "Delete", "+,=": "+", "escape": "esc",
                "down,j": "↓", "up,k": "↑",
                "left,h": "←", "right,l": "→", "at": "@",
-               "number_sign": "#"}   # `@`: batch 2026-10-21-batch-01 · `#`: batch 2026-10-24-batch-01
+               "number_sign": "#", "percent_sign": "%",   # `@`: batch 2026-10-21-batch-01 · `#`/`%`: batch 2026-12-17-batch-01 incT3
+               "less_than_sign": "<", "greater_than_sign": ">"}   # `<`/`>`: batch 2026-12-17-batch-03 incG3 (LLR-5729.2, R-E4-3)
     for k in KEYMAP:
         want = spelled.get(k.keys, k.keys)
         if k.action.startswith("view("):

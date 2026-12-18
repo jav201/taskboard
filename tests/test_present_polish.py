@@ -174,20 +174,17 @@ async def test_AT_2001_the_quiet_marks_read_in_the_running_app(tmp_path, monkeyp
 # --------------------------------------------------------------------------- #
 # TC-2002 — the middle wording (LLR-2002.1)
 # --------------------------------------------------------------------------- #
-MIDDLE = "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc"
-SHORT = "⇥ · ←→ · ␣ hide · a all · x export · esc"
-LONG = "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"
-# the first width the middle wording is painted at, and the long one (P-3, measured on the
-# design before it was built — never recomputed from the code under test)
-# — since batch 2026-10-19-batch-01 with three view names and the `u` tail
-# (`.dev-flow/2026-10-19-batch-01/evidence/hint-widths.txt`, measured outside the code)
-MIDDLE_FIRST = {("gantt", 0): (80, 91), ("gantt", 1): (93, 104), ("gantt", 3): (93, 104),
-                ("gantt", 10): (94, 105), ("split", 0): (87, 104), ("split", 1): (100, 117),
-                ("split", 3): (100, 117), ("split", 10): (101, 118)}
-# batch 2026-10-20-batch-03 (law-driven, D-14): every wording ends with `  ? keys`,
-# so each first width moves 8 columns up
+# incG4 (batch 2026-12-17-batch-03, LLR-5734.4 re-baseline): every wording carries the
+# entries key, so the wordings and their first widths are the committed re-baseline
+# (`incG4/examples/examples.json` `hints.narrow_rebaseline`, measured over the shipped
+# rule, self-checked against the shipped table); `  ? keys` still adds its 8 cells
+from followup_present_fixture import EX as _G4, expected_hint  # noqa: E402
+
 HELP = "  ? keys"
-MIDDLE_FIRST = {k: (a + len(HELP), b + len(HELP)) for k, (a, b) in MIDDLE_FIRST.items()}
+WORDINGS = _G4["hints"]["narrow_rebaseline"]["wordings"]
+MIDDLE_FIRST = {(key.split(",")[0], int(key.split(",")[1])):
+                (t["middle"] + len(HELP), t["long"] + len(HELP))
+                for key, t in _G4["hints"]["narrow_rebaseline"]["thresholds"].items()}
 
 
 @pytest.mark.parametrize("view, hidden", sorted(MIDDLE_FIRST))
@@ -201,12 +198,11 @@ def test_TC_2002_the_middle_wording_sits_between_the_long_and_the_short(tmp_path
     scr._view = views.PRESENT_VIEWS.index(view)
     for t in mine[:hidden]:
         t.show_in_present = False
-    pg = view == "split"
     tail = f" · u {hidden} hidden" if hidden else ""
     first, long_first = MIDDLE_FIRST[(view, hidden)]
-    middle = "1 gantt  2 split  3 all  " + ("pgdn · " if pg else "") + MIDDLE + tail + HELP
-    short = "1 gantt 2 split 3 all " + ("pgdn · " if pg else "") + SHORT + tail + HELP
-    long_ = "1 gantt  2 split  3 all  " + ("pgdn notes · " if pg else "") + LONG + tail + HELP
+    middle = WORDINGS[view]["middle"] + tail + HELP
+    short = WORDINGS[view]["short"] + tail + HELP
+    long_ = WORDINGS[view]["long"] + tail + HELP
     assert scr._hint(first).plain == middle
     assert scr._hint(long_first - 1).plain == middle
     assert scr._hint(first - 1).plain == short
@@ -228,10 +224,12 @@ async def test_AT_2002_the_80_column_hint_names_next_and_show_all(tmp_path, monk
     (D-14, LED-2026-10-20-batch-03.5 supersedes HLR-2002's 80-column clause): every
     wording ends with `? keys`, so 80 columns take the short wording, and `?` lists
     `next` and `show all` in words."""
+    # incG4 (LLR-5734.4 re-baseline): the rows are the first-fits rule over the amended
+    # wordings — at 80 columns the compact one with `e` (`hints.gantt.80.plain`)
     s = _Presenting(tmp_path, monkeypatch, (80, 25))
     async with s.app.run_test(size=s.size) as pilot:
         await s.open(pilot)
-        assert s.hint() == "1 gantt 2 split 3 all " + SHORT + HELP
+        assert s.hint() == expected_hint("gantt", 80) == _G4["hints"]["gantt"]["80"]["plain"]
         hint = s.app.screen.query_one("#present-hint").content
         assert "bold #e6edf7" in _styles_at(hint, hint.plain.index("1 gantt"))
         await s.press(pilot, "question_mark")
@@ -239,13 +237,13 @@ async def test_AT_2002_the_80_column_hint_names_next_and_show_all(tmp_path, monk
         assert "next / previous view" in keys and "show everything hidden" in keys
         await s.press(pilot, "escape")
         await s.press(pilot, "2")
-        assert s.hint() == "1 gantt 2 split 3 all pgdn · " + SHORT + HELP
+        assert s.hint() == expected_hint("split", 80) == _G4["hints"]["split"]["80"]["plain"]
         await s.press(pilot, "space")
-        assert s.hint() == "1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ x esc · u 1 hidden" + HELP
+        assert s.hint() == expected_hint("split", 80, 1)
     s = _Presenting(tmp_path, monkeypatch, (118, 31))
     async with s.app.run_test(size=s.size) as pilot:
         await s.open(pilot)
-        assert s.hint() == "1 gantt  2 split  3 all  " + LONG + HELP
+        assert s.hint() == expected_hint("gantt", 118) == _G4["hints"]["gantt"]["118"]["plain"]
 
 
 # --------------------------------------------------------------------------- #

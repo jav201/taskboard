@@ -23,9 +23,10 @@ from pathlib import Path
 from .models import days_in_phase, parse_iso
 from .people import mention_ids, split_mentions
 from .report import _due_word, _e
-from .views import HEX, highlight_segments, lane_facts, sitting, valid_url
+from .views import HEX, _entry_flat, highlight_segments, lane_facts, sitting, valid_url
 
 esc = _e
+flat = _entry_flat      # the renderers' one-line rule for a board string (LLR-5738.3)
 
 SHAPE_VERSION = 1
 
