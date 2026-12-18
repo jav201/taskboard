@@ -1,5 +1,18 @@
 # Interfaces — batch 2026-12-18-batch-01 (pinned by the conductor at E0)
 
+> **Amended at E1:** `00-e1-rulings.md` §Interfaces overrides the shapes below. It covers:
+> - `ribbon.py` instead of `strip.py` for the counter;
+> - `Target` with a project id;
+> - `live_groups`/`panel_lines`;
+> - `Step.task_lines`;
+> - `PlanText.deadline_line`;
+> - `finished_stages` taking triples;
+> - `busy_solo(board, project_id, today)`;
+> - `Row.behind`;
+> - `plan_records(schedule, project_id, phase) -> (list[dict], list[Task])`;
+> - the Plan screen yielding `Ribbon` + `StatusLine`;
+> - the app.py function owners.
+
 E1/E2 may refine the names. A change to a shape below is a proposal to the conductor, never made
 by one group alone.
 

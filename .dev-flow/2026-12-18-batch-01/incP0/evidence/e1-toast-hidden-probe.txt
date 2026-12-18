@@ -1,0 +1,5 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I e1_toast_hidden_probe.py
+notifications=True: store=['hello [b]world'] mounted=1 render=['T\nhello world'] visible=[False] painted=False
+notifications=False: store=['hello [b]world'] mounted=0 render=[] visible=[] painted=False
+toast region=Region(x=0, y=0, width=0, height=0) rack region=Region(x=0, y=0, width=0, height=0)
+click at (2, 1) on the hidden toast's cells: widget there='body' click reached=['_default'] toast still listed=1

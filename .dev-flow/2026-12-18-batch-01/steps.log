@@ -1,1 +1,5 @@
 E0 open | conductor (Opus) | commission + interfaces from the 2026-12-18 round verdict; increments P0 → P1 → P2 approved by the owner; base fix/ci-b567 (PR #11)
+E1+E2 P0 | Claude subagent (Opus) | 79 requirements (13 HLR, 66 LLR), 74 TC ids; graphs lint not read=0; no split
+E1+E2 P1 | Claude subagent (Opus) | 76 requirements (10 HLR, 66 LLR), 66 TC ids; graphs lint not read=0; no split
+E1+E2 P2 | Claude subagent (Opus) | 80 requirements (13 HLR, 67 LLR), 67 TC ids; graphs lint not read=0; no split; engine examples are stand-ins until plan.py exists
+E1 rulings | conductor (Opus) + owner | R-OWN-8-1..3 (Fase 2 ~ escape; deadline → due only if none; quit asks while a draft waits), R-E1-B8-1..3, interfaces reconciled

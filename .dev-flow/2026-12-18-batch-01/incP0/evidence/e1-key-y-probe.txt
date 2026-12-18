@@ -1,0 +1,9 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I e1_key_y_probe.py
+textual 8.2.8
+linux kitty flags asked: 25
+plain y (win32 uChar / xterm)                 -> [('y', 'y')]
+kitty CSI 121 u                               -> [('y', 'y')]
+kitty CSI 121;;121 u (report all + text)      -> [('y', 'y')]
+kitty CSI 121;1;121 u (no modifier)           -> [('y', 'y')]
+kitty shift+y CSI 121;2;89 u                  -> [('Y', 'Y')]
+plain Y                                       -> [('Y', 'Y')]
