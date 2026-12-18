@@ -486,7 +486,7 @@ async def test_project_modal_keeps_its_box(tmp_path):
     app = _app(tmp_path)
     async with app.run_test(size=(120, 36)) as pilot:
         await pilot.pause()
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         box = app.screen.query_one("#modal-box")
         assert box.outer_size.width == 62, f"ProjectModal box is {box.outer_size.width} wide"

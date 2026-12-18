@@ -143,7 +143,7 @@ async def _open_task_edit(pilot, app, task_id: str) -> None:
 
 async def _open_project(pilot, app) -> None:
     await _boot(pilot)
-    await pilot.press("p")
+    await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
     await pilot.pause()
     assert type(app.screen).__name__ == "ProjectModal", "`p` did not open the project dialog"
 

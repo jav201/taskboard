@@ -534,7 +534,7 @@ async def test_TC_5631_the_project_team_select_lists_board_then_the_five_names(f
     app = _app(tmp_path, [], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         assert [str(p) for p, _ in sel._options] == PROJECT_OPTIONS
@@ -546,13 +546,13 @@ async def test_TC_5632_the_project_hint_names_the_boards_on_countries(frozen, tm
     app = _app(tmp_path, [], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         assert PROJECT_HINT in _screen_text(app.screen)
     app2 = _app(tmp_path / "b", [], [], calendar={"countries": []})
     async with app2.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         assert PROJECT_HINT_NONE in _screen_text(app2.screen)
 
@@ -563,7 +563,7 @@ async def test_TC_5633_saving_a_country_stores_the_code(frozen, tmp_path):
     app = _app(tmp_path, [], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         sel.value = _option_value(sel, "Germany")

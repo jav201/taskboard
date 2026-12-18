@@ -172,7 +172,7 @@ async def test_add_project(tmp_path):
     app = make_app(tmp_path)
     async with app.run_test() as pilot:
         before = len(app.board.projects)
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         app.screen.query_one("#f-name", Input).value = "NEWPROJ"
         await save_open_modal(app, pilot)
@@ -309,7 +309,7 @@ async def test_manage_projects_escapes_markup_name(tmp_path):
     plain text is the name as typed, with no escaping backslash."""
     app = make_app(tmp_path)
     async with app.run_test(size=(120, 40)) as pilot:
-        await pilot.press("p")                              # add a markup-named project
+        await pilot.press("Q")                              # add a markup-named project (R-E4-B8-4: `Q`)
         await pilot.pause()
         app.screen.query_one("#f-name", Input).value = "[red]boom[/red]"
         await save_open_modal(app, pilot)

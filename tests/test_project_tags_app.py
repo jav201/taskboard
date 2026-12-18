@@ -154,7 +154,7 @@ def _assert_frames_match_tagged_board(path: Path, tmp_path: Path):
 
 
 async def _open_new(pilot, app):
-    await pilot.press("p")
+    await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
     await _settle(pilot)
     assert type(app.screen).__name__ == "ProjectModal", "`p` did not open the form"
     return app.screen

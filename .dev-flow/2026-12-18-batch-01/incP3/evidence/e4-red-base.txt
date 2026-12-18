@@ -1,0 +1,284 @@
+# incP3 E4 tester — RED on the base tree (worktree e4/p3-test, HEAD ecfb236 = batch 8 + main + P0/P1 E4; no P2/P3 product code)
+$ HOME=$(mktemp -d) .venv/bin/python -c 'import taskboard; print(taskboard.__file__)'
+/home/javierg/github/taskboard-wt/p3-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) .venv/bin/python -m pytest -p no:cacheprovider -q -rf --tb=line tests/test_plan_keep_app.py tests/test_plan_keep_units.py tests/test_plan_quit_app.py
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 96%]
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: Screen
+    assert False
+     +  where False = isinstance(Screen(id='_default'), <class 'taskboard.modals.ProjectModal'>)
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:604: AssertionError: Screen
+E   AssertionError: ['Screen', 'ProjectModal']
+    assert not True
+     +  where True = any(<generator object test_tc_6860_q_opens_the_new_project_form.<locals>.<genexpr> at 0x7fe8bfbda110>)
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:612: AssertionError: ['Screen', 'ProjectModal']
+E   AssertionError: (69, ['Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks', '        R Present  A All boards  N Added list  n Capture', '        @ People directory  % Milestone classes  I Templates', '        S Standup  y Notices'])
+    assert ['Global  o U...p  y Notices'] == ['Global  o U...p  y Notices']
+      
+      At index 0 diff: 'Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks' != 'Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:637: AssertionError: (69, ['Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks', '        R Present  A All boards  N Added list  n Capture', '        @ People directory  % Milestone classes  I Templates', '        S Standup  y Notices'])
+E   AssertionError: (97, ['Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks  R Present  A All boards', '        N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup', '        y Notices'])
+    assert ['Global  o U...   y Notices'] == ['Global  o U...p  y Notices']
+      
+      At index 0 diff: 'Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks  R Present  A All boards' != 'Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:637: AssertionError: (97, ['Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks  R Present  A All boards', '        N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup', '        y Notices'])
+E   AssertionError: (103, ['Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks  R Present  A All boards', '        N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup', '        y Notices'])
+    assert ['Global  o U...   y Notices'] == ['Global  o U...   y Notices']
+      
+      At index 0 diff: 'Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks  R Present  A All boards' != 'Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:637: AssertionError: (103, ['Global  o URL  i Images  p New proj  P Projects  f Phases  c Clocks  R Present  A All boards', '        N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup', '        y Notices'])
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = <function warned at 0x7fe8bf405590>([], 'New project works on one board — esc leaves the lens first.', 0, title='# acme')
+     +      where <function warned at 0x7fe8bf405590> = fx.warned
+     +      and   'New project works on one board — esc leaves the lens first.' = ex('copy', 'refuse_lens_new')
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:653: AssertionError: []
+E   AssertionError: No projects yet — press esc, then p to add one.
+    assert (True and 'No projects ...p to add one.' == 'No projects ...Q to add one.'
+     +  where True = Option('No projects yet — press esc, then p to add one.', disabled=True).disabled
+      
+      - No projects yet — press esc, then Q to add one.
+      ?                                   ^
+      + No projects yet — press esc, then p to add one.
+      ?                                   ^)
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:672: AssertionError: No projects yet — press esc, then p to add one.
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: TaskboardApp.keep_plan does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.keep_plan does not exist
+E   AssertionError: assert [] == [('Q', 'Q', '... False, None)]
+      
+      Right contains one more item: ('Q', 'Q', 'add_project', 'New proj', False, None)
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_app.py:852: AssertionError: assert [] == [('Q', 'Q', '... False, None)]
+E   AssertionError: assert [] == [{'keys': 'Q'...w proj', ...}]
+      
+      Right contains one more item: {'keys': 'Q', 'show': 'Q', 'action': 'add_project', 'label': 'New proj', ...}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_units.py:32: AssertionError: assert [] == [{'keys': 'Q'...w proj', ...}]
+E   AssertionError: assert ['o URL', 'i ... Clocks', ...] == ['o URL', 'i ... Phases', ...]
+      
+      At index 2 diff: 'p New proj' != 'p Plan'
+      Right contains one more item: 'y Notices'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_units.py:55: AssertionError: assert ['o URL', 'i ... Clocks', ...] == ['o URL', 'i ... Phases', ...]
+E   AssertionError: assert [] == [{'keys': 'Q'...w proj', ...}]
+      
+      Right contains one more item: {'keys': 'Q', 'show': 'Q', 'action': 'add_project', 'label': 'New proj', ...}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_units.py:32: AssertionError: assert [] == [{'keys': 'Q'...w proj', ...}]
+E   AssertionError: | `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
+    assert 0 == 1
+     +  where 0 = <built-in method count of str object at 0x55fbc3d36710>("| `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn bes...e date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |")
+     +    where <built-in method count of str object at 0x55fbc3d36710> = '\n## Keys\n\nThe key bar at the bottom shows the keys that work in the current view; `;` switches it\nbetween the sho...m the\nclipboard and `Ctrl+C` copies the selection out to it — the same two clipboard keys work in\nthe capture pad.\n'.count
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_units.py:87: AssertionError: | `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
+E   AssertionError: | `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:637: AssertionError: | `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
+E   AssertionError: assert [] == [{'keys': 'Q'...w proj', ...}]
+      
+      Right contains one more item: {'keys': 'Q', 'show': 'Q', 'action': 'add_project', 'label': 'New proj', ...}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_units.py:32: AssertionError: assert [] == [{'keys': 'Q'...w proj', ...}]
+E   AssertionError: assert ['taskboard/m...iews.py:7503'] == []
+      
+      Left contains 3 more items, first extra item: 'taskboard/modals.py:2034'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p3-test/tests/test_plan_keep_units.py:107: AssertionError: assert ['taskboard/m...iews.py:7503'] == []
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: taskboard.modals.quit_question does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:84: AssertionError: taskboard.modals.quit_question does not exist
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   AssertionError: TaskboardApp.waiting_drafts does not exist
+/home/javierg/github/taskboard-wt/p3-test/tests/plan_keep_fixture.py:96: AssertionError: TaskboardApp.waiting_drafts does not exist
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+=========================== short test summary info ============================
+FAILED tests/test_plan_keep_app.py::test_tc_6847_keep_adds_the_records[stages]
+FAILED tests/test_plan_keep_app.py::test_tc_6847_keep_adds_the_records[tasks]
+FAILED tests/test_plan_keep_app.py::test_tc_6847_keep_adds_the_records[originals-unchanged]
+FAILED tests/test_plan_keep_app.py::test_tc_6848_one_stamp - AssertionError: ...
+FAILED tests/test_plan_keep_app.py::test_tc_6849_one_atomic_write[one-save-atomic-no-history]
+FAILED tests/test_plan_keep_app.py::test_tc_6849_one_atomic_write[other-boards-untouched]
+FAILED tests/test_plan_keep_app.py::test_tc_6850_the_outcome_line[deadline-due-set]
+FAILED tests/test_plan_keep_app.py::test_tc_6850_the_outcome_line[default-no-deadline]
+FAILED tests/test_plan_keep_app.py::test_tc_6850_the_outcome_line[due-kept]
+FAILED tests/test_plan_keep_app.py::test_tc_6850_the_outcome_line[due-unreadable-kept]
+FAILED tests/test_plan_keep_app.py::test_tc_6851_the_gantt_focused[state] - A...
+FAILED tests/test_plan_keep_app.py::test_tc_6851_the_gantt_focused[head] - As...
+FAILED tests/test_plan_keep_app.py::test_tc_6852_the_last_save_wins - Asserti...
+FAILED tests/test_plan_keep_app.py::test_tc_6900_the_deadline_becomes_the_due_date[none]
+FAILED tests/test_plan_keep_app.py::test_tc_6900_the_deadline_becomes_the_due_date[blank]
+FAILED tests/test_plan_keep_app.py::test_tc_6900_the_deadline_becomes_the_due_date[has-one]
+FAILED tests/test_plan_keep_app.py::test_tc_6900_the_deadline_becomes_the_due_date[unreadable]
+FAILED tests/test_plan_keep_app.py::test_tc_6900_the_deadline_becomes_the_due_date[no-deadline]
+FAILED tests/test_plan_keep_app.py::test_tc_6853_problems_refuse[one] - Asser...
+FAILED tests/test_plan_keep_app.py::test_tc_6853_problems_refuse[three] - Ass...
+FAILED tests/test_plan_keep_app.py::test_tc_6855_a_33rd_stage_is_a_problem[33]
+FAILED tests/test_plan_keep_app.py::test_tc_6855_a_33rd_stage_is_a_problem[32-kept]
+FAILED tests/test_plan_keep_app.py::test_tc_6854_no_stage_refuses[empty] - As...
+FAILED tests/test_plan_keep_app.py::test_tc_6854_no_stage_refuses[by-only] - ...
+FAILED tests/test_plan_keep_app.py::test_tc_6856_a_failed_write_rolls_back - ...
+FAILED tests/test_plan_keep_app.py::test_tc_6901_the_project_changed_behind_the_plan[deleted]
+FAILED tests/test_plan_keep_app.py::test_tc_6901_the_project_changed_behind_the_plan[archived]
+FAILED tests/test_plan_keep_app.py::test_tc_6901_the_project_changed_behind_the_plan[staged-by-team-sync]
+FAILED tests/test_plan_keep_app.py::test_tc_6857_one_entry_per_keep - Asserti...
+FAILED tests/test_plan_keep_app.py::test_tc_6858_undo_removes_exactly_what_keep_added[plain]
+FAILED tests/test_plan_keep_app.py::test_tc_6858_undo_removes_exactly_what_keep_added[form-edit]
+FAILED tests/test_plan_keep_app.py::test_tc_6858_undo_removes_exactly_what_keep_added[form-due-survives]
+FAILED tests/test_plan_keep_app.py::test_tc_6858_undo_removes_exactly_what_keep_added[in-a-lens]
+FAILED tests/test_plan_keep_app.py::test_tc_6859_a_missing_project_skips - As...
+FAILED tests/test_plan_keep_app.py::test_tc_6866_the_undo_outcome[plain] - As...
+FAILED tests/test_plan_keep_app.py::test_tc_6866_the_undo_outcome[stage-deleted-by-form]
+FAILED tests/test_plan_keep_app.py::test_tc_6902_a_stale_plan_entry_skips - A...
+FAILED tests/test_plan_keep_app.py::test_tc_6910_the_kept_text_stays_the_draft[kept]
+FAILED tests/test_plan_keep_app.py::test_tc_6910_the_kept_text_stays_the_draft[after-undo-p-reopens]
+FAILED tests/test_plan_keep_app.py::test_tc_6860_q_opens_the_new_project_form[Q-opens]
+FAILED tests/test_plan_keep_app.py::test_tc_6860_q_opens_the_new_project_form[p-never]
+FAILED tests/test_plan_keep_app.py::test_tc_6861_the_help_pinned_line_is_visible[80x24]
+FAILED tests/test_plan_keep_app.py::test_tc_6861_the_help_pinned_line_is_visible[110x24]
+FAILED tests/test_plan_keep_app.py::test_tc_6861_the_help_pinned_line_is_visible[118x30]
+FAILED tests/test_plan_keep_app.py::test_tc_6863_q_in_a_lens_refuses - Assert...
+FAILED tests/test_plan_keep_app.py::test_tc_6903_the_empty_project_list_names_q
+FAILED tests/test_plan_keep_app.py::test_at_5848_keep - AssertionError: Taskb...
+FAILED tests/test_plan_keep_app.py::test_at_5849_refusals - AssertionError: T...
+FAILED tests/test_plan_keep_app.py::test_at_5850_one_undo - AssertionError: T...
+FAILED tests/test_plan_keep_app.py::test_at_5851_q_is_new_project - Assertion...
+FAILED tests/test_plan_keep_units.py::test_tc_6861_the_seat_q_row_and_the_help[seat]
+FAILED tests/test_plan_keep_units.py::test_tc_6861_the_seat_q_row_and_the_help[help-76]
+FAILED tests/test_plan_keep_units.py::test_tc_6861_the_seat_q_row_and_the_help[q-delivery]
+FAILED tests/test_plan_keep_units.py::test_tc_6862_the_readme_rows[keys-table]
+FAILED tests/test_plan_keep_units.py::test_tc_6862_the_readme_rows[no-p-for-new-project]
+FAILED tests/test_plan_keep_units.py::test_tc_6862_the_readme_rows[shipped-guards-unchanged]
+FAILED tests/test_plan_keep_units.py::test_tc_6903_no_product_string_names_p_for_a_new_project
+FAILED tests/test_plan_keep_units.py::test_tc_6904_which_drafts_wait[cases]
+FAILED tests/test_plan_keep_units.py::test_tc_6906_the_question_names_the_drafts[text]
+FAILED tests/test_plan_quit_app.py::test_tc_6904_which_drafts_wait[typed-kept-edited-undone-cleared]
+FAILED tests/test_plan_quit_app.py::test_tc_6904_which_drafts_wait[the-open-plan-counts]
+FAILED tests/test_plan_quit_app.py::test_tc_6905_q_asks[q-from-the-kanban] - ...
+FAILED tests/test_plan_quit_app.py::test_tc_6905_q_asks[ctrl-q-from-the-plan]
+FAILED tests/test_plan_quit_app.py::test_tc_6906_the_question_names_the_drafts[hostile-name]
+FAILED tests/test_plan_quit_app.py::test_tc_6906_the_question_names_the_drafts[other-board]
+FAILED tests/test_plan_quit_app.py::test_tc_6907_the_answer[y-quits] - Module...
+FAILED tests/test_plan_quit_app.py::test_tc_6907_the_answer[n-back-to-the-plan]
+FAILED tests/test_plan_quit_app.py::test_tc_6907_the_answer[esc-back-to-the-plan]
+FAILED tests/test_plan_quit_app.py::test_tc_6908_no_second_question - ModuleN...
+FAILED tests/test_plan_quit_app.py::test_tc_6909_no_waiting_draft_quits_as_today[none]
+FAILED tests/test_plan_quit_app.py::test_tc_6909_no_waiting_draft_quits_as_today[kept]
+FAILED tests/test_plan_quit_app.py::test_tc_6909_no_waiting_draft_quits_as_today[capture-guard-first]
+FAILED tests/test_plan_quit_app.py::test_tc_6911_the_undo_makes_the_text_wait[entry]
+FAILED tests/test_plan_quit_app.py::test_tc_6911_the_undo_makes_the_text_wait[q-asks]
+FAILED tests/test_plan_quit_app.py::test_at_5860_quit_asks_while_a_draft_waits
+75 failed in 5.48s

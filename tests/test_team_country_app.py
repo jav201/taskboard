@@ -167,7 +167,7 @@ async def test_AT_5422_the_project_dialog_sets_and_clears_the_country(frozen, tm
     app = _app(tmp_path, [], [])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await pilot.pause()
-        await pilot.press("p")
+        await pilot.press("Q")  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
         await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         assert [str(p) for p, _ in sel._options] == PROJECT_OPTIONS

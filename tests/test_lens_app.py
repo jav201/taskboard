@@ -32,7 +32,11 @@ DEV_ROW_PROBES = ["* every board"] + [
     f"# {r['tag']}" for r in EXAMPLES["picker"]["rows_open_dev"]
     if r["tag"] is not None
 ]
-BOARD_WIDE = EXAMPLES["board_wide"]
+# R-E4-B8-4 (batch 2026-12-18-batch-01): New project moved to `Q` (R-E3-B8-1, LLR-5624.5
+# amended), so its board-wide row is pressed as `Q`; its message keeps the key `p` it is
+# filed under in incT3's examples. `p` (the Plan) refuses with P2's own message (TC-6804).
+BOARD_WIDE = [dict(e, show="Q") if e["action"] == "add_project" else e
+              for e in EXAMPLES["board_wide"]]
 ROW_EDIT_KEYS = EXAMPLES["row_edit_keys"]
 
 

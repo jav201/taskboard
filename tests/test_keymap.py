@@ -63,8 +63,10 @@ def test_the_lanes_bar_shows_every_universal_key():
             assert k.show in shown, f"{k.show} ({k.label}) is live but not shown"
 
 
+# R-E4-B8-4 (batch 2026-12-18-batch-01): `plan` (`p`, the Plan) is a global, palette-only
+# command too; New project stays `add_project`, now on `Q` (R-E3-B8-1, LLR-5851.2)
 GLOBAL_ACTIONS = {"open_url", "open_images", "add_project", "manage_projects",
-                  "manage_phases", "clocks", "present", "standup"}
+                  "manage_phases", "clocks", "present", "standup", "plan"}
 
 
 def test_global_commands_are_palette_only_not_in_the_bar():
