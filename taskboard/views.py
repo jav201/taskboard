@@ -8492,9 +8492,33 @@ def present_entry_row(project, entry, today: date, width: int, *,
     return _pad(body, width)
 
 
-def _entries_in_order(project) -> list:
-    """The project's entries by `at` ascending, stored order on equal dates."""
-    return sorted(project_entries(project), key=lambda e: e.at)
+def _present_hidden_task_ids(board: Board, project) -> frozenset[str]:
+    """The ids, as `project`'s entries store them, of the tasks of its board the
+    presentation hides — `show_in_present` off, or a hidden class's milestone
+    (`present_tasks_m`'s two rules). An entry naming one by `task_id` (the
+    `task` entry that created it) leaves the LOG block and the `x` deck with it
+    (HLR-4502 / LLR-4502.1 as amended by incG4: no entry of a hidden task). In a
+    lens a task counts on its project's origin board only, by its original id."""
+    classes = _hidden_class_ids(board)
+    home = origin(board, project)
+    home_id = home.board_id if home is not None else None
+    out = set()
+    for t in board.tasks:
+        if t.show_in_present and not (t.milestone and t.mark and t.mark in classes):
+            continue
+        o = origin(board, t)
+        if (o.board_id if o is not None else None) == home_id:
+            out.add(o.original_id if o is not None else t.id)
+    return frozenset(out)
+
+
+def _entries_in_order(board: Board, project) -> list:
+    """The project's entries by `at` ascending, stored order on equal dates —
+    less every entry naming a task the presentation hides (`board` the
+    presented board itself, never the `x` proxy, which drops those tasks)."""
+    hidden = _present_hidden_task_ids(board, project)
+    return sorted((e for e in project_entries(project) if e.task_id not in hidden),
+                  key=lambda e: e.at)
 
 
 def present_entries_block(board: Board, project_ids, today: date, width: int, *,
@@ -8512,7 +8536,7 @@ def present_entries_block(board: Board, project_ids, today: date, width: int, *,
         if p is None:
             continue
         ctx = _entry_ctx(p, today)
-        rows += [(p, e, ctx) for e in _entries_in_order(p)]
+        rows += [(p, e, ctx) for e in _entries_in_order(board, p)]
     if not rows:
         return []
     cap = PRESENT_ENTRY_MAX
@@ -8535,7 +8559,9 @@ def present_entries_block(board: Board, project_ids, today: date, width: int, *,
 def present_entries_data(board: Board, project_ids, today: date) -> dict[str, list[str]]:
     """The `x` deck's entry rows per project id, in `project_ids` order:
     `<Mon D> · <glyph> <text> · <stage><tail>` plain (the deck escapes them),
-    every entry in date order, no cap, no project suffix (LLR-5737.1, .3)."""
+    every entry in date order, no cap, no project suffix (LLR-5737.1, .3) —
+    less a hidden task's entries, so `board` is the presented board itself,
+    not the `x` proxy (LLR-4502.1 as amended)."""
     out: dict[str, list[str]] = {}
     for pid in project_ids:
         p = board.project_by_id(pid)
@@ -8544,7 +8570,7 @@ def present_entries_data(board: Board, project_ids, today: date) -> dict[str, li
         ctx = _entry_ctx(p, today)
         out[pid] = [f"{_entry_md(e.at)} · {_entry_head(p, e, today, ctx, False)}"
                     f"{present_entry_tail(p, e, today, ctx=ctx)}"
-                    for e in _entries_in_order(p)]
+                    for e in _entries_in_order(board, p)]
     return out
 
 

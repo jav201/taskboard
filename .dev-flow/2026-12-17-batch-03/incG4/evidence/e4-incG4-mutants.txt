@@ -220,3 +220,79 @@ LLR-5739.3 a 0 roadblocks without follow-up toast shown: KILLED (exit 1) target 
     1 failed, 20 deselected in 0.64s
 
 counts: KILLED 42, SURVIVED 3 — total 45
+
+== ruled re-run (conductor ruling, Claude subagent)
+2026-12-17 · worktree taskboard-wt/b7-mutfix (branch e5-batch07-mutfix, HEAD 59a4174 + this round) · every line above this section is the first pass, untouched.
+driver: incG4/evidence/e5-ruled-rerun.py. It runs mutant_runner.py UNCHANGED with three overrides: REPO = this worktree, OUT = a scratch file (never this transcript), MUTANTS = the ruled subset. The runner has no per-mutant selector, and run whole it would overwrite this file.
+F-1 (LLR-5733.5): new node test_followup_notice.py::test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells (40 CJK glyphs: 70 chars, 110 cells; exact cut per width, a pad space at 57). Runner mutant unchanged.
+F-2 (LLR-5737.3): TC-6446 spies on the dict handed to report_deck.render: its `entries` keys are deck project keys only, Portal alone in view 1, Fixture P's shown projects in view 3. The mutant is RE-ANCHORED: F-4's fix makes action_export read rows through the presented board (`present_entries_data(self._board, ids, today)`), so the first-pass anchor line moved; the mutated lines are byte-identical to the first pass's mutant (ids from self._board.projects).
+F-3 (LLR-5738.3): new TC-6450 nodes with a CR/LF/TAB project, stage and board name (notice line, view 3 row suffix, x deck); product fix: report_deck.render flattens every project name with views._entry_flat. Runner mutant unchanged.
+$ S=$(mktemp -d /tmp/incG4-e5-XXXXXX); HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-03/incG4/evidence/e5-ruled-rerun.py "$S"   # exit 0
+mutant-run: 3 mutants from the planned E1 negative controls (incG4, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG4-e5-3vbV45/tree of /home/javierg/github/taskboard-wt/b7-mutfix (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG4-e5-3vbV45/tree/taskboard/__init__.py
+baseline tests/test_followup_notice.py: exit 0 target -k TC_6431 or TC_6450
+    ....                                                                     [100%]
+    4 passed, 21 deselected in 0.52s
+baseline tests/test_present_entries_deck.py: exit 0 target -k TC_6446 or TC_6450
+    ...                                                                      [100%]
+    3 passed, 8 deselected in 2.18s
+baseline tests/test_present_entries_views.py: exit 0 target -k TC_6450
+    ..                                                                       [100%]
+    2 passed, 36 deselected in 0.26s
+
+LLR-5733.5 notice lines cut with Python len(): KILLED (exit 1) target -k TC_6431 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells
+    1 failed, 1 passed, 23 deselected in 0.28s
+
+LLR-5737.3 the source board's projects iterated instead of the deck's (re-anchored on the E5 fix): KILLED (exit 1) target -k TC_6446 in tests/test_present_entries_deck.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope
+    1 failed, 10 deselected in 0.71s
+
+LLR-5738.3 rows composed before stripping/flattening: KILLED (exit 1) target -k TC_6450 in tests/test_followup_notice.py tests/test_present_entries_views.py tests/test_present_entries_deck.py [mutated: taskboard/views.py]
+    FAILED tests/test_followup_notice.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened
+    FAILED tests/test_present_entries_views.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_name_flat_in_the_view_3_suffix
+    FAILED tests/test_present_entries_deck.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_name_reaches_the_deck_flat
+    3 failed, 3 passed, 68 deselected in 0.91s
+
+counts: KILLED 3 — total 3
+cause check (--tb=line, same scratch tree, each mutant applied alone):
+  LLR-5733.5 -> test_followup_notice.py:221 AssertionError: at 196 the 110-cell CJK line is left uncut
+  LLR-5737.3 -> test_present_entries_deck.py:163 AssertionError: entries keys {main:p-app, main:p-portal} not within the deck keys [main:p-portal]
+  LLR-5738.3 -> test_followup_notice.py:258 AssertionError: the notice splits into 'Portal\tAcme' / 'Dos' / 'Calidad\r' lines (repr); test_present_entries_views.py:484 and the deck node fail too
+incG4 after the ruled re-run: KILLED 45 of 45 (first pass 42 + these 3), SURVIVED 0.
+
+== ruled re-run (conductor ruling, Claude subagent) — again on the final code
+The run above predates one product correction: test_report_deck.py::test_TC_3104 (the deck imports nothing of the package but report_html) went RED on `from .views import _entry_flat` in report_deck.py. The deck now takes it as `flat` through report_html (`flat = _entry_flat`, beside `esc = _e`). Same driver, same subset, re-run on that final code:
+$ S=$(mktemp -d /tmp/incG4-e5b-XXXXXX); HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-03/incG4/evidence/e5-ruled-rerun.py "$S"   # exit 0
+mutant-run: 3 mutants from the planned E1 negative controls (incG4, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG4-e5b-Xo0yMZ/tree of /home/javierg/github/taskboard-wt/b7-mutfix (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG4-e5b-Xo0yMZ/tree/taskboard/__init__.py
+baseline tests/test_followup_notice.py: exit 0 target -k TC_6431 or TC_6450
+    ....                                                                     [100%]
+    4 passed, 21 deselected in 0.50s
+baseline tests/test_present_entries_deck.py: exit 0 target -k TC_6446 or TC_6450
+    ...                                                                      [100%]
+    3 passed, 8 deselected in 2.18s
+baseline tests/test_present_entries_views.py: exit 0 target -k TC_6450
+    ..                                                                       [100%]
+    2 passed, 36 deselected in 0.26s
+
+LLR-5733.5 notice lines cut with Python len(): KILLED (exit 1) target -k TC_6431 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells
+    1 failed, 1 passed, 23 deselected in 0.28s
+
+LLR-5737.3 the source board's projects iterated instead of the deck's (re-anchored on the E5 fix): KILLED (exit 1) target -k TC_6446 in tests/test_present_entries_deck.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope
+    1 failed, 10 deselected in 0.71s
+
+LLR-5738.3 rows composed before stripping/flattening: KILLED (exit 1) target -k TC_6450 in tests/test_followup_notice.py tests/test_present_entries_views.py tests/test_present_entries_deck.py [mutated: taskboard/views.py]
+    FAILED tests/test_followup_notice.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened
+    FAILED tests/test_present_entries_views.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_name_flat_in_the_view_3_suffix
+    FAILED tests/test_present_entries_deck.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_name_reaches_the_deck_flat
+    3 failed, 3 passed, 68 deselected in 0.92s
+
+counts: KILLED 3 — total 3
+incG4 after the ruled re-run, final code: KILLED 45 of 45 (first pass 42 + these 3), SURVIVED 0.

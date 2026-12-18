@@ -200,6 +200,28 @@ def test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width(tmp_path):
             assert any(line.endswith("…") for line in lines), w
 
 
+def test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells(tmp_path):
+    """TC-6431 (LLR-5733.5, E5 mutant ruling F-1): every example line above is one cell per
+    character, where `len()` and display cells agree. A roadblock text of 40 CJK glyphs (2
+    cells each) makes a 70-character line 110 cells wide: at every width it is cut to the
+    content width in CELLS, `…` its last cell, never inside a glyph — at 57 one wide glyph
+    no longer fits the 55 cells left, so a space fills that cell (4/4). A `len()` cut
+    leaves it 2x too wide."""
+    from taskboard import views
+    wide = "接口" * 20
+    full = f"«{wide}» · @maria · 2d · {PORTAL.name}"
+    assert len(full) == 70 and views.vis(full) == 110
+    lanes = [("Desarrollo", "sky", roadblock_board(tmp_path / "w.json", [full]), "")]
+    for w in WIDTHS:
+        cw = EX["toast"]["content_width"][str(w)]
+        k = (cw - 2) // 2                   # the glyphs after `«` within cw - 1 cells
+        want = "«" + wide[:k] + " " * (cw - 2 - 2 * k) + "…"
+        _t, message, _n = notice_lines(lanes, w)
+        line = message.split("\n")[0]
+        assert line == want, (w, line)
+        assert views.vis(line) == cw, (w, line)
+
+
 def test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line(tmp_path):
     """TC-6450 (LLR-5738.3): a silent roadblock whose text is `control.text` gives one
     notice line holding `«<control.flattened>»`, with no control byte and no second line."""
@@ -213,6 +235,29 @@ def test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line(tmp_pa
     lines = message.split("\n")
     assert count == 1 and len(lines) == 2, lines
     assert lines[0].startswith(f"«{EX['control']['flattened']}» · @maria · 2d")
+    assert not any(ord(ch) < 0x20 or 0x7f <= ord(ch) < 0xa0 for ch in message.replace("\n", ""))
+
+
+def test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened(tmp_path):
+    """TC-6450 (LLR-5738.3, E5 mutant ruling F-3): the controls above sit in an entry's
+    text, which the entries reader already flattens; the project and board names reach the
+    notice only through the notice's own flatten. A silent roadblock in a project named
+    `Portal\\tAcme\\r\\nDos` and an unreadable board named `Calidad\\r\\n\\tInterna` give
+    exactly three lines — the row ending `· Portal Acme Dos`, `Calidad Interna: file
+    unreadable` and the footer — with no control byte left (3/3)."""
+    rec = project_rec(PORTAL)
+    rec["name"] = "Portal\tAcme\r\nDos"
+    for e in rec["entries"]:
+        if e["id"] == "e4":
+            e["text"] = "API"                   # a short row: the name is never cut off
+    write_board(tmp_path / "n.json", [rec])
+    lanes = [("Desarrollo", "sky", load(tmp_path / "n.json"), ""),
+             ("Calidad\r\n\tInterna", "orange", None, "file unreadable")]
+    _t, message, count = notice_lines(lanes, 196)
+    lines = message.split("\n")
+    assert count == 1 and len(lines) == 3, lines
+    assert lines[0].endswith(" · Portal Acme Dos"), lines
+    assert lines[1] == "Calidad Interna: file unreadable", lines
     assert not any(ord(ch) < 0x20 or 0x7f <= ord(ch) < 0xa0 for ch in message.replace("\n", ""))
 
 

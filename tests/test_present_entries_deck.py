@@ -156,18 +156,41 @@ async def test_TC_6445_AT_5737_LLR_5737_2_x_with_entries_hidden(tmp_path, frozen
             assert EX["entries"]["no_follow_up"] in page
 
 
-async def test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope(tmp_path, frozen):
+def _attached(d: dict) -> set[str]:
+    """The project ids the deck dict's `entries` attaches rows to — each key one of the
+    deck's own project keys (`<board key>:<project id>`)."""
+    keys = set(d.get("entries", {}))
+    assert keys <= {p["key"] for p in d["projects"]}, (keys, [p["key"] for p in d["projects"]])
+    return {k.rsplit(":", 1)[1] for k in keys}
+
+
+async def test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope(tmp_path, frozen,
+                                                                       monkeypatch):
     """TC-6446 / TC-6457 (LLR-5737.3): view 1 on Portal Acme leaves App móvil's entries
     out; view 3 on Fixture P lists Portal Acme's `deck.small_rows`, and with App móvil
     hidden neither its slide nor its entries; an archived project's entries are absent; the
-    board file and its history keep their bytes (3/3)."""
+    board file and its history keep their bytes (3/3). The dict `x` hands the renderer
+    attaches entries only under the deck's own project keys — Portal Acme alone in view 1;
+    Fixture P's shown projects in view 3, never the hidden or the archived one (E5 mutant
+    ruling F-2: the renderer looks rows up by its slides' keys, so the written bytes alone
+    cannot show a scope read off the source board)."""
     from followup_present_fixture import write_board
+    from taskboard import report_deck
+    handed = []
+    real_render = report_deck.render
+
+    def spy(d):
+        handed.append(d)
+        return real_render(d)
+
+    monkeypatch.setattr(report_deck, "render", spy)
     app = single_app(tmp_path / "v1" / "board.json", [project_rec(PORTAL), project_rec(APP)])
     async with app.run_test(size=(118, 30), notifications=True) as pilot:
         await open_present(pilot)
         await press(pilot, "x")
     page = _deck(tmp_path / "v1")
     assert not [t for t in _entry_texts(APP) if html.escape(t, quote=True) in page]
+    assert len(handed) == 1 and _attached(handed[0]) == {PORTAL.id}
     from followup_present_fixture import CAMPAIGN
     archived = dict(project_rec(CAMPAIGN), archived=True)       # it holds a task, too
     p2 = FX["SMALL_P2"]
@@ -191,6 +214,8 @@ async def test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope(tmp_path,
         assert (p2_in == []) is hidden, p2_in
         assert CAMPAIGN.id not in slides
         assert not [t for t in _entry_texts(CAMPAIGN) if html.escape(t, quote=True) in page]
+        shown = {SMALL_P1.id} | (set() if hidden else {p2.id})
+        assert _attached(handed[-1]) == shown, (folder, handed[-1].get("entries"))
 
 
 async def test_TC_6447_AT_5737_LLR_5737_4_empty_slides_and_the_write_error(tmp_path, frozen,
@@ -270,3 +295,39 @@ async def test_LLR_4502_1_x_holds_no_entry_of_a_hidden_task(tmp_path, frozen):
     items = [html.unescape(i) for i in re.findall(r'<li class="entry">(.*?)</li>', slide)]
     assert not [i for i in items for e in hidden if e.text in i], items
     assert len(items) == len(PORTAL.entries) - len(hidden), items
+
+
+async def test_TC_6450_LLR_5738_3_a_CR_LF_TAB_name_reaches_the_deck_flat(tmp_path, frozen):
+    """TC-6450 (LLR-5738.3, E5 mutant ruling F-3): the control rows above carry the
+    control in an entry's TEXT, which the entries reader already flattens. Here the PROJECT
+    is named `Portal\\tAcme\\r\\nDos` and stage s3 `Integra\\r\\nción\\tfinal`: `x` with entries
+    shown writes the project name flat — `Portal Acme Dos` on the cover's scope line, the
+    overview and the slide head, no tab, CR or newline left in it — and every entry row
+    on one line with the stage `Integra ción final` (3/3)."""
+    import json
+    from taskboard.app import TaskboardApp
+    path = dev_board(tmp_path / "f" / "board.json")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for p in data["projects"]:
+        if p["id"] == PORTAL.id:
+            p["name"] = "Portal\tAcme\r\nDos"
+            for s in p["stages"]:
+                if s["id"] == "s3":
+                    s["name"] = "Integra\r\nción\tfinal"
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await open_present(pilot)
+        await press(pilot, "x")
+    page = _deck(tmp_path / "f")
+    flat = "Portal Acme Dos"
+    assert f'<span class="pname">{flat}</span>' in page
+    assert f"<p class=\"scope\">Project {flat} on " in page
+    assert page.count(f">{flat}</text>") >= 1                 # the overview's row label
+    assert not re.search(r"Portal\s*Acme[\t\r\n]|Portal[\t\r\n]|Acme[\t\r\n]+Dos", page)
+    items = [html.unescape(i)
+             for i in re.findall(r'<li class="entry">(.*?)</li>', _slides(page)[PORTAL.id], re.S)]
+    assert len(items) == len(PORTAL.entries), items
+    assert not [i for i in items if any(ch in i for ch in "\t\r\n")], items
+    assert any(i.endswith(" · Integra ción final") or " · Integra ción final · " in i
+               for i in items), items

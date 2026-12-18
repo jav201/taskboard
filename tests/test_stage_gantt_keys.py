@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 
 import pytest
 
@@ -230,11 +231,23 @@ async def test_TC_6485_LLR_5727_8_esc_clears_search_then_focus_then_the_lens(tmp
         assert getattr(app, "stage_sel", "<absent>") is None
 
 
-async def test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection(tmp_path):
+async def test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection(tmp_path, monkeypatch):
     """TC-6486 (LLR-5727.9): with each `selection.e_targets` selected, `E` leaves
-    `stage_sel` equal to the target — on the open board it opens the entry strip on it;
-    with nothing selected `stage_sel` stays `None`. In a lens incG2 refuses `E` (R-E3-7):
-    no strip opens and the selection is unchanged (LLR-5727.9 as amended, R-E4-3 F2)."""
+    `stage_sel` equal to the target — on the open board it opens the entry strip ON it:
+    the selection the strip receives (`strip.echo_entry`'s selection at the press, and the
+    app's `_entry_selection()` it is read from) is that same `stage_sel`, never the
+    selected task or the focused project (E5 mutant ruling F-2); with nothing selected
+    `stage_sel` stays `None`. In a lens incG2 refuses `E` (R-E3-7): no strip opens and the
+    selection is unchanged (LLR-5727.9 as amended, R-E4-3 F2)."""
+    strip_mod = importlib.import_module("taskboard.strip")
+    received = []
+    real_echo = strip_mod.echo_entry
+
+    def spy(board, selection, *rest, **kw):
+        received.append(selection)
+        return real_echo(board, selection, *rest, **kw)
+
+    monkeypatch.setattr(strip_mod, "echo_entry", spy)
     t = ex("selection", "e_targets")
     app = make_app(build(tmp_path / "own"))
     async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
@@ -245,9 +258,12 @@ async def test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection(tmp_path):
             await press(pilot, "escape")
         for name in ("stage_s3", "open_e4"):
             assert await walk_to(pilot, t[name]), name
+            received.clear()
             await press(pilot, "E")
             assert len(_strips(app)) == 1, name
             assert app.stage_sel == as_key(t[name]), name
+            assert received and as_key(received[0]) == as_key(t[name]), (name, received)
+            assert as_key(app._entry_selection()) == as_key(t[name]), name
             if _strips(app):
                 await press(pilot, "escape")
     app = make_app(build(tmp_path / "lens"))
@@ -484,10 +500,16 @@ def _hostile_people():
 
 
 def _literal_ok(line: str) -> bool:
+    """Every occurrence of the hostile name on `line` (at least one) ends with exactly its
+    stored trailing backslash — none followed by a second one, the escaped double. Every
+    occurrence, not the first: on the head the board chip comes first and is painted right
+    even under `rich.markup.escape`; the focus suffix after it is where `escape` shows (E5
+    mutant ruling F-3)."""
     tail = ex("literal", "trailing_backslashes_literal")
-    i = line.find(H)
-    return i >= 0 and line[i + len(H):i + len(H) + 1] != "\\" * tail and \
-        H.endswith("\\" * tail)
+    if not H.endswith("\\" * tail):
+        return False
+    starts = [m.start() for m in re.finditer(re.escape(H), line)]
+    return bool(starts) and all(line[i + len(H):i + len(H) + 1] != "\\" for i in starts)
 
 
 async def test_TC_6413_LLR_5729_3_every_surface_paints_names_literally(tmp_path):
@@ -514,7 +536,7 @@ async def test_TC_6413_LLR_5729_3_every_surface_paints_names_literally(tmp_path)
     tl = ls[th:] if th is not None else []
     surfaces["THREAD fact"] = next((x for x in tl if "opened · owner " + H in x), "")
     surfaces["stakeholder line"] = next((x for x in tl if ("+ " + H) in x), "")
-    assert ("(focused: " + H) in ls[0]
+    assert ("(focused: " + H + ")") in ls[0], ls[0]      # the suffix's one backslash
     txt, _st = await shot(tmp_path / "all", "196x62", "all", **kw)
     la = lines(txt)
     surfaces["finished line"] = next((x for x in la if x.rstrip().endswith(

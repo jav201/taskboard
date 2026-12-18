@@ -733,13 +733,15 @@ class PresentScreen(ModalScreen[None]):
                                 today, project=key)
         if self._entries:
             # the scope's entries under the keys `extract` gives the projects
-            # (`<board key>:<project id>`), read from the same proxy lanes; hidden:
-            # no entry data at all (LLR-5737.1-.3)
+            # (`<board key>:<project id>`): the projects of the same proxy lanes,
+            # their rows read through the presented board, which still holds the
+            # tasks the proxy drops, so no entry of a hidden task is attached
+            # (LLR-4502.1 as amended); hidden: no entry data at all (LLR-5737.1-.3)
             log = {}
             for pos, (bid, _name, _colour, proxy) in enumerate(boards):
                 bkey = bid if bid is not None else f"#{pos}"
                 ids = tuple(p.id for p in proxy.projects)
-                for pid, rows in present_entries_data(proxy, ids, today).items():
+                for pid, rows in present_entries_data(self._board, ids, today).items():
                     if rows:
                         log[f"{bkey}:{pid}"] = rows
             d["entries"] = log
