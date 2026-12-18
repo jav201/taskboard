@@ -1168,6 +1168,8 @@ class Stage:
     end: str | None = None
     state: str = DEFAULT_STAGE_STATE
     closed: str | None = None
+    # a solo stage keeps its slot: a plan's solo step waits for it (HLR-5828)
+    solo: bool = False
 
 
 def normalise_stage_id(value) -> str | None:
@@ -1213,7 +1215,9 @@ def normalise_stage_entry(entry) -> dict | None:
     `end`, `state`, `closed`, in that order), or None for a non-object or an
     entry without a usable id. An end before the start reads as no end; an
     unknown state reads `planned`; `closed` is kept only while the state is
-    `done` (R-E1-3). Never raises."""
+    `done` (R-E1-3). `"solo": True` is appended after `closed`, only when the
+    stored value is the JSON `true`; any other value adds no key (LLR-5828.2-.4).
+    Never raises."""
     if not isinstance(entry, dict):
         return None
     sid = normalise_stage_id(entry.get("id"))
@@ -1227,8 +1231,11 @@ def normalise_stage_entry(entry) -> dict | None:
     if not isinstance(state, str) or state not in STAGE_STATES:
         state = DEFAULT_STAGE_STATE
     closed = normalise_stage_date(entry.get("closed")) if state == "done" else None
-    return {"id": sid, "name": normalise_stage_name(entry.get("name")), "start": start,
-            "end": end, "state": state, "closed": closed}
+    rec = {"id": sid, "name": normalise_stage_name(entry.get("name")), "start": start,
+           "end": end, "state": state, "closed": closed}
+    if entry.get("solo") is True:
+        rec["solo"] = True
+    return rec
 
 
 def normalise_stages(value) -> tuple[dict, ...]:
@@ -1298,8 +1305,17 @@ def apply_project_stages(board, project, stages) -> None:
     only while `done`) and clear the stage of every task of that project whose id
     names no saved stage — an empty list clears them all (LLR-5706.2, .6). The
     caller saves; other projects' tasks and the project's other fields are
-    untouched."""
-    project.stages = list(normalise_stages(stages if isinstance(stages, list) else []))
+    untouched. A payload stage with no `solo` key keeps the `solo` of the project's
+    stored stage with the same id (not solo for a new id); a payload `solo` key is
+    read by the solo rule (LLR-5828.5)."""
+    was_solo = {s["id"]: s.get("solo") is True
+                for s in normalise_stages(getattr(project, "stages", None))}
+    payload = []
+    for entry in (stages if isinstance(stages, list) else []):
+        if isinstance(entry, dict) and "solo" not in entry:
+            entry = {**entry, "solo": was_solo.get(normalise_stage_id(entry.get("id")), False)}
+        payload.append(entry)
+    project.stages = list(normalise_stages(payload))
     kept = {s["id"] for s in project.stages}
     for t in board.tasks:
         if t.project_id == project.id and t.stage is not None \
