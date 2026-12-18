@@ -1,0 +1,811 @@
+$ git rev-parse HEAD   # the RED base for P2: ecfb236 (batch 8 + main + P0 + P1)
+ecfb236f92c9f0946d6e135045efda16483f3e1a
+$ git status --short taskboard/   # the product unchanged (empty = base)
+$ .venv/bin/python -c 'import taskboard; print(taskboard.__file__)'   # cwd: /home/javierg/github/taskboard-wt/p2-test
+/home/javierg/github/taskboard-wt/p2-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) COLUMNS=250 .venv/bin/python -m pytest -p no:cacheprovider tests/test_plan_view_app.py tests/test_plan_view_units.py -q -rfEs --tb=line --junitxml=/tmp/p2t/red.xml
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF    [100%]
+======================================================================================================================== FAILURES ========================================================================================================================
+E   AssertionError: ['Screen', 'ProjectModal']
+    assert 'ProjectModal' == 'PlanView'
+      
+      - PlanView
+      + ProjectModal
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:104: AssertionError: ['Screen', 'ProjectModal']
+E   AssertionError: ['Screen', 'ProjectModal']
+    assert 'ProjectModal' == 'PlanView'
+      
+      - PlanView
+      + ProjectModal
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:104: AssertionError: ['Screen', 'ProjectModal']
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fba9be00>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fba9be00> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fc9acbc0>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fc9acbc0> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb9f0340>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb9f0340> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fba81840>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fba81840> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb9ea280>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb9ea280> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb3c1140>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb3c1140> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb792b40>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb792b40> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb15af00>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb15af00> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb51fb00>(('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb51fb00> = [].count
+     +    and   ('The Plan opens from the kanban: press 4, select a card of the project, then p.', 'Plan', 'warning', False) = plan_note('The Plan opens from the kanban: press 4, select a card of the project, then p.')
+     +      where 'The Plan opens from the kanban: press 4, select a card of the project, then p.' = ex('copy', 'refuse_not_kanban')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:130: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fb1599c0>(('Select a card of a project, or focus a project with F, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fb1599c0> = [].count
+     +    and   ('Select a card of a project, or focus a project with F, then p.', 'Plan', 'warning', False) = plan_note('Select a card of a project, or focus a project with F, then p.')
+     +      where 'Select a card of a project, or focus a project with F, then p.' = ex('copy', 'refuse_no_project')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:158: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fac45fc0>(('Select a card of a project, or focus a project with F, then p.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fac45fc0> = [].count
+     +    and   ('Select a card of a project, or focus a project with F, then p.', 'Plan', 'warning', False) = plan_note('Select a card of a project, or focus a project with F, then p.')
+     +      where 'Select a card of a project, or focus a project with F, then p.' = ex('copy', 'refuse_no_project')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:158: AssertionError: []
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fac0ba00>(('Portal Acme already has stages: the Plan opens on a project without stages.', 'Plan', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fac0ba00> = [].count
+     +    and   ('Portal Acme already has stages: the Plan opens on a project without stages.', 'Plan', 'warning', False) = plan_note('Portal Acme already has stages: the Plan opens on a project without stages.')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:179: AssertionError: []
+E   AssertionError: [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)]
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fadbac40>(('Plan works on one board — esc leaves the lens first.', '# acme', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fadbac40> = [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)].count
+     +    and   ('Plan works on one board — esc leaves the lens first.', '# acme', 'warning', False) = plan_note('Plan works on one board — esc leaves the lens first.', '# acme')
+     +      where 'Plan works on one board — esc leaves the lens first.' = ex('copy', 'refuse_lens_plan')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:212: AssertionError: [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)]
+E   AssertionError: [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)]
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7fa3fabc4580>(('Plan works on one board — esc leaves the lens first.', '# acme', 'warning', False))
+     +    where <built-in method count of list object at 0x7fa3fabc4580> = [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)].count
+     +    and   ('Plan works on one board — esc leaves the lens first.', '# acme', 'warning', False) = plan_note('Plan works on one board — esc leaves the lens first.', '# acme')
+     +      where 'Plan works on one board — esc leaves the lens first.' = ex('copy', 'refuse_lens_plan')
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:212: AssertionError: [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)]
+E   AssertionError: ["(no projects — press 'p' to add one)"]
+    assert ["(no project... to add one)"] == ["(no project... to add one)"]
+      
+      At index 0 diff: "(no projects — press 'p' to add one)" != "(no projects — press 'Q' to add one)"
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:242: AssertionError: ["(no projects — press 'p' to add one)"]
+E   AssertionError: ["(no projects — press 'p' to add one)"]
+    assert ["(no project... to add one)"] == ["(no project... to add one)"]
+      
+      At index 0 diff: "(no projects — press 'p' to add one)" != "(no projects — press 'Q' to add one)"
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_app.py:242: AssertionError: ["(no projects — press 'p' to add one)"]
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   AssertionError: assert [('add_project', 'New proj')] == [('plan', 'Plan')]
+      
+      At index 0 diff: ('add_project', 'New proj') != ('plan', 'Plan')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:229: AssertionError: assert [('add_project', 'New proj')] == [('plan', 'Plan')]
+E   AssertionError: assert [('add_project', 'New proj')] == [('plan', 'Plan')]
+      
+      At index 0 diff: ('add_project', 'New proj') != ('plan', 'Plan')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:229: AssertionError: assert [('add_project', 'New proj')] == [('plan', 'Plan')]
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   ModuleNotFoundError: No module named 'taskboard.plan_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.plan_view'
+E   AssertionError: assert [('p', 'p', '... False, None)] == [('p', 'p', '... False, None)]
+      
+      At index 0 diff: ('p', 'p', 'add_project', 'New proj', False, None) != ('p', 'p', 'plan', 'Plan', False, None)
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:261: AssertionError: assert [('p', 'p', '... False, None)] == [('p', 'p', '... False, None)]
+E   AssertionError: assert ('p Plan' in ['o URL', 'i Images', 'p New proj', 'P Projects', 'f Phases', 'c Clocks', ...])
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:269: AssertionError: assert ('p Plan' in ['o URL', 'i Images', 'p New proj', 'P Projects', 'f Phases', 'c Clocks', ...])
+E   AssertionError: assert ('p Plan' in ['o URL', 'i Images', 'p New proj', 'P Projects', 'f Phases', 'c Clocks', ...])
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:269: AssertionError: assert ('p Plan' in ['o URL', 'i Images', 'p New proj', 'P Projects', 'f Phases', 'c Clocks', ...])
+E   assert 2 == 0
+     +  where 2 = <built-in method count of str object at 0x7fa3f9fd1010>("  (no projects — press 'p' to add one)")
+     +    where <built-in method count of str object at 0x7fa3f9fd1010> = '"""Rendering for the four board views — RESPONSIVE to the viewport size.\n\nEach ``render_*`` takes the current ``wid...(lines[:max(1, height)]):\n        if k:\n            out.append("\\n")\n        out.append_text(ln)\n    return out\n'.count
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:288: assert 2 == 0
+E   AssertionError: assert None == {'countries': ['US'], 'add': [], 'drop': []}
+     +  where None = <built-in method get of dict object at 0x7fa3fa73bd40>('calendar')
+     +    where <built-in method get of dict object at 0x7fa3fa73bd40> = {}.get
+     +      where {} = <taskboard.models.Board object at 0x7fa3fb09b110>.settings
+/home/javierg/github/taskboard-wt/p2-test/tests/test_plan_view_units.py:314: AssertionError: assert None == {'countries': ['US'], 'add': [], 'drop': []}
+================================================================================================================ short test summary info =================================================================================================================
+FAILED tests/test_plan_view_app.py::test_tc_6800_p_opens_the_plan_for_the_planned_project[selected-card] - AssertionError: ['Screen', 'ProjectModal']
+FAILED tests/test_plan_view_app.py::test_tc_6800_p_opens_the_plan_for_the_planned_project[focused-F] - AssertionError: ['Screen', 'ProjectModal']
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[1] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[2] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[3] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[5] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[6] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[7] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[8] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[9] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[0] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6802_p_with_no_project_refuses[nothing-selected] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6802_p_with_no_project_refuses[inbox-card] - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6803_p_on_a_staged_project_refuses - AssertionError: []
+FAILED tests/test_plan_view_app.py::test_tc_6804_p_in_a_lens_refuses[open-board-row] - AssertionError: [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)]
+FAILED tests/test_plan_view_app.py::test_tc_6804_p_in_a_lens_refuses[other-board-row] - AssertionError: [('New project works on one board — esc leaves the lens first.', '# acme', 'warning', False)]
+FAILED tests/test_plan_view_app.py::test_tc_6868_the_empty_board_hint_names_q[swimlanes] - AssertionError: ["(no projects — press 'p' to add one)"]
+FAILED tests/test_plan_view_app.py::test_tc_6868_the_empty_board_hint_names_q[matrix] - AssertionError: ["(no projects — press 'p' to add one)"]
+FAILED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[0-196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[0-194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[0-80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[9-196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[9-194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[9-80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[40-196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[40-194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6807_the_field_height[40-80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6808_bars_follow_the_scroll[cursor-40] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6808_bars_follow_the_scroll[cursor-1] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[empty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[deadline-mark] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[deadline-axis] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6810_the_bottom_rows_and_the_clock[same-text] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6810_the_bottom_rows_and_the_clock[ticks-through-the-shared-clock] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6810_the_bottom_rows_and_the_clock[status-row] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[typed-196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[typed-194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[typed-80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[deadline-196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[deadline-194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[deadline-80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[late-196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[late-194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[late-80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6869_under_80x24[60x16] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6869_under_80x24[40x12] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Descubrimiento] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Dise\xf1o] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Desarrollo] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Integraci\xf3n con SAP] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[QA] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Capacitaci\xf3n] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Lanzamiento] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6813_solo_chip_and_wait_run[QA-waits] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6813_solo_chip_and_wait_run[Mudanza-no-wait] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6814_task_line_run[line-3] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6814_task_line_run[line-4] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6815_deadline_line_and_guide[deadline-row] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6815_deadline_line_and_guide[guide-on-other-rows] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6816_problem_line[by-banana] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6816_problem_line[long-cut] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6817_project_row[typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6817_project_row[empty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[1] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[2] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[3] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[4] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[5] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[6] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[7] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[8] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[9] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[10] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[burst-one-preview] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6819_the_preview_cost[linux] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6819_the_preview_cost[windows-latest] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6872_the_date_change_re_reads - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6821_header_left[typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6821_header_left[default] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6821_header_left[one-task] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6822_header_right[no-deadline] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6822_header_right[fits] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6822_header_right[short] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6822_header_right[sizekey] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6822_header_right[empty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6822_header_right[80x24-drop] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[estimated] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[waits] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[deadline] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[default] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[task] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[plain] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[no-deadline] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[fits] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[short] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[no-clear] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6825_wait_rows[one] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6825_wait_rows[none] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6825_wait_rows[behind-a-long-slot] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6870_a_failed_preview_loses_nothing[raises] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6870_a_failed_preview_loses_nothing[no-text] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6870_a_failed_preview_loses_nothing[recovers] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6826_where_rows[typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6826_where_rows[default] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6826_where_rows[sizekey] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6826_where_rows[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6827_no_file_read_or_written_while_open[open-reads-once] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6827_no_file_read_or_written_while_open[typing-reads-0-writes-0] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6828_unreadable_boards[one] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6828_unreadable_boards[two] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6828_unreadable_boards[fifo] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6829_solo_slot_rows[Desarrollo] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6829_solo_slot_rows[Operaci\xf3n] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6829_solo_slot_rows[overdue-active] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6830_board_rows[rows] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6830_board_rows[rule] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_a5_the_board_row_reaches_today_like_its_slot - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6831_foot_order_and_overflow[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6831_foot_order_and_overflow[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6831_foot_order_and_overflow[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6832_the_empty_plan[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6832_the_empty_plan[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6832_the_empty_plan[cues-read-as-written] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6871_the_index_per_board[quads] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6871_the_index_per_board[board-key] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6833_the_key_line[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6833_the_key_line[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6833_the_key_line[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt5] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt3-replaces] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt3-upper-W] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt5-on-tilde] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[fixes-a-problem] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[reading-typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[drops] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[none] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[number-in-name] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[tilde-unchanged] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[adds] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops-unspaced] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops-run] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops-keeps-bar] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[alongside] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[indent] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[task] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[deadline] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[blank] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[alt-s-task] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6838_the_seat_is_held[letters] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6838_the_seat_is_held[tab] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6840_the_text_cap[at-cap] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6840_the_text_cap[past-cap-typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6840_the_text_cap[paste-past-cap] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6841_paste_is_cleaned[mixed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6841_paste_is_cleaned[only-controls] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6841_paste_is_cleaned[tab] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[markup] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[wide] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[census] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[newline-and-tab] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6843_dates_at_the_calendar_ends[max] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6843_dates_at_the_calendar_ends[min] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6844_the_draft_is_held[each-key-before-the-idle] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6844_the_draft_is_held[a-failed-preview] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6844_the_draft_is_held[esc-then-p] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6845_p_restores_the_draft[same-project] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6845_p_restores_the_draft[other-project] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6846_drafts_per_board_never_written[per-board] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6846_drafts_per_board_never_written[never-written] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6846_drafts_per_board_never_written[project-name] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[deadline] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[late] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[empty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6865_each_mark_in_its_tone[typed] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_tc_6865_each_mark_in_its_tone[late] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5840_p_opens_the_plan_and_refuses - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5841_the_frame_at_three_sizes - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5842_the_bars_live - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5843_the_words - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5844_the_foot - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5845_the_keys_as_the_terminals_send_them - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5846_hostile_text - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5847_the_draft_waits - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_app.py::test_at_5852_the_colour_census - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[196x62] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[194x29] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[80x24] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[60x16] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[40x12] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6811_the_glyph_table - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[p-legacy] - AssertionError: assert [('add_project', 'New proj')] == [('plan', 'Plan')]
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[p-kitty] - AssertionError: assert [('add_project', 'New proj')] == [('plan', 'Plan')]
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[tilde-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[tilde-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[ctrl+s-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[ctrl+s-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[escape-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[escape-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+0-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+0-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+1-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+1-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+2-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+2-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+3-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+3-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+4-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+4-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+5-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+5-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+6-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+6-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+s-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+s-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[enter-legacy] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[enter-kitty] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[no-alt7-9] - ModuleNotFoundError: No module named 'taskboard.plan_view'
+FAILED tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[seat] - AssertionError: assert [('p', 'p', '... False, None)] == [('p', 'p', '... False, None)]
+FAILED tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[help-76] - AssertionError: assert ('p Plan' in ['o URL', 'i Images', 'p New proj', 'P Projects', 'f Phases', 'c Clocks', ...])
+FAILED tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[rows-per-width] - AssertionError: assert ('p Plan' in ['o URL', 'i Images', 'p New proj', 'P Projects', 'f Phases', 'c Clocks', ...])
+FAILED tests/test_plan_view_units.py::test_tc_6868_no_hint_names_p - assert 2 == 0
+FAILED tests/test_plan_view_units.py::test_tc_6871_read_board_quiet_keeps_the_settings - AssertionError: assert None == {'countries': ['US'], 'add': [], 'drop': []}
+234 failed, 5 passed in 125.97s (0:02:05)
