@@ -133,24 +133,29 @@ The first run creates `~/.taskboard/board.json` seeded with demo data (no privat
 
 ## Core Workflows
 
-### Schedule, Plan Finish & Working-Day Calendars
-- **Projected finish (`ends <date> · <gap>` and `┤`):** Gantt rows, Kanban project bands, and Chain Map headers compute each project's projected finish date and draw a vertical `┤` cap against its committed due date. Shifting a linked task reports `ends A → B` directly in the move toast.
+### Schedule, Plan Finish, Stages & Working-Day Calendars
+- **Projected finish (`ends <date> · <gap>` and `┤`):** Gantt rows, Kanban project bands, and Chain Map headers compute each project's projected finish date and draw a vertical `┤` cap against its committed due date. Shifting a linked task (`+`/`-`, `w`/`W` week shift, or `d` one-line when strip) echoes linked pushes and `ends A → B` live before you commit.
+- **Project stages & entry log (`<` / `>`, `E`):** Organize projects into ordered stages, shift tasks across stages with `<` and `>`, and log stage events in one line with `E` (`b:` roadblock, `n:` note, `t:` task, `r:` resolve, `@owner`, `+stakeholder`, `next <day>`).
 - **Working days & national holidays:** In **Setup (`0`) → Calendar**, configure working days, toggle built-in holiday calendars (`Mexico`, `United States`, `Germany`, `India`, `Czech Republic`), add `own days off` or `not a day off` overrides, and save with `ctrl+s`. Individual steps can override their country calendar when coordinating cross-region teams.
 - **Concise date words:** Task and project editors accept natural date words alongside ISO dates and reject invalid expressions in place.
 
 ### Dependency Links, Blocking & Milestones
 - **Links (`L`):** Open the dependency picker (or visual link mode on Gantt) with live overlap previews and cycle rejection. Cards show `◂N` (waiting on `N` tasks) and `▸N` (unblocks `N` tasks); `b` toggles an external block (`▲`).
 - **Cascade modes (`m`):** Cycle `stay`, `push` (default — pushes colliding downstream tasks), and `together` (shifts the whole chain by the same delta). Toggle critical-chain styling (`━`) anytime with `C`.
-- **Milestones (`M`):** Toggle any task into a single-date milestone (`◆`) with custom milestone classes (`marks.json`), tracked across Gantt, Chains, and Presentation decks.
+- **Milestones (`M`, `%`):** Toggle any task into a single-date milestone (`◆`) with custom milestone classes (`%`, stored in `marks.json`), tracked across Gantt, Chains, and Presentation decks.
+
+### Cross-Board Tags (`#`), Project Order (`K`/`J`) & Multi-Board Home (`B`)
+- **Cross-board tag lens (`#`):** On Kanban and Gantt, `#` opens the tag picker across every active board (`* every board` plus each tag with project/task counts) to compose a multi-board lens; `Enter` jumps directly to a task's board and `Esc` unwinds search → focus → lens.
+- **Project order (`K` / `J`):** `K` (`shift+↑`) and `J` (`shift+↓`) reorder projects in Kanban and Gantt (`u` undoes); Presentation ranked projects keep their own order.
+- **Multi-Board Home (`B`):** Keep separate boards per client or track under `~/.taskboard/boards/<name>/board.json` (`n` new board, `O` move task between boards, `P` → `m` move whole project with `.pre-move` backups, `A` cross-board agenda).
 
 ### Capture Pad (`n`), Notes & Mentions
 - **Full-screen Capture Pad (`n`):** Jot ideas separated by `____` (`alt+l`), paste clipboard images (`alt+i`) or URLs, see fuzzy-matched project suggestions across boards beside each note, and convert the cursor's note directly into a task with `alt+d` (`alt+o` next match, `alt+n` new project, `alt+u` undo kept 7 days).
 - **Rich notes:** Inline colour pens (`::b:: text ::`, `alt+1`..`alt+6`), highlights (`==`, `!!`, `++`), `@mentions` (`@` lists people; `/` then `@` filters by person), clickable `↗` URLs (`o`), and inline clipboard image previews (`i`).
 
-### Presentation (`R`), HTML Reports (`H`) & Multi-Board Home (`B`)
+### Presentation (`R`) & HTML Reports (`H`)
 - **Live Presentation (`R`):** Three room-ready views (`1` gantt, `2` split notes, `3` all projects) with `space` to hide rows, `K`/`J` (`shift+↑`/`↓`) to reorder projects, and `x` to export `present-*.html`.
 - **HTML Reports (`H` or CLI `--report`):** Export standalone offline HTML reports into `<board>/reports/` — `[b]` interactive filterable workspace, `[c]` executive deck, or `[a]` both, scoped to all boards (`o`) or the current project (`p`). Press `o` while the toast is visible to open it immediately.
-- **Multi-Board Home (`B`):** Keep separate boards per client or track under `~/.taskboard/boards/<name>/board.json` (`n` new board, `O` move task between boards, `P` → `m` move whole project with `.pre-move` backups, `A` cross-board agenda).
 
 ### Shared-Folder Team Sync (`0`, `8`, `9`)
 Point **Setup (`0`)** at any synced folder (shared drive or git checkout). `taskboard` writes `team.json` and one `board.<user>.json` per teammate, checks folder health live, syncs every 30 minutes, and surfaces teammates' cards read-only in **Standup (`8`)** and **People (`9`)** — no server or account required.
@@ -163,14 +168,16 @@ The bottom key bar is generated from one single source (`taskboard/keymap.py`) a
 
 | Key | Action | Key | Action |
 |-----|--------|-----|--------|
-| `?` | Contextual help (`m` full map, `?` palette) | `a` / `e` / `d` | Add / Edit / Delete task |
+| `?` | Contextual help (`m` full map, `?` palette) | `a` / `e` / `Delete` | Add / Edit / Delete task |
 | `;` | Toggle short/full key bar | `Enter` | Task details & chain links |
 | `1`–`9`, `0` | Switch view (`Lanes` … `Setup`) | `[` / `]` | Move phase back / forward |
-| `↑` `↓` / `j` `k` | Move selection (`←` `→` / `h` `l` columns) | `!` / `b` | Cycle priority / Toggle external block (`▲`) |
-| `n` | Open Capture Pad (`inbox.json`) | `+` / `-` | Shift due date (+1 / -1 day or working day) |
+| `↑` `↓` / `j` `k` | Move selection (`←` `→` / `h` `l` columns) | `<` / `>` / `E` | Previous/next stage / Log stage entry |
+| `n` | Open Capture Pad (`inbox.json`) | `d` / `+` `-` / `w` `W` | Quick when strip / ±1d / ±7d cascade |
 | `B` / `O` | Boards Home / Move task to another board | `L` / `m` / `C` | Link task / Cycle cascade mode / Toggle critical chain |
-| `H` / `R` | Export HTML report / Open Presentation | `M` / `t` / `T` | Toggle milestone / Pin task / Pin project |
-| `/` / `@` / `c` | Filter / People directory / City clocks | `u` / `x` / `v` | Undo / Archive / Show archived (`X` purge done) |
+| `#` / `%` | Cross-board tag lens / Milestone classes | `M` / `!` / `b` | Toggle milestone / Priority / External block (`▲`) |
+| `K` / `J` | Reorder project up / down (`shift+↑`/`↓`) | `t` / `T` | Pin task / Pin project (Focus) |
+| `H` / `R` | Export HTML report / Open Presentation | `/` / `@` / `c` | Filter / People directory / City clocks |
+| `u` / `x` / `v` | Undo / Archive / Show archived (`X` purge done) | `p` / `P` / `f` | Add project / Manage projects / Phases |
 
 ---
 
