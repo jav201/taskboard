@@ -243,3 +243,30 @@ async def test_TC_6448_AT_5738_the_hostile_deck_holds_no_raw_markup(tmp_path, fr
     assert EX["markup"]["deck_item"] in page
     assert '<script>alert("x")</script>' not in page and "<b>Acme" not in page
     assert not re.findall(r'(?:src|href)\s*=\s*["\']?https?:', page)
+
+
+async def test_LLR_4502_1_x_holds_no_entry_of_a_hidden_task(tmp_path, frozen):
+    """HLR-4502 / LLR-4502.1 as amended by incG4 (`01-requirements.md` § Amended canon:
+    "the deck holds no entry of a hidden project/task"; E4 case rows): Fixture G view 1
+    with `t-sso` hidden from the presentation, `x` with entries shown — the deck holds no
+    item of the entry whose `task_id` is that task (Portal's `e7`), while Portal Acme's
+    other entries are listed. Reading: "an entry of a hidden task" = an entry whose
+    `task_id` names a task the presentation hides."""
+    import json
+    from taskboard.app import TaskboardApp
+    path = dev_board(tmp_path / "g" / "board.json")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for t in data["tasks"]:
+        if t["id"] == "t-sso":
+            t["show_in_present"] = False
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    hidden = [e for e in PORTAL.entries if e.task_id == "t-sso"]
+    assert hidden, "Fixture G's Portal holds the entry that created t-sso"
+    app = TaskboardApp(board_path=str(path), team_sync_interval=1e9)
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+        await open_present(pilot)
+        await press(pilot, "x")
+    slide = _slides(_deck(tmp_path / "g"))["p-portal"]
+    items = [html.unescape(i) for i in re.findall(r'<li class="entry">(.*?)</li>', slide)]
+    assert not [i for i in items for e in hidden if e.text in i], items
+    assert len(items) == len(PORTAL.entries) - len(hidden), items
