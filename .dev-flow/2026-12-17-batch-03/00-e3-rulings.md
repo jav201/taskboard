@@ -99,3 +99,24 @@ Four MiniMax-M4 reviewers ran in parallel, one per increment. The reviews are in
   (R-E4-1, E3-G2-10).
 - **E3-G4-9.** At small heights, view 3's LOG block shortens before projects are cut, and below 2
   rows it is not drawn. This rule is written into LLR-5735.2 and the graph at integration.
+
+## R-E4-3. incG3 at integration
+
+- **Where an example and a requirement disagree, the requirement wins.** The examples are
+  recomputed:
+  - the 80-column OPEN ROADBLOCKS rule cut to the frame (LLR-5728.3);
+  - no THREAD below 45 rows (LLR-5726.4);
+  - the shipped header dropping the summary at 80.
+- **F1.** An entry whose date cannot be read is dropped by incG2's reader, which is the one reader
+  (I-G2-1). LLR-5729.4 is amended so such an entry is not counted. Nothing raises.
+- **F2.** `E` is refused in a lens (R-E3-7). LLR-5727.9's lens targets are amended to that refusal,
+  and `stage_sel` stays unchanged.
+- **The law-guard re-baselines** are integration items. Each is computed, never typed:
+  - the README rows for `<` and `>`;
+  - `KEYBAR_BASE`;
+  - the markup-census exemption key;
+  - `len(KEYMAP)` of 73.
+- **E3-G3-15.** The `▌` board mark shows on a focused project inside a lens. The implementer's
+  choice is accepted.
+- **F5, backlog.** 500 open roadblocks in one project take about 580 ms per frame. The fixture
+  frame takes about 16 ms, and a log is capped at 1,000 entries.
