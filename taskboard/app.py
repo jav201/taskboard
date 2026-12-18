@@ -27,7 +27,8 @@ from textual.widgets import Input, Static
 
 from . import dates, entries, history, report_html, report_deck, strip
 from .dates import add_workdays
-from .boards import Registry, announce, move_task, name_for, open_elsewhere, peek_board, renew, task_move_plan, withdraw
+from .boards import (Registry, announce, file_state, move_task, name_for, open_elsewhere,
+                     peek_board, renew, task_move_plan, withdraw)
 from .people import PEOPLE_NAME, Directory
 from .marks import MARKS_NAME, Directory as MarksDirectory
 from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
@@ -844,8 +845,8 @@ class BoardsHome(Screen[None]):
         for e in self.entries:
             if e.id == self.app.board_id:
                 self.boards[e.id] = open_board
-            elif Path(e.path).exists():
-                self.boards[e.id] = peek_board(e.path)
+            elif file_state(e.path) != "file missing":    # one the OS cannot check:
+                self.boards[e.id] = peek_board(e.path)    # `file_unreadable` (R-CI-1)
             else:
                 self.boards[e.id] = None
 
@@ -997,8 +998,8 @@ def board_lanes(app) -> tuple[list, list]:
     for e in app.registry.active():
         if e.id == app.board_id:
             board, state = open_board, ""
-        elif Path(e.path).exists():
-            board = peek_board(e.path)
+        elif file_state(e.path) != "file missing":    # one the OS cannot check: peek_board
+            board = peek_board(e.path)                # says `file_unreadable` (R-CI-1)
             state = "file unreadable" if board.load_report.get("file_unreadable") else ""
             board = None if state else board
             if board is not None:
@@ -3578,8 +3579,10 @@ class TaskboardApp(App):
             if self._started_board != self._started_key():
                 self._open_board()
             return
-        if not Path(entry.path).exists():
-            self.notify(f"{entry.name}: its file is missing ({entry.path}). Nothing was "
+        state = file_state(entry.path)
+        if state:
+            why = "is missing" if state == "file missing" else "cannot be read"   # R-CI-1
+            self.notify(f"{entry.name}: its file {why} ({entry.path}). Nothing was "
                         "opened.", title="Boards", severity="warning", markup=False)
             return
         keep = ("board", "board_id", "_started_board", "selected_task_id",
@@ -6712,8 +6715,9 @@ class TaskboardApp(App):
                 entry = self.registry.get(rec.board_id) if rec.board_id else None
                 name = entry.name if entry is not None else rec.board_name
                 # E3-T3-19: check the target before leaving the lens; a missing
-                # or unreadable file keeps the lens with an exact notice.
-                if entry is None or not Path(entry.path).exists():
+                # or unreadable file keeps the lens with an exact notice (one the
+                # OS cannot check fails the read: unreadable, R-CI-1).
+                if entry is None or file_state(entry.path) == "file missing":
                     self.notify(f"{name}: file missing", title="Boards",
                                 severity="warning", markup=False)
                     return

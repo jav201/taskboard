@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import history, models, views
-from .boards import file_lock, keep_aside, peek_board
+from .boards import file_lock, file_state, keep_aside, peek_board
 from .models import (IMAGE_EXTS, PROJECT_COLORS, Board, Project, Task,
                      clean_strings, save_pil_image, strip_controls, write_atomic)
 
@@ -1246,7 +1246,7 @@ def dump_note(target: DumpTarget, project_id: str | None, new_name: str | None,
         clean = strip_controls(new_name).strip()
         if not clean:
             return _refuse(project_id, project_name, new_project, "A project needs a name.")
-    if not target.path.exists():
+    if file_state(target.path) == "file missing":    # cannot check: the read refuses (R-CI-1)
         return _refuse(project_id, project_name, new_project,
                        f"{target.name}'s file is missing — nothing dumped.")
     waits = wait_of(note) is not None
@@ -1424,7 +1424,7 @@ def append_note(target: DumpTarget, task_id: str, note: str,
     except UnicodeEncodeError:
         return _append_refusal("This note holds a character that cannot be saved "
                                "— nothing filed.")
-    if not target.path.exists():
+    if file_state(target.path) == "file missing":    # cannot check: the read refuses (R-CI-1)
         return _append_refusal(f"{name}'s file is missing — nothing filed.")
     if target.live is not None:
         return _append_open(target, task_id, note, folder)
@@ -1702,7 +1702,7 @@ def _undo_append_other(entry: dict, folder: Path, block: str,
     """The append's undo on another board, under its lock with the stamp checks
     and `save_atomic`; no history line is written."""
     path = Path(entry["board"])
-    if not path.exists():
+    if file_state(path) == "file missing":    # cannot check: the read fails it (R-CI-1)
         return UndoOutcome("failed", "", "its file is missing")
     try:
         with file_lock(path, path.parent.name):
@@ -1778,7 +1778,7 @@ def _undo_other(entry: dict, title: str, notes: str) -> tuple[UndoOutcome, Board
     """The undo on another board, under its lock with the stamp check and
     `save_atomic`; no history line is written."""
     path = Path(entry["board"])
-    if not path.exists():
+    if file_state(path) == "file missing":    # cannot check: the read fails it (R-CI-1)
         return UndoOutcome("failed", "", "its file is missing"), None
     try:
         with file_lock(path, path.parent.name):

@@ -348,6 +348,9 @@ Only test code changed: `git status` shows 7 modified files under `tests/` and t
 
 ## Found, not fixed (out of this pass's scope)
 
+*(The crash is now fixed: see "Product fix: an inaccessible registered board" below. The
+3.14 mislabel stays backlog.)*
+
 **On Python 3.12, a registered board in a locked folder raises in the lane readers.** On
 3.14 it is mislabelled `file missing` instead. Two pre-existing places probe existence
 with `Path.exists()`:
@@ -374,3 +377,129 @@ among pathlib's ignored errors there. That has not been measured.
 - Whether any other test in the suite has the same wait pattern and passes on Windows only
   by timing. Only the three resize sites and the two scroll calls in the failing files
   were changed.
+
+## Product fix: an inaccessible registered board
+
+**One registered board whose path the OS cannot check no longer crashes the app.** The
+home `B`, the agenda `A`, the list `N`, the people view, `H`, the lens `#`, the capture
+pad's suggester, the move pickers and the capture pad's filing all treat that board as
+`file unreadable`. Nothing raises and nothing is written. The open board's own load
+(`Board.load`, `models.py:1466`) is unchanged.
+
+**Requirement R-CI-1** (EARS, unwanted behaviour; the canon row and id are the
+conductor's):
+
+> If a registered board's path cannot be checked (the OS raises), then the system shall
+> treat that board as unreadable — `file unreadable` where the board's state is shown (the
+> home card, the lanes of the agenda, the list, the people view, `H` and the capture
+> pad's suggester, the lens notice), a refusal where the board would be opened, moved to,
+> filed into or undone in — and shall raise no exception and write no file.
+
+- **Threshold:** 14/14 cases pass on Python 3.12.16 and 3.14.10. That is 7 tests, each
+  with 2 OS errors: `PermissionError` (a locked folder) and `OSError(21, …)` (WinError 21,
+  a drive that is not ready). In all 14: 0 unhandled exceptions and 0 changed bytes
+  under the board's folder.
+- **NC:** RED on the tree before the fix (14/14 failed). Each of 10 sites, reverted
+  alone, fails at least one case (below).
+
+**Cause.** Python < 3.14 `Path.exists()` re-raises every stat error except ENOENT, ENOTDIR,
+EBADF and ELOOP, and except WinError 21, 123 and 1921 on Windows (3.12's
+`pathlib._ignore_error`). An EACCES (WinError 5) or an I/O error from a sync client
+therefore raises. 3.14 returns False. Note that 3.12 itself ignores WinError 21: there the
+board reads as `file missing` and does not crash. The tests raise `OSError(21, …)`
+directly, as a stand-in for any error 3.12 does not ignore.
+
+**Fix** (3 source files). A helper `boards.file_state(path)` (`boards.py:614`) returns
+`""`, `file missing`, or `file unreadable` when `exists()` raises. It is used at every
+existence check on another registered board's path:
+
+| site | before | now |
+|---|---|---|
+| `boards.py:307` `Registry.opening` | raised at start when the last board was inaccessible | skipped like a missing file (the next board opens) |
+| `boards.py:625` `peek_board` | raised | the check moved inside its `try`: `file_unreadable` |
+| `boards.py:691` `_stamp`, `:710` `_refusal`, `:926` `_task_refusal` (move plans) | raised | `the target board's file cannot be read` |
+| `app.py:848` `BoardsHome._load` (start, `B`) | raised | `peek_board` → card `file unreadable` |
+| `app.py:1001` `board_lanes` (`A`, `N`, people, `H`, the suggester) | raised | lane `(…, None, "file unreadable")` |
+| `app.py:3582` `switch_board` (`↵` on a card) | raised | `<name>: its file cannot be read (<path>). Nothing was opened.` |
+| `app.py:6720` `↵` on another board's row in the lens | raised | the read fails: `<name>: file unreadable`, the lens is kept |
+| `inbox.py:1249`, `:1427`, `:1705`, `:1781` (filing, appending and undoing into another board) | raised | the locked read's `except OSError` refuses |
+
+Already safe and not changed: the start notice (`read_board_quiet`), the lens sources
+(`lens.sources`), the added list's history read, and `--open`/`--report`
+(`_a_board_file`). The move itself (`move_project`, `move_task`) runs inside the callers'
+`except OSError`.
+
+**Test.** `tests/test_boards_inaccessible.py` (new) has 7 tests, each run with both
+errors. The fixture `lock(folder)` makes every `Path.exists/is_file/is_dir/stat/
+read_text/read_bytes` and every `os.stat` under the folder raise. This is how 3.12 behaves
+for such a folder, and the fixture reproduces it on any Python. The two pilot tests open
+each view and assert it by screen class (`AllBoardsAgenda`, `AddedList`, `TagPicker`,
+`CaptureView`), so neither can pass without reaching the view.
+
+**RED** (worktree before the fix, `taskboard.__file__` =
+`/home/javierg/github/taskboard-wt/ci-fix/taskboard/__init__.py`, Python 3.14.10). Each
+failure is at the site it targets:
+
+```
+test_R_CI_1_peek_board_reads_it_as_unreadable[*]          taskboard/boards.py:619: in peek_board
+test_R_CI_1_board_lanes_label_it_file_unreadable[*]       taskboard/app.py:1000: in board_lanes
+test_R_CI_1_the_start_never_opens_it[*]                   taskboard/boards.py:307: in opening
+test_R_CI_1_a_move_to_it_is_refused_as_unreadable[*]      taskboard/boards.py:619: in peek_board
+test_R_CI_1_the_capture_pad_files_nothing_into_it[*]      taskboard/inbox.py:1249: in dump_note
+test_R_CI_1_every_view_over_the_boards_survives_it[*]     taskboard/app.py:847: in _load  (the app dies at start)
+test_R_CI_1_enter_on_its_row_in_the_lens_keeps_the_lens[*] taskboard/app.py:6716: in action_details
+14 failed in 4.38s
+```
+
+The final test file was also run against `git archive HEAD` copied to
+`/tmp/cifix-inacc/base` (`taskboard.__file__` = `/tmp/cifix-inacc/base/taskboard/__init__.py`):
+14 failed on 3.14.10, and 14 failed on 3.12.16.
+
+**GREEN** (the fixed worktree): `14 passed in 5.01s` (3.14.10) and `14 passed in 5.27s`
+(3.12.16).
+
+**Per-site NC** (`/tmp/cifix-inacc/scripts/nc.sh`). One site is reverted at a time in a
+scratch copy:
+
+```
+file_state lets the OSError through      12 failed   (all but peek_board's 2)
+peek_board check back outside its try     8 failed
+opening back to Path.exists               2 failed   the_start_never_opens_it
+board_lanes back to Path.exists           4 failed   board_lanes…, every_view…
+home _load back to Path.exists            2 failed   every_view…
+switch_board: unreadable treated as ok    2 failed   every_view…
+lens enter back to Path.exists            2 failed   enter_on_its_row_in_the_lens…
+_stamp lets the OSError through           2 failed   a_move_to_it…
+dump_note back to Path.exists             2 failed   the_capture_pad…
+undo (dump) back to Path.exists           2 failed   the_capture_pad…
+```
+
+**Real OS control, no simulation** (`evidence/ci-sim/real_lock_probe.py`). The probe uses a
+mode-000 folder:
+
+```
+HEAD   3.12.16  peek_board raises PermissionError
+HEAD   3.14.10  peek_board -> empty board (read as missing)
+fixed  3.12.16  peek_board -> file_unreadable
+fixed  3.14.10  peek_board -> empty board (read as missing)
+```
+
+**Still open (backlog, unchanged):**
+
+- Where `exists()` returns False instead of raising, the board is still labelled
+  `file missing`. That happens on 3.14, and for the errors 3.12 ignores (WinError 21).
+  This is E3-G4-10.
+- Task image thumbnails probe `Path.is_file()` on image paths (`views.py:5412`, `:5531`).
+  Those paths are not board paths, so they were not changed.
+- On Windows, only the Windows CI can confirm the fix.
+
+**Suites (Linux):** the new file, its neighbours (`test_boards_home`, `test_lens`,
+`test_followup_notice`, `test_all_agenda`, `test_boards`, `test_boards_move`,
+`test_lens_app`, `test_capture_view`, `test_capture_append`, `test_suggest`,
+`test_added_list`) and the six law guards. `tests/test_agenda_all.py` does not exist;
+`test_all_agenda.py` is its suite. This is not the whole suite.
+
+```
+Python 3.14.10: 583 passed in 504.94s (0:08:24)
+Python 3.12.16: 583 passed in 517.62s (0:08:37)
+```
