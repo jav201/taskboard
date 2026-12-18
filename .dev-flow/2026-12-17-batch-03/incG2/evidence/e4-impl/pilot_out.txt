@@ -1,0 +1,121 @@
+HELD      AT-5713 E opens one entry strip (view 3)
+HELD      AT-5713 focused, empty, placeholder (view 3)
+HELD      AT-5713 height 3 + hint row (view 3)
+HELD      AT-5713 empty echo is the cue (view 3)
+HELD      AT-5713 hint at 196 (view 3)
+HELD      AT-5713 E again: one strip, typed (view 3)
+HELD      TC-6351 esc closes unchanged (view 3)
+HELD      AT-5713 E opens one entry strip (view 4)
+HELD      AT-5713 focused, empty, placeholder (view 4)
+HELD      AT-5713 height 3 + hint row (view 4)
+HELD      AT-5713 empty echo is the cue (view 4)
+HELD      AT-5713 hint at 196 (view 4)
+HELD      AT-5713 E again: one strip, typed (view 4)
+HELD      TC-6351 esc closes unchanged (view 4)
+HELD      AT-5713 E while the add strip is open: one strip
+HELD      TC-6350 partial line shows the cue
+HELD      TC-6351 tab/shift+tab keep focus on the strip input
+HELD      TC-6357 enter on the cue: strip open, no write
+HELD      AT-5713 E over the help modal opens no strip
+HELD      AT-5713 E over the added list opens no strip
+HELD      AT-5713 E over the capture view opens no strip
+HELD      TC-6350 hint at 194
+HELD      TC-6350 echo cut at 194
+HELD      TC-6350 hint at 80
+HELD      TC-6350 echo cut at 80
+HELD      TC-6350 hint at 118
+HELD      TC-6353 key names insert text, no seat action
+HELD      TC-6352 pasted CRLF/controls cleaned
+HELD      TC-6352 250-char paste capped
+HELD      AT-5719 roadblock_owner: one save, strip closed, one undo record
+HELD      TC-6373 roadblock_owner: outcome on the status line, no toast
+HELD      LLR-5717.3 roadblock_owner: ten keys in order, at today, id
+HELD      AT-5711 stored.roadblock except id
+HELD      AT-5711 no-entry project gains no key
+HELD      TC-6373 status_line.roadblock_owner
+HELD      TC-6374 roadblock_owner: u removes only that entry (one save)
+HELD      TC-6374 roadblock_owner: undo confirmation
+HELD      AT-5719 roadblock_no_owner: one save, strip closed, one undo record
+HELD      TC-6373 roadblock_no_owner: outcome on the status line, no toast
+HELD      LLR-5717.3 roadblock_no_owner: ten keys in order, at today, id
+HELD      TC-6358 stored.with_no_owner except id
+HELD      TC-6374 roadblock_no_owner: u removes only that entry (one save)
+HELD      TC-6374 roadblock_no_owner: undo confirmation
+HELD      AT-5719 note: one save, strip closed, one undo record
+HELD      TC-6373 note: outcome on the status line, no toast
+HELD      LLR-5717.3 note: ten keys in order, at today, id
+HELD      TC-6366 plans.note_s2 stored
+HELD      TC-6374 note: u removes only that entry (one save)
+HELD      AT-5719 followup_next: one save, strip closed, one undo record
+HELD      TC-6373 followup_next: outcome on the status line, no toast
+HELD      LLR-5717.3 followup_next: ten keys in order, at today, id
+HELD      TC-6361 followup_next stored
+HELD      TC-6361 followup_next: e4 next/silent after commit
+HELD      TC-6374 followup_next: u removes only that entry (one save)
+HELD      TC-6374 followed roadblock reverts
+HELD      AT-5719 followup_no_next: one save, strip closed, one undo record
+HELD      TC-6373 followup_no_next: outcome on the status line, no toast
+HELD      LLR-5717.3 followup_no_next: ten keys in order, at today, id
+HELD      TC-6361 followup_no_next stored
+HELD      TC-6361 followup_no_next: e4 next/silent after commit
+HELD      TC-6374 followup_no_next: u removes only that entry (one save)
+HELD      AT-5719 resolved: one save, strip closed, one undo record
+HELD      TC-6373 resolved: outcome on the status line, no toast
+HELD      LLR-5717.3 resolved: ten keys in order, at today, id
+HELD      TC-6362 resolved: only e4 open, s3 still blocked
+HELD      TC-6374 resolved: u removes only that entry (one save)
+HELD      TC-6374 resolved: undo confirmation
+HELD      TC-6374 resolved roadblock open again
+HELD      AT-5719 task: one save, strip closed, one undo record
+HELD      TC-6373 task: outcome on the status line, no toast
+HELD      LLR-5717.3 task: ten keys in order, at today, id
+HELD      TC-6367 plans.task_fields
+HELD      TC-6367 task_id == task.id; created stamped
+HELD      TC-6367 entry equals stored.task except ids
+HELD      TC-6367 board file task holds stage s3, created, no extra stage
+HELD      TC-6367 task_stage after reload
+HELD      TC-6373 status_line.task
+HELD      TC-6374 task: u removes only that entry (one save)
+HELD      TC-6374 task: u removes the task too
+HELD      TC-6374 task: undo confirmation
+HELD      TC-6351 ctrl+m commits one entry, no modal
+HELD      TC-6374 commit wrote an entries key
+HELD      TC-6374 commit + undo on an entry-less project restore the bytes
+HELD      TC-6374 undo.stage_gone
+HELD      TC-6374 undo.task_stage_gone
+HELD      TC-6374 record whose entry is gone: skipped, no write
+HELD      TC-6374 record whose stored value became 7: skipped, no write
+HELD      TC-6375 save failure on 'n: algo': memory, stack, strip, notice, file
+HELD      TC-6375 save failure on 't: algo fri': memory, stack, strip, notice, file
+HELD      TC-6375 one birth line stays after the failed t: commit
+HELD      TC-6376 undo save failure after 'n: algo': restored, record re-pushed, notice
+HELD      TC-6376 second u after the fix removes it ('n: algo')
+HELD      TC-6376 undo save failure after 't: algo fri': restored, record re-pushed, notice
+HELD      TC-6376 second u after the fix removes it ('t: algo fri')
+HELD      TC-6363/6365/6358/6359 enter refused 'n: algo' on ('task', 't-nostage')
+HELD      TC-6363/6365/6358/6359 enter refused 'n: algo' on ('task', 't-ghost')
+HELD      TC-6363/6365/6358/6359 enter refused 'r: listo' on ('stage', 'p-portal', 's3')
+HELD      TC-6363/6365/6358/6359 enter refused 'r: listo' on ('entry', 'p-portal', 'e3')
+HELD      TC-6363/6365/6358/6359 enter refused 'r: listo' on ('entry', 'p-portal', 'e5')
+HELD      TC-6363/6365/6358/6359 enter refused 'b: algo @nadie' on ('stage', 'p-portal', 's3')
+HELD      TC-6363/6365/6358/6359 enter refused 'b: algo @ma' on ('stage', 'p-portal', 's3')
+HELD      TC-6363/6365/6358/6359 enter refused 'b: algo @maria @luis' on ('stage', 'p-portal', 's3')
+HELD      TC-6363/6365/6358/6359 enter refused 'n: algo +nadie' on ('stage', 'p-portal', 's3')
+HELD      TC-6363/6365/6358/6359 enter refused 'n: algo +ma' on ('stage', 'p-portal', 's3')
+HELD      TC-6365 enter refused 'n: algo' on None (two projects, no task)
+HELD      TC-6365 enter refused 'n: algo' on ('stage', 'p-portal', 'nope') (two projects, no task)
+HELD      TC-6363 r: with no selection on a one-project board
+HELD      TC-6377 commit_hostile.not_a_list
+HELD      TC-6377 commit_hostile.over_max
+HELD      TC-6377 commit_hostile.non_dict_items
+HELD      TC-6377 non_dict_items_stored_len
+HELD      TC-6378 full log refused, nothing written
+HELD      TC-6380 selection.stage_sel_entry_e5
+HELD      TC-6380 selection.stage_sel_stage_s2
+HELD      TC-6380 selection.stage_sel_task_t_sso
+HELD      TC-6380 selection.foreign_entry_then_task
+HELD      TC-6380 selection.stale_stage_then_project
+HELD      TC-6380 selection.nothing
+HELD      TC-6380 no incG2 selection attribute
+
+119/119 held

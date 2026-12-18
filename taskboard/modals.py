@@ -26,6 +26,7 @@ from rich.style import Style
 from rich.text import Text
 
 from textual import events
+from textual.actions import SkipAction
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.color import Color
@@ -39,12 +40,15 @@ from textual.widgets.option_list import Option
 from textual.widgets.text_area import TextAreaTheme
 
 from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITIES,
-                     Board, Project, Task, _country_calendar, _new_id, board_calendar,
+                     DEFAULT_STAGE_STATE, STAGE_NAME_MAX, STAGE_STATES, STAGES_MAX,
+                     Board, Project, Task, _country_calendar, _new_id, apply_project_stages,
+                     board_calendar, clean_stage_name, project_stages,
                      calendar_names, city_names,
                      country_code, dependents_chain,
                      is_open, link_candidates, link_conflicts, loopers_of,
                      open_dependents, project_archive_refusal, project_calendar,
                      grab_clipboard_image, grab_clipboard_text, parse_iso,
+                     parse_tag_field, project_tags, tag_use_label,
                      stash_clipboard_text,
                      resolve_city, save_pil_image, templates)
 from .boards import clean_name, move_plan, move_project, peek_board, slug
@@ -53,7 +57,8 @@ from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar, DateWordError, _MONT
 from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
 from .keymap import KEY_STYLE, PRESENT_KEYS, key_line, palette_commands
-from .views import (HEX, HOLLOW, PEN_CODES, Span, board_chip_text, clip, colour_spans, fit,
+from .lens import LensBoard, TagRow
+from .views import (HEX, HOLLOW, PEN_CODES, Span, board_chip_text, board_hex, clip, colour_spans, fit,
                     gantt_group_key, gantt_link_frame, gantt_link_order, highlight_segments,
                     notes_text, valid_url)
 
@@ -954,14 +959,26 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                 Binding("tab", "drop_field", "", priority=True, show=False)]
 
     def __init__(self, board: Board, task: Task | None = None,
-                 people: Directory | None = None, marks=None):
+                 people: Directory | None = None, marks=None,
+                 initial_title: str | None = None,
+                 initial_due: str | None = None,
+                 initial_project: str | None = None):
         super().__init__()
-        self.board = board
+        # While a lens is on, the editor reads the OPEN board's projects,
+        # phases, people, marks and settings — never the lens's merged view
+        # (LLR-5624.3). A `LensBoard` carries its real open board.
+        open_board = getattr(board, "open_board", None) if isinstance(board, LensBoard) else None
+        self.board = open_board if open_board is not None else board
         self._edit_task = task
         self._people = people
         # the class directory (batch 2026-10-24-batch-01): None or an empty one
         # composes NO class Select — the editor draws as before (HLR-2605)
         self._marks = marks
+        # the add strip's prefill for a NEW task (incS2, LLR-5666.1); every
+        # existing caller is unchanged and passes none of them
+        self.initial_title = initial_title
+        self.initial_due = initial_due
+        self.initial_project = initial_project
         # the Select's value as composed: the saved task is written only when
         # the operator CHANGED it — an untouched edit keeps the task's mark,
         # an id the directory lost included (the Changed message is no oracle:
@@ -1024,7 +1041,12 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         proj_options = [(Text("(none · Inbox)"), NONE_VALUE)] + [
             (Text(p.name), p.id) for p in self.board.projects
         ]
-        proj_value = t.project_id if (t and t.project_id) else NONE_VALUE
+        # the project value is computed ONCE: edit reads the task; a NEW task
+        # seeds the add strip's landing project (E3-S2-17, LLR-5666.1)
+        if t:
+            proj_value = t.project_id if t.project_id else NONE_VALUE
+        else:
+            proj_value = self.initial_project or NONE_VALUE
         # what `Default` resolves to first, then the five names (LLR-5423.1)
         team_options = [(self._team_default_label(proj_value), NONE_VALUE)] + [
             (Text(name), code) for code, name in COUNTRY_NAMES.items()
@@ -1037,7 +1059,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                 # does not exist, and this app does not ship keys off-screen.
                 yield Label(("[b]Edit task[/b]" if t else "[b]New task[/b]")
                             + "  [dim]· ctrl+e emoji[/dim]", classes="modal-title")
-                yield Input(value=(t.title if t else ""), placeholder="what needs doing",
+                title_value = t.title if t else (self.initial_title or "")
+                yield Input(value=title_value, placeholder="what needs doing",
                             id="f-title")
                 # the presentation flag (LLR-1602.3): in the title row because the
                 # chip row's folded form already needs all 80 columns
@@ -1083,7 +1106,8 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
                                 placeholder="start", id="f-start", classes="date-input")
                     yield Button("📅", id="cal-f-start", classes="cal-btn")
                     yield Label("→", classes="task-arrow")
-                    yield Input(value=(t.due_date or "" if t else ""),
+                    due_value = (t.due_date or "") if t else (self.initial_due or "")
+                    yield Input(value=due_value,
                                 placeholder="due", id="f-due", classes="date-input")
                     yield Button("📅", id="cal-f-due", classes="cal-btn")
                     yield Checkbox("blocked", value=bool(t.blocked) if t else False,
@@ -1591,22 +1615,74 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
         self.dismiss(data)
 
 
+# The project form's stage editor (batch 2026-12-17-batch-03, incG1, HLR-5704): its
+# keys live on the label, never on a button or the key line (R-E1-4 Q6).
+STAGE_LABEL = "Stages  · alt+n add · alt+x delete (n / x in the list)"
+UNNAMED_STAGE_ROW = "(unnamed stage)"
+STAGE_NAME_PLACEHOLDER = "stage name"
+STAGE_EMPTY_HINT = "alt+n adds a stage"     # the name field's hint while no stage exists
+STAGE_NO_NAME = "A stage needs a name."
+STAGE_NAME_TOO_LONG = f"A stage name takes at most {STAGE_NAME_MAX} characters."
+STAGE_END_BEFORE_START = "A stage cannot end before it starts."
+STAGES_TOO_MANY = f"Too many stages — a project takes at most {STAGES_MAX}."
+# the stage inputs and the draft key each one writes
+_STAGE_INPUTS = {"f-stage-name": "name", "f-stage-start": "start", "f-stage-end": "end"}
+_STAGE_FIELD_IDS = (*_STAGE_INPUTS, "f-stage-state")
+
+
 class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKeysMixin,
                    ModalScreen[dict | None]):
-    """Returns a dict of project fields on save, or None on cancel."""
+    """Returns a dict of project fields on save, or None on cancel. The dict always
+    carries `stages` (`[]` when the editor is empty, E3-G1-3)."""
 
     BINDINGS = [("escape", "cancel", "Cancel"),
                 Binding("ctrl+v", "paste_text", "Paste", priority=True),
                 Binding("ctrl+c", "copy_text", "Copy", priority=True),
                 Binding("ctrl+e", "pick_emoji", "Emoji", priority=True),
-                *FORM_KEYS, *DATE_KEYS]
+                *FORM_KEYS, *DATE_KEYS,
+                # the stage editor (LLR-5708.3): `alt+n`/`alt+x` from any field; the
+                # plain letters act only while `#f-stages` has focus (E3-G1-9) — an
+                # Input consumes a printable key before this binding is looked up,
+                # and elsewhere the action skips, so the key goes on as usual
+                Binding("alt+n", "stage_add", "Add stage", priority=True, show=False),
+                Binding("alt+x", "stage_delete", "Delete stage", priority=True, show=False),
+                Binding("n", "stage_add_in_list", "Add stage", show=False),
+                Binding("x", "stage_delete_in_list", "Delete stage", show=False)]
 
-    def __init__(self, project: Project | None = None, board_hint: str | None = None):
+    DEFAULT_CSS = """
+    #f-tags-label { width: 100%; height: auto; }
+    #f-stages-label { width: 100%; height: auto; }
+    #f-stages { height: auto; max-height: 6; border: round #1b2431; background: #0b111a; }
+    #f-stages:focus { border: round #2dd4bf; }
+    #f-stage-row { height: 3; }
+    #f-stage-row Input { width: 1fr; }
+    #f-stage-row Select { width: 1fr; }
+    /* R-BE-1 (F-CAP-1, LLR-5704.8): the Team and Linked dates rows take their
+       children's height; at Textual's default `1fr` the stage editor squashed them to
+       one cell. `#modal-box` scrolls as a whole, so every row keeps its height. */
+    .form-row { height: auto; }
+    """
+
+    def __init__(self, project: Project | None = None, board_hint: str | None = None,
+                 tags_in_use=()):
         super().__init__()
         self.project = project
         # the caller-computed `calendar_names(board)` (R-E3-7, I-C3-2): the
         # `(board: …)` hint's names part, or `no national holidays` when none on.
         self.board_hint = board_hint or ""
+        self.tags_in_use = tags_in_use
+        # the stage draft (LLR-5704.2): the project's stages as editable text, kept
+        # in memory until save and discarded on cancel. `was` is the stored state,
+        # so the save stamps `closed` only when a stage BECOMES done (R-E1-3).
+        self._stages: list[dict] = [
+            {"id": st.id, "name": st.name, "start": st.start or "", "end": st.end or "",
+             "state": st.state, "closed": st.closed, "was": st.state}
+            for st in project_stages(project)]
+        # every id this form has seen: a new stage never reuses one, not even a
+        # stage deleted in this form, whose tasks lose it on save (LLR-5706.4)
+        self._stage_ids: set[str] = {d["id"] for d in self._stages}
+        # the draft the four stage fields show and write; None with no stage
+        self._stage_index: int | None = 0 if self._stages else None
 
     def compose(self) -> ComposeResult:
         p = self.project
@@ -1619,6 +1695,9 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                         + "  [dim]· ctrl+e emoji[/dim]", classes="modal-title")
             yield Label("Name")
             yield Input(value=(p.name if p else ""), placeholder="project name", id="f-name")
+            yield Label(Text(tag_use_label(self.tags_in_use)), id="f-tags-label")
+            yield Input(value=(", ".join(project_tags(p)) if p else ""),
+                        placeholder="acme, lanzamiento", id="f-tags")
             with Grid(classes="modal-grid"):
                 yield Label("Color")
                 yield Select([(Text(col), col) for col in PROJECT_COLORS],
@@ -1643,7 +1722,7 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                     yield Button("📅", id="cal-f-due", classes="cal-btn")
             # the team's default country (incC3, R-E1-17): `Board` + the five
             # names, and the caller-computed `(board: …)` hint (R-E3-7).
-            with Horizontal():
+            with Horizontal(classes="form-row"):
                 yield Label("Team")
                 yield Select(team_options, value=team_value, allow_blank=False,
                              id="f-team")
@@ -1651,13 +1730,27 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
             # the linked-dates rule lives OUTSIDE the pinned `.modal-grid` so the
             # grid's cell geometry (test_details_grid TC-411) is untouched.
             stored = p.extra.get("date_links") if p else None
-            with Horizontal():
+            with Horizontal(classes="form-row"):
                 yield Label("Linked dates")
                 yield Select([(Text(label), value)
                               for label, value in zip(DATE_LINKS_LABELS, DATE_LINKS_VALUES)],
                              value=(stored if stored in DATE_LINKS_VALUES
                                     else DATE_LINKS_DEFAULT),
                              allow_blank=False, id="f-date-links")
+            # the stage editor (incG1, LLR-5704.1): outside `.modal-grid`, after the
+            # Linked dates row and before the buttons; its rows and label are Text
+            # pieces, never markup (LLR-5704.7). No button is added.
+            first = (self._stages[self._stage_index] if self._stage_index is not None
+                     else {"name": "", "start": "", "end": "", "state": DEFAULT_STAGE_STATE})
+            yield Label(Text(STAGE_LABEL), id="f-stages-label")
+            yield OptionList(id="f-stages")
+            yield Input(value=first["name"], placeholder=STAGE_NAME_PLACEHOLDER,
+                        id="f-stage-name")
+            with Horizontal(id="f-stage-row"):
+                yield Input(value=first["start"], placeholder="start", id="f-stage-start")
+                yield Input(value=first["end"], placeholder="end", id="f-stage-end")
+                yield Select([(Text(state), state) for state in STAGE_STATES],
+                             value=first["state"], allow_blank=False, id="f-stage-state")
             with Horizontal(classes="modal-buttons"):
                 yield Button("Save", variant="success", id="save")
                 yield Button("Cancel", variant="default", id="cancel")
@@ -1674,6 +1767,173 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
         if code is not None:
             return _country_calendar(code, date.today().year)
         return board_calendar(self.app.board)
+
+    def on_mount(self) -> None:
+        self._reload_stages(self._stage_index)
+
+    # ---- the stage editor (incG1, HLR-5704) -----------------------------------
+    @staticmethod
+    def _row_text(draft: dict) -> str:
+        """A row's text: the cleaned name, or `(unnamed stage)` while it is blank."""
+        return clean_stage_name(draft["name"]) or UNNAMED_STAGE_ROW
+
+    def _reload_stages(self, highlight: int | None = None) -> None:
+        """Rebuild `#f-stages` from the draft — each row a Text piece, never a
+        markup string (LLR-5704.7) — highlight `highlight` (the first row when
+        None) and show that draft in the fields; an empty draft highlights none."""
+        self.query_one("#f-stages", OptionList).set_options(
+            [Option(Text(self._row_text(d))) for d in self._stages])
+        if not self._stages:
+            self._highlight(None)
+        else:
+            self._highlight(min(max(highlight or 0, 0), len(self._stages) - 1))
+
+    def _highlight(self, index: int | None) -> None:
+        """Make draft `index` the one the fields show and write. The list's own
+        highlight message is prevented: the fields are filled here, at once."""
+        self._stage_index = index
+        with self.prevent(OptionList.OptionHighlighted):
+            self.query_one("#f-stages", OptionList).highlighted = index
+        self._show_stage()
+
+    def _show_stage(self) -> None:
+        """Write the highlighted draft's name, start, end and state into the four
+        fields (empty and `planned` with no stage); their change messages are
+        prevented, so filling them never writes a draft or the board."""
+        d = self._stages[self._stage_index] if self._stage_index is not None else None
+        if d is None and getattr(self.focused, "id", None) in _STAGE_FIELD_IDS:
+            # the last stage went from inside a field: the list takes the focus
+            # (its `n` adds a stage), never the next field, whose text a key
+            # would then replace (LLR-5708.5)
+            self.set_focus(self.query_one("#f-stages", OptionList))
+        with self.prevent(Input.Changed, Select.Changed):
+            for field_id, key in _STAGE_INPUTS.items():
+                inp = self.query_one(f"#{field_id}", Input)
+                inp.value = d[key] if d else ""
+                inp.cursor_position = len(inp.value)
+                # no draft -> no field takes a key (LLR-5708.5, R-E5-2): text typed
+                # there would have no stage to hold it and vanish on save
+                inp.disabled = d is None
+            state = self.query_one("#f-stage-state", Select)
+            state.value = d["state"] if d else DEFAULT_STAGE_STATE
+            state.disabled = d is None
+            self.query_one("#f-stage-name", Input).placeholder = (
+                STAGE_NAME_PLACEHOLDER if d else STAGE_EMPTY_HINT)
+
+    def on_option_list_option_highlighted(self, event: OptionList.OptionHighlighted) -> None:
+        """The operator moved the list's highlight: the fields follow (LLR-5704.3)."""
+        if event.option_list.id != "f-stages":
+            return
+        index = event.option_index
+        if 0 <= index < len(self._stages) and index != self._stage_index:
+            self._stage_index = index
+            self._show_stage()
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        """A stage field changed -> the highlighted draft follows, its row text with
+        its name (LLR-5704.3). Every other input returns at once. No `super()`:
+        Textual's dispatcher runs `DatePickerMixin.on_input_changed` itself, so the
+        `#f-start`/`#f-due` echo still runs once per change (LLR-5708.4)."""
+        key = _STAGE_INPUTS.get(event.input.id or "")
+        if key is None or self._stage_index is None:
+            return
+        draft = self._stages[self._stage_index]
+        draft[key] = event.value
+        if key == "name":
+            self.query_one("#f-stages", OptionList).replace_option_prompt_at_index(
+                self._stage_index, Text(self._row_text(draft)))
+
+    def on_select_changed(self, event: Select.Changed) -> None:
+        """`#f-stage-state` changed -> the highlighted draft's state (LLR-5704.3)."""
+        if event.select.id != "f-stage-state" or self._stage_index is None:
+            return
+        if event.value in STAGE_STATES:
+            self._stages[self._stage_index]["state"] = event.value
+
+    def action_stage_add(self) -> None:
+        """`alt+n` (LLR-5704.4, .5): a new draft — a fresh 8-hex id, blank name and
+        dates, `planned` — highlighted, its name field focused; refused past
+        STAGES_MAX with the exact notice."""
+        if len(self._stages) >= STAGES_MAX:
+            self.notify(STAGES_TOO_MANY, severity="warning", markup=False)
+            return
+        sid = _new_id()
+        while sid in self._stage_ids:
+            sid = _new_id()
+        self._stage_ids.add(sid)
+        self._stages.append({"id": sid, "name": "", "start": "", "end": "",
+                             "state": DEFAULT_STAGE_STATE, "closed": None, "was": None})
+        self._reload_stages(len(self._stages) - 1)
+        self._focus_stage_field("f-stage-name")
+
+    def action_stage_delete(self) -> None:
+        """`alt+x` (LLR-5704.6): drop the highlighted draft; the next row (else the
+        previous, else none) is shown. Nothing highlighted -> nothing happens."""
+        index = self._stage_index
+        if index is None or not 0 <= index < len(self._stages):
+            return
+        del self._stages[index]
+        self._reload_stages(min(index, len(self._stages) - 1) if self._stages else None)
+
+    def _stage_list_focused(self) -> bool:
+        focused = self.focused
+        return focused is not None and focused.id == "f-stages"
+
+    def action_stage_add_in_list(self) -> None:
+        """Plain `n`: add a stage only while `#f-stages` has focus (E3-G1-9)."""
+        if not self._stage_list_focused():
+            raise SkipAction()
+        self.action_stage_add()
+
+    def action_stage_delete_in_list(self) -> None:
+        """Plain `x`: delete the highlighted stage only while `#f-stages` has focus."""
+        if not self._stage_list_focused():
+            raise SkipAction()
+        self.action_stage_delete()
+
+    def _focus_stage_field(self, field_id: str) -> None:
+        self.query_one(f"#{field_id}").focus()
+
+    def _stage_refused(self, index: int, field_id: str, notice: str) -> None:
+        """Refuse in place (LLR-5705.2-.4): the stage highlighted, the offending
+        field focused, the exact notice as plain text; nothing is saved."""
+        self._highlight(index)
+        self._focus_stage_field(field_id)
+        self.notify(notice, severity="warning", markup=False)
+
+    def _read_stages(self) -> list[dict] | None:
+        """The draft as the `stages` payload, in list order (LLR-5705.1-.4,
+        LLR-5706.1, .4, .5): names cleaned and bounded, dates read ONLY by the
+        shipped date words, an end before its start refused; `closed` is TODAY when
+        the state becomes done, the stored day while it stays done, else None.
+        None after the first refusal."""
+        today = date.today()
+        out: list[dict] = []
+        for index, d in enumerate(self._stages):
+            name = clean_stage_name(d["name"])
+            if not name:
+                return self._stage_refused(index, "f-stage-name", STAGE_NO_NAME)
+            if len(name) > STAGE_NAME_MAX:
+                return self._stage_refused(index, "f-stage-name", STAGE_NAME_TOO_LONG)
+            days = []
+            for key, field_id, label in (("start", "f-stage-start", "stage start"),
+                                         ("end", "f-stage-end", "stage end")):
+                try:
+                    days.append(read_date_word(d[key], today))
+                except DateWordError:
+                    return self._stage_refused(index, field_id, refusal_notice(label, d[key]))
+            start, end = days
+            if start is not None and end is not None and end < start:
+                return self._stage_refused(index, "f-stage-end", STAGE_END_BEFORE_START)
+            state = d["state"] if d["state"] in STAGE_STATES else DEFAULT_STAGE_STATE
+            closed = None
+            if state == "done":
+                closed = d["closed"] if d["was"] == "done" else today.isoformat()
+            out.append({"id": d["id"], "name": name,
+                        "start": start.isoformat() if start else None,
+                        "end": end.isoformat() if end else None,
+                        "state": state, "closed": closed})
+        return out
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         bid = event.button.id or ""
@@ -1695,6 +1955,15 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
         if dates is None:      # a refused date: the dialog stays open, nothing saved
             return
         start_date, due_date = dates
+        tags_field = self.query_one("#f-tags", Input)
+        tags, notice = parse_tag_field(tags_field.value)
+        if notice is not None:
+            self.notify(notice, severity="warning", markup=False)
+            tags_field.focus()
+            return
+        stages = self._read_stages()
+        if stages is None:     # a refused stage: the dialog stays open, nothing saved
+            return
         data = {
             "name": self._val("f-name") or "Untitled",
             "color": self._val("f-color"),
@@ -1704,6 +1973,8 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
             "due_date": due_date,
             "date_links": self._val("f-date-links"),
             "country": country_code(self._val("f-team")),   # the code, or None for Board
+            "tags": list(tags),
+            "stages": stages,      # always sent, `[]` when empty (E3-G1-3)
         }
         self.dismiss(data)
 
@@ -1794,12 +2065,22 @@ class ProjectPicker(ModalScreen[None]):
         proj = self._current()
         if proj is None:
             return
-        self.app.push_screen(ProjectModal(proj, board_hint=calendar_names(self.board)),
-                             lambda data, p=proj: self._on_edited(p, data))
+        self.app.push_screen(
+            ProjectModal(proj, board_hint=calendar_names(self.board),
+                         tags_in_use=self.app.tags_in_use(self.board)),
+            lambda data, p=proj: self._on_edited(p, data))
 
     def _on_edited(self, proj: Project, data: dict | None) -> None:
         if not data:
             return
+        data = dict(data)
+        stages = data.pop("stages", [])
+        # what a failed save puts back (R-E5-1 pattern, LLR-5707.2): the project's
+        # fields, its `extra` (`date_links`, `country`), its stages and the stage of
+        # each of its tasks; containers copied, as they are replaced or edited below
+        before = {k: (list(v) if isinstance(v, list) else dict(v) if isinstance(v, dict)
+                      else v) for k, v in vars(proj).items()}
+        staged = [(t, t.stage) for t in self.board.tasks if t.project_id == proj.id]
         for k, v in data.items():
             if k == "date_links":
                 proj.extra["date_links"] = v
@@ -1811,7 +2092,19 @@ class ProjectPicker(ModalScreen[None]):
                     proj.extra.pop("country", None)
                 continue
             setattr(proj, k, v)
-        self.board.save()
+        # the stages, and the tasks whose stage is gone (incG1, LLR-5706.2, .6)
+        apply_project_stages(self.board, proj, stages)
+        try:
+            self.board.save()
+        except (OSError, PermissionError) as exc:
+            for k, v in before.items():
+                setattr(proj, k, v)
+            for t, sid in staged:
+                t.stage = sid
+            self.app.notify(f"Could not save the board: {exc}", title="Project",
+                            severity="warning", markup=False)
+            self._reload(keep=proj.id)
+            return
         self.app.refresh_view()
         self._reload(keep=proj.id)
 
@@ -2082,6 +2375,147 @@ class LinkPicker(ModalScreen[tuple[str, str] | None]):
         elif oid and oid.startswith("c:"):
             tid = oid[2:]
             self.dismiss(("unlink" if tid in self.waiter.depends_on else "link", tid))
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
+
+class TagPicker(ModalScreen[str | None]):
+    """`#` in the kanban/gantt: pick one tag (or `* every board`) for the lens.
+
+    Only four priority bindings, no text field (I-T3-2, LLR-5627.3). Every row,
+    board name and notice is an explicit-style `Text` piece; nothing is fed to
+    a markup parser. Returns the chosen `<tag>`, `"*"`, or None on cancel.
+    """
+
+    HEAD = "Filter by tag · every board, one view"
+    KEYS_LINE = ("↑↓ move · ↵ filter · esc cancel · tags are set in the "
+                 "project form (P → e)")
+
+    BINDINGS = [
+        Binding("escape", "cancel", "", priority=True, show=False),
+        Binding("up,k", "move(-1)", "", priority=True, show=False),
+        Binding("down,j", "move(1)", "", priority=True, show=False),
+        Binding("enter", "choose", "", priority=True, show=False),
+    ]
+
+    DEFAULT_CSS = """
+    TagPicker { align: left top; background: #0d1117; }
+    #tag-box { width: 100%; max-width: 100%; height: 100%; max-height: 100%;
+               padding: 0; background: #0d1219; border: none; }
+    #tag-head { height: 1; width: 100%; }
+    #tag-rows { height: 1fr; width: 100%; scrollbar-size: 1 1; padding: 0; }
+    #tag-rows .tag-row { height: 1; width: 100%; }
+    #tag-rows .tag-notice { height: 1; width: 100%; }
+    #tag-keys { height: 1; width: 100%; }
+    """
+
+    def __init__(self, rows: list[TagRow], current: str | None = None,
+                 notices: list[str] | None = None):
+        super().__init__()
+        self.rows = list(rows)
+        self.current = current
+        self.notices = list(notices or [])
+        self.cursor = self._initial_cursor()
+
+    def _initial_cursor(self) -> int:
+        if self.current is not None:
+            for i, row in enumerate(self.rows):
+                if (row.tag or "*") == self.current:
+                    return i
+        for i, row in enumerate(self.rows):
+            if row.tag is not None:
+                return i
+        return 0
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="tag-box"):
+            yield Static(Text(self.HEAD, no_wrap=True), id="tag-head")
+            with VerticalScroll(id="tag-rows"):
+                for i in range(len(self.rows)):
+                    yield Static(id=f"tag-row-{i}", classes="tag-row")
+                for j, notice in enumerate(self.notices):
+                    yield Static(Text(notice, no_wrap=True, style=HEX["over"]),
+                                 id=f"tag-notice-{j}", classes="tag-notice")
+            yield Static(Text(self.KEYS_LINE, no_wrap=True), id="tag-keys")
+
+    def on_mount(self) -> None:
+        self._paint()
+
+    def on_resize(self, _event) -> None:
+        self._paint()
+
+    @staticmethod
+    def _plural(n: int, word: str) -> str:
+        return word if n == 1 else word + "s"
+
+    @staticmethod
+    def _clip_pieces(pieces: list[tuple[str, str | None]], width: int):
+        if width <= 0:
+            return []
+        full = "".join(text for text, _style in pieces)
+        if cell_len(full) <= width:
+            return pieces
+        budget = width - 1
+        kept: list[tuple[str, str | None]] = []
+        used = 0
+        for text, style in pieces:
+            n = cell_len(text)
+            if used + n <= budget:
+                kept.append((text, style))
+                used += n
+                continue
+            rem = budget - used
+            if rem > 0:
+                kept.append((set_cell_size(text, rem), style))
+            kept.append(("…", HEX["dim"]))
+            return kept
+        kept.append(("…", HEX["dim"]))
+        return kept
+
+    def _row_text(self, row: TagRow, cursor: bool, width: int) -> Text:
+        word = clip("* every board" if row.tag is None else f"# {row.tag}", 16)
+        count = (f"{row.projects:>2} {self._plural(row.projects, 'project')}"
+                 f" · {row.open:>2} open   ")
+        pieces: list[tuple[str, str | None]] = [
+            ("▶ " if cursor else "  ", f"b {HEX['accent']}" if cursor else None),
+            (f"{word:<16}", None),
+            (count, HEX["mut"]),
+        ]
+        for i, (name, colour) in enumerate(row.boards):
+            if i:
+                pieces.append(("  ", HEX["mut"]))
+            pieces.append((f"▌{name}", f"b {board_hex(colour)}"))
+        pieces = self._clip_pieces(pieces, width)
+        out = Text(no_wrap=True)
+        for text, style in pieces:
+            out.append(text, style=style)
+        return out
+
+    def _paint(self) -> None:
+        width = self.app.size.width or self.size.width or 80
+        for i, row in enumerate(self.rows):
+            widget = self.query(f"#tag-row-{i}")
+            if widget:
+                widget.first(Static).update(self._row_text(row, i == self.cursor, width))
+
+    def action_move(self, delta: int) -> None:
+        if not self.rows:
+            return
+        new = max(0, min(len(self.rows) - 1, self.cursor + delta))
+        if new != self.cursor:
+            self.cursor = new
+            self._paint()
+            row = self.query(f"#tag-row-{self.cursor}")
+            if row:
+                row.first(Static).scroll_visible(animate=False)
+
+    def action_choose(self) -> None:
+        if not self.rows:
+            self.dismiss(None)
+            return
+        row = self.rows[max(0, min(self.cursor, len(self.rows) - 1))]
+        self.dismiss("*" if row.tag is None else row.tag)
 
     def action_cancel(self) -> None:
         self.dismiss(None)
@@ -2753,11 +3187,13 @@ class TextPrompt(ButtonKeysMixin, ModalScreen[str | None]):
         self.dismiss(None)
 
 
-class PersonForm(ButtonKeysMixin, ModalScreen[tuple[str, str, str] | None]):
+class PersonForm(ButtonKeysMixin, ModalScreen[tuple[str, str, str, str] | None]):
     """A person of the directory: name, role, an optional one-line note (batch
-    2026-10-21-batch-01). Dismisses with the three fields stripped on Save /
-    `enter` / `alt+s`, None on Cancel / `esc`; an empty name is refused in place.
-    Editing never changes the person's handle, which the title shows."""
+    2026-10-21-batch-01) and an optional email (batch 2026-12-17-batch-03, R-E1-1:
+    shown as given, never sent). Dismisses with the four fields `(name, role,
+    note, email)` stripped on Save / `enter` / `alt+s`, None on Cancel / `esc`; an
+    empty name is refused in place, an email of any shape is kept. Editing never
+    changes the person's handle, which the title shows."""
 
     BINDINGS = [("escape", "cancel", "Cancel"), *FORM_KEYS]
 
@@ -2780,6 +3216,9 @@ class PersonForm(ButtonKeysMixin, ModalScreen[tuple[str, str, str] | None]):
             yield Label("Note")
             yield Input(value=p.note if p else "", placeholder="a note (optional)",
                         id="f-note")
+            yield Label("Email")
+            yield Input(value=getattr(p, "email", "") if p else "",
+                        placeholder="email (optional)", id="f-email")
             with Horizontal(classes="modal-buttons"):
                 yield Button("Save", variant="success", id="save")
                 yield Button("Cancel", variant="default", id="cancel")
@@ -2799,13 +3238,13 @@ class PersonForm(ButtonKeysMixin, ModalScreen[tuple[str, str, str] | None]):
             self.dismiss(None)
 
     def _save(self) -> None:
-        name, role, note = (str(self.query_one(f"#f-{k}", Input).value).strip()
-                            for k in ("name", "role", "note"))
+        name, role, note, email = (str(self.query_one(f"#f-{k}", Input).value).strip()
+                                   for k in ("name", "role", "note", "email"))
         if not name:
             self.notify("A person needs a name.", severity="warning")
             self.query_one("#f-name", Input).focus()
             return
-        self.dismiss((name, role, note))
+        self.dismiss((name, role, note, email))
 
     def action_cancel(self) -> None:
         self.dismiss(None)
@@ -3453,6 +3892,8 @@ class TaskDetails(ModalScreen[None]):
             self.app.jump_to(event.option.id[2:])
 
     def action_link(self) -> None:
+        if self.app._board_wide_refusal("Link"):
+            return
         self.app.open_link_picker(self._detail_task, after=self._repaint)
 
     def action_open_raw(self) -> None:

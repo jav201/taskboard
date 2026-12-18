@@ -86,32 +86,18 @@ def test_TC_1903_every_width_renders_a_whole_frame(tmp_path):
 # --------------------------------------------------------------------------- #
 # three view names and the `u` tail since batch 2026-10-19-batch-01 (LLR-2104.1)
 NAMES2, NAMES1 = "1 gantt  2 split  3 all  ", "1 gantt 2 split 3 all "
-WORDINGS = {
-    "gantt": {"long": NAMES2 + "⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave",
-              "middle": NAMES2 + "⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc",
-              "short": NAMES1 + "⇥ · ←→ · ␣ hide · a all · x export · esc",
-              "compact": NAMES1 + "⇥ ←→ ␣ x esc",
-              "esc": NAMES1 + "esc"},
-    "split": {"long": NAMES2 + "pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave",
-              "middle": NAMES2 + "pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc",
-              "short": NAMES1 + "pgdn · ⇥ · ←→ · ␣ hide · a all · x export · esc",
-              "compact": NAMES1 + "pgdn ⇥ ←→ ␣ x esc",
-              "esc": NAMES1 + "esc"},
-}
-# the first width each wording is painted at — since batch 2026-10-19-batch-01 the
-# three view names and the `u` tail, measured with `rich.cells.cell_len` over the
-# literal strings outside the code (`.dev-flow/2026-10-19-batch-01/evidence/
-# hint-widths.txt`; before: P-7 of 2026-10-18-batch-02, P-3 of 2026-10-18-batch-03)
-THRESHOLDS = {
-    ("gantt", 0): {"compact": 36, "short": 64, "middle": 80, "long": 91},
-    ("gantt", 1): {"esc": 36, "compact": 49, "short": 77, "middle": 93, "long": 104},
-    ("gantt", 3): {"esc": 36, "compact": 49, "short": 77, "middle": 93, "long": 104},
-    ("gantt", 10): {"esc": 36, "compact": 50, "short": 78, "middle": 94, "long": 105},
-    ("split", 0): {"esc": 36, "compact": 41, "short": 71, "middle": 87, "long": 104},
-    ("split", 1): {"esc": 36, "compact": 54, "short": 84, "middle": 100, "long": 117},
-    ("split", 3): {"esc": 36, "compact": 54, "short": 84, "middle": 100, "long": 117},
-    ("split", 10): {"esc": 36, "compact": 55, "short": 85, "middle": 101, "long": 118},
-}
+# incG4 (batch 2026-12-17-batch-03, LLR-1904.1 amended by LLR-5734.4): every wording carries
+# the entries key (`· e entries`, `e` in the compact one); WORDINGS and THRESHOLDS are the
+# committed re-baseline `incG4/examples/examples.json` `hints.narrow_rebaseline`, measured
+# over widths 1–140 as this table was (the script's self-check reproduces the shipped
+# literal from the shipped `_keys_hint`: `self_check_shipped_equals_test_literal`)
+from followup_present_fixture import EX as _G4  # noqa: E402
+
+_REBASE = _G4["hints"]["narrow_rebaseline"]
+assert _REBASE["self_check_shipped_equals_test_literal"] is True
+WORDINGS = _REBASE["wordings"]
+THRESHOLDS = {(key.split(",")[0], int(key.split(",")[1])): table
+              for key, table in _REBASE["thresholds"].items()}
 
 
 def _screen(tmp_path):

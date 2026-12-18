@@ -48,22 +48,22 @@
   ]
  },
  "hint": {
-  "1-118x30": "1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys",
-  "2-118x30": "1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys",
-  "3-118x30": "1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc  ? keys",
-  "1-80x24": "1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys",
-  "2-80x24": "1 gantt 2 split 3 all pgdn · ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys",
-  "3-80x24": "1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc  ? keys"
+  "1-118x30": "1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave  ? keys",
+  "2-118x30": "1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · e entries · x export · esc  ? keys",
+  "3-118x30": "1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · e entries · x · esc  ? keys",
+  "1-80x24": "1 gantt 2 split 3 all ⇥ ←→ ␣ e x esc  ? keys",
+  "2-80x24": "1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ e x esc  ? keys",
+  "3-80x24": "1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a e x esc  ? keys"
  },
  "keys_window": {
-  "1": "PRESENTATION KEYS · view gantt\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
-  "2": "PRESENTATION KEYS · view split\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
-  "3": "PRESENTATION KEYS · view all\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key"
+  "1": "PRESENTATION KEYS · view gantt\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  e E       show / hide the entries\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
+  "2": "PRESENTATION KEYS · view split\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  e E       show / hide the entries\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
+  "3": "PRESENTATION KEYS · view all\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  e E       show / hide the entries\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key"
  },
  "keys_lines": {
-  "gantt": "PRESENTATION KEYS · view gantt\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
-  "split": "PRESENTATION KEYS · view split\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
-  "all": "PRESENTATION KEYS · view all\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key"
+  "gantt": "PRESENTATION KEYS · view gantt\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  e E       show / hide the entries\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
+  "split": "PRESENTATION KEYS · view split\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  e E       show / hide the entries\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key",
+  "all": "PRESENTATION KEYS · view all\nVIEWS\n  1 2 3     gantt · split · all\n  ⇥ ⇧⇥      next / previous view\nMOVE\n  ↑↓        move the cursor\n  ←→        move · in all: rail ↔ timeline\n  pgdn pgup scroll the notes  (split)\nCURATE\n  ␣         hide the cursor's row\n  a         show everything hidden\n  u         list what is hidden\n  e E       show / hide the entries\n  ⇧↑↓ K J   move a project up / down  (all)\n  enter     fold a project  (all)\nOUT\n  x         export this view · HTML deck\n  o         open the last export (10 s)\n  esc q     leave\n  ?         these keys\n? / esc close · dim = another view's key"
  },
  "bindings": [
   [
@@ -77,6 +77,10 @@
   [
    "3",
    "view(2)"
+  ],
+  [
+   "E",
+   "entries"
   ],
   [
    "J",
@@ -93,6 +97,10 @@
   [
    "down",
    "move(1)"
+  ],
+  [
+   "e",
+   "entries"
   ],
   [
    "enter",

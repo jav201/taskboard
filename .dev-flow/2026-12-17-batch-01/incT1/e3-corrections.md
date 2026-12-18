@@ -1,0 +1,33 @@
+# E3 corrections — incT1 (batch 2026-12-17-batch-01)
+
+Applied per `00-e3-rulings.md` and `incT1/e3-review.md` (targeted edits; `examples.json` regenerated with
+`HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-01/incT1/examples/compute_examples.py`).
+By severity: BLOCKER 1/1, MAJOR 5/5, MINOR 3/5 applied; two MINORs are listed under Addenda for E4.
+
+- **E3-T1-1 (BLOCKER)** — LLR-5602.1/.2 reworded per entry (strip_controls → NFC → split on commas/whitespace → trim, one leading `#`, lower-case, validate); definitions, Scope and HLR-5602 aligned; slice rows 1, 1a, 1b, 8 added/updated; proto graph adds `normalise_tag_entry` and `parse_tag_field` nodes, rewrites `normalise_tags`, changes `ProjectModal._save` to call `parse_tag_field`, adds edges `normalise_tags → normalise_tag_entry`, `normalise_tag_entry → strip_controls`, `parse_tag_field → strip_controls/normalise_tag_entry/tag_refusal`, `ProjectModal._save → parse_tag_field`; examples keys `normalization` (existing rows plus 22 `,,`, 23 `#`) and new `parse_tag_field`/`normalise_tag_entry` graph examples.
+- **E3-T1-2 (MAJOR)** — LLR-5604.5 threshold now pins the 12-tag fixture, `#f-tags-label` region width ≤ 56 and ≥ 2 rendered rows, plain `Text` and the rule `#f-tags-label { width: 100%; height: auto; }`; definitions/Scope, slice row 7 (`ProjectModal.DEFAULT_CSS`) and proto graph `ProjectModal.compose`/`tag_use_label` updated; examples keys `in_use.twelve` (`label`, `count`, `order`, `counts`, `label_width_max=56`, `wrap_width=54`, `wrapped_rows=3`).
+- **E3-T1-3 (MAJOR)** — LLR-5604.3 and LLR-5608.3 amended to one read per other board and no sidecar/backup/quarantine/temp write; HLR-5608 statement, Scope, *Active board* definition, slice row 10 and notes, proto graph `TaskboardApp.tags_in_use` and `[Data: TaskboardApp.registry]` updated; baseline graph `board_lanes` corrected and new `peek_board` node/edge added; examples keys `in_use.open_only`, `in_use.label` and `in_use.twelve` referenced (TC-5916/TC-5931 examples in graph).
+- **E3-T1-4 (MAJOR)** — incT1 side: `TaskboardApp.tags_in_use(self, open_board)` takes the real open board as an argument; LLR-5604.3 wording, slice rows 9, 10, 11 and graph nodes `TaskboardApp.tags_in_use`, `ProjectPicker.action_edit`, `TaskboardApp.action_add_project` updated to pass `self.board`; examples key `in_use.open_only`. incT3-side hand-off recorded under Addenda for E4.
+- **E3-T1-5 (MAJOR)** — `project_tags` contract pinned: `()` for `None`, non-Project and absent/unreadable, legacy `extra["tags"]` only when the `tags` attribute is absent (never when present and empty); definitions, LLR-5601.2, LLR-5604.1, slice rows 2, 5, 7 and graph `project_tags`, `Board._to_dict`, `ProjectModal.compose`, `[Data: Project.extra]` updated; examples keys `project_tags.none`, `.non_project_dict`, `.non_project_int`, `.empty_field_with_legacy_extra`, `.present_field_ignores_legacy_extra`, `.legacy_absent_field` and compose's `project_tags(None)` example.
+- **E3-T1-6 (MAJOR)** — AT-5605 gains the hostile/missing-board arm (missing path, invalid-JSON file, chmod-000/`PermissionError` path, `G:\work\board.json`), `LLR-5604.4` added to its Covers line and TC-5917 cited; graph `TaskboardApp.tags_in_use` example updated; examples keys `in_use.open_only.label`, `in_use.open_only.counts`.
+- **E3-T1-7 (MINOR, applied)** — header line 6 now cites `00-e1-rulings.md` and R-E1-1; Questions section marked accepted decisions record, "Confirm or amend before E2 builds" dropped.
+- **E3-T1-8 (MINOR, applied)** — `compute_examples.py` adds `,,` and `#` (normalization rows 22, 23) and `BOARDS_TWELVE` (`in_use.twelve`), regenerated; LLR-5602.2 cites rows 22/23 (5/5), LLR-5604.5 and LLR-5607.3 arm counts corrected to 3/3.
+- **E3-T1-9 (MINOR)** — not applied; listed under Addenda for E4 (graph-text fix, not a requirement text fix).
+- **E3-T1-10 (MINOR)** — not applied; listed under Addenda for E4 (design gap, not a requirement text fix).
+- **E3-T1-11 (MINOR, applied)** — split bundled LLRs: LLR-5603.6 → .6 new synced project / .7 existing keeps tags (TC-5932) / .8 hostile synced tags no raise (TC-5933); LLR-5606.4 → .4 date refused / .5 tag refused with valid date (TC-5934); LLR-5607.1 → .1 keys / .4 tab order (TC-5935) / .5 key line (TC-5936). AT-5604/5607/5608 Covers and text updated; proto graph req lists, coverage, counts and TC range updated.
+- **Counts/consistency** — requirements: 8 HLR, 36 LLR, 8 AT, 36 TC (TC-5901..TC-5936), 13 slice units; examples regenerated with `project_tags`, `in_use.open_only`, `in_use.twelve`; both graphs re-linted.
+
+## Addenda for E4
+
+- **E3-T1-9 (MINOR, impl) — graph `Project` node syntax/type.** `graph-proto-T1.cw.md` `Project` node still writes `list[str] tags = []` (mutable dataclass default) and `Project.from_dict` says `normalise_tags` into the `list[str]` field. E4 should change to `tags: list[str] = field(default_factory=list)` after `present_rank`, `tags=list(normalise_tags(d.get("tags")))` in `from_dict`, and state "always a list" in `[Data: Project.tags]`. Not applied here: graph-text MINOR, not a text fix to a requirement (R-E3-1).
+- **E3-T1-10 (MINOR, design-gap) — save failure path for project form.** The shipped `ProjectPicker._on_edited` / `TaskboardApp._on_project_added` still call `board.save()` with no failure path/NC; E4 should either add a requirement + NC (`save_atomic` and in-memory rollback, file unchanged, one notice on `OSError`/`PermissionError`) or state explicitly in HLR-5605 that save failures keep shipped behaviour (backlog). Not applied here: design gap, not a requirement text fix.
+- **Cross-increment hand-off from E3-T1-4 (MAJOR) — incT3 lens side.** incT1 now passes the real open board into `tags_in_use`; incT3 must add its own requirement + slice unit and AT arm so that while a lens is on, `p`, `P`→`e`, the project form's `Tags` label and `ProjectPicker` operate on the real open board (`_lens_home_board`), never the `LensBoard` (label reads the open board's projects; `p`/`P` leave the lens first or are refused). Outside incT1's files.
+
+## Final lint
+
+$ /home/javierg/github/taskboard/.venv/bin/python /home/javierg/github/code-wire/tools/codewire_lint.py .dev-flow/2026-12-17-batch-01/incT1/graph-baseline-T1.cw.md
+not read=0 nodes=15 entities=3 edges=10
+$ /home/javierg/github/taskboard/.venv/bin/python /home/javierg/github/code-wire/tools/codewire_lint.py .dev-flow/2026-12-17-batch-01/incT1/graph-proto-T1.cw.md
+not read=0 nodes=15 entities=5 edges=29
+
+New requirement count: **44** (8 HLR + 36 LLR), with 8 AT, 36 TC (TC-5901..TC-5936), 13 slice units.

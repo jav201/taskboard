@@ -58,6 +58,13 @@ def _toasts(app) -> list[str]:
     return [str(t.render()) for t in app.screen.query("Toast")]
 
 
+def _status(app) -> str:
+    """incS3: conversion and undo outcomes are the status line's text."""
+    w = app.query_one("#statusline")
+    r = w.render()
+    return getattr(r, "plain", str(r))
+
+
 def _painted(app) -> list[str]:
     strips = app.screen._compositor.render_strips(app.screen.size)
     return ["".join(seg.text for seg in s) for s in strips]
@@ -300,8 +307,9 @@ async def test_TC_616_a_task_that_stops_being_a_candidate_is_counted_not_convert
         app.board.task_by_id("tm5").phase = app.board.phases[-1]      # done behind the modal
         await pilot.press("enter")
         await pilot.pause()
-        said = [x for x in _toasts(app) if "Milestones:" in x]
-        assert len(said) == 1 and "Milestones: 2 converted · 1 no longer eligible" in said[0]
+        assert _status(app) == (f"Milestones: 2 converted · 1 no longer eligible · "
+                                f"backup board.json{MILESTONE_BACKUP} · u undo")
+        assert not any("Milestones:" in x for x in _toasts(app))
     assert _saved(path)["tm5"]["milestone"] is False
 
 
@@ -379,16 +387,20 @@ async def test_TC_616_both_migrations_on_one_start_undo_the_offer_first(tmp_path
         assert isinstance(app.screen, MilestoneOffer)
         await pilot.press("enter")
         await pilot.pause()
+        assert "Milestones:" in _status(app)
         said = _toasts(app)
-        assert any("Links migrated" in x for x in said) and any("Milestones:" in x for x in said)
+        assert not any("Links migrated" in x for x in said)
+        assert not any("Milestones:" in x for x in said)
         assert [next(iter(e)) for e in app._undo_stack[-2:]] == ["migration", "milestones"]
         app.clear_notifications()
         await pilot.press("u")
         await pilot.pause()
-        assert any("Milestone conversion undone" in x for x in _toasts(app))
+        assert _status(app) == "Milestone conversion undone — the tasks are back as they were"
+        assert not any("Milestone conversion undone" in x for x in _toasts(app))
         await pilot.press("u")
         await pilot.pause()
-        assert any("Links migration undone" in x for x in _toasts(app))
+        assert _status(app) == "Links migration undone — the old links now read as waits."
+        assert not any("Links migration undone" in x for x in _toasts(app))
 
 
 async def test_TC_616_quitting_unanswered_leaves_the_board_unmarked(tmp_path):
@@ -590,9 +602,10 @@ async def test_AT_604_only_what_was_picked_is_converted_backed_up_logged_and_und
         before = path.read_bytes()
         await pilot.press("enter")
         await pilot.pause()
-        said = [x for x in _toasts(app) if "Milestones:" in x]
-        assert len(said) == 1 and "Milestones: 3 converted" in said[0]
-        assert MILESTONE_BACKUP + ".1" in said[0]
+        assert _status(app).startswith("Milestones: 3 converted · backup ")
+        assert (MILESTONE_BACKUP + ".1") in _status(app)
+        assert _status(app).endswith(" · u undo")
+        assert not any("Milestones:" in x for x in _toasts(app))
     backup = path.with_name(path.name + MILESTONE_BACKUP + ".1")
     assert backup.read_bytes() == before
     assert path.with_name(path.name + MILESTONE_BACKUP).read_bytes() == b"taken"
@@ -628,7 +641,8 @@ async def test_AT_604_only_what_was_picked_is_converted_backed_up_logged_and_und
         await pilot.press("u")
         await pilot.pause()
         assert {k: (v["milestone"], v["start_date"]) for k, v in _saved(other).items()} == original
-        assert any("Milestone conversion undone" in x for x in _toasts(app))
+        assert _status(app) == "Milestone conversion undone — the tasks are back as they were"
+        assert not any("Milestone conversion undone" in x for x in _toasts(app))
     assert milestones_marked(Board.load(other).settings)
     fresh = TaskboardApp(board_path=str(other), team_sync_interval=1e9)
     async with fresh.run_test(size=(118, 30)) as pilot:

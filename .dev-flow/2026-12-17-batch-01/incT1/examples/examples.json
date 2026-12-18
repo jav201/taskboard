@@ -1,0 +1,439 @@
+{
+ "max_tag_len": 24,
+ "max_tags": 8,
+ "notice_echo_max": 32,
+ "normalization": [
+  {
+   "input": "Acme",
+   "length": 4,
+   "tags": [
+    "acme"
+   ],
+   "error": null
+  },
+  {
+   "input": "acme-corp",
+   "length": 9,
+   "tags": [
+    "acme-corp"
+   ],
+   "error": null
+  },
+  {
+   "input": "ACME ",
+   "length": 5,
+   "tags": [
+    "acme"
+   ],
+   "error": null
+  },
+  {
+   "input": "lanzamiento q1",
+   "length": 14,
+   "tags": [
+    "lanzamiento",
+    "q1"
+   ],
+   "error": null
+  },
+  {
+   "input": "#acme",
+   "length": 5,
+   "tags": [
+    "acme"
+   ],
+   "error": null
+  },
+  {
+   "input": "diseño",
+   "length": 6,
+   "tags": [
+    "diseño"
+   ],
+   "error": null
+  },
+  {
+   "input": "DISEÑO",
+   "length": 6,
+   "tags": [
+    "diseño"
+   ],
+   "error": null
+  },
+  {
+   "input": "acme, lanzamiento",
+   "length": 17,
+   "tags": [
+    "acme",
+    "lanzamiento"
+   ],
+   "error": null
+  },
+  {
+   "input": "Acme,  ACME ",
+   "length": 12,
+   "tags": [
+    "acme"
+   ],
+   "error": null
+  },
+  {
+   "input": "acme, beta, acme, diseño",
+   "length": 24,
+   "tags": [
+    "acme",
+    "beta",
+    "diseño"
+   ],
+   "error": null
+  },
+  {
+   "input": "acme_2",
+   "length": 6,
+   "tags": [
+    "acme_2"
+   ],
+   "error": null
+  },
+  {
+   "input": "aaaaaaaaaaaaaaaaaaaaaaaa",
+   "length": 24,
+   "tags": [
+    "aaaaaaaaaaaaaaaaaaaaaaaa"
+   ],
+   "error": null
+  },
+  {
+   "input": "ac\u0007me",
+   "length": 5,
+   "tags": [
+    "acme"
+   ],
+   "error": null
+  },
+  {
+   "input": "acme/corp",
+   "length": 9,
+   "tags": [],
+   "error": "Not a tag: \"acme/corp\" — use letters, digits, hyphen or underscore (1-24 characters)."
+  },
+  {
+   "input": "-acme",
+   "length": 5,
+   "tags": [],
+   "error": "Not a tag: \"-acme\" — use letters, digits, hyphen or underscore (1-24 characters)."
+  },
+  {
+   "input": "acme-",
+   "length": 5,
+   "tags": [],
+   "error": "Not a tag: \"acme-\" — use letters, digits, hyphen or underscore (1-24 characters)."
+  },
+  {
+   "input": "##acme",
+   "length": 6,
+   "tags": [],
+   "error": "Not a tag: \"##acme\" — use letters, digits, hyphen or underscore (1-24 characters)."
+  },
+  {
+   "input": "aaaaaaaaaaaaaaaaaaaaaaaaa",
+   "length": 25,
+   "tags": [],
+   "error": "Not a tag: \"aaaaaaaaaaaaaaaaaaaaaaaaa\" — use letters, digits, hyphen or underscore (1-24 characters)."
+  },
+  {
+   "input": "aaaaaaaa… (100000 chars)",
+   "length": 100000,
+   "tags": [],
+   "error": "Not a tag — use letters, digits, hyphen or underscore (1-24 characters)."
+  },
+  {
+   "input": "a, b, c, d, e, f, g, h",
+   "length": 22,
+   "tags": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h"
+   ],
+   "error": null
+  },
+  {
+   "input": "a, b, c, d, e, f, g, h, i",
+   "length": 25,
+   "tags": [],
+   "error": "Too many tags — a project takes at most 8."
+  },
+  {
+   "input": "diseño, Acme-2 #q1",
+   "length": 18,
+   "tags": [
+    "diseño",
+    "acme-2",
+    "q1"
+   ],
+   "error": null
+  },
+  {
+   "input": ",,",
+   "length": 2,
+   "tags": [],
+   "error": null
+  },
+  {
+   "input": "#",
+   "length": 1,
+   "tags": [],
+   "error": null
+  }
+ ],
+ "stored": [
+  {
+   "label": "case, duplicates and unicode",
+   "value": [
+    "Acme",
+    "beta",
+    "ACME",
+    "diseño"
+   ],
+   "tags": [
+    "acme",
+    "beta",
+    "diseño"
+   ]
+  },
+  {
+   "label": "a stored string with a space splits",
+   "value": [
+    "lanzamiento q1"
+   ],
+   "tags": [
+    "lanzamiento",
+    "q1"
+   ]
+  },
+  {
+   "label": "empty list",
+   "value": [],
+   "tags": []
+  }
+ ],
+ "hostile": {
+  "not_list": [
+   {
+    "value": "acme",
+    "tags": []
+   },
+   {
+    "value": {
+     "acme": 1
+    },
+    "tags": []
+   },
+   {
+    "value": 7,
+    "tags": []
+   },
+   {
+    "value": true,
+    "tags": []
+   },
+   {
+    "value": null,
+    "tags": []
+   }
+  ],
+  "non_strings": {
+   "value": [
+    "acme",
+    7,
+    null,
+    true,
+    {
+     "x": 1
+    },
+    [
+     "nested"
+    ]
+   ],
+   "tags": [
+    "acme"
+   ]
+  },
+  "nested": {
+   "value": [
+    [
+     "acme"
+    ],
+    "beta"
+   ],
+   "tags": [
+    "beta"
+   ]
+  },
+  "huge": {
+   "entry_length": 100000,
+   "value_sample": [
+    "aaaaaaaa…",
+    "acme"
+   ],
+   "tags": [
+    "acme"
+   ]
+  },
+  "controls": {
+   "value": [
+    "ac\u0007me",
+    "be\u0000ta",
+    "diseño"
+   ],
+   "tags": [
+    "acme",
+    "beta",
+    "diseño"
+   ]
+  },
+  "thousands": {
+   "count": 5000,
+   "value_sample": [
+    "tag0",
+    "tag1",
+    "tag2",
+    "…",
+    "tag4999"
+   ],
+   "tags": [
+    "tag0",
+    "tag1",
+    "tag2",
+    "tag3",
+    "tag4",
+    "tag5",
+    "tag6",
+    "tag7"
+   ]
+  },
+  "over_max": {
+   "value": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7",
+    "t8",
+    "t9",
+    "t10",
+    "t11"
+   ],
+   "tags": [
+    "t0",
+    "t1",
+    "t2",
+    "t3",
+    "t4",
+    "t5",
+    "t6",
+    "t7"
+   ]
+  }
+ },
+ "project_tags": {
+  "none": [],
+  "non_project_dict": [],
+  "non_project_int": [],
+  "empty_field_with_legacy_extra": [],
+  "present_field_ignores_legacy_extra": [
+   "new"
+  ],
+  "legacy_absent_field": [
+   "acme"
+  ]
+ },
+ "in_use": {
+  "label": "Tags  · in use: acme 3 · globex 2 · lanzamiento 2",
+  "label_none": "Tags  · in use: none",
+  "counts": {
+   "acme": 3,
+   "globex": 2,
+   "lanzamiento": 2
+  },
+  "order": [
+   "acme",
+   "globex",
+   "lanzamiento"
+  ],
+  "archived_excluded": true,
+  "open_only": {
+   "label": "Tags  · in use: acme 1 · lanzamiento 1",
+   "counts": {
+    "acme": 1,
+    "lanzamiento": 1
+   }
+  },
+  "twelve": {
+   "label": "Tags  · in use: acme 2 · globex 2 · datos 1 · diseño 1 · guardias 1 · informe 1 · infra 1 · lanzamiento 1 · onboarding 1 · propuesta 1 · q1 1 · soporte 1",
+   "count": 12,
+   "counts": {
+    "acme": 2,
+    "globex": 2,
+    "datos": 1,
+    "diseño": 1,
+    "guardias": 1,
+    "informe": 1,
+    "infra": 1,
+    "lanzamiento": 1,
+    "onboarding": 1,
+    "propuesta": 1,
+    "q1": 1,
+    "soporte": 1
+   },
+   "order": [
+    "acme",
+    "globex",
+    "datos",
+    "diseño",
+    "guardias",
+    "informe",
+    "infra",
+    "lanzamiento",
+    "onboarding",
+    "propuesta",
+    "q1",
+    "soporte"
+   ],
+   "label_width_max": 56,
+   "wrap_width": 54,
+   "wrapped_rows": 3
+  }
+ },
+ "prefill": {
+  "with_tags": "diseño, acme",
+  "single": "lanzamiento",
+  "none": "",
+  "placeholder": "acme, lanzamiento"
+ },
+ "messages": {
+  "invalid_echo": "Not a tag: \"acme/corp\" — use letters, digits, hyphen or underscore (1-24 characters).",
+  "invalid_too_long_echo": "Not a tag: \"aaaaaaaaaaaaaaaaaaaaaaaaa\" — use letters, digits, hyphen or underscore (1-24 characters).",
+  "invalid_no_echo": "Not a tag — use letters, digits, hyphen or underscore (1-24 characters).",
+  "too_many": "Too many tags — a project takes at most 8."
+ },
+ "stored_shape": {
+  "with_tags": {
+   "tags": [
+    "acme",
+    "lanzamiento"
+   ]
+  },
+  "without_tags": {}
+ },
+ "project_box_width": 62,
+ "project_key_line": "alt+s save   alt+t start   alt+d due   esc cancel"
+}

@@ -1,0 +1,285 @@
+mutant-run: 45 mutants from the planned HLR/LLR negative controls (incS3, batch 2026-12-17-batch-02)
+
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch: /home/javierg/.hermes/cache/scratch/tmp.CLaLd1MMtb
+per-mutant timeout: 300 s
+
+baseline (pristine scratch tree)
+  tests/test_status_line.py: GREEN (exit 0)
+    .............................................                            [100%]
+    45 passed in 27.46s
+
+NC-HLR-5671: KILLED (exit 1) target -k TC_6181 or TC_6183 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6181_LLR_5671_1_status_line_own_row_under_clock[size3]
+    FAILED tests/test_status_line.py::test_TC_6183_LLR_5671_3_blank_reserved_row_on_launch
+    5 failed, 40 deselected in 1.15s
+
+NC-HLR-5672: KILLED (exit 1) target -k TC_6188 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6188_LLR_5672_3_say_outcome_replaces_previous
+    1 failed, 44 deselected in 0.72s
+
+NC-HLR-5673: KILLED (exit 1) target -k TC_6190 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6190_LLR_5673_1_outcome_persists_across_keys_and_ticks
+    1 failed, 44 deselected in 11.41s
+
+NC-HLR-5674: KILLED (exit 1) target -k TC_6194 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6194_LLR_5674_2_information_refusals_and_links_warning_stay_notices
+    1 failed, 44 deselected in 0.74s
+
+NC-HLR-5675: KILLED (exit 1) target -k TC_6198 or TC_6201 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width
+    FAILED tests/test_status_line.py::test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row
+    2 failed, 43 deselected in 0.81s
+
+NC-HLR-5676: KILLED (exit 1) target -k TC_6202 or TC_6203 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6202_LLR_5676_1_markup_literal_no_action
+    FAILED tests/test_status_line.py::test_TC_6203_LLR_5676_2_census_holds_with_safe_status_sink
+    2 failed, 43 deselected in 1.28s
+
+NC-HLR-5677: KILLED (exit 1) target -k TC_6210 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6210_LLR_5677_6_no_toast_for_moved_outcomes
+    1 failed, 44 deselected in 1.82s
+
+NC-HLR-5678: KILLED (exit 1) target -k TC_6211 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line
+    1 failed, 44 deselected in 0.93s
+
+NC-HLR-5679: KILLED (exit 1) target -k TC_6214 or TC_6215 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6214_LLR_5679_1_no_key_changes_and_bindings
+    1 failed, 1 passed, 43 deselected in 0.87s
+
+NC-LLR-5671.1: KILLED (exit 1) target -k TC_6181 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6181_LLR_5671_1_status_line_own_row_under_clock[size2]
+    FAILED tests/test_status_line.py::test_TC_6181_LLR_5671_1_status_line_own_row_under_clock[size3]
+    4 failed, 41 deselected in 1.05s
+
+NC-LLR-5671.2: KILLED (exit 1) target -k TC_6182 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6182_LLR_5671_2_content_width_and_height_one[118]
+    FAILED tests/test_status_line.py::test_TC_6182_LLR_5671_2_content_width_and_height_one[80]
+    4 failed, 41 deselected in 1.03s
+
+NC-LLR-5671.3: KILLED (exit 1) target -k TC_6183 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6183_LLR_5671_3_blank_reserved_row_on_launch
+    1 failed, 44 deselected in 0.67s
+
+NC-LLR-5671.4: KILLED (exit 1) target -k TC_6184 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6184_LLR_5671_4_ink_suffix_mut_no_reserved_hue
+    1 failed, 44 deselected in 0.68s
+
+NC-LLR-5671.5: KILLED (exit 1) target -k TC_6185 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6185_LLR_5671_5_clock_and_keybar_unchanged_at_118
+    1 failed, 44 deselected in 0.71s
+
+NC-LLR-5672.1: KILLED (exit 1) target -k TC_6186 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6186_LLR_5672_1_say_outcome_appends_suffix
+    1 failed, 44 deselected in 0.69s
+
+NC-LLR-5672.2: KILLED (exit 1) target -k TC_6187 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6187_LLR_5672_2_say_outcome_no_undo_has_no_suffix
+    1 failed, 44 deselected in 0.68s
+
+NC-LLR-5672.3: KILLED (exit 1) target -k TC_6188 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6188_LLR_5672_3_say_outcome_replaces_previous
+    1 failed, 44 deselected in 0.72s
+
+NC-LLR-5672.4: KILLED (exit 1) target -k TC_6189 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6189_LLR_5672_4_say_outcome_never_posts_toast
+    1 failed, 44 deselected in 0.74s
+
+NC-LLR-5672.5: KILLED (exit 1) target -k TC_6216 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6216_LLR_5672_5_incS1_outcome_seat_one_suffix_no_toast
+    1 failed, 44 deselected in 0.67s
+
+NC-LLR-5673.1: KILLED (exit 1) target -k TC_6190 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6190_LLR_5673_1_outcome_persists_across_keys_and_ticks
+    1 failed, 44 deselected in 11.45s
+
+NC-LLR-5673.2: KILLED (exit 1) target -k TC_6191 or TC_6217 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6191_LLR_5673_2_board_switch_clears_outcome
+    1 failed, 1 passed, 43 deselected in 1.14s
+
+NC-LLR-5673.3: KILLED (exit 1) target -k TC_6192 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6192_LLR_5673_3_u_replaces_or_clears_outcome
+    1 failed, 44 deselected in 0.90s
+
+NC-LLR-5674.1: KILLED (exit 1) target -k TC_6193 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6193_LLR_5674_1_warning_and_error_stay_notices
+    1 failed, 44 deselected in 0.85s
+
+NC-LLR-5674.2: KILLED (exit 1) target -k TC_6194 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6194_LLR_5674_2_information_refusals_and_links_warning_stay_notices
+    1 failed, 44 deselected in 0.78s
+
+NC-LLR-5674.3: KILLED (exit 1) target -k TC_6195 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6195_LLR_5674_3_capture_view_outcomes_stay_notices
+    1 failed, 44 deselected in 1.14s
+
+NC-LLR-5674.4: KILLED (exit 1) target -k TC_6196 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6196_LLR_5674_4_notices_leave_outcome_unchanged
+    1 failed, 44 deselected in 0.79s
+
+NC-LLR-5675.1: KILLED (exit 1) target -k TC_6197 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6197_LLR_5675_1_short_outcome_whole_at_each_width
+    1 failed, 44 deselected in 0.69s
+
+NC-LLR-5675.2: KILLED (exit 1) target -k TC_6198 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6198_LLR_5675_2_long_outcome_cut_keeps_suffix_at_each_width
+    1 failed, 44 deselected in 0.68s
+
+NC-LLR-5675.3: KILLED (exit 1) target -k TC_6199 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6199_LLR_5675_3_long_no_undo_cut_to_content_width
+    1 failed, 44 deselected in 0.70s
+
+NC-LLR-5675.4: KILLED (exit 1) target -k TC_6200 or TC_6219 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6200_LLR_5675_4_resize_redraws_cut
+    FAILED tests/test_status_line.py::test_TC_6219_E3_S3_9_width_zero_blank_and_startup_outcome_painted
+    2 failed, 43 deselected in 0.96s
+
+NC-LLR-5675.5: KILLED (exit 1) target -k TC_6201 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row
+    1 failed, 44 deselected in 0.71s
+
+NC-LLR-5676.1: KILLED (exit 1) target -k TC_6202 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6202_LLR_5676_1_markup_literal_no_action
+    1 failed, 44 deselected in 0.58s
+
+NC-LLR-5676.2: KILLED (exit 1) target -k TC_6203 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6203_LLR_5676_2_census_holds_with_safe_status_sink
+    1 failed, 44 deselected in 1.31s
+
+NC-LLR-5676.3: KILLED (exit 1) target -k TC_6204 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6204_LLR_5676_3_controls_and_line_breaks_cleaned
+    1 failed, 44 deselected in 0.59s
+
+NC-LLR-5677.1: KILLED (exit 1) target -k TC_6205 or TC_6218 tests/test_status_line.py
+    FAILED tests/test_status_line.py::test_TC_6205_LLR_5677_1_cascade_outcome_on_status_line
+    FAILED tests/test_status_line.py::test_TC_6218_LLR_5677_1_cascade_band_rung_at_118_and_80
+    2 failed, 43 deselected in 1.13s
+
+NC-LLR-5677.2: KILLED (exit 1) target -k TC_6206 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6206_LLR_5677_2_phase_done_outcomes
+    1 failed, 44 deselected in 1.61s
+
+NC-LLR-5677.3: KILLED (exit 1) target -k TC_6207 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6207_LLR_5677_3_milestone_toggle_outcomes
+    1 failed, 44 deselected in 1.07s
+
+NC-LLR-5677.4: KILLED (exit 1) target -k TC_6208 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6208_LLR_5677_4_link_add_remove_outcomes
+    1 failed, 44 deselected in 0.71s
+
+NC-LLR-5677.5: KILLED (exit 1) target -k TC_6209 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6209_LLR_5677_5_migration_and_offer_outcomes
+    1 failed, 44 deselected in 0.74s
+
+NC-LLR-5677.6: KILLED (exit 1) target -k TC_6210 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6210_LLR_5677_6_no_toast_for_moved_outcomes
+    1 failed, 44 deselected in 1.84s
+
+NC-LLR-5678.1: KILLED (exit 1) target -k TC_6211 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6211_LLR_5678_1_undo_confirmations_on_status_line
+    1 failed, 44 deselected in 0.92s
+
+NC-LLR-5678.2: KILLED (exit 1) target -k TC_6212 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6212_LLR_5678_2_cascade_undo_clears_silently
+    1 failed, 44 deselected in 0.90s
+
+NC-LLR-5678.3: KILLED (exit 1) target -k TC_6213 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6213_LLR_5678_3_nothing_to_undo_refusal_stays_notice
+    1 failed, 44 deselected in 0.80s
+
+NC-LLR-5679.1: KILLED (exit 1) target -k TC_6214 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6214_LLR_5679_1_no_key_changes_and_bindings
+    1 failed, 44 deselected in 0.68s
+
+NC-LLR-5679.2: KILLED (exit 1) target -k TC_6215 tests/test_status_line.py
+    =========================== short test summary info ============================
+    FAILED tests/test_status_line.py::test_TC_6215_LLR_5679_2_windows_wide_glyph_and_control_one_row
+    1 failed, 44 deselected in 0.77s
+
+TABLE
+mutant             target                 test file                      verdict
+NC-HLR-5671        TC_6181 or TC_6183     tests/test_status_line.py      KILLED
+NC-HLR-5672        TC_6188                tests/test_status_line.py      KILLED
+NC-HLR-5673        TC_6190                tests/test_status_line.py      KILLED
+NC-HLR-5674        TC_6194                tests/test_status_line.py      KILLED
+NC-HLR-5675        TC_6198 or TC_6201     tests/test_status_line.py      KILLED
+NC-HLR-5676        TC_6202 or TC_6203     tests/test_status_line.py      KILLED
+NC-HLR-5677        TC_6210                tests/test_status_line.py      KILLED
+NC-HLR-5678        TC_6211                tests/test_status_line.py      KILLED
+NC-HLR-5679        TC_6214 or TC_6215     tests/test_status_line.py      KILLED
+NC-LLR-5671.1      TC_6181                tests/test_status_line.py      KILLED
+NC-LLR-5671.2      TC_6182                tests/test_status_line.py      KILLED
+NC-LLR-5671.3      TC_6183                tests/test_status_line.py      KILLED
+NC-LLR-5671.4      TC_6184                tests/test_status_line.py      KILLED
+NC-LLR-5671.5      TC_6185                tests/test_status_line.py      KILLED
+NC-LLR-5672.1      TC_6186                tests/test_status_line.py      KILLED
+NC-LLR-5672.2      TC_6187                tests/test_status_line.py      KILLED
+NC-LLR-5672.3      TC_6188                tests/test_status_line.py      KILLED
+NC-LLR-5672.4      TC_6189                tests/test_status_line.py      KILLED
+NC-LLR-5672.5      TC_6216                tests/test_status_line.py      KILLED
+NC-LLR-5673.1      TC_6190                tests/test_status_line.py      KILLED
+NC-LLR-5673.2      TC_6191 or TC_6217     tests/test_status_line.py      KILLED
+NC-LLR-5673.3      TC_6192                tests/test_status_line.py      KILLED
+NC-LLR-5674.1      TC_6193                tests/test_status_line.py      KILLED
+NC-LLR-5674.2      TC_6194                tests/test_status_line.py      KILLED
+NC-LLR-5674.3      TC_6195                tests/test_status_line.py      KILLED
+NC-LLR-5674.4      TC_6196                tests/test_status_line.py      KILLED
+NC-LLR-5675.1      TC_6197                tests/test_status_line.py      KILLED
+NC-LLR-5675.2      TC_6198                tests/test_status_line.py      KILLED
+NC-LLR-5675.3      TC_6199                tests/test_status_line.py      KILLED
+NC-LLR-5675.4      TC_6200 or TC_6219     tests/test_status_line.py      KILLED
+NC-LLR-5675.5      TC_6201                tests/test_status_line.py      KILLED
+NC-LLR-5676.1      TC_6202                tests/test_status_line.py      KILLED
+NC-LLR-5676.2      TC_6203                tests/test_status_line.py      KILLED
+NC-LLR-5676.3      TC_6204                tests/test_status_line.py      KILLED
+NC-LLR-5677.1      TC_6205 or TC_6218     tests/test_status_line.py      KILLED
+NC-LLR-5677.2      TC_6206                tests/test_status_line.py      KILLED
+NC-LLR-5677.3      TC_6207                tests/test_status_line.py      KILLED
+NC-LLR-5677.4      TC_6208                tests/test_status_line.py      KILLED
+NC-LLR-5677.5      TC_6209                tests/test_status_line.py      KILLED
+NC-LLR-5677.6      TC_6210                tests/test_status_line.py      KILLED
+NC-LLR-5678.1      TC_6211                tests/test_status_line.py      KILLED
+NC-LLR-5678.2      TC_6212                tests/test_status_line.py      KILLED
+NC-LLR-5678.3      TC_6213                tests/test_status_line.py      KILLED
+NC-LLR-5679.1      TC_6214                tests/test_status_line.py      KILLED
+NC-LLR-5679.2      TC_6215                tests/test_status_line.py      KILLED
+
+TOTALS  KILLED=45  SURVIVED=0  TIMEOUT=0  NO-TESTS=0  mutants=45

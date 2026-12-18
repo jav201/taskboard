@@ -1,0 +1,618 @@
+{
+ "today": "2026-12-11",
+ "today_weekday": "Friday",
+ "status_padding_cells": 2,
+ "statusbar": {
+  "height_before": 2,
+  "height_after": 3,
+  "terminal": [
+   194,
+   29
+  ],
+  "viewport_rows_before": 27,
+  "viewport_rows_after": 26
+ },
+ "clock": {
+  "plain": " 12:34:56 · Fri 11 Dec 2026 · W50 · Mexico City 12:34 · New York 13:34 ",
+  "width_cells": 71,
+  "remaining_at_80": 7,
+  "remaining_at_118": 45
+ },
+ "suffix": " · u undo",
+ "widths": {
+  "196": {
+   "screen": 196,
+   "content": 194,
+   "suffix_cells": 9,
+   "outcome_room": 185
+  },
+  "194": {
+   "screen": 194,
+   "content": 192,
+   "suffix_cells": 9,
+   "outcome_room": 183
+  },
+  "118": {
+   "screen": 118,
+   "content": 116,
+   "suffix_cells": 9,
+   "outcome_room": 107
+  },
+  "80": {
+   "screen": 80,
+   "content": 78,
+   "suffix_cells": 9,
+   "outcome_room": 69
+  }
+ },
+ "short": {
+  "text": "Build component library done · kept on the gantt",
+  "undo": true,
+  "lines": {
+   "196": "Build component library done · kept on the gantt · u undo",
+   "194": "Build component library done · kept on the gantt · u undo",
+   "118": "Build component library done · kept on the gantt · u undo",
+   "80": "Build component library done · kept on the gantt · u undo"
+  }
+ },
+ "long": {
+  "text": "Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly reports are due to the board done · kept on the gantt",
+  "undo": true,
+  "lines": {
+   "196": "Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly… · u undo",
+   "194": "Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarter… · u undo",
+   "118": "Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and dist… · u undo",
+   "80": "Rebuild the invoicing export pipeline for the regional offices acros… · u undo"
+  },
+  "cell_widths": {
+   "196": 194,
+   "194": 192,
+   "118": 116,
+   "80": 78
+  },
+  "ends_with_suffix": {
+   "196": true,
+   "194": true,
+   "118": true,
+   "80": true
+  }
+ },
+ "long_no_undo": {
+  "text": "Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly reports are due to the board is back as it was.",
+  "undo": false,
+  "lines": {
+   "196": "Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarterly…",
+   "194": "Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and distribution centre before the external audit begins in December and the quarter…",
+   "118": "Undone — Rebuild the invoicing export pipeline for the regional offices across every warehouse, subsidiary and dist…",
+   "80": "Undone — Rebuild the invoicing export pipeline for the regional offices acros…"
+  },
+  "cell_widths": {
+   "196": 194,
+   "194": 192,
+   "118": 116,
+   "80": 78
+  }
+ },
+ "wide": {
+  "text": "重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 done · kept on the gantt",
+  "undo": true,
+  "line_80": "重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 don… · u undo",
+  "cell_width_80": 78,
+  "codepoints_80": 46,
+  "line_118": "重新设计发票导出流水线并覆盖所有区域办公室和子公司的审计准备工作 done · kept on the gantt · u undo",
+  "cell_width_118": 98
+ },
+ "markup": {
+  "text": "[b]Fix[/b] [@click=app.quit]now[/]",
+  "undo": true,
+  "line": "[b]Fix[/b] [@click=app.quit]now[/] · u undo",
+  "cell_width": 43
+ },
+ "control": {
+  "raw": "Fix\r\nbug\u0007\tnow",
+  "cleaned": "Fix bug now",
+  "undo": false,
+  "line": "Fix bug now"
+ },
+ "outcomes": {
+  "cascade": {
+   "shipped": "▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · u undo · m change for this move",
+   "text": "▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · m change for this move",
+   "line": "▌Build component library due Dec 11 (+1 wd) · ends Dec 10 → Dec 11 · m change for this move · u undo"
+  },
+  "cascade_band": {
+   "title": "TTTTTTTTTTTTTTTTT",
+   "dependent": "DDDDDDDDDDDDDDDDDDDDDDDDD",
+   "118": {
+    "old_rung_cells": 117,
+    "old_text_cells": 108,
+    "outcome_room": 107,
+    "old_cut_line": "▌TTTTTTTTTTTTTTTTT due Dec 11 (+1 wd) · pushed DDDDDDDDDDDDDDDDDDDDDDDDD +1 wd each · m change for this mo… · u undo",
+    "text": "▌TTTTTTTTTTTTTTTTT due Dec 11 (+1 wd) · pushed DDDDDDDDDDDDDDDDDDDDDDDDD +1 wd each · m change",
+    "text_cells": 94,
+    "line": "▌TTTTTTTTTTTTTTTTT due Dec 11 (+1 wd) · pushed DDDDDDDDDDDDDDDDDDDDDDDDD +1 wd each · m change · u undo",
+    "line_cells": 103
+   },
+   "80": {
+    "old_rung_cells": 79,
+    "old_text_cells": 70,
+    "outcome_room": 69,
+    "old_cut_line": "▌TTTTTTTTTTTTTTTTT due Dec 11 (+1 wd) · pushed 1 +1 wd each · m chan… · u undo",
+    "text": "▌TTTTTTTTTTT… due Dec 11 (+1 wd) · pushed 1 +1 wd each · m change",
+    "text_cells": 65,
+    "line": "▌TTTTTTTTTTT… due Dec 11 (+1 wd) · pushed 1 +1 wd each · m change · u undo",
+    "line_cells": 74
+   }
+  },
+  "phase_kept": "Build component library done · kept on the gantt",
+  "phase_counted": "Build component library done · counted in the ✓ rail",
+  "phase_reached": "Rate limiting reached · ◇✓",
+  "milestone_set": "Rate limiting is a milestone · ◆ Dec 11 · shown on the gantt",
+  "milestone_set_moved": "Rate limiting is a milestone · ◆ Dec 11 · start was Dec 9 · shown on the gantt",
+  "milestone_set_late": "Rate limiting is a milestone · ◆ Dec 3 · start was Dec 1 · ▲8d · shown on the gantt",
+  "milestone_clear": "Rate limiting is a task again",
+  "link_added": "Launch new homepage waits on Crash reporting",
+  "link_removed": "Launch new homepage no longer waits on Crash reporting",
+  "links_migrated": "Links migrated: 6 tasks · backup board.json.pre-links-migration",
+  "links_migrated_one": "Links migrated: 1 task · backup board.json.pre-links-migration",
+  "milestones_converted": "Milestones: 2 converted · 1 no longer eligible · backup board.json.pre-milestones",
+  "undo_single": "Undone — Write the migration guide is back as it was.",
+  "undo_milestones": "Milestone conversion undone — the tasks are back as they were",
+  "undo_migration": "Links migration undone — the old links now read as waits.",
+  "undo_template": "Template insert undone — 2 tasks removed"
+ },
+ "keybar": {
+  "tree": "post-incS1",
+  "width": 116,
+  "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  ⇥  H  ↓  ↑",
+  "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W +7"
+ },
+ "bindings": [
+  {
+   "keys": "?",
+   "action": "legend",
+   "label": "Map",
+   "priority": false
+  },
+  {
+   "keys": ";",
+   "action": "layer_toggle",
+   "label": "More",
+   "priority": false
+  },
+  {
+   "keys": "q",
+   "action": "quit",
+   "label": "Quit",
+   "priority": false
+  },
+  {
+   "keys": "B",
+   "action": "boards",
+   "label": "Boards",
+   "priority": false
+  },
+  {
+   "keys": "1",
+   "action": "view('swimlanes')",
+   "label": "Lanes",
+   "priority": false
+  },
+  {
+   "keys": "2",
+   "action": "view('agenda')",
+   "label": "Agenda",
+   "priority": false
+  },
+  {
+   "keys": "3",
+   "action": "view('gantt')",
+   "label": "Gantt",
+   "priority": false
+  },
+  {
+   "keys": "4",
+   "action": "view('kanban')",
+   "label": "Kanban",
+   "priority": false
+  },
+  {
+   "keys": "5",
+   "action": "view('focus')",
+   "label": "Focus",
+   "priority": false
+  },
+  {
+   "keys": "6",
+   "action": "view('chainmap')",
+   "label": "Chains",
+   "priority": false
+  },
+  {
+   "keys": "7",
+   "action": "view('flow')",
+   "label": "Flow",
+   "priority": false
+  },
+  {
+   "keys": "8",
+   "action": "view('standup')",
+   "label": "Standup",
+   "priority": false
+  },
+  {
+   "keys": "9",
+   "action": "view('people')",
+   "label": "People",
+   "priority": false
+  },
+  {
+   "keys": "0",
+   "action": "view('setup')",
+   "label": "Setup",
+   "priority": false
+  },
+  {
+   "keys": "enter",
+   "action": "details",
+   "label": "Details",
+   "priority": false
+  },
+  {
+   "keys": "a",
+   "action": "add_task",
+   "label": "Add",
+   "priority": false
+  },
+  {
+   "keys": "E",
+   "action": "entry_strip",
+   "label": "Entry",
+   "priority": false
+  },
+  {
+   "keys": "e",
+   "action": "edit",
+   "label": "Edit",
+   "priority": false
+  },
+  {
+   "keys": "delete",
+   "action": "delete",
+   "label": "Del",
+   "priority": false
+  },
+  {
+   "keys": "d",
+   "action": "due",
+   "label": "Due",
+   "priority": false
+  },
+  {
+   "keys": "L",
+   "action": "link",
+   "label": "Link",
+   "priority": false
+  },
+  {
+   "keys": "x",
+   "action": "archive",
+   "label": "Archive",
+   "priority": false
+  },
+  {
+   "keys": "X",
+   "action": "purge_done",
+   "label": "Purge done",
+   "priority": false
+  },
+  {
+   "keys": "v",
+   "action": "toggle_archived",
+   "label": "Archived",
+   "priority": false
+  },
+  {
+   "keys": "u",
+   "action": "undo",
+   "label": "Undo",
+   "priority": false
+  },
+  {
+   "keys": "t",
+   "action": "pin_toggle",
+   "label": "Pin task",
+   "priority": false
+  },
+  {
+   "keys": "T",
+   "action": "project_pin_toggle",
+   "label": "Pin proj",
+   "priority": false
+  },
+  {
+   "keys": "O",
+   "action": "task_move_board",
+   "label": "Move board",
+   "priority": false
+  },
+  {
+   "keys": "M",
+   "action": "milestone_toggle",
+   "label": "Milestone",
+   "priority": false
+  },
+  {
+   "keys": "[",
+   "action": "phase_move(-1)",
+   "label": "Phase−",
+   "priority": false
+  },
+  {
+   "keys": "]",
+   "action": "phase_move(1)",
+   "label": "Phase+",
+   "priority": false
+  },
+  {
+   "keys": "less_than_sign",
+   "action": "stage_move(-1)",
+   "label": "Stage−",
+   "priority": false
+  },
+  {
+   "keys": "greater_than_sign",
+   "action": "stage_move(1)",
+   "label": "Stage+",
+   "priority": false
+  },
+  {
+   "keys": "!",
+   "action": "prio_cycle",
+   "label": "Prio",
+   "priority": false
+  },
+  {
+   "keys": "b",
+   "action": "toggle_blocked",
+   "label": "Blocked",
+   "priority": false
+  },
+  {
+   "keys": "+,=",
+   "action": "due_bump(1)",
+   "label": "Due+",
+   "priority": false
+  },
+  {
+   "keys": "-",
+   "action": "due_bump(-1)",
+   "label": "Due-",
+   "priority": false
+  },
+  {
+   "keys": "w",
+   "action": "week_later",
+   "label": "Week later",
+   "priority": false
+  },
+  {
+   "keys": "W",
+   "action": "week_earlier",
+   "label": "Week earlier",
+   "priority": false
+  },
+  {
+   "keys": "m",
+   "action": "cascade_mode",
+   "label": "Chain",
+   "priority": false
+  },
+  {
+   "keys": "C",
+   "action": "chain_toggle",
+   "label": "Chain",
+   "priority": false
+  },
+  {
+   "keys": "s",
+   "action": "kanban_sort",
+   "label": "Sort",
+   "priority": false
+  },
+  {
+   "keys": "g",
+   "action": "kanban_group",
+   "label": "Group",
+   "priority": false
+  },
+  {
+   "keys": "z",
+   "action": "collapse_toggle",
+   "label": "Collapse",
+   "priority": false
+  },
+  {
+   "keys": "K,shift+up",
+   "action": "project_move(-1)",
+   "label": "Proj↑",
+   "priority": false
+  },
+  {
+   "keys": "J,shift+down",
+   "action": "project_move(1)",
+   "label": "Proj↓",
+   "priority": false
+  },
+  {
+   "keys": "F",
+   "action": "focus_cycle",
+   "label": "Focus",
+   "priority": false
+  },
+  {
+   "keys": "escape",
+   "action": "focus_exit",
+   "label": "Focus off",
+   "priority": false
+  },
+  {
+   "keys": "/",
+   "action": "search",
+   "label": "Search",
+   "priority": false
+  },
+  {
+   "keys": "number_sign",
+   "action": "tag_lens",
+   "label": "Tags",
+   "priority": false
+  },
+  {
+   "keys": "tab",
+   "action": "toggle_presentation",
+   "label": "Layout",
+   "priority": true
+  },
+  {
+   "keys": "o",
+   "action": "open_url",
+   "label": "URL",
+   "priority": false
+  },
+  {
+   "keys": "i",
+   "action": "open_images",
+   "label": "Images",
+   "priority": false
+  },
+  {
+   "keys": "p",
+   "action": "add_project",
+   "label": "New proj",
+   "priority": false
+  },
+  {
+   "keys": "P",
+   "action": "manage_projects",
+   "label": "Projects",
+   "priority": false
+  },
+  {
+   "keys": "f",
+   "action": "manage_phases",
+   "label": "Phases",
+   "priority": false
+  },
+  {
+   "keys": "c",
+   "action": "clocks",
+   "label": "Clocks",
+   "priority": false
+  },
+  {
+   "keys": "R",
+   "action": "present",
+   "label": "Present",
+   "priority": false
+  },
+  {
+   "keys": "A",
+   "action": "agenda_all",
+   "label": "All boards",
+   "priority": false
+  },
+  {
+   "keys": "N",
+   "action": "added_list",
+   "label": "Added list",
+   "priority": false
+  },
+  {
+   "keys": "n",
+   "action": "capture",
+   "label": "Capture",
+   "priority": false
+  },
+  {
+   "keys": "H",
+   "action": "report_export",
+   "label": "Report",
+   "priority": false
+  },
+  {
+   "keys": "at",
+   "action": "people_directory",
+   "label": "People directory",
+   "priority": false
+  },
+  {
+   "keys": "percent_sign",
+   "action": "marks_manager",
+   "label": "Milestone classes",
+   "priority": false
+  },
+  {
+   "keys": "I",
+   "action": "templates",
+   "label": "Templates",
+   "priority": false
+  },
+  {
+   "keys": "comma",
+   "action": "chain_template_save",
+   "label": "Save chain tpl",
+   "priority": false
+  },
+  {
+   "keys": "S",
+   "action": "standup",
+   "label": "Standup",
+   "priority": false
+  },
+  {
+   "keys": "down,j",
+   "action": "cursor(1)",
+   "label": "Down",
+   "priority": true
+  },
+  {
+   "keys": "up,k",
+   "action": "cursor(-1)",
+   "label": "Up",
+   "priority": true
+  },
+  {
+   "keys": "left,h",
+   "action": "hmove(-1)",
+   "label": "Left",
+   "priority": true
+  },
+  {
+   "keys": "right,l",
+   "action": "hmove(1)",
+   "label": "Right",
+   "priority": true
+  },
+  {
+   "keys": "space",
+   "action": "setup_toggle",
+   "label": "Toggle",
+   "priority": false
+  },
+  {
+   "keys": "ctrl+s",
+   "action": "setup_save",
+   "label": "Save",
+   "priority": false
+  }
+ ],
+ "colors": {
+  "outcome": "#e6edf3",
+  "suffix": "#8b98a5",
+  "background": "#0b0f17",
+  "accent": "#2dd4bf",
+  "over": "#f43f5e",
+  "soon": "#fbbf24"
+ }
+}

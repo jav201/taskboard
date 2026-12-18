@@ -1,0 +1,232 @@
+mutant-run: 44 mutants from the planned E1 negative controls
+worktree: /home/javierg/github/taskboard-wt/t2-mut
+interpreter: /home/javierg/github/taskboard/.venv/bin/python
+scratch HOME: /home/javierg/.hermes/cache/scratch/e4-incT2-mut-yw62ax/home
+per-mutant timeout: 300 s
+
+baseline tests/test_project_order.py: GREEN
+    ............                                                             [100%]
+    12 passed in 0.44s
+baseline tests/test_project_order_app.py: GREEN
+    ................................                                         [100%]
+    32 passed in 48.70s
+
+HLR-5611 [TC-5941]: KILLED (exit 1) target -k TC_5941 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5941_the_move_swaps_with_the_nearest_non_archived_project
+    1 failed, 11 deselected in 0.44s
+
+LLR-5611.1 [TC-5941]: KILLED (exit 1) target -k TC_5941 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5941_the_move_swaps_with_the_nearest_non_archived_project
+    1 failed, 11 deselected in 0.41s
+
+LLR-5611.2 [TC-5942]: KILLED (exit 1) target -k TC_5942 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5942_the_move_swaps_with_the_nearest_following_non_archived_project
+    1 failed, 11 deselected in 0.42s
+
+LLR-5611.3 [TC-5943]: KILLED (exit 1) target -k TC_5943 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5943_archived_projects_keep_their_places
+    1 failed, 11 deselected in 0.41s
+
+HLR-5612 [TC-5944]: KILLED (exit 1) target -k TC_5944 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5944_every_kanban_card_kind_resolves_its_project
+    1 failed, 31 deselected in 1.31s
+
+LLR-5612.1 [TC-5944]: KILLED (exit 1) target -k TC_5944 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5944_every_kanban_card_kind_resolves_its_project
+    1 failed, 31 deselected in 1.36s
+
+LLR-5612.2 [TC-5945]: KILLED (exit 1) target -k TC_5945 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5945_inbox_and_ghost_cards_refuse_to_move
+    1 failed, 31 deselected in 0.91s
+
+LLR-5612.3 [TC-5946]: KILLED (exit 1) target -k TC_5946 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5946_no_selection_refuses - A...
+    1 failed, 31 deselected in 0.90s
+
+LLR-5612.4 [TC-5947]: KILLED (exit 1) target -k TC_5947 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5947_search_filter_moves_in_the_real_board_order
+    1 failed, 31 deselected in 1.17s
+
+HLR-5613 [TC-5948]: KILLED (exit 1) target -k TC_5948 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5948_the_first_project_refuses_to_move_up
+    1 failed, 31 deselected in 0.97s
+
+LLR-5613.1 [TC-5948]: KILLED (exit 1) target -k TC_5948 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5948_the_first_project_refuses_to_move_up
+    1 failed, 31 deselected in 0.99s
+
+LLR-5613.2 [TC-5949]: KILLED (exit 1) target -k TC_5949 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5949_the_last_project_refuses_to_move_down
+    1 failed, 31 deselected in 0.98s
+
+LLR-5613.3 [TC-5950]: KILLED (exit 1) target -k TC_5950 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5950_refusals_change_nothing
+    1 failed, 31 deselected in 0.94s
+
+LLR-5614.1 [TC-5951]: KILLED (exit 1) target -k TC_5951 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5951_the_kanban_grouped_bands_follow_the_new_order
+    1 failed, 11 deselected in 0.41s
+
+LLR-5614.2 [TC-5952]: KILLED (exit 1) target -k TC_5952 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5952_the_gantt_project_groups_follow_the_new_order
+    1 failed, 11 deselected in 0.42s
+
+LLR-5614.3 [TC-5953]: KILLED (exit 1) target -k TC_5953 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5953_the_lanes_and_matrix_paint_the_new_order
+    1 failed, 11 deselected in 0.43s
+
+HLR-5614 [TC-5954]: KILLED (exit 1) target -k TC_5954 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5954_present_ranks_stay_and_unranked_follow_board_order
+    1 failed, 11 deselected in 0.42s
+
+LLR-5614.4 [TC-5954]: KILLED (exit 1) target -k TC_5954 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5954_present_ranks_stay_and_unranked_follow_board_order
+    1 failed, 11 deselected in 0.41s
+
+HLR-5615 [TC-5955]: KILLED (exit 1) target -k TC_5955 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5955_one_undo_entry_per_move
+    1 failed, 31 deselected in 0.95s
+
+LLR-5615.1 [TC-5955]: KILLED (exit 1) target -k TC_5955 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5955_one_undo_entry_per_move
+    1 failed, 31 deselected in 0.93s
+
+LLR-5615.2 [TC-5956]: KILLED (exit 1) target -k TC_5956 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5956_undo_restores_archived_places
+    1 failed, 31 deselected in 1.14s
+
+LLR-5615.3 [TC-5957]: KILLED (exit 1) target -k TC_5957 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5957_undo_restores_stale_and_duplicate_members
+    1 failed, 31 deselected in 1.12s
+
+LLR-5615.4 [TC-5958]: KILLED (exit 1) target -k TC_5958 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5958_undo_shows_the_project_order_notice
+    1 failed, 31 deselected in 1.10s
+
+HLR-5616 [TC-5959]: KILLED (exit 1) target -k TC_5959 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5959_selection_stays_on_the_same_task
+    1 failed, 31 deselected in 0.98s
+
+LLR-5616.1 [TC-5959]: KILLED (exit 1) target -k TC_5959 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5959_selection_stays_on_the_same_task
+    1 failed, 31 deselected in 0.95s
+
+LLR-5616.2 [TC-5960]: KILLED (exit 1) target -k TC_5960 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5960_selection_stays_drawn_and_scrolled
+    1 failed, 31 deselected in 1.48s
+
+LLR-5617.1 [TC-5961]: KILLED (exit 1) target -k TC_5961 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5961_the_up_row_is_in_the_key_seat
+    1 failed, 11 deselected in 0.41s
+
+LLR-5617.2 [TC-5962]: KILLED (exit 1) target -k TC_5962 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5962_the_down_row_is_in_the_key_seat
+    1 failed, 11 deselected in 0.43s
+
+LLR-5617.3 [TC-5963]: KILLED (exit 1) target -k TC_5963 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5963_the_bars_and_help_list_the_keys_only_in_the_kanban
+    1 failed, 11 deselected in 0.43s
+
+LLR-5617.4 [TC-5964]: KILLED (exit 1) target -k TC_5964 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5964_the_readme_documents_both_seat_spellings
+    1 failed, 11 deselected in 0.44s
+
+HLR-5617 [TC-5965]: KILLED (exit 1) target -k TC_5965 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5965_K_and_J_and_shift_arrows_move
+    1 failed, 31 deselected in 0.90s
+
+LLR-5617.5 [TC-5965]: KILLED (exit 1) target -k TC_5965 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5965_K_and_J_and_shift_arrows_move
+    1 failed, 31 deselected in 0.93s
+
+LLR-5617.6 [TC-5966]: KILLED (exit 1) target -k TC_5966 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5966_presentation_K_reorders_without_moving_board
+    1 failed, 31 deselected in 1.18s
+
+HLR-5618 [TC-5967]: KILLED (exit 1) target -k TC_5967 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5967_move_and_undo_write_atomically
+    1 failed, 31 deselected in 0.95s
+
+LLR-5618.1 [TC-5967]: KILLED (exit 1) target -k TC_5967 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5967_move_and_undo_write_atomically
+    1 failed, 31 deselected in 1.00s
+
+LLR-5618.2 [TC-5968]: KILLED (exit 1) target -k TC_5968 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5968_failed_save_rolls_back
+    1 failed, 31 deselected in 0.98s
+
+LLR-5618.3 [TC-5969]: KILLED (exit 1) target -k TC_5969 tests/test_project_order.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order.py::test_TC_5969_hostile_ids_and_deltas_never_move_or_raise
+    1 failed, 11 deselected in 0.42s
+
+LLR-5618.4 [TC-5970]: KILLED (exit 1) target -k TC_5970 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5970_literal_names_and_clipping_in_notices
+    1 failed, 31 deselected in 1.63s
+
+LLR-5619.1 [TC-5971]: KILLED (exit 1) target -k TC_5971 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5971_non_project_grouping_refuses
+    1 failed, 31 deselected in 1.09s
+
+HLR-5619 [TC-5972]: KILLED (exit 1) target -k TC_5972 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5972_matrix_allows_the_move
+    1 failed, 31 deselected in 1.18s
+
+LLR-5619.2 [TC-5972]: KILLED (exit 1) target -k TC_5972 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5972_matrix_allows_the_move
+    1 failed, 31 deselected in 1.19s
+
+LLR-5619.3 [TC-5973]: KILLED (exit 1) target -k TC_5973 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5973_focus_moves_among_all_non_archived
+    1 failed, 31 deselected in 1.14s
+
+LLR-5619.4 [TC-5974]: KILLED (exit 1) target -k TC_5974 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5974_archived_project_card_refuses
+    1 failed, 31 deselected in 1.09s
+
+LLR-5619.5 [TC-5975]: KILLED (exit 1) target -k TC_5975 tests/test_project_order_app.py
+    =========================== short test summary info ============================
+    FAILED tests/test_project_order_app.py::test_TC_5975_show_archived_active_project_moves
+    1 failed, 31 deselected in 1.02s

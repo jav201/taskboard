@@ -281,8 +281,8 @@ def _milestone_lane_field(board, task, today=TODAY) -> str:
 
 
 async def _toggle_toast(tmp_path, mode) -> list[str]:
-    """Every message the `M` milestone-toggle toast says on a board of the given
-    counter unit (`action_milestone_toggle`, app.py's seat of R-E5-1)."""
+    """The `M` milestone-toggle outcome on the status line (incS3: it moved
+    from the notification channel; the board's counter unit is the same)."""
     models = _models()
     app_module = importlib.import_module("taskboard.app")
     if not hasattr(app_module, "TaskboardApp"):
@@ -302,7 +302,9 @@ async def _toggle_toast(tmp_path, mode) -> list[str]:
         app.selected_task_id = "t04"
         await pilot.press("M")
         await pilot.pause()
-        return [str(n.message) for n in app._notifications]
+        w = app.query_one("#statusline")
+        r = w.render()
+        return [getattr(r, "plain", str(r))]
 
 
 # =========================================================================== #

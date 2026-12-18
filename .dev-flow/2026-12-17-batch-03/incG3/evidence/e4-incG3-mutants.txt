@@ -1,0 +1,290 @@
+mutant-run: 59 mutants from the planned E1 negative controls (incG3, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG3-mut-rn59Rq/tree of /home/javierg/github/taskboard-wt/g3-mut (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG3-mut-rn59Rq/tree/taskboard/__init__.py
+baseline tests/test_stage_gantt_frame.py: exit 0 target -k TC_6381 or TC_6382 or TC_6383 or TC_6384 or TC_6385 or TC_6386 or TC_6387 or TC_6388 or TC_6389 or TC_6390 or TC_6391 or TC_6407 or TC_6408 or TC_6409 or TC_6410 or TC_6418 or TC_6480 or TC_6488
+    ..................                                                       [100%]
+    18 passed, 6 deselected in 57.55s
+baseline tests/test_stage_gantt_keys.py: exit 0 target -k TC_6402 or TC_6411 or TC_6412 or TC_6413 or TC_6414 or TC_6419 or TC_6420 or TC_6481 or TC_6484 or TC_6485 or TC_6486 or TC_6489 or TC_6490 or TC_6491 or TC_6492
+    ..................                                                       [100%]
+    18 passed, 2 deselected in 66.10s (0:01:06)
+baseline tests/test_stage_gantt_lower.py: exit 0 target -k TC_6392 or TC_6393 or TC_6394 or TC_6395 or TC_6396 or TC_6397 or TC_6398 or TC_6399 or TC_6400 or TC_6401 or TC_6403 or TC_6404 or TC_6405 or TC_6406 or TC_6482 or TC_6483 or TC_6487
+    .................                                                        [100%]
+    17 passed, 5 deselected in 38.68s
+
+HLR-5721 stage gantt for a project with no stages: KILLED (exit 1) target -k TC_6384 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte
+    1 failed, 23 deselected in 0.88s
+
+HLR-5722 blocked stage's bar in its project hue (at the _stage_cells call): KILLED (exit 1) target -k TC_6386 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6386_LLR_5722_2_stage_bar_cells_tones_clip_and_today
+    1 failed, 23 deselected in 0.96s
+
+HLR-5723 omit the open roadblocks' lanes: KILLED (exit 1) target -k TC_6390 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6390_LLR_5723_3_open_roadblock_lanes
+    1 failed, 23 deselected in 0.89s
+
+HLR-5724 skip a roadblock with no owner (at the roadblock order): KILLED (exit 1) target -k TC_6394 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable
+    1 failed, 21 deselected in 0.90s
+
+HLR-5725 include a past event in AHEAD (reference day before TODAY): KILLED (exit 1) target -k TC_6396 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6396_LLR_5725_1_ahead_events_and_order
+    1 failed, 21 deselected in 0.90s
+
+HLR-5726 drop THREAD at 196x62: KILLED (exit 1) target -k TC_6398 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6398_LLR_5726_1_thread_pick_and_header
+    1 failed, 21 deselected in 0.89s
+
+HLR-5727 ignore the lens and focus, draw only the open board (render_view): KILLED (exit 1) target -k TC_6401 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6401_LLR_5727_1_scope_from_the_view_state
+    1 failed, 21 deselected in 1.48s
+
+HLR-5728 never fold (the row builder draws fold 0 at every level): KILLED (exit 1) target -k TC_6407 or TC_6409 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls
+    2 failed, 22 deselected in 1.98s
+
+HLR-5729 feed a bracketed title through the markup parser (raw cut): KILLED (exit 1) target -k TC_6413 or TC_6414 in tests/test_stage_gantt_keys.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6413_LLR_5729_3_every_surface_paints_names_literally
+    1 failed, 1 passed, 18 deselected in 2.01s
+
+LLR-5721.1 always draw the blocked-stages part (0 blocked stages): SURVIVED (exit 0) target -k TC_6381 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    .                                                                        [100%]
+    1 passed, 23 deselected in 4.01s
+
+LLR-5721.2 axis fitted to the open tasks' due dates, not stages and entries: KILLED (exit 1) target -k TC_6382 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today
+    1 failed, 23 deselected in 0.91s
+
+LLR-5721.3 draw a task under its project rather than its stage: KILLED (exit 1) target -k TC_6383 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6383_LLR_5721_3_project_stage_and_task_rows
+    1 failed, 23 deselected in 0.89s
+
+LLR-5721.4 route every gantt through the stage frame (render_view): KILLED (exit 1) target -k TC_6384 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte
+    1 failed, 23 deselected in 0.77s
+
+LLR-5721.5 month row marks the selected task's project milestones as shipped: KILLED (exit 1) target -k TC_6480 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6480_LLR_5721_5_ruler_and_goal_marks
+    1 failed, 23 deselected in 0.90s
+
+LLR-5721.6 branch the actions on view_mode == gantt alone: KILLED (exit 1) target -k TC_6481 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode
+    1 failed, 19 deselected in 0.92s
+
+LLR-5721.7 leave the unstaged tasks out of the body: KILLED (exit 1) target -k TC_6492 in tests/test_stage_gantt_keys.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6492_LLR_5721_7_no_stage_group_and_its_move
+    1 failed, 19 deselected in 0.85s
+
+LLR-5722.1 blocked stage glyph in the project hue: KILLED (exit 1) target -k TC_6385 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6385_LLR_5722_1_stage_glyph_chip_and_name_tones
+    1 failed, 23 deselected in 1.17s
+
+LLR-5722.2 whole bar in the project hue for a blocked stage (tone table): KILLED (exit 1) target -k TC_6386 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6386_LLR_5722_2_stage_bar_cells_tones_clip_and_today
+    1 failed, 23 deselected in 0.90s
+
+LLR-5722.3 draw no overrun run: KILLED (exit 1) target -k TC_6387 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6387_LLR_5722_3_overrun_run_and_close_in_soon
+    1 failed, 23 deselected in 1.50s
+
+LLR-5723.1 a LOG row for every stage, entries or not: KILLED (exit 1) target -k TC_6388 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes
+    1 failed, 23 deselected in 0.91s
+
+LLR-5723.2 resolved roadblocks drawn over notes: KILLED (exit 1) target -k TC_6389 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones
+    1 failed, 23 deselected in 1.42s
+
+LLR-5723.3 silent roadblock's missed-date diamond in soon: KILLED (exit 1) target -k TC_6390 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6390_LLR_5723_3_open_roadblock_lanes
+    1 failed, 23 deselected in 0.89s
+
+LLR-5723.4 index the field with the out-of-range cell: KILLED (exit 1) target -k TC_6391 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6391_LLR_5723_4_entries_outside_the_window
+    1 failed, 23 deselected in 0.79s
+
+LLR-5724.1 roadblocks sorted by opening date: KILLED (exit 1) target -k TC_6392 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6392_LLR_5724_1_rule_order_and_none_open
+    1 failed, 21 deselected in 1.71s
+
+LLR-5724.2 omit `was <md next>` after NO FOLLOW-UP: KILLED (exit 1) target -k TC_6393 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note
+    1 failed, 21 deselected in 0.89s
+
+LLR-5724.3 render no row when the owner is None (rows loop): KILLED (exit 1) target -k TC_6394 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable
+    1 failed, 21 deselected in 0.88s
+
+LLR-5724.4 keep the 180-column layout below 180 columns: KILLED (exit 1) target -k TC_6395 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6395_LLR_5724_4_narrow_column_sets
+    1 failed, 21 deselected in 0.86s
+
+LLR-5725.1 include the silent roadblock's past follow-up date: KILLED (exit 1) target -k TC_6396 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6396_LLR_5725_1_ahead_events_and_order
+    1 failed, 21 deselected in 0.89s
+
+LLR-5725.2 draw a partial piece cut with an ellipsis: KILLED (exit 1) target -k TC_6397 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6397_LLR_5725_2_ahead_fit_and_empty
+    1 failed, 21 deselected in 2.02s
+
+LLR-5726.1 always pick the first roadblock by board order: KILLED (exit 1) target -k TC_6398 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6398_LLR_5726_1_thread_pick_and_header
+    1 failed, 21 deselected in 0.88s
+
+LLR-5726.2 silent line's days as the opening age: KILLED (exit 1) target -k TC_6399 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6399_LLR_5726_2_thread_fact_lines
+    1 failed, 21 deselected in 0.89s
+
+LLR-5726.3 omit the stakeholder's email: KILLED (exit 1) target -k TC_6400 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6400_LLR_5726_3_stakeholder_lines
+    1 failed, 21 deselected in 0.89s
+
+LLR-5726.4 draw THREAD whenever a roadblock is open (no 45-row gate): KILLED (exit 1) target -k TC_6482 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6482_LLR_5726_4_no_thread_below_45_rows
+    1 failed, 21 deselected in 0.88s
+
+LLR-5726.5 draw every follow-up: KILLED (exit 1) target -k TC_6483 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6483_LLR_5726_5_thread_keeps_the_8_latest_follow_ups
+    1 failed, 21 deselected in 2.28s
+
+LLR-5727.1 compose the scope from the open board only (views._stage_scope): KILLED (exit 1) target -k TC_6401 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6401_LLR_5727_1_scope_from_the_view_state
+    1 failed, 21 deselected in 1.48s
+
+LLR-5727.2 F cycles the board's projects whether staged or not: KILLED (exit 1) target -k TC_6402 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6402_LLR_5727_2_F_cycles_the_staged_projects_then_off
+    1 failed, 19 deselected in 1.18s
+
+LLR-5727.3 a finished project treated as active in a multi-project scope: KILLED (exit 1) target -k TC_6403 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6403_LLR_5727_3_finished_project_in_a_multi_project_scope
+    1 failed, 21 deselected in 1.21s
+
+LLR-5727.4 RETRO block drawn with the OPEN ROADBLOCKS list: KILLED (exit 1) target -k TC_6404 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6404_LLR_5727_4_retro_head_rule_and_facts
+    1 failed, 21 deselected in 1.51s
+
+LLR-5727.5 omit the held count: KILLED (exit 1) target -k TC_6405 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6405_LLR_5727_5_retro_rows_and_the_log_read_back
+    1 failed, 21 deselected in 1.49s
+
+LLR-5727.6 filtered_board(board, query) as the stage scope: KILLED (exit 1) target -k TC_6406 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6406_LLR_5727_6_search_filters_only_task_rows
+    1 failed, 21 deselected in 2.49s
+
+LLR-5727.7 keep the open-board scope after the pick (enter_lens): KILLED (exit 1) target -k TC_6484 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6484_LLR_5727_7_number_sign_opens_the_tag_picker
+    1 failed, 19 deselected in 1.23s
+
+LLR-5727.8 esc clears the focus before the search: KILLED (exit 1) target -k TC_6485 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6485_LLR_5727_8_esc_clears_search_then_focus_then_the_lens
+    1 failed, 19 deselected in 1.97s
+
+LLR-5727.9 hand incG2 selected_task_id instead of stage_sel: SURVIVED (exit 0) target -k TC_6486 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    .                                                                        [100%]
+    1 passed, 19 deselected in 9.85s
+
+LLR-5727.10 draw every resolved roadblock and every read-back line: KILLED (exit 1) target -k TC_6487 in tests/test_stage_gantt_lower.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_lower.py::test_TC_6487_LLR_5727_10_retro_caps
+    1 failed, 21 deselected in 3.32s
+
+LLR-5728.1 pick fold 0 always: KILLED (exit 1) target -k TC_6407 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order
+    1 failed, 23 deselected in 1.03s
+
+LLR-5728.2 legend pinned above the lower half: KILLED (exit 1) target -k TC_6408 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6408_LLR_5728_2_section_order_gaps_and_pinned_legend
+    1 failed, 23 deselected in 0.88s
+
+LLR-5728.3 pad a row only to width - 1: KILLED (exit 1) target -k TC_6418 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6418_LLR_5728_3_every_line_exactly_the_width
+    1 failed, 23 deselected in 0.92s
+
+LLR-5728.4 one fold for every size (room sized for 62 rows): KILLED (exit 1) target -k TC_6410 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes
+    1 failed, 23 deselected in 1.62s
+
+LLR-5728.5 omit the folded count: KILLED (exit 1) target -k TC_6488 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6488_LLR_5728_5_fold_marks - ...
+    1 failed, 23 deselected in 0.84s
+
+LLR-5728.6 slice the frame at height - 1 rows: KILLED (exit 1) target -k TC_6409 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls
+    1 failed, 23 deselected in 1.10s
+
+LLR-5729.1 keep the selection on a task whose row the fold dropped: KILLED (exit 1) target -k TC_6411 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_addendum_E3_G3_14_scroll_and_heal_repaint
+    2 failed, 2 passed, 16 deselected in 14.75s
+
+LLR-5729.2 bind another key (alt+s) for the stage gantt: KILLED (exit 1) target -k TC_6412 in tests/test_stage_gantt_keys.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings
+    1 failed, 19 deselected in 0.26s
+
+LLR-5729.3 cut name painted through rich.markup.escape after rstrip: SURVIVED (exit 0) target -k TC_6413 in tests/test_stage_gantt_keys.py [mutated: taskboard/views.py]
+    .                                                                        [100%]
+    1 passed, 19 deselected in 3.13s
+
+LLR-5729.4 date.fromisoformat on the stored stage dates without a guard: KILLED (exit 1) target -k TC_6414 in tests/test_stage_gantt_keys.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values
+    1 failed, 19 deselected in 4.48s
+
+LLR-5729.5 `<` from no stage clamps to the first stage: KILLED (exit 1) target -k TC_6420 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6420_LLR_5729_5_stage_moves_and_refusals
+    1 failed, 19 deselected in 13.65s
+
+LLR-5729.6 save without the try/rollback: KILLED (exit 1) target -k TC_6489 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6489_LLR_5729_6_save_failure_rolls_the_move_back
+    1 failed, 19 deselected in 2.42s
+
+LLR-5729.7 run the stage move on the shipped gantt (both no-stages gates gone): KILLED (exit 1) target -k TC_6490 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6490_LLR_5729_7_refused_off_the_stage_mode
+    1 failed, 19 deselected in 0.84s
+
+LLR-5729.8 record the move with _snapshot(task) alone: KILLED (exit 1) target -k TC_6491 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage
+    1 failed, 19 deselected in 2.00s
+
+LLR-5729.9 stage move bound to shift+comma: KILLED (exit 1) target -k TC_6419 in tests/test_stage_gantt_keys.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback
+    1 failed, 19 deselected in 0.26s
+
+counts: KILLED 56, SURVIVED 3 — total 59
+
+== ruled re-run (conductor ruling, Claude subagent)
+2026-12-17 · worktree taskboard-wt/b7-mutfix (branch e5-batch07-mutfix, HEAD 59a4174 + this round) · every line above this section is the first pass, untouched.
+driver: incG3/evidence/e5-ruled-rerun.py. It runs mutant_runner.py UNCHANGED with three overrides: REPO = this worktree, OUT = a scratch file (never this transcript), MUTANTS = the ruled subset (the runner's own three mutants, unchanged: every incG3 fix of this round is a test strengthening, so no anchor moved). The runner has no per-mutant selector, and run whole it would overwrite this file.
+F-1 (LLR-5721.1): new node test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out (App móvil focused: right summary exactly `0 open roadblocks`).
+F-2 (LLR-5727.9): TC-6486 now spies on the selection strip.echo_entry receives at E and asserts it (and app._entry_selection()) equals stage_sel for stage_s3 and open_e4.
+F-3 (LLR-5729.3): TC-6413's _literal_ok checks EVERY occurrence of literal.hostile on a line (the head's focus suffix included), and asserts `(focused: <hostile>)` closed by `)`.
+$ S=$(mktemp -d /tmp/incG3-e5-XXXXXX); HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-17-batch-03/incG3/evidence/e5-ruled-rerun.py "$S"   # exit 0
+mutant-run: 3 mutants from the planned E1 negative controls (incG3, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG3-e5-tyyOMS/tree of /home/javierg/github/taskboard-wt/b7-mutfix (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG3-e5-tyyOMS/tree/taskboard/__init__.py
+baseline tests/test_stage_gantt_frame.py: exit 0 target -k TC_6381
+    ..                                                                       [100%]
+    2 passed, 26 deselected in 4.94s
+baseline tests/test_stage_gantt_keys.py: exit 0 target -k TC_6413 or TC_6486
+    ..                                                                       [100%]
+    2 passed, 30 deselected in 12.86s
+
+LLR-5721.1 always draw the blocked-stages part (0 blocked stages): KILLED (exit 1) target -k TC_6381 in tests/test_stage_gantt_frame.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out
+    1 failed, 1 passed, 26 deselected in 4.83s
+
+LLR-5727.9 hand incG2 selected_task_id instead of stage_sel: KILLED (exit 1) target -k TC_6486 in tests/test_stage_gantt_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection
+    1 failed, 31 deselected in 2.45s
+
+LLR-5729.3 cut name painted through rich.markup.escape after rstrip: KILLED (exit 1) target -k TC_6413 in tests/test_stage_gantt_keys.py [mutated: taskboard/views.py]
+    FAILED tests/test_stage_gantt_keys.py::test_TC_6413_LLR_5729_3_every_surface_paints_names_literally
+    1 failed, 31 deselected in 1.09s
+
+counts: KILLED 3 — total 3
+cause check (--tb=line, same scratch tree, each mutant applied alone):
+  LLR-5721.1 -> test_stage_gantt_frame.py:77 AssertionError: head right `▲0 blocked stage · 0 open roadblocks`
+  LLR-5727.9 -> test_stage_gantt_keys.py:265 AssertionError: stage_s3 strip received (project, p-portal)
+  LLR-5729.3 -> test_stage_gantt_keys.py:539 AssertionError: head `(focused: [Ops] «[b]x[/b]» \\)` (two backslashes)
+incG3 after the ruled re-run: KILLED 59 of 59 (first pass 56 + these 3), SURVIVED 0.

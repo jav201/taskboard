@@ -1,0 +1,4 @@
+HELD      D5 E in the setup view opens the entry strip
+HELD      D4 E in a lens is refused like a (no strip, one warning)
+
+2/2 held (extra)

@@ -132,6 +132,8 @@ async def test_AT_5421_the_task_dialog_sets_and_clears_the_country(frozen, tmp_p
         await pilot.pause()
         await pilot.press("a")
         await pilot.pause()
+        await pilot.press("tab")
+        await pilot.pause()
         sel = app.screen.query_one("#f-team", Select)
         assert [str(p) for p, _ in sel._options] == TASK_OPTIONS
         assert _first_option(sel) == DEFAULT_BOARD

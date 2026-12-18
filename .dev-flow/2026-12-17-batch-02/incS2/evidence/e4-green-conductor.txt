@@ -1,0 +1,62 @@
+worktree: /home/javierg/github/taskboard-wt/s2-integ  HEAD: e93f813
+taskboard /home/javierg/github/taskboard-wt/s2-integ/taskboard/__init__.py
+        its shape and colour; `n` → the form with the name focused, the shape row
+        and the colour row and a live preview; a name, `alt+h`, `right`, `alt+c`,
+        `left`, `alt+s` → the class in `marks.json` with the chosen shape and
+        colour; `alt+m` in the editor carries it to a milestone; a restart keeps
+        it and the gantt draws its glyph in its colour (the styled-segment export,
+        never plain text). RED: `_commit` updating memory only (restart loses the
+        class), or the seat returning `◆` always."""
+        app = _open(home)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await pilot.pause()
+            await pilot.press("escape")
+            await _press(pilot, "number_sign")
+            assert isinstance(app.screen, MarksManager)
+            painted = "\n".join(_text(_painted(app)))
+            for _cid, n, s, _hh, _k in fx.CLASSES:
+                assert n in painted and s in painted
+            assert "↑↓ move   ␣ hide/show   n new   e edit   esc close" in painted
+            # n → the form: the name focused, the rows, the preview, the key line
+            await _press(pilot, "n")
+            assert isinstance(app.screen, modals.MarkForm)
+            assert app.focused is not None and app.focused.id == "mf-name"
+            form = app.screen
+            assert form.query_one("#mf-shape") is not None
+            assert form.query_one("#mf-colour") is not None
+            painted = "\n".join(_text(_painted(app)))
+            assert "preview" in painted and "open" in painted
+            assert "late" in painted and "reached" in painted
+>           assert ("alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel"
+                    in painted), painted
+E           AssertionError:                                                                                 
+E                  ╭────────────────────────────────────────────────────────────────────╮     
+E                  │ New class  · every board                                           │     
+E                  │                                                                    │     
+E                  │ ▊▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▎ │     
+E                  │ ▊  class name, e.g. Legal                                        ▎ │     
+E                  │ ▊▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▎ │     
+E                  │                                                                    │     
+E                  │ shape   ▲  ■  ⬢  ★ [⬟] ▼  ✦  ⚑                                     │     
+E                  │                                 ▌                                        
+E                  │ colour  █  █  █  █  █ [█] █  █  ▌ Calendar                               
+E                  │                                 ▌ This board now counts working days     
+E                  │ preview  ⬟ …                    ▌ (Mon–Fri, Mexico and United States     
+E                  │   open     ··┆····⬟ Nov 7 ···┆··▌ holidays off)                          
+E                  │   late     ··┆····⬟ Oct 18 ···┆·▌                                        
+E                  │   reached  ··┆····⬠✓ Oct 5 ···┆··                                  │     
+E                  │                                 ▌                                        
+E                  │                                 ▌ Archived old work                      
+E                  │ ▔▔▔▔▔▔▔▔ ▔▔▔▔▔▔▔▔               ▌ 2 task(s) finished more than 20 days   
+E                  │   Save    Cancel                ▌ ago were archived. Press 'v' to see    
+E                  │ ▁▁▁▁▁▁▁▁ ▁▁▁▁▁▁▁▁               ▌ archived items, 'x' to bring one       
+E                  │ alt+n name   alt+c colour   alt+▌ back.                                  
+E                  ╰─────────────────────────────────▌                                        
+E                                                                                             
+E           assert 'alt+n name   alt+c colour   alt+h shape   alt+s save   esc cancel' in '                                                                                \n     ╭─────────────────────────────...                                    \n                                                                                '
+
+tests/test_marks_manager.py:491: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size0]
+FAILED tests/test_marks_manager.py::test_AT_2601_a_class_is_created_and_survives[size1]
+2 failed, 819 passed, 2 skipped in 726.74s (0:12:06)

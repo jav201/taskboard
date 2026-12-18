@@ -373,7 +373,7 @@ async def test_TC_4411_capture_is_refused_while_a_modal_is_open(home):
     async with app.run_test(size=W118) as pilot:
         await fx.leave_home(pilot)
         assert app.check_action("capture", ()) is True
-        await fx.press(pilot, "a")
+        await fx.press(pilot, "a", "tab")
         await pilot.pause(0.2)
         assert type(app.screen).__name__ == "TaskModal", fx.screen_names(app)
         assert app.check_action("capture", ()) is False
@@ -467,7 +467,8 @@ async def test_TC_4415_the_other_n_keys_keep_their_meaning(home):
         await fx.press(pilot, "escape")
         await fx.press(pilot, "escape")
         await pilot.pause(0.1)
-        for opener, form in (("@", "PersonForm"), ("#", "MarkForm")):
+        # `%` opens the marks manager (batch 5 incT3 LLR-5627.2; `#` is the tag picker now).
+        for opener, form in (("@", "PersonForm"), ("%", "MarkForm")):
             await fx.press(pilot, opener)
             await pilot.pause(0.2)
             await fx.press(pilot, "n")

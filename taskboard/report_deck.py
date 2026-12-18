@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from .report_html import esc
+from .report_html import esc, flat
 
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
@@ -352,7 +352,20 @@ def _notes(tasks: list) -> str:
     return f'<h3>Notes</h3><div class="notes">{"".join(cards)}</div>'
 
 
-def _project_slide(p: dict, tasks: list, boards: dict, marks: dict, today: date, n: int) -> str:
+def _entries(entries: dict, project_key: str) -> str:
+    """The slide's entry log (batch 2026-12-17-batch-03, incG4): `Entries` and
+    one item per row the presentation's `x` attached for this project — every
+    row escaped; "" (no heading) when the project has none or none was attached
+    (LLR-5737.1, LLR-5737.4, LLR-5738.1)."""
+    rows = entries.get(project_key, [])
+    if not rows:
+        return ""
+    return ("<h3>Entries</h3><ul>"
+            + "".join(f'<li class="entry">{esc(r)}</li>' for r in rows) + "</ul>")
+
+
+def _project_slide(p: dict, tasks: list, boards: dict, marks: dict, today: date, n: int,
+                   entries: dict | None = None) -> str:
     live = [t for t in tasks if t["status"] != "archived"]
     k = len(tasks) - len(live)
     status = "" if p["status"] == "on_track" else f" · {esc(p['status'])}"
@@ -373,7 +386,8 @@ def _project_slide(p: dict, tasks: list, boards: dict, marks: dict, today: date,
         chart = '<p class="sub">Nothing to chart: every task of this project is archived.</p>'
     count = _plural(len(live), "task") + (f" · {k} archived" if k else "")
     return (f'<section class="slide" data-project="{esc(p["key"])}">{head}{chart}'
-            f'{_notes(live)}<p class="foot">{count}</p></section>')
+            f'{_notes(live)}{_entries(entries or {}, p["key"])}<p class="foot">{count}</p>'
+            '</section>')
 
 
 LIGHT = """--bg:#ffffff;--panel:#f6f8fa;--ink:#1f2328;--mut:#59636e;--line:#d8dee4;
@@ -505,11 +519,17 @@ NAV = ('<div class="bar-nav"><button id="prev" type="button" aria-label="Previou
 def render(d: dict) -> str:
     """The deck page: cover, overview, one slide per project in scope that holds a task."""
     today = date.fromisoformat(d["meta"]["today"])
+    # every project name on one line — controls gone, each whitespace run one
+    # space — on the cover, the overview and its slide (LLR-5738.3, E5 ruling F-3);
+    # here, so `H`'s deck and `x`'s keep the same bytes (LLR-4501.3/.4)
+    d = dict(d, projects=[dict(p, name=flat(p["name"])) for p in d["projects"]])
     boards = {b["key"]: b["name"] for b in d["boards"]}
     marks = {m["key"]: m for m in d["marks"]}
     entries = slide_projects(d)
+    log = d.get("entries", {})      # attached by the presentation's `x` only while shown
     slides = [_cover(d, boards), _overview_slide(entries, boards, marks, today)]
-    slides += [_project_slide(p, ts, boards, marks, today, i) for i, (p, ts) in enumerate(entries)]
+    slides += [_project_slide(p, ts, boards, marks, today, i, log)
+               for i, (p, ts) in enumerate(entries)]
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>taskboard · project deck</title>\n<style>{CSS}</style></head>\n"

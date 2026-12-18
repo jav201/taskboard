@@ -214,6 +214,42 @@ async def test_TC_4704_LLR_4501_4_all_bytes_equal_independent_url_free_H_fixture
     assert _deck_bytes(_present_path(board, f"present-{DAY}.html")) == reference
 
 
+# incG4 (batch 2026-12-17-batch-03, E4 case rows): LLR-4501.3 / LLR-4501.4 as amended by
+# LLR-5737.2 — the byte identity with `H`'s deck also holds on a board whose scope HAS
+# entries once `e` hides them (the oracle is the same independent entry-free `H` fixture:
+# hidden entries leave no trace); shown, the same press writes the `Entries` section, so
+# the comparison is not vacuous.
+_LOG_TEXT = "LOG-NOTE-ALPHA"
+
+
+def _with_log(board: Board) -> Board:
+    """One stored note entry per project (the I-G2-1 shape, in the project's `extra`)."""
+    for p in board.projects:
+        p.extra["entries"] = [{"id": f"{p.id}-n1", "stage": None, "kind": "note",
+                               "at": "2026-10-30", "text": f"{_LOG_TEXT} {p.id}",
+                               "owner": None, "next": None, "stakeholders": [],
+                               "parent": None, "task_id": None}]
+    return board
+
+
+@pytest.mark.parametrize("view", [1, 2, 3])
+async def test_LLR_4501_3_LLR_4501_4_hidden_entries_keep_the_H_deck_bytes(tmp_path, view):
+    reference = await _h_deck(tmp_path, "all" if view == 3 else "project")
+    name = f"present-{DAY}.html" if view == 3 else f"present-alpha-{DAY}.html"
+    for hide in (True, False):
+        board = _with_log(_default_board(tmp_path / f"presented-{hide}" / "board.json"))
+        app = _app(board)
+        async with app.run_test(size=(118, 31)) as pilot:
+            await _present(pilot, view)
+            if hide:
+                await _press(pilot, "e")
+            await _press(pilot, "x")
+        got = _deck_bytes(_present_path(board, name))
+        assert (got == reference) is hide, (view, hide)
+        assert (b"<h3>Entries</h3>" in got) is not hide, (view, hide)
+        assert (_LOG_TEXT.encode() in got) is not hide, (view, hide)
+
+
 @pytest.mark.parametrize("shown", [True, False])
 async def test_TC_4705_LLR_4501_5_project_scope_ignores_own_rail_flag(tmp_path, shown):
     projects = [Project("Alpha", "sky", id="pA", show_in_present=shown),
@@ -695,6 +731,16 @@ def test_TC_4751_LLR_4505_1_H_is_in_all_20_primary_bars(view, width):
     assert "H" in {show for show, _label in entries}
 
 
+# The two cells where batch 2026-12-17-batch-03 incG2's primary `E` Entry (LLR-5713.1)
+# fills the 80-column bar before `H` arrives: `H`'s cells push the rightmost base keys
+# (`↓ ↑`) off and the shipped fit rule counts them (`+2`) — the conductor's ruling at
+# incG2's integration ("the 80-column shed is the shipped fit rule",
+# `.dev-flow/2026-12-17-batch-03/incG2/evidence/e4-integration.md` item 2, the same bar
+# as TC-203's KEYBAR_BASE). Found at the incG3+G4 integration (G-7): LLR-4505.2 is
+# amended for these two cells at the batch end; every other cell keeps the base law.
+SHED_AT_80 = {("gantt", 80), ("kanban", 80)}
+
+
 @pytest.mark.parametrize("view", MAIN_VIEWS)
 @pytest.mark.parametrize("width", [80, 118])
 def test_TC_4752_LLR_4505_2_base_keys_and_overflow_are_preserved(
@@ -706,6 +752,14 @@ def test_TC_4752_LLR_4505_2_base_keys_and_overflow_are_preserved(
     with monkeypatch.context() as ctx:
         ctx.setattr(keymap, "KEYMAP", base_seat)
         base_entries, base_dropped = keymap.fit_bar(width, view, "primary")
+    if (view, width) in SHED_AT_80:
+        shown = [s for s, _ in entries]
+        base_keys = [s for s, _ in base_entries]
+        shed = [s for s in base_keys if s not in shown]
+        assert shed and shed == base_keys[len(base_keys) - len(shed):]     # the rightmost
+        assert [s for s in shown if s != "H"] == base_keys[:len(base_keys) - len(shed)]
+        assert base_dropped == 0 and dropped == len(shed)                   # counted
+        return
     assert {s for s, _ in base_entries} <= {s for s, _ in entries}
     assert dropped == base_dropped == 0
 
@@ -766,56 +820,30 @@ def test_TC_4763_LLR_4506_3_present_bindings_are_base_plus_only_o():
                 "left,h", "right,l", "pageup", "pagedown", "space", "a", "u",
                 "shift+up,K", "shift+down,J", "enter", "x", "escape,q",
                 "question_mark", "o"}
+    # incG4 (batch 2026-12-17-batch-03, LLR-4506.3 amended by LLR-5734.5): the entries
+    # toggle `e` / `E` (`incG4/examples/examples.json` `keys.new`) joins the base keys and `o`
+    from followup_present_fixture import EX as G4
+    expected |= set(G4["keys"]["new"])
     assert {b.key for b in PresentScreen.BINDINGS} == expected
     offer = next(b for b in PresentScreen.BINDINGS if b.key == "o")
     assert offer.action == "open_export" and offer.priority
 
 
-HINT_BASE = {
-    (0, 130, 0): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (0, 130, 2): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave · u 2 hidden  ? keys',
-    (0, 118, 0): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (0, 118, 2): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave · u 2 hidden  ? keys',
-    (0, 100, 0): '1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (0, 100, 2): '1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc · u 2 hidden  ? keys',
-    (0, 80, 0): '1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys',
-    (0, 80, 2): '1 gantt 2 split 3 all ⇥ ←→ ␣ x esc · u 2 hidden  ? keys',
-    (0, 60, 0): '1 gantt 2 split 3 all ⇥ ←→ ␣ x esc  ? keys',
-    (0, 60, 2): '1 gantt 2 split 3 all ⇥ ←→ ␣ x esc · u 2 hidden  ? keys',
-    (0, 36, 0): '1 gantt 2 split 3 all esc  ? keys',
-    (0, 36, 2): '1 gantt 2 split 3 all esc…  ? keys',
-    (1, 130, 0): '1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (1, 130, 2): '1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave · u 2 hidden  ? keys',
-    (1, 118, 0): '1 gantt  2 split  3 all  pgdn notes · ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys',
-    (1, 118, 2): '1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc · u 2 hidden  ? keys',
-    (1, 100, 0): '1 gantt  2 split  3 all  pgdn · ⇥ next · ←→ ↑↓ · ␣ hide · a show all · x export · esc  ? keys',
-    (1, 100, 2): '1 gantt 2 split 3 all pgdn · ⇥ · ←→ · ␣ hide · a all · x export · esc · u 2 hidden  ? keys',
-    (1, 80, 0): '1 gantt 2 split 3 all pgdn · ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys',
-    (1, 80, 2): '1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ x esc · u 2 hidden  ? keys',
-    (1, 60, 0): '1 gantt 2 split 3 all pgdn ⇥ ←→ ␣ x esc  ? keys',
-    (1, 60, 2): '1 gantt 2 split 3 all esc · u 2 hidden  ? keys',
-    (1, 36, 0): '1 gantt 2 split 3 all esc  ? keys',
-    (1, 36, 2): '1 gantt 2 split 3 all esc…  ? keys',
-    (2, 130, 0): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc  ? keys',
-    (2, 130, 2): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc · u 2 hidden  ? keys',
-    (2, 118, 0): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc  ? keys',
-    (2, 118, 2): '1 gantt  2 split  3 all  ⇥ · ↑↓ · ←→ rail · ␣ hide · K J order · enter fold · a all · x · esc · u 2 hidden  ? keys',
-    (2, 100, 0): '1 gantt 2 split 3 all ⇥ ↑↓ ←→ ␣ K J enter a x esc  ? keys',
-    (2, 100, 2): '1 gantt 2 split 3 all ⇥ ↑↓ ←→ ␣ K J enter a x esc · u 2 hidden  ? keys',
-    (2, 80, 0): '1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc  ? keys',
-    (2, 80, 2): '1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc · u 2 hidden  ? keys',
-    (2, 60, 0): '1 gantt 2 split 3 all ⇥ ←→ ↑↓ ␣ K J enter a x esc  ? keys',
-    (2, 60, 2): '1 gantt 2 split 3 all esc · u 2 hidden  ? keys',
-    (2, 36, 0): '1 gantt 2 split 3 all esc  ? keys',
-    (2, 36, 2): '1 gantt 2 split 3 all esc…  ? keys',
-}
+# incG4 (batch 2026-12-17-batch-03, LLR-4506.4 amended by LLR-5734.4): every wording carries
+# the entries key; each row is the shipped first-fits rule over the committed amended
+# wordings (`followup_present_fixture.expected_hint`, from `incG4/examples/examples.json`
+# `hints`), replacing the literal base table
+HINT_BASE = [(view, width, hidden) for view in (0, 1, 2) for width in (130, 118, 100, 80, 60, 36)
+             for hidden in (0, 2)]
 
 
 @pytest.mark.parametrize("view,width,hidden", list(HINT_BASE))
 def test_TC_4764_LLR_4506_4_hint_text_is_byte_stable_with_base(view, width, hidden):
     screen = PresentScreen(Board([], [], Path("unused.json")), "missing", None, None)
     screen._view = view
-    assert screen._keys_hint(width, hidden, width - 2).plain == HINT_BASE[view, width, hidden]
+    from followup_present_fixture import expected_hint
+    want = expected_hint(("gantt", "split", "all")[view], width, hidden)
+    assert screen._keys_hint(width, hidden, width - 2).plain == want
 
 
 def test_TC_4765_LLR_4506_5_readme_names_html_deck_not_svg_or_png():
