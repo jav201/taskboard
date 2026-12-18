@@ -1,0 +1,222 @@
+mutant-run: 45 mutants from the planned E1 negative controls (incG4, batch 2026-12-17-batch-03)
+tree: scratch copy /tmp/incG4-mut-slfM/tree of /home/javierg/github/taskboard-wt/g4-mut (the worktree is never edited)
+
+baseline: taskboard imported from /tmp/incG4-mut-slfM/tree/taskboard/__init__.py
+baseline tests/test_followup_notice.py: exit 0 target -k TC_6421 or TC_6422 or TC_6423 or TC_6424 or TC_6425 or TC_6426 or TC_6427 or TC_6428 or TC_6429 or TC_6430 or TC_6431 or TC_6450 or TC_6452 or TC_6455 or TC_6460 or TC_6464 or TC_6465
+    ...................                                                      [100%]
+    19 passed, 2 deselected in 4.51s
+baseline tests/test_present_entries_deck.py: exit 0 target -k TC_6444 or TC_6445 or TC_6446 or TC_6447 or TC_6448 or TC_6450
+    ........                                                                 [100%]
+    8 passed, 1 deselected in 4.40s
+baseline tests/test_present_entries_keys.py: exit 0 target -k TC_6432 or TC_6433 or TC_6434 or TC_6435 or TC_6436 or TC_6453 or TC_6454
+    ............                                                             [100%]
+    12 passed, 2 deselected in 3.21s
+baseline tests/test_present_entries_views.py: exit 0 target -k TC_6437 or TC_6438 or TC_6439 or TC_6440 or TC_6441 or TC_6442 or TC_6443 or TC_6449 or TC_6450 or TC_6451 or TC_6452 or TC_6461 or TC_6462 or TC_6463
+    .................................                                        [100%]
+    33 passed, 3 deselected in 1.57s
+
+HLR-5731 the notice evaluated in on_mount while the home is pushed: KILLED (exit 1) target -k TC_6422 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home
+    1 failed, 20 deselected in 0.45s
+
+HLR-5732 the owner part omitted from a notice line: KILLED (exit 1) target -k TC_6425 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6425_LLR_5732_2_line_format_and_owner_text
+    1 failed, 20 deselected in 0.27s
+
+HLR-5733 every other board read through peek_board (quarantines a deep board): KILLED (exit 1) target -k TC_6427 or TC_6428 or TC_6460 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched
+    1 failed, 3 passed, 17 deselected in 0.81s
+
+HLR-5734 e bound but no repaint on the press: KILLED (exit 1) target -k TC_6432 in tests/test_present_entries_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6432_AT_5734_LLR_5734_1_e_and_E_toggle_without_a_write
+    FAILED tests/test_present_entries_keys.py::test_TC_6432_LLR_5734_1_e_resets_the_split_scroll
+    2 failed, 12 deselected in 1.28s
+
+HLR-5735 view 3 entries in board order with no project suffix: KILLED (exit 1) target -k TC_6439 or TC_6440 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6440_LLR_5735_4_order_and_scope
+    1 failed, 2 passed, 33 deselected in 0.40s
+
+HLR-5736 a blank reserved row while entries are hidden (views 1/2): KILLED (exit 1) target -k TC_6442 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[118-29]
+    FAILED tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[80-23]
+    2 failed, 34 deselected in 0.35s
+
+HLR-5737 the entries never included in the deck: KILLED (exit 1) target -k TC_6444 in tests/test_present_entries_deck.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6444_AT_5737_LLR_5737_1_x_with_entries_shown
+    1 failed, 1 passed, 7 deselected in 0.81s
+
+HLR-5738 a deck row escaped by hand (& only) instead of report._e: KILLED (exit 1) target -k TC_6448 in tests/test_present_entries_deck.py [mutated: taskboard/report_deck.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6448_TC_6458_LLR_5738_1_a_hostile_row_is_escaped
+    FAILED tests/test_present_entries_deck.py::test_TC_6448_AT_5738_the_hostile_deck_holds_no_raw_markup
+    2 failed, 7 deselected in 0.70s
+
+HLR-5739 only a shifted key (shift+e) bound, no letter fallback: KILLED (exit 1) target -k TC_6453 or TC_6454 in tests/test_present_entries_keys.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added
+    FAILED tests/test_present_entries_keys.py::test_TC_6454_LLR_5739_2_the_parser_keeps_e_and_E_as_printable_letters
+    2 failed, 12 deselected in 0.22s
+
+LLR-5731.1 the app marked noticed before reading the lanes (never shown): KILLED (exit 1) target -k TC_6421 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount
+    1 failed, 20 deselected in 0.42s
+
+LLR-5731.2 the notice called in on_mount before the home is pushed: KILLED (exit 1) target -k TC_6422 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home
+    1 failed, 20 deselected in 0.44s
+
+LLR-5731.3 no session flag: every board start evaluates the notice: KILLED (exit 1) target -k TC_6423 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start
+    1 failed, 20 deselected in 1.05s
+
+LLR-5732.1 the title always plural (roadblocks): KILLED (exit 1) target -k TC_6424 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6424_LLR_5732_1_plural_title_and_footer
+    1 failed, 20 deselected in 0.28s
+
+LLR-5732.2 @None printed for a roadblock without owner: KILLED (exit 1) target -k TC_6425 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6425_LLR_5732_2_line_format_and_owner_text
+    1 failed, 20 deselected in 0.27s
+
+LLR-5732.3 the notice rows sorted by descending silent days: KILLED (exit 1) target -k TC_6426 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries
+    1 failed, 20 deselected in 0.27s
+
+LLR-5733.1 Board.load on the missing board (seeds and saves it): KILLED (exit 1) target -k TC_6427 or TC_6460 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6460_TC_6427_TC_6429_LLR_5733_1_the_quiet_read_writes_nothing
+    FAILED tests/test_followup_notice.py::test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write
+    2 failed, 1 passed, 18 deselected in 0.80s
+
+LLR-5733.2 the missing board skipped silently: KILLED (exit 1) target -k TC_6428 or TC_6464 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer
+    1 failed, 2 passed, 18 deselected in 0.58s
+
+LLR-5733.3 the parse error propagated (ValueError not caught): KILLED (exit 1) target -k TC_6429 or TC_6465 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6460_TC_6427_TC_6429_LLR_5733_1_the_quiet_read_writes_nothing
+    1 failed, 3 passed, 17 deselected in 0.58s
+
+LLR-5733.4 all roadblocks listed, no elision: KILLED (exit 1) target -k TC_6430 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6430_LLR_5733_4_eight_rows_then_the_elision
+    1 failed, 20 deselected in 0.26s
+
+LLR-5733.5 notice lines cut with Python len(): SURVIVED (exit 0) target -k TC_6431 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    .                                                                        [100%]
+    1 passed, 20 deselected in 0.25s
+
+LLR-5734.1 e/E ignored (the toggle does nothing): KILLED (exit 1) target -k TC_6432 in tests/test_present_entries_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6432_AT_5734_LLR_5734_1_e_and_E_toggle_without_a_write
+    FAILED tests/test_present_entries_keys.py::test_TC_6432_LLR_5734_1_e_resets_the_split_scroll
+    2 failed, 12 deselected in 1.26s
+
+LLR-5734.2 the entries state reset to shown on every view switch: KILLED (exit 1) target -k TC_6433 in tests/test_present_entries_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6433_LLR_5734_2_the_state_lives_for_one_presentation
+    1 failed, 13 deselected in 0.79s
+
+LLR-5734.3 the entries row omitted from PRESENT_KEYS: KILLED (exit 1) target -k TC_6434 in tests/test_present_entries_keys.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view[gantt]
+    FAILED tests/test_present_entries_keys.py::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view[split]
+    FAILED tests/test_present_entries_keys.py::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view[all]
+    3 failed, 11 deselected in 0.28s
+
+LLR-5734.4 the hint wordings left as shipped (no e entries / e token): KILLED (exit 1) target -k TC_6435 in tests/test_present_entries_keys.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key[gantt]
+    FAILED tests/test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key[split]
+    FAILED tests/test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key[all]
+    3 failed, 11 deselected in 0.29s
+
+LLR-5734.5 e/E bound only in PresentScreen.BINDINGS, not in the seat: KILLED (exit 1) target -k TC_6436 in tests/test_present_entries_keys.py [mutated: taskboard/app.py, taskboard/keymap.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6436_LLR_5734_5_one_priority_row_binds_e_and_E
+    1 failed, 13 deselected in 0.27s
+
+LLR-5735.1 more than five entry rows (cap 6): KILLED (exit 1) target -k TC_6437 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-gantt]
+    FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-split]
+    FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-gantt]
+    FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-split]
+    8 failed, 28 deselected in 0.51s
+
+LLR-5735.2 the view 3 block drawn across the full screen width (over the rail): KILLED (exit 1) target -k TC_6438 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[196]
+    FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[194]
+    FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[118]
+    3 failed, 5 passed, 28 deselected in 0.43s
+
+LLR-5735.3 an open roadblock drawn with the resolved glyph: KILLED (exit 1) target -k TC_6439 or TC_6463 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails
+    FAILED tests/test_present_entries_views.py::test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole
+    2 failed, 34 deselected in 0.36s
+
+LLR-5735.4 the entries sorted by text: KILLED (exit 1) target -k TC_6440 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6440_LLR_5735_4_order_and_scope
+    1 failed, 35 deselected in 0.35s
+
+LLR-5735.5 the entry row measured and cut with Python len(): KILLED (exit 1) target -k TC_6441 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6441_TC_6451_LLR_5735_5_LLR_5738_4_wide_rows_cut_on_a_glyph_boundary[80]
+    1 failed, 1 passed, 34 deselected in 0.66s
+
+LLR-5735.6 the entry rows returned unpadded: KILLED (exit 1) target -k TC_6461 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[196]
+    FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[194]
+    FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[118]
+    FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[80]
+    4 failed, 32 deselected in 1.61s
+
+LLR-5736.1 an empty LOG rule left while entries are hidden (views 1/2): KILLED (exit 1) target -k TC_6442 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[118-29]
+    FAILED tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[80-23]
+    2 failed, 34 deselected in 0.37s
+
+LLR-5736.2 the entry rows made view 3 cursor stops: KILLED (exit 1) target -k TC_6443 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6443_LLR_5736_2_entries_are_no_cursor_stops
+    1 failed, 1 passed, 34 deselected in 1.44s
+
+LLR-5737.1 the deck renders only the five rows the frame shows: KILLED (exit 1) target -k TC_6444 in tests/test_present_entries_deck.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6444_TC_6447_LLR_5737_1_4_the_section_from_the_rows
+    FAILED tests/test_present_entries_deck.py::test_TC_6444_AT_5737_LLR_5737_1_x_with_entries_shown
+    2 failed, 7 deselected in 0.78s
+
+LLR-5737.2 the entries passed to the deck regardless of the toggle: KILLED (exit 1) target -k TC_6445 in tests/test_present_entries_deck.py [mutated: taskboard/app.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6445_AT_5737_LLR_5737_2_x_with_entries_hidden
+    1 failed, 8 deselected in 0.91s
+
+LLR-5737.3 the source board's projects iterated instead of the deck's: SURVIVED (exit 0) target -k TC_6446 in tests/test_present_entries_deck.py [mutated: taskboard/app.py]
+    .                                                                        [100%]
+    1 passed, 8 deselected in 1.70s
+
+LLR-5737.4 <h3>Entries</h3> emitted on a slide with no entries: KILLED (exit 1) target -k TC_6447 in tests/test_present_entries_deck.py [mutated: taskboard/report_deck.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6444_TC_6447_LLR_5737_1_4_the_section_from_the_rows
+    FAILED tests/test_present_entries_deck.py::test_TC_6447_AT_5737_LLR_5737_4_empty_slides_and_the_write_error
+    2 failed, 7 deselected in 0.83s
+
+LLR-5738.1 the deck row inserted raw into the <li>: KILLED (exit 1) target -k TC_6448 in tests/test_present_entries_deck.py [mutated: taskboard/report_deck.py]
+    FAILED tests/test_present_entries_deck.py::test_TC_6448_TC_6458_LLR_5738_1_a_hostile_row_is_escaped
+    FAILED tests/test_present_entries_deck.py::test_TC_6448_AT_5738_the_hostile_deck_holds_no_raw_markup
+    2 failed, 7 deselected in 0.66s
+
+LLR-5738.2 the entry row handed to the markup parser (no _literal): KILLED (exit 1) target -k TC_6449 or TC_6462 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6449_LLR_5738_2_markup_in_board_text_is_painted_literally
+    FAILED tests/test_present_entries_views.py::test_TC_6462_LLR_5738_2_backslashes_paint_exactly_at_every_width
+    2 failed, 34 deselected in 0.36s
+
+LLR-5738.3 rows composed before stripping/flattening: SURVIVED (exit 0) target -k TC_6450 in tests/test_followup_notice.py tests/test_present_entries_views.py tests/test_present_entries_deck.py [mutated: taskboard/views.py]
+    ...                                                                      [100%]
+    3 passed, 63 deselected in 0.36s
+
+LLR-5738.4 the shared cell ruler clip measures with Python len(): KILLED (exit 1) target -k TC_6451 in tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6441_TC_6451_LLR_5735_5_LLR_5738_4_wide_rows_cut_on_a_glyph_boundary[80]
+    1 failed, 1 passed, 34 deselected in 0.66s
+
+LLR-5738.5 the stored entries list indexed without the reader's type checks: KILLED (exit 1) target -k TC_6452 in tests/test_followup_notice.py tests/test_present_entries_views.py [mutated: taskboard/views.py]
+    FAILED tests/test_present_entries_views.py::test_TC_6452_LLR_5738_5_hostile_entries_draw_only_the_valid_ones_clipped
+    1 failed, 2 passed, 54 deselected in 1.14s
+
+LLR-5739.1 e/E added as a main-screen key (KEYMAP row to entries): KILLED (exit 1) target -k TC_6453 in tests/test_present_entries_keys.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added
+    1 failed, 13 deselected in 0.33s
+
+LLR-5739.2 only alt+e bound, no letter: KILLED (exit 1) target -k TC_6454 in tests/test_present_entries_keys.py [mutated: taskboard/keymap.py]
+    FAILED tests/test_present_entries_keys.py::test_TC_6454_LLR_5739_2_the_parser_keeps_e_and_E_as_printable_letters
+    1 failed, 13 deselected in 0.22s
+
+LLR-5739.3 a 0 roadblocks without follow-up toast shown: KILLED (exit 1) target -k TC_6455 in tests/test_followup_notice.py [mutated: taskboard/app.py]
+    FAILED tests/test_followup_notice.py::test_TC_6455_LLR_5739_3_no_silent_roadblock_no_notice
+    1 failed, 20 deselected in 0.64s
+
+counts: KILLED 42, SURVIVED 3 — total 45
