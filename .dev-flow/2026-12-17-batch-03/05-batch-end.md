@@ -304,3 +304,21 @@ JSON line with `round` and `batch`. It asks for:
 - notes.
 
 Every radio starts at «sin decidir». No push has been made.
+
+
+## Owner decision (2026-12-18, `evidence/owner-verdict.json`, exported from `review.html`)
+
+- **incG1, incG2, incG3: approved.**
+- **incG4: objection.** The owner, verbatim: «sobre los avisos pueden acumularse muy rápido y la
+  dimensión del recuadro es amplia... debe haber otra manera de avisar sin quitar el espacio en la
+  aplicación y de consulta rápida pues se desvanecen.»
+  - The start notice as a toast is to be replaced: no space taken, quick to consult, and it does
+    not fade.
+  - This is a follow-up increment, proposed to the owner.
+  - The presentation part of incG4 (`e`/`E` in `R`, the `x` deck) is not objected to.
+- **`no owner` in English: agreed.**
+- **Windows test: not yet.** Verbatim: «para mí sería conveniente probar hasta finalizar». The
+  manual checklists of batches 4–7 run once, at the end.
+- **Push: push the batch-7 branch (it carries batches 5 and 6) and merge to main.**
+- The batch 5+6 page was not exported. Its open items (the status line's reserved row, the
+  `Week±` labels, the Lanes ordering) stay as built until the owner rules on them.

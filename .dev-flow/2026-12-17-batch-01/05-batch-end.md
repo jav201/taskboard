@@ -211,3 +211,16 @@ block and one JSON line with `round`/`batch` `2026-12-17-batches-5-6`. It asks f
   Windows / not yet.
 
 No push has been made.
+
+
+## Owner decision (2026-12-18)
+
+- **Push and merge approved** through batch 7's review page (`2026-12-17-batch-03/evidence/owner-verdict.json`):
+  «push de la rama del lote 7 (incluye 5 y 6) y merge a main».
+- This batch's own page (`2026-12-17-batch-02/review.html`) was not exported. Its items stay as built
+  until the owner rules on them:
+  - per-increment approval;
+  - the status line's reserved row;
+  - `Week+`/`Week−`;
+  - the Lanes ordering.
+- The Windows test is deferred to the end («probar hasta finalizar»).
