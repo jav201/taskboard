@@ -3526,9 +3526,10 @@ class TaskboardApp(App):
         # identity picker included) until it is answered (D-615)
         self._offer_milestones()
         # the follow-up notice: once per application start, never under the home
-        # (batch 2026-12-17-batch-03, LLR-5731.1-.2)
-        if not any(isinstance(sc, BoardsHome) for sc in self.screen_stack):
-            self._notify_followups()
+        # (batch 2026-12-17-batch-03, LLR-5731.1-.2; incP0 LLR-5807.1). No guard: a start
+        # never runs with the home on the stack — at mount the home defers it (HD-1) and
+        # every way off the home pops the home first (E4 mutfix, R-E4-B8-20)
+        self._notify_followups()
         self._started_board = self._started_key()
         return True
 

@@ -194,3 +194,29 @@ Method: all 155 anchors validated against the pristine files before the run (eac
 | LLR-5829.2a | search the window day by day (no bisection) | plan.py:454 | test_plan_schedule.py -k 'TC_6764' | KILLED | 5.0 |  |
 | LLR-5829.2b | fold every history name on each call | plan.py:335 | test_plan_schedule.py -k 'TC_6764' | KILLED | 3.2 |  |
 | LLR-5829.3 | count every day of every span before the bound | plan.py:282 | test_plan_ladder.py -k 'TC_6765' | KILLED | 21.1 |  |
+
+## Re-run (mutfix pass, R-E4-B8-20)
+
+The 9 survivors only, plus LLR-5804.3a from the n/a re-check. The first pass above is kept
+unchanged. Runner: `e4_mutfix_p0p1.py rerun`, which uses this runner's own anchors and
+`run_one`; raw results are in `e4-mutfix-p0p1.json`. The run is on the mutfix tree, and the
+details are in `e4-mutfix-p0p1.md`. Totals of the 156:
+- 153 killed: the first pass's 145, the 7 survivors closed with a test, and LLR-5804.3a, an
+  earlier n/a;
+- 1 equivalent (LLR-5808.3);
+- 1 removed as dead code (LLR-5807.1);
+- 1 n/a (LLR-5813.2c, which runs on windows-latest).
+
+| requirement | negative control (mutation) | anchor | tests run | result | seconds | fix |
+|---|---|---|---|---|---|---|
+| LLR-5826.1 | use the deadline as it is | plan.py:482 | test_plan_schedule.py -k 'TC_6748' | KILLED | 0.8 | (a) `test_tc_6748_the_search_window_counts_back_from_the_limit`: the window's cap shows the limit |
+| LLR-5803.7 | mount the toast docked in the default layer | tray.py:429 | test_tray_app.py -k 'TC_6619' | KILLED | 3.1 | (a) `test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[…]`: the dialog moves on the modal and the task form |
+| LLR-5803.1d | keep the toast across a resize | tray.py:470 | test_tray_app.py -k 'TC_6613' | KILLED | 14.5 | (a) `test_TC_6613_LLR_5803_1_any_resize_ends_the_row[wider, shorter]` |
+| LLR-5806.2 | list a roadblock due tomorrow | tray.py:169 | test_tray_model.py test_tray_app.py -k 'TC_6635' | KILLED | 1.2 | (a) `test_TC_6635_LLR_5806_2_only_today_is_due` (the fixture gap closed) |
+| LLR-5807.1 | show the start toast under the home | - | - | ANCHOR-MISSING | 0 | (c) dead guard removed from `app.py` `_open_board`; the requirement's tests are GREEN |
+| LLR-5804.3c | give the counter its own row | ribbon.py:224 | test_tray_app.py -k 'TC_6625 or TC_6627' | KILLED | 9.8 | (a) `test_TC_6627_LLR_5804_3_each_row_its_own[…]`: the key bar is pushed out |
+| LLR-5806.4b | read only at start (no read after a board switch) | app.py:3905 | test_tray_app.py -k 'TC_6637' | KILLED | 5.8 | (a) `test_TC_6637_LLR_5806_4_switch_rereads` |
+| LLR-5808.3 | bind y with priority | keymap.py:218 | test_tray_keys.py -k 'TC_6645 or TC_6647' | SURVIVED | 8.0 | (b) equivalent: `check_action` gates priority and plain alike; probe identical; also pinned in structure by TC-6646 |
+| LLR-5813.2a | look the board up by name | app.py:3768 | test_tray_app.py -k 'TC_6671' | KILLED | 6.9 | (a) `test_TC_6671_LLR_5813_2_board_found_by_path_not_name[renamed, name_taken]` |
+| LLR-5804.3a | paint the counter inside #statusline, approximated (`#statusline` paints the counter after the outcome) | ribbon.py:132 | test_tray_app.py -k 'TC_6625' | KILLED | 1.9 | n/a re-checked: a minimal edit exists; the shipped TC-6625 kills it |
+| LLR-5813.2c | compare path strings | app.py:3768 | test_tray_app.py -k 'TC_6671' | NOT-APPLICABLE | - | re-checked: its killer runs on windows-latest (no skip but `os.name != "nt"`, CI runs the whole suite there) |
