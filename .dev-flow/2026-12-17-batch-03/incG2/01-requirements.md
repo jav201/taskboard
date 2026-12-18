@@ -335,8 +335,12 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     `[]`; `duplicate_id` keeps only `a|one`; `over_max_len` (1,001 items) is 0; `at_max_len`
     (1,000 items) is 1,000; `none_project_len` (project `None`) is 0; `non_project_len` (a value
     that is not a `Project`, `7`) is 0; 10/10.
-  - *NC:* iterate a non-list as a list or raise on a missing `at` → the open fails: RED.
-    (TC-6343)
+  - *NC:* iterate a non-list as a list with the reader's catch-all dropped (the list check
+    removed and its `except Exception` re-raising) → `hostile_read.not_a_list` (`7`) raises
+    `TypeError` out of `project_entries`: RED. (TC-6343) — rewritten at E4 (conductor ruling
+    R-E4-1 F-2): the first-pass NC «iterate a non-list as a list or raise on a missing `at`»
+    is EQUIVALENT for its first alternative, because the catch-all already reads every
+    non-list as `()`; proof in `evidence/e4-incG2-mutants.txt`, the ruled re-run.
 - **LLR-5711.4 — If a stored entry field is not the expected type, holds control characters,
   exceeds `constants.entry_field_max` characters, or its `stakeholders` is not a list of at most
   `constants.stakeholders_max` strings, then the system shall coerce that field** — strings

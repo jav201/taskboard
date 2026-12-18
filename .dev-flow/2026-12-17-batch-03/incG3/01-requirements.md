@@ -572,7 +572,9 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   - Threshold: the fixture's e4 with `owner` None at 196/118/80 equals `examples.json`
     `ownerless.row_196`, `ownerless.row_118`, `ownerless.row_80`, each holding `sin
     responsable` whole (3/3); it stays counted in the header (`2 open roadblocks`) and in the
-    list (1/1); 4/4. (TC-6394)
+    list (1/1); 4/4. (TC-6394) *E4 integration (R-E4-3):* at 80 columns the shipped `header`
+    drops its right summary, so there the count is read in the list (`OPEN ROADBLOCKS 2`)
+    only; at 196 and 118 in the head and the list.
   - *NC:* render no row when the owner is None, or cut `sin responsable` in an 8-cell column:
     the row is absent or holds `sin re…` → RED. (TC-6394)
 - **LLR-5724.4 — State.** While an OPEN ROADBLOCKS row is drawn below 180 columns, the system
@@ -789,14 +791,19 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
   - *NC:* clear the focus before the search, or leave the lens first: the second frame still
     holds the search bar or the lens chip is gone after one `esc` → RED. (TC-6485)
 - **LLR-5727.9 — Event.** When `E` is pressed in the stage mode, the system shall open incG2's
-  entry strip with `stage_sel` unchanged as its selection (R-E3-3; incG2 reads it, E3-G3-1).
-  - Threshold: with `examples.json` `selection.e_targets` selected, `E` opens the strip and
-    `stage_sel` equals the target unchanged: `stage_s3` (`["stage", "p-portal", "s3"]`),
-    `open_e4` (`["entry", "p-portal", "e4"]`), `lens_stage_o2` (`["stage", "ops:o-acme",
+  entry strip with `stage_sel` unchanged as its selection (R-E3-3; incG2 reads it, E3-G3-1),
+  except in a lens, where `E` is refused as incG2 refuses it (R-E3-7) and `stage_sel` stays
+  unchanged.
+  - Threshold: with `examples.json` `selection.e_targets` selected, on the open board `E` opens
+    the strip and `stage_sel` equals the target unchanged: `stage_s3` (`["stage", "p-portal",
+    "s3"]`) and `open_e4` (`["entry", "p-portal", "e4"]`), 2/2; in a lens `E` opens no strip
+    and `stage_sel` equals the target unchanged: `lens_stage_o2` (`["stage", "ops:o-acme",
     "o2"]`), `lens_entry_o_e2` (`["entry", "ops:o-acme", "o-e2"]`), `lens_task_t_mesa`
     (`["task", "ops:t-mesa"]`) and the closed roadblock of the read-back `closed_retro`
-    (`["entry", "com:c-q4", "q-e2"]`), 6/6; with no row selected `stage_sel` is `None` (1/1);
+    (`["entry", "com:c-q4", "q-e2"]`), 4/4; with no row selected `stage_sel` is `None` (1/1);
     7/7. (TC-6486)
+  - *Amended at E4 integration (R-E4-3 F2):* the lens targets no longer open the strip; they
+    take incG2's lens refusal (R-E3-7), with `stage_sel` unchanged.
   - *NC:* hand incG2 `selected_task_id` (or a board-qualified 4-tuple) instead of `stage_sel`:
     on the selected stage s3 the strip's selection is a task or does not equal
     `["stage", "p-portal", "s3"]` → RED. (TC-6486)
@@ -852,6 +859,11 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
     is cut to `literal.long_400_cut_40` at 40 cells and never wraps (1/1); 13/13. (TC-6418)
   - *NC:* pad a row only to `width - 1`, or let a long name wrap: a frame line is not the width
     → RED. (TC-6418)
+  - *E4 integration note (integrator's reading, for the conductor to confirm):* "the width" is
+    the width the board is drawn at. When a frame scrolls (LLR-5728.6) the shipped `#viewport`
+    shows its 1-cell vertical scrollbar, so `* every board` at 80×24 is drawn at 79 cells,
+    every line exactly 79; `examples.json` records it as `folds.<scope>.<size>.content_w`, and
+    the examples of that one scrolling cell are computed at it.
 - **LLR-5728.4 — State.** While the stage gantt is drawn at 196×62, 194×29, 118×30 and 80×24,
   the system shall apply the fold each example names for the fixture scopes and fit each frame
   to its view height: Portal Acme fold 0, 1, 1, 3; the open board fold 0, 2, 2, 3; `# acme` fold
@@ -952,13 +964,18 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 - **LLR-5729.4 — If** a stored stage has an absent or unparsable start or end, or a stored
   entry has an absent or unparsable date or a stage id naming no stage of its project, **then
   the system shall draw the stage row without a bar (its label, chip and tasks kept), draw
-  the entry with no mark (kept in its project's count, and in no stage row of a single-project
-  scope), and never raise.**
+  the entry with no mark (an entry whose date cannot be read is dropped by incG2's reader
+  `entries.project_entries`, the one reader of I-G2-1, and so is not counted; an entry whose
+  stage id names no stage is kept in its project's count and in no stage row of a
+  single-project scope), and never raise.**
   - Threshold: a stage with `start` missing draws no bar cells, keeps its label and chip and
     its tasks still draw (1/1); a stage with `end` `"2026-13-40"` draws no bar and a blank
-    chip (1/1); an entry with `at` `"nope"` in a multi-project scope draws no mark and the
-    project chip still counts it (1/1); an entry with `stage` `"ghost"` in a single-project
-    scope has no LOG row and raises nothing (1/1); 4/4. (TC-6414)
+    chip (1/1); an entry with `at` `"nope"` in a multi-project scope draws no mark, raises
+    nothing and is not counted in the project chip (incG2's reader drops it) (1/1); an entry
+    with `stage` `"ghost"` in a single-project scope has no LOG row and raises nothing (1/1);
+    4/4. (TC-6414)
+  - *Amended at E4 integration (R-E4-3 F1):* the earlier text kept the unreadable-date entry
+    in the project's count; I-G2-1's reader drops it, so it is not counted.
   - *NC:* call `date.fromisoformat` on the stored value without a guard: the frame raises →
     RED. (TC-6414)
 - **LLR-5729.5 — Event.** When `<` or `>` is pressed in the stage mode with a task selected,

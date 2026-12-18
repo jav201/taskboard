@@ -283,6 +283,9 @@ PRESENT_KEYS: tuple[PresentKey, ...] = (
     PresentKey((("space", "hide"),), "␣", "hide the cursor's row", "CURATE"),
     PresentKey((("a", "show_all"),), "a", "show everything hidden", "CURATE"),
     PresentKey((("u", "hidden_picker"),), "u", "list what is hidden", "CURATE"),
+    # `e`/`E` — show / hide the entry log in `R` and its `x` deck (batch
+    # 2026-12-17-batch-03 incG4, LLR-5734.5; landed at integration, R-E4-2)
+    PresentKey((("e", "entries"), ("E", "entries")), "e E", "show / hide the entries", "CURATE"),
     # `K`/`J` beside shift+arrows: letters every terminal passes (the round's item 5 A)
     PresentKey((("shift+up,K", "reorder(-1)"), ("shift+down,J", "reorder(1)")),
                "⇧↑↓ K J", "move a project up / down", "CURATE", "all"),

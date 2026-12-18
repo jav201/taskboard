@@ -695,6 +695,16 @@ def test_TC_4751_LLR_4505_1_H_is_in_all_20_primary_bars(view, width):
     assert "H" in {show for show, _label in entries}
 
 
+# The two cells where batch 2026-12-17-batch-03 incG2's primary `E` Entry (LLR-5713.1)
+# fills the 80-column bar before `H` arrives: `H`'s cells push the rightmost base keys
+# (`↓ ↑`) off and the shipped fit rule counts them (`+2`) — the conductor's ruling at
+# incG2's integration ("the 80-column shed is the shipped fit rule",
+# `.dev-flow/2026-12-17-batch-03/incG2/evidence/e4-integration.md` item 2, the same bar
+# as TC-203's KEYBAR_BASE). Found at the incG3+G4 integration (G-7): LLR-4505.2 is
+# amended for these two cells at the batch end; every other cell keeps the base law.
+SHED_AT_80 = {("gantt", 80), ("kanban", 80)}
+
+
 @pytest.mark.parametrize("view", MAIN_VIEWS)
 @pytest.mark.parametrize("width", [80, 118])
 def test_TC_4752_LLR_4505_2_base_keys_and_overflow_are_preserved(
@@ -706,6 +716,14 @@ def test_TC_4752_LLR_4505_2_base_keys_and_overflow_are_preserved(
     with monkeypatch.context() as ctx:
         ctx.setattr(keymap, "KEYMAP", base_seat)
         base_entries, base_dropped = keymap.fit_bar(width, view, "primary")
+    if (view, width) in SHED_AT_80:
+        shown = [s for s, _ in entries]
+        base_keys = [s for s, _ in base_entries]
+        shed = [s for s in base_keys if s not in shown]
+        assert shed and shed == base_keys[len(base_keys) - len(shed):]     # the rightmost
+        assert [s for s in shown if s != "H"] == base_keys[:len(base_keys) - len(shed)]
+        assert base_dropped == 0 and dropped == len(shed)                   # counted
+        return
     assert {s for s, _ in base_entries} <= {s for s, _ in entries}
     assert dropped == base_dropped == 0
 

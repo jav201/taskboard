@@ -231,8 +231,8 @@ async def test_TC_6485_LLR_5727_8_esc_clears_search_then_focus_then_the_lens(tmp
 async def test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection(tmp_path):
     """TC-6486 (LLR-5727.9): with each `selection.e_targets` selected, `E` leaves
     `stage_sel` equal to the target — on the open board it opens the entry strip on it;
-    with nothing selected `stage_sel` stays `None`. (In a lens incG2 refuses `E`, R-E3-7:
-    only the unchanged selection is asserted there — see the open gap.)"""
+    with nothing selected `stage_sel` stays `None`. In a lens incG2 refuses `E` (R-E3-7):
+    no strip opens and the selection is unchanged (LLR-5727.9 as amended, R-E4-3 F2)."""
     t = ex("selection", "e_targets")
     app = make_app(build(tmp_path / "own"))
     async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
@@ -254,6 +254,7 @@ async def test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection(tmp_path):
         for name in ("lens_stage_o2", "lens_task_t_mesa", "lens_entry_o_e2"):
             assert await walk_to(pilot, t[name]), name
             await press(pilot, "E")
+            assert not _strips(app), name          # refused in a lens (LLR-5727.9 as amended)
             assert app.stage_sel == as_key(t[name]), name
             if _strips(app):
                 await press(pilot, "escape")
@@ -262,6 +263,7 @@ async def test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection(tmp_path):
         await open_scope(pilot, "retro")
         assert await walk_to(pilot, t["closed_retro"])
         await press(pilot, "E")
+        assert not _strips(app)                     # refused in a lens (LLR-5727.9 as amended)
         assert app.stage_sel == as_key(t["closed_retro"])
 
 
@@ -534,7 +536,8 @@ async def test_TC_6413_LLR_5729_3_every_surface_paints_names_literally(tmp_path)
 async def test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values(tmp_path):
     """TC-6414 (LLR-5729.4): a stage with no start keeps its label, chip and tasks and
     draws no bar; a stage whose end is `2026-13-40` draws no bar and a blank chip; an entry
-    dated `nope` draws no mark (its project's LOG field unchanged); an entry on stage
+    dated `nope` draws no mark and is not counted (its project's LOG row unchanged, chip
+    included — LLR-5729.4 as amended, R-E4-3 F1); an entry on stage
     `ghost` in a single-project scope adds no LOG row — and nothing raises."""
     projects = fixture_projects()
     portal, app_p = projects["dev"]
@@ -577,6 +580,9 @@ async def test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values(tmp_path):
               if ls[k][:label_w].strip() == base[:label_w].strip()), None)
     assert i is not None, "no Portal Acme LOG row"
     assert ls[i][:label_w + 1 + fw] == base[:label_w + 1 + fw]
+    # LLR-5729.4 as amended (R-E4-3 F1): incG2's reader drops the `nope` entry, so the
+    # project's count chip is the fixture's own — the whole row equals the example
+    assert ls[i].rstrip() == base.rstrip()
     txt, _st = await shot(tmp_path / "p", "196x62", "project", projects=ghost)
     assert section(lines(txt), "LOG") == [x.rstrip() for x in ex("logs", "project", "196x62",
                                                                  "rows")]

@@ -107,6 +107,13 @@ def plain(markup: str) -> str:
 def rule_plain(title_plain: str, w: int, right_plain: str = "") -> str:
     head = "── " + title_plain + " "
     tail = (" " + right_plain + " ──") if right_plain else ""
+    # E4 integration (R-E4-3, LLR-5728.3): the rule is exactly the frame width, so when
+    # it is tight the right part goes first, then the title is cut (the product's
+    # `views._frame_rule`); the prototype let an 80-column OPEN ROADBLOCKS rule run on.
+    if views.vis(head) + views.vis(tail) > w:
+        tail = ""
+    if views.vis(head) > w:
+        head = "── " + views.fit(title_plain, max(0, w - 4)) + " "
     gap = max(0, w - views.vis(head) - views.vis(tail))
     return (head + "─" * gap + tail).rstrip()
 
@@ -214,6 +221,24 @@ def scope_row(name: str) -> dict:
     }
 
 
+def retro_thread_rows(sc, w: int, sel=None) -> int:
+    """E4 integration (LLR-5728.2, LLR-5726.1): a finished project's frame at 45+ rows ends
+    with one blank row and the THREAD of the selected closed roadblock, else of the longest
+    held one (the RETRO facts' `longest`, `cm.retro_facts`'s pick) — the prototype drew none.
+    The prototype's `_thread` draws it when the pick is the selection."""
+    blocks = [e for e in cm.entries_of(sc.p) if cm.is_block(e)]
+    if not blocks:
+        return 0
+    pick = next((e for e in blocks if sel == ("entry", sc.bid, sc.p.id, e["id"])), None)
+    if pick is None:
+        pick = max(blocks, key=lambda e: cm.follow_state(e)[1])
+    keep = app.sel
+    app.sel = ("entry", sc.bid, sc.p.id, pick["id"])
+    n = 1 + len(va._thread(app, [sc], w))
+    app.sel = keep
+    return n
+
+
 def fold_info(name: str, w: int, h: int, sel=None) -> dict:
     _scs, active, finished, single, retro = parts(name)
     app.sel = sel
@@ -231,7 +256,7 @@ def fold_info(name: str, w: int, h: int, sel=None) -> dict:
             es = sorted(cm.entries_of(sc.p), key=lambda e: e["date"])
             low += 2 + len(es) + sum(len(e.get("follow", [])) for e in es) \
                 + sum(1 for e in es if e.get("resolved"))
-            low += 0
+            low += retro_thread_rows(sc, w, sel)
     else:
         low = 1 + max(1, len(opens)) + 1
         if h >= 45:
@@ -375,6 +400,23 @@ for name in ("project", "board", "lens_acme", "all", "retro"):
     folds[name]["selected_stage_s3_80x24"] = fold_info(
         name, 80, 21, sel=("stage", "dev", "p-portal", "s3"))
 
+# E4 integration (R-E4-3; LLR-5728.3 read with LLR-5728.6): a frame taller than its view
+# scrolls in the shipped `#viewport`, whose vertical scrollbar takes its cells off the
+# board's width, so that frame is drawn at the content width left — every line exactly it.
+# The scrollbar's size is read from the stylesheet, never typed.
+_VP = (ROOT / "taskboard" / "taskboard.tcss").read_text(encoding="utf-8").split("#viewport {", 1)[1]
+_VP = _VP.split("}", 1)[0]
+VIEWPORT_SCROLLBAR = int(next(ln for ln in _VP.splitlines()
+                              if "scrollbar-size:" in ln).split(":", 1)[1].split()[1].rstrip(";"))
+for name in folds:
+    for size, f in folds[name].items():
+        w = SIZES[size][0] if size in SIZES else 80          # selected_stage_s3_80x24
+        f["content_w"] = w - VIEWPORT_SCROLLBAR if f["scrolls"] else w
+
+
+def content_w(name: str, size: str) -> int:
+    return folds[name][size]["content_w"]
+
 # selected stage changes fold 2's row count on a project that has s3
 set_scope("project")
 app.sel = ("stage", "dev", "p-portal", "s3")
@@ -388,33 +430,43 @@ rows_by_size: dict = {}
 for name in ("project", "board", "lens_acme", "all", "retro"):
     rows_by_size[name] = {}
     for size, (w, h, _sh) in SIZES.items():
-        rows_by_size[name][size] = gantt_rows(name, w, folds[name][size]["chosen"])
+        rows_by_size[name][size] = gantt_rows(name, content_w(name, size),
+                                              folds[name][size]["chosen"])
 
 logs = {}
 for name in ("project", "board", "lens_acme", "all", "retro"):
     logs[name] = {}
     for size, (w, h, _sh) in SIZES.items():
-        logs[name][size] = log_lines(name, w)
+        logs[name][size] = log_lines(name, content_w(name, size))
 
 roadblocks = {}
 for name in ("project", "board", "lens_acme", "all"):
     roadblocks[name] = {}
     for size, (w, h, _sh) in SIZES.items():
-        roadblocks[name][size] = roadblocks_info(name, w)
+        roadblocks[name][size] = roadblocks_info(name, content_w(name, size))
 
 ahead = {}
 for name in ("project", "board", "lens_acme", "all"):
     ahead[name] = {}
     for size, (w, h, _sh) in SIZES.items():
         _scs, active, _finished, _single, _retro = parts(name)
-        ahead[name][size] = plain(va._ahead(active, w)).rstrip()
+        ahead[name][size] = plain(va._ahead(active, content_w(name, size))).rstrip()
 
 threads = {}
 for name in ("project", "board", "lens_acme", "all"):
     threads[name] = {}
     for size, (w, h, _sh) in SIZES.items():
-        threads[name][size] = {"sel_none": thread_info(name, w),
-                               "sel_e6": thread_info(name, w, sel=("entry", "dev", "p-portal", "e6"))}
+        # E4 integration (R-E4-3, LLR-5726.4): no THREAD below 45 frame rows, so the
+        # drawn thread is empty there; `suppressed` keeps the prototype's lines that the
+        # requirement leaves out (the negative oracle of TC-6482).
+        drawn = h >= 45
+        cw_ = content_w(name, size)
+        proto_none = thread_info(name, cw_)
+        threads[name][size] = {"sel_none": proto_none if drawn else [],
+                               "sel_e6": (thread_info(name, cw_, sel=("entry", "dev", "p-portal", "e6"))
+                                          if drawn else [])}
+        if not drawn:
+            threads[name][size]["suppressed"] = proto_none
 
 # roadblock fields
 rb_fields = {}
@@ -524,6 +576,9 @@ retro_info = {
 
 # legend (plain fitted at each width)
 legend = {str(w): views.fit(LEGEND, w).rstrip() for _s, (w, _h, _sh) in SIZES.items()}
+for _name in folds:                       # E4: the content widths of scrolling frames too
+    for _f in folds[_name].values():
+        legend.setdefault(str(_f["content_w"]), views.fit(LEGEND, _f["content_w"]).rstrip())
 legend_raw = LEGEND
 
 # wide rows must equal the prototype's own block_row (rstripped)
@@ -754,6 +809,7 @@ def layout(name: str, w: int, h: int, sel=None, query=None) -> dict:
             es = sorted(cm.entries_of(sc0.p), key=lambda e: e["date"])
             low += 2 + len(es) + sum(len(e.get("follow", [])) for e in es) \
                 + sum(1 for e in es if e.get("resolved"))
+            low += retro_thread_rows(sc0, w, sel)
     else:
         low = 1 + max(1, len(opens)) + 1
         if hh >= 45:
@@ -804,7 +860,7 @@ for name in ("project", "board", "lens_acme", "all", "retro"):
     key_counts[name] = {}
     stage_rows[name] = {}
     for size, (w, h, _sh) in SIZES.items():
-        lay = layout(name, w, h)
+        lay = layout(name, content_w(name, size), h)
         assert lay["chosen"] == folds[name][size]["chosen"], (name, size, lay["chosen"])
         key_counts[name][size] = len(lay["stage_rows"])
         stage_rows[name][size] = lay["stage_rows"]
@@ -869,7 +925,8 @@ for name in ("project", "board"):
     search[name] = {"query": q, "rows": lay["rows"], "row_count": lay["row_count"],
                     "chosen": lay["chosen"], "frame_height": lay["frame_height"],
                     "log_rows": lay["log_rows"], "roadblock_rows": lay["roadblock_rows"],
-                    "first_selectable_row": lay["stage_rows"][0] if lay["stage_rows"] else None,
+                    # E4 integration (LLR-5727.6): the row INDEX, the two bar rows included
+                    "first_selectable_row": lay["stage_rows"][0][0] if lay["stage_rows"] else None,
                     "hits": hits, "total": total}
 lay = layout("project", 196, SIZES["196x62"][1], query="zzqx")
 search["no_match"] = {"query": "zzqx", "row_count": lay["row_count"], "log_rows": lay["log_rows"],

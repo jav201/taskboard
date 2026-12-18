@@ -100,6 +100,53 @@ async def _log(pilot, line: str, selection, key: str = "enter") -> None:
     await _commit(pilot, line, key)
 
 
+def _rows(app) -> list:
+    """The stage gantt's drawn, selectable rows in order (incG3's row map, LLR-5729.1)."""
+    return [app._stage_rows[i] for i in sorted(app._stage_rows)]
+
+
+async def _on_row(pilot, row) -> None:
+    """Select `row` of the stage gantt with the owner's keys: `3` shows the gantt, then
+    `down`/`up` walk its drawn rows (LLR-5729.1) until `row` is the selection."""
+    app = pilot.app
+    if app.view_mode != "gantt":
+        await pilot.press("3")
+        await settle(pilot)
+    assert row in _rows(app), f"{row} is not a row the stage gantt draws: {_rows(app)}"
+    for _ in range(len(_rows(app))):
+        if app.stage_sel == row:
+            break
+        rows = _rows(app)
+        here = rows.index(app.stage_sel) if app.stage_sel in rows else -1
+        await pilot.press("down" if rows.index(row) > here else "up")
+        await settle(pilot)
+    assert app.stage_sel == row, (app.stage_sel, row)
+
+
+async def _on_twin_row(pilot, selection) -> tuple:
+    """The pilot half of a selected entry the stage gantt never draws (conductor ruling at
+    the incG3+G4 integration). incG3 draws a row only for a stage, a task and an OPEN
+    roadblock, and heals any other `stage_sel` before `E` reads it (LLR-5729.1), so a
+    selected note or resolved roadblock is a layer-0 premise (`tests/test_entries.py`
+    calls the target/echo functions with it). Here the owner's keys select the row he
+    sees that entry under — its stage's row, the same target project and stage
+    (LLR-5717.1) — which is returned."""
+    app = pilot.app
+    if app.view_mode != "gantt":
+        await pilot.press("3")
+        await settle(pilot)
+    kind, pid, eid = selection
+    assert kind == "entry" and sel(selection) not in _rows(app), (selection, _rows(app))
+    (entry,) = [e for e in read_entries(project_of(app, pid)) if e["id"] == eid]
+    row = ("stage", pid, entry["stage"])
+    target = need("taskboard.entries", "entry_target")
+    same = [(t[0].id, t[1].id) for t in (target(app.board, sel(selection), TODAY),
+                                         target(app.board, row, TODAY))]
+    assert same[0] == same[1], same
+    await _on_row(pilot, row)
+    return row
+
+
 # =========================================================================== #
 # AT-5711 / HLR-5711 — the stored entry and the one reader
 # =========================================================================== #
@@ -239,6 +286,25 @@ async def test_tc_6349_E_opens_no_strip_over_another_screen(frozen, tmp_path):
             assert strips(app) == [], opener
             await _back_to_main(pilot)
             assert strips(app) == []
+
+
+async def test_tc_6349_a_second_entry_strip_action_mounts_no_second_strip(frozen, tmp_path):
+    """TC-6349 (LLR-5713.2, HLR-5713's NC «a second strip»; conductor ruling R-E4-1 F-1):
+    `action_entry_strip()` called twice leaves exactly ONE entry strip mounted. No key can
+    test this guard — the open strip's input takes `E` as text and `check_action` refuses
+    `entry_strip` while a strip is open — but a caller with no key check still reaches the
+    action (the ruling names the command palette). NC: the one-strip guard dropped."""
+    app = make_app(main_board(tmp_path / "board.json"))
+    async with app.run_test(size=WIDE, notifications=True) as pilot:
+        await boot(pilot)
+        select(app, stage_sel=S3)
+        app.action_entry_strip()
+        await settle(pilot)
+        assert len(strips(app)) == 1
+        app.action_entry_strip()
+        await settle(pilot)
+        assert len(strips(app)) == 1
+        assert strips(app)[0].kind == "entry"
 
 
 async def test_tc_6350_echo_and_hint_rows_at_196(frozen, tmp_path):
@@ -632,7 +698,10 @@ async def test_tc_6363_r_without_a_selected_open_roadblock_writes_nothing(frozen
     """TC-6363 (LLR-5716.3, pilot half): `r: listo` on `s3`, `e3`, `e5`, none (one-project
     board) → `messages.resolve_needs_roadblock`; none on the two-project board →
     `messages.no_target`; Enter writes nothing and the strip stays open. A `None`
-    selection runs on a board with no task (nothing gets auto-selected there)."""
+    selection runs on a board with no task (nothing gets auto-selected there).
+    The stage gantt never draws resolved `e3` or note `e5`: that premise is layer 0
+    (`test_entries.py::test_tc_6363_...`); here `r: listo` runs on the row they sit
+    under, the `s2` stage row, selected with the keys (`_on_twin_row`)."""
     maker = main_board if board == "main" else single_board
     tasks = [] if ECHO_IN[key][1] is None else None
     path = canonical(maker(tmp_path / "board.json", tasks=tasks))
@@ -640,7 +709,10 @@ async def test_tc_6363_r_without_a_selected_open_roadblock_writes_nothing(frozen
     async with app.run_test(size=WIDE, notifications=True) as pilot:
         await boot(pilot)
         line, selection = ECHO_IN[key]
-        select(app, stage_sel=selection)
+        if selection and selection[0] == "entry":
+            await _on_twin_row(pilot, selection)
+        else:
+            select(app, stage_sel=selection)
         st, _inp, _e, _h = await open_entry(pilot)
         await put_line(pilot, line)
         assert st.echo.text == ex("echo", key) and not st.echo.ok
@@ -728,18 +800,26 @@ async def test_tc_6380_the_selection_comes_from_stage_sel_then_task_then_project
 
 
 async def test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage(frozen, tmp_path):
-    """TC-6364 / TC-6366 (LLR-5717.1, LLR-5717.3, AT-5717): with `stage_sel` on `e5`, `t-sso`
-    selected and `p-portal` focused, `n: diseño entregado a desarrollo` lands as
-    `plans.note_s2` (stage `s2`, at TODAY, ten keys); a second commit gets a distinct
-    non-empty id — 3/3. NC: the project's first/current stage regardless of selection."""
+    """TC-6364 / TC-6366 (LLR-5717.1, LLR-5717.3, AT-5717): on the row of note `e5` — its
+    stage row `s2`, selected with the keys — with `p-portal` focused (whose current stage
+    is another one), `n: diseño entregado a desarrollo` lands as `plans.note_s2` (stage
+    `s2`, at TODAY, ten keys); a second commit gets a distinct non-empty id — 3/3.
+    NC: the project's first/current stage regardless of selection.
+    The stage gantt never draws note `e5`, so the premise «`stage_sel` on `e5` with
+    `t-sso` selected» is layer 0 (`test_entries.py::test_tc_6364_...`,
+    `::test_tc_6366_...`) and TC-6380's direct `_entry_selection` call; in the gantt the
+    selected task only mirrors a task row (LLR-5729.1), so it cannot compete here."""
     path = main_board(tmp_path / "board.json")
     app = make_app(path)
     async with app.run_test(size=WIDE, notifications=True) as pilot:
         await boot(pilot)
-        stage_sel, tid, pid = SEL_CASES["stage_sel_entry_e5"]
+        stage_sel, _tid, pid = SEL_CASES["stage_sel_entry_e5"]
         line, selection = PLAN_IN["note_s2"]
         assert sel(stage_sel) == sel(selection)
-        select(app, stage_sel=stage_sel, task=tid, project=pid)
+        row = await _on_twin_row(pilot, selection)
+        app.focused_project_id = pid
+        current = need("taskboard.entries", "current_stage")(project_of(app, pid), TODAY)
+        assert current is not None and current.id != row[2], (current, row)
         ids = _ids(app)
         await open_entry(pilot)
         await _commit(pilot, line)
@@ -748,7 +828,7 @@ async def test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage(frozen,
         assert _without(first, "id") == {k: plan[k] for k in KEYS if k != "id"}
         assert list(_file_entries(path)[-1]) == KEYS
         ids = _ids(app)
-        select(app, stage_sel=stage_sel, task=tid, project=pid)
+        await _on_row(pilot, row)
         await open_entry(pilot)
         await _commit(pilot, line)
         (second,) = _new(app, ids)
@@ -762,14 +842,31 @@ async def test_tc_6365_no_target_writes_nothing(frozen, tmp_path, name):
     unknown stage id, a task with no stage or a ghost stage, or another board's entry,
     `E`, `n: algo`, `enter` → `echo.no_target`, nothing written, the strip open. The
     cases that fall through to "no selection" run on a board with no task (the app's
-    `_select_first` would otherwise select one)."""
+    `_select_first` would otherwise select one).
+    The stage gantt never draws the unknown stage `nope` (LLR-5729.1 heals it to a drawn
+    stage before `E` reads it): that premise is layer 0 (`test_entries.py::
+    test_tc_6364_...`, `::test_tc_6365_...`). Its pilot half is the drawn row that
+    carries an unknown stage id: the `t-ghost` task row (stage `s9`, no stage of
+    `p-portal`), selected with the keys — no target either."""
     selection = sel(TARGETS_IN[name])
-    tasks = None if selection and selection[0] == "task" else []
+    drawn_twin = name == "unknown_stage"
+    tasks = None if (selection and selection[0] == "task") or drawn_twin else []
     path = canonical(main_board(tmp_path / "board.json", tasks=tasks))
     app = make_app(path)
     async with app.run_test(size=WIDE, notifications=True) as pilot:
         await boot(pilot)
-        if selection and selection[0] == "task":
+        if drawn_twin:
+            row = sel(TARGETS_IN["task_ghost_stage"])
+            await _on_row(pilot, row)
+            assert selection not in _rows(app)
+            stage_ids = {s.id for s in
+                         need("taskboard.models", "project_stages")(project_of(app))}
+            assert selection[2] not in stage_ids
+            assert app.board.task_by_id(row[1]).stage not in stage_ids | {None}
+            target = need("taskboard.entries", "entry_target")
+            assert target(app.board, selection, TODAY) is None
+            assert target(app.board, row, TODAY) is None
+        elif selection and selection[0] == "task":
             select(app, task=selection[1])
         else:
             select(app, stage_sel=selection)
@@ -958,7 +1055,10 @@ async def test_tc_6373_tc_6374_every_kind_outcome_then_its_undo(frozen, tmp_path
     task) puts its exact outcome on the status line with ` · u undo` (the rendered
     `outcomes.status_line.*`) and no toast; each `u` removes exactly that entry (and its
     task), puts the exact undo confirmation with no suffix, saves once, and restores the
-    roadblock state (a resolved `e6` open again, `e4`'s next/silence back)."""
+    roadblock state (a resolved `e6` open again, `e4`'s next/silence back).
+    The stage gantt never draws note `e5`, the note case's selection: that premise is
+    layer 0 (`test_entries.py::test_tc_6373_...`); here the note is committed from `e5`'s
+    row, the `s2` stage row, selected with the keys (`_on_twin_row`)."""
     path = canonical(main_board(tmp_path / "board.json"))
     app = make_app(path)
     spy = SaveSpy(monkeypatch)
@@ -968,7 +1068,12 @@ async def test_tc_6373_tc_6374_every_kind_outcome_then_its_undo(frozen, tmp_path
         rb_before = {r: (_rb(app, r).next, _rb(app, r).silent_days) for r in ("e4", "e6")}
         for key, (line, selection) in OUTCOME_IN.items():
             ids = _ids(app)
-            await _log(pilot, line, selection)
+            if key == "note":
+                await _on_twin_row(pilot, selection)
+                await open_entry(pilot)
+                await _commit(pilot, line)
+            else:
+                await _log(pilot, line, selection)
             (new,) = _new(app, ids)
             outcome = ex("outcomes", key)
             shown, seat = status(app)

@@ -503,8 +503,11 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # computed from the merged KEYMAP.
         # incG2 (batch 2026-12-17-batch-03) adds `E` Entry (LLR-5713.1): one more
         # key overflows (`C`) and the count is `+10`, computed from the merged KEYMAP.
+        # incG3 (batch 2026-12-17-batch-03) adds `<` Stage− and `>` Stage+ to the
+        # gantt's more layer (LLR-5729.2, R-E4-3): two more keys overflow (`W`, `m`)
+        # and the count is `+12`, computed from the merged KEYMAP.
         "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O"
-        "  M  [  ]  !  b  +  -  w  W  m +10",
+        "  M  [  ]  <  >  !  b  +  -  w +12",
 }
 
 

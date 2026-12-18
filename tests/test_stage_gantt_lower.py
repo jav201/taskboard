@@ -150,7 +150,12 @@ async def test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable(tmp_path):
         col = ls[i].index(ex("ownerless", "owner_text"))
         st = style_at(txt, i, col)
         assert fg(st) == HEXES["over"] and st.bold, size
-        assert ex("headers", "project", "right").split(" · ")[1] in ls[0]
+        # counted in the list at every width; in the head where the shipped header keeps
+        # its right summary — at 80 it drops it (R-E4-3), so 80 reads the list alone
+        rb = ex("roadblocks", "project", size)
+        assert ls[rule_at(ls, "OPEN ROADBLOCKS")].startswith(f"── OPEN ROADBLOCKS {rb['count']}")
+        if size != "80x24":
+            assert ex("headers", "project", "right").split(" · ")[1] in ls[0]
 
 
 async def test_TC_6395_LLR_5724_4_narrow_column_sets(tmp_path):
@@ -175,7 +180,7 @@ async def test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80(tmp_path):
     `roadblocks.all.<size>.rows`, each padded to exactly the width; the ownerless list's 80
     row is `ownerless.row_80`."""
     for size in ("118x30", "80x24"):
-        w = SIZES[size][0]
+        w = ex("folds", "all", size, "content_w")     # 80x24 scrolls: 80 - scrollbar (E4)
         txt, _st = await shot(tmp_path / size, size, "all")
         ls = lines(txt)
         at = block_at(ls, ex("roadblocks", "all", size, "rows"))
@@ -350,7 +355,10 @@ async def test_TC_6482_LLR_5726_4_no_thread_below_45_rows(tmp_path):
             # the stage frame IS drawn (its lower half is there) — only the THREAD is not
             assert block_at(ls, ex("roadblocks", name, size, "rows")) is not None, (name, size)
             assert rule_at(ls, "THREAD") is None, (name, size)
-            fact = ex("threads", name, size, "sel_none")[1].rstrip()
+            # the drawn THREAD is empty below 45 rows (examples recomputed, R-E4-3);
+            # `suppressed` keeps the prototype's lines the requirement leaves out
+            assert ex("threads", name, size, "sel_none") == [], (name, size)
+            fact = ex("threads", name, size, "suppressed")[1].rstrip()
             assert fact not in [x.rstrip() for x in ls], (name, size)
 
 
@@ -513,6 +521,7 @@ async def test_TC_6406_LLR_5727_6_search_filters_only_task_rows(tmp_path):
         assert len(ls) == sp["frame_height"] + 2
         first = rows_map(app)[0][0]
         assert first == ex("stage_rows", "project", "196x62")[0][0] + 2
+        assert first == sp["first_selectable_row"]      # LLR-5727.6 (generator fixed at E4)
         bar = Text.from_markup("\n".join(views.filter_bar(
             sp["query"], sp["hits"], sp["total"], 196, app.board.people,
             app.board.marks))).plain.split("\n")

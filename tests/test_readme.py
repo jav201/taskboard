@@ -140,7 +140,9 @@ def test_TC_120_every_key_the_readme_documents_is_bound():
             bound.update((b.key if isinstance(b, Binding) else b[0]).split(","))
     spelled = {"↑": "up", "↓": "down", "←": "left", "→": "right", "Enter": "enter",
                "Delete": "delete", "Tab": "tab", "esc": "escape", "@": "at", "#": "number_sign",
-               "%": "percent_sign", "K,shift+up": "K", "J,shift+down": "J"}
+               "%": "percent_sign", "K,shift+up": "K", "J,shift+down": "J",
+               # `<`/`>` Stage−/Stage+: batch 2026-12-17-batch-03 incG3 (LLR-5729.2, R-E4-3)
+               "<": "less_than_sign", ">": "greater_than_sign"}
     rows = _keys_section()
     assert len(rows) >= 20, len(rows)
     for row in rows:

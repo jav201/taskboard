@@ -290,6 +290,31 @@ def test_LLR_5735_2_view_3_at_a_small_height_keeps_a_whole_frame(tmp_path, h, w)
                                             and body[-1].lstrip().startswith("…")), body
 
 
+@pytest.mark.parametrize("w, h, rows", [(80, 11, 1), (80, 10, 0), (80, 9, None),
+                                        (118, 8, None)])
+def test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn(
+        tmp_path, w, h, rows):
+    """LLR-5735.2 as amended at integration (R-E4-2, E3-G4-9): on Fixture G's Desarrollo
+    (two projects) the block shortens before any project is cut — at 80x11 its rule, its
+    first row and `  … +<K> more entries` (K every entry less the one drawn), at 80x10 its
+    rule and the elision with K every entry — and with fewer than 2 rows left under the
+    projects (80x9, 118x8) no `── LOG` rule is drawn; both project heads are drawn at each.
+    The entry count comes from the tall frame's block (its rows plus its own elision)."""
+    g = g_board(tmp_path)
+    tall = present_all(g, ("proj", "p-portal"), w, 60).timeline.plain.split("\n")
+    full = [ln.rstrip() for ln in tall[log_block_at(tall):] if ln.strip()]
+    total = len(full) - 2 + int(full[-1].split("+", 1)[1].split()[0])
+    tl = present_all(g, ("proj", "p-portal"), w, h).timeline.plain.split("\n")
+    assert len([ln for ln in tl if "■ " in ln]) == 2, tl
+    i = log_block_at(tl)
+    if rows is None:
+        assert i is None, tl
+        return
+    got = [ln.rstrip() for ln in tl[i:] if ln.strip()]
+    assert got[:1 + rows] == full[:1 + rows], got
+    assert got[1 + rows:] == [f"  … +{total - rows} more entries"], got
+
+
 # =========================================================================== #
 # HLR-5736 — hidden (or no) entries leave the shipped frame
 # =========================================================================== #

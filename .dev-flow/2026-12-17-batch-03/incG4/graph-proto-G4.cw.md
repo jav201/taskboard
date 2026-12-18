@@ -205,9 +205,9 @@ examples: (TC-6449) hostile text → plain `  Dec 9  ▲ [b]Fix[/b] [@click=app.
 
 views.present_entries_block
 req: HLR-5735, HLR-5736, HLR-5738, LLR-5735.1, LLR-5735.2, LLR-5735.4, LLR-5735.5, LLR-5735.6, LLR-5736.1, LLR-5738.2, LLR-5738.4, LLR-5738.5
-in: Board board; tuple[str, ...] project_ids; date today; int width; bool project_suffix
+in: Board board; tuple[str, ...] project_ids; date today; int width; bool project_suffix; int? max_lines = None
 out: list[str] lines
-func: NEW pure: for `project_ids` in order reads I-G2-1 `project_entries(project)`, sorts each project's entries by `at` ascending (stored order on equal dates), builds `present_entry_row` lines; rule `── LOG · the entries on the same days ` padded with `─` to width (clipped when narrower); at most `PRESENT_ENTRY_MAX = 5` rows then `  … +<K> more entries` clipped and padded with `views._pad`; every line exactly `width` cells (so `_present_finish`'s assertion holds); returns `[]` when the scope has no entries; `project_suffix` keyword-only
+func: NEW pure: for `project_ids` in order reads I-G2-1 `project_entries(project)`, sorts each project's entries by `at` ascending (stored order on equal dates), builds `present_entry_row` lines; rule `── LOG · the entries on the same days ` padded with `─` to width (clipped when narrower); at most `PRESENT_ENTRY_MAX = 5` rows then `  … +<K> more entries` clipped and padded with `views._pad`; every line exactly `width` cells (so `_present_finish`'s assertion holds); returns `[]` when the scope has no entries; `project_suffix` and `max_lines` keyword-only; `max_lines` (view 3's rows left under its projects, E3-G4-9 as written into LLR-5735.2 at integration, R-E4-2) shortens the block first — rule, as many rows as fit, then `  … +<K> more entries` — and returns `[]` below 2
 module: taskboard/views.py
 examples: (AT-5735) Fixture G Portal Acme at width 118, project_ids `("p-portal",)`, project_suffix `False` → seven lines: rule starting `── LOG · the entries on the same days `, five rows of `entries.views.118.block` (`  Nov 16  ● Kickoff con Acme; alcance firmado · Descubrimiento` through `  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d`), then `  … +6 more entries`
 examples: (AT-5735) Fixture G Portal Acme at width 80 → block equals `entries.views.80.block` (the Dec 9 row ends `NO …`)
@@ -215,6 +215,7 @@ examples: (TC-6461) every block at 196, 194, 118 and 80 → `entries.views.<w>.b
 examples: (AT-5735) Fixture P view 3 at width 93, project_ids `("sp1","sp2")`, project_suffix `True` → `entries.view3.118.block`: Portal Acme rows then App móvil rows, with ` · Portal Acme` / ` · App móvil` suffixes
 examples: (AT-5735) Fixture P view 3 at width 80 → `entries.view3.80.block`
 examples: (AT-5736) a project with no entries or a hidden scope → `[]`, no rule, no row, no elision
+examples: (TC-6438) Fixture G Desarrollo view 3 at 80, `max_lines` 3 → rule, first row, `  … +15 more entries`; `max_lines` 2 → rule, `  … +16 more entries`; `max_lines` 1 → `[]` (E3-G4-9, R-E4-2)
 examples: (TC-6441) CJK note at width 80 → row `  Dec 9  ● 修正支付网关的错误并通知供应商，确认每一笔退款到账后再关闭该事件 · I…` (80 cells, ends `…`)
 
 views.present_entries_data
@@ -253,12 +254,13 @@ views._all_timeline
 req: HLR-5735, HLR-5736, HLR-5738, LLR-5735.2, LLR-5735.4, LLR-5735.6, LLR-5736.1, LLR-5736.2, LLR-5738.2
 in: Board board; int width; int height; date today; tuple? cur; frozenset folded; bool rail_focus; bool entries = True
 out: tuple(list lines, list stops, tuple? drawn)
-func: CHANGED: when `entries`, builds `present_entries_block(board, tuple(p.id for p in plan), today, width, project_suffix=True)` over every shown project in `present_order`, reserves its rows in `_all_layout`, and appends it after the last project row inside the timeline width (no rail); hidden or no entries unchanged
+func: CHANGED: when `entries`, builds `present_entries_block(board, tuple(p.id for p in plan), today, width, project_suffix=True)` over every shown project in `present_order`, reserves its rows in `_all_layout`, and appends it after the last project row inside the timeline width (no rail); when the rows left under the projects cannot hold the whole block, rebuilds it with `max_lines` = the rows left, so the block shortens before any project row is cut and is not drawn below 2 rows (E3-G4-9, R-E4-2); hidden or no entries unchanged
 module: taskboard/views.py
 examples: (AT-5735) Fixture P at width 93 height 30, entries `True` → block equals `entries.view3.118.block` after the last project row, timeline width `93`, no rail overlap
 examples: (AT-5735) Fixture P at width 80, entries `True` → block equals `entries.view3.80.block`
 examples: (AT-5735) App móvil hidden → its rows are absent from the block
 examples: (AT-5736) entries `False` → no `── LOG`, shipped timeline rows
+examples: (TC-6438) Fixture G Desarrollo at 80×10 → both project heads, then the rule and `  … +16 more entries`; at 80×9 and 118×8 → both heads, no `── LOG` (E3-G4-9, R-E4-2)
 
 views.render_present_all
 req: HLR-5735, HLR-5736, LLR-5735.2, LLR-5735.6, LLR-5736.1

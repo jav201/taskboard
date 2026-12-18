@@ -559,7 +559,11 @@ async def test_TC_6418_LLR_5728_3_every_line_exactly_the_width(tmp_path):
     title is cut to `literal.long_400_cut_40` at 40 cells and never wraps."""
     for name in ("project", "all", "retro"):
         for size in ("196x62", "194x29", "118x30", "80x24"):
-            w = SIZES[size][0]
+            # the frame's width is the content width the shipped `#viewport` leaves
+            # (its scrollbar's cells off when the frame scrolls, LLR-5728.6; E4)
+            w = ex("folds", name, size, "content_w")
+            scrolls = ex("folds", name, size, "scrolls")
+            assert (w < SIZES[size][0]) if scrolls else (w == SIZES[size][0]), (name, size)
             txt, _st = await shot(tmp_path / f"{name}-{size}", size, name)
             bad = [(i, cell_len(x)) for i, x in enumerate(lines(txt)) if cell_len(x) != w]
             assert not bad, (name, size, bad[:3])
@@ -581,7 +585,9 @@ async def test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes(tmp_pat
     it keeps all `total_rows`."""
     for name in ("project", "board", "lens_acme", "all", "retro"):
         for size in ("196x62", "194x29", "118x30", "80x24"):
-            w = SIZES[size][0]
+            # the frame's width is the content width the shipped `#viewport` leaves
+            # (its scrollbar's cells off when the frame scrolls, LLR-5728.6; E4)
+            w = ex("folds", name, size, "content_w")
             f = ex("folds", name, size)
             txt, _st = await shot(tmp_path / f"{name}-{size}", size, name)
             got = gantt_rows(lines(txt))
@@ -642,7 +648,7 @@ async def test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls(tmp_path)
     assert f["scrolls"] and f["frame_rows"] > FRAME_H["80x24"]
     txt, _st = await shot(tmp_path / "all", "80x24", "all")
     ls = lines(txt)
-    assert content_rows(txt, 80) == f["frame_rows"]
+    assert content_rows(txt, f["content_w"]) == f["frame_rows"]    # scrolls: 80 - scrollbar
     assert block_at(ls, ex("roadblocks", "all", "80x24", "rows")) is not None
     assert ex("ahead", "all", "80x24").rstrip() in [x.rstrip() for x in ls]
     r = ex("retro")
@@ -659,10 +665,13 @@ async def test_AT_5728_HLR_5728_folds_and_frame_at_four_sizes(tmp_path):
     `* every board` 80×24 the 24 rows before the legend are kept and the view scrolls."""
     for name in ("project", "all"):
         for size in ("196x62", "194x29", "118x30", "80x24"):
-            w = SIZES[size][0]
+            # the frame's width is the content width the shipped `#viewport` leaves
+            # (its scrollbar's cells off when the frame scrolls, LLR-5728.6; E4)
+            w = ex("folds", name, size, "content_w")
             txt, _st = await shot(tmp_path / f"{name}-{size}", size, name)
             assert gantt_rows(lines(txt)) == [r.rstrip() for r in ex("rows", name, size)]
             assert all(cell_len(x) == w for x in lines(txt)), (name, size)
             li = legend_index(txt, w)
             assert li is not None and not any(x.strip() for x in lines(txt)[li + 1:])
-    assert content_rows(txt, 80) == ex("folds", "all", "80x24", "frame_rows")
+    assert content_rows(txt, ex("folds", "all", "80x24", "content_w")) == \
+        ex("folds", "all", "80x24", "frame_rows")

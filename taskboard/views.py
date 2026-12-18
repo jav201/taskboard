@@ -5058,8 +5058,10 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
         name = _stage_cut(p.name, max(1, w - 2 - vis(rest)))
         low.append(_stage_fit_row(c("✓ ", "done") + c(_literal(name), _stage_hue(p), bold=True)
                                   + c(_literal(rest), "mut"), w))
-    if not scope.retro:
-        low += _thread_lines(projs, sel, w, h, today, people)
+    # THREAD after the finished lines in every scope, the retro read-back included
+    # (LLR-5728.2's section order; LLR-5726.1's longest-held pick serves a finished
+    # project) — E4 integration of incG3, TC-6399
+    low += _thread_lines(projs, sel, w, h, today, people)
 
     q = (search_query or "").strip().lower() or None
     room = h - (len(top) + 1 + 1 + len(log)) - len(low)

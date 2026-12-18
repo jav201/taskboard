@@ -555,15 +555,15 @@
  },
  "present_hint": {
   "acme": {
-   "196": " # acme  3 boards · 3 projects 1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys",
-   "118": " # acme  3 boards · 3 projects 1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys",
-   "80": " # acme  3 boards · 3 projects 1 gantt 2 split 3 all ⇥ ←→ ␣ x esc  ? keys",
+   "196": " # acme  3 boards · 3 projects 1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave  ? keys",
+   "118": " # acme  3 boards · 3 projects 1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · e entries · x export · esc  ? keys",
+   "80": " # acme  3 boards · 3 projects 1 gantt 2 split 3 all ⇥ ←→ ␣ e x esc  ? keys",
    "chip_cells": 31,
    "chip_cut_36": " # acme  3 boards · 3 pr…"
   },
   "every": {
-   "196": " every board  3 boards · 10 projects 1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave  ? keys",
-   "118": " every board  3 boards · 10 projects 1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc  ? keys",
+   "196": " every board  3 boards · 10 projects 1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · e entries · x export · esc leave  ? keys",
+   "118": " every board  3 boards · 10 projects 1 gantt 2 split 3 all ⇥ ←→ ␣ e x esc  ? keys",
    "80": " every board  3 boards · 10 projects 1 gantt 2 split 3 all esc  ? keys",
    "chip_cells": 37,
    "chip_cut_36": " every board  3 boards ·…"
@@ -693,6 +693,8 @@
    "space",
    "a",
    "u",
+   "e",
+   "E",
    "shift+up,K",
    "shift+down,J",
    "enter",
@@ -720,7 +722,7 @@
   },
   "present": {
    "path": "tests/milestone_row_present_base.json",
-   "sha256": "7b9c70baa92a010c74b8f16889268c226f9cf173085edfbe432a6022494a90c8",
+   "sha256": "cc8a81e3fe6b878b7fdd7c9825c45f389bcd22951cf6b70ae575def1d50c944b",
    "rows": 22,
    "row_frames": 6,
    "hints": 6,

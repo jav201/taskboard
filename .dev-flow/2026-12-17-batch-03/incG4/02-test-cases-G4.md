@@ -182,6 +182,40 @@ see the reason in the row.
 | LLR-5739.3/2 | hint rows = `hints.*.plain` | `test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key` | full |
 | LLR-5739.3/3 | `H` deck, home flow, modals, status line unchanged | the shipped suites (`tests/test_present_html_export.py`, `tests/test_boards_home.py`, law guards) | partial — covered by shipped tests, none written here |
 
+### Amended canon requirements (E4 integration, rows added)
+
+Rows for the first canon id of each row of `01-requirements.md` § "Amended or superseded canon
+requirements" that trace_check reads (it reads only a row's first id, R-E4-1's tool note). Each
+row maps the amended clause to the test that verifies it; a clause the amendment says stays
+unchanged maps to the shipped test that pins it, run green at this integration. Files: KEYS
+`tests/test_present_entries_keys.py`, DECK `tests/test_present_entries_deck.py`, HX
+`tests/test_present_html_export.py`, MR `tests/test_present_milestone_row.py`, MC
+`tests/test_markup_census.py`, FN `tests/test_followup_notice.py`.
+
+| case | example id | test | full / partial |
+|---|---|---|---|
+| HLR-2403/1 | `keys.new` — the `e E` row in `PRESENT_KEYS`, every shipped row kept | KEYS::test_TC_6436_LLR_5734_5_one_priority_row_binds_e_and_E, KEYS::test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added | full |
+| HLR-2403/2 | the generated bindings with `e`/`E` (`bindings` oracle) | MR::test_TC_4926_LLR_4653_6_the_keys_and_the_window_are_base | full |
+| LLR-2403.2/1 | the `?` window lists `e E show / hide the entries` in every view | KEYS::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view | full |
+| LLR-1803.2/1 | `hints.<view>.<w>.plain` with `e entries` / `e` (first-fits rule kept) | KEYS::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key, `tests/test_present_narrow.py::test_TC_1904_the_hint_takes_the_first_wording_that_fits`, `tests/test_present_polish.py::test_TC_2002_the_middle_wording_sits_between_the_long_and_the_short`, `tests/test_present_views_app.py::test_TC_1808_the_hint_row_per_view` | full |
+| HLR-4501/1 | the `x` deck's `Entries` section while shown | DECK::test_TC_6444_AT_5737_LLR_5737_1_x_with_entries_shown | full |
+| HLR-4501/2 | hidden entries: byte identity with `H`'s deck (LLR-4501.3/.4) | DECK::test_TC_6445_AT_5737_LLR_5737_2_x_with_entries_hidden, HX::test_TC_4703_LLR_4501_3_bytes_equal_independent_url_free_H_fixture, HX::test_TC_4704_LLR_4501_4_all_bytes_equal_independent_url_free_H_fixture | full |
+| HLR-4502/1 | no entry of a hidden project/task or outside the deck's scope | DECK::test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope | full |
+| HLR-4502/2 | the shipped `show_in_present` clauses stand | HX::test_TC_4721_LLR_4502_1_hidden_task_and_id_have_zero_occurrences, HX::test_TC_4722_LLR_4502_2_hidden_project_and_its_tasks_have_zero_occurrences | full |
+| HLR-4506/1 | bindings = base + `o` + `e`/`E`; the hint reads the amended wordings | HX::test_TC_4763_LLR_4506_3_present_bindings_are_base_plus_only_o, HX::test_TC_4764_LLR_4506_4_hint_text_is_byte_stable_with_base | full |
+| HLR-4503/1 | a write error on the entries path keeps `Report not (fully) written: <error>`, no offer | DECK::test_TC_6447_AT_5737_LLR_5737_4_empty_slides_and_the_write_error, HX::test_TC_4734_LLR_4503_4_write_oserror_toasts_without_crashing | full |
+| HLR-3105/1 | the per-project slide's `<h3>Entries</h3>` / `<li class="entry">` rows | DECK::test_TC_6444_TC_6447_LLR_5737_1_4_the_section_from_the_rows | full |
+| HLR-3105/2 | `H`'s deck keeps its shipped slides (no `entries` key) | DECK::test_LLR_5737_3_the_H_deck_dict_carries_no_entries | full |
+| HLR-3106/1 | every entry row escaped through `report._e` | DECK::test_TC_6448_TC_6458_LLR_5738_1_a_hostile_row_is_escaped, DECK::test_TC_6448_AT_5738_the_hostile_deck_holds_no_raw_markup | full |
+| HLR-3101/1 | one `report_html.extract` dict; `x` attaches `entries` at the press | DECK::test_LLR_5737_3_the_H_deck_dict_carries_no_entries, DECK::test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope | full |
+| HLR-401/1 | the census holds: no new sink, no new EXEMPT row (`notify(..., markup=False)`) | MC::test_TC_401_no_textual_sink_takes_a_markup_str, MC::test_TC_402_every_exemption_names_one_live_site | full |
+| HLR-401/2 | the notice is sent with `markup=False` (severity warning, 60 s) | FN::test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount, FN::test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home | full |
+| HLR-2204/1 | the one follow-up toast at start when a silent roadblock exists; none under the home | FN::test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount, FN::test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home | full |
+| HLR-2202/1 | `switch_board` re-runs the start; the notice stays once per application start | FN::test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start | full |
+| HLR-1001/1 | the LOG block only while shown and the scope has entries; hidden / no entries byte-identical to the shipped frames | `tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame`, `tests/test_present_entries_views.py::test_AT_5735_AT_5736_the_frames_through_the_pilot` | full |
+| HLR-2402/1 | the chip first, the shortened hint with the amended `e entries` token in the cells left | `tests/test_lens_drawn.py::test_TC_6042_present_key_line_opens_with_lens_chip` (`present_hint` recomputed at E4), KEYS::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key | full |
+| HLR-4504/1 | unchanged: one `.html` file, no process, no rasteriser (TC-4741..TC-4743) | HX::test_TC_4741_LLR_4504_1_one_file_oracle, HX::test_TC_4742_LLR_4504_2_export_starts_no_subprocess, HX::test_TC_4743_LLR_4504_3_package_has_no_svg_or_rasteriser_route | full |
+
 ## E3-G4-9 — the small-height rule in view 3 (addendum; proposal)
 
 The tester's choice, for the conductor to pin in LLR-5735.2 and the graph (the implementer
