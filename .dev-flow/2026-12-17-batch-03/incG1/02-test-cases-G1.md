@@ -147,6 +147,7 @@ also uses, standing beside the pilot test that is full.
 | LLR-5704.7/2 | `form.hostile_rows[1]` (`[@click=app.quit]x[/]`, click runs nothing) | E::test_tc_6510_a_stage_name_holding_markup_is_shown_literally | full |
 | LLR-5704.7/3 | `form.hostile_rows[2]` (`[link=…]`) | E::test_tc_6510_a_stage_name_holding_markup_is_shown_literally | full |
 | LLR-5704.7/4 | `stage_label` (a `Text`) | E::test_tc_6510_a_stage_name_holding_markup_is_shown_literally | full |
+| LLR-5704.8/1 | `stages_max`, `grid_heights` (196×62, 194×29, 118×30; `p` and `P` → `e`: rows at their tallest child, `#f-team`/`#f-date-links` paint their value; R-BE-1) | E::test_tc_6515_every_row_of_the_form_keeps_its_readable_height[size] | full |
 | LLR-5705.1/1 | `date_words.fri` | E::test_tc_6325_stage_dates_are_read_through_the_date_words | full |
 | LLR-5705.1/2 | `date_words.+3d` | E::test_tc_6325_stage_dates_are_read_through_the_date_words | full |
 | LLR-5705.1/3 | `date_words.dec 11` | E::test_tc_6325_stage_dates_are_read_through_the_date_words | full |

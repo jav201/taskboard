@@ -111,10 +111,16 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
 - *<Mon D>*: `views.GRID_MONTHS[month - 1]` and the day without a leading zero — `Dec 9`,
   `Nov 16` — built from the app's locale-free table (`views.GRID_MONTHS`, the shipped chips'
   source), never `strftime("%b")`.
-- *Notice line width*: the Textual `Toast`'s content width at terminal width `W`:
-  `max(1, min(60, W // 2) - 2)`, from Textual 8.2.8's own `Toast` stylesheet (`width: 60`,
-  `max-width: 50%`, `padding: 1 1`); values `examples.json` `toast.content_width` (58 at 196
-  and 194, 57 at 118, 38 at 80).
+- *Notice line width*: the content width of the warning `Toast` as Textual PAINTS it at
+  terminal width `W`, measured, never typed (`app.toast_content_width`: the app's stylesheet
+  with Textual 8.2.8's own `ToastRack`/`Toast` rules, laid out by Textual's box model):
+  `max(1, min(60, (W - rack_bar) * 50 // 100) - 2 - border_left)` — `width: 60`,
+  `max-width: 50%` of the rack less its vertical scrollbar (`overflow-y: scroll`, `rack_bar`
+  2), `padding: 1 1` and the warning toast's `border-left: outer` (`border_left` 1); values
+  `examples.json` `toast.content_width` (57 at 196 and 194, 55 at 118, 36 at 80), measured
+  on a bare Textual app's painted `Toast.content_size`. *(Amended at the batch end by R-BE-2,
+  F-CAP-2: the first rule, `min(60, W // 2) - 2` (58, 58, 57, 38), left out the rack's
+  scrollbar and the left border, so every cut line wrapped in the paint.)*
 - *Notice row cap*: at most 8 roadblock lines (`examples.json` `notice.max_rows`), then one
   elision line `… +<K> more` (`examples.json` `notice.many.elision`).
 - *Notice title*: `<N> roadblock without follow-up` for `N = 1`, `<N> roadblocks without
@@ -419,12 +425,19 @@ Commission: `.dev-flow/2026-12-17-batch-03/COMMISSION.md` (incG4, US-5704). Shar
 - **LLR-5733.5 — Unwanted.** If a notice line is wider than the toast's content width at the
   terminal width, then the system shall cut it to that width with `…` as its last cell on a
   glyph boundary.
-  - Threshold: the toast content widths are `examples.json` `toast.content_width` (58, 58, 57,
-    38 at 196, 194, 118, 80); Fixture G lines equal `notice.<w>.lines` and the long example
-    equals `notice.long.<w>.lines` at all four widths; every line's `views.vis` width is at
-    most its content width and a cut line ends `…`; 4/4.
+  - Threshold: the toast content widths are `examples.json` `toast.content_width` (57, 57, 55,
+    36 at 196, 194, 118, 80 — the PAINTED toast's, *Notice line width*); Fixture G lines equal
+    `notice.<w>.lines` and the long example equals `notice.long.<w>.lines` at all four widths;
+    every line's `views.vis` width is at most its content width and a cut line ends `…`; and
+    in the running app on Fixture G at 196×62, 194×29, 118×30 and 80×24 the painted notice
+    Toast's `content_size.width` equals `toast.content_width`, every cut line fills it exactly
+    (`views.vis` = content width, `…` last) and the Toast paints one row per line under its
+    title (`content_size.height` = 1 + lines: no line wraps); 4/4 + 4/4. *(Threshold amended
+    at the batch end by R-BE-2, F-CAP-2: 58/38 left each cut line 1-2 cells wider than the
+    paint, so it wrapped and its `…` landed alone on a second row.)*
   - *NC:* cut with Python `len()` or do not cut → a line exceeds the content width or the
-    last cell is not `…`: RED. (TC-6431)
+    last cell is not `…`: RED; cut to the unpainted `min(60, W // 2) - 2` → each cut line is
+    wider than the painted toast and wraps: RED. (TC-6431)
 - **LLR-5733.6 — Unwanted.** If an active board's registry path exists but is not a regular
   file (a FIFO, a folder, a device), then the system shall name it `<name>: file unreadable`
   as LLR-5733.3 does without ever opening it, so the start can never block or read without

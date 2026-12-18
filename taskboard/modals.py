@@ -1657,6 +1657,10 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
     #f-stage-row { height: 3; }
     #f-stage-row Input { width: 1fr; }
     #f-stage-row Select { width: 1fr; }
+    /* R-BE-1 (F-CAP-1, LLR-5704.8): the Team and Linked dates rows take their
+       children's height; at Textual's default `1fr` the stage editor squashed them to
+       one cell. `#modal-box` scrolls as a whole, so every row keeps its height. */
+    .form-row { height: auto; }
     """
 
     def __init__(self, project: Project | None = None, board_hint: str | None = None,
@@ -1718,7 +1722,7 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                     yield Button("📅", id="cal-f-due", classes="cal-btn")
             # the team's default country (incC3, R-E1-17): `Board` + the five
             # names, and the caller-computed `(board: …)` hint (R-E3-7).
-            with Horizontal():
+            with Horizontal(classes="form-row"):
                 yield Label("Team")
                 yield Select(team_options, value=team_value, allow_blank=False,
                              id="f-team")
@@ -1726,7 +1730,7 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
             # the linked-dates rule lives OUTSIDE the pinned `.modal-grid` so the
             # grid's cell geometry (test_details_grid TC-411) is untouched.
             stored = p.extra.get("date_links") if p else None
-            with Horizontal():
+            with Horizontal(classes="form-row"):
                 yield Label("Linked dates")
                 yield Select([(Text(label), value)
                               for label, value in zip(DATE_LINKS_LABELS, DATE_LINKS_VALUES)],

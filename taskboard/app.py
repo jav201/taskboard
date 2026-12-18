@@ -1002,9 +1002,6 @@ def board_lanes(app) -> tuple[list, list]:
 
 
 # --- the follow-up notice at start (batch 2026-12-17-batch-03, incG4) --------
-# Textual 8.2.8's own `Toast` stylesheet: `width: 60`, `max-width: 50%`,
-# `padding: 1 1` — the notice's lines are cut to the content width it leaves.
-TOAST_WIDTH, TOAST_PAD_H = 60, 1
 START_NOTICE_MAX = 8            # roadblock lines before `… +<K> more`
 NOTICE_FOOTER = "3 opens the gantt · # every board shows them all"
 
@@ -1065,13 +1062,43 @@ def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
     return lanes
 
 
-def followup_notice_lines(lanes, today: date, width: int) -> tuple[str, str, int]:
+def toast_content_width(app, severity: str = "warning") -> int:
+    """The cells one line of a `severity` toast holds on `app`'s screen, as
+    Textual lays it out (LLR-5733.5 as amended by R-BE-2, F-CAP-2) — never typed:
+    the app's stylesheet plus Textual's own `ToastRack` and `Toast` rules is
+    applied to a detached rack and toast; the rack spans the screen less its
+    vertical scrollbar (`overflow-y: scroll`), the toast's box is resolved in it
+    (`width: 60`, `max-width: 50%`) and its gutter (padding and `border-left`)
+    taken off. A line cut any wider wraps in the paint, its `…` alone below."""
+    from fractions import Fraction
+    from textual.geometry import Size
+    from textual.notifications import Notification
+    from textual.widgets._toast import Toast, ToastRack
+    width, height = app.size
+    sheet = app.stylesheet.copy()
+    rack, toast = ToastRack(), Toast(Notification("", severity=severity))
+    for node in (rack, toast):
+        for read_from, css, tie_breaker, scope in node._get_default_css():
+            sheet.add_source(css, read_from=read_from, is_default_css=True,
+                             tie_breaker=tie_breaker, scope=scope)
+    sheet.parse()
+    sheet.apply(rack)
+    sheet.apply(toast)
+    screen = Size(width, height)
+    box = rack._get_box_model(screen, screen, Fraction(width), Fraction(height))
+    bar = rack.styles.scrollbar_size_vertical if rack.styles.overflow_y == "scroll" else 0
+    holder = Size(int(box.width) - rack.styles.gutter.width - bar, height)
+    box = toast._get_box_model(holder, screen, Fraction(holder.width), Fraction(height))
+    return max(1, int(box.width) - toast.styles.gutter.width)
+
+
+def followup_notice_lines(lanes, today: date, content_width: int) -> tuple[str, str, int]:
     """(title, message, count) of the start notice: one line
     `«<text>» · <@handle | sin responsable> · <N>d · <project>` per roadblock
     without follow-up in lane, project and stored order (at most 8, then
     `… +<K> more`), then each missing/unreadable board, then the footer — every
-    line cut to the toast's content width at terminal width `width` with `…`
-    on a glyph boundary. `count` 0: nothing to show (HLR-5732, HLR-5733)."""
+    line cut to `content_width` (the painted toast's, `toast_content_width`) with
+    `…` on a glyph boundary. `count` 0: nothing to show (HLR-5732, HLR-5733)."""
     rows, bad = [], []
     for name, _colour, board, state in lanes:
         if state:
@@ -1089,7 +1116,7 @@ def followup_notice_lines(lanes, today: date, width: int) -> tuple[str, str, int
     shown = rows[:START_NOTICE_MAX]
     if n > START_NOTICE_MAX:
         shown.append(f"… +{n - START_NOTICE_MAX} more")
-    cw = max(1, min(TOAST_WIDTH, width // 2) - 2 * TOAST_PAD_H)
+    cw = max(1, content_width)
     lines = [clip(line, cw) for line in shown + bad + [NOTICE_FOOTER]]
     title = f"{n} roadblock{'' if n == 1 else 's'} without follow-up"
     return title, "\n".join(lines), n
@@ -3489,7 +3516,7 @@ class TaskboardApp(App):
             return
         self._followup_noticed = True
         title, message, count = followup_notice_lines(notice_lanes(self), date.today(),
-                                                      self.size.width or 0)
+                                                      toast_content_width(self))
         if count:
             self.notify(message, title=title, severity="warning", timeout=60, markup=False)
 

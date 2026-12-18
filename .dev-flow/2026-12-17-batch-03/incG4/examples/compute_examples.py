@@ -6,8 +6,10 @@ presentation (`R`) and its HTML deck:
 
 * the notice's toast geometry is read from Textual 8.2.2's own `Toast`
   stylesheet (`taskboard`'s installed `textual.widgets._toast`), not typed:
-  width 60, max-width 50%, padding 1 1, so its content width at terminal width
-  W is `min(60, W // 2) - 2`;
+  width 60, max-width 50%, padding 1 1; its content width at terminal width W is
+  the PAINTED one (R-BE-2, F-CAP-2), measured on a bare Textual app:
+  `min(60, (W - rack_bar) * 50 // 100) - 2 - border_left` (57 at 196 and 194, 55 at
+  118, 36 at 80);
 * the notice lines, elision, unreadable-board lines and footer follow the
   prototype (`prototypes/stages/common.py` `start_notice`) and the pinned
   batch-5 wording for a missing/unreadable board (`lens.tag_notices`):
@@ -290,10 +292,44 @@ TOAST_PAD_H = int(_pad.group(2))
 assert (TOAST_WIDTH, TOAST_MAX_PCT, TOAST_PAD_H) == (60, 50, 1)
 
 
+def _painted_toast(w: int) -> tuple[int, int, int]:
+    """(content width, the rack's vertical scrollbar, the toast's left border) of a
+    warning Toast as Textual PAINTS it at terminal width `w`, measured on a bare
+    Textual app (no taskboard code): `Toast.content_size.width`, `ToastRack`'s
+    `scrollbar_size_vertical` and the toast's left gutter less its padding."""
+    import asyncio
+    from textual.app import App
+
+    async def run():
+        app = App()
+        async with app.run_test(size=(w, 30), notifications=True) as pilot:
+            app.notify("x", title="t", severity="warning", markup=False)
+            for _ in range(3):
+                await pilot.pause()
+            toast = app.screen.query_one(_toast_mod.Toast)
+            rack = app.screen.query_one(_toast_mod.ToastRack)
+            return (toast.content_size.width, rack.scrollbar_size_vertical,
+                    toast.styles.gutter.left - toast.styles.padding.left)
+    return asyncio.run(run())
+
+
+# R-BE-2 (batch end, F-CAP-2): the notice is cut to the PAINTED content width. The
+# CSS-only rule `min(60, W // 2) - 2` missed two cells the paint takes: the rack's
+# `overflow-y: scroll` keeps a vertical scrollbar (so max-width 50 % is of W less it)
+# and the warning toast's `border-left: outer` takes one cell. The formula below is
+# checked against the paint at every width.
+_PAINT = {w: _painted_toast(w) for w in WIDTHS}
+TOAST_RACK_BAR, = {bar for _cw, bar, _bl in _PAINT.values()}
+TOAST_BORDER_LEFT, = {bl for _cw, _bar, bl in _PAINT.values()}
+
+
 def toast_content_width(w: int) -> int:
-    """The Toast's content width at terminal width `w`: min(60, W//2) - 2."""
-    outer = min(TOAST_WIDTH, int(w * TOAST_MAX_PCT / 100))
-    return max(1, outer - 2 * TOAST_PAD_H)
+    """The painted Toast's content width at terminal width `w`:
+    min(60, (W - rack_bar) * 50 // 100) - 2 * 1 - border_left (57 at 196)."""
+    outer = min(TOAST_WIDTH, (w - TOAST_RACK_BAR) * TOAST_MAX_PCT // 100)
+    cw = max(1, outer - 2 * TOAST_PAD_H - TOAST_BORDER_LEFT)
+    assert cw == _PAINT[w][0], (w, cw, _PAINT[w])
+    return cw
 
 
 NOTICE_FOOTER = "3 opens the gantt · # every board shows them all"
@@ -911,6 +947,7 @@ OUT = {
     "today": TODAY.isoformat(),
     "widths": list(WIDTHS),
     "toast": {"width": TOAST_WIDTH, "max_pct": TOAST_MAX_PCT, "pad_h": TOAST_PAD_H,
+              "rack_bar": TOAST_RACK_BAR, "border_left": TOAST_BORDER_LEFT,
               "content_width": {str(w): toast_content_width(w) for w in WIDTHS}},
     "notice": {
         **NOTICE,

@@ -10,39 +10,17 @@
     "width": 60,
     "max_pct": 50,
     "pad_h": 1,
+    "rack_bar": 2,
+    "border_left": 1,
     "content_width": {
-      "196": 58,
-      "194": 58,
-      "118": 57,
-      "80": 38
+      "196": 57,
+      "194": 57,
+      "118": 55,
+      "80": 36
     }
   },
   "notice": {
     "196": {
-      "content_width": 58,
-      "title": "2 roadblocks without follow-up",
-      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d ·…\n«Falta acceso VPN a la red de Acme» · sin responsable · 3…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
-      "lines": [
-        "«El proveedor no entrega la API de pagos» · @maria · 2d ·…",
-        "«Falta acceso VPN a la red de Acme» · sin responsable · 3…",
-        "Calidad: file unreadable",
-        "Legal: file missing",
-        "3 opens the gantt · # every board shows them all"
-      ]
-    },
-    "194": {
-      "content_width": 58,
-      "title": "2 roadblocks without follow-up",
-      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d ·…\n«Falta acceso VPN a la red de Acme» · sin responsable · 3…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
-      "lines": [
-        "«El proveedor no entrega la API de pagos» · @maria · 2d ·…",
-        "«Falta acceso VPN a la red de Acme» · sin responsable · 3…",
-        "Calidad: file unreadable",
-        "Legal: file missing",
-        "3 opens the gantt · # every board shows them all"
-      ]
-    },
-    "118": {
       "content_width": 57,
       "title": "2 roadblocks without follow-up",
       "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» · sin responsable · …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
@@ -54,16 +32,40 @@
         "3 opens the gantt · # every board shows them all"
       ]
     },
-    "80": {
-      "content_width": 38,
+    "194": {
+      "content_width": 57,
       "title": "2 roadblocks without follow-up",
-      "message": "«El proveedor no entrega la API de pa…\n«Falta acceso VPN a la red de Acme» ·…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board sho…",
+      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la red de Acme» · sin responsable · …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
       "lines": [
-        "«El proveedor no entrega la API de pa…",
-        "«Falta acceso VPN a la red de Acme» ·…",
+        "«El proveedor no entrega la API de pagos» · @maria · 2d …",
+        "«Falta acceso VPN a la red de Acme» · sin responsable · …",
         "Calidad: file unreadable",
         "Legal: file missing",
-        "3 opens the gantt · # every board sho…"
+        "3 opens the gantt · # every board shows them all"
+      ]
+    },
+    "118": {
+      "content_width": 55,
+      "title": "2 roadblocks without follow-up",
+      "message": "«El proveedor no entrega la API de pagos» · @maria · 2…\n«Falta acceso VPN a la red de Acme» · sin responsable …\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all",
+      "lines": [
+        "«El proveedor no entrega la API de pagos» · @maria · 2…",
+        "«Falta acceso VPN a la red de Acme» · sin responsable …",
+        "Calidad: file unreadable",
+        "Legal: file missing",
+        "3 opens the gantt · # every board shows them all"
+      ]
+    },
+    "80": {
+      "content_width": 36,
+      "title": "2 roadblocks without follow-up",
+      "message": "«El proveedor no entrega la API de …\n«Falta acceso VPN a la red de Acme»…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board s…",
+      "lines": [
+        "«El proveedor no entrega la API de …",
+        "«Falta acceso VPN a la red de Acme»…",
+        "Calidad: file unreadable",
+        "Legal: file missing",
+        "3 opens the gantt · # every board s…"
       ]
     },
     "sources": {
@@ -92,9 +94,9 @@
     },
     "one": {
       "title": "1 roadblock without follow-up",
-      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d ·…\n3 opens the gantt · # every board shows them all",
+      "message": "«El proveedor no entrega la API de pagos» · @maria · 2d …\n3 opens the gantt · # every board shows them all",
       "lines": [
-        "«El proveedor no entrega la API de pagos» · @maria · 2d ·…",
+        "«El proveedor no entrega la API de pagos» · @maria · 2d …",
         "3 opens the gantt · # every board shows them all"
       ]
     },
@@ -117,22 +119,6 @@
     },
     "long": {
       "196": {
-        "content_width": 58,
-        "lines": [
-          "«El proveedor de pagos no entrega los certificados de la …",
-          "Dirección de Calidad y Procesos Internos: file unreadable",
-          "3 opens the gantt · # every board shows them all"
-        ]
-      },
-      "194": {
-        "content_width": 58,
-        "lines": [
-          "«El proveedor de pagos no entrega los certificados de la …",
-          "Dirección de Calidad y Procesos Internos: file unreadable",
-          "3 opens the gantt · # every board shows them all"
-        ]
-      },
-      "118": {
         "content_width": 57,
         "lines": [
           "«El proveedor de pagos no entrega los certificados de la…",
@@ -140,12 +126,28 @@
           "3 opens the gantt · # every board shows them all"
         ]
       },
-      "80": {
-        "content_width": 38,
+      "194": {
+        "content_width": 57,
         "lines": [
-          "«El proveedor de pagos no entrega los…",
-          "Dirección de Calidad y Procesos Inter…",
-          "3 opens the gantt · # every board sho…"
+          "«El proveedor de pagos no entrega los certificados de la…",
+          "Dirección de Calidad y Procesos Internos: file unreadable",
+          "3 opens the gantt · # every board shows them all"
+        ]
+      },
+      "118": {
+        "content_width": 55,
+        "lines": [
+          "«El proveedor de pagos no entrega los certificados de …",
+          "Dirección de Calidad y Procesos Internos: file unreada…",
+          "3 opens the gantt · # every board shows them all"
+        ]
+      },
+      "80": {
+        "content_width": 36,
+        "lines": [
+          "«El proveedor de pagos no entrega l…",
+          "Dirección de Calidad y Procesos Int…",
+          "3 opens the gantt · # every board s…"
         ]
       }
     },
