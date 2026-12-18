@@ -41,6 +41,7 @@ from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS,
                      open_predecessors, parse_iso, present_order, project_calendar, project_end,
                      task_calendar, unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
+from .entries import open_roadblocks, project_entries
 from .wave import DOT_ROWS, Bitmap, load_curve
 
 # --- palette (hexes from the approved mockup; all survive rich quantization) --
@@ -8391,6 +8392,154 @@ def _present_pool(board: Board, project_id: str | None) -> list[Task]:
     return gantt_tasks(board, board.visible_tasks(False), project_id)
 
 
+# --- the entries of the presentation (batch 2026-12-17-batch-03, incG4) ------
+# The LOG block of views 1/2/3 and the `x` deck's entry rows, read through the
+# I-G1-1 (`models.project_stages`) and I-G2-1 (`entries.project_entries`,
+# `entries.open_roadblocks`) readers only. Every board string is flattened
+# (controls removed, whitespace runs to one space) before a row is composed; a
+# frame row is clipped PLAIN with `clip` (cells, `…` last on a glyph boundary),
+# made literal with `_literal` and padded with `_pad` to exactly its width.
+# HLR-5735, HLR-5736, HLR-5737, HLR-5738.
+PRESENT_ENTRY_MAX = 5           # entry rows a LOG block draws before `… +K more entries`
+PRESENT_LOG_RULE = "── LOG · the entries on the same days "
+PRESENT_NO_FOLLOW_UP = "NO FOLLOW-UP"
+ENTRY_GLYPHS = {"note": "●", "task": "+", "followup": "•", "resolved": "✓"}
+
+
+def _entry_flat(value) -> str:
+    """The load rule (`models.strip_controls`), then every whitespace run to one
+    space and the ends stripped (LLR-5738.3)."""
+    text = models.strip_controls("" if value is None else str(value))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _entry_md(iso: str | None) -> str:
+    """`<Mon D>` from the locale-free `GRID_MONTHS`; "" for an unreadable date."""
+    d = parse_iso(iso)
+    return f"{GRID_MONTHS[d.month - 1]} {d.day}" if d is not None else ""
+
+
+def _entry_ctx(project, today: date) -> tuple[dict, dict]:
+    """(open roadblocks by entry id, stage names by id) — read once per project,
+    so a long log costs one `open_roadblocks` pass, not one per row."""
+    return ({rb.entry.id: rb for rb in open_roadblocks(project, today)},
+            {s.id: s.name for s in models.project_stages(project)})
+
+
+def present_entry_glyph(project, entry, today: date, *, ctx=None) -> str:
+    """`▲` an open roadblock, `✓` a resolved roadblock or a `resolved` entry,
+    `●` a note, `+` a task, `•` a follow-up (LLR-5735.3)."""
+    opens = (ctx or _entry_ctx(project, today))[0]
+    if entry.kind == "roadblock":
+        return "▲" if entry.id in opens else "✓"
+    return ENTRY_GLYPHS.get(entry.kind, "●")
+
+
+def present_entry_tail(project, entry, today: date, *, ctx=None) -> str:
+    """A roadblock's plain tail: ` · @<handle>` (` · sin responsable` with no
+    owner), then for an open one ` · NO FOLLOW-UP · <N>d` while it is without
+    follow-up, else ` · next <Mon D>` when its `Roadblock.next` (an ISO string)
+    reads through `parse_iso`; an absent or unreadable next adds nothing. Other
+    kinds have no tail (LLR-5735.3)."""
+    if entry.kind != "roadblock":
+        return ""
+    rb = (ctx or _entry_ctx(project, today))[0].get(entry.id)
+    handle = _entry_flat(rb.owner if rb is not None else entry.owner)
+    tail = f" · @{handle}" if handle else " · sin responsable"
+    if rb is not None:
+        if rb.silent_days is not None:
+            tail += f" · {PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"
+        elif (nxt := parse_iso(rb.next)) is not None:
+            tail += f" · next {GRID_MONTHS[nxt.month - 1]} {nxt.day}"
+    return tail
+
+
+def _entry_head(project, entry, today: date, ctx, project_suffix: bool) -> str:
+    """`<glyph> <text> · <stage>` (+ ` · <project>`), every board string flat."""
+    stage = ctx[1].get(entry.stage) if entry.stage is not None else None
+    proj = f" · {_entry_flat(project.name)}" if project_suffix else ""
+    return (f"{present_entry_glyph(project, entry, today, ctx=ctx)} {_entry_flat(entry.text)}"
+            f" · {_entry_flat(stage) if stage is not None else 'no stage'}{proj}")
+
+
+def present_entry_row(project, entry, today: date, width: int, *,
+                      project_suffix: bool = False, ctx=None) -> str:
+    """One LOG row as markup exactly `width` cells:
+    `  <Mon D>  <glyph> <text> · <stage>[ · <project>]<tail>`, clipped plain
+    (`…` last on a glyph boundary), painted literally, its whole
+    `NO FOLLOW-UP · <N>d` token reverse `over` only when the clip leaves it
+    whole (LLR-5735.3, .5, .6, LLR-5738.2-.4)."""
+    ctx = ctx or _entry_ctx(project, today)
+    tail = present_entry_tail(project, entry, today, ctx=ctx)
+    plain = (f"  {_entry_md(entry.at)}  {_entry_head(project, entry, today, ctx, project_suffix)}"
+             f"{tail}")
+    cut = clip(plain, width)
+    rb = ctx[0].get(entry.id) if entry.kind == "roadblock" else None
+    if rb is not None and rb.silent_days is not None and cut == plain:
+        token = f"{PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"   # the tail's last token
+        body = (_literal(plain[:len(plain) - len(token)])
+                + f"[b reverse {HEX['over']}]{_literal(token)}[/]")
+    else:
+        body = _literal(cut)
+    return _pad(body, width)
+
+
+def _entries_in_order(project) -> list:
+    """The project's entries by `at` ascending, stored order on equal dates."""
+    return sorted(project_entries(project), key=lambda e: e.at)
+
+
+def present_entries_block(board: Board, project_ids, today: date, width: int, *,
+                          project_suffix: bool = False,
+                          max_lines: int | None = None) -> list[str]:
+    """The LOG block over `project_ids` in that order (each project's entries by
+    date): the rule, up to `PRESENT_ENTRY_MAX` rows, then `  … +<K> more
+    entries` — every line exactly `width` cells; [] when the scope has no entry.
+    `max_lines` (view 3's room left under its projects) elides the block's own
+    rows first: rule + rows + the elision line within it, nothing below 2
+    (LLR-5735.1, .2, .4-.6; E3-G4-9)."""
+    rows = []
+    for pid in project_ids:
+        p = board.project_by_id(pid)
+        if p is None:
+            continue
+        ctx = _entry_ctx(p, today)
+        rows += [(p, e, ctx) for e in _entries_in_order(p)]
+    if not rows:
+        return []
+    cap = PRESENT_ENTRY_MAX
+    if max_lines is not None:
+        if max_lines < 2:
+            return []
+        if 1 + min(len(rows), cap) + (len(rows) > cap) > max_lines:
+            cap = max_lines - 2
+    rule = (PRESENT_LOG_RULE + "─" * (width - vis(PRESENT_LOG_RULE))
+            if vis(PRESENT_LOG_RULE) < width else clip(PRESENT_LOG_RULE, width))
+    out = [_pad(c(_literal(rule), "frame"), width)]
+    out += [present_entry_row(p, e, today, width, project_suffix=project_suffix, ctx=ctx)
+            for p, e, ctx in rows[:cap]]
+    if len(rows) > cap:
+        more = clip(f"  … +{len(rows) - cap} more entries", width)
+        out.append(_pad(c(_literal(more), "dim"), width))
+    return out
+
+
+def present_entries_data(board: Board, project_ids, today: date) -> dict[str, list[str]]:
+    """The `x` deck's entry rows per project id, in `project_ids` order:
+    `<Mon D> · <glyph> <text> · <stage><tail>` plain (the deck escapes them),
+    every entry in date order, no cap, no project suffix (LLR-5737.1, .3)."""
+    out: dict[str, list[str]] = {}
+    for pid in project_ids:
+        p = board.project_by_id(pid)
+        if p is None:
+            continue
+        ctx = _entry_ctx(p, today)
+        out[pid] = [f"{_entry_md(e.at)} · {_entry_head(p, e, today, ctx, False)}"
+                    f"{present_entry_tail(p, e, today, ctx=ctx)}"
+                    for e in _entries_in_order(p)]
+    return out
+
+
 def _present_cols(width: int, wide: bool) -> tuple[int, int, int]:
     """label + gutter + field + space + chip == width. The chip is 13 at every
     width: `Aug 21–Oct 10` is 13 (12 clipped it at 80)."""
@@ -8986,7 +9135,7 @@ def _present_finish(lines: list[str], height: int, width: int) -> Text:
 
 def render_present(board: Board, project_id: str | None, cursor_id: str | None,
                    today: date, width: int, height: int, view: str = "gantt",
-                   scroll: int = 0) -> Text:
+                   scroll: int = 0, entries: bool = True) -> Text:
     """The presentation frame in one of its two views (`PRESENT_VIEWS`); the
     header names the view in a quiet word. Both draw the date ruler and the
     project's gantt field with start–end chips, and only the shown open tasks.
@@ -9002,7 +9151,11 @@ def render_present(board: Board, project_id: str | None, cursor_id: str | None,
     (batch 2026-10-18-batch-03); the quiet marks (the view word, the cut and
     edge marks) are `reached`.
     Below `PRESENT_MIN_WIDTH` no view fits: one `mut` line, the longest rung of
-    `PRESENT_NARROW` that fits, whatever the view, cursor or scroll."""
+    `PRESENT_NARROW` that fits, whatever the view, cursor or scroll.
+    `entries` (the presentation's `e`/`E` state, batch 2026-12-17-batch-03):
+    while True and the project has entries, the LOG block
+    (`present_entries_block`) sits under the `─` separator; False, or no entry,
+    leaves the frame byte-identical (LLR-5735.1, LLR-5736.1)."""
     if width < PRESENT_MIN_WIDTH:
         msg = next((m for m in PRESENT_NARROW if vis(m) <= width), PRESENT_NARROW[-1])
         return to_text([_pad(c(escape(fit(msg, width)), "mut"), width)], height, width)
@@ -9042,6 +9195,8 @@ def render_present(board: Board, project_id: str | None, cursor_id: str | None,
     for t in stops[len(lane):]:
         lines.append(_present_task_row(t, board, p, cursor=cursor is not None and t.id == cursor.id))
     lines.append(_pad(c("─" * width, "frame"), width))
+    if entries:
+        lines += present_entries_block(board, (proj.id,), today, width)
 
     if view == "split" and stops:
         room = max(0, height - len(lines))
@@ -9274,13 +9429,16 @@ def _all_ruler(board: Board, g: _PresentGeo, kind: str | None, obj, proj) -> lis
             _pad(_pad(dlabel, g.label_w) + " " + "".join(dcells) + tail, g.width)]
 
 
-def _all_layout(plan, cur_pid: str | None, folded, room: int):
+def _all_layout(plan, cur_pid: str | None, folded, room: int, entries_rows: int = 0):
     """Which projects draw their tasks, whether a blank row parts them, and the
     timeline's stops in screen order. An unfolded project costs one head, one
     milestone row when it has a milestone, and one row per non-milestone; each
     milestone stop maps to the one milestone-row line, each task to its own.
     Folded by hand stays folded; while the rows overflow, the projects furthest
-    from the cursor's fold to their header (the cursor's own never)."""
+    from the cursor's fold to their header (the cursor's own never).
+    `entries_rows` (the LOG block under the projects) is taken off the room
+    first; the stops never hold an entry (LLR-5735.2, LLR-5736.2)."""
+    room -= entries_rows
     open_ = {p.id: p.id not in folded for p, _ in plan}
     ci = next((i for i, (p, _) in enumerate(plan) if p.id == cur_pid), 0)
 
@@ -9340,9 +9498,15 @@ def _all_fit(lines: list[str], height: int, width: int) -> list[str]:
 
 
 def _all_timeline(board: Board, width: int, height: int, today: date, cur, folded,
-                  rail_focus: bool):
-    """The cursor's project anchors the layout — batch 2026-10-20-batch-03."""
+                  rail_focus: bool, entries: bool = True):
+    """The cursor's project anchors the layout — batch 2026-10-20-batch-03.
+    With `entries`, the LOG block over every shown project (presentation order,
+    each row naming its project) follows the last project row inside `width`;
+    its rows are reserved in the layout, and where even the folded projects
+    leave less room the block elides its own rows (LLR-5735.2, E3-G4-9)."""
     plan = _all_plan(board)
+    pids = tuple(p.id for p, _ in plan)
+    block = present_entries_block(board, pids, today, width, project_suffix=True) if entries else []
     wide = width >= 100
     label_w, chip_w, field_w = _present_cols(width, wide)
     ax = _all_axis(plan, field_w, today)
@@ -9351,7 +9515,7 @@ def _all_timeline(board: Board, width: int, height: int, today: date, cur, folde
                     wide, "dim", board)
     _, _, cur_proj = _all_resolve(board, cur)
     around = cur_proj.id if cur_proj else None
-    open_, gap, stops, rows = _all_layout(plan, around, folded, height - 3)
+    open_, gap, stops, rows = _all_layout(plan, around, folded, height - 3, len(block))
     if rows and max(rows.values()) >= height:   # the overflow row takes the last row:
         stops = [s for s in stops if rows[s] < height - 1]   # what it covers is no stop
     if cur not in stops:
@@ -9383,7 +9547,10 @@ def _all_timeline(board: Board, width: int, height: int, today: date, cur, folde
                 lines.append(_present_lane_row(lane, sel, board, pg))
             for t in (t for t in ts if not t.milestone):
                 lines.append(_present_task_row(t, board, pg, cursor=cur == ("task", t.id)))
-    return _all_fit(lines, height, width), stops, cur
+    if block and len(lines) + len(block) > height:
+        block = present_entries_block(board, pids, today, width, project_suffix=True,
+                                      max_lines=height - len(lines))
+    return _all_fit(lines + block, height, width), stops, cur
 
 
 def _all_rail(board: Board, height: int, cur_pid: str | None, focus: bool) -> list[str]:
@@ -9409,23 +9576,28 @@ def _all_rail(board: Board, height: int, cur_pid: str | None, focus: bool) -> li
 
 
 def render_present_all(board: Board, cursor, today: date, width: int, height: int,
-                       folded=frozenset(), rail_focus: bool = False) -> PresentAll:
+                       folded=frozenset(), rail_focus: bool = False,
+                       entries: bool = True) -> PresentAll:
     """Present view 3 `all`: the header, the ruler fitted to the shown projects'
     open work, and per shown project in `present_order` a header row and its
     shown open tasks (folded by hand, or — when the rows do not fit — the
     projects furthest from the cursor's). From `PRESENT_RAIL_MIN` columns a
     `PRESENT_RAIL_W`-cell rail and a `│` at the left list every visible project
     (`●` shown, `○` hidden); `rail_focus` puts the cursor there. Below
-    `PRESENT_MIN_WIDTH` the narrow frame of `render_present`."""
+    `PRESENT_MIN_WIDTH` the narrow frame of `render_present`. `entries` (the
+    presentation's `e`/`E` state): the LOG block under the timeline's projects
+    (`_all_timeline`); False leaves the shipped frame (LLR-5735.2, LLR-5736.1)."""
     if width < PRESENT_MIN_WIDTH:
         narrow = render_present(board, None, None, today, width, height)
         return PresentAll(narrow, narrow, width, [], [], None)
     if width < PRESENT_RAIL_MIN:
-        lines, stops, drawn = _all_timeline(board, width, height, today, cursor, folded, False)
+        lines, stops, drawn = _all_timeline(board, width, height, today, cursor, folded, False,
+                                            entries)
         text = _present_finish(lines, height, width)
         return PresentAll(text, text, width, stops, [], drawn)
     tw = width - PRESENT_RAIL_W - 1
-    lines, stops, drawn = _all_timeline(board, tw, height, today, cursor, folded, rail_focus)
+    lines, stops, drawn = _all_timeline(board, tw, height, today, cursor, folded, rail_focus,
+                                        entries)
     _, _, proj = _all_resolve(board, cursor)
     rail = _all_rail(board, height, proj.id if proj else None, rail_focus)
     joined = [rail[y] + c("│", "frame") + lines[y] for y in range(height)]
