@@ -1,8 +1,8 @@
 """incG1 — the project form's stage editor, through the pilot.
 
 Batch 2026-12-17-batch-03 · US-5701 · HLR-5702, HLR-5704, HLR-5705, HLR-5708 ·
-LLR-5704.1-.7, LLR-5705.1-.4, LLR-5708.1-.4 · AT-5702, AT-5704, AT-5705, AT-5708 ·
-TC-6319..TC-6328, TC-6335..TC-6337, TC-6510, TC-6512.
+LLR-5704.1-.8, LLR-5705.1-.4, LLR-5708.1-.4 · AT-5702, AT-5704, AT-5705, AT-5708 ·
+TC-6319..TC-6328, TC-6335..TC-6337, TC-6510, TC-6512, TC-6515.
 
 Why it matters: the stage editor is the only place the owner gives a project its
 plan. A plain `n` or `x` stolen from a field would eat what he types; a refused date
@@ -736,6 +736,65 @@ async def test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hin
         await post_key(pilot, "alt+n", "n")
         assert _stage_fields_state(screen) == [False] * 4
         assert screen.query_one("#f-stage-name", Input).placeholder == ph["name"]
+
+
+# =========================================================================== #
+# LLR-5704.8 — every row keeps its readable height (TC-6515, R-BE-1, F-CAP-1)
+# =========================================================================== #
+def _short_rows(screen) -> dict:
+    """The `Horizontal` rows of `#modal-box` shorter than their tallest child (its
+    outer height plus its vertical margin): `{row: (height, needed)}`."""
+    from textual.containers import Horizontal
+    out = {}
+    for i, row in enumerate(screen.query_one("#modal-box").query_children(Horizontal)):
+        need = max(c.outer_size.height + c.styles.margin.top + c.styles.margin.bottom
+                   for c in row.children)
+        if row.outer_size.height < need:
+            out[row.id or f"row {i} ({row.children[0].id or plain(row.children[0].content)})"] = \
+                (row.outer_size.height, need)
+    return out
+
+
+def _painted_in(app, widget) -> str:
+    """What the screen paints inside `widget`'s visible part (its region cut by its clip)."""
+    geo = app.screen.find_widget(widget)
+    r = geo.region.intersection(geo.clip)
+    strips = app.screen._compositor.render_strips(app.screen.size)
+    return "\n".join(strips[y].crop(r.x, r.right).text for y in range(r.y, r.bottom))
+
+
+@pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30)])
+async def test_tc_6515_every_row_of_the_form_keeps_its_readable_height(frozen, tmp_path, size):
+    """TC-6515 (LLR-5704.8, R-BE-1): at 196×62, 194×29 and 118×30, on `p` and on `P` →
+    `e` with a full stage list (`stages_max` stages: `#f-stages` at its bounded height),
+    no `Horizontal` row of the form is shorter than its tallest child, the `.modal-grid`
+    cells are `grid_heights`, and `#f-team` and `#f-date-links`, scrolled into view,
+    paint their chosen value — 6/6. Why: the batch-end capture (F-CAP-1) showed the stage
+    editor squashing the shipped Team and Linked dates rows to one cell at 196×62 — the
+    owner could no longer read or check his team country or his linked-dates rule. NC:
+    leave either row at Textual's default `height: 1fr` → the row shrinks to 1 cell, its
+    select paints only its top border: RED."""
+    path = portal_board(tmp_path / "board.json", stages=_thirty_two(EX["stages_max"]))
+    app = make_app(path)
+    async with app.run_test(size=size) as pilot:
+        await boot(pilot)
+        for opener in (open_new, open_edit):
+            screen = await opener(pilot)
+            assert _short_rows(screen) == {}, (size, opener.__name__)
+            assert [w.outer_size.height for w in screen.query_one(".modal-grid").children] \
+                == EX["grid_heights"]
+            for wid in ("f-team", "f-date-links"):
+                sel = screen.query_one(f"#{wid}", Select)
+                label = next(plain(p) for p, v in sel._options if v == sel.value)
+                sel.scroll_visible(animate=False)
+                await settle(pilot)
+                shown = _painted_in(app, sel)
+                assert label in shown, (size, opener.__name__, wid, label, shown)
+            await pilot.press("escape")
+            await settle(pilot)
+            if type(app.screen).__name__ == "ProjectPicker":
+                await pilot.press("escape")
+                await settle(pilot)
 
 
 # =========================================================================== #

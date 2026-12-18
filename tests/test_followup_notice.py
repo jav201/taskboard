@@ -33,9 +33,11 @@ ROW_RE = re.compile(r"^«(?P<text>.*)» · @(?P<owner>\S+) · (?P<days>\d+)d · 
 
 
 def notice_lines(lanes, width):
-    """`app.followup_notice_lines(lanes, today, width)` → (title, message, count)."""
+    """`app.followup_notice_lines(lanes, today, content_width)` → (title, message, count)
+    at terminal width `width`: the app measures the painted toast's content width and
+    hands it to the formatter (R-BE-2); here it is the examples' `toast.content_width`."""
     fn = need("taskboard.app", "followup_notice_lines")
-    title, message, count = fn(lanes, TODAY, width)
+    title, message, count = fn(lanes, TODAY, EX["toast"]["content_width"][str(width)])
     return title, message, count
 
 
@@ -177,9 +179,11 @@ def test_TC_6430_LLR_5733_4_eight_rows_then_the_elision(tmp_path):
 
 
 def test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width(tmp_path):
-    """TC-6431 (LLR-5733.5): the content width is `toast.content_width` (58, 58, 57, 38);
-    Fixture G's lines are `notice.<w>.lines` and the long example `notice.long.<w>.lines`;
-    every line fits its width in display cells and a cut line ends `…` (4/4)."""
+    """TC-6431 (LLR-5733.5, amended at the batch end by R-BE-2): the content width is
+    `toast.content_width` (57, 57, 55, 36: the painted toast's, its rack's scrollbar and
+    its left border taken); Fixture G's lines are `notice.<w>.lines` and the long example
+    `notice.long.<w>.lines`; every line fits its width in display cells and a cut line
+    ends `…` (4/4)."""
     from taskboard import views
     lanes = g_lanes(tmp_path / "g")
     long_board = roadblock_board(tmp_path / "long.json", FX["LONG"]["rows"])
@@ -188,8 +192,9 @@ def test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width(tmp_path):
                   (long_name, "orange", None, "file unreadable")]
     for w in WIDTHS:
         cw = EX["toast"]["content_width"][str(w)]
-        assert cw == max(1, min(EX["toast"]["width"], w * EX["toast"]["max_pct"] // 100)
-                         - 2 * EX["toast"]["pad_h"])
+        t = EX["toast"]
+        assert cw == max(1, min(t["width"], (w - t["rack_bar"]) * t["max_pct"] // 100)
+                         - 2 * t["pad_h"] - t["border_left"])
         for got_lanes, want in ((lanes, NOTICE[str(w)]["lines"]),
                                 (long_lanes, NOTICE["long"][str(w)]["lines"])):
             _t, message, _n = notice_lines(got_lanes, w)
@@ -508,6 +513,37 @@ async def test_AT_5732_the_notice_at_start_equals_the_examples(tmp_path, frozen,
         got = followup_toasts(app)
         assert [(n.title, n.message) for n in got] == [
             (NOTICE["title_two"], NOTICE[str(w)]["message"])]
+
+
+@pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30), (80, 24)])
+async def test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast(tmp_path, frozen, size):
+    """TC-6431 (LLR-5733.5 as amended at the batch end, R-BE-2, F-CAP-2): the app on
+    Fixture G at 196×62, 194×29, 118×30 and 80×24 paints the notice in a Toast whose
+    content width is `toast.content_width` (measured on the paint: 57, 57, 55, 36); every
+    line fits it in display cells, a cut line fills it exactly with `…` last, and the Toast
+    paints one row per line under its title — no line wraps (4/4). Why: the owner reads
+    the notice at a glance; cut to the unpainted width (58, 38) every cut line wrapped and
+    its `…` landed alone on a second row. NC: cut to `min(60, W // 2) - 2` → each cut line
+    is 1-2 cells wider than the paint and wraps: RED."""
+    from textual.widgets._toast import Toast
+    from taskboard import views
+    app, _built = fixture_g_app(tmp_path)
+    async with app.run_test(size=size, notifications=True) as pilot:
+        await settle(pilot)
+        await press(pilot, "enter")
+        await settle(pilot)
+        got = followup_toasts(app)
+        assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+        toasts = [t for t in app.screen.query(Toast) if t._notification is got[0]]
+        assert len(toasts) == 1, "the notice is not painted"
+        cw = toasts[0].content_size.width
+        lines = got[0].message.split("\n")
+        assert [ln for ln in lines if views.vis(ln) > cw] == [], (size, cw, lines)
+        cut = [ln for ln in lines if ln.endswith("…")]
+        assert cut and [views.vis(ln) for ln in cut] == [cw] * len(cut), (size, cw, cut)
+        assert toasts[0].content_size.height == 1 + len(lines), (size, cw, lines)
+        assert cw == EX["toast"]["content_width"][str(size[0])], (size, cw)
+        assert lines == NOTICE[str(size[0])]["lines"], (size, lines)
 
 
 async def test_TC_6464_AT_5732_only_bad_boards_show_no_toast_and_write_nothing(

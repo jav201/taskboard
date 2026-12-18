@@ -549,6 +549,22 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     no action; the `Stages` label's plain text is `stage_label`; 4/4.
   - *NC:* hand the row text to `Option(str)` or the markup parser → the row reads
     `markup_plain` (`x`) with `markup_spans` (1) span: RED. (TC-6510)
+- **LLR-5704.8 — State.** While the project form is open — new (`p`) or edit (`P` → `e`), at
+  any terminal size — the system shall keep every row of the form at its readable height:
+  each `Horizontal` row of `#modal-box` (Team, Linked dates, the stage fields, the buttons) at
+  least as tall as its tallest child (that child's outer height plus its vertical margin) and
+  each `.modal-grid` cell at `grid_heights`, the form scrolling as a whole (`#modal-box`, its
+  key line docked) so the stage editor never squashes a shipped row. *(Added at the batch end
+  by R-BE-1, F-CAP-1: the stage editor made the form taller than the screen, and the Team and
+  Linked dates rows, at Textual's default `height: 1fr`, shrank to 1 cell at 196×62.)*
+  - Threshold: at 196×62, 194×29 and 118×30, on `p` and on `P` → `e` of a project holding
+    `stages_max` stages (`#f-stages` at its bounded height): no `Horizontal` row of
+    `#modal-box` is shorter than its tallest child; the `.modal-grid` children's heights equal
+    `grid_heights`; `#f-team` and `#f-date-links`, each scrolled into view, paint the label of
+    their chosen value (`Board` and the default rule on `p`, the project's country and
+    `together` on the edit); 3 sizes × 2 forms = 6/6.
+  - *NC:* leave the Team or the Linked dates row at the default `height: 1fr` → with the stage
+    editor the row is 1 cell high and its select paints only its top border: RED. (TC-6515)
 
 ### 4.5 Dates, state and names (HLR-5705)
 
@@ -1010,7 +1026,8 @@ No new main-screen key is introduced by incG1; `KEYMAP` is unchanged.
 4 source files, 16 slice units. Every LLR has one exact negative control. E3 added LLR-5701.8
 (TC-6508), LLR-5701.9 (TC-6509), LLR-5704.7 (TC-6510), LLR-5706.6 (TC-6511), LLR-5708.4
 (TC-6512) and LLR-5710.7 (TC-6513). E5 added LLR-5708.5 (TC-6514, R-E5-2) and amended
-LLR-5709.1, HLR-5709 and AT-5709 (R-E5-1).
+LLR-5709.1, HLR-5709 and AT-5709 (R-E5-1). The batch end added LLR-5704.8 (TC-6515, R-BE-1,
+F-CAP-1).
 
 ## Amended or superseded canon requirements
 

@@ -681,8 +681,9 @@ async def test_AT_5608_keys_geometry_and_typed_input(frozen, size):
             text = " ".join(str(getattr(k, f, "")) for f in
                             ("keys", "action", "label", "show")).lower()
             # R-E4-1: incT1 binds no tags key; the only tags action is incT3's
-            # tag picker (LLR-5607.3, I-T3-2).
-            assert "tag" not in text or k.action == "tag_lens", k
+            # tag picker (LLR-5607.3, I-T3-2). Matched as a WORD (batch 7 R-BE:
+            # incG3's `Stage−`/`Stage+` rows hold the letters "tag" inside "stage").
+            assert not re.search(r"(^|[^a-z])tags?([^a-z]|$)", text) or k.action == "tag_lens", k
 
 
 # =========================================================================== #

@@ -72,6 +72,7 @@ see the reason in the row.
 | LLR-5733.4/1 | `notice.many` (`… +2 more`) | `test_followup_notice.py::test_TC_6430_LLR_5733_4_eight_rows_then_the_elision` | full |
 | LLR-5733.5/1 | `toast.content_width`, `notice.<w>.lines` ×4 | `test_followup_notice.py::test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width` | full |
 | LLR-5733.5/2 | `notice.long.<w>.lines` ×4 | `test_followup_notice.py::test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width` | full |
+| LLR-5733.5/3 | `toast.content_width`, `notice.<w>.lines` ×4 against the painted Toast (196×62, 194×29, 118×30, 80×24; R-BE-2) | `test_followup_notice.py::test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size]` | full |
 | LLR-5733.6/1 | FIFO: `locked_state` within 2 s, never opened (R-E5-7) | `test_followup_notice.py::test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened` | full (the FIFO part runs where `os.mkfifo` exists) |
 | LLR-5733.6/2 | a folder and `/dev/null`: `locked_state`, never opened | `test_followup_notice.py::test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened` | full |
 | LLR-5733.6/3 | a regular board reads `""`; an absent path `file missing` | `test_followup_notice.py::test_TC_6466_LLR_5733_6_a_path_that_is_not_a_regular_file_is_never_opened` | full |
