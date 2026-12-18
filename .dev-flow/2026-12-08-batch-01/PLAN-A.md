@@ -284,3 +284,13 @@ then, `history.jsonl` keeps recording phase moves only.
   - date slips (how many times, how many days);
   - phase lead times.
 - **It feeds the Plan's sizing ladder:** the sizes come from finished stages.
+
+## Verdict of the plan and tray round (2026-12-18, `prototypes/plan/round.html`)
+
+- **Plan:** variant A, lines and gantt. The `~` source as shown.
+- **Deadline:** the plan is laid back from the date. If it does not fit, it is planned from today
+  and says how many working days are missing.
+- **Tray:** A, a panel on the right, on key `y`. A toast is one line on the clock row.
+- **Build:** batch 8 (`.dev-flow/2026-12-18-batch-01/COMMISSION.md`). P0 is the tray, which
+  replaces batch 7's start-notice toast. P1 is the engine. P2 is the view.
+- **Owner's note** on misaligned captures: E5 must show real-terminal captures next to the SVG ones.
