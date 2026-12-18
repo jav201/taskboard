@@ -128,7 +128,10 @@ async def test_TC_6126_LLR_5656_3_week_refusal_warns_and_writes_nothing(frozen, 
         app = _app(board)
         async with app.run_test(size=(118, 30), notifications=True) as pilot:
             await _boot(pilot, app)
-            await _select(pilot, app, tid)
+            if tid is None:
+                await fx.hold_no_selection(pilot, app)
+            else:
+                await _select(pilot, app, tid)
             before = app.board.path.read_bytes()
             undo_before = len(app._undo_stack)
             app.clear_notifications()
