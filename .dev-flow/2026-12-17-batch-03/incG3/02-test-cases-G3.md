@@ -177,3 +177,95 @@ except TC-6412 and TC-6419, which read the key seat at layer 0.
 | LLR-5729.8/2 | `stage_move.undo_entry.from_none`, no `stage` key saved | `test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage` | full |
 | LLR-5729.9/1 | palette lists `# Tags`, `F Focus`, `E Entry`, `< Stage−`, `> Stage+` | `test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback` | full |
 | LLR-5729.9/2 | `_character_to_key` and `XTermParser` yield the seat's names | `test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback` | partial (the Windows driver's `KEY_EVENT` path is not run on Linux; the parser it feeds and the mapping are) |
+
+## Amended canon case rows (E4 mutant pass)
+
+Every id of every row of `01-requirements.md` §8 (Amended or superseded canon requirements)
+gets its rows here: trace_check does not read §8 at all (its rows open with `**`, which its
+definition pattern does not match), so it never flagged them. Each row maps one amended
+clause to the test(s) that verify it, read before being cited. Four clauses had no test
+and got one in this pass (`test_HLR_107_…`, `test_HLR_209_…`, `test_LLR_5016_3_…`,
+`test_HLR_5624_5_…`; each was seen RED with its clause broken in a scratch copy).
+
+| case | example id | test | cover |
+|---|---|---|---|
+| HLR-101/1 | `axes.project.{196,194,118,80}`, `axes.all.196` (the stage window on the shipped `GanttAxis`/scale `k`) | `test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today` | full |
+| HLR-101/2 | no-stage board vs the shipped `render_gantt` (window unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| LLR-101.1/1 | `axes.project.{196,194,118,80}`, `axes.all.196` (the stage window on the shipped `GanttAxis`/scale `k`) | `test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today` | full |
+| LLR-101.1/2 | no-stage board vs the shipped `render_gantt` (window unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| LLR-101.2/1 | `axes.project.{196,194,118,80}`, `axes.all.196` (the stage window on the shipped `GanttAxis`/scale `k`) | `test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today` | full |
+| LLR-101.2/2 | no-stage board vs the shipped `render_gantt` (window unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| HLR-102/1 | `folds.*.chosen`, `rows_by_fold_sel_s3_80` (the five fold levels, chosen in order) | `test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order` | full |
+| HLR-102/2 | `folds.<scope>.<size>`, `rows.<scope>.<size>` (20 frames: no group unfolding, hint or `+N not shown` row) | `test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes` | full |
+| HLR-102/3 | `rows.all.194x29` (`▲n`/`✓n` on the project span row) | `test_TC_6488_LLR_5728_5_fold_marks` | full |
+| HLR-102/4 | no-stage board vs the shipped `render_gantt` (folding unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| HLR-207/1 | `folds.*.chosen`, `rows_by_fold_sel_s3_80` (the five fold levels, chosen in order) | `test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order` | full |
+| HLR-207/2 | `folds.<scope>.<size>`, `rows.<scope>.<size>` (20 frames: no group unfolding, hint or `+N not shown` row) | `test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes` | full |
+| HLR-207/3 | `rows.all.194x29` (`▲n`/`✓n` on the project span row) | `test_TC_6488_LLR_5728_5_fold_marks` | full |
+| HLR-207/4 | no-stage board vs the shipped `render_gantt` (folding unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| HLR-205/1 | `folds.*.chosen`, `rows_by_fold_sel_s3_80` (the five fold levels, chosen in order) | `test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order` | full |
+| HLR-205/2 | `folds.<scope>.<size>`, `rows.<scope>.<size>` (20 frames: no group unfolding, hint or `+N not shown` row) | `test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes` | full |
+| HLR-205/3 | `rows.all.194x29` (`▲n`/`✓n` on the project span row) | `test_TC_6488_LLR_5728_5_fold_marks` | full |
+| HLR-205/4 | no-stage board vs the shipped `render_gantt` (folding unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| LLR-101.3/1 | `folds.*.chosen`, `rows_by_fold_sel_s3_80` (the five fold levels, chosen in order) | `test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order` | full |
+| LLR-101.3/2 | `folds.<scope>.<size>`, `rows.<scope>.<size>` (20 frames: no group unfolding, hint or `+N not shown` row) | `test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes` | full |
+| LLR-101.3/3 | `rows.all.194x29` (`▲n`/`✓n` on the project span row) | `test_TC_6488_LLR_5728_5_fold_marks` | full |
+| LLR-101.3/4 | no-stage board vs the shipped `render_gantt` (folding unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| LLR-101.6/1 | `folds.*.chosen`, `rows_by_fold_sel_s3_80` (the five fold levels, chosen in order) | `test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order` | full |
+| LLR-101.6/2 | `folds.<scope>.<size>`, `rows.<scope>.<size>` (20 frames: no group unfolding, hint or `+N not shown` row) | `test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes` | full |
+| LLR-101.6/3 | `rows.all.194x29` (`▲n`/`✓n` on the project span row) | `test_TC_6488_LLR_5728_5_fold_marks` | full |
+| LLR-101.6/4 | no-stage board vs the shipped `render_gantt` (folding unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| LLR-207.1/1 | `folds.*.chosen`, `rows_by_fold_sel_s3_80` (the five fold levels, chosen in order) | `test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order` | full |
+| LLR-207.1/2 | `folds.<scope>.<size>`, `rows.<scope>.<size>` (20 frames: no group unfolding, hint or `+N not shown` row) | `test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes` | full |
+| LLR-207.1/3 | `rows.all.194x29` (`▲n`/`✓n` on the project span row) | `test_TC_6488_LLR_5728_5_fold_marks` | full |
+| LLR-207.1/4 | no-stage board vs the shipped `render_gantt` (folding unchanged without a staged project) | `test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte` | full |
+| HLR-103/1 | `rows.project.196x62` (task and project rows' due chips `Jan 15`, `Dec 21`, `Jan 6`…) | `test_TC_6383_LLR_5721_3_project_stage_and_task_rows` | partial (the shipped chip's text is asserted; its tone is not) |
+| HLR-103/2 | `stage_info.*` (the stage row's own chip: `✓` `done`, `<md end>` `over`/`mut`) | `test_TC_6385_LLR_5722_1_stage_glyph_chip_and_name_tones` | full |
+| LLR-101.4/1 | `rows.project.196x62` (task and project rows' due chips `Jan 15`, `Dec 21`, `Jan 6`…) | `test_TC_6383_LLR_5721_3_project_stage_and_task_rows` | partial (the shipped chip's text is asserted; its tone is not) |
+| LLR-101.4/2 | `stage_info.*` (the stage row's own chip: `✓` `done`, `<md end>` `over`/`mut`) | `test_TC_6385_LLR_5722_1_stage_glyph_chip_and_name_tones` | full |
+| HLR-104/1 | `stage_rows.project.196x62`, `selection.walk_project_196x62_first4` (arrow order = the row map, no project row) | `test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse` | full |
+| HLR-104/2 | `selection.heal` (a hidden selection heals to its stage row, else the first drawn stage row) | `test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock` | full |
+| HLR-104/3 | no-stage board: `↓`/`↑` over the shipped `nav_model` order | `test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode` | full |
+| LLR-101.9/1 | `stage_rows.project.196x62`, `selection.walk_project_196x62_first4` (arrow order = the row map, no project row) | `test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse` | full |
+| LLR-101.9/2 | `selection.heal` (a hidden selection heals to its stage row, else the first drawn stage row) | `test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock` | full |
+| LLR-101.9/3 | no-stage board: `↓`/`↑` over the shipped `nav_model` order | `test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode` | full |
+| LLR-101.6/5 | `stage_rows.project.196x62`, `selection.walk_project_196x62_first4` (arrow order = the row map, no project row) | `test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse` | full |
+| LLR-101.6/6 | `selection.heal` (a hidden selection heals to its stage row, else the first drawn stage row) | `test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock` | full |
+| LLR-101.6/7 | no-stage board: `↓`/`↑` over the shipped `nav_model` order | `test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode` | full |
+| HLR-105/1 | `columns.<w>`, `axes.*` (shipped `gantt_columns` widths; the field equals the shipped `gantt_month_row`/`gantt_day_row` cadence and rules) | `test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today` | full |
+| HLR-105/2 | `ruler_project_196` (`today <wmd>` month label, blank day label), `axes.project.*.goal_cells` `◆` in the project hue | `test_TC_6480_LLR_5721_5_ruler_and_goal_marks` | partial (the label's text is asserted; its `accent` tone is not) |
+| LLR-101.10/1 | `columns.<w>`, `axes.*` (shipped `gantt_columns` widths; the field equals the shipped `gantt_month_row`/`gantt_day_row` cadence and rules) | `test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today` | full |
+| LLR-101.10/2 | `ruler_project_196` (`today <wmd>` month label, blank day label), `axes.project.*.goal_cells` `◆` in the project hue | `test_TC_6480_LLR_5721_5_ruler_and_goal_marks` | partial (the label's text is asserted; its `accent` tone is not) |
+| HLR-107/1 | `ruler_project_196` with `stage_move.back_from_s3.task` selected (no `⟦━⟧` echo, no project label) | `test_HLR_107_LLR_102_4_a_selected_task_leaves_the_ruler_unechoed` | full |
+| HLR-107/2 | `stage_rows.project.196x62` (the selection is the reverse-video row) | `test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse` | full |
+| LLR-102.4/1 | `ruler_project_196` with `stage_move.back_from_s3.task` selected (no `⟦━⟧` echo, no project label) | `test_HLR_107_LLR_102_4_a_selected_task_leaves_the_ruler_unechoed` | full |
+| LLR-102.4/2 | `stage_rows.project.196x62` (the selection is the reverse-video row) | `test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse` | full |
+| HLR-108/1 | `ahead.project.196x62` (AHEAD dates in `accent`) | `test_TC_6396_LLR_5725_1_ahead_events_and_order` | full |
+| HLR-108/2 | `threads.project.196x62.sel_none[5]` (THREAD `+ ` in `accent`) | `test_TC_6400_LLR_5726_3_stakeholder_lines` | full |
+| HLR-209/1 | `axes.project.118` (k 1) with a board calendar `MX` + one added Monday (Sat/Sun shaded, holiday weekdays not) | `test_HLR_209_LLR_209_1_weekend_ground_is_saturday_and_sunday_only` | full |
+| LLR-209.1/1 | `axes.project.118` (k 1) with a board calendar `MX` + one added Monday (Sat/Sun shaded, holiday weekdays not) | `test_HLR_209_LLR_209_1_weekend_ground_is_saturday_and_sunday_only` | full |
+| HLR-602/1 | `rows.project.196x62` (`◆ Go-live` drawn as a stage task row with its chip; no milestone lane row) | `test_TC_6383_LLR_5721_3_project_stage_and_task_rows` | full |
+| LLR-602.1/1 | `rows.project.196x62` (`◆ Go-live` drawn as a stage task row with its chip; no milestone lane row) | `test_TC_6383_LLR_5721_3_project_stage_and_task_rows` | full |
+| HLR-4601/1 | `rows.project.196x62` (`◆ Go-live` drawn as a stage task row with its chip; no milestone lane row) | `test_TC_6383_LLR_5721_3_project_stage_and_task_rows` | full |
+| HLR-006/1 | `search.project.rows`, `search.board.*`, `search.no_match`, `search.project.frame_height`/`hits`/`total` | `test_TC_6406_LLR_5727_6_search_filters_only_task_rows` | full |
+| LLR-006.1/1 | `search.project.rows`, `search.board.*`, `search.no_match`, `search.project.frame_height`/`hits`/`total` | `test_TC_6406_LLR_5727_6_search_filters_only_task_rows` | full |
+| HLR-008/1 | `scopes.board.active`, `scopes.lens_acme.active` (`F` cycles the staged projects then off) | `test_TC_6402_LLR_5727_2_F_cycles_the_staged_projects_then_off` | full |
+| HLR-008/2 | no-stage board: `F` cycles `visible_projects` then off as shipped | `test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode` | full |
+| HLR-008/3 | the kanban's shipped `F` cycle reaches the stage-less App móvil | `test_TC_6415_LLR_5721_4_fallback_guards_focus_and_next_refresh` | full |
+| LLR-008.1/1 | `scopes.board.active`, `scopes.lens_acme.active` (`F` cycles the staged projects then off) | `test_TC_6402_LLR_5727_2_F_cycles_the_staged_projects_then_off` | full |
+| LLR-008.1/2 | no-stage board: `F` cycles `visible_projects` then off as shipped | `test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode` | full |
+| LLR-008.1/3 | the kanban's shipped `F` cycle reaches the stage-less App móvil | `test_TC_6415_LLR_5721_4_fallback_guards_focus_and_next_refresh` | full |
+| HLR-5628/1 | `scopes.lens_acme`, `rows.lens_acme.194x29` (`▌` origin marks) | `test_TC_6401_LLR_5727_1_scope_from_the_view_state` | full |
+| HLR-5628/2 | `#` from the stage gantt, `scopes.lens_acme.active_names` | `test_TC_6484_LLR_5727_7_number_sign_opens_the_tag_picker` | full |
+| HLR-5628/3 | `headers.lens_acme.chip`, `headers.all.chip` | `test_TC_6381_LLR_5721_1_head_title_right_and_lens_chip` | full |
+| HLR-5628/4 | a lens with no staged project (`infra`) leaves the stage mode | `test_TC_6411_LLR_5729_1_lens_ids_and_lens_hooks` | partial (`stage_sel` None is asserted; the shipped frame's bytes are not) |
+| LLR-5628.3/1 | `scopes.lens_acme`, `rows.lens_acme.194x29` (`▌` origin marks) | `test_TC_6401_LLR_5727_1_scope_from_the_view_state` | full |
+| LLR-5628.3/2 | `#` from the stage gantt, `scopes.lens_acme.active_names` | `test_TC_6484_LLR_5727_7_number_sign_opens_the_tag_picker` | full |
+| LLR-5628.3/3 | `headers.lens_acme.chip`, `headers.all.chip` | `test_TC_6381_LLR_5721_1_head_title_right_and_lens_chip` | full |
+| LLR-5628.3/4 | a lens with no staged project (`infra`) leaves the stage mode | `test_TC_6411_LLR_5729_1_lens_ids_and_lens_hooks` | partial (`stage_sel` None is asserted; the shipped frame's bytes are not) |
+| HLR-5624.5/1 | `a` on a stage, task and roadblock row of `# acme`; `b` on stage/roadblock rows; `stage_move.foreign` | `test_HLR_5624_5_LLR_5624_5_lens_refusals_on_every_stage_gantt_row` | full |
+| HLR-5624.5/2 | `stage_move.foreign` (`<`/`>` on another board's row) | `test_TC_6420_LLR_5729_5_stage_moves_and_refusals` | full |
+| LLR-5624.5/1 | `a` on a stage, task and roadblock row of `# acme`; `b` on stage/roadblock rows; `stage_move.foreign` | `test_HLR_5624_5_LLR_5624_5_lens_refusals_on_every_stage_gantt_row` | full |
+| LLR-5624.5/2 | `stage_move.foreign` (`<`/`>` on another board's row) | `test_TC_6420_LLR_5729_5_stage_moves_and_refusals` | full |
+| LLR-5016.3/1 | `legend_raw` vs `views.legend_entries("gantt")` with and without stages | `test_LLR_5016_3_the_help_legend_stays_the_shipped_gantt_legend` | full |
+| LLR-5016.3/2 | `legend.196`, `legend_raw`, `legend.118`, `legend.80` (the pinned legend) | `test_TC_6408_LLR_5728_2_section_order_gaps_and_pinned_legend` | full |

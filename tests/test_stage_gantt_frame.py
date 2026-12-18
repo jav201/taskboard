@@ -675,3 +675,88 @@ async def test_AT_5728_HLR_5728_folds_and_frame_at_four_sizes(tmp_path):
             assert li is not None and not any(x.strip() for x in lines(txt)[li + 1:])
     assert content_rows(txt, ex("folds", "all", "80x24", "content_w")) == \
         ex("folds", "all", "80x24", "frame_rows")
+
+
+# =========================================================================== #
+# Amended canon (§8 of incG3/01-requirements.md): the clauses no TC above checks
+# (added at the E4 mutant pass; amendments that only extend: no RED-on-base run)
+# =========================================================================== #
+async def test_HLR_107_LLR_102_4_a_selected_task_leaves_the_ruler_unechoed(tmp_path):
+    """HLR-107 / LLR-102.4 as amended by incG3: in the stage gantt a selected task puts no
+    `⟦━⟧` bracket echo on the day row and no selected-project label on the month row —
+    both ruler lines stay `ruler_project_196`, as with nothing selected — and the
+    selection reads as the reverse-video title on the task's own row. Why: the owner's
+    cue is the row he is on; a second echo on the ruler would point at a task row the
+    stage gantt already marks."""
+    from stage_gantt_fixture import walk_to
+    app = make_app(build(tmp_path / "p"))
+    async with app.run_test(size=SIZES["196x62"], notifications=True) as pilot:
+        await open_scope(pilot, "project")
+        tid = ex("stage_move", "back_from_s3", "task")
+        assert await walk_to(pilot, ("task", tid))
+        assert app.selected_task_id == tid
+        txt = frame(app)
+        assert stripped(txt)[1:3] == [r.rstrip() for r in ex("ruler_project_196")]
+        assert "⟦" not in lines(txt)[2] and "⟧" not in lines(txt)[2]
+        row = next(i for i, k in rows_map(app) if k == ("task", tid))
+        title = app.board.task_by_id(tid).title
+        assert style_at(txt, row, lines(txt)[row].index(title)).reverse
+
+
+async def test_HLR_209_LLR_209_1_weekend_ground_is_saturday_and_sunday_only(tmp_path):
+    """HLR-209 / LLR-209.1 as amended by incG3: at k <= 1 the stage gantt's field shades
+    every Saturday and Sunday cell (`ax.weekends()`) and no weekday — a weekday the board's
+    calendar names a holiday (a country holiday, a board-added day) keeps the plain ground,
+    though the shipped calendar counts it a non-working day. Why: the stage rows hold no
+    per-task country, so shading a calendar would claim a rule the stage gantt does not
+    apply; only the board-free weekend is drawn."""
+    import importlib
+    import json
+    from datetime import date, timedelta
+    models = importlib.import_module("taskboard.models")
+    size = "118x30"
+    w = ex("folds", "project", size, "content_w")
+    ax = ex("axes", "project", str(w))
+    assert ax["k"] == 1                       # one day per cell: the cell of day d is d - start
+    start = date.fromisoformat(ax["start"])
+    built = build(tmp_path / "cal")
+    path = built["paths"]["dev"]
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    monday = TODAY + timedelta(days=7 - TODAY.weekday())
+    raw["settings"]["calendar"] = {"weekend": [5, 6], "countries": ["MX"],
+                                   "add": [monday.isoformat()]}
+    path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), encoding="utf-8")
+    cal = models.board_calendar(models.Board.load(path))
+    days = [start + timedelta(days=x) for x in range(ax["w"])]
+    weekend = [d for d in days if d.weekday() >= 5]
+    holiday = [d for d in days if d.weekday() < 5 and not cal.is_workday(d)]
+    assert monday in holiday and len(holiday) >= 2, holiday   # board-added + MX's own
+    app = make_app(built)
+    async with app.run_test(size=SIZES[size], notifications=True) as pilot:
+        await open_scope(pilot, "project")
+        txt = frame(app)
+        i = _row_index(lines(txt), "○ " + ex("stage_info", "p-portal", "s4", "name"))
+        ground = {bg(style_at(txt, i, field_col(w, (d - start).days))) for d in weekend}
+        assert len(ground) == 1 and None not in ground, ground
+        for d in holiday:
+            assert bg(style_at(txt, i, field_col(w, (d - start).days))) not in ground, d
+
+
+def test_LLR_5016_3_the_help_legend_stays_the_shipped_gantt_legend(tmp_path):
+    """LLR-5016.3 as amended by incG3: the `?` help's gantt legend is the shipped gantt's
+    — the same entries for the fixture board with and without its stages and entries — and
+    names none of the stage gantt's LOG vocabulary, which only the pinned one-line legend
+    carries (`legend_raw`). Why: the help explains the shipped marks; reading it as the
+    stage legend would explain marks the frame never draws."""
+    import importlib
+    views = importlib.import_module("taskboard.views")
+    models = importlib.import_module("taskboard.models")
+    staged = models.Board.load(build(tmp_path / "s")["paths"]["dev"])
+    plain = models.Board.load(build(tmp_path / "n", no_stage_projects())["paths"]["dev"])
+    for size in ("196x62", "118x30"):
+        wd, ht = SIZES[size]
+        got = views.legend_entries("gantt", staged, TODAY, wd, ht)
+        assert got and got == views.legend_entries("gantt", plain, TODAY, wd, ht), size
+        meanings = " ".join(m for _s, m in got)
+        for word in ("roadblock", "follow-up", "LOG"):
+            assert word in ex("legend_raw") and word not in meanings, (size, word)
