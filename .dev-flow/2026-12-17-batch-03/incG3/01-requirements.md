@@ -1245,7 +1245,7 @@ and LLR-5721.4 pins the shipped frame's bytes on a scope with no staged project.
 amended LLR-5729.4, R-E5-5), 9 AT (AT-5721..5729), 52 TC (one per LLR —
 TC-6381..TC-6414, TC-6418 (LLR-5728.3), TC-6419 (LLR-5729.9), TC-6420 and TC-6480..TC-6491 —
 plus TC-6415 (LLR-5721.4), TC-6416 (LLR-5722.3) and TC-6417 (LLR-5724.4)); 3 source files, 29
-slice units (26 in source). Total requirements (HLR + LLR) = 59 (R-E3-5 added LLR-5721.7): E3 took it from 44 — 10 LLRs
+slice units (26 in source). Total requirements (HLR + LLR) = 60 (R-E3-5 added LLR-5721.7; R-E5-6 added LLR-5729.10): E3 took it from 44 — 10 LLRs
 split out of multi-clause LLRs (E3-G3-13; LLR-5729.8 out of LLR-5729.5 for E3-G3-3) and 4 added
 (LLR-5726.5, LLR-5727.10: E3-G3-12; LLR-5729.6: E3-G3-6; LLR-5729.7: E3-G3-5) — above the 25–45
 guide and below the 80 cap; flagged for the conductor.
