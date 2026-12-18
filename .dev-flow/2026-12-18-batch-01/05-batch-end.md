@@ -241,12 +241,17 @@ trace_check: 10 US, 270 active requirements (1 withdrawn), checks run: US, CASE,
 - **The public repo:** the `.dev-flow` records carry `/home/javierg/…` paths, like the earlier
   batches.
 
-## Records not in this branch
+## Records in this branch
 
-- `evidence/captures/` and `evidence/alignment-check.md` are written in another worktree.
-- These batch-end files (the R-E2X-7 edits to the four `graph-P*.cw.md`, the four `04-validation.md`, `evidence/batch-end-e2-extraction.md`,
-  `evidence/batch-end-e2-diff-report.md`, `evidence/batch-end-canon-report.md`, `evidence/batch-end-trace-check.txt`, this record and the
-  `REQUIREMENTS.md` fold) are not committed.
+- **Batch-end records** were committed in 871af6a:
+  - the R-E2X-7 graph edits;
+  - the four `04-validation.md`;
+  - the E2 extraction;
+  - the canon fold;
+  - the trace.
+- **Captures and the kitty alignment check** were committed in c7254b1.
+- **The review page** `review.html` (built by `evidence/build_review.py`) is committed with this
+  record.
 
 ## Backlog
 
