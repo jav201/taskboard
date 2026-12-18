@@ -1619,12 +1619,15 @@ class TaskModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKe
 # keys live on the label, never on a button or the key line (R-E1-4 Q6).
 STAGE_LABEL = "Stages  · alt+n add · alt+x delete (n / x in the list)"
 UNNAMED_STAGE_ROW = "(unnamed stage)"
+STAGE_NAME_PLACEHOLDER = "stage name"
+STAGE_EMPTY_HINT = "alt+n adds a stage"     # the name field's hint while no stage exists
 STAGE_NO_NAME = "A stage needs a name."
 STAGE_NAME_TOO_LONG = f"A stage name takes at most {STAGE_NAME_MAX} characters."
 STAGE_END_BEFORE_START = "A stage cannot end before it starts."
 STAGES_TOO_MANY = f"Too many stages — a project takes at most {STAGES_MAX}."
 # the stage inputs and the draft key each one writes
 _STAGE_INPUTS = {"f-stage-name": "name", "f-stage-start": "start", "f-stage-end": "end"}
+_STAGE_FIELD_IDS = (*_STAGE_INPUTS, "f-stage-state")
 
 
 class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, ButtonKeysMixin,
@@ -1737,7 +1740,8 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
                      else {"name": "", "start": "", "end": "", "state": DEFAULT_STAGE_STATE})
             yield Label(Text(STAGE_LABEL), id="f-stages-label")
             yield OptionList(id="f-stages")
-            yield Input(value=first["name"], placeholder="stage name", id="f-stage-name")
+            yield Input(value=first["name"], placeholder=STAGE_NAME_PLACEHOLDER,
+                        id="f-stage-name")
             with Horizontal(id="f-stage-row"):
                 yield Input(value=first["start"], placeholder="start", id="f-stage-start")
                 yield Input(value=first["end"], placeholder="end", id="f-stage-end")
@@ -1793,13 +1797,24 @@ class ProjectModal(ClipboardPasteMixin, EmojiPickerMixin, DatePickerMixin, Butto
         fields (empty and `planned` with no stage); their change messages are
         prevented, so filling them never writes a draft or the board."""
         d = self._stages[self._stage_index] if self._stage_index is not None else None
+        if d is None and getattr(self.focused, "id", None) in _STAGE_FIELD_IDS:
+            # the last stage went from inside a field: the list takes the focus
+            # (its `n` adds a stage), never the next field, whose text a key
+            # would then replace (LLR-5708.5)
+            self.set_focus(self.query_one("#f-stages", OptionList))
         with self.prevent(Input.Changed, Select.Changed):
             for field_id, key in _STAGE_INPUTS.items():
                 inp = self.query_one(f"#{field_id}", Input)
                 inp.value = d[key] if d else ""
                 inp.cursor_position = len(inp.value)
-            self.query_one("#f-stage-state", Select).value = (
-                d["state"] if d else DEFAULT_STAGE_STATE)
+                # no draft -> no field takes a key (LLR-5708.5, R-E5-2): text typed
+                # there would have no stage to hold it and vanish on save
+                inp.disabled = d is None
+            state = self.query_one("#f-stage-state", Select)
+            state.value = d["state"] if d else DEFAULT_STAGE_STATE
+            state.disabled = d is None
+            self.query_one("#f-stage-name", Input).placeholder = (
+                STAGE_NAME_PLACEHOLDER if d else STAGE_EMPTY_HINT)
 
     def on_option_list_option_highlighted(self, event: OptionList.OptionHighlighted) -> None:
         """The operator moved the list's highlight: the fields follow (LLR-5704.3)."""

@@ -295,9 +295,10 @@ def _assert_row(board, line, fields) -> None:
 
 
 def test_tc_6354_the_kind_word(tmp_path):
-    """TC-6354 (LLR-5714.1): `b:`, `bloqueo:`, `nota:`, `tarea:`, `resuelto:`,
-    `resolve:`, `B:` read their kinds, `x: no es tipo` is a note keeping `X: no es tipo`,
-    no kind word is a note — 9/9. NC: exact `b:`/`n:`/`t:`/`r:` spelling only."""
+    """TC-6354 (LLR-5714.1, amended by R-E5-4): `b:`, `bloqueo:`, `nota:`, `tarea:`,
+    `resuelto:`, `B:` read their kinds, `resolve:` (no longer a kind word) and
+    `x: no es tipo` are notes keeping the word (`Resolve: …`, `X: no es tipo`), no kind
+    word is a note — 9/9. NC: exact `b:`/`n:`/`t:`/`r:` spelling only."""
     board = load(main_board(tmp_path / "board.json"))
     lines = ["b: api caída @maria next fri +jlo", "bloqueo: api caída @maria",
              "nota: acme pide facturación", "tarea: revisar contrato",
@@ -306,6 +307,30 @@ def test_tc_6354_the_kind_word(tmp_path):
     for line in lines:
         assert line in EX["parse"], line
         _assert_row(board, line, ("kind", "text"))
+
+
+def test_tc_6354_only_the_exact_kind_words_are_kinds(tmp_path):
+    """TC-6354 (LLR-5714.1 as amended by R-E5-4): the full English words `roadblock:`,
+    `note:`, `task:`, `resolved:` read their kinds; `Re:`, `No:`, `Ta:`, `block:`,
+    `bloq:` and `res:` are notes keeping the word in their text; on the open roadblock
+    `e4`, `Re: llamada con el proveedor` echoes `echo.re_on_roadblock` (a follow-up,
+    never a resolution) and on `s3` `No: hay acuerdo` echoes `echo.no_on_stage` (the
+    «No» kept) — 12/12. Why: a prefix match read the e-mail idiom `Re:` as `r:` and
+    resolved the selected roadblock by accident, which loses its tracking, the job of
+    this batch (E5-G2-2). NC: accept any folded prefix of a kind word → `Re:` reads
+    `resolved`: RED."""
+    board = load(main_board(tmp_path / "board.json"))
+    lines = ["roadblock: api caída @maria", "note: acme pide facturación",
+             "task: revisar contrato", "resolved: servidor de QA reinstalado",
+             "Re: llamada con el proveedor", "No: hay acuerdo", "Ta: pendiente",
+             "block: api caída", "bloq: api caída", "res: servidor de QA reinstalado"]
+    for line in lines:
+        assert line in EX["parse"], line
+        _assert_row(board, line, ("kind", "text"))
+    for key in ("re_on_roadblock", "no_on_stage"):
+        line, selection = ECHO_IN[key]
+        got = echo(board, selection, line)
+        assert got.ok and got.text == ex("echo", key), (key, got.text)
 
 
 def test_tc_6355_owner_stakeholders_next_due_and_text(tmp_path):
@@ -682,6 +707,23 @@ def test_tc_6378_a_full_log_refuses_the_line(tmp_path):
                        [project_rec({**FX["_full"], "entries": FX["exact"][:-1]})])
     got = echo(load(room), selection, line)
     assert got.ok, got.text
+
+
+def test_tc_6378_an_over_cap_log_refuses_the_line_too(tmp_path):
+    """TC-6378 (LLR-5717.7 as amended by R-E5-3, layer-0 half): a stored list OVER
+    `entries_max` (the examples' `many`, 1,001 items) refuses `n: algo` on `s3` with
+    `commit_hostile.over_max_echo`, the same cap message as a full one, and no plan. Why: the
+    commit used to replace an over-cap log with the new entry, destroying every stored
+    entry with no notice (E5-G2-1). NC: count only `== entries_max` as full → the line
+    is accepted: RED."""
+    assert len(FX["many"]) > EX["constants"]["entries_max"]
+    path = write_board(tmp_path / "board.json",
+                       [project_rec({**FX["_full"], "entries": FX["many"]})])
+    board = load(path)
+    line, selection = NAMED["_full_echo"]
+    got = echo(board, selection, line)
+    assert {"text": got.text, "ok": got.ok} == ex("commit_hostile", "over_max_echo")
+    assert got.text == MSG["entries_full"] and got.plan is None
 
 
 def test_hlr_5714_echo_is_pure(tmp_path):

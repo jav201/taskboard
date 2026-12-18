@@ -4051,6 +4051,10 @@ STAGE_LEGEND = ("┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcom
                 "+ task   E entry")
 STAGE_THREAD_MIN_ROWS = 45     # THREAD and the read-back need a frame this tall (LLR-5726.4)
 STAGE_PAST_CAP_DAYS = 32       # a multi-project window looks back at most this far (LLR-5721.2)
+# the stage axis's days are clamped to Python's date range less this much room for
+# the one-day margins and a week window's Monday shift (LLR-5729.4, R-E5-5): a
+# stored `0001-01-01` or `9999-12-31` never raises `OverflowError`
+STAGE_AXIS_ROOM = timedelta(days=8)
 THREAD_FOLLOW_MAX = 8          # the THREAD's latest follow-ups kept (LLR-5726.5)
 RETRO_ROWS_MAX = 20            # the RETRO roadblock rows kept (LLR-5727.10)
 READ_BACK_MAX = 60             # THE LOG, READ BACK lines kept (LLR-5727.10)
@@ -4326,6 +4330,8 @@ def _stage_axis(projs, field_w: int, today: date) -> tuple[GanttAxis, dict]:
                 days.append(d)
         if sp.goal is not None and (d := parse_iso(sp.goal.due_date)) is not None:
             days.append(d)
+    floor, ceiling = date.min + STAGE_AXIS_ROOM, date.max - STAGE_AXIS_ROOM
+    days = [min(max(d, floor), ceiling) for d in days]
     lo = min(days) - timedelta(days=1)
     hi = max(days) + timedelta(days=1)
     if len(projs) > 1:

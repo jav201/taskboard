@@ -63,11 +63,13 @@ DEFAULT_FOLLOW_WD = 2
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 ENTRY_KINDS = ("roadblock", "note", "task", "followup", "resolved")
 
+# R-E5-4: the kind words are EXACT (folded): the single letter, the full Spanish
+# word, the full English word; any other colon-ended word stays text
 KIND_WORDS = (
-    ("roadblock", ("block", "bloqueo")),
-    ("note", ("note", "nota")),
-    ("task", ("task", "tarea")),
-    ("resolved", ("resolved", "resuelto", "resolve")),
+    ("roadblock", ("b", "bloqueo", "roadblock")),
+    ("note", ("n", "nota", "note")),
+    ("task", ("t", "tarea", "task")),
+    ("resolved", ("r", "resuelto", "resolved")),
 )
 
 MESSAGES = {
@@ -424,7 +426,7 @@ def kind_of(head: str):
     if not h:
         return None
     for kind, words in KIND_WORDS:
-        if any(w.startswith(h) for w in words):
+        if h in words:
             return kind
     return None
 
@@ -548,20 +550,21 @@ def default_follow(today: date, holiday: date | None = None) -> date:
 
 
 def log_full(project) -> bool:
-    """E3-G2-5: a stored list already holding `entries_max` items takes no more
-    (one more would make the whole value unreadable to the one reader)."""
+    """E3-G2-5, R-E5-3: a stored list at or over `entries_max` items takes no more
+    (one more would make the whole value unreadable to the one reader, and an
+    over-cap list is never replaced)."""
     raw = project.get("entries")
-    return isinstance(raw, list) and len(raw) == ENTRIES_MAX
+    return isinstance(raw, list) and len(raw) >= ENTRIES_MAX
 
 
 def commit_entries(stored, new_entry):
-    """E3-G2-5: the stored `entries` value after one commit. A non-list or an
-    over-cap list (already unreadable as a whole) is replaced by a list holding
-    only the new entry; any other list gains the entry at its end, its unreadable
-    items kept (the reader skips them)."""
-    if not isinstance(stored, list) or len(stored) > ENTRIES_MAX:
+    """E3-G2-5, R-E5-3: the stored `entries` value after one commit. A non-list is
+    replaced by a list holding only the new entry (`u` puts the old value back); a
+    list gains the entry at its end, its unreadable items kept (the reader skips
+    them). A list at or over the cap never gets here: the echo refuses it."""
+    if not isinstance(stored, list):
         return [new_entry]
-    assert len(stored) < ENTRIES_MAX, "the echo refuses a full log before commit"
+    assert len(stored) < ENTRIES_MAX, "the echo refuses a full or over-cap log"
     return list(stored) + [new_entry]
 
 
@@ -787,9 +790,8 @@ o["commit_hostile"] = {
     "non_dict_items": [e["id"] for e in project_entries(
         {"entries": commit_entries([7, "x", _valid], _new)})],
     "non_dict_items_stored_len": len(commit_entries([7, "x", _valid], _new)),
-    "over_max": [e["id"] for e in project_entries(
-        {"entries": commit_entries(many, _new)})],
     "at_max_echo": None,       # filled below, through the echo
+    "over_max_echo": None,     # R-E5-3: filled below, through the echo
 }
 
 # --- open roadblocks / silent days / stage_blocked -------------------------
@@ -904,6 +906,17 @@ parse_lines = [
     "B: mayúscula",
     "n: ácido",
     "n: texto next",
+    # R-E5-4: the full English words, and ordinary colon-ended words that stay text
+    "roadblock: api caída @maria",
+    "note: acme pide facturación",
+    "task: revisar contrato",
+    "resolved: servidor de QA reinstalado",
+    "Re: llamada con el proveedor",
+    "No: hay acuerdo",
+    "Ta: pendiente",
+    "block: api caída",
+    "bloq: api caída",
+    "res: servidor de QA reinstalado",
 ]
 o["parse"] = {}
 for line in parse_lines:
@@ -984,11 +997,22 @@ o["echo"]["resolve_no_roadblock_none_single"] = echo_entry("r: listo", None, TOD
 o["echo"]["empty_single_cue"] = echo_entry("", None, TODAY)["text"]
 PROJECTS = _PROJECTS_SAVE
 
+# R-E5-4: `Re:` on a selected open roadblock is a follow-up, never a resolution
+o["echo"]["re_on_roadblock"] = echo_entry("Re: llamada con el proveedor",
+                                          ("entry", "p-portal", "e4"), TODAY)["text"]
+o["echo"]["no_on_stage"] = echo_entry("No: hay acuerdo", ("stage", "p-portal", "s3"),
+                                      TODAY)["text"]
+
 # E3-G2-5: a stored list already at `entries_max` refuses the commit
 _full = {"id": "p-portal", "name": "Portal Acme", "stages": STAGES, "entries": exact}
 PROJECTS = [_full]
 _full_echo = echo_entry("n: algo", ("stage", "p-portal", "s3"), TODAY)
 o["commit_hostile"]["at_max_echo"] = {"text": _full_echo["text"], "ok": _full_echo["ok"]}
+# R-E5-3: a stored list OVER the cap (1,001 items) refuses the commit the same way;
+# nothing is replaced, so its entries stay on disk
+PROJECTS = [{**_full, "entries": many}]
+_over_echo = echo_entry("n: algo", ("stage", "p-portal", "s3"), TODAY)
+o["commit_hostile"]["over_max_echo"] = {"text": _over_echo["text"], "ok": _over_echo["ok"]}
 PROJECTS = _PROJECTS_SAVE
 
 # E3-G2-8: stage s3 deleted in incG1's editor; e4/e6 stay open on the ghost id

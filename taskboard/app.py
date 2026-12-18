@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import os
+import stat
 import time
 import webbrowser
 from datetime import date, datetime
@@ -1012,8 +1014,17 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
     `Board.load` (which seeds a missing file) or `peek_board` (which writes a
     `.corrupt` sidecar). `FileNotFoundError` is `file missing`; any other
     `OSError`, a decode, type or recursion error, or a value that is not an
-    object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5)."""
+    object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5). A path that is not a
+    regular file (a FIFO, a folder, a device) is `file unreadable` and never
+    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7)."""
     p = Path(path)
+    try:
+        if not stat.S_ISREG(p.stat().st_mode):
+            return None, "file unreadable"
+    except FileNotFoundError:
+        return None, "file missing"
+    except OSError:
+        return None, "file unreadable"
     try:
         raw = clean_strings(json.loads(p.read_text(encoding="utf-8")))
     except FileNotFoundError:
@@ -4921,6 +4932,10 @@ class TaskboardApp(App):
         self.focused_project_id = None
         self.search_query = None
         self.selected_task_id = task.id
+        # the stage gantt's one selection is `stage_sel`: the task's row, set
+        # before the paint mirrors it (LLR-5729.10, R-E5-6); a row it does not
+        # draw is healed by the paint, and then said below
+        self.stage_sel = ("task", task.id)
         self.refresh_view()
         if self.selected_task_id != task.id:
             # this view does not draw it (finished work folded away, a view of
@@ -5438,10 +5453,15 @@ class TaskboardApp(App):
                 task = board.task_by_id(tid) if tid else None
                 before_tasks = list(board.tasks)
                 rest = stored[:idx] + stored[idx + 1:]
-                if rest:
+                # the stored value as it was before the commit, exactly (R-E5-3):
+                # a replaced non-list comes back, a stored `[]` stays `[]`, and a
+                # key the commit created goes — commit + undo keep the bytes
+                if not rest and "prior" in info:
+                    project.extra["entries"] = copy.deepcopy(info["prior"])
+                elif rest or info.get("had", False):
                     project.extra["entries"] = rest
                 else:
-                    del project.extra["entries"]       # commit + undo keep the bytes
+                    del project.extra["entries"]
                 try:
                     if task is not None:
                         board.delete_task(tid)          # its own save, the one save
@@ -5612,6 +5632,7 @@ class TaskboardApp(App):
                 fail_save(exc, entry, rollback)
                 return
             self.selected_task_id = task.id
+            self.stage_sel = ("task", task.id)     # the stage gantt's row too (R-E5-6)
             done()
             self.say_outcome(f"Undone — {task.title} is back as it was.", undo=False)
             return
@@ -6566,10 +6587,17 @@ class TaskboardApp(App):
                   "text": plan.text, "owner": plan.owner, "next": plan.next,
                   "stakeholders": list(plan.stakeholders), "parent": plan.parent,
                   "task_id": plan.task_id}
-        if not isinstance(before_value, list) or len(before_value) > entries.ENTRIES_MAX:
-            project.extra["entries"] = [record]        # unreadable as a whole: replaced
-        else:
+        # a list is only ever appended to (R-E5-3): one at or over the cap was
+        # refused by the echo above; a value that is not a list is replaced, and
+        # the undo record keeps it so `u` puts it back exactly (LLR-5719.3)
+        undo_info = {"project_id": project.id, "entry_id": eid, "task_id": plan.task_id,
+                     "had": had_key}
+        if isinstance(before_value, list):
             project.extra["entries"] = before_value + [record]
+        else:
+            project.extra["entries"] = [record]
+            if had_key:
+                undo_info["prior"] = copy.deepcopy(before_value)
         try:
             if task is not None:
                 board.add_task(task)                   # its own save, the one save
@@ -6586,8 +6614,7 @@ class TaskboardApp(App):
                         severity="warning", markup=False)
             refocus()
             return
-        self._undo_stack.append({"entry": {"project_id": project.id, "entry_id": eid,
-                                           "task_id": plan.task_id}})
+        self._undo_stack.append({"entry": undo_info})
         self._close_when_strip()
         self.refresh_view()
         self._outcome(outcome, undo=True)

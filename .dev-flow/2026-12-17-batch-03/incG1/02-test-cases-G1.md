@@ -35,7 +35,7 @@ also uses, standing beside the pilot test that is full.
 | HLR-5706/1 | `form.saved_payload`, `form.orphan`, `form.clear_all` | S::test_at_5706_saving_new_and_edit_orphans_and_cancel | full |
 | HLR-5707/1 | `messages.save_failed` | S::test_at_5707_a_failed_save_rolls_back | full |
 | HLR-5708/1 | `project_key_line`, `stage_label`, `grid_heights`, `project_box_width` | E::test_at_5708_keys_windows_first_and_the_modal_geometry[118×30, 80×24] | full |
-| HLR-5709/1 | `project_box_width`, `grid_heights` | S::test_at_5709_no_other_surface_changed | full |
+| HLR-5709/1 | `project_box_width`, `grid_heights` (R-E5-1: gantt by incG3's rule) | S::test_at_5709_no_other_surface_changed | full |
 | HLR-5710/1 | `email.*`, `email.record` | P::test_at_5710_the_people_directory_email | full |
 | LLR-5701.1/1 | `stored_shape.with_stages`, `stage_record_keys` | M::test_tc_6301_stages_are_written_only_when_non_empty | full |
 | LLR-5701.1/2 | `stored_shape.without_stages` | M::test_tc_6301_stages_are_written_only_when_non_empty | full |
@@ -122,7 +122,7 @@ also uses, standing beside the pilot test that is full.
 | LLR-5703.2/5 | `task_stage.hostile[8]` (`s01`) | M::test_tc_6317_a_stored_task_stage_is_cleaned_as_a_stage_id | full |
 | LLR-5703.3/1 | `task_stage.unknown` | M::test_tc_6318_an_unknown_stage_id_reads_none_and_the_file_keeps_it | full |
 | LLR-5703.3/2 | `task_stage.unknown.stored_id` (board bytes kept) | M::test_tc_6318_an_unknown_stage_id_reads_none_and_the_file_keeps_it | full |
-| LLR-5704.1/1 | `stage_label`, `stage_label_width`, `modal_content_width`, `form.prefill.placeholders`, `state_options` (`p`) | E::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form | full |
+| LLR-5704.1/1 | `stage_label`, `stage_label_width`, `modal_content_width`, `form.prefill.placeholders` (name: the R-E5-2 hint, the list being empty), `state_options` (`p`) | E::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form | full |
 | LLR-5704.1/2 | same (`P` → `e`) | E::test_tc_6319_the_stage_editor_shows_in_the_new_and_the_edit_form | full |
 | LLR-5704.2/1 | `form.prefill.rows`, `highlighted`, `fields` | E::test_tc_6320_the_list_and_the_fields_are_prefilled | full |
 | LLR-5704.2/2 | `form.prefill.empty_project` | E::test_tc_6320_the_list_and_the_fields_are_prefilled | full |
@@ -210,8 +210,14 @@ also uses, standing beside the pilot test that is full.
 | LLR-5708.4/1 | (`fri` in `#f-start`: shipped `date_echo` painted, mixin handler once) | E::test_tc_6512_the_date_echo_runs_once_and_stage_typing_leaves_it | full |
 | LLR-5708.4/2 | `project_key_line` (typing in `#f-stage-name`, no echo run) | E::test_tc_6512_the_date_echo_runs_once_and_stage_typing_leaves_it | full |
 | LLR-5708.4/3 | incD5 `examples.json` (TC-5861, TC-5877 stay green; rerun, unchanged) | tests/test_date_echo.py::test_TC_5861_the_echo_is_the_key_line, ::test_TC_5877_the_refusal_is_the_shipped_one | full |
+| LLR-5708.5/1 | (R-E5-2 hint; `p`: four fields disabled, hint placeholder) | E::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint | full |
+| LLR-5708.5/2 | (`p`: focus call and `tab` never rest on a disabled field; `#f-stages` → `save`) | E::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint | full |
+| LLR-5708.5/3 | (`p`: `Obra` typed in `#f-name` lands there) | E::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint | full |
+| LLR-5708.5/4 | `form.prefill.placeholders` (`alt+n` enables, `stage name`, `Diseño` saved) | E::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint | full |
+| LLR-5708.5/5 | (edit: `alt+x` ×3 from `#f-stage-name` → disabled, hint, focus `#f-stages`, `abc` inert) | E::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint | full |
+| LLR-5708.5/6 | `form.prefill.placeholders` (`alt+n` after the empty edit enables the four) | E::test_tc_6514_an_empty_stage_list_disables_the_fields_and_shows_the_hint | full |
 | LLR-5709.1/1 | (kanban frame) | S::test_tc_6338_every_view_renders_the_same_with_and_without_stages | full |
-| LLR-5709.1/2 | (gantt frame) | S::test_tc_6338_every_view_renders_the_same_with_and_without_stages | full |
+| LLR-5709.1/2 | (gantt frame, R-E5-1: staged = `stage_gantt`, bare = shipped `render_gantt` byte for byte) | S::test_tc_6338_every_view_renders_the_same_with_and_without_stages | full |
 | LLR-5709.1/3 | (agenda frame) | S::test_tc_6338_every_view_renders_the_same_with_and_without_stages | full |
 | LLR-5709.1/4 | (presentation frame) | S::test_tc_6338_every_view_renders_the_same_with_and_without_stages | full |
 | LLR-5709.2/1 | `project_box_width` | S::test_tc_6339_the_box_the_grid_and_only_the_open_board_written | full |

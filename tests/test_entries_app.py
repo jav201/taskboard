@@ -941,12 +941,13 @@ async def test_tc_6368_task_without_a_date_word(frozen, tmp_path):
             assert st.echo.text == ex("echo", key), key
 
 
-@pytest.mark.parametrize("key", ["not_a_list", "over_max", "non_dict_items"])
+@pytest.mark.parametrize("key", ["not_a_list", "non_dict_items"])
 async def test_tc_6377_committing_onto_a_hostile_stored_value(frozen, tmp_path, key):
-    """TC-6377 (LLR-5717.6): committing onto stored `7` reads `commit_hostile.not_a_list`;
-    onto 1,001 items `commit_hostile.over_max`; onto `[7, "x", e1]` the list keeps its
-    items (`non_dict_items_stored_len`) and reads `commit_hostile.non_dict_items`; none
-    raises — 3/3. NC: appending to the stored value as it is."""
+    """TC-6377 (LLR-5717.6 as amended by R-E5-3): committing onto stored `7` reads
+    `commit_hostile.not_a_list`; onto `[7, "x", e1]` the list keeps its items
+    (`non_dict_items_stored_len`) and reads `commit_hostile.non_dict_items`; none raises
+    — 2/2. (The 1,001-item case is no longer replaced: it is refused, TC-6378's
+    over-cap tests.) NC: appending to the stored value as it is."""
     stored = COMMIT_IN[key]
     path = main_board(tmp_path / "board.json", portal_entries=stored)
     app = make_app(path)
@@ -986,6 +987,59 @@ async def test_tc_6378_a_full_log_refuses_and_writes_nothing(frozen, tmp_path):
         assert stored_entries(app) == mem
         assert app._undo_stack == undo
         _strip_open_and_focused(app)
+
+
+async def test_tc_6378_an_over_cap_log_refuses_and_keeps_every_item(frozen, tmp_path):
+    """TC-6378 (LLR-5717.7 as amended by R-E5-3, pilot half): a stored list OVER the cap
+    (`many`, 1,001 items — a hand edit, a merge or a later version) and `n: algo` on `s3`
+    → `commit_hostile.over_max_echo`; Enter leaves the board bytes, the 1,001 stored items
+    and the undo stack unchanged and the strip open. Why: one `E` + Enter replaced the
+    whole stored log with the new entry and `u` deleted the key, so the 1,001 entries
+    were gone from disk (E5-G2-1). NC: replace the over-cap list → the file holds one
+    entry: RED."""
+    many = FX["many"]
+    path = canonical(write_board(tmp_path / "board.json",
+                                 [project_rec({**FX["_full"], "entries": many})]))
+    app = make_app(path)
+    async with app.run_test(size=WIDE, notifications=True) as pilot:
+        await boot(pilot)
+        line, selection = NAMED["_full_echo"]
+        select(app, stage_sel=selection)
+        st, _inp, _e, _h = await open_entry(pilot)
+        await put_line(pilot, line)
+        assert {"text": st.echo.text, "ok": st.echo.ok} == ex("commit_hostile", "over_max_echo")
+        before, undo = path.read_bytes(), list(app._undo_stack)
+        await pilot.press("enter")
+        await settle(pilot)
+        assert path.read_bytes() == before
+        assert stored_entries(app) == many
+        assert app._undo_stack == undo
+        _strip_open_and_focused(app)
+
+
+@pytest.mark.parametrize("key", ["empty_list", "not_a_list"])
+async def test_tc_6374_undo_restores_the_exact_stored_value(frozen, tmp_path, key):
+    """TC-6374 (LLR-5719.3 as amended by R-E5-3): `u` after a commit restores the
+    project's stored `entries` value exactly as it was — a stored `[]` stays `[]`, and a
+    stored `7` the commit replaced comes back as `7` — and the board bytes equal those
+    before the commit. Why: an undo that changes what was stored is a silent edit of the
+    log (E5-G2-1). NC: delete the key when the list empties, or keep the replacement
+    after `u` → the stored value and the bytes differ: RED."""
+    value = {"empty_list": [], "not_a_list": COMMIT_IN["not_a_list"]}[key]
+    path = canonical(main_board(tmp_path / "board.json", portal_entries=value))
+    app = make_app(path)
+    async with app.run_test(size=WIDE, notifications=True) as pilot:
+        await boot(pilot)
+        app.board.save()
+        before = path.read_bytes()
+        assert _file_entries(path) == value
+        await _log(pilot, ECHO_IN["note"][0], S3)
+        assert _file_entries(path) != value
+        await pilot.press("u")
+        await settle(pilot)
+        assert stored_entries(app) == value
+        assert _file_entries(path) == value
+        assert path.read_bytes() == before
 
 
 # =========================================================================== #

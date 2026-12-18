@@ -131,11 +131,14 @@ unknown stage on the `t-ghost` task row, whose stage `s9` is an unknown stage id
 | LLR-5714.1/3 | `parse["nota: acme pide facturación"]` | L::test_tc_6354_the_kind_word | full |
 | LLR-5714.1/4 | `parse["tarea: revisar contrato"]` | L::test_tc_6354_the_kind_word | full |
 | LLR-5714.1/5 | `parse["resuelto: servidor de QA reinstalado"]` | L::test_tc_6354_the_kind_word | full |
-| LLR-5714.1/6 | `parse["resolve: servidor de QA reinstalado"]` | L::test_tc_6354_the_kind_word | full |
+| LLR-5714.1/6 | `parse["resolve: servidor de QA reinstalado"]` (R-E5-4: a note, the word kept) | L::test_tc_6354_the_kind_word | full |
 | LLR-5714.1/7 | `parse["B: mayúscula"]` | L::test_tc_6354_the_kind_word | full |
 | LLR-5714.1/8 | `parse["x: no es tipo"]` | L::test_tc_6354_the_kind_word | full |
 | LLR-5714.1/9 | `parse["el proveedor no entrega la API"]` | L::test_tc_6354_the_kind_word | full |
 | LLR-5714.1/10 | every `parse` row through the strip | A::test_at_5714_the_grammar_through_the_strip | full |
+| LLR-5714.1/11 | `parse["roadblock: …"]`, `["note: …"]`, `["task: …"]`, `["resolved: …"]` (R-E5-4) | L::test_tc_6354_only_the_exact_kind_words_are_kinds | full |
+| LLR-5714.1/12 | `parse["Re: …"]`, `["No: …"]`, `["Ta: …"]`, `["block: …"]`, `["bloq: …"]`, `["res: …"]` (R-E5-4) | L::test_tc_6354_only_the_exact_kind_words_are_kinds | full |
+| LLR-5714.1/13 | `echo.re_on_roadblock` (on `e4`), `echo.no_on_stage` (on `s3`) (R-E5-4) | L::test_tc_6354_only_the_exact_kind_words_are_kinds | full |
 | LLR-5714.2/1 | `parse["b: api caída @maria next fri +jlo"]` | L::test_tc_6355_owner_stakeholders_next_due_and_text | full |
 | LLR-5714.2/2 | `parse["t: probar pagos en sandbox fri +jlopez"]` | L::test_tc_6355_owner_stakeholders_next_due_and_text | full |
 | LLR-5714.2/3 | `parse["t: llamar jan 11"]` | L::test_tc_6355_owner_stakeholders_next_due_and_text | full |
@@ -219,11 +222,12 @@ unknown stage on the `t-ghost` task row, whose stage `s9` is an unknown stage id
 | LLR-5717.5/5 | `echo.task_with_due` | L::test_tc_6368_the_exact_echoes; A::test_tc_6367_a_task_line_creates_one_task_in_the_stage | full |
 | LLR-5717.5/6 | `echo.task_no_due` | L::test_tc_6368_the_exact_echoes; A::test_tc_6368_task_without_a_date_word | full |
 | LLR-5717.6/1 | `commit_hostile.not_a_list` | A::test_tc_6377_committing_onto_a_hostile_stored_value[not_a_list] | full |
-| LLR-5717.6/2 | `commit_hostile.over_max` | A::test_tc_6377_committing_onto_a_hostile_stored_value[over_max] | full |
-| LLR-5717.6/3 | `commit_hostile.non_dict_items`, `.non_dict_items_stored_len` | A::test_tc_6377_committing_onto_a_hostile_stored_value[non_dict_items] | full |
+| LLR-5717.6/2 | `commit_hostile.non_dict_items`, `.non_dict_items_stored_len` | A::test_tc_6377_committing_onto_a_hostile_stored_value[non_dict_items] | full |
 | LLR-5717.7/1 | `commit_hostile.at_max_echo`, `messages.entries_full` | L::test_tc_6378_a_full_log_refuses_the_line; A::test_tc_6378_a_full_log_refuses_and_writes_nothing | full |
 | LLR-5717.7/2 | bytes, entries, undo stack unchanged; strip open | A::test_tc_6378_a_full_log_refuses_and_writes_nothing | full |
 | LLR-5717.7/3 | one item fewer accepts the line | L::test_tc_6378_a_full_log_refuses_the_line | full |
+| LLR-5717.7/4 | `commit_hostile.over_max_echo` (1,001 items, R-E5-3; was LLR-5717.6/2's replacement) | L::test_tc_6378_an_over_cap_log_refuses_the_line_too; A::test_tc_6378_an_over_cap_log_refuses_and_keeps_every_item | full |
+| LLR-5717.7/5 | 1,001 items: bytes, the 1,001 stored items, undo stack unchanged; strip open | A::test_tc_6378_an_over_cap_log_refuses_and_keeps_every_item | full |
 | LLR-5717.8/1 | the landing through `E`: `stage_sel` on `e5`'s drawn twin, the `s2` stage row (`selection.stage_sel_stage_s2`, the same target stage as `selection.stage_sel_entry_e5`), wins over the focused `p-portal`; the `e5` premise itself is /2 (E4 ruling) | A::test_tc_6364_tc_6366_a_note_lands_on_the_selected_entrys_stage | full |
 | LLR-5717.8/2 | `selection.stage_sel_entry_e5` | A::test_tc_6380_the_selection_comes_from_stage_sel_then_task_then_project | partial (`_entry_selection` called directly) |
 | LLR-5717.8/3 | `selection.stage_sel_stage_s2` | A::test_tc_6380_... | partial (direct call) |
@@ -250,6 +254,8 @@ unknown stage on the `t-ghost` task row, whose stage `s9` is an unknown stage id
 | LLR-5719.3/6 | commit + undo on an entry-less project restore the bytes | A::test_tc_6374_commit_and_undo_restore_the_bytes | full |
 | LLR-5719.3/7 | a record whose entry was removed by hand: skipped, the next record undone | A::test_tc_6374_stale_records_are_skipped_without_a_write | full |
 | LLR-5719.3/8 | a record whose stored value became `7`: skipped, no write, no raise | A::test_tc_6374_stale_records_are_skipped_without_a_write | full |
+| LLR-5719.3/9 | stored `[]`: commit + `u` keep `[]` and the bytes (R-E5-3) | A::test_tc_6374_undo_restores_the_exact_stored_value[empty_list] | full |
+| LLR-5719.3/10 | stored `7`: commit replaces, `u` puts `7` back, bytes equal (R-E5-3) | A::test_tc_6374_undo_restores_the_exact_stored_value[not_a_list] | full |
 | LLR-5719.4/1 | note commit with `PermissionError`: memory, stack, file unchanged; strip open; one warning | A::test_tc_6375_a_failed_save_on_commit_rolls_back[note] | full |
 | LLR-5719.4/2 | `t:` commit with `PermissionError`: as /1, tasks unchanged | A::test_tc_6375_a_failed_save_on_commit_rolls_back[task] | full |
 | LLR-5719.4/3 | after the failed `t:`: exactly one birth line in the history | A::test_tc_6375_a_failed_save_on_commit_rolls_back[task] | full |

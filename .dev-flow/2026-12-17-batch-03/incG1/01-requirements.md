@@ -247,7 +247,7 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 - **Traceability:** US-5701 · commission "Windows first" · HLR-2407 · LLR-2407.1 · LLR-001.4.
 - **Statement:** The system shall deliver the stage editor's `alt+n` / `alt+x` on Windows
   Terminal and the plain `n` / `x` fallback in the stage list, keep a plain letter typed in a
-  field as text, keep the shipped keys, key line, button inventory and tab order unchanged, and
+  field as text, take no typed text into a stage field while no stage exists (LLR-5708.5), keep the shipped keys, key line, button inventory and tab order unchanged, and
   bind no main-screen key for stages.
 - **Validation:** `test` — the pilot with the terminal key names, the key seat and the modal
   inventory laws; Textual 8.2.8 source evidence recorded in §7.
@@ -258,15 +258,19 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
 
 ### HLR-5709 — no other surface changed and no other board written
 - **Traceability:** US-5701 · commission incG1 · LLR-001.4 · LLR-403.1.
-- **Statement:** The system shall draw stages nowhere in incG1 (views render identically with
-  and without stages), keep the project form's 62-column box and `.modal-grid` geometry
-  unchanged, and write only the open board's file when opening or saving the form.
+- **Statement:** The system shall draw stages on no view but the gantt (every other view
+  renders identically with and without stages; the gantt draws incG3's stage gantt for a
+  staged project and the shipped gantt byte for byte for a board with no stages), keep the
+  project form's 62-column box and `.modal-grid` geometry unchanged, and write only the open
+  board's file when opening or saving the form. *(Amended by R-E5-1, E5-G1-1: incG3 owns the
+  gantt's stage drawing, LLR-5721.4.)*
 - **Validation:** `test` — rendered frames with and without stages; the modal geometry; the
   bytes and folders of every other board through the pilot.
 - **Numeric pass threshold:** all LLR-5709.n thresholds.
 - **Acceptance test(s):** AT-5709.
-- **Negative control:** mount the stage widgets inside `.modal-grid` or paint a stage bar on the
-  gantt: the grid heights or the frame bytes change → TC-6338 / TC-6339 RED.
+- **Negative control:** mount the stage widgets inside `.modal-grid`, paint a stage name on the
+  kanban, or draw the bare board's gantt by anything but the shipped `render_gantt`: the grid
+  heights or the frame bytes change → TC-6338 / TC-6339 RED.
 
 ### HLR-5710 — the people directory's email (R-E1-1)
 - **Traceability:** US-5702 · R-E1-1 · HLR-2501 · LLR-2501.1 · HLR-2504 · LLR-2504.3.
@@ -475,7 +479,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   the exact text `examples.json` `stage_label` (width `stage_label_width`, inside the modal's
   content width `modal_content_width`), the `f-stages` list, and the `f-stage-name`,
   `f-stage-start`, `f-stage-end`, `f-stage-state` fields with the placeholders and options in
-  `form.prefill.placeholders` and `form.prefill.state_options`, composing no new button.
+  `form.prefill.placeholders` and `form.prefill.state_options` (while the list is empty the
+  name field shows the hint of LLR-5708.5 instead, R-E5-2), composing no new button.
   - Threshold: at 118×30, `p` and `P` → `e` both show the label with plain text `stage_label`,
     the five widgets with those ids/placeholders and the three state options, none inside
     `.modal-grid`; the button ids are exactly the shipped Save, Cancel and two calendar
@@ -486,8 +491,8 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
   stages in their stored order as rows whose text is the stage name or `(unnamed stage)`, with
   the first row highlighted and the four fields showing that stage's name, start, end (each
   stored `YYYY-MM-DD` text or empty) and state; with no stages the list is empty, no row is
-  highlighted and the fields are empty with state `planned`; a new draft stage shows `(unnamed
-  stage)`.
+  highlighted and the fields are empty with state `planned` (and disabled, LLR-5708.5); a new
+  draft stage shows `(unnamed stage)`.
   - Threshold: `examples.json` `form.prefill`: the three-stage project shows rows
     `Descubrimiento`, `Diseño`, `Integración`, highlight `0`, fields `Descubrimiento`,
     `2026-11-16`, `2026-11-27`, `done`; a new project shows `empty_project`; `row_unnamed`,
@@ -736,15 +741,38 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json` `today`).
     call `super().on_input_changed(event)` → the `#f-start` echo stays stale or runs twice per
     change: RED. (TC-6512)
 
+- **LLR-5708.5 — State.** While the stage list is empty, the system shall keep
+  `#f-stage-name`, `#f-stage-start`, `#f-stage-end` and `#f-stage-state` disabled, with
+  `#f-stage-name` showing the exact placeholder hint `alt+n adds a stage` (R-E5-2), move the
+  focus to `#f-stages` when the last stage is deleted from inside one of them, and enable the
+  four with the shipped placeholders (`form.prefill.placeholders`) once a stage is added, so
+  no typed text is ever taken by a stage field with no stage to hold it. *(Added by R-E5-2,
+  E5-G1-2.)*
+  - Threshold: at 118×30, on a new project (`p`) the four fields are disabled and the name
+    placeholder is the hint; a focus call on `#f-stage-name` leaves the focus off the four;
+    `tab` from `#f-date-links` reaches `#f-stages` and then `save`; `Obra` typed in `#f-name`
+    lands there; `alt+n` (as the terminal sends it) enables the four, restores `stage name`,
+    focuses `#f-stage-name`, and `Diseño` typed then is saved as the project's one stage; on
+    the three-stage project, `alt+x` ×3 from inside `#f-stage-name` leaves the four disabled,
+    the hint shown and the focus on `#f-stages`, where `abc` adds no row, fills no field and
+    leaves `#f-name` unchanged; `alt+n` then enables the four with `stage name`; 6/6.
+  - *NC:* leave the fields enabled with no stage → a name typed there is accepted and dropped
+    on save with no stage and no notice: RED. (TC-6514)
+
 ### 4.9 Scope guards (HLR-5709)
 
 - **LLR-5709.1 — State.** While a board holds stages and task stage ids, the system shall draw
-  them nowhere in incG1: the kanban, gantt, lanes, agenda, presentation and report render
-  identically to the same board with every `stages` and `stage` value removed.
-  - Threshold: rendered kanban, gantt, agenda and presentation frames of a three-stage board
-    with task stages equal the frames of the same board with those values removed, for each
-    view; 4/4.
-  - *NC:* paint a stage name or bar on the gantt → the gantt frame differs: RED. (TC-6338)
+  them on no view but the gantt: the kanban, lanes, agenda, presentation and report render
+  identically to the same board with every `stages` and `stage` value removed, the gantt draws
+  incG3's stage gantt for the staged project (HLR-5721), and the same board with no stages
+  draws the shipped gantt byte for byte (LLR-5721.4). *(Amended by R-E5-1, E5-G1-1.)*
+  - Threshold: at 118×30 and at 100×30, the rendered kanban, agenda and presentation frames of
+    a three-stage board with task stages equal (plain and spans) the frames of the same board
+    with those values removed; the staged board's gantt frame equals `views.stage_gantt` on
+    `views._stage_scope` and begins `◆ GANTT · STAGES`; the bare board's gantt frame equals
+    the shipped `views.render_gantt` (plain and spans) and holds no `◆ GANTT · STAGES`; 4/4.
+  - *NC:* paint a stage name on the kanban, agenda or presentation, or draw the bare board's
+    gantt by anything but the shipped `render_gantt` → that frame differs: RED. (TC-6338)
 - **LLR-5709.2 — Ubiquitous.** The system shall keep the project form's box at 62 columns
   (`examples.json` `project_box_width`), `.modal-grid` children heights equal to
   `grid_heights`, the stage widgets outside `.modal-grid`, and write only the open board's file
@@ -899,9 +927,10 @@ key form, as `tests/test_capture_wait_app.py` posts `alt+w`). Stage fields are l
   label shows `alt+n`/`alt+x`; typing `fri` in `#f-start` shows the shipped echo once and typing
   in `#f-stage-name` leaves it untouched.
   - Covers HLR-5708, HLR-5709, LLR-5708.2, LLR-5708.3, LLR-5708.4, LLR-5709.2.
-- **AT-5709** — no other surface changed. Rendered kanban, gantt, agenda and presentation frames
+- **AT-5709** — no other surface changed. Rendered kanban, agenda and presentation frames
   of a three-stage board with task stages equal the frames of the same board with those values
-  removed; with a three-board registry, opening and saving the project form writes only the
+  removed; the staged board's gantt is incG3's stage gantt and the bare board's gantt is the
+  shipped one byte for byte (amended by R-E5-1); with a three-board registry, opening and saving the project form writes only the
   open board's file; the other boards' bytes, mtimes and folder entries are unchanged and
   opening the form alone writes nothing.
   - Covers HLR-5709, LLR-5709.1, LLR-5709.2.
@@ -977,10 +1006,11 @@ No new main-screen key is introduced by incG1; `KEYMAP` is unchanged.
 
 ## 8. Counts
 
-10 HLR (5701..5710), 53 LLR (5701.1..5710.7), 10 AT (AT-5701..5710), 53 TC (TC-6301..TC-6513);
+10 HLR (5701..5710), 54 LLR (5701.1..5710.7), 10 AT (AT-5701..5710), 54 TC (TC-6301..TC-6514);
 4 source files, 16 slice units. Every LLR has one exact negative control. E3 added LLR-5701.8
 (TC-6508), LLR-5701.9 (TC-6509), LLR-5704.7 (TC-6510), LLR-5706.6 (TC-6511), LLR-5708.4
-(TC-6512) and LLR-5710.7 (TC-6513).
+(TC-6512) and LLR-5710.7 (TC-6513). E5 added LLR-5708.5 (TC-6514, R-E5-2) and amended
+LLR-5709.1, HLR-5709 and AT-5709 (R-E5-1).
 
 ## Amended or superseded canon requirements
 

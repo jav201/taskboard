@@ -163,6 +163,14 @@ except TC-6412 and TC-6419, which read the key seat at layer 0.
 | LLR-5729.4/2 | stage `end` `2026-13-40` | `test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values` | full |
 | LLR-5729.4/3 | entry `at` `nope` (multi-project) | `test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values` | partial (no mark and no raise asserted; the chip count is not: I-G2-1's reader drops the entry) |
 | LLR-5729.4/4 | entry on stage `ghost` (single project) | `test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values` | full |
+| LLR-5729.4/5 | `0001-01-01` in stage s3 start (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[start-0001-01-01]` | full |
+| LLR-5729.4/6 | `9999-12-31` in stage s3 start (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[start-9999-12-31]` | full |
+| LLR-5729.4/7 | `0001-01-01` in stage s3 end (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[end-0001-01-01]` | full |
+| LLR-5729.4/8 | `9999-12-31` in stage s3 end (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[end-9999-12-31]` | full |
+| LLR-5729.4/9 | `0001-01-01` in stage s3 closed (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[closed-0001-01-01]` | full |
+| LLR-5729.4/10 | `9999-12-31` in stage s3 closed (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[closed-9999-12-31]` | full |
+| LLR-5729.4/11 | `0001-01-01` in entry `at` (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[at-0001-01-01]` | full |
+| LLR-5729.4/12 | `9999-12-31` in entry `at` (R-E5-5; project and board scope) | `test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[at-9999-12-31]` | full |
 | LLR-5729.5/1 | `stage_move.order` | `test_TC_6420_LLR_5729_5_stage_moves_and_refusals` | full |
 | LLR-5729.5/2 | `stage_move.back_from_s3`, `forward_from_s3` | `test_TC_6420_LLR_5729_5_stage_moves_and_refusals` | full |
 | LLR-5729.5/3 | `stage_move.from_none` | `test_TC_6420_LLR_5729_5_stage_moves_and_refusals` | full |
@@ -175,6 +183,11 @@ except TC-6412 and TC-6419, which read the key seat at layer 0.
 | LLR-5729.7/2 | no task selected → silent | `test_TC_6490_LLR_5729_7_refused_off_the_stage_mode` | full |
 | LLR-5729.8/1 | `stage_move.undo_entry.back_from_s3` restored by `u` | `test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage` | full |
 | LLR-5729.8/2 | `stage_move.undo_entry.from_none`, no `stage` key saved | `test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage` | full |
+| LLR-5729.10/1 | `# acme`, `ops:t-mesa`, `↵` → Operación, `("task", "t-mesa")`, no notice (R-E5-6) | `test_TC_6494_LLR_5729_10_lens_enter_selects_the_task_on_its_board` | full |
+| LLR-5729.10/2 | `A` → `↵` (`t-sso`) and `N` → `↵` (first drawn Desarrollo row) from stage row `s1` | `test_TC_6494_LLR_5729_10_agenda_and_list_enter_select_a_drawn_task` | full |
+| LLR-5729.10/3 | `<`, `↑` to a stage row, `u` → `t-pagos` in `s3` and selected | `test_TC_6494_LLR_5729_10_undo_and_jump_to_reselect_the_task` | full |
+| LLR-5729.10/4 | `jump_to("t-sso")` from stage row `s4`, no notice | `test_TC_6494_LLR_5729_10_undo_and_jump_to_reselect_the_task` | partial (`jump_to` called directly; the details view's link key is its shipped caller) |
+| LLR-5729.10/5 | 80×24: `jump_to("t-pagos")` reported once, healed to `s3` | `test_TC_6494_LLR_5729_10_undo_and_jump_to_reselect_the_task` | partial (as /4) |
 | LLR-5729.9/1 | palette lists `# Tags`, `F Focus`, `E Entry`, `< Stage−`, `> Stage+` | `test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback` | full |
 | LLR-5729.9/2 | `_character_to_key` and `XTermParser` yield the seat's names | `test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback` | partial (the Windows driver's `KEY_EVENT` path is not run on Linux; the parser it feeds and the mapping are) |
 

@@ -232,8 +232,9 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 
 ### HLR-5714 — the entry grammar and its kinds
 - **Traceability:** US-5702 · commission "The entry line on E" · prototype `common.read_entry`.
-- **Statement:** The system shall read an entry line's kind (`b`/`n`/`t`/`r` and the Spanish
-  words, default `note`), its `@owner`, `+stakeholder` tokens, `next <day>` clause, a task's
+- **Statement:** The system shall read an entry line's kind (exactly `b`/`n`/`t`/`r`, the full
+  Spanish words or the full English words, default `note`, any other colon-ended word kept as
+  text; R-E5-4), its `@owner`, `+stakeholder` tokens, `next <day>` clause, a task's
   trailing date word and its text (first character upper-cased), leaving unreadable date words
   in the text and refusing a blank text with the cue unless the kind is `resolved`.
 - **Validation:** `test` — the pure grammar at layer 0 (`strip.echo_entry` and the entry parser);
@@ -466,17 +467,25 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
 ### 4.4 The entry grammar and its kinds (HLR-5714)
 
 - **LLR-5714.1 — Ubiquitous.** The system shall read the kind of an entry line from a leading
-  word holding `:` when its folded head is a non-empty prefix of `block`/`bloqueo` (`roadblock`),
-  `note`/`nota` (`note`), `task`/`tarea` (`task`) or `resolved`/`resuelto`/`resolve`
-  (`resolved`), reading a line with no matching kind as `note` and keeping an unknown prefix
-  word in the text.
+  word holding `:` when its folded head is exactly one of `b`/`bloqueo`/`roadblock`
+  (`roadblock`), `n`/`nota`/`note` (`note`), `t`/`tarea`/`task` (`task`) or
+  `r`/`resuelto`/`resolved` (`resolved`), reading a line with no matching kind as `note` and
+  keeping any other colon-ended word in the text. *(Amended by R-E5-4, E5-G2-2: a prefix match
+  read the e-mail idiom `Re:` as `r:` and resolved the selected roadblock by accident.)*
   - Threshold: `parse` rows `b: api caída @maria next fri +jlo` roadblock, `bloqueo: api caída
     @maria` roadblock, `nota: acme pide facturación` note, `tarea: revisar contrato` task,
     `resuelto: servidor de QA reinstalado` resolved, `resolve: servidor de QA reinstalado`
-    resolved, `B: mayúscula` roadblock, `x: no es tipo` note with text `X: no es tipo`, and
-    `el proveedor no entrega la API` note; 9/9.
+    note with text `Resolve: servidor de QA reinstalado`, `B: mayúscula` roadblock,
+    `x: no es tipo` note with text `X: no es tipo`, and `el proveedor no entrega la API` note
+    (9/9); `roadblock: api caída @maria` roadblock, `note: acme pide facturación` note,
+    `task: revisar contrato` task, `resolved: servidor de QA reinstalado` resolved; `Re: llamada
+    con el proveedor`, `No: hay acuerdo`, `Ta: pendiente`, `block: api caída`, `bloq: api
+    caída` and `res: servidor de QA reinstalado` notes keeping the word in their text; on the
+    open roadblock `e4` `Re: llamada con el proveedor` echoes `echo.re_on_roadblock` (a
+    follow-up) and on `s3` `No: hay acuerdo` echoes `echo.no_on_stage` (12/12); 21/21.
   - *NC:* match only the exact literals `b:`, `n:`, `t:`, `r:` → `bloqueo:` and `resuelto:` read
-    as notes with the prefix in the text: RED. (TC-6354)
+    as notes with the prefix in the text: RED; accept any folded prefix of a kind word →
+    `Re:` reads `resolved`: RED. (TC-6354)
 - **LLR-5714.2 — Ubiquitous.** The system shall extract one `@owner` token, zero or more
   `+stakeholder` tokens, any readable `next <day>` clause (two words then one through
   `dates.read_date_word`), and for kind `task` the longest trailing date word (two words then
@@ -668,24 +677,28 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     computed string; 6/6.
   - *NC:* show the owner's email in the owner clause, drop the stakeholder's email, or omit the
     ` · in <stage> (<project>)` clause → RED. (TC-6368)
-- **LLR-5717.6 — If the target project's stored `entries` value is not a list or holds more than
-  `constants.entries_max` items when an entry is committed, then the system shall replace that
-  unreadable value with a list holding only the new entry, so the new entry reads back, never
-  raising.**
-  - Threshold: committing onto stored `7` reads `commit_hostile.not_a_list`; onto a 1,001-item
-    list reads `commit_hostile.over_max`; a list within the cap holding non-object items keeps
-    them (stored length `commit_hostile.non_dict_items_stored_len`) and reads
-    `commit_hostile.non_dict_items`; none raises; 3/3.
-  - *NC:* append to the stored value as it is → `7` raises `AttributeError` or the 1,002-item
-    list hides the new entry: RED. (TC-6377)
+- **LLR-5717.6 — If the target project's stored `entries` value is not a list when an entry is
+  committed, then the system shall replace that unreadable value with a list holding only the
+  new entry and keep the replaced value in the undo record (LLR-5719.3), so the new entry reads
+  back, never raising; a stored list is only ever appended to, never replaced.** *(Amended by
+  R-E5-3, E5-G2-1: an over-cap list is refused by LLR-5717.7, no longer replaced.)*
+  - Threshold: committing onto stored `7` reads `commit_hostile.not_a_list`; a list within the
+    cap holding non-object items keeps them (stored length
+    `commit_hostile.non_dict_items_stored_len`) and reads `commit_hostile.non_dict_items`; none
+    raises; 2/2.
+  - *NC:* append to the stored value as it is → `7` raises `AttributeError`: RED. (TC-6377)
 - **LLR-5717.7 — If the target project's stored `entries` list already holds
-  `constants.entries_max` items, then the system shall refuse the line with
-  `messages.entries_full`, leaving Enter with no effect and changing nothing.**
+  `constants.entries_max` items or more, then the system shall refuse the line with
+  `messages.entries_full`, leaving Enter with no effect and changing nothing.** *(Amended by
+  R-E5-3, E5-G2-1: "or more" — an over-cap list is refused, never replaced.)*
   - Threshold: a 1,000-item stored list and `n: algo` on `s3` → `commit_hostile.at_max_echo`
     (text `messages.entries_full`, `ok` false); the board bytes, entries and undo stack are
-    unchanged; a 999-item list accepts the line; 3/3.
+    unchanged; a 999-item list accepts the line; a 1,001-item stored list (`many`) and the same
+    line → `commit_hostile.over_max_echo` (layer 0 and pilot), and Enter leaves the board
+    bytes, the 1,001 stored items and the undo stack unchanged with the strip open; 5/5.
   - *NC:* append the 1,001st item → the whole stored value reads as no entries (LLR-5711.3):
-    RED. (TC-6378)
+    RED; count only `== entries_max` as full → the 1,001-item list is accepted and replaced by
+    the new entry: RED. (TC-6378)
 - **LLR-5717.8 — Ubiquitous.** The system shall build the selection it passes to
   `strip.echo_entry` from incG3's `TaskboardApp.stage_sel` (R-E3-3, read with a `None` default)
   when it names an entry, a stage or a task on the open board, else from the selected task
@@ -731,8 +744,10 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
   - *NC:* post a toast instead of the status line, or double the ` · u undo` suffix → RED.
     (TC-6373)
 - **LLR-5719.3 — Event.** When `u` is pressed with an entry undo record on top of the stack, the
-  system shall remove exactly the entry it recorded — deleting the project's `entries` key when
-  the list becomes empty — and for a `task` entry the task it created (through
+  system shall remove exactly the entry it recorded and restore the project's stored `entries`
+  value exactly as it was before the commit — the key deleted when the commit created it, a
+  stored `[]` kept, a non-list value the commit replaced put back (LLR-5717.6, R-E5-3) — and
+  for a `task` entry the task it created (through
   `Board.delete_task`, whose own save is the single save; one `board.save()` for every other
   kind; clearing `selected_task_id` when it named that task), leave every other entry and task
   unchanged, pop the record, and put the exact undo confirmation on the status line through
@@ -747,10 +762,13 @@ TODAY for every threshold is Thursday 2026-12-17 (`examples.json today`).
     `undo.task` with no ` · u undo`; with the entry's stage deleted after the commit the status
     line equals `undo.stage_gone` (`undo.task_stage_gone` for a task); a commit and its undo on a
     project with no entries leave the board bytes equal to the bytes before the commit (no
-    `"entries": []`); `Board.save` is called once per undo; a record whose entry was removed by
-    hand, and one whose stored value became `7`, are skipped with no write and no raise; 9/9.
-  - *NC:* remove the last entry regardless of which commit it was, leave the `t:` task behind, or
-    keep an empty `"entries": []` after the undo → RED. (TC-6374)
+    `"entries": []`); a commit and its undo on a project whose stored value is `[]`, and on one
+    whose stored value is `7`, leave that stored value and the board bytes as before the commit
+    (R-E5-3); `Board.save` is called once per undo; a record whose entry was removed by hand,
+    and one whose stored value became `7`, are skipped with no write and no raise; 11/11.
+  - *NC:* remove the last entry regardless of which commit it was, leave the `t:` task behind,
+    keep an empty `"entries": []` after the undo of a commit that created the key, delete a
+    stored `[]`, or keep the replacement of a stored `7` → RED. (TC-6374)
 - **LLR-5719.4 — If the board save fails (`OSError`, `PermissionError` included) when an entry is
   committed, then the system shall restore the board in memory to its state before Enter (the
   project's stored `entries` value, or its absence, and the task list as they were), leave the
@@ -892,7 +910,7 @@ log; every other AT drives keys (`E`, `esc`, `enter`, `ctrl+m`, `u`).
 | 12 | app.py | `TaskboardApp.action_entry_strip` (new, beside `action_add_task` `5625`) | open one `strip.WhenStrip(self, None, echo=..., kind="entry")` guarded like `action_due`/`action_add_task`; mount after `#viewport`; no modal | LLR-5713.2 |
 | 13 | app.py | `TaskboardApp._entry_selection` (new) | build the pure selection tuple: incG3's `stage_sel` (read with `getattr(self, "stage_sel", None)`, R-E3-3) when it names an entry/stage/task on the open board, else the selected task, else `focused_project_id`, else None; no selection attribute is added to `__init__`/`switch_board` | LLR-5717.1, LLR-5717.8 |
 | 14 | app.py | `TaskboardApp._on_entry_changed` (new; dispatch from `_on_when_changed` `4425–4431`) | recompute `strip.echo_entry(self.board, self._entry_selection(), text, date.today())`, `widget.paint_echo(echo)`, write nothing | LLR-5713.3, HLR-5714, HLR-5715 |
-| 15 | app.py | `TaskboardApp._commit_entry` (new; dispatch from `_on_when_submitted` `4433–4454` / `action_submit`) | recompute echo; on `ok` false keep strip open/focused; on `ok` snapshot the stored `entries` value and the task list, for `task` build `Task(..., stage=plan.stage)` first and set the entry's `task_id`, append the entry to project `extra["entries"]` (a non-list/over-cap value replaced by `[entry]`), then save once (`Board.add_task(task)`'s own save for a task, else `board.save()`), push one undo record, close strip via `_close_when_strip` (`4459`), refresh view, `_outcome(outcome, undo=True)` (`4528`); rollback on `OSError`/`PermissionError` per R-E5-1 (as the add strip, `5672–5684`) | LLR-5717.3, LLR-5717.4, LLR-5717.6, LLR-5719.1, LLR-5719.2, LLR-5719.4 |
+| 15 | app.py | `TaskboardApp._commit_entry` (new; dispatch from `_on_when_submitted` `4433–4454` / `action_submit`) | recompute echo; on `ok` false keep strip open/focused; on `ok` snapshot the stored `entries` value and the task list, for `task` build `Task(..., stage=plan.stage)` first and set the entry's `task_id`, append the entry to project `extra["entries"]` (a non-list value replaced by `[entry]` and kept in the undo record; a list at or over the cap refused by the echo, R-E5-3), then save once (`Board.add_task(task)`'s own save for a task, else `board.save()`), push one undo record, close strip via `_close_when_strip` (`4459`), refresh view, `_outcome(outcome, undo=True)` (`4528`); rollback on `OSError`/`PermissionError` per R-E5-1 (as the add strip, `5672–5684`) | LLR-5717.3, LLR-5717.4, LLR-5717.6, LLR-5719.1, LLR-5719.2, LLR-5719.4 |
 | 16 | app.py | `TaskboardApp.action_undo` (`4789–4958`) | new entry-record branch (`"entry"`) before the task fall-through: remove the recorded entry (deleting an emptied `entries` key) and for a task remove it through `Board.delete_task` (its save is the one save; else `board.save()`), restore positions on failure, re-push record, `_outcome(undo text, undo=False)` with the stage-gone fallback, skip a stale record (gone entry/project or non-list stored value) without write | LLR-5719.3, LLR-5719.5 |
 | 17 | keymap.py | `KEYMAP` (after `add_task` row `78`; batch 5's merge moves `#`/`%`) | add `Key("E", "E", "entry_strip", "Entry", primary=True, group="task")`; no other key row changes | LLR-5713.1 |
 
@@ -917,7 +935,8 @@ exemption.
 
 8 HLR (HLR-5711..5717 and 5719), 37 LLR (LLR-5711.n..5717.n and 5719.n; LLR-5716.4 and
 LLR-5717.6..5717.8 added by the E3 corrections), 8 AT (AT-5711..5717 and 5719), 37 TC
-(TC-6341..6368 and 6372..6380); 45 requirements total;
+(TC-6341..6368 and 6372..6380); 45 requirements total. E5 amended LLR-5714.1 and HLR-5714
+(R-E5-4) and LLR-5717.6, LLR-5717.7 and LLR-5719.3 (R-E5-3); no requirement added;
 4 source files (`entries.py` NEW, `strip.py`, `app.py`, `keymap.py`; R-E1-1), 17 slice units.
 
 ## 8. Windows key delivery (Textual 8.2.8, venv source)

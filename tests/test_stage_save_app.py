@@ -388,7 +388,7 @@ async def test_tc_6334_a_failed_edit_save_rolls_back(frozen, tmp_path, failing_s
 
 
 # =========================================================================== #
-# LLR-5709.1 — no view draws a stage (TC-6338)
+# LLR-5709.1 — no view but the gantt draws a stage (TC-6338, R-E5-1)
 # =========================================================================== #
 def _sig(text):
     return (text.plain, [(s.start, s.end, str(s.style)) for s in text.spans])
@@ -408,18 +408,46 @@ def _staged_and_bare(tmp_path):
     return Board.load(path), Board.load(bare)
 
 
+def _gantt_by_rule(staged, bare, width, height, tick=0):
+    """LLR-5709.1 as amended by R-E5-1 (E5-G1-1): the gantt of the staged board is
+    incG3's stage gantt (`views.stage_gantt` on `views._stage_scope`), and the gantt of
+    the same board with no stages is the shipped `views.render_gantt`, byte for byte
+    (plain and spans). Seams reached lazily."""
+    stage_scope = need("taskboard.views", "_stage_scope")
+    stage_gantt = need("taskboard.views", "stage_gantt")
+    render_gantt = need("taskboard.views", "render_gantt")
+    staged_frame = render_view("gantt", staged, False, None, TODAY, width=width,
+                               height=height, tick=tick)
+    scope = stage_scope(staged, None, False, TODAY)
+    assert scope is not None, "the staged board holds a staged project in scope"
+    drawn, _rows = stage_gantt(staged, scope, None, TODAY, width, height)
+    assert _sig(staged_frame) == _sig(drawn)
+    assert staged_frame.plain.startswith("◆ GANTT · STAGES")
+    assert stage_scope(bare, None, False, TODAY) is None
+    bare_frame = render_view("gantt", bare, False, None, TODAY, width=width, height=height,
+                             tick=tick)
+    shipped = render_gantt(bare, False, None, TODAY, width, height, tick=tick)
+    assert _sig(bare_frame) == _sig(shipped)
+    assert "◆ GANTT · STAGES" not in bare_frame.plain
+    assert _sig(staged_frame) != _sig(bare_frame)
+
+
 def test_tc_6338_every_view_renders_the_same_with_and_without_stages(frozen, tmp_path):
-    """TC-6338 (LLR-5709.1): the kanban, gantt, agenda and presentation frames of the
-    three-stage board with staged tasks equal the frames of the same board with every
-    `stages` and `stage` removed — 4/4 (the staged board does hold the stages). NC: a
-    stage name or bar painted on the gantt."""
+    """TC-6338 (LLR-5709.1, amended by R-E5-1): the kanban, agenda and presentation
+    frames of the three-stage board with staged tasks equal the frames of the same board
+    with every `stages` and `stage` removed; the gantt draws incG3's stage gantt for the
+    staged board and the shipped gantt, byte for byte, for the bare one — 4/4 (the staged
+    board does hold the stages). NC: a stage name or bar painted on the kanban, agenda or
+    presentation, or the bare board's gantt drawn by anything but the shipped
+    `render_gantt`."""
     staged, bare = _staged_and_bare(tmp_path)
     assert stages_of(staged.project_by_id("p1")) == PORTAL
     assert need("taskboard.models", "task_stage")(
         staged.project_by_id("p1"), staged.task_by_id("t1")) == ORPHAN["before"][0]["stage"]
-    for mode in ("kanban", "gantt", "agenda"):
+    for mode in ("kanban", "agenda"):
         assert _sig(render_view(mode, staged, False, None, TODAY, width=118, height=30, tick=0)) \
             == _sig(render_view(mode, bare, False, None, TODAY, width=118, height=30, tick=0)), mode
+    _gantt_by_rule(staged, bare, 118, 30)
     assert _sig(render_present(staged, "p1", None, TODAY, 118, 30)) == \
         _sig(render_present(bare, "p1", None, TODAY, 118, 30))
 
@@ -666,13 +694,16 @@ async def test_at_5707_a_failed_save_rolls_back(frozen, tmp_path, failing_save):
 # AT-5709 — no other surface changed
 # =========================================================================== #
 async def test_at_5709_no_other_surface_changed(frozen, tmp_path):
-    """AT-5709 (HLR-5709): the four frames are equal with and without stages; with a
-    three-board registry, opening the form writes nothing and saving it writes only the
-    open board's file."""
+    """AT-5709 (HLR-5709, amended by R-E5-1): the kanban, agenda and presentation frames
+    are equal with and without stages, the gantt is incG3's stage gantt for the staged
+    board and the shipped gantt byte for byte for the bare one; with a three-board
+    registry, opening the form writes nothing and saving it writes only the open board's
+    file."""
     staged, bare = _staged_and_bare(tmp_path)
-    for mode in ("kanban", "gantt", "agenda"):
+    for mode in ("kanban", "agenda"):
         assert _sig(render_view(mode, staged, False, None, TODAY, width=100, height=30)) == \
             _sig(render_view(mode, bare, False, None, TODAY, width=100, height=30)), mode
+    _gantt_by_rule(staged, bare, 100, 30)
     assert _sig(render_present(staged, "p1", None, TODAY, 100, 30)) == \
         _sig(render_present(bare, "p1", None, TODAY, 100, 30))
     assert stages_of(staged.project_by_id("p1")) == PORTAL

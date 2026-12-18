@@ -323,7 +323,8 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
 ### HLR-5729 — selection, keys and markup safety
 - **Traceability:** US-5703 · commission Windows first, hostile input · I-G3-1 · R-E1-2.
 - **Statement:** While the stage gantt is shown, the system shall move the selection over its
-  drawn rows on `↑`/`↓` and `k`/`j`, move the selected task between its project's stages on
+  drawn rows on `↑`/`↓` and `k`/`j`, take a selection made outside the row walk onto the
+  task's row (LLR-5729.10, R-E5-6), move the selected task between its project's stages on
   `<`/`>`, add no other key binding, draw every stored name literally, and never raise on a
   hostile stage or entry.
 - **Validation:** `test` — the pilot at the four sizes with brackets and controls in names;
@@ -962,22 +963,29 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
     prototype's `seg` does: it paints as `literal.painted_escape_stripped_40` with
     `literal.trailing_backslashes_escape` (2) backslashes → RED. (TC-6413)
 - **LLR-5729.4 — If** a stored stage has an absent or unparsable start or end, or a stored
-  entry has an absent or unparsable date or a stage id naming no stage of its project, **then
-  the system shall draw the stage row without a bar (its label, chip and tasks kept), draw
-  the entry with no mark (an entry whose date cannot be read is dropped by incG2's reader
-  `entries.project_entries`, the one reader of I-G2-1, and so is not counted; an entry whose
-  stage id names no stage is kept in its project's count and in no stage row of a
-  single-project scope), and never raise.**
+  entry has an absent or unparsable date or a stage id naming no stage of its project, or a
+  stored stage start, end or closed day or entry `at` lies at the edge of Python's date range
+  (`0001-01-01`, `9999-12-31`), **then the system shall draw the stage row without a bar (its
+  label, chip and tasks kept), draw the entry with no mark (an entry whose date cannot be read
+  is dropped by incG2's reader `entries.project_entries`, the one reader of I-G2-1, and so is
+  not counted; an entry whose stage id names no stage is kept in its project's count and in no
+  stage row of a single-project scope), clamp every day the axis takes to the representable
+  range (`date.min` and `date.max` less `views.STAGE_AXIS_ROOM`, 8 days) before its one-day
+  margins, and never raise.** *(Amended by R-E5-5, E5-G3-1: the axis margin past an extreme
+  stored date raised `OverflowError` out of `refresh_view` and killed the app on `3`.)*
   - Threshold: a stage with `start` missing draws no bar cells, keeps its label and chip and
     its tasks still draw (1/1); a stage with `end` `"2026-13-40"` draws no bar and a blank
     chip (1/1); an entry with `at` `"nope"` in a multi-project scope draws no mark, raises
     nothing and is not counted in the project chip (incG2's reader drops it) (1/1); an entry
     with `stage` `"ghost"` in a single-project scope has no LOG row and raises nothing (1/1);
-    4/4. (TC-6414)
+    `0001-01-01` and `9999-12-31` each in stage s3's start, end and closed day and in an
+    entry's `at` draw the stage gantt (head and the `Integración` row) on the one-project and
+    the whole-board scope at 118×30 with nothing raised (8/8, R-E5-5); 12/12. (TC-6414)
   - *Amended at E4 integration (R-E4-3 F1):* the earlier text kept the unreadable-date entry
     in the project's count; I-G2-1's reader drops it, so it is not counted.
-  - *NC:* call `date.fromisoformat` on the stored value without a guard: the frame raises →
-    RED. (TC-6414)
+  - *NC:* call `date.fromisoformat` on the stored value without a guard, or take the axis
+    margins without the clamp: the frame raises (`OverflowError` on `0001-01-01`) → RED.
+    (TC-6414)
 - **LLR-5729.5 — Event.** When `<` or `>` is pressed in the stage mode with a task selected,
   the system shall move the selected task to the previous or next stage of its project, ordered
   by the stages' starts (from no stage, `>` puts it in the first stage and `<` refuses), refuse
@@ -1053,6 +1061,26 @@ view, the whole stage red while a roadblock is open, a roadblock without an owne
     (TC-6419)
   - *NC:* bind the stage move to a key name the driver never yields (e.g. `shift+comma`): the
     `_character_to_key("<")` assertion against the seat's key fails → RED. (TC-6419)
+
+- **LLR-5729.10 — Event.** When a task is selected from outside the stage gantt's row walk —
+  `jump_to` (the details view's links), `↵` on another board's row in a lens, `↵` in the
+  all-boards agenda `A` or the added list `N` (each through `open_on_board` → `jump_to`), or
+  undo's reselect of a restored task — the system shall set `stage_sel` to that task's row
+  `("task", <id>)` before the paint mirrors it, so a task the stage gantt draws becomes the
+  one selection with `selected_task_id` mirrored and no `«<title>» is not drawn in this view`
+  notice, while a task it does not draw is healed by LLR-5729.1 and still reported. *(Added
+  by R-E5-6, E5-G3-2.)*
+  - Threshold: at 196×62, in `# acme` with `ops:t-mesa` selected, `↵` opens Operación in the
+    stage gantt with `stage_sel` `("task", "t-mesa")`, `selected_task_id` `t-mesa` and no
+    notice (1/1); with stage row `s1` selected on the whole board, `A` → `↵` and `N` → `↵` on
+    the first Desarrollo task each lists that the stage gantt draws (in the agenda `t-sso`,
+    made due this Friday so the agenda lists it) land on its row with no notice (2/2); `<` on `t-pagos`, `↑` to a stage row and `u` put `t-pagos` back in
+    `s3` with its row selected (1/1); `jump_to("t-sso")` from stage row `s4` selects its row
+    with no notice (1/1); at 80×24 (fold 3) `jump_to("t-pagos")` still says it is not drawn,
+    once, and heals to `("stage", "p-portal", "s3")` (1/1); 6/6.
+  - *NC:* set only `selected_task_id` in `jump_to` or undo → the paint mirrors the old
+    `stage_sel` over it: `stage_sel` stays a stage row (or `None`) and a false «is not drawn»
+    is shown; suppress the notice for every task → the 80×24 control: RED. (TC-6494)
 
 ## 5. Acceptance tests (black-box, through keys)
 
@@ -1212,8 +1240,9 @@ and LLR-5721.4 pins the shipped frame's bytes on a scope with no staged project.
 
 ## 7. Counts
 
-9 HLR (HLR-5721..5729), 49 LLR (LLR-5721.1–.6, 5722.1–.3, 5723.1–.4, 5724.1–.4, 5725.1–.2,
-5726.1–.5, 5727.1–.10, 5728.1–.6, 5729.1–.9), 9 AT (AT-5721..5729), 52 TC (one per LLR —
+9 HLR (HLR-5721..5729), 50 LLR (LLR-5721.1–.6, 5722.1–.3, 5723.1–.4, 5724.1–.4, 5725.1–.2,
+5726.1–.5, 5727.1–.10, 5728.1–.6, 5729.1–.10; E5 added LLR-5729.10, TC-6494, R-E5-6, and
+amended LLR-5729.4, R-E5-5), 9 AT (AT-5721..5729), 52 TC (one per LLR —
 TC-6381..TC-6414, TC-6418 (LLR-5728.3), TC-6419 (LLR-5729.9), TC-6420 and TC-6480..TC-6491 —
 plus TC-6415 (LLR-5721.4), TC-6416 (LLR-5722.3) and TC-6417 (LLR-5724.4)); 3 source files, 29
 slice units (26 in source). Total requirements (HLR + LLR) = 59 (R-E3-5 added LLR-5721.7): E3 took it from 44 — 10 LLRs
