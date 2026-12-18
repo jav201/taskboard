@@ -1,0 +1,52 @@
+HELD   ownerless.row_196
+HELD   ownerless counted 196
+HELD   ownerless.row_118
+HELD   ownerless counted 118
+HELD   ownerless.row_80
+HELD   ownerless counted 80
+HELD   thread ownerless reads sin responsable
+HELD   stage_info p-portal states
+HELD   stage tone s1
+HELD   stage tone s2
+HELD   stage tone s3
+HELD   stage tone s4
+HELD   stage_cells s3 196 start/end
+HELD   today cell blank in s3
+HELD   s3 ▲ glyph in over
+HELD   clip ◂ left
+HELD   clip ▸ right
+HELD   no bar for undated n
+HELD   no bar for undated m
+HELD   overrun q2 194 cells
+HELD   overrun plan bar reached
+HELD   closed on plan end draws no ┅
+HELD   hostile frame renders
+HELD   stage no start: no bar, label kept
+HELD   end 2026-13-40: no bar and blank chip
+HELD   hostile tasks still drawn
+HELD   hostile multi renders
+NOTE   entry at 'nope' never reaches views: project_entries skips it (finding)
+HELD   caps.thread.lines
+HELD   caps.thread.more
+HELD   caps.thread.first_kept/last
+HELD   caps.retro.rows
+HELD   caps.retro.read_back
+HELD   AHEAD all past
+HELD   no stage row after the last stage's rows
+HELD   no-stage task row selectable
+HELD   project without stages draws no no-stage row
+HELD   hostile literal painted with 1 trailing backslash
+
+37/37 held
+HELD   hostile: no doubled backslash anywhere (focus=p-portal)
+HELD   hostile head/chip literal (focus=p-portal)
+HELD   hostile: no doubled backslash anywhere (focus=None)
+HELD   hostile head/chip literal (focus=None)
+HELD   hostile retro: RETRO rule/facts/rows/read-back literal
+HELD   hostile finished line literal
+HELD   multi window still starts 2026-11-15
+HELD   resolved roadblock straddling the edge: run from cell 0, no △
+HELD   open roadblock opened before the window: ━ from cell 0, no ▲
+HELD   project chip still counts the out-of-window entry
+
+10/10 held
