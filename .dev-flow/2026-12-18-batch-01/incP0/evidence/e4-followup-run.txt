@@ -1,0 +1,740 @@
+FFFFFFFFFFF...FFF.FFFFFF.FFFF                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_TC_6424_LLR_5732_1_plural_title_and_footer ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6424_LLR_5732_1_plural0')
+
+    def test_TC_6424_LLR_5732_1_plural_title_and_footer(tmp_path):
+        """TC-6424 (LLR-5732.1): Fixture G (N = 2) is titled `notice.title_two`; one silent
+        roadblock is titled `notice.title_one` (`notice.one`); the footer is the last line
+        at every width — cut to the content width where it does not fit, as
+        `notice.80.lines[-1]` is (3/3)."""
+        from taskboard import views
+        lanes = g_lanes(tmp_path / "g")
+        for w in WIDTHS:
+>           title, message, count = notice_lines(lanes, w)
+                                    ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+______________ test_TC_6425_LLR_5732_2_line_format_and_owner_text ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6425_LLR_5732_2_line_f0')
+
+    def test_TC_6425_LLR_5732_2_line_format_and_owner_text(tmp_path):
+        """TC-6425 (LLR-5732.2): at 118 columns the two roadblock lines are
+        `notice.118.lines[:2]`, each the cut of its full row `«<text>» · <owner text> · <N>d ·
+        <project>` from `notice.sources.silent` — `@maria` for Portal's, `no owner` for
+        Soporte's owner-less one, never `@None` (2/2)."""
+        lanes = g_lanes(tmp_path / "g")
+        from taskboard import views
+        for w in WIDTHS:
+>           _title, message, _n = notice_lines(lanes, w)
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:112: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+______ test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries _______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6426_LLR_5732_3_order_0')
+
+    def test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries(tmp_path):
+        """TC-6426 (LLR-5732.3): Fixture G lists Portal Acme's `e4` (2d) before Soporte
+        Acme's `o-e2` (3d) — registry order, not days; the same boards in the other lane
+        order list Soporte first (1/1)."""
+        lanes = g_lanes(tmp_path / "g")
+>       _t, message, _n = notice_lines(lanes, 196)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+_____ test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer _____
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6428_TC_6429_LLR_5733_0')
+
+    def test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer(tmp_path):
+        """TC-6428 / TC-6429 (LLR-5733.2, LLR-5733.3): Calidad (not JSON) is
+        `Calidad: file unreadable` and Legal (no file) `Legal: file missing`, each on its own
+        line after the roadblock lines and before the footer, and the readable boards'
+        roadblocks are still listed (2/2 + 2/2)."""
+        lanes = g_lanes(tmp_path / "g")
+>       _t, message, count = notice_lines(lanes, 196)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+____________ test_TC_6464_LLR_5733_2_only_bad_boards_give_no_notice ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6464_LLR_5733_2_only_b0')
+
+    def test_TC_6464_LLR_5733_2_only_bad_boards_give_no_notice(tmp_path):
+        """TC-6464 (LLR-5733.2): with only the unreadable Calidad and missing Legal boards and
+        no silent roadblock, the count is `notice.only_bad.count` and nothing shows (1/1)."""
+        bad = [lane for lane in g_lanes(tmp_path / "g") if lane[2] is None]
+>       _t, _m, count = notice_lines(bad, 196)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:164: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+_____________ test_TC_6430_LLR_5733_4_eight_rows_then_the_elision ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6430_LLR_5733_4_eight_0')
+
+    def test_TC_6430_LLR_5733_4_eight_rows_then_the_elision(tmp_path):
+        """TC-6430 (LLR-5733.4): 10 silent roadblocks at 196 columns → `notice.many`: the
+        title, eight lines, `… +2 more` and the footer (1/1)."""
+        board = roadblock_board(tmp_path / "many.json", FX["MANY_ROWS"])
+>       title, message, count = notice_lines([("Desarrollo", "sky", board, "")], 196)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+_________ test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width _________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6431_LLR_5733_5_lines_0')
+
+    def test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width(tmp_path):
+        """TC-6431 (LLR-5733.5, amended at the batch end by R-BE-2): the content width is
+        `toast.content_width` (57, 57, 55, 36: the painted toast's, its rack's scrollbar and
+        its left border taken); Fixture G's lines are `notice.<w>.lines` and the long example
+        `notice.long.<w>.lines`; every line fits its width in display cells and a cut line
+        ends `…` (4/4)."""
+        from taskboard import views
+        lanes = g_lanes(tmp_path / "g")
+        long_board = roadblock_board(tmp_path / "long.json", FX["LONG"]["rows"])
+        long_name = FX["LONG"]["bad"][0].rsplit(": ", 1)[0]
+        long_lanes = [("Desarrollo", "sky", long_board, ""),
+                      (long_name, "orange", None, "file unreadable")]
+        for w in WIDTHS:
+            cw = EX["toast"]["content_width"][str(w)]
+            t = EX["toast"]
+            assert cw == max(1, min(t["width"], (w - t["rack_bar"]) * t["max_pct"] // 100)
+                             - 2 * t["pad_h"] - t["border_left"])
+            for got_lanes, want in ((lanes, NOTICE[str(w)]["lines"]),
+                                    (long_lanes, NOTICE["long"][str(w)]["lines"])):
+>               _t, message, _n = notice_lines(got_lanes, w)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+__________ test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6431_LLR_5733_5_a_wide0')
+
+    def test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells(tmp_path):
+        """TC-6431 (LLR-5733.5, E5 mutant ruling F-1): every example line above is one cell per
+        character, where `len()` and display cells agree. A roadblock text of 40 CJK glyphs (2
+        cells each) makes a 70-character line 110 cells wide: at every width it is cut to the
+        content width in CELLS, `…` its last cell, never inside a glyph — at 57 one wide glyph
+        no longer fits the 55 cells left, so a space fills that cell (4/4). A `len()` cut
+        leaves it 2x too wide."""
+        from taskboard import views
+        wide = "接口" * 20
+        full = f"«{wide}» · @maria · 2d · {PORTAL.name}"
+        assert len(full) == 70 and views.vis(full) == 110
+        lanes = [("Desarrollo", "sky", roadblock_board(tmp_path / "w.json", [full]), "")]
+        for w in WIDTHS:
+            cw = EX["toast"]["content_width"][str(w)]
+            k = (cw - 2) // 2                   # the glyphs after `«` within cw - 1 cells
+            want = "«" + wide[:k] + " " * (cw - 2 - 2 * k) + "…"
+>           _t, message, _n = notice_lines(lanes, w)
+                              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+____ test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line _____
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6450_LLR_5738_3_contro0')
+
+    def test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line(tmp_path):
+        """TC-6450 (LLR-5738.3): a silent roadblock whose text is `control.text` gives one
+        notice line holding `«<control.flattened>»`, with no control byte and no second line."""
+        rec = project_rec(PORTAL)
+        for e in rec["entries"]:
+            if e["id"] == "e4":
+                e["text"] = FX["CONTROL_TEXT"]
+        write_board(tmp_path / "c.json", [rec])
+>       _t, message, count = notice_lines([("Desarrollo", "sky", load(tmp_path / "c.json"), "")],
+                                          196)
+
+tests/test_followup_notice.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+_____ test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened _____
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6450_LLR_5738_3_a_CR_L0')
+
+    def test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened(tmp_path):
+        """TC-6450 (LLR-5738.3, E5 mutant ruling F-3): the controls above sit in an entry's
+        text, which the entries reader already flattens; the project and board names reach the
+        notice only through the notice's own flatten. A silent roadblock in a project named
+        `Portal\\tAcme\\r\\nDos` and an unreadable board named `Calidad\\r\\n\\tInterna` give
+        exactly three lines — the row ending `· Portal Acme Dos`, `Calidad Interna: file
+        unreadable` and the footer — with no control byte left (3/3)."""
+        rec = project_rec(PORTAL)
+        rec["name"] = "Portal\tAcme\r\nDos"
+        for e in rec["entries"]:
+            if e["id"] == "e4":
+                e["text"] = "API"                   # a short row: the name is never cut off
+        write_board(tmp_path / "n.json", [rec])
+        lanes = [("Desarrollo", "sky", load(tmp_path / "n.json"), ""),
+                 ("Calidad\r\n\tInterna", "orange", None, "file unreadable")]
+>       _t, message, count = notice_lines(lanes, 196)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+__________ test_TC_6452_LLR_5738_5_hostile_stored_entries_never_raise __________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6452_LLR_5738_5_hostil0')
+
+    def test_TC_6452_LLR_5738_5_hostile_stored_entries_never_raise(tmp_path):
+        """TC-6452 (LLR-5738.5): a board of hostile stored entries between Desarrollo and
+        Operación raises nothing; the notice still lists the readable boards' two silent
+        roadblocks (`notice.196.lines[:2]`) under `notice.title_two`."""
+        g = g_lanes(tmp_path / "g")
+        write_board(tmp_path / "hostile.json", _hostile_projects())
+        lanes = [g[0], ("Hostil", "orange", load(tmp_path / "hostile.json"), ""), g[2]]
+>       title, message, count = notice_lines(lanes, 196)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_followup_notice.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_followup_notice.py:39: in notice_lines
+    fn = need("taskboard.app", "followup_notice_lines")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+module = 'taskboard.app', name = 'followup_notice_lines'
+
+    def need(module: str, name: str):
+        """A product seam, reached lazily: absent on base, so the test fails RED there."""
+        mod = importlib.import_module(module)
+>       assert hasattr(mod, name), f"{module}.{name} does not exist"
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError: taskboard.app.followup_notice_lines does not exist
+
+tests/followup_present_fixture.py:65: AssertionError
+____ test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount ____
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6421_AT_5731_LLR_5731_0')
+frozen = datetime.date(2026, 12, 17)
+
+    async def test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount(
+            tmp_path, frozen):
+        """TC-6421 (LLR-5731.1): a single board (Desarrollo: Portal's `e4` is silent) shows
+        one warning Toast at mount titled `notice.one.title` with `notice.one.message`,
+        markup off, timeout 60; the same board with the silent roadblock removed shows none."""
+        from followup_present_fixture import APP
+        app = single_app(tmp_path / "one" / "board.json", [project_rec(PORTAL), project_rec(APP)])
+        async with app.run_test(size=(196, 62), notifications=True) as pilot:
+            await settle(pilot)
+            got = followup_toasts(app)
+>           assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+E           AssertionError: []
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:420: AssertionError
+_____________ test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6422_AT_5731_LLR_5731_0')
+frozen = datetime.date(2026, 12, 17)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5d34766d50>
+
+    async def test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home(tmp_path, frozen, monkeypatch):
+        """TC-6422 (LLR-5731.2): Fixture G (5 active boards) opens the home; until `enter`
+        no follow-up Toast exists and neither `_notify_followups` nor `notice_lanes` ran;
+        after `enter` the Toast shows once, titled `notice.title_two` with
+        `notice.196.message`; `B` later shows it no more (3/3)."""
+        calls = _spy(monkeypatch)
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=(196, 62), notifications=True) as pilot:
+            await settle(pilot)
+            assert type(app.screen).__name__ == "BoardsHome"
+            assert followup_toasts(app) == []
+            assert calls == {"notify": 0, "lanes": 0}
+            await press(pilot, "enter")
+            assert type(app.screen).__name__ != "BoardsHome"
+            got = followup_toasts(app)
+>           assert [(n.title, n.message) for n in got] == [
+                (NOTICE["title_two"], NOTICE["196"]["message"])]
+E           AssertionError: assert [] == [('2 roadbloc...ws them all')]
+E             
+E             Right contains one more item: ('2 roadblocks without follow-up', '«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la ... no owner · 3d · So…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all')
+E             Use -v to get more diff
+
+tests/test_followup_notice.py:468: AssertionError
+__________ test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start __________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6423_AT_5731_LLR_5731_0')
+frozen = datetime.date(2026, 12, 17)
+
+    async def test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start(tmp_path, frozen):
+        """TC-6423 (LLR-5731.3): leave the home (the notice once), switch to Comercial,
+        to Operación and back to Desarrollo through `B` — exactly one follow-up Toast in the
+        session (3/3)."""
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=(196, 62), notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+>           assert len(followup_toasts(app)) == 1
+E           AssertionError: assert 0 == 1
+E            +  where 0 = len([])
+E            +    where [] = followup_toasts(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+
+tests/test_followup_notice.py:486: AssertionError
+__________ test_AT_5732_the_notice_at_start_equals_the_examples[196] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_AT_5732_the_notice_at_sta0')
+frozen = datetime.date(2026, 12, 17), w = 196
+
+    @pytest.mark.parametrize("w", [196, 80])
+    async def test_AT_5732_the_notice_at_start_equals_the_examples(tmp_path, frozen, w):
+        """AT-5732: the app at `w` columns on Fixture G — the Toast's title and message are
+        `notice.title_two` and `notice.<w>.message` (the two roadblock lines, the unreadable
+        and missing boards, the footer)."""
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=(w, 62), notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            got = followup_toasts(app)
+>           assert [(n.title, n.message) for n in got] == [
+                (NOTICE["title_two"], NOTICE[str(w)]["message"])]
+E           AssertionError: assert [] == [('2 roadbloc...ws them all')]
+E             
+E             Right contains one more item: ('2 roadblocks without follow-up', '«El proveedor no entrega la API de pagos» · @maria · 2d …\n«Falta acceso VPN a la ... no owner · 3d · So…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board shows them all')
+E             Use -v to get more diff
+
+tests/test_followup_notice.py:520: AssertionError
+___________ test_AT_5732_the_notice_at_start_equals_the_examples[80] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_AT_5732_the_notice_at_sta1')
+frozen = datetime.date(2026, 12, 17), w = 80
+
+    @pytest.mark.parametrize("w", [196, 80])
+    async def test_AT_5732_the_notice_at_start_equals_the_examples(tmp_path, frozen, w):
+        """AT-5732: the app at `w` columns on Fixture G — the Toast's title and message are
+        `notice.title_two` and `notice.<w>.message` (the two roadblock lines, the unreadable
+        and missing boards, the footer)."""
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=(w, 62), notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            got = followup_toasts(app)
+>           assert [(n.title, n.message) for n in got] == [
+                (NOTICE["title_two"], NOTICE[str(w)]["message"])]
+E           AssertionError: assert [] == [('2 roadbloc...ry board s…')]
+E             
+E             Right contains one more item: ('2 roadblocks without follow-up', '«El proveedor no entrega la API de …\n«Falta acceso VPN a la red de Acme»…\nCalidad: file unreadable\nLegal: file missing\n3 opens the gantt · # every board s…')
+E             Use -v to get more diff
+
+tests/test_followup_notice.py:520: AssertionError
+_____ test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size0] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6431_LLR_5733_5_each_c0')
+frozen = datetime.date(2026, 12, 17), size = (196, 62)
+
+    @pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30), (80, 24)])
+    async def test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast(tmp_path, frozen, size):
+        """TC-6431 (LLR-5733.5 as amended at the batch end, R-BE-2, F-CAP-2): the app on
+        Fixture G at 196×62, 194×29, 118×30 and 80×24 paints the notice in a Toast whose
+        content width is `toast.content_width` (measured on the paint: 57, 57, 55, 36); every
+        line fits it in display cells, a cut line fills it exactly with `…` last, and the Toast
+        paints one row per line under its title — no line wraps (4/4). Why: the owner reads
+        the notice at a glance; cut to the unpainted width (58, 38) every cut line wrapped and
+        its `…` landed alone on a second row. NC: cut to `min(60, W // 2) - 2` → each cut line
+        is 1-2 cells wider than the paint and wraps: RED."""
+        from textual.widgets._toast import Toast
+        from taskboard import views
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            await settle(pilot)
+            got = followup_toasts(app)
+>           assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+E           AssertionError: []
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:542: AssertionError
+_____ test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size1] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6431_LLR_5733_5_each_c1')
+frozen = datetime.date(2026, 12, 17), size = (194, 29)
+
+    @pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30), (80, 24)])
+    async def test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast(tmp_path, frozen, size):
+        """TC-6431 (LLR-5733.5 as amended at the batch end, R-BE-2, F-CAP-2): the app on
+        Fixture G at 196×62, 194×29, 118×30 and 80×24 paints the notice in a Toast whose
+        content width is `toast.content_width` (measured on the paint: 57, 57, 55, 36); every
+        line fits it in display cells, a cut line fills it exactly with `…` last, and the Toast
+        paints one row per line under its title — no line wraps (4/4). Why: the owner reads
+        the notice at a glance; cut to the unpainted width (58, 38) every cut line wrapped and
+        its `…` landed alone on a second row. NC: cut to `min(60, W // 2) - 2` → each cut line
+        is 1-2 cells wider than the paint and wraps: RED."""
+        from textual.widgets._toast import Toast
+        from taskboard import views
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            await settle(pilot)
+            got = followup_toasts(app)
+>           assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+E           AssertionError: []
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:542: AssertionError
+_____ test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size2] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6431_LLR_5733_5_each_c2')
+frozen = datetime.date(2026, 12, 17), size = (118, 30)
+
+    @pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30), (80, 24)])
+    async def test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast(tmp_path, frozen, size):
+        """TC-6431 (LLR-5733.5 as amended at the batch end, R-BE-2, F-CAP-2): the app on
+        Fixture G at 196×62, 194×29, 118×30 and 80×24 paints the notice in a Toast whose
+        content width is `toast.content_width` (measured on the paint: 57, 57, 55, 36); every
+        line fits it in display cells, a cut line fills it exactly with `…` last, and the Toast
+        paints one row per line under its title — no line wraps (4/4). Why: the owner reads
+        the notice at a glance; cut to the unpainted width (58, 38) every cut line wrapped and
+        its `…` landed alone on a second row. NC: cut to `min(60, W // 2) - 2` → each cut line
+        is 1-2 cells wider than the paint and wraps: RED."""
+        from textual.widgets._toast import Toast
+        from taskboard import views
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            await settle(pilot)
+            got = followup_toasts(app)
+>           assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+E           AssertionError: []
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:542: AssertionError
+_____ test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size3] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6431_LLR_5733_5_each_c3')
+frozen = datetime.date(2026, 12, 17), size = (80, 24)
+
+    @pytest.mark.parametrize("size", [(196, 62), (194, 29), (118, 30), (80, 24)])
+    async def test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast(tmp_path, frozen, size):
+        """TC-6431 (LLR-5733.5 as amended at the batch end, R-BE-2, F-CAP-2): the app on
+        Fixture G at 196×62, 194×29, 118×30 and 80×24 paints the notice in a Toast whose
+        content width is `toast.content_width` (measured on the paint: 57, 57, 55, 36); every
+        line fits it in display cells, a cut line fills it exactly with `…` last, and the Toast
+        paints one row per line under its title — no line wraps (4/4). Why: the owner reads
+        the notice at a glance; cut to the unpainted width (58, 38) every cut line wrapped and
+        its `…` landed alone on a second row. NC: cut to `min(60, W // 2) - 2` → each cut line
+        is 1-2 cells wider than the paint and wraps: RED."""
+        from textual.widgets._toast import Toast
+        from taskboard import views
+        app, _built = fixture_g_app(tmp_path)
+        async with app.run_test(size=size, notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            await settle(pilot)
+            got = followup_toasts(app)
+>           assert len(got) == 1, [(n.title, n.message) for n in app._notifications]
+E           AssertionError: []
+E           assert 0 == 1
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:542: AssertionError
+_______ test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write _______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6427_AT_5733_the_start0')
+frozen = datetime.date(2026, 12, 17)
+
+    async def test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write(tmp_path, frozen):
+        """TC-6427 (LLR-5733.1): after the notice on Fixture G every board file and
+        `boards.json` keep their bytes and mtime and no Legal file exists; Portal Acme's and
+        Soporte Acme's roadblocks are listed (2/2)."""
+        app, built = fixture_g_app(tmp_path)
+        before = snapshot(tmp_path)
+        async with app.run_test(size=(196, 62), notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            got = followup_toasts(app)
+>           assert len(got) == 1 and got[0].message.split("\n")[:2] == NOTICE["196"]["lines"][:2]
+E           assert (0 == 1)
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:583: AssertionError
+_____ test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing _____
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6427_AT_5733_through_t0')
+frozen = datetime.date(2026, 12, 17)
+
+    async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
+            tmp_path, frozen):
+        """TC-6427 / AT-5733 (LLR-5733.1 as amended by R-E5-8): a registry start through the
+        boards home, Fixture G plus a 1,000-deep valid-JSON board: the notice's own read
+        (after `↵` leaves the home) changes no file — every byte and mtime equal to the
+        moment the home was up — and names the deep board `file unreadable`; the only file
+        the whole start adds is the shipped home's `peek_board` backup beside that
+        already-corrupt board (`notice.readonly.shipped_peek_board`'s `.corrupt` suffix,
+        R-E3-4, backlog). Why: LLR-5733.1 claimed the whole start wrote nothing, which only an
+        `--open` start meets (E5-G4-2). NC: read the boards for the notice through
+        `peek_board` or `Board.load` → a write after `↵`: RED."""
+        import json
+        deep = board_fx_path(tmp_path, "deep")
+        deep.parent.mkdir(parents=True)
+        deep.write_text(json.dumps(FX["_deep1000"]), encoding="utf-8")
+        app, built = fixture_g_app(tmp_path, extra=[("deep", "Profundo", "orange", deep)])
+        before = snapshot(tmp_path)
+        async with app.run_test(size=(196, 62), notifications=True) as pilot:
+            await settle(pilot)
+            assert type(app.screen).__name__ == "BoardsHome"
+            at_home = snapshot(tmp_path)
+            await press(pilot, "enter")
+            got = followup_toasts(app)
+>           assert len(got) == 1 and "Profundo: file unreadable" in got[0].message.split("\n")
+E           assert (0 == 1)
+E            +  where 0 = len([])
+
+tests/test_followup_notice.py:611: AssertionError
+___ test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched ____
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6460_TC_6465_AT_5733_d0')
+frozen = datetime.date(2026, 12, 17)
+
+    async def test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched(
+            tmp_path, frozen):
+        """TC-6460 / TC-6465 (LLR-5733.1, LLR-5733.3): an unlisted Desarrollo (`--open`, so no
+        home peeks a board) beside Operación, a 1,000-deep valid-JSON board and a board in a
+        mode-000 folder: both are named `<name>: file unreadable` (never `file missing`), the
+        two silent roadblocks are listed, and no folder gains a file (`.corrupt` included)."""
+        import json
+        from taskboard.app import TaskboardApp
+        from taskboard.boards import Registry
+        from followup_present_fixture import write_fx_board, write_registry
+        ops = write_fx_board(tmp_path, "ops", FX["OPS"])
+        deep = board_fx_path(tmp_path, "deep")
+        deep.parent.mkdir(parents=True)
+        deep.write_text(json.dumps(FX["_deep1000"]), encoding="utf-8")
+        locked = board_fx_path(tmp_path, "locked")
+        locked.parent.mkdir(parents=True)
+        locked.write_text(json.dumps({"projects": [], "tasks": []}), encoding="utf-8")
+        reg = write_registry(tmp_path, [("ops", "Operación", "violet", ops),
+                                        ("deep", "Profundo", "orange", deep),
+                                        ("locked", "Cerrado", "pink", locked)], "ops")
+        dev = write_fx_board(tmp_path / "unlisted", "dev", FX["DEV"])
+        app = TaskboardApp(board_path=str(dev), registry=Registry.load(reg, ops),
+                           team_sync_interval=1e9)
+        lock = os.name == "posix" and not (hasattr(os, "geteuid") and os.geteuid() == 0)
+        if lock:
+            os.chmod(locked.parent, 0)
+        try:
+            async with app.run_test(size=(196, 62), notifications=True) as pilot:
+                await settle(pilot)
+                got = followup_toasts(app)
+>               assert len(got) == 1 and got[0].title == NOTICE["title_two"]
+E               assert (0 == 1)
+E                +  where 0 = len([])
+
+tests/test_followup_notice.py:651: AssertionError
+_________ test_TC_6452_AT_5733_a_hostile_board_does_not_stop_the_start _________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-1021/test_TC_6452_AT_5733_a_hostile0')
+frozen = datetime.date(2026, 12, 17)
+
+    async def test_TC_6452_AT_5733_a_hostile_board_does_not_stop_the_start(tmp_path, frozen):
+        """TC-6452 (LLR-5738.5): a hostile board (`7`, `[None, {"text": 12}]`, a 40-deep list,
+        a 100,000-character text) in place of Calidad — the start shows `notice.title_two`
+        with the readable boards' two roadblock lines and no traceback."""
+        hostile = write_board(board_fx_path(tmp_path, "qa"), _hostile_projects())
+        lanes = [lane for lane in LANES if lane[0] in ("dev", "com", "ops")]
+        app, _built = fixture_g_app(tmp_path, lanes=lanes,
+                                    extra=[("hostil", "Hostil", "orange", hostile)])
+        async with app.run_test(size=(196, 62), notifications=True) as pilot:
+            await settle(pilot)
+            await press(pilot, "enter")
+            got = followup_toasts(app)
+>           assert [n.title for n in got] == [NOTICE["title_two"]]
+E           AssertionError: assert [] == ['2 roadblock...ut follow-up']
+E             
+E             Right contains one more item: '2 roadblocks without follow-up'
+E             Use -v to get more diff
+
+tests/test_followup_notice.py:677: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_followup_notice.py::test_TC_6424_LLR_5732_1_plural_title_and_footer
+FAILED tests/test_followup_notice.py::test_TC_6425_LLR_5732_2_line_format_and_owner_text
+FAILED tests/test_followup_notice.py::test_TC_6426_LLR_5732_3_order_is_lanes_then_projects_then_entries
+FAILED tests/test_followup_notice.py::test_TC_6428_TC_6429_LLR_5733_2_3_bad_boards_named_before_the_footer
+FAILED tests/test_followup_notice.py::test_TC_6464_LLR_5733_2_only_bad_boards_give_no_notice
+FAILED tests/test_followup_notice.py::test_TC_6430_LLR_5733_4_eight_rows_then_the_elision
+FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_lines_cut_to_the_toast_content_width
+FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_a_wide_glyph_line_is_cut_in_cells
+FAILED tests/test_followup_notice.py::test_TC_6450_LLR_5738_3_control_characters_flattened_in_a_notice_line
+FAILED tests/test_followup_notice.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_and_board_name_flattened
+FAILED tests/test_followup_notice.py::test_TC_6452_LLR_5738_5_hostile_stored_entries_never_raise
+FAILED tests/test_followup_notice.py::test_TC_6421_AT_5731_LLR_5731_1_a_single_board_start_shows_it_at_mount
+FAILED tests/test_followup_notice.py::test_TC_6422_AT_5731_LLR_5731_2_never_under_the_home
+FAILED tests/test_followup_notice.py::test_TC_6423_AT_5731_LLR_5731_3_once_per_application_start
+FAILED tests/test_followup_notice.py::test_AT_5732_the_notice_at_start_equals_the_examples[196]
+FAILED tests/test_followup_notice.py::test_AT_5732_the_notice_at_start_equals_the_examples[80]
+FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size0]
+FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size1]
+FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size2]
+FAILED tests/test_followup_notice.py::test_TC_6431_LLR_5733_5_each_cut_line_fits_the_painted_toast[size3]
+FAILED tests/test_followup_notice.py::test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write
+FAILED tests/test_followup_notice.py::test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing
+FAILED tests/test_followup_notice.py::test_TC_6460_TC_6465_AT_5733_deep_and_locked_boards_named_and_untouched
+FAILED tests/test_followup_notice.py::test_TC_6452_AT_5733_a_hostile_board_does_not_stop_the_start
+24 failed, 5 passed in 5.52s

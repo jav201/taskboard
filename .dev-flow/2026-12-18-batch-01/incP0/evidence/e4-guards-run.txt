@@ -1,0 +1,57 @@
+F.................................F..................................... [ 79%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_TC_401_no_textual_sink_takes_a_markup_str ________________
+
+    def test_TC_401_no_textual_sink_takes_a_markup_str():
+        """TC-401 (LLR-401.1). Every site in the package that hands a value to a
+        Textual markup sink hands it markup-inert. RED on base: the census lists the
+        str sites (ConfirmModal / TextPrompt titles, Option and Select labels, the
+        notifies carrying ids, names and exceptions, the standup and help labels) and
+        every `_rich` over user text; GREEN once each is a Text piece or `markup=False`."""
+        unsafe = [s for s in _package_census()
+                  if s["kind"] == "sink" and not s["safe"] and _key(s) not in EXEMPT]
+>       assert not unsafe, "Textual sinks fed a markup str:\n" + _report(unsafe)
+E       AssertionError: Textual sinks fed a markup str:
+E           app.py:3510 TaskboardApp.notify notify(message)
+E       assert not [{'qual': 'TaskboardApp.notify', 'sink': 'notify', 'line': 3510, 'value': Name(id='message', ctx=Load()), ...}]
+
+tests/test_markup_census.py:419: AssertionError
+______________ test_the_readme_keybinding_table_matches_the_seat _______________
+
+    def test_the_readme_keybinding_table_matches_the_seat():
+        """THE CONTRACT REACHES THE README. Every key the table documents must be a
+        real binding, and every key the app binds must be documented — the same law
+        the key bar obeys, applied to the page a reader meets first.
+    
+        Read off the RAW KEYMAP, never through the accessor (the M12 lesson)."""
+        import re
+        table = [l for l in _readme().splitlines() if l.startswith("| `")]
+        assert table, "no keybinding table found"
+        documented = set()
+        for line in table:
+            cell = line.split("|")[1]
+            for key in re.findall(r"`([^`]+)`", cell):
+                documented.add(key)
+    
+        # the seat's own keys, in the spelling the README uses
+        spelled = {"?": "?", "q": "q", "enter": "Enter", "tab": "Tab",
+                   "delete": "Delete", "+,=": "+", "escape": "esc",
+                   "down,j": "↓", "up,k": "↑",
+                   "left,h": "←", "right,l": "→", "at": "@",
+                   "number_sign": "#", "percent_sign": "%",   # `@`: batch 2026-10-21-batch-01 · `#`/`%`: batch 2026-12-17-batch-01 incT3
+                   "less_than_sign": "<", "greater_than_sign": ">"}   # `<`/`>`: batch 2026-12-17-batch-03 incG3 (LLR-5729.2, R-E4-3)
+        for k in KEYMAP:
+            want = spelled.get(k.keys, k.keys)
+            if k.action.startswith("view("):
+                want = k.show                      # the views share one table row
+>           assert want in documented, \
+                f"{k.show} ({k.label}) is bound but the README never mentions it"
+E           AssertionError: y (Notices) is bound but the README never mentions it
+E           assert 'y' in {'!', '#', '%', '+', '-', '/', ...}
+
+tests/test_keymap.py:431: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_markup_census.py::test_TC_401_no_textual_sink_takes_a_markup_str
+FAILED tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat
+2 failed, 89 passed in 126.56s (0:02:06)

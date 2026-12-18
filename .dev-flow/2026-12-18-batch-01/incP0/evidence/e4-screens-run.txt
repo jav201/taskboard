@@ -1,0 +1,18 @@
+196 status: ' Pruebas de carga moved to Integración · u undo                                                                                                            ▲ 3 without follow-up · 3 new  y notices'
+196   statusline 152 counter Region(x=154, y=60, width=42, height=1) '▲ 3 without follow-up · 3 new  y notices'
+194 status: ' Pruebas de carga moved to Integración · u undo                                                                                                          ▲ 3 without follow-up · 1 new  y notices'
+194   statusline 150 counter Region(x=152, y=27, width=42, height=1) '▲ 3 without follow-up · 1 new  y notices'
+120 status: ' Pruebas de carga moved to Integración · u undo                                                  ▲ 3 · 1 new  y notices'
+120   statusline 94 counter Region(x=96, y=28, width=24, height=1) '▲ 3 · 1 new  y notices'
+118 status: ' Pruebas de carga moved to Integración · u undo                                                ▲ 3 · 1 new  y notices'
+118   statusline 92 counter Region(x=94, y=28, width=24, height=1) '▲ 3 · 1 new  y notices'
+80 status: ' Pruebas de carga moved to Integración · u undo                       ▲3 · 1  y'
+80   statusline 67 counter Region(x=69, y=22, width=11, height=1) '▲3 · 1  y'
+stack ['Screen', 'ProjectPicker']
+bars 1 [23]
+row 23: ' ?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a▌ ! Task: a refusal on the modal '
+row 21: '  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34         '
+after esc rows with bar []
+before resize [21]
+after resize [] 3
+50 checks, 0 did not hold
