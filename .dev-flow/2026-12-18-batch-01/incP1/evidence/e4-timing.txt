@@ -1,0 +1,7 @@
+read_plan 100,000 lines: 0.172 s (limit 1.0); steps 32, tasks 200
+schedule (32 steps, 200 slots, by +52w): 0.022 s (limit 0.2); fits False short 876 latest 2026-05-07
+schedule_fit: 0.019 s (limit 0.2); fits True latest 2026-12-18
+schedule_late: 0.048 s (limit 0.2); fits False short 8578 latest None
+keystroke (32 size_of x 5000 finished + schedule): 0.026 s (limit 0.05); rungs ['similar'] fits False
+finished_stages 5,024 stages: 0.279 s (limit 1.0); 0 kept
+[Linux 3.14.10]
