@@ -1,10 +1,12 @@
 # Code-Wire baseline — incP2 — the Plan's seats as the code stands (c9fe665)
 
 The code incP2 touches or reuses, as it stands before incP2: the key seat's `p` row and the key
-line, the app's project-add path, the screens that hold the seat, the undo stack, the outcome
-seat, the lens refusal, the board readers, and the stage gantt's one bar drawing with the
-shipped axis, ground and ruler. No Plan, no `Q` key and no `╍` fill exist today; `p` opens the
-new-project form. TODAY is Friday 2026-12-18 (`examples.json` `fixture.today`). Every example
+line, the screens that hold the seat, the lens refusal, the shared clock, the quiet board
+reader, the kanban's empty-board hints, and the stage gantt's one bar drawing with the shipped
+axis, ground and ruler. No Plan and no `╍` fill exist today; `p` opens the new-project form.
+(E3, R-E3-B8-1: the project-add path, the undo stack and the outcome seat moved to
+`incP3/graph-baseline-P3.cw.md` with the keep; `board_lanes` left this baseline because the
+Plan now reads other boards through `read_board_quiet`, R-E3-B8-8.) TODAY is Friday 2026-12-18 (`examples.json` `fixture.today`). Every example
 is read from `incP2/examples/examples.json` or from the requirement it names.
 
 Extraction ruling (E2 step, not a gate; `e1-notes.md` §checks): incG1's and incG3's prototype
@@ -32,23 +34,6 @@ module: taskboard/app.py
 examples: (TC-6838) `CaptureView` on the stack, action `cursor` → `False`; action `quit` → `True`
 examples: (TC-6838) a plain `Screen` pushed over the main screen that is not in the list, action `kanban_sort` → `True` (the gap LLR-5845.6 closes for the Plan)
 
-TaskboardApp.action_add_project
-req: LLR-5851.1, LLR-5851.4
-in: (none)
-out: None
-func: bound to `p` today; refuses in a lens with the board-wide message `New project`; pushes the new-project `ProjectModal` with the board's calendar hint and tags in use, its result to `_on_project_added`
-module: taskboard/app.py
-examples: (TC-6860) `p` in the kanban → `ProjectModal` (new) on top
-examples: (TC-6863) `#` lens on → `New project works on one board — esc leaves the lens first.`, no form
-
-TaskboardApp._on_project_added
-req: LLR-5851.1
-in: dict? data
-out: None
-func: builds the project from the form's payload (stages normalised), adds it with `Board.add_project` (one save), rolls back with `Could not save the board: <reason>` on `OSError`; no undo entry
-module: taskboard/app.py
-examples: (TC-6860) payload `{"name": "Nueva", "stages": []}` → a project `Nueva` appended, the board saved once
-
 TaskboardApp._board_wide_refusal
 req: LLR-5840.5, LLR-5851.4
 in: str verb
@@ -58,54 +43,13 @@ module: taskboard/app.py
 examples: (TC-6804) verb `Plan` with the `#` lens on → `True`, notice `Plan works on one board — esc leaves the lens first.`
 examples: (TC-6804) verb `Plan`, no lens → `False`, no notice
 
-TaskboardApp.action_undo
-req: LLR-5850.2, LLR-5850.3, LLR-5850.4
-in: (none)
-out: None
-func: pops the newest entry of the undo stack and restores it by its shape (`created`, `entry`, `milestones`, `migration`, `templates`, `project_order`, a task snapshot …); a stale entry is skipped with no write; a failed save rolls back, re-pushes the entry and warns through `fail_save`; no `plan` shape today
-module: taskboard/app.py
-modify: [Data: TaskboardApp._undo_stack] (replace)
-examples: (TC-6858) stack top `{"templates": ["t1", "t2"]}` → tasks `t1`, `t2` removed, one save, outcome `Template insert undone — 2 tasks removed`
-
-TaskboardApp._outcome
-req: LLR-5848.4
-in: str text; bool undo = True; str title = "Move"
-out: None
-func: the one outcome seat: passes `text` to `say_outcome`, which shows it on the status line with ` · u undo` when `undo`
-module: taskboard/app.py
-examples: (TC-6850) text `scenarios.deadline.outcome`, undo `True` → the status line `Portal Globex: 7 stages and 2 tasks planned · plan finish Fri Mar 26 · u undo`
-
-TaskboardApp.say_outcome
-req: LLR-5848.4, LLR-5850.4
-in: str text; bool undo = True
-out: None
-func: shows one outcome on the default screen's `#statusline` (`StatusLine.show`), replacing the previous one; never a toast
-module: taskboard/app.py
-examples: (TC-6866) text `Plan undone — 7 stages and 2 tasks removed from Portal Globex`, undo `False` → the status line holds it with no ` · u undo`
-
-TaskboardApp.action_view
-req: LLR-5848.5
-in: str mode
-out: None
-func: switches `view_mode` (leaving a lens first outside kanban/gantt; staging Setup), refreshes the key bar and the view
-module: taskboard/app.py
-examples: (TC-6851) mode `gantt` from the kanban → `view_mode` `gantt`
-
 TaskboardApp._tick
 req: LLR-5841.6
 in: (none)
 out: None
 func: the one 1 s clock: updates the default screen's `#ribbon` (App queries resolve on the default screen), renews the presence marker every 30 ticks, re-renders at midnight
 module: taskboard/app.py
-examples: (TC-6810) a pushed screen with its own `Ribbon` → its clock is not updated by `_tick` (the reason the Plan runs its own 1 s interval)
-
-board_lanes
-req: LLR-5844.2, LLR-5844.3
-in: TaskboardApp app
-out: tuple(list lanes, list ids) lanes
-func: every active board as `(name, colour, board | None, state)` and its registry id — the open board as the app holds it, every other read once (`peek_board`), `None` when its file is missing or unreadable
-module: taskboard/app.py
-examples: (TC-6828) a registry of `Desarrollo`, `Operación` and a board whose file raises `PermissionError` → three lanes, the third with board `None`
+examples: (TC-6810) a pushed screen with its own `Ribbon` → its clock is not updated by `_tick` (the gap P2's lines in `_tick` close, E3-P2-13; the Plan runs no interval of its own)
 
 gantt_axis
 req: LLR-5841.5
@@ -163,33 +107,58 @@ func: fits plain text to `width` cells (cell width, not codepoints): padded, or 
 module: taskboard/views.py
 examples: (TC-6842) `日本語 🚀 Diseño` at width `10` → a string of cell width `10` ending in `…`
 
+read_board_quiet
+req: LLR-5844.2, LLR-5844.3, LLR-5844.8
+in: Path path
+out: tuple(Board? board, str state) read
+func: another board read for the start notice WITHOUT any write: one `read_text`, `clean_strings(json.loads(...))`, each stored project through `Project.from_dict` into an unsaved `Board(projects, [], path)` — no tasks and no settings, so `models.board_calendar` gives it the default calendar; `file missing` / `file unreadable`; a path that is not a regular file is `file unreadable`, never opened
+module: taskboard/app.py
+examples: (TC-6871) a file whose settings are `quiet_calendar.stored_settings` → a board with `settings == {}`; its calendar holds `2027-02-01` as a holiday (`quiet_calendar.holiday_without_settings`)
+examples: (TC-6828) a FIFO path → `(None, "file unreadable")`, never opened
+
+_plain_line
+req: LLR-5846.3
+in: object text
+out: str line
+func: a stored string as one plain line: `models.strip_controls`, then a tab and a newline each read as one space (E3-G3-9)
+module: taskboard/views.py
+examples: (TC-6842) `plain_line.stored` (`Acme\nX\tY`) → `plain_line.painted` (`Acme X Y`)
+
+render_swimlanes
+req: LLR-5840.7
+in: Board board; bool show_archived; str? selected_id; date? today
+out: list lines
+func: the kanban's swimlane layout; a board with no project draws `views_hints.before` (`  (no projects — press 'p' to add one)`)
+module: taskboard/views.py
+examples: (TC-6868) a board with no project → the hint row `views_hints.before`
+
+_kanban_matrix
+req: LLR-5840.7
+in: Board board; bool show_archived; str? selected_id; date today; int w; int height; dict line_map
+out: list[str] lines
+func: the kanban's matrix layout; a board with no project draws `views_hints.before`
+module: taskboard/views.py
+examples: (TC-6868) a board with no project, matrix layout → the hint row `views_hints.before`
+
 ## Entities
 
 [Interface: KEYMAP seat]
 desc: the one key declaration list (`keymap.KEYMAP`); `app_bindings()` generates `TaskboardApp.BINDINGS` from it; today the row `Key("p", "p", "add_project", "New proj", group="misc", bar=False)` and no row on `Q`
 offers: (TC-6860) "p New proj" → TaskboardApp.action_add_project
 
-[Data: TaskboardApp._undo_stack]
-in: list[dict]
-desc: the session LIFO of pre-mutation entries; each shape restored by its branch of `action_undo`; no `plan` shape today
-
 [Data: TaskboardApp.screen_stack]
 in: list[Screen]
 desc: Textual's stack; the main screen first; a pushed full screen (`CaptureView`, `AddedList` …) holds the seat through `check_action`
 
-[I/O: board file]
-desc: the open board's JSON (`Board.save` writes it plainly, `Board.save_atomic` through `write_atomic`); `history.jsonl` beside it gets a birth line per `Board.add_task`
+[I/O: other board files]
+desc: every other active board's JSON; `read_board_quiet` reads one once with no write, `peek_board` (through `board_lanes`) reads it twice
 
 ## Edges
 
 [Interface: KEYMAP seat] ──▶ TaskboardApp.action_add_project
-TaskboardApp.action_add_project ──▶ TaskboardApp._board_wide_refusal
-TaskboardApp.action_add_project ──▶ TaskboardApp._on_project_added
-TaskboardApp._on_project_added ──▶ [I/O: board file]
-[Data: TaskboardApp._undo_stack] ──▶ TaskboardApp.action_undo
-TaskboardApp.action_undo ──▶ [I/O: board file]
-TaskboardApp._outcome ──▶ TaskboardApp.say_outcome
 [Data: TaskboardApp.screen_stack] ──▶ TaskboardApp.check_action
+[I/O: other board files] ──▶ read_board_quiet
+TaskboardApp._tick ──▶ [Data: TaskboardApp.screen_stack]
 gantt_axis.out ──▶ _stage_cells.ax
 _stage_cells.out ──▶ _gantt_field.cells
 gantt_axis.out ──▶ gantt_month_row.ax

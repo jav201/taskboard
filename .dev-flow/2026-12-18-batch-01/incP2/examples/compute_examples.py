@@ -1,42 +1,38 @@
-"""incP2 (the Plan view) — every computed example of `01-requirements.md`.
+"""incP2 (the Plan view) — every computed example of `01-requirements.md` (rebuilt at E3).
 
 Run from anywhere with the project interpreter:
 
-    /home/javierg/github/taskboard/.venv/bin/python \
+    HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python \
         .dev-flow/2026-12-18-batch-01/incP2/examples/compute_examples.py
 
 - A throwaway HOME is forced BEFORE `taskboard` is imported; nothing is written outside
-  `examples.json` beside this script (the fixture boards are built in memory only). No
-  clipboard, no network.
+  `examples.json` beside this script, and only when the script runs as `__main__` (incP3's
+  script imports this one and writes its own file). No clipboard, no network.
 - TODAY is frozen at Friday 2026-12-18 (passed to every function; the clock is never read).
 - The worktree root is put first on `sys.path`, so the shipped `taskboard` imported is the
-  worktree's (its `__file__` is recorded in `examples.json` `provenance.taskboard_file`).
-- Shipped code imported: `views.gantt_axis`, `views._stage_cells`, `views.fit`, `views.vis`,
-  `views.HEX`, `entries.day_label`, `entries.mon_d`, `dates.read_date_word`,
-  `dates.add_workdays`, `dates.workdays_between`, `dates.Calendar`, `models.board_calendar`,
-  `models.clean_stage_name`, `models.STAGES_MAX`, `keymap.key_line`, `keymap.KEYMAP`, Textual's
-  `XTermParser`.
-- THE ENGINE. P1's `taskboard/plan.py` is used when it is importable with the shapes pinned in
-  `interfaces.md` §P1→P2 (`read_plan`, `finished_stages`, `size_of`, `schedule`). Until P1
-  lands, the MIRROR below stands in for it: the mirror's reading of interfaces.md and of
-  COMMISSION US-P1-1..4 (grammar, ladder, solo slot, deadline back/forward). `provenance.engine`
-  says which ran. E3 re-runs this script once P1's module exists: every date, size and source
-  below is then P1's own, and any difference is a P1/P2 seam to rule on — never a value to
-  retype. The view's tests compute their expected texts from P1's real output (tester card
-  rule 2); the dated values here illustrate the formats.
+  worktree's (`provenance.taskboard_file`).
+- THE ENGINE (E3-P2-6, the conductor's E3 order item 2). P1's `taskboard/plan.py` is used when
+  it is importable. Until it lands, P1's own mirror stands in: the engine and the round's
+  fixture of `incP1/examples/compute_examples.py` are executed up to the line where P1's
+  examples start (`o = {"today": ...}`), so nothing of P1's is written and no rule of P1's is
+  restated here. `provenance.engine` says which ran. The fixture (the three boards of the round,
+  their stages, ids, registry keys and Mexico's holidays) is P1's; P2 adds only the hues and the
+  cards. The start day, the sizes, the waits and the messages are therefore P1's (item (f) of
+  `incP1/e3-corrections.md`: the plan starts Fri Dec 18, QA waits 3, Jan 1 is a holiday).
+- The line helpers (I-P1-7, R-E3-B8-5) are P1's `with_size`/`with_solo`; the alt keys' rule
+  below is only which helper each key calls.
 """
 from __future__ import annotations
 
 import json
 import os
-import re
-import statistics
 import sys
 import tempfile
+import types
 import unicodedata
-from dataclasses import dataclass, field
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 _HOME = tempfile.mkdtemp(prefix="incP2-home-")
 os.environ["HOME"] = _HOME
@@ -45,6 +41,12 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 sys.path.insert(0, str(REPO))
 
+# Textual's raw ESC-digit table, read BEFORE anything imports `taskboard.modals` (whose import
+# runs the shipped `_unshadow_alt_digits`, LLR-4203.16)
+from textual._ansi_sequences import ANSI_SEQUENCES_KEYS  # noqa: E402
+
+RAW_TEXTUAL = {f"\x1b{n}": ANSI_SEQUENCES_KEYS.get(f"\x1b{n}") for n in range(10)}
+
 import taskboard  # noqa: E402
 from rich.cells import cell_len  # noqa: E402
 from taskboard import dates, entries, keymap, models, views  # noqa: E402
@@ -52,7 +54,49 @@ from taskboard.models import Board, Project, Task  # noqa: E402
 
 TODAY = date(2026, 12, 18)
 assert TODAY.weekday() == 4, "TODAY is a Friday"
+ONE = timedelta(days=1)
 OUT: dict = {}
+
+# =============================================================================
+# 0. P1's engine: taskboard.plan when it exists, else P1's mirror (executed, never copied)
+# =============================================================================
+P1_SCRIPT = HERE.parents[1] / "incP1" / "examples" / "compute_examples.py"
+P1_CUT = '\no = {"today": TODAY.isoformat()'
+
+
+def _load_p1_mirror():
+    if "incP1_mirror" in sys.modules:                          # incP3's script imports this one
+        return sys.modules["incP1_mirror"]
+    src = P1_SCRIPT.read_text(encoding="utf-8")
+    at = src.find(P1_CUT)
+    assert at > 0, "incP1's mirror changed shape: its examples no longer start at `o = {...}`"
+    mod = types.ModuleType("incP1_mirror")
+    mod.__file__ = str(P1_SCRIPT)
+    sys.modules["incP1_mirror"] = mod                          # its dataclasses look it up
+    exec(compile(src[:at], str(P1_SCRIPT), "exec"), mod.__dict__)   # defines; writes nothing
+    os.environ["HOME"] = _HOME                                 # P1's prefix sets its own
+    os.environ["USERPROFILE"] = _HOME
+    return mod
+
+
+P1M = _load_p1_mirror()
+try:  # P1's module, once it lands (the E3 order: "switch to taskboard.plan when it exists")
+    from taskboard import plan as _plan  # type: ignore  # noqa: E402
+    ENG = SimpleNamespace(read_plan=_plan.read_plan, finished_stages=_plan.finished_stages,
+                          size_of=_plan.size_of, busy_solo=_plan.busy_solo,
+                          schedule=_plan.schedule, plan_records=_plan.plan_records,
+                          with_size=_plan.with_size, with_solo=_plan.with_solo)
+    ENGINE = "taskboard.plan (P1)"
+except ImportError:
+    ENG = SimpleNamespace(read_plan=P1M.read_plan, finished_stages=P1M.finished_stages,
+                          size_of=P1M.size_of, busy_solo=P1M.busy_solo,
+                          schedule=P1M.schedule, plan_records=P1M.plan_records,
+                          with_size=P1M.with_size, with_solo=P1M.with_solo)
+    ENGINE = ("P1's mirror: incP1/examples/compute_examples.py executed up to its examples "
+              "(taskboard/plan.py absent)")
+
+CAL = P1M.CAL                     # weekend {5, 6} + Mexico's holidays, no clock read (P1's)
+assert date(2027, 1, 1) in CAL.holidays, "Jan 1 is a holiday on P1's calendar"
 
 
 def day(d: date) -> str:
@@ -67,19 +111,29 @@ def plural(n: int, word: str) -> str:
     return f"{n} {word}{'' if n == 1 else 's'}"
 
 
+def wd_from(a: date, b: date) -> int:
+    """Working days after a through b (`dates.workdays_between`)."""
+    return dates.workdays_between(a, b, CAL)
+
+
 # =============================================================================
 # 1. constants of the view (the values the requirements pin)
 # =============================================================================
 SIZES = {"196x62": (196, 62), "194x29": (194, 29), "80x24": (80, 24)}
+SMALL = {"60x16": (60, 16), "40x12": (40, 12)}       # under 80×24 (E3-P2-16)
 TEXT_MAX = 20_000
 FIELD_MIN_ROWS = 8
 HEAD_ROWS = 5            # header, legend, month row, day row, project row
-BOTTOM_ROWS = 3          # clock row, status line, key line
+BOTTOM_ROWS = 3          # clock row, status row, key line
 FOOT_MIN_ROWS = 2        # the read-back row and one more
+GANTT_MIN = 10
+IDLE_MS = 120            # R-E3-B8-6: the preview recomputes after 120 ms without a key
 
 
 def widths(w: int) -> dict:
-    """The Plan's columns: field | gutter | size chip | gutter | gantt field | gutter | end chip."""
+    """The Plan's columns: field | gutter | size chip | gutter | gantt field | gutter | end chip.
+    Under 80 columns the 80 tier's columns stay and the gantt field keeps 10 cells; the
+    terminal clips what passes the width (E3-P2-16)."""
     if w >= 150:
         fld, chip = 34, 10
     elif w >= 100:
@@ -87,13 +141,17 @@ def widths(w: int) -> dict:
     else:
         fld, chip = 24, 7
     end = 7 if w >= 100 else 6
-    gantt = max(10, w - fld - chip - end - 3)
+    gantt = max(GANTT_MIN, w - fld - chip - end - 3)
     return {"field": fld, "chip": chip, "end": end, "gantt": gantt,
             "label": fld + chip + 1, "sum": fld + 1 + chip + 1 + gantt + 1 + end}
 
 
 def field_rows(lines: int, h: int) -> int:
     return max(FIELD_MIN_ROWS, min(lines + 1, h - HEAD_ROWS - BOTTOM_ROWS - FOOT_MIN_ROWS))
+
+
+def foot_rows(lines: int, h: int) -> int:
+    return max(0, h - HEAD_ROWS - BOTTOM_ROWS - field_rows(lines, h))
 
 
 OUT["layout"] = {}
@@ -105,319 +163,97 @@ for name, (w, h) in SIZES.items():
         "field_rows_0_lines": field_rows(0, h),
         "field_rows_40_lines": field_rows(40, h),
         "field_rows_max": h - HEAD_ROWS - BOTTOM_ROWS - FOOT_MIN_ROWS,
-        "foot_rows_9_lines": h - HEAD_ROWS - BOTTOM_ROWS - field_rows(9, h),
+        "foot_rows_9_lines": foot_rows(9, h),
     }
     assert wd["sum"] == w, (name, wd)
+OUT["layout_small"] = {}
+for name, (w, h) in SMALL.items():
+    wd = widths(w)
+    OUT["layout_small"][name] = {**wd, "field_rows_9_lines": field_rows(9, h),
+                                 "foot_rows_9_lines": foot_rows(9, h),
+                                 "rows_drawn": HEAD_ROWS + field_rows(9, h) + foot_rows(9, h)
+                                 + BOTTOM_ROWS,
+                                 "clipped_cells": max(0, wd["sum"] - w)}
 OUT["constants"] = {"text_max": TEXT_MAX, "field_min_rows": FIELD_MIN_ROWS,
                     "head_rows": HEAD_ROWS, "bottom_rows": BOTTOM_ROWS,
-                    "foot_min_rows": FOOT_MIN_ROWS, "stages_max": models.STAGES_MAX,
+                    "foot_min_rows": FOOT_MIN_ROWS, "gantt_min_cells": GANTT_MIN,
+                    "stages_max": models.STAGES_MAX, "idle_ms": IDLE_MS,
                     "axis_margin_before_days": 1, "axis_margin_after_days": 2,
                     "empty_axis_days": 60, "busy_reach_days": 21}
 
 # =============================================================================
-# 2. the fixture: board Desarrollo (open) and board Operación, as in the round
+# 2. the fixture: P1's round (three boards, MX holidays) + the view's hues and cards
 # =============================================================================
-NO_HOLIDAYS = {"calendar": {"countries": [], "add": [], "drop": []}}
+HUES = {"p-portal": "violet", "p-app": "sky", "p-initech": "lime", "p-globex": "blue",
+        "c-q4": "pink", "c-q1": "fuchsia", "o-acme": "indigo", "o-mudanza": "green"}
+CARDS = {"p-globex": ["Accesos a SAP", "Kickoff con Globex", "Contrato firmado"],
+         "p-portal": ["Pruebas de carga"], "p-app": ["Build 1.2"],
+         "o-mudanza": ["Cotizar camión", "Inventario"]}
+assert set(HUES.values()) <= set(models.PROJECT_COLORS), HUES
+BOARD_CAL_SETTING = {"calendar": {"countries": ["MX"], "add": [], "drop": []}}
+BOARD_HUES = {"Desarrollo": "violet", "Comercial": "pink", "Operación": "green"}
+KEYS = dict(P1M.KEYS)              # board name -> registry id (P1's `board_key`)
 
 
-def st(sid, name, start, end, state="planned", closed=None, solo=False):
-    return {"id": sid, "name": name, "start": start, "end": end, "state": state,
-            "closed": closed, "solo": solo}
-
-
-DEV_PROJECTS = [
-    ("p-globex", "Portal Globex", "cyan", []),
-    ("p-acme", "Portal Acme", "violet", [
-        st("a1", "Descubrimiento", "2026-10-01", "2026-10-13", "done", "2026-10-13"),
-        st("a2", "Diseño", "2026-10-14", "2026-10-28", "done", "2026-10-28"),
-        st("a3", "Desarrollo", "2026-11-02", "2026-12-04", "done", "2026-12-04"),
-        st("a4", "Pruebas", "2026-12-07", "2027-01-15", "active")]),
-    ("p-app", "App móvil", "sky", [
-        st("m0", "Descubrimiento", "2026-08-17", "2026-08-28", "done", "2026-08-28"),
-        st("m1", "Diseño", "2026-09-01", "2026-09-14", "done", "2026-09-14"),
-        st("m2", "Desarrollo", "2026-09-15", "2027-02-05", "active"),
-        st("m3", "QA", "2027-02-08", "2027-02-12", "planned", solo=True),
-        st("m4", "Lanzamiento", "2027-02-15", "2027-02-26", "planned")]),
-    ("p-initech", "Sitio Initech", "amber", [
-        st("i1", "Descubrimiento", "2026-06-01", "2026-06-10", "done", "2026-06-10"),
-        st("i2", "Diseño", "2026-06-11", "2026-06-29", "done", "2026-06-29"),
-        st("i3", "Integración con ERP", "2026-06-30", "2026-07-16", "done", "2026-07-16"),
-        st("i4", "QA", "2026-07-17", "2026-07-23", "done", "2026-07-23"),
-        st("i5", "Documentación", "2026-07-24", "2026-07-27", "done", "2026-07-27"),
-        st("i6", "Soporte", "2026-07-28", "2026-08-21", "done", "2026-08-21")]),
-]
-OPS_PROJECTS = [
-    ("o-mudanza", "Mudanza de oficina", "green", []),
-    ("o-acme", "Soporte Acme", "rose", [
-        st("s1", "Atención", "2026-12-01", "2027-01-29", "active")]),
-]
-STAGE_KEYS = ("id", "name", "start", "end", "state", "closed")
-
-
-def build_board(projects, tasks_for: dict, path: str, label) -> Board:
+def build_board(name: str) -> Board:
     ps = []
-    for pid, name, colour, stages in projects:
-        p = Project(name=name, color=colour, id=pid)
-        p.stages = [{k: s[k] for k in STAGE_KEYS} for s in stages]
+    for sp in P1M.BOARDS[name]:
+        p = Project(name=sp.name, color=HUES[sp.id], id=sp.id)
+        p.stages = [dict(s) for s in sp.stages]        # stored dicts, `solo` kept (I-P1-6)
+        p.archived = sp.archived
         ps.append(p)
-    ts = []
-    for pid, titles in tasks_for.items():
-        for i, t in enumerate(titles):
-            ts.append(Task(t, project_id=pid, id=f"{pid}-t{i}"))
-    b = Board(ps, ts, Path(_HOME) / path, dict(NO_HOLIDAYS), None)
-    b.label = label
+    ts = [Task(t, project_id=sp.id, id=f"{sp.id}-t{i}")
+          for sp in P1M.BOARDS[name] for i, t in enumerate(CARDS.get(sp.id, []))]
+    b = Board(ps, ts, Path(_HOME) / KEYS[name] / "board.json",
+              json.loads(json.dumps(BOARD_CAL_SETTING)), None)
+    b.label = (name, BOARD_HUES[name])
     return b
 
 
-DEV = build_board(DEV_PROJECTS, {"p-globex": ["Accesos a SAP", "Kickoff con Globex",
-                                             "Contrato firmado"],
-                                 "p-acme": ["Pruebas de carga"], "p-app": ["Build 1.2"]},
-                  "dev/board.json", ("Desarrollo", "violet"))
-OPS = build_board(OPS_PROJECTS, {"o-mudanza": ["Cotizar camión", "Inventario"]},
-                  "ops/board.json", ("Operación", "green"))
-SOLO = {(pid, s["id"]) for pid, _n, _c, sts in DEV_PROJECTS + OPS_PROJECTS
-        for s in sts if s["solo"]}
-CAL = models.board_calendar(DEV)
-assert CAL.holidays == frozenset(), "the fixture board has no holidays"
+BOARDS = {n: build_board(n) for n in ("Desarrollo", "Comercial", "Operación")}
+DEV, OPS = BOARDS["Desarrollo"], BOARDS["Operación"]
+# the index of finished stages (R-E3-B8-6, item (a)): one quadruple per readable board, built
+# once when the Plan opens; the open board as held, the others as read_board_quiet gives them
+QUADS = [(KEYS[n], n, BOARDS[n], CAL) for n in BOARDS]
+FINISHED = ENG.finished_stages(QUADS)
+BUSY = ENG.busy_solo(DEV, "p-globex", TODAY)          # item (c): P1's one slot rule
 OUT["fixture"] = {
     "today": TODAY.isoformat(), "today_label": day(TODAY), "today_weekday": "Friday",
-    "open_board": "Desarrollo", "other_board": "Operación",
+    "open_board": "Desarrollo", "open_board_key": KEYS["Desarrollo"],
+    "other_boards": ["Comercial", "Operación"],
     "project": "Portal Globex", "project_id": "p-globex", "project_tasks": 3,
-    "projects": {b: [{"id": pid, "name": n, "colour": c,
-                      "stages": sts} for pid, n, c, sts in ps]
-                 for b, ps in (("Desarrollo", DEV_PROJECTS), ("Operación", OPS_PROJECTS))},
-    "calendar": NO_HOLIDAYS["calendar"],
+    "staged_card": {"title": "Pruebas de carga", "project": "Portal Acme",
+                    "stages": len(P1M.BOARDS["Desarrollo"][0].stages)},
+    "registry_keys": KEYS,
+    "projects": {n: [{"id": p.id, "name": p.name, "colour": p.color,
+                      "stages": [dict(s) for s in p.stages],
+                      "cards": CARDS.get(p.id, [])} for p in b.projects]
+                 for n, b in BOARDS.items()},
+    "calendar": BOARD_CAL_SETTING["calendar"],
+    "holidays_2026_12_to_2027_03": sorted(d.isoformat() for d in CAL.holidays
+                                          if date(2026, 12, 1) <= d <= date(2027, 3, 31)),
+    "index": {"finished": len(FINISHED),
+              "boards": sorted({f.board for f in FINISHED}),
+              "keys": sorted({f.board_key for f in FINISHED})},
+    "busy": [[a.isoformat(), z.isoformat(), label] for a, z, label in BUSY],
 }
 
-# =============================================================================
-# 3. the engine: P1's plan.py when it exists, else the mirror
-# =============================================================================
-STOP = {"de", "del", "la", "el", "los", "las", "y", "en", "con", "para", "por", "al",
-        "the", "of", "and", "with", "to"}
-
-
-def words(text: str) -> set[str]:
-    plain = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-    return {w for w in re.findall(r"[a-z0-9]+", plain) if len(w) >= 2 and w not in STOP}
-
-
-@dataclass(frozen=True)
-class MStep:
-    name: str
-    line_no: int
-    size: int | None
-    solo: bool
-    alongside: bool
-    tasks: tuple = ()
-    task_lines: tuple = ()
-
-
-@dataclass(frozen=True)
-class MPlanText:
-    steps: tuple
-    deadline: date | None
-    problems: tuple
-    deadline_line: int | None = None
-
-
-@dataclass(frozen=True)
-class MFinished:
-    project: str
-    stage: str
-    board: str
-    days: int
-
-
-@dataclass(frozen=True)
-class MSize:
-    days: int
-    estimated: bool
-    rung: str
-    basis: tuple = ()
-
-
-@dataclass(frozen=True)
-class MRow:
-    step: MStep
-    size: MSize
-    start: date
-    end: date
-    wait: int = 0
-
-
-@dataclass(frozen=True)
-class MSchedule:
-    rows: tuple
-    fits: bool | None
-    latest_start: date | None
-    short: int
-
-
-_SIZE = re.compile(r"(\d{1,3})([dw]?)", re.ASCII)
-
-
-def m_read_plan(text: str, today: date) -> MPlanText:
-    steps: list[MStep] = []
-    problems, deadline, dline = [], None, None
-    for no, raw in enumerate(text.split("\n"), start=1):
-        line = models.strip_controls(raw).strip()
-        if not line:
-            continue
-        if line.startswith("-"):
-            title = " ".join(line[1:].split())
-            if not steps:
-                problems.append((no, "a task needs a stage above it"))
-            elif title:
-                s = steps[-1]
-                steps[-1] = MStep(s.name, s.line_no, s.size, s.solo, s.alongside,
-                                  s.tasks + (title,), s.task_lines + (no,))
-            continue
-        if line.lower().startswith("by "):
-            word = line[3:].strip()
-            try:
-                deadline = dates.read_date_word(word, today)
-                dline = no
-            except dates.DateWordError:
-                problems.append((no, f"not a date: «{word}»"))
-            continue
-        alongside = line.startswith("|")
-        body = line[1:].strip() if alongside else line
-        solo = body.startswith("!")
-        body = body[1:].strip() if solo else body
-        toks = body.split()
-        size = None
-        if len(toks) > 1 and (m := _SIZE.fullmatch(toks[-1])):
-            size = int(m[1]) * (5 if m[2] == "w" else 1)
-            toks = toks[:-1]
-        name = models.clean_stage_name(" ".join(toks))
-        if not name:
-            problems.append((no, "a stage needs a name"))
-            continue
-        steps.append(MStep(name, no, size, solo, alongside))
-    return MPlanText(tuple(steps), deadline, tuple(problems), dline)
-
-
-def m_finished_stages(boards, cal) -> list[MFinished]:
-    out = []
-    for bname, board in boards:
-        for p in board.projects:
-            for s in models.project_stages(p):
-                a, z = models.parse_iso(s.start), models.parse_iso(s.closed or s.end)
-                if s.state != "done" or a is None or z is None:
-                    continue
-                n = dates.workdays_between(a - timedelta(days=1), z, cal)
-                out.append(MFinished(p.name, s.name, bname, max(1, n)))
-    return out
-
-
-def _median(xs) -> int:
-    return int(statistics.median(xs) + 0.5)
-
-
-def m_size_of(step: MStep, finished, board_name: str) -> MSize:
-    if step.size is not None:
-        return MSize(step.size, False, "typed")
-    ws = words(step.name)
-    similar = tuple(f for f in finished if ws & words(f.stage))
-    if similar:
-        return MSize(_median([f.days for f in similar]), True, "similar", similar)
-    own = tuple(f for f in finished if f.board == board_name)
-    if own:
-        return MSize(_median([f.days for f in own]), True, "board", own)
-    return MSize(3, True, "default")
-
-
-def _forward(steps, sizes, busy, cal, start0) -> list[MRow]:
-    rows: list[MRow] = []
-    cursor = start0
-    taken = list(busy)
-    for s, z in zip(steps, sizes):
-        start = rows[-1].start if (s.alongside and rows) else cursor
-        start = start if cal.is_workday(start) else dates.add_workdays(start, 1, cal)
-        first = start
-        end = dates.add_workdays(start, z.days - 1, cal)
-        if s.solo:
-            moved = True
-            while moved:
-                moved = False
-                for a, b in taken:
-                    if start <= b and a <= end:
-                        start = dates.add_workdays(b, 1, cal)
-                        end = dates.add_workdays(start, z.days - 1, cal)
-                        moved = True
-            taken.append((start, end))
-        wait = dates.workdays_between(first, start, cal)
-        rows.append(MRow(s, z, start, end, wait))
-        cursor = dates.add_workdays(max(r.end for r in rows), 1, cal)
-    return rows
-
-
-def m_schedule(steps, sizes, busy, cal, today, deadline) -> MSchedule:
-    start0 = dates.add_workdays(today, 1, cal)
-    fwd = _forward(steps, sizes, busy, cal, start0)
-    if deadline is None or not fwd:
-        return MSchedule(tuple(fwd), None, None, 0)
-    finish = max(r.end for r in fwd)
-    if finish <= deadline:
-        s, best = start0, fwd
-        for _ in range(2000):
-            nxt = dates.add_workdays(s, 1, cal)
-            rows = _forward(steps, sizes, busy, cal, nxt)
-            if max(r.end for r in rows) > deadline:
-                break
-            s, best = nxt, rows
-        return MSchedule(tuple(best), True, min(r.start for r in best), 0)
-    short = dates.workdays_between(deadline, finish, cal)
-    s = start0
-    for _ in range(2000):
-        s = dates.add_workdays(s, -1, cal)
-        rows = _forward(steps, sizes, busy, cal, s)
-        if max(r.end for r in rows) <= deadline:
-            break
-    return MSchedule(tuple(fwd), False, s, short)
-
-
-try:  # P1's module, once it lands (E3 re-run)
-    from taskboard import plan as P1  # type: ignore  # noqa: E402
-    read_plan, finished_stages = P1.read_plan, P1.finished_stages
-    size_of, schedule = P1.size_of, P1.schedule
-    ENGINE = "taskboard.plan (P1)"
-except ImportError:
-    read_plan, finished_stages = m_read_plan, m_finished_stages
-    size_of, schedule = m_size_of, m_schedule
-    ENGINE = "mirror (P1's plan.py absent; interfaces.md §P1→P2 + COMMISSION US-P1-1..4)"
-
-OUT["provenance"] = {"engine": ENGINE, "taskboard_file": taskboard.__file__,
+OUT["provenance"] = {"engine": ENGINE, "p1_script": "incP1/examples/compute_examples.py",
+                     "taskboard_file": taskboard.__file__,
                      "home": "a throwaway mkdtemp folder", "today": TODAY.isoformat()}
 
-
 # =============================================================================
-# 4. the plan scenarios (the round's text) and every derived string
+# 3. the plan scenarios (the round's text) and every derived string
 # =============================================================================
-TEXT = ("Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n"
-        "| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2")
-FINISHED = finished_stages([("Desarrollo", DEV), ("Operación", OPS)], CAL)
+TEXT = P1M.OWNER_TEXT
 
 
-def busy_of(board: Board, project_id: str, solo: set) -> list[tuple]:
-    out = []
-    for p in board.projects:
-        if p.id == project_id or p.archived:
-            continue
-        for s in models.project_stages(p):
-            a, z = models.parse_iso(s.start), models.parse_iso(s.end)
-            if (p.id, s.id) in solo and s.state != "done" and a and z and z >= TODAY:
-                out.append((a, z, f"{p.name} · {s.name}"))
-    return out
-
-
-BUSY = busy_of(DEV, "p-globex", SOLO)
-
-
-def run(text: str, board_name="Desarrollo", finished=FINISHED, busy=BUSY):
-    pt = read_plan(text, TODAY)
-    sizes = [size_of(s, finished, board_name) for s in pt.steps]
-    sch = schedule(pt.steps, sizes, [(a, z) for a, z, _l in busy], CAL, TODAY, pt.deadline)
+def run(text: str, board="Desarrollo", finished=None, busy=None):
+    pt = ENG.read_plan(text, TODAY)
+    fin = FINISHED if finished is None else finished
+    sizes = [ENG.size_of(s, fin, KEYS[board]) for s in pt.steps]
+    b = BUSY if busy is None else busy
+    sch = ENG.schedule(pt.steps, sizes, b, CAL, TODAY, pt.deadline)
     return pt, sizes, sch
 
 
@@ -430,7 +266,12 @@ def chip(row) -> str:
 def plan_span(sch):
     a = min(r.start for r in sch.rows)
     z = max(r.end for r in sch.rows)
-    return a, z, dates.workdays_between(a - timedelta(days=1), z, CAL)
+    return a, z, dates.workdays_between(a - ONE, z, CAL)
+
+
+def would_start(row) -> date:
+    """Item (d)/IP-5: the would-be start is the row's start less its wait in working days."""
+    return dates.add_workdays(row.start, -row.wait, CAL)
 
 
 def header_right(pt, sizes, sch) -> str:
@@ -447,43 +288,32 @@ def header_right(pt, sizes, sch) -> str:
     return right + (f" · {est} of {len(sizes)} sizes ~" if est else "")
 
 
+NO_CLEAR = "no start day clears the solo slots"
+
+
 def verdict(pt, sch) -> list[str]:
     a, z, wd = plan_span(sch)
     if pt.deadline is None:
         return [f"start {day(a)} → plan finish {day(z)}",
                 f"{wd} working days · no deadline (type «by feb 26»)"]
     if sch.fits:
-        room = dates.workdays_between(TODAY, sch.latest_start, CAL)
+        room = wd_from(TODAY, sch.latest_start)
         return [f"deadline {day(pt.deadline)} · fits",
                 f"laid back from it: start by {day(sch.latest_start)} ({room} wd from today)"]
+    first = (f"it needed to start {day(sch.latest_start)}" if sch.latest_start is not None
+             else NO_CLEAR)                                     # item (e), E3-P2-8
     return [f"deadline {day(pt.deadline)} · ▲ {sch.short} wd short",
-            f"it needed to start {day(sch.latest_start)} · from today it ends {day(z)}"]
+            f"{first} · from today it ends {day(z)}"]
 
 
-def blocker(row, sch, busy) -> tuple[str, date] | None:
+def wait_line(row) -> str | None:
     if not row.wait:
         return None
-    would = dates.add_workdays(row.start, -row.wait, CAL)
-    end = dates.add_workdays(row.start, -1, CAL)
-    for a, z, label in busy:
-        if a <= end and would <= z:
-            return label, would
-    for r in sch.rows:
-        if r is not row and r.step.solo and r.start <= end and would <= r.end:
-            return r.step.name, would
-    return "?", would
+    return (f"┄ {row.step.name} waits {row.wait} wd: {row.behind} is solo too "
+            f"({md(row.start)} instead of {md(would_start(row))})")
 
 
-def wait_line(row, sch, busy) -> str | None:
-    b = blocker(row, sch, busy)
-    if b is None:
-        return None
-    label, would = b
-    return (f"┄ {row.step.name} waits {row.wait} wd: {label} is solo too "
-            f"({md(row.start)} instead of {md(would)})")
-
-
-def source(z, board_name: str, width: int = 999) -> str:
+def source(z, width: int = 999) -> str:
     if z.rung == "similar":
         names = []
         for f in z.basis:
@@ -496,13 +326,17 @@ def source(z, board_name: str, width: int = 999) -> str:
         return head + detail if cell_len(head + detail) <= width else head
     if z.rung == "board":
         lo, hi = min(f.days for f in z.basis), max(f.days for f in z.basis)
-        head = f"board median: {len(z.basis)} finished stages on {board_name}"
+        head = f"board median: {len(z.basis)} finished stages on {z.basis[0].board}"   # item (j)
         tail = f" ({lo}–{hi} wd)"
         return head + tail if cell_len(head + tail) <= width else head
     return "default: no finished stage to learn from"
 
 
-def readback(pt, sizes, sch, line_no: int, busy, board_name="Desarrollo") -> str:
+READBACK_NONE = ("a stage per line · - task · ! solo · | alongside · 3d / 2w size · "
+                 "~ size from history · by <day> deadline")
+
+
+def readback(pt, sizes, sch, line_no: int) -> str:
     for r in sch.rows:
         if r.step.line_no == line_no:
             z = r.size
@@ -512,40 +346,42 @@ def readback(pt, sizes, sch, line_no: int, busy, board_name="Desarrollo") -> str
             parts.append(f"{day(r.start)} → {day(r.end)}")
             head = " · ".join(parts)
             if r.wait:
-                b = blocker(r, sch, busy)
-                return head + f" · waits {r.wait} wd: {b[0]} is solo too"
+                return head + f" · waits {r.wait} wd: {r.behind} is solo too"
             if z.estimated:
-                return head + " · " + source(z, board_name)
+                return head + " · " + source(z)
             if r.step.alongside:
                 return head + " · runs alongside the stage above"
             return head
-        if line_no in getattr(r.step, "task_lines", ()):
+        if line_no in r.step.task_lines:
             return f"a task of {r.step.name} · due {day(r.end)} with the stage"
-    if pt.deadline is not None and line_no == getattr(pt, "deadline_line", None):
+    if pt.deadline is not None and line_no == pt.deadline_line:
         return " · ".join(verdict(pt, sch))
     for no, msg in pt.problems:
         if no == line_no:
             return f"line {no} is not read: {msg}"
-    return "a stage per line · - task · ! solo · | alongside · 3d / 2w size · by <day> deadline"
+    return READBACK_NONE
 
 
-def scenario(text: str, cursor_line: int, board_name="Desarrollo", project="Portal Globex",
-             ntasks=3, finished=FINISHED, busy=BUSY) -> dict:
-    pt, sizes, sch = run(text, board_name, finished, busy)
+def scenario(text: str, cursor_line: int, board="Desarrollo", project="Portal Globex",
+             ntasks=3, finished=None, busy=None) -> dict:
+    pt, sizes, sch = run(text, board, finished, busy)
     a, z, wd = plan_span(sch)
     rows = []
     for r in sch.rows:
         rows.append({"line": r.step.line_no, "name": r.step.name, "chip": chip(r),
                      "start": r.start.isoformat(), "end": r.end.isoformat(),
                      "end_chip": md(r.end), "estimated": r.size.estimated,
-                     "rung": r.size.rung, "wait": r.wait,
+                     "rung": r.size.rung, "wait": r.wait, "behind": r.behind,
+                     "would_start": would_start(r).isoformat() if r.wait else None,
                      "bar_fill": "╍" if r.size.estimated else "━",
-                     "tasks": list(r.step.tasks),
-                     "task_lines": list(getattr(r.step, "task_lines", ()))})
+                     "solo": r.step.solo,
+                     "tasks": list(r.step.tasks), "task_lines": list(r.step.task_lines)})
     est = [r for r in sch.rows if r.size.estimated]
-    where = [{"name": r.step.name, "size": f"~{r.size.days}d",
-              "source": source(r.size, board_name)} for r in est]
-    waits = [x for x in (wait_line(r, sch, busy) for r in sch.rows) if x]
+    where = [{"name": r.step.name, "size": f"~{r.size.days}d", "rung": r.size.rung,
+              "source": source(r.size),
+              "basis": [[f.project, f.stage, f.board, f.days, f.board_key]
+                        for f in r.size.basis]} for r in est]
+    waits = [x for x in (wait_line(r) for r in sch.rows) if x]
     return {
         "text": text, "lines": len(text.split("\n")), "cursor_line": cursor_line,
         "header_left": f"◆ PLAN · {project} · {plural(ntasks, 'task')}, no stages",
@@ -554,20 +390,15 @@ def scenario(text: str, cursor_line: int, board_name="Desarrollo", project="Port
                         "end_chip": md(z)},
         "rows": rows,
         "deadline": pt.deadline.isoformat() if pt.deadline else None,
+        "deadline_line": pt.deadline_line,
         "deadline_chip": md(pt.deadline) if pt.deadline else None,
         "fits": sch.fits, "short": sch.short,
         "latest_start": sch.latest_start.isoformat() if sch.latest_start else None,
         "plan_rule": f"PLAN · {plural(len(sch.rows), 'stage')} · "
                      f"{plural(sum(len(r.step.tasks) for r in sch.rows), 'task')}",
         "verdict": verdict(pt, sch), "waits": waits, "where": where,
-        "readback": readback(pt, sizes, sch, cursor_line, busy, board_name),
+        "readback": readback(pt, sizes, sch, cursor_line),
         "problems": [list(p) for p in pt.problems],
-        "outcome": (f"{project}: {plural(len(sch.rows), 'stage')} and "
-                    f"{plural(sum(len(r.step.tasks) for r in sch.rows), 'task')} planned · "
-                    f"plan finish {day(z)}"),
-        "undo": (f"Plan undone — {plural(len(sch.rows), 'stage')} and "
-                 f"{plural(sum(len(r.step.tasks) for r in sch.rows), 'task')} removed from "
-                 f"{project}"),
     }
 
 
@@ -577,50 +408,122 @@ OUT["scenarios"] = {
     "late": scenario(TEXT + "\nby feb 26", 7),
     "sizekey": scenario(TEXT.replace("Capacitación", "Capacitación 5"), 8),
 }
-OUT["scenarios"]["typed"]["busy_rows"] = [
+_typed = OUT["scenarios"]["typed"]
+assert _typed["rows"][0]["start"] == "2026-12-18", "the plan starts on TODAY, as P1's (f)"
+assert [r["wait"] for r in _typed["rows"] if r["name"] == "QA"] == [3], "QA waits 3, as P1's"
+assert OUT["scenarios"]["deadline"]["latest_start"] == "2027-01-12", "by mar 26: start by Jan 12"
+assert (OUT["scenarios"]["late"]["latest_start"], OUT["scenarios"]["late"]["short"]) \
+    == ("2026-12-09", 7), "by feb 26: needed to start Dec 9, 7 short"
+_typed["busy_rows"] = [
     {"label": f"! {label}", "start": a.isoformat(), "end": z.isoformat(), "end_chip": md(z)}
     for a, z, label in BUSY]
-OUT["scenarios"]["typed"]["board_rows"] = [
-    {"label": f"▾ {p.name}", "end_chip": md(max(models.parse_iso(s.end)
-                                                for s in models.project_stages(p)))}
+_typed["board_rows"] = [
+    {"label": f"▾ {p.name}", "end_chip": md(max(models.parse_iso(s["end"]) for s in p.stages))}
     for p in DEV.projects
-    if p.id != "p-globex" and models.project_stages(p)
-    and any(s.state != "done" for s in models.project_stages(p))]
-OUT["scenarios"]["typed"]["rule_board"] = "THE BOARD IN THOSE WEEKS · Desarrollo's other projects"
-OUT["scenarios"]["typed"]["rule_where"] = (
-    "WHERE EACH ~ COMES FROM · real working days of finished stages")
+    if p.id != "p-globex" and not p.archived and p.stages
+    and any(s["state"] != "done" for s in p.stages)]
+_typed["rule_board"] = "THE BOARD IN THOSE WEEKS · Desarrollo's other projects"
+_typed["rule_where"] = "WHERE EACH ~ COMES FROM · real working days of finished stages"
 
-# the default rung: Operación has no finished stage and no other board answers by word
-OPS_FIN = finished_stages([("Operación", OPS)], models.board_calendar(OPS))
+# the default rung: Operación's own board has no finished stage, and no finished stage of any
+# readable board shares a word with these steps
 OUT["scenarios"]["default"] = scenario(
     "Cotizar mudanza\nEmpacar archivo\n! Mudanza\nInstalar red y equipos", 1,
-    "Operación", "Mudanza de oficina", 2, OPS_FIN, busy_of(OPS, "o-mudanza", SOLO))
+    "Operación", "Mudanza de oficina", 2, None, ENG.busy_solo(OPS, "o-mudanza", TODAY))
+assert all(w["rung"] == "default" for w in OUT["scenarios"]["default"]["where"])
 
-# the live keystrokes: the last line typed letter by letter
+# a late plan no start day clears (P1's `deadline.no_clear`, item (e)): a solo stage of another
+# project on the board holds 2024-01-01 → 2027-12-31
+ETERNO = Board([Project(name="Eterno", color="pink", id="e-eterno"),
+                Project(name="Portal Globex", color="blue", id="p-globex")], [],
+               Path(_HOME) / "eterno" / "board.json", json.loads(json.dumps(BOARD_CAL_SETTING)))
+ETERNO.projects[0].stages = [{"id": "e1", "name": "QA", "start": "2024-01-01",
+                              "end": "2027-12-31", "state": "active", "closed": None,
+                              "solo": True}]
+OUT["scenarios"]["no_clear"] = scenario(
+    "! QA 2\nby 2027-01-15", 1, busy=ENG.busy_solo(ETERNO, "p-globex", TODAY))
+assert OUT["scenarios"]["no_clear"]["latest_start"] is None, "P1's no_clear: latest_start None"
+
+# a problem line (P1's message, verbatim)
+_pp = ENG.read_plan("Diseño\nby banana", TODAY)
+OUT["scenarios"]["problem"] = {"text": "Diseño\nby banana", "line": _pp.problems[0][0],
+                               "message": _pp.problems[0][1],
+                               "row": f"? {_pp.problems[0][1]}"}
+
+# the live keystrokes: line 10 typed key by key, each key followed by the idle; the keys pass
+# through three rungs (no word yet → the board median; `QA` → similar; a size → typed)
+LIVE_KEYS = "QA final 4"
 live = []
 base = TEXT + "\n"
-for i in range(1, len("Soporte inicial") + 1):
-    pt, sizes, sch = run(base + "Soporte inicial"[:i])
+for i in range(1, len(LIVE_KEYS) + 1):
+    pt, sizes, sch = run(base + LIVE_KEYS[:i])
     last = sch.rows[-1]
-    live.append({"typed": "Soporte inicial"[:i], "last_name": last.step.name,
+    live.append({"typed": LIVE_KEYS[:i], "last_name": last.step.name,
                  "chip": chip(last), "rung": last.size.rung})
+assert {x["rung"] for x in live} == {"board", "similar", "typed"}, live
 OUT["scenarios"]["live"] = live
+OUT["scenarios"]["burst"] = {"keys": LIVE_KEYS, "pause_ms": 0, "recomputes": 1,
+                             "final_chip": live[-1]["chip"], "idle_ms": IDLE_MS}
 
-# the keys on the cursor line (alt+1…9, alt+0, alt+s): the text before and after
-KEYS = {
-    "alt5_on_capacitacion": ("Capacitación", "Capacitación 5"),
-    "alt3_replaces_3w": ("Desarrollo 3w", "Desarrollo 3"),
-    "alt0_drops_size": ("Lanzamiento 2", "Lanzamiento"),
-    "alt0_no_size": ("Diseño", "Diseño"),
-    "alts_adds_solo": ("Capacitación", "! Capacitación"),
-    "alts_drops_solo": ("! QA", "QA"),
-    "alts_keeps_alongside": ("| Integración con SAP", "| ! Integración con SAP"),
-    "alts_keeps_indent": ("  Diseño", "  ! Diseño"),
-    "alt5_on_task": ("  - Mockups", "  - Mockups"),
-    "alt5_on_deadline": ("by mar 26", "by mar 26"),
-    "alt5_on_blank": ("", ""),
+
+# =============================================================================
+# 4. the alt keys: which P1 helper each key calls (I-P1-7, R-E3-B8-5, items (h), (i))
+# =============================================================================
+def alt_key(line: str, key: str) -> str:
+    """`alt+1…6` → `with_size(line, n)`; `alt+0` → `with_size(line, None)`; `alt+s` →
+    `with_solo(line, True)`, or `with_solo(line, False)` when that leaves the line as it is.
+    A line the helper leaves unchanged stays unchanged (task, deadline and blank lines)."""
+    if key == "alt+s":
+        on = ENG.with_solo(line, True)
+        return on if on != line else ENG.with_solo(line, False)
+    n = int(key.split("+")[1])
+    return ENG.with_size(line, n if n else None)
+
+
+def one_line(line: str) -> dict:
+    p = ENG.read_plan(line, TODAY)
+    st = p.steps[0] if p.steps else None
+    return {"name": st.name if st else None, "size": st.size if st else None,
+            "solo": st.solo if st else None, "alongside": st.alongside if st else None,
+            "problem": p.problems[0][1] if p.problems else None}
+
+
+KEY_CASES = {
+    "alt5_on_capacitacion": ("Capacitación", "alt+5"),
+    "alt3_replaces_3w": ("Desarrollo 3w", "alt+3"),
+    "alt3_replaces_upper_W": ("QA 2W", "alt+3"),
+    "alt5_on_tilde": ("Fase 2 ~", "alt+5"),
+    "alt2_fixes_a_problem": ("QA 0", "alt+2"),
+    "alt0_drops_size": ("Lanzamiento 2", "alt+0"),
+    "alt0_no_size": ("Diseño", "alt+0"),
+    "alt0_keeps_number_in_name": ("Fase 2 5d", "alt+0"),
+    "alt0_on_tilde": ("Fase 2 ~", "alt+0"),
+    "alts_adds_solo": ("Capacitación", "alt+s"),
+    "alts_drops_solo": ("! QA", "alt+s"),
+    "alts_drops_solo_unspaced": ("!QA", "alt+s"),
+    "alts_drops_solo_run": ("!! QA", "alt+s"),
+    "alts_drops_solo_keeps_bar": ("!| QA", "alt+s"),
+    "alts_keeps_alongside": ("| Integración con SAP", "alt+s"),
+    "alts_keeps_indent": ("  Diseño", "alt+s"),
+    "alt5_on_task": ("  - Mockups", "alt+5"),
+    "alt5_on_deadline": ("by mar 26", "alt+5"),
+    "alt5_on_blank": ("", "alt+5"),
+    "alts_on_task": ("  - Mockups", "alt+s"),
 }
-OUT["keys_on_line"] = {k: {"before": a, "after": b} for k, (a, b) in KEYS.items()}
+OUT["keys_on_line"] = {}
+for k, (before, key) in KEY_CASES.items():
+    after = alt_key(before, key)
+    OUT["keys_on_line"][k] = {"before": before, "key": key, "after": after,
+                              "unchanged": after == before, "reads_before": one_line(before),
+                              "reads_after": one_line(after)}
+assert OUT["keys_on_line"]["alt0_keeps_number_in_name"]["after"] == "Fase 2 ~"
+assert OUT["keys_on_line"]["alt3_replaces_3w"]["after"] == "Desarrollo 3"
+OUT["keys_on_line_rule"] = {"alt+1…6": "plan.with_size(line, n)", "alt+0":
+                            "plan.with_size(line, None)",
+                            "alt+s": "plan.with_solo(line, True), else plan.with_solo(line, "
+                                     "False) when the first leaves the line as it is",
+                            "cursor": "the end of the rewritten line"}
+
 
 # =============================================================================
 # 5. the axis, the bars (shared drawing) and the ruler label
@@ -634,7 +537,7 @@ def axis_for(scn: dict, w: int):
     for a, z, _l in BUSY:
         if a <= finish + timedelta(days=21):
             days += [a, z]
-    lo, hi = min(days) - timedelta(days=1), max(days) + timedelta(days=2)
+    lo, hi = min(days) - ONE, max(days) + 2 * ONE
     return views.gantt_axis(widths(w)["gantt"], TODAY, lo, hi, lo)
 
 
@@ -645,26 +548,21 @@ for name, (w, h) in SIZES.items():
     stage_rows = {}
     for r in scn["rows"]:
         stub = models.Stage(id="x", name=r["name"], start=r["start"], end=r["end"])
-        cells = views._stage_cells(ax, stub, "cyan", TODAY)
+        cells = views._stage_cells(ax, stub, "sky", TODAY)
         glyphs = "".join(g for g, _t in cells).replace(" ", "")
         drawn = [x for x, (g, _t) in enumerate(cells) if g != " "]
         stage_rows[r["name"]] = {"first_cell": drawn[0] if drawn else None,
                                  "last_cell": drawn[-1] if drawn else None,
                                  "glyphs_shipped": glyphs}
-    OUT["axis"][name] = {"start": ax.start.isoformat(), "k": ax.k, "w": ax.w, "today_cell": ax.tc,
-                         "rows": stage_rows}
+    OUT["axis"][name] = {"start": ax.start.isoformat(), "k": ax.k, "w": ax.w,
+                         "today_cell": ax.tc, "rows": stage_rows}
 OUT["ruler_label"] = f"today {day(TODAY)}"
-
-# the deadline plan's axis (it starts after TODAY: TODAY must still be on it)
 for name, (w, h) in SIZES.items():
     ax = axis_for(OUT["scenarios"]["deadline"], w)
     OUT["axis"][name]["deadline"] = {"start": ax.start.isoformat(), "k": ax.k, "w": ax.w,
                                      "today_cell": ax.tc}
-
-# the empty plan's axis: TODAY to TODAY + 60 days
-for name, (w, h) in SIZES.items():
-    ax = views.gantt_axis(widths(w)["gantt"], TODAY, TODAY - timedelta(days=1),
-                          TODAY + timedelta(days=62), TODAY - timedelta(days=1))
+    ax = views.gantt_axis(widths(w)["gantt"], TODAY, TODAY - ONE,
+                          TODAY + timedelta(days=62), TODAY - ONE)
     OUT["axis"][name]["empty"] = {"start": ax.start.isoformat(), "k": ax.k, "w": ax.w}
 
 # =============================================================================
@@ -679,10 +577,11 @@ OUT["copy"] = {
     "hint": "← type the project's stages, one per line — no dates, no sizes needed",
     "task_chip": "task", "deadline_chip": "deadline",
     "problem_row": "? <message>",
-    "readback_none": "a stage per line · - task · ! solo · | alongside · 3d / 2w size · "
-                     "by <day> deadline",
+    "readback_none": READBACK_NONE,
     "readback_task": "a task of <stage> · due <Ddd Mon D> with the stage",
     "readback_problem": "line <n> is not read: <message>",
+    "no_clear": NO_CLEAR,
+    "preview_failed": "plan preview failed: <reason>",
     "overflow": "… <N> more rows: a taller window shows every source; the cursor line's is above",
     "unreadable_one": "1 board could not be read: its finished stages are not counted",
     "unreadable_many": "<n> boards could not be read: their finished stages are not counted",
@@ -692,6 +591,7 @@ OUT["copy"] = {
     "rule_how": "HOW TO WRITE IT",
     "cues": [["Diseño", "a stage; with no size it takes one from your finished stages (~)"],
              ["Desarrollo 3w", "a size: 3 or 3d working days, 2w weeks"],
+             ["Fase 2 ~", "a name that ends in a number: ~ takes the size from your history"],
              ["  - Mockups", "a task inside the stage above"],
              ["! QA", "solo: never overlaps another solo stage, here or in another project"],
              ["| Integración", "runs alongside the stage above"],
@@ -702,34 +602,40 @@ OUT["copy"] = {
     "refuse_has_stages": "<project> already has stages: the Plan opens on a project "
                          "without stages.",
     "refuse_lens_plan": "Plan works on one board — esc leaves the lens first.",
-    "refuse_lens_new": "New project works on one board — esc leaves the lens first.",
-    "keep_problem": "Nothing kept — line <n>: <message>",
-    "keep_problem_more": "Nothing kept — line <n>: <message> (and <k> more lines not read)",
-    "keep_empty": "Nothing kept — the plan has no stages yet.",
-    "keep_too_many": "Nothing kept — a project takes at most 32 stages; the plan has <n>.",
-    "save_failed": "Could not save the board: <reason>",
     "text_cap": "The Plan takes at most 20,000 characters — the edit was not made.",
-    "outcome": "<project>: <S> stage(s) and <T> task(s) planned · plan finish <Ddd Mon D>",
-    "undo": "Plan undone — <S> stage(s) and <T> task(s) removed from <project>",
     "notice_title": "Plan",
 }
+# each cue's typed form reads as its words say (R-OWN-8-1 for the `~` row)
+OUT["cue_readings"] = {c[0]: one_line(c[0]) for c in OUT["copy"]["cues"]}
+assert OUT["cue_readings"]["Fase 2 ~"] == {"name": "Fase 2", "size": None, "solo": False,
+                                           "alongside": False, "problem": None}
+
+
+class _Boom(Exception):
+    pass
+
+
 OUT["copy_examples"] = {
     "refuse_has_stages": "Portal Acme already has stages: the Plan opens on a project without "
                          "stages.",
-    "save_failed": f"Could not save the board: {PermissionError(13, 'Permission denied')}",
     "text_cap": f"The Plan takes at most {TEXT_MAX:,} characters — the edit was not made.",
-    "keep_too_many_33": "Nothing kept — a project takes at most 32 stages; the plan has 33.",
     "unreadable_two": "2 boards could not be read: their finished stages are not counted",
+    "preview_failed_zero": f"plan preview failed: {ZeroDivisionError.__name__}: "
+                           f"division by zero",
+    "preview_failed_bare": f"plan preview failed: {_Boom.__name__}",
+    "preview_failed_rule": "<reason> = the exception's class name, then `: ` and its text when "
+                           "the text is not empty; painted literally, cut with … to the row",
 }
-_bad = m_read_plan("Diseño\nby banana", TODAY)
-OUT["copy_examples"]["keep_problem"] = f"Nothing kept — line {_bad.problems[0][0]}: " \
-                                       f"{_bad.problems[0][1]}"
-OUT["copy_examples"]["keep_problem_note"] = (
-    "the message after `line <n>: ` is P1's `PlanText.problems` text, verbatim; this one is the "
-    "mirror's")
+# the empty-board hints of views.py that name the new-project key (E3-P2-4, views.py part)
+_VSRC = Path(views.__file__).read_text(encoding="utf-8")
+_HINT_BEFORE = "  (no projects — press 'p' to add one)"
+OUT["views_hints"] = {"before": _HINT_BEFORE, "after": "  (no projects — press 'Q' to add one)",
+                      "sites_before": _VSRC.count(_HINT_BEFORE),
+                      "functions": ["views.render_swimlanes", "views._kanban_matrix"]}
+assert OUT["views_hints"]["sites_before"] == 2, OUT["views_hints"]
 
 # =============================================================================
-# 7. the key line at each width (shipped keymap.key_line) and the seat rows
+# 7. the key line at each width (shipped keymap.key_line) and the seat's `p` row
 # =============================================================================
 PLAN_KEYS = [("ctrl+s", "Keep"), ("esc", "Close · the draft waits"), ("alt+1…6", "Size"),
              ("alt+0", "Size from history ~"), ("alt+s", "Solo"), ("↵", "New line")]
@@ -737,38 +643,26 @@ OUT["key_line"] = {"pairs": PLAN_KEYS,
                    "dropped": ["alt+7", "alt+8", "alt+9"],
                    "dropped_why": "on Windows Terminal (legacy ESC <digit>) Textual 8.2.8 reads "
                                   "them as ¶ • ª; the shipped unshadowing covers ESC 0..6 only"}
-for name, (w, h) in SIZES.items():
-    OUT["key_line"][name] = keymap.key_line(PLAN_KEYS, w - 2).plain
+for name, (w, h) in {**SIZES, **SMALL}.items():
+    OUT["key_line"][name] = keymap.key_line(PLAN_KEYS, max(1, w - 2)).plain
 OUT["seat"] = {
     "p": {"keys": "p", "show": "p", "action": "plan", "label": "Plan", "bar": False,
           "views": None},
-    "Q": {"keys": "Q", "show": "Q", "action": "add_project", "label": "New proj",
-          "bar": False, "views": None},
     "shipped_p": next({"action": k.action, "label": k.label} for k in keymap.KEYMAP
                       if k.keys == "p"),
-    "Q_free_before": all(k.keys != "Q" for k in keymap.KEYMAP),
-    "readme_rows": ["| `p` | Plan | On a project without stages, in the kanban: type its "
-                    "stages one per line; each line's bar is drawn beside it, `ctrl+s` keeps "
-                    "them (one `u` undoes), `esc` closes and the draft waits for the session |",
-                    "| `Q` / `P` | Projects | Add a project / manage projects |"],
-    "readme_row_replaced": "| `p` / `P` | Projects | Add a project / manage projects |",
 }
 
-# the `?` help's pinned global line (HLR-1603): `p Plan` and `Q New proj` in seat order
+# the `?` help's pinned global line (HLR-1603) with P2's row alone: `p Plan` for `p New proj`
 from taskboard.modals import global_lines  # noqa: E402
 
 _shipped = [f"{k.show} {k.label}" for k in keymap.global_keys("kanban")]
-_after = []
-for e in _shipped:
-    if e == "p New proj":
-        _after += ["p Plan", "Q New proj"]
-    else:
-        _after.append(e)
-OUT["help_global"] = {"shipped": _shipped, "after": _after, "rows": {}}
+_after = ["p Plan" if e == "p New proj" else e for e in _shipped]
+assert "p New proj" in _shipped
+OUT["help_global"] = {"shipped": _shipped, "after_p2": _after, "rows": {}}
 for _w in (36, 40, 56, 60, 76, 96, 116, 156, 192):
     a, b = len(global_lines(_shipped, _w)), len(global_lines(_after, _w))
-    OUT["help_global"]["rows"][str(_w)] = {"shipped": a, "after": b}
-OUT["help_global"]["after_76"] = global_lines(_after, 76)
+    OUT["help_global"]["rows"][str(_w)] = {"shipped": a, "after_p2": b}
+OUT["help_global"]["after_p2_76"] = global_lines(_after, 76)
 
 # =============================================================================
 # 8. every glyph the view draws: one cell, narrow or ambiguous (capture honesty)
@@ -779,6 +673,11 @@ OUT["glyphs"] = {g: {"codepoint": f"U+{ord(g):04X}", "cell_len": cell_len(g),
 assert all(v["cell_len"] == 1 and v["east_asian_width"] in ("N", "Na", "A")
            for v in OUT["glyphs"].values()), OUT["glyphs"]
 OUT["glyphs_wide_probe"] = {g: cell_len(g) for g in ("日", "🚀", "é", "e\u0301")}
+# a stored name with a newline and a tab (E3-P2-12): read through the shipped views._plain_line
+_HOSTILE = "Acme\nX\tY"
+OUT["plain_line"] = {"stored": _HOSTILE, "painted": views._plain_line(_HOSTILE),
+                     "slot_label": views._plain_line(f"{_HOSTILE} · QA"),
+                     "cells": cell_len(views._plain_line(_HOSTILE))}
 
 # =============================================================================
 # 9. the tones (the colour budget) — palette keys and their hexes
@@ -804,11 +703,8 @@ OUT["cursor_line_bg"] = "#161b22"
 # =============================================================================
 # 10. key delivery: Textual 8.2.8's parser on the legacy (Windows Terminal) and kitty forms
 # =============================================================================
-from textual._ansi_sequences import ANSI_SEQUENCES_KEYS  # noqa: E402
 from textual._xterm_parser import XTermParser  # noqa: E402
 
-RAW_TEXTUAL = {f"\x1b{n}": ANSI_SEQUENCES_KEYS.get(f"\x1b{n}") for n in range(10)}
-from taskboard import modals  # noqa: E402,F401  (the shipped `_unshadow_alt_digits`, LLR-4203.16)
 AFTER_UNSHADOW = {f"\x1b{n}": ANSI_SEQUENCES_KEYS.get(f"\x1b{n}") for n in range(10)}
 
 
@@ -820,10 +716,11 @@ def parse(seq: str) -> list[str]:
 
 
 FORMS = {
-    "p": ("p", "p"), "Q": ("Q", "Q"), "ctrl+s": ("\x13", "\x1b[115;5u"),
+    "p": ("p", "p"), "ctrl+s": ("\x13", "\x1b[115;5u"),
     "escape": ("\x1b", "\x1b[27u"),
     **{f"alt+{n}": (f"\x1b{n}", f"\x1b[{48 + n};3u") for n in range(10)},
     "alt+s": ("\x1bs", "\x1b[115;3u"), "enter": ("\r", "\r"),
+    "tilde": ("~", "~"),          # item (n): `~` typed into the field (text on both forms)
 }
 OUT["key_delivery"] = {}
 OUT["key_delivery_tables"] = {
@@ -833,6 +730,8 @@ OUT["key_delivery_tables"] = {
                                for k, v in AFTER_UNSHADOW.items()},
     "windows_terminal_kitty_flags": "none (incC evidence wt-kitty-query.log, WT 1.24.12741): "
                                     "the legacy form is what Windows Terminal sends",
+    "tilde_dead_key": "not checked: on some Spanish layouts `~` is an AltGr dead key; the "
+                      "owner's Windows Terminal pass and E5's kitty capture confirm it",
 }
 for key, (legacy, kitty) in FORMS.items():
     OUT["key_delivery"][key] = {"legacy": [legacy.encode("unicode_escape").decode(),
@@ -840,8 +739,9 @@ for key, (legacy, kitty) in FORMS.items():
                                 "kitty": [kitty.encode("unicode_escape").decode(),
                                           parse(kitty)]}
 
+
 # =============================================================================
-# 11. the paste cleaning, the draft's cursor, the scroll case
+# 11. the paste cleaning, the draft, the scroll case, the date change, the quiet calendar
 # =============================================================================
 def clean_paste(text: str) -> str:
     return models.strip_controls(text.replace("\r\n", "\n").replace("\r", "\n"))
@@ -855,6 +755,9 @@ OUT["paste"] = {name: {"raw": raw, "clean": clean_paste(raw)} for name, raw in {
 _lines = TEXT.split("\n")
 OUT["draft_cursor"] = {"text": "scenarios.typed.text", "row": len(_lines) - 1,
                        "column": len(_lines[-1])}
+OUT["draft_key"] = {"shape": "(str(app.board.path), project_id)",
+                    "value": {"text": "<the field's text>", "project": "<the project's name>"},
+                    "example": [str(DEV.path), "p-globex"]}
 SCROLL = "\n".join(f"Etapa {n} 1" for n in range(1, 41))
 _pt, _sz, _sch = run(SCROLL)
 OUT["scroll"] = {"text": SCROLL, "lines": 40, "size": "194x29",
@@ -862,16 +765,53 @@ OUT["scroll"] = {"text": SCROLL, "lines": 40, "size": "194x29",
                  "cursor_line": 40,
                  "end_chips": {str(r.step.line_no): md(r.end) for r in _sch.rows}}
 
+# the date change while the Plan is open (E3-P2-13): the reading with TODAY + 1 (a Saturday:
+# the plan's first day moves to Monday) — the index unchanged, the busy re-derived
+_TOMORROW = TODAY + ONE
+_pt2 = ENG.read_plan(TEXT, _TOMORROW)
+_sz2 = [ENG.size_of(s, FINISHED, KEYS["Desarrollo"]) for s in _pt2.steps]
+_sch2 = ENG.schedule(_pt2.steps, _sz2, ENG.busy_solo(DEV, "p-globex", _TOMORROW), CAL,
+                     _TOMORROW, _pt2.deadline)
+OUT["date_change"] = {"today": _TOMORROW.isoformat(),
+                      "first_start": min(r.start for r in _sch2.rows).isoformat(),
+                      "ruler_label": f"today {day(_TOMORROW)}",
+                      "header_right": header_right(_pt2, _sz2, _sch2)}
+
+# a board file read quietly keeps its stored settings (the per-board calendar, item (a))
+_US = {"calendar": {"countries": ["US"], "add": [], "drop": []}}
+_cal_default = models.board_calendar(Board([], [], Path(_HOME) / "q" / "board.json"))
+_cal_kept = models.board_calendar(Board([], [], Path(_HOME) / "q" / "board.json", _US))
+OUT["quiet_calendar"] = {"stored_settings": _US,
+                         "probe": "2027-02-01",
+                         "holiday_without_settings": date(2027, 2, 1) in _cal_default.holidays,
+                         "holiday_with_settings": date(2027, 2, 1) in _cal_kept.holidays}
+assert OUT["quiet_calendar"]["holiday_without_settings"] != \
+    OUT["quiet_calendar"]["holiday_with_settings"], OUT["quiet_calendar"]
+
 # =============================================================================
-# 12. the performance fixture (LLR on the live cost)
+# 12. the performance fixture (the preview's cost, R-E3-B8-6, item (l)); no timing stored
 # =============================================================================
 OUT["perf"] = {"tasks": 500, "projects": 40, "staged_projects": 20, "stages_each": 4,
-               "done_stages": 40, "other_boards": 2, "other_board_tasks": 200,
-               "plan_lines": 9, "keystrokes": 3, "threshold_s": 0.25,
-               "rule": "the second fastest of 3 keystrokes (the capture pad's LLR-5536 rule)"}
+               "other_boards": 2, "other_board_tasks": 200,
+               "index_finished": 5000,
+               "index_shape": "P1's performance.keystroke history (incP1 examples)",
+               "plan_text": "32 stage lines `<word> <k> ~`, every other one solo, then "
+                            "`by +52w` (P1's performance.keystroke text)",
+               "size": "196x62", "runs": 5, "rule": "the second fastest of 5 previews",
+               "threshold_s": 0.10,
+               "span": "from the idle timer's call to the end of the repaint (the reading and "
+                       "every row's Text built and set); Textual's compositor is not counted",
+               "platforms": ["Linux", "windows-latest (CI)"],
+               "burst_keys": 20, "burst_recomputes": 1, "idle_ms": IDLE_MS}
 
-(HERE / "examples.json").write_text(json.dumps(OUT, ensure_ascii=False, indent=1) + "\n",
-                                    encoding="utf-8")
-print("taskboard:", taskboard.__file__)
-print("engine:", ENGINE)
-print("wrote", HERE / "examples.json")
+
+def write() -> Path:
+    path = HERE / "examples.json"
+    path.write_text(json.dumps(OUT, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return path
+
+
+if __name__ == "__main__":
+    print("taskboard:", taskboard.__file__)
+    print("engine:", ENGINE)
+    print("wrote", write())

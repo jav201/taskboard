@@ -1,0 +1,68 @@
+# E4 rulings — batch 2026-12-18-batch-01 (conductor, 2026-12-18)
+
+## The P2/P3 corrector's five calls (all accepted)
+
+- **R-E4-B8-1.** The two `views.py` hints "press 'p' to add one" are P2's (LLR-5840.7). P3's
+  LLR-5851.5 checks all three strings.
+- **R-E4-B8-2.** P2 adds lines to `app.py`'s `_tick` (the Plan's clock row) and to
+  `read_board_quiet`, which keeps a board's stored settings so its calendar is right (I-P1-3). The
+  owner table is updated below.
+- **R-E4-B8-3.** A waiting draft is text that is not blank and differs from the last keep that `u`
+  has not undone, else from the empty text. The open Plan's text counts, and `ctrl+q` asks too.
+  This includes P3 addendum A5.
+- **R-E4-B8-4.**
+  - P2 binds and draws `ctrl+s`, and P3 writes its action.
+  - P2's `p` and P3's `Q` land in the same integration.
+  - The `p`→`Q` test re-baselines are P3's.
+- **R-E4-B8-5.** The README rows go into `main`'s `## Keys` table. PR #12 is merged (81e3829) and
+  batch 8 merges `main` in before the P0/P1 integration.
+
+**Owner table, updated:**
+- **app.py:**
+  - P0: `notify`, `y`, the panel, the start fold, and its `__init__`/`check_action` lines;
+  - P2: `action_plan`, `plan_drafts`, `_tick`'s Plan line, `read_board_quiet`'s settings, and its
+    `check_action` line;
+  - P3: `keep_plan`, the `plan` undo branch, and the quit question.
+- **keymap.py:** P0 owns `y`, P2 owns `p`, P3 owns `Q`.
+- **views.py:** P2.
+- **modals.py:** P3.
+- **README:** P0 owns the `y` row; P3 owns the `p` and `Q` rows.
+
+## E4 findings of P0 and P1
+
+- **R-E4-B8-6, the census exemption.** `TaskboardApp.notify` hands the caller's `markup` flag to the
+  toolkit unchanged, as LLR-5801.4 requires. `test_markup_census` gets exactly one `EXEMPT` row:
+  `("app.py", "TaskboardApp.notify", "notify", "message")`, with a comment naming this ruling.
+  - The census counts in the tray tests (191/154) are re-baselined to the real counts after the
+    start-notice call is deleted and the refusals are added. The integrator records them.
+- **R-E4-B8-7, a pre-existing crash risk goes to the backlog.** With notifications on, a
+  `markup=True` message whose markup does not parse crashes the toolkit's own toast render. This
+  already happens on base: the census guarantees every caller escapes or passes `markup=False`.
+  LLR-5802.3 is scoped to the tray's own rendering. Backlog B8-1.
+- **R-E4-B8-8, the `y` hint narrows the status line.** Once the tray holds any notice, outcomes
+  included, the `y notices` part shows. The re-baselines the P0 implementer listed (reason
+  E3-P0-5) are accepted as the intended effect of «sin quitar el espacio». Each one gets a comment
+  naming E3-P0-5 / R-E4-B8-8:
+  - in `test_status_line`, TC-6216, 6198, 6199, 6200, 6201, 6215 and 6220;
+  - `test_cascade_app` AT-607;
+  - `test_week_shift_app` TC-6124;
+  - in `test_when_strip_app`, TC-6119 and TC-6135;
+  - in `test_status_line` TC-6214 and `test_quick_add` TC-6175, the key-count change from 73 to 74
+    rows.
+  - LLR-5804.6's first-outcome edge (the ladder is measured before the `y` part shows) is accepted
+    as MINOR: B8-2.
+- **R-E4-B8-9, LLR-5813.1 on Python 3.14.** Python 3.14 reports a mode-000 folder as missing, and
+  the label `file missing` is the known E3-G4-10 limit. The test expects the label of the running
+  Python. CI runs 3.12.
+- **R-E4-B8-10, the P0 tester's other findings.** These go to the integrator:
+  - `]`/`>` outcomes: tested with `>`. Accepted.
+  - LLR-5803.7 is compared left of `#counter`. Accepted.
+  - `no_counter_line` has no product route. The case is marked n/a with this ruling.
+  - `esc` in swimlanes: the test moves to a view where `escape` is live.
+  - Unpinned field names of the live-group rows: accepted; the test reads them tolerantly.
+- **R-E4-B8-11, LLR-5822.3 is an equivalent mutant.** The loader keeps `closed` only while the stage
+  is `done`, so "not done" and "no closed day" cannot be told apart. The negative control is
+  recorded as equivalent, not as a survivor.
+- **R-E4-B8-12, the timing cases.** The tests print every run (`TIMING` lines). Windows CI is the
+  check for the 50 ms keystroke case (31 ms on Linux). If windows-latest fails it, the fix is in the
+  product: the idle debounce of R-E3-B8-6 already bounds typing, and the threshold is not relaxed.

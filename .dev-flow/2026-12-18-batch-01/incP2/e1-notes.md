@@ -167,3 +167,28 @@ written outside `incP2/` except throwaway folders under `/tmp`.
    their traceability lines name shipped canon ids that existing tests name — not real coverage.
    The 86 include the 6 amended canon ids the requirements table lists.
 8. **The new-project presses** (`grep -n 'press([^)]*"p"[,)]' tests/*.py`): the list in §4.
+
+## 7. E3 status of these notes (corrector, 2026-12-18)
+
+The notes above are kept as written at E1. These changed at E3 (`00-e3-rulings.md`,
+`e3-corrections.md`):
+
+- **R-E1-P2-4, R-E1-P2-5, R-E1-P2-6, R-E1-P2-12, R-E1-P2-13** moved to P3 with the keep
+  (R-E3-B8-1). R-E1-P2-12 is withdrawn there: P1 refuses a 33rd stage line as a problem
+  (E3-P2-7).
+- **R-E1-P2-10** (the Plan's own 1 s interval) is superseded by E3-P2-13: the shared `_tick`
+  updates the top screen's ribbon, and the Plan runs no interval.
+- **R-E1-P2-9** stands. The preview now runs after 120 ms without a key (R-E3-B8-6), not on
+  every keystroke.
+- **IP-2** (0.25 s per keystroke) is superseded by R-E3-B8-6: the preview ≤ 0.10 s, the second
+  fastest of 5, on Linux and windows-latest; P1's share ≤ 0.05 s.
+- **IP-3** is answered by P1: `(start, end, label)` intervals and `Row.behind` (I-P1-4, I-P1-5).
+- **IP-6** is resolved by I-P0-3 (amended): the Plan yields `Ribbon` + P0's `StatusRow`, with
+  no `y` hint.
+- **IP-8** is superseded by R-E3-B8-2: P3 puts the `p`/`Q` rows in PR #12's `## Keys` table.
+- **Q-P2-1** is answered by R-OWN-8-2 and **Q-P2-2** by R-OWN-8-3; both are P3's.
+- **R-1** (P1 drift) is closed: the script now executes P1's mirror, and the values agree with
+  P1's (start Fri Dec 18, QA waits 3, Jan 1 a holiday). **R-3** (Caps Lock) is answered by
+  R-OWN-8-3 in P3. **R-4** (the count) is resolved by the split: P2 holds 64 requirements.
+- §4's list of tests that press `p` for the new-project form is P3's to change (it binds `Q`),
+  plus `tests/test_emoji_picker.py:214` (E3-P2-18).

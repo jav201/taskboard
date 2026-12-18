@@ -9,3 +9,9 @@ E3 P2 | Claude subagent (Opus) | 0 BLOCKER / 10 MAJOR / 11 MINOR
 E3 rulings | conductor (Opus) | R-E3-B8-1..9: P2 split into P2 (view) + P3 (keep/undo/quit/Q); README guards kept (PR #12); counter on the status line's row; toast row placement; P1 line helpers; keystroke cost; hostile dates; read_board_quiet; draft never lost
 E3 corr P0 | Claude subagent (Opus) | 19/19 applied; 81 requirements (no split, ruled); lint not read=0; trace TEST/EVID gaps only
 E3 corr P1 | Claude subagent (Opus) | 15/15 applied; 81 requirements (no split, ruled); lint not read=0; trace TEST/EVID gaps only
+E3 corr P2+P3 | Claude subagent (Opus) | 21/21 applied; P2 = 64 requirements, P3 = 34 (split per R-E3-B8-1); 4 graphs not read=0
+E4 P1 impl | Claude subagent (Sonnet) | plan.py + Stage.solo; examples equal the oracle; Linux timings in bounds
+E4 P1 test | Claude subagent (Opus) | 141 cases, RED 142 on base, trace 0 gaps; oracle check 75/76 NC killed (1 equivalent, R-E4-B8-11)
+E4 P0 impl | Claude subagent (Sonnet) | tray.py + app/ribbon/keymap; 245+50 examples held; 2 guards + 14 readers red pending rulings R-E4-B8-6/8
+E4 P0 test | Claude subagent (Opus) | 76 TC + 13 AT; RED 264 on base; trace 0 gaps; re-baselines with rulings
+E4 rulings | conductor (Opus) | R-E4-B8-1..12

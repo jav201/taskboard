@@ -10,20 +10,27 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 
 > Strict EARS (five forms only), ISO/IEC/IEEE 29148. One `shall` per requirement, each with a
 > numeric pass threshold and a negative control (*NC*).
-> - Ids: US-5808..5810, HLR-5840..5852, LLR-5840.1..5852.2, AT-5840..5852, TC-6800..6866.
+> - Ids: US-5808..5810, HLR-5840..5847 and HLR-5852, LLR-5840.1..5847.3 and LLR-5852.1..2,
+>   AT-5840..5847 and AT-5852, TC-6800..6846, TC-6864..6865 and TC-6867..6872 (the E3 additions).
+> - **Split at E3 (R-E3-B8-1).** Keep, its refusals, the one undo, the deadline as the due date
+>   (R-OWN-8-2), the quit question (R-OWN-8-3) and `Q` New project moved to
+>   `incP3/01-requirements.md` with their ids (§ "Moved to P3" below).
 > - Every computed value — widths, row counts, dates, chips, headers, sources, outcome texts,
 >   key lines, glyph widths, key delivery — is read from `incP2/examples/examples.json`,
 >   produced by `examples/compute_examples.py` (project interpreter, any cwd; it forces a
 >   throwaway HOME before importing `taskboard`, freezes TODAY at Friday 2026-12-18 and
 >   writes only `examples.json`). Each threshold names its key. None is typed by hand.
-> - **The engine.** P1's `taskboard/plan.py` does not exist yet. The script uses it when it is
->   importable and otherwise a mirror of `interfaces.md` §P1→P2 (`provenance.engine`). Every
->   date, size and source below is therefore an illustration of the format until E3 re-runs
->   the script against P1's module. The tests compute their expected texts from P1's real
+> - **The engine (rebuilt at E3, E3-P2-6).** P1's `taskboard/plan.py` does not exist yet. The
+>   script uses it when it is importable, and otherwise executes P1's own mirror
+>   (`incP1/examples/compute_examples.py`, up to the line where P1's examples start), so no P1
+>   rule is restated here (`provenance.engine`). The fixture is P1's round (three boards, Mexico's
+>   holidays, P1's ids and registry keys); P2 adds the hues and the cards. The values therefore
+>   agree with P1's: the plan starts on TODAY, QA waits 3 working days, Jan 1 is a holiday,
+>   `by mar 26` gives start by Tue Jan 12. The tests compute their expected texts from P1's real
 >   output through the formats pinned here (tester card rule 2); a difference between the
 >   mirror and P1 is a seam to rule on, never a value to retype.
 > - TODAY for every threshold is `examples.json` `fixture.today` (`fixture.today_weekday`).
-> - A value in parentheses after a key is that key's value in the run of 2026-12-18 (the
+> - A value in parentheses after a key is that key's value in the E3 run of 2026-12-18 (P1's
 >   mirror), shown for reading only: the key wins, and a re-run against P1 may change it.
 
 ## 1. Scope
@@ -37,21 +44,21 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   on the same row, the cursor line's read-back, the solo slots of the board, the PLAN summary,
   where each `~` comes from, the board's other projects in those weeks, how to write it, and
   the bottom rows (the clock row, the status line, the Plan's key line).
-- The live reading: every keystroke re-reads the text through P1's engine and repaints, with a
-  bounded cost on a 500-task board and no file read or written while the Plan is open.
-- The Plan's keys: `ctrl+s` Keep, `esc` Close (the draft waits), `alt+1…6` Size, `alt+0` Size
-  from history, `alt+s` Solo, `↵` New line; their delivery on Windows Terminal and kitty
-  (latam layout, kitty keyboard protocol on). `alt+7`, `alt+8`, `alt+9` are dropped (§7).
+- The live reading (R-E3-B8-6): after 120 ms without a key the text is read through P1's
+  engine and every row repainted, once per idle, with a bounded cost and no file read or
+  written while the Plan is open; a preview that fails says so and loses nothing (R-E3-B8-9).
+- The Plan's keys: `ctrl+s` Keep (bound and drawn here; what it does is P3's), `esc` Close (the
+  draft waits), `alt+1…6` Size, `alt+0` Size from history, `alt+s` Solo — the three through
+  P1's line helpers (R-E3-B8-5) — and `↵` New line; their delivery on Windows Terminal and
+  kitty (latam layout, kitty keyboard protocol on). `alt+7`, `alt+8`, `alt+9` are dropped (§7).
 - Hostile text in the field: size, pasted control characters, markup, wide characters, dates
   at the calendar's ends; an inaccessible board (another board that cannot be read; the open
   board that cannot be written).
-- The draft kept per project for the session (never written to disk).
-- `ctrl+s`: P1's `plan_records` stages and tasks added to the board with one write and one
-  undo entry; the outcome line; the gantt focused on the project; the refusals (problems in
-  the text, no stage, more than 32 stages, a failed write); the board changed on disk meanwhile
-  (the existing rule, HLR-2409: the last save wins).
-- `u` after a keep removes exactly what the keep added.
-- `p` is Plan and New project moves to `Q`: the key seat, the `?` help and the README rows.
+- The draft held per project for the session, on every change (never written to disk).
+- `p` is Plan: the seat's `p` row and the `?` help; the two empty-board hints of `views.py`
+  that name the new-project key say `Q` (P3 binds `Q`; `views.py` is this increment's file).
+- The Plan's clock row through the app's one shared clock, and the date change while the Plan
+  is open (E3-P2-13).
 - The colour budget (HLR-201) on the Plan, and every glyph the Plan draws measuring one cell
   (COMMISSION "Capture honesty").
 - `views.py`: the stage gantt's one bar drawing gains the `╍` fill for an estimated size, and
@@ -62,14 +69,17 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   `models.py`). P2 consumes them only through `interfaces.md` §P1→P2 (and the proposals in
   `e1-notes.md`).
 - The notice tray, the toast on the clock row and the status-line counter (P0). P2 composes the
-  clock row and the status line on the Plan; what P0 paints there is P0's (seam IP-6).
+  clock row (`Ribbon`) and P0's `StatusRow` on the Plan; what P0 paints there is P0's (I-P0-3,
+  as amended: no `y` hint on the Plan).
 - Re-planning a project that has stages; `from <day>`; three-point sizes; `<` predecessors; the
   Plan inside the `#` lens; keeping the draft across sessions; the mouse on the Plan view
   (COMMISSION "Not in this batch"). A click or the wheel in the field does what Textual's
   `TextArea` does, and no requirement covers it.
 - Drawing `!` for a solo stage on the stage gantt after a keep (the kept shot shows none).
-- The project's own dates: a keep writes no `start_date`/`due_date` on the project (Q-P2-1).
-- Any change to `modals.py`, `strip.py`, `models.py`, `dates.py`, `plan.py`, `tray.py`, or to
+- **Moved to P3 (`incP3/`, R-E3-B8-1):** `ctrl+s` keep and its refusals, the one undo, the
+  deadline as the project's due date (R-OWN-8-2), the quit question while a draft waits
+  (R-OWN-8-3), `Q` New project, the README's key rows and `modals.py`'s new-project string.
+- Any change to `modals.py`, `ribbon.py`, `models.py`, `dates.py`, `plan.py`, `tray.py`, or to
   another board's file.
 
 **Definitions.**
@@ -78,8 +88,17 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 - *The field*: the Plan's one text input (a Textual `TextArea` without soft wrap, so one line of
   text is one row). *The text*: its content. *The draft*: the text kept for the session.
 - *The reading*: P1's `read_plan(text, TODAY)`, then `size_of(step, finished, <open board
-  name>)` for each step, then `schedule(steps, sizes, busy_solo, <open board calendar>, TODAY,
-  deadline)`.
+  key>)` for each step — the key is the open board's registry id, or its path when it is not
+  listed (I-P1-8, item (j)) — then `schedule(steps, sizes, busy, <open board calendar>, TODAY,
+  deadline)` with `busy` the solo slots.
+- *The index*: `finished` above, P1's `finished_stages(boards)` over one `(key, name, Board,
+  Calendar)` per readable board (I-P1-3), built once when the Plan opens (R-E3-B8-6; item (a)).
+  The Plan reads no board file while open, so a board changed on disk is read at the next
+  opening.
+- *The preview*: the reading of the text as it is and the repaint of every row, run once when
+  `constants.idle_ms` (120) ms pass with no key after a change (R-E3-B8-6).
+- *The Plan's status line*: the `#statusline` of the Plan's own `StatusRow` (I-P0-3); P2's
+  messages there are the preview failure (LLR-5843.6).
 - *Line kinds* (from the reading, line numbers 1-based): a *stage line* is a `Step.line_no`; a
   *task line* is one of a step's task line numbers (`Step.task_lines`, proposal IP-1); the
   *deadline line* is `PlanText.deadline_line` (IP-1); a *problem line* is a line number of
@@ -91,21 +110,27 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   (`models.board_calendar`). *The plan's start / finish* are the earliest row start and the
   latest row end; *the plan's working days* count the working days from its start through its
   finish (`dates.workdays_between(start − 1 day, finish, cal)`).
-- *Solo slots*: the `(start, end)` of every stage of the open board's other unarchived
-  projects whose `Stage.solo` is True, whose state is not `done`, whose dates read, and whose
-  end is on or after TODAY; each carries the label `<project> · <stage>`.
+- *Solo slots*: P1's `busy_solo(<open board as held>, <planned project id>, TODAY)`, each
+  `(start, end, "<project> · <stage>")` (I-P1-4; item (c)); P2 keeps no slot rule of its own.
 - *Readable boards*: the open board as this window holds it, and every other active board of
-  the registry that reads without error (`app.board_lanes`); *unreadable boards* are the
-  others.
+  the registry that `app.read_board_quiet` reads (R-E3-B8-8): one read, no write, a missing
+  file `file missing`, any other error or a path that is not a regular file (a FIFO, a
+  folder, a device) `file unreadable`, never opened. *Unreadable boards* are the others. Each
+  readable board's calendar is `models.board_calendar(board)`, from its own stored settings.
+- *Stored and typed strings*: every name, label and message the Plan paints that is not one of
+  its own glyphs or copy; each goes through the shipped `views._plain_line` (controls removed,
+  a tab and a newline read as one space) before it is cut (E3-P2-12).
 - *Width tiers* (`examples.json` `layout`): at a width `w` ≥ 150 the field is 34 cells and the
   size chip 10; at 100 ≤ w < 150, 30 and 9; below 100, 24 and 7; the end chip is 7 at w ≥ 100,
-  else 6; the gantt field takes the rest after three one-cell gutters.
+  else 6; the gantt field takes the rest after three one-cell gutters, and at least
+  `constants.gantt_min_cells` (10) (`layout_small`, E3-P2-16).
 - *The seat*: `keymap.KEYMAP`. *Seat actions*: the actions it binds.
 - *Notices*: every refusal and warning of this file is an app notice with title `Plan` (unless
   another title is named), severity `warning`, markup off. Their exact texts are in
   `examples.json` `copy` with `<placeholders>`.
-- *The outcome seat*: `TaskboardApp._outcome(text, undo, title)` (the status line; ` · u undo`
-  appended when `undo`).
+- *The draft*: the entry `plan_drafts[(str(app.board.path), project_id)]`, a dict
+  `{"text": <the field's text>, "project": <the project's name>}` (`draft_key`), held for the
+  session only. P3 adds the key `kept` (its LLR-5860.7).
 
 ## 2. Source user stories
 
@@ -114,14 +139,15 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   row, live; below them, where each `~` comes from; below that, the board's other projects in
   those weeks.
 - **US-5809 (US-P2-2) — Keep.** `ctrl+s` creates the stages and their tasks with one undo.
-  `esc` closes the Plan, and the draft waits for the rest of the session.
+  `esc` closes the Plan, and the draft waits for the rest of the session. (P2 holds the draft;
+  the keep and the undo are P3's.)
 - **US-5810 (US-P2-3) — The keys move.** `p` is Plan, and New project moves to `Q` (the owner:
-  «p para Plan, nuevo proyecto en Q»).
+  «p para Plan, nuevo proyecto en Q»). (P2 moves `p`; `Q` is P3's.)
 
 ## 3. High-level requirements
 
 ### HLR-5840 — `p` opens the Plan from the kanban
-- **Traceability:** US-5808 · US-5810 · COMMISSION P2 · LLR-5624.5.
+- **Traceability:** US-5808 · US-5810 · COMMISSION P2 · LLR-5624.5 · R-E3-B8-1 · E3-P2-4.
 - **Statement:** When `p` is pressed in the kanban with a project without stages focused or
   selected, the system shall open the Plan for that project, and refuse with an exact notice in
   any other view, with no project, on a project with stages and in a lens.
@@ -134,11 +160,11 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 
 ### HLR-5841 — the Plan's frame at 196×62, 194×29 and 80×24
 - **Traceability:** US-5808 · verdict item 1 · shots `typed-*`, `empty-*` · COMMISSION
-  "Capture honesty".
+  "Capture honesty" · I-P0-3 · E3-P2-13 · E3-P2-16.
 - **Statement:** The system shall draw the Plan as the header, the legend, the two-row ruler,
   the project row, the field rows, the foot rows and the three bottom rows, each row exactly the
-  screen's width, with the column widths of its width tier and glyphs that each measure one
-  cell.
+  screen's width from 80×24 up, with the column widths of its width tier and glyphs that each
+  measure one cell.
 - **Validation:** `test` — the painted screen (`render_strips`) of the pilot at the three
   sizes; layer 0 for the widths and the glyph table.
 - **Numeric pass threshold:** all LLR-5841.n thresholds.
@@ -148,11 +174,11 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 
 ### HLR-5842 — each line's bar on its own row, live
 - **Traceability:** US-5808 · verdict item 1 · shots `typed`, `live`, `deadline`, `late`,
-  `sizekey` · LLR-5722.2.
+  `sizekey` · LLR-5722.2 · R-E3-B8-6 · E3-P2-9 · E3-P2-13.
 - **Statement:** The system shall draw, on the row of every line of the text, that line's
   stage bar (through the stage gantt's one bar drawing, `━` for a typed size and `╍` for an
-  estimated one), its task run, its deadline mark or its problem, redrawn from the new reading
-  after every keystroke within the live-cost threshold.
+  estimated one), its task run, its deadline mark or its problem, recomputed and redrawn once
+  each time the typing pauses for 120 ms, within the preview's cost threshold.
 - **Validation:** `test` — the pilot types the round's text key by key; the painted rows are
   read back; layer 0 for the shared drawing.
 - **Numeric pass threshold:** all LLR-5842.n thresholds.
@@ -161,11 +187,12 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   row: the `Diseño` bar is not on the `Diseño` row → TC-6812 RED.
 
 ### HLR-5843 — the header, the read-back and the PLAN summary
-- **Traceability:** US-5808 · verdict items 2 and 3 · shots `typed`, `deadline`, `late`.
+- **Traceability:** US-5808 · verdict items 2 and 3 · shots `typed`, `deadline`, `late` ·
+  E3-P2-8 · R-E3-B8-9 · I-P1-5.
 - **Statement:** The system shall state the plan in words: the header's title and right
   segment (`plan finish …`, `start by … · deadline …` or `▲ <k> wd past the deadline`, with
-  `<E> of <S> sizes ~`), the cursor line's read-back, and the PLAN section's verdict and solo
-  waits.
+  `<E> of <S> sizes ~`), the cursor line's read-back, the PLAN section's verdict and solo
+  waits, and, on the Plan's status line, a preview that failed.
 - **Validation:** `test` — the painted header, read-back and PLAN rows at 196×62 against the
   formats, with the values computed from P1's reading.
 - **Numeric pass threshold:** all LLR-5843.n thresholds.
@@ -174,11 +201,13 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   header lacks `start by` → TC-6822 RED.
 
 ### HLR-5844 — where each `~` comes from and the board in those weeks
-- **Traceability:** US-5808 · verdict item 2 · shots `typed`, `default` · US-P1-2, US-P1-3.
+- **Traceability:** US-5808 · verdict item 2 · shots `typed`, `default` · US-P1-2, US-P1-3 ·
+  R-E3-B8-6 · R-E3-B8-8 · I-P1-3 · I-P1-4 · I-P1-8 · E3-P2-10 · E3-P2-11 · E3-P2-17.
 - **Statement:** The system shall list, under the PLAN summary, the source of every estimated
   size, the board's solo slots and the board's other projects on the plan's axis, from the
-  finished stages of every readable board read once when the Plan opens, saying how many
-  boards could not be read, and cut the foot with a counted overflow row.
+  index of finished stages built once when the Plan opens over every readable board (each read
+  at most once, quietly, with its own calendar), saying how many boards could not be read, and
+  cut the foot with a counted overflow row.
 - **Validation:** `test` — the pilot on a two-board registry (one more unreadable board); the
   painted foot; a read/write spy on the board files.
 - **Numeric pass threshold:** all LLR-5844.n thresholds.
@@ -188,11 +217,11 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 
 ### HLR-5845 — the Plan's keys
 - **Traceability:** US-5808 · US-5809 · shot `sizekey` · LLR-4203.16 · COMMISSION "Windows
-  first".
-- **Statement:** The system shall show the Plan's key line, size the cursor's stage line with
-  `alt+1`…`alt+6`, give it back to the ladder with `alt+0`, toggle its solo mark with `alt+s`,
-  keep every key of the seat from acting while the Plan is open, and bind only keys that reach
-  the app on Windows Terminal and on kitty with the kitty keyboard protocol.
+  first" · R-OWN-8-1 · R-E3-B8-5 · I-P1-7 · E3-P2-5.
+- **Statement:** The system shall show the Plan's key line, rewrite the cursor's line through
+  P1's line helpers — `alt+1`…`alt+6` and `alt+0` through `with_size`, `alt+s` through
+  `with_solo` — keep every key of the seat from acting while the Plan is open, and bind only
+  keys that reach the app on Windows Terminal and on kitty with the kitty keyboard protocol.
 - **Validation:** `test` — the pilot with the key names the terminals deliver; Textual
   8.2.8's `XTermParser` fed the legacy and the kitty forms (§7).
 - **Numeric pass threshold:** all LLR-5845.n thresholds.
@@ -201,7 +230,8 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   delivers as `¶ • ª` → TC-6839 RED.
 
 ### HLR-5846 — hostile text in the field
-- **Traceability:** US-5808 · brief "hostile input" · HLR-401 · LLR-5729.4.
+- **Traceability:** US-5808 · brief "hostile input" · HLR-401 · LLR-5729.4 · R-E3-B8-7 ·
+  E3-P2-12.
 - **Statement:** The system shall bound the text at 20,000 characters, clean pasted control
   characters, paint every typed or stored string literally at its cell width, and draw dates
   at the calendar's ends without raising.
@@ -212,61 +242,17 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   the screen with `MarkupError` → TC-6842 RED.
 
 ### HLR-5847 — the draft waits for the session
-- **Traceability:** US-5809 · COMMISSION "Not in this batch" (no persistence).
-- **Statement:** When `esc` closes the Plan, the system shall keep the text as the draft of
-  that board's project for the rest of the session, give it back when `p` opens the Plan on
-  that project again, and write it to no file.
-- **Validation:** `test` — the pilot: close, reopen, other projects, a board switch; the home
-  folder's files before and after.
+- **Traceability:** US-5809 · COMMISSION "Not in this batch" (no persistence) · R-E3-B8-9 ·
+  R-OWN-8-3 (P3 names the drafts) · E3-P2-21.
+- **Statement:** When the text changes, the system shall hold it as the draft of that board's
+  project for the rest of the session, before any preview runs, give it back when `p` opens the
+  Plan on that project again, and write it to no file.
+- **Validation:** `test` — the pilot: type, a failing preview, close, reopen, other projects, a
+  board switch; the home folder's files before and after.
 - **Numeric pass threshold:** all LLR-5847.n thresholds.
 - **Acceptance test(s):** AT-5847.
 - **Negative control:** key the drafts by project id only: a same-id project on another board
   opens with this board's draft → TC-6846 RED.
-
-### HLR-5848 — `ctrl+s` keeps the plan
-- **Traceability:** US-5809 · shot `kept` · interfaces.md `plan_records` · HLR-2409 ·
-  LLR-4301.3.
-- **Statement:** When `ctrl+s` is pressed on a plan with stages and no problem, the system
-  shall add P1's `plan_records` stages to the planned project and their tasks to the board,
-  write the board file once, put the outcome on the status line, close the Plan and show the
-  gantt focused on the project.
-- **Validation:** `test` — the pilot; the board file's bytes; a write spy; the status line.
-- **Numeric pass threshold:** all LLR-5848.n thresholds.
-- **Acceptance test(s):** AT-5848.
-- **Negative control:** add the tasks through `Board.add_task` one by one: the board file is
-  written `1 + <T>` times → TC-6849 RED.
-
-### HLR-5849 — `ctrl+s` refuses
-- **Traceability:** US-5809 · brief "ctrl+s with problems" · `models.STAGES_MAX` · R-E5-1.
-- **Statement:** If `ctrl+s` is pressed on a text with a problem line, with no stage line, with
-  more than 32 stages, or when the board file cannot be written, then the system shall keep
-  nothing, say why with the exact notice, and leave the Plan open with its text.
-- **Validation:** `test` — the pilot; the board file's bytes; `Board.save_atomic`
-  monkeypatched to raise `PermissionError`.
-- **Numeric pass threshold:** all LLR-5849.n thresholds.
-- **Acceptance test(s):** AT-5849.
-- **Negative control:** keep the steps that read and skip the problem lines: the board gains
-  stages → TC-6853 RED.
-
-### HLR-5850 — one undo
-- **Traceability:** US-5809 · shot `kept` (`u undo`) · the undo stack (`action_undo`).
-- **Statement:** When `u` is pressed after a keep, the system shall remove exactly the stages
-  and tasks that keep added, with one write and one outcome.
-- **Validation:** `test` — the pilot: keep, other edits, `u`; the board file's bytes.
-- **Numeric pass threshold:** all LLR-5850.n thresholds.
-- **Acceptance test(s):** AT-5850.
-- **Negative control:** restore the project's stages to `[]` and drop every task created since
-  the keep: a task added after the keep is lost → TC-6858 RED.
-
-### HLR-5851 — `Q` is New project
-- **Traceability:** US-5810 · PLAN-A §6 (answered 2026-12-17) · HLR-1603 · LLR-5607.3.
-- **Statement:** The system shall open the shipped new-project form on `Q` instead of `p`,
-  with the seat, the `?` help and the README naming `p` Plan and `Q` New proj.
-- **Validation:** `test` — the pilot; `keymap.KEYMAP`; `HelpModal`; the README table.
-- **Numeric pass threshold:** all LLR-5851.n thresholds.
-- **Acceptance test(s):** AT-5851.
-- **Negative control:** keep `p` → `add_project` and add `Q` as a second key for it: `p` opens
-  the form → TC-6860 RED.
 
 ### HLR-5852 — the colour budget on the Plan
 - **Traceability:** US-5808 · HLR-201 · HLR-202 · LLR-5722.2/.3.
@@ -317,6 +303,21 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   - Threshold: the `#` lens on an open-board row and on another board's row → the notice
     `copy.refuse_lens_plan`, title `# <tag>`, lens kept, no Plan; 2/2.
   - *NC:* skip the lens check: the Plan opens on a lens copy: RED. (TC-6804)
+- **LLR-5840.6 — Ubiquitous.** The system shall declare `p` as the seat row `seat.p`
+  (palette-only, action `plan`), so the `?` help pins `p Plan` where it pinned `p New proj`.
+  - Threshold: `keymap.KEYMAP` holds `seat.p` and no other row on `p`, and no row binds
+    `add_project` to `p` (`seat.shipped_p` is gone); the help's pinned line at width 76 equals
+    `help_global.after_p2_76`; its row count at each width of `help_global.rows` equals
+    `after_p2`; 3/3. (`Q` → New project is P3's LLR-5851.2; the two land in the batch together.)
+  - *NC:* keep `p` on `add_project` beside the Plan: `p` has two rows: RED. (TC-6867)
+- **LLR-5840.7 — Ubiquitous.** The system shall draw the kanban's empty-board hint as
+  `views_hints.after`, naming `Q` (P3's new-project key, LLR-5851.1), in both places that draw
+  it (`views_hints.functions`).
+  - Threshold: a board with no project, in the kanban's swimlane layout and in its matrix
+    layout → the hint row reads `views_hints.after`; `views.py` holds `views_hints.before`
+    0 times (it held it `views_hints.sites_before` times); 3/3. (P3's LLR-5851.5 is the law over
+    every product string.)
+  - *NC:* change one site only: the matrix layout still says `press 'p'`: RED. (TC-6868)
 
 ### 4.2 The frame (HLR-5841)
 
@@ -365,12 +366,16 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     starts after TODAY instead of at `axis.<size>.deadline.start` (its `today_cell` ≥ 0): RED.
     (TC-6809)
 - **LLR-5841.6 — State.** While the Plan is open, the system shall show the board's clock row
-  (the shipped `Ribbon` text, updated every second), a status line and the Plan's key line as
-  its three bottom rows.
+  (the shipped `Ribbon`, updated by the app's one shared clock `_tick`), P0's `StatusRow` and
+  the Plan's key line as its three bottom rows.
   - Threshold: at 196×62 the third-from-last row equals the main screen's ribbon text for the
-    same instant (a frozen clock), and after the clock advances one second it shows the new
-    second; the second-from-last row is a `StatusLine`; 2/2.
-  - *NC:* compose no ribbon: the third-from-last row is a foot row: RED. (TC-6810)
+    same instant (a frozen clock); after one `_tick` with the clock one second later it shows
+    the new second, and the Plan's screen runs no interval of its own (E3-P2-13); the
+    second-from-last row is P0's `StatusRow` (`#statusline` and `#counter`), whose counter has
+    no `y` part (I-P0-3, E3-P2-20); the clock row is the Plan's toast seat (P0's LLR-5803.1,
+    R-E3-B8-4); 3/3.
+  - *NC:* leave `_tick` updating the default screen's `#ribbon` only: the Plan's clock row keeps
+    the opening second: RED. (TC-6810)
 - **LLR-5841.7 — Ubiquitous.** The system shall draw every glyph of its own (not a typed or
   stored string) as a character whose cell width is 1 (`rich.cell_len`) and whose East Asian
   Width is N, Na or A.
@@ -380,6 +385,16 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     `cell_len` 1 and `east_asian_width` in N/Na/A; 9/9 frames.
   - *NC:* draw the solo mark as `🚩` (two cells, East Asian Width W): it is outside `glyphs` and
     its rows are one cell too wide: RED. (TC-6811)
+- **LLR-5841.8 — Ubiquitous.** The system shall draw the Plan on a screen narrower than 80
+  columns or lower than 24 rows with the 80 tier's columns, a gantt field of at least
+  `constants.gantt_min_cells` cells, a field of at least `constants.field_min_rows` rows and a
+  foot of at least 0 rows, raising nothing and leaving the terminal to clip the rest.
+  - Threshold: `layout_small.60x16` (gantt 20, foot 0, `rows_drawn` 16, no clipped cell) and
+    `layout_small.40x12` (gantt 10, `clipped_cells` 10, 16 rows for 12) with
+    `scenarios.typed.text` → the screen paints, no exception reaches the app, the key line
+    reads `key_line.60x16` / `key_line.40x12`; 2/2.
+  - *NC:* take the gantt field as the width less the other columns, unclamped: at 40 columns it
+    is negative and the axis raises: RED. (TC-6869)
 
 ### 4.3 The bars (HLR-5842)
 
@@ -396,8 +411,8 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   (its start less `wait` working days) to the cell before its start, on cells its bar and the
   deadline guide leave blank.
   - Threshold: `scenarios.typed` line 7 (`QA`): chip `~5d !`, `┄` cells from the cell of
-    `Feb 8` to the cell before `Feb 15` (`scenarios.typed.waits`); `scenarios.default` line 3
-    (`Mudanza`, no wait): chip `~3d !` and no `┄`; 2/2.
+    `rows[QA].would_start` (Feb 10) to the cell before `rows[QA].start` (Feb 15);
+    `scenarios.default` line 3 (`Mudanza`, no wait): chip `~3d !` and no `┄`; 2/2.
   - *NC:* draw the wait run after the bar: the `┄` cells follow `┫`: RED. (TC-6813)
 - **LLR-5842.3 — Event.** When a task line is drawn, the system shall draw the chip `task` and,
   from its stage's start cell to its end cell, the run `╶`, `─`…, `╴`, with no end chip.
@@ -414,8 +429,8 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 - **LLR-5842.5 — Event.** When a problem line is drawn, the system shall draw `? <message>`
   (P1's problem text, verbatim) across the chip, field and end-chip columns, cut with `…` to
   them.
-  - Threshold: the text `Diseño\nby banana` → line 2's row reads `? ` + the problem text of
-    line 2 (mirror: `copy_examples.keep_problem`'s message), within the three columns; a
+  - Threshold: `scenarios.problem` (`Diseño\nby banana`) → line 2's row reads
+    `scenarios.problem.row` (P1's `dates.refusal_notice` text), within the three columns; a
     problem text of 400 characters → cut to the columns ending in `…`; 2/2.
   - *NC:* draw nothing on a problem line: line 2's row is blank: RED. (TC-6816)
 - **LLR-5842.6 — Ubiquitous.** The system shall draw the project row as `▾ <project>` in the
@@ -426,26 +441,40 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     the empty text → `▾ Portal Globex`, no chip, no `●`; 2/2.
   - *NC:* count calendar days in the chip: `scenarios.typed` shows a larger number than
     `project_row.chip`: RED. (TC-6817)
-- **LLR-5842.7 — Event.** When the text changes, the system shall redraw every row from the
-  reading of the new text before it handles the next key.
-  - Threshold: `scenarios.live`: after each of the 15 keystrokes of `Soporte inicial` on line
-    10 (a pilot `press` and one pause), line 10's row shows that step's `chip` and its bar;
-    15/15.
-  - *NC:* re-read only on `ctrl+s`: after the first keystroke line 10's row is blank: RED.
-    (TC-6818)
-- **LLR-5842.8 — Event.** When a key is typed into the field on a board of `perf.tasks` tasks
-  (`perf`), the system shall finish the redraw within `perf.threshold_s` seconds, the second
-  fastest of `perf.keystrokes` keystrokes.
-  - Threshold: the `perf` fixture (500 tasks, 40 projects, 20 staged, 40 done stages, two other
-    boards of 200 tasks), the round's 9 lines, 3 keystrokes → second fastest < 0.25 s; 1/1.
-  - *NC:* re-read every board file on each keystroke: the second fastest exceeds the threshold
-    (and the file-read spy of TC-6827 counts reads): RED. (TC-6819)
+- **LLR-5842.7 — Event.** When the text has changed and `constants.idle_ms` ms pass with no
+  key, the system shall run the preview once: the reading of the text as it then is, and every
+  row repainted from it (R-E3-B8-6).
+  - Threshold: `scenarios.live`: the keys of `scenarios.burst.keys` typed on line 10, each
+    followed by a 200 ms pause → after each, line 10's row shows that entry's `chip` and its
+    bar (10 arms, the rungs `board`, `similar` and `typed` among them); `scenarios.burst`: the
+    same keys with no pause → the preview runs exactly `burst.recomputes` time, after the last
+    key, and line 10's row then shows `burst.final_chip`; 11/11.
+  - *NC:* run the preview on every keystroke: the burst counts 10 previews: RED. (TC-6818)
+- **LLR-5842.8 — Event.** When the preview runs on the `perf` fixture, the system shall finish
+  it within `perf.threshold_s` seconds, the second fastest of `perf.runs` previews, on each of
+  `perf.platforms`.
+  - Threshold: the `perf` fixture (a board of 500 tasks and 40 projects, 20 of them staged; two
+    other boards of 200 tasks; an index of `perf.index_finished` finished stages built at
+    opening; the text `perf.plan_text` at 196×62), the span `perf.span` → the second fastest of
+    5 ≤ 0.10 s on Linux and on windows-latest (E4 measures both, A4 of P1); 2/2. P1's share
+    of it is P1's LLR-5829.2 (≤ 0.05 s; item (l)).
+  - *NC:* rebuild the index of finished stages in each preview: the second fastest exceeds the
+    threshold, and the read spy of TC-6827 counts reads: RED. (TC-6819)
 - **LLR-5842.9 — Ubiquitous.** The system shall keep the stage gantt and the shipped gantt
   byte-identical to the base when the shared bar drawing draws the Plan's `╍` fill.
   - Threshold: the stage gantt of the fixture board focused on Portal Acme and the shipped
     gantt of a board with no stage, each at 196×62 and 80×24, equal the base frames byte for
     byte; 4/4.
   - *NC:* make `╍` the default fill: the stage gantt's bars change: RED. (TC-6820)
+- **LLR-5842.10 — Event.** When the date changes while the Plan is open, the system shall run
+  the preview with the new TODAY, the solo slots taken again from the boards as held and the
+  index unchanged, reading no file (E3-P2-13).
+  - Threshold: `scenarios.typed.text` open; the clock moved to `date_change.today` 00:00:01 and
+    one `_tick` → the ruler label reads `date_change.ruler_label`, line 1's row starts on
+    `date_change.first_start`, the header right reads `date_change.header_right`; the read spy
+    counts 0 board reads; 1/1.
+  - *NC:* recompute only on a key: after the tick the label still reads `today Fri Dec 18`:
+    RED. (TC-6872)
 
 ### 4.4 The words (HLR-5843)
 
@@ -466,8 +495,9 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     RED. (TC-6822)
 - **LLR-5843.3 — Ubiquitous.** The system shall draw, as the first foot row, `▸ ` and the
   cursor line's read-back: for a stage line `<name> · <n>d typed` or `<name> · ~<n>d`, then `
-  · solo` for a solo step, then ` · <Ddd Mon D> → <Ddd Mon D>`, then ` · waits <w> wd: <label>
-  is solo too` when it waited, else ` · <source>` when estimated, else ` · runs alongside the
+  · solo` for a solo step, then ` · <Ddd Mon D> → <Ddd Mon D>`, then ` · waits <w> wd:
+  <behind> is solo too` (P1's `Row.behind`) when it waited, else ` · <source>` when estimated,
+  else ` · runs alongside the
   stage above` for an alongside step; for a task line `copy.readback_task`; for the deadline
   line the PLAN verdict joined by ` · `; for a problem line `copy.readback_problem`; for any
   other line `copy.readback_none`; cut with `…` to the width.
@@ -481,18 +511,32 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   Mon D>` and `<wd> working days · no deadline (type «by feb 26»)` without a deadline; `deadline
   <Ddd Mon D> · fits` and `laid back from it: start by <Ddd Mon D> (<n> wd from today)` when it
   fits; `deadline <Ddd Mon D> · ▲ <k> wd short` and `it needed to start <Ddd Mon D> · from today
-  it ends <Ddd Mon D>` when it does not.
+  it ends <Ddd Mon D>` when it does not, with `copy.no_clear` in place of `it needed to start
+  <Ddd Mon D>` when P1 gives no latest start (`Schedule.latest_start` None; item (e),
+  E3-P2-8).
   - Threshold: `scenarios.typed.plan_rule` / `verdict`, `scenarios.deadline.verdict`,
-    `scenarios.late.verdict`; 3/3.
+    `scenarios.late.verdict`, `scenarios.no_clear.verdict`; 4/4.
   - *NC:* compute `<k>` in calendar days: the `late` arm reads a larger `<k>` than
     `scenarios.late.short`: RED. (TC-6824)
 - **LLR-5843.5 — Event.** When a row of the reading waited for a solo slot, the system shall
-  draw under the verdict the row `┄ <stage> waits <w> wd: <label> is solo too (<Mon D> instead
-  of <Mon D>)`, `<label>` being the solo slot or the plan's solo stage its would-be dates
-  overlap.
-  - Threshold: `scenarios.typed.waits` (one row); `scenarios.deadline.waits` (none); 2/2.
-  - *NC:* name the first solo slot of the board whatever the overlap: a second, later slot is
-    named: RED (a fixture with two slots). (TC-6825)
+  draw under the verdict the row `┄ <stage> waits <w> wd: <behind> is solo too (<Mon D> instead
+  of <Mon D>)`, `<behind>` being P1's `Row.behind` (I-P1-5) and the second date the would-be
+  start `dates.add_workdays(start, −wait, cal)` (IP-5; item (d)).
+  - Threshold: `scenarios.typed.waits` (one row; `rows[QA].behind`, `would_start`);
+    `scenarios.deadline.waits` (none); `scenarios.no_clear.waits` (the 265-day wait behind
+    `Eterno · QA`); 3/3.
+  - *NC:* name the first solo slot of the board whatever `Row.behind` says: on a fixture with two
+    slots the earlier one is named: RED. (TC-6825)
+- **LLR-5843.6 — Unwanted.** If the preview raises — in the reading or in the repaint — then
+  the system shall keep the rows last painted and the text, show `copy.preview_failed` on the
+  Plan's status line, and let nothing reach the app (R-E3-B8-9).
+  - Threshold: `plan.schedule` patched to raise `ZeroDivisionError("division by zero")`, one
+    key, the idle → the status line reads `copy_examples.preview_failed_zero` (the rule
+    `copy_examples.preview_failed_rule`), the field's text and the draft hold the key, the Plan
+    stays on top and the app runs; an exception with no text → `preview_failed_bare`; the
+    patch removed, one key, the idle → the status line is empty and the rows follow the new
+    reading; 3/3.
+  - *NC:* let the exception out of the idle callback: Textual stops the app: RED. (TC-6870)
 
 ### 4.5 The foot (HLR-5844)
 
@@ -507,27 +551,33 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     `Capacitación 5` leaves); at 80×24 the detail after the head drops; 4/4.
   - *NC:* list every step, typed ones too: `Desarrollo` gets a source row: RED. (TC-6826)
 - **LLR-5844.2 — State.** While the Plan is open, the system shall read no board file and write
-  no file, the finished stages and the solo slots being read once, when the Plan opens, from
-  the readable boards.
-  - Threshold: a spy on `open`/`Path.read_text`/`Path.read_bytes`/`write_atomic` for the board
-    files and the home folder: opening the Plan reads each other active board at most once; 20
-    keystrokes, 3 `alt` keys and `esc` then read 0 and write 0; 2/2.
-  - *NC:* read the finished stages per keystroke: 20 keystrokes read each other board 20
-    times: RED. (TC-6827)
+  no file on the Plan's own code path, the index and the solo slots being built once, when the
+  Plan opens, from the open board as held and each other active board read at most once
+  through `read_board_quiet` (R-E3-B8-8, E3-P2-10, E3-P2-17).
+  - Threshold: without team mode, a spy on `open`/`Path.read_text`/`Path.read_bytes`/
+    `write_atomic`/`boards.peek_board`/`Board.load` for the board files and the home folder:
+    opening the Plan reads each other active board's file exactly once, through
+    `read_board_quiet`, and calls neither `peek_board` nor `Board.load`; then 20 keys with their
+    previews, 3 `alt` keys and `esc` read 0 and write 0; 2/2.
+  - *NC:* read the other boards through `board_lanes` (`peek_board`): each file is read twice at
+    opening: RED. (TC-6827)
 - **LLR-5844.3 — If an active board other than the open one cannot be read when the Plan opens
-  (missing file, `PermissionError`, unparseable), then the system shall leave its finished
-  stages out and draw as the last row of the WHERE section `copy.unreadable_one` or
-  `copy.unreadable_many`.**
-  - Threshold: a registry of Desarrollo, Operación and one board whose file raises
-    `PermissionError` → the row `copy.unreadable_one`; two such boards → `copy_examples.
-    unreadable_two`; the sizes are those of `scenarios.typed.where`; 2/2.
+  (missing file, `PermissionError`, unparseable, or a path that is not a regular file), then
+  the system shall leave its finished stages out and draw as the last row of the WHERE section
+  `copy.unreadable_one` or `copy.unreadable_many`.**
+  - Threshold: the registry of the fixture plus one board whose file raises `PermissionError` →
+    the row `copy.unreadable_one`; two such boards → `copy_examples.unreadable_two`; the sizes
+    are those of `scenarios.typed.where`; a FIFO registered as a board (Linux; `os.mkfifo`) →
+    the Plan opens within 1 s with `copy.unreadable_one` and the FIFO is never opened; 3/3.
   - *NC:* let the unreadable board raise: the Plan does not open: RED. (TC-6828)
 - **LLR-5844.4 — Ubiquitous.** The system shall draw after the read-back one row per solo slot
-  of the board: `! <project> · <stage>` in the label column, the slot's bar on the Plan's axis
-  and its end chip.
+  (P1's `busy_solo`, item (c)): `! <label>` in the label column, the slot's bar on the Plan's
+  axis and its end chip.
   - Threshold: `scenarios.typed.busy_rows` (`! App móvil · QA`, `Feb 12`); the Operación board
-    → no row; 2/2.
-  - *NC:* include done solo stages: a done solo stage gets a row: RED (fixture arm). (TC-6829)
+    → no row; an overdue `active` solo stage of another project (P1's
+    `busy_solo.overdue_active`) → its row ends on TODAY; 3/3.
+  - *NC:* keep P2's own slot rule (state not `done`, end on or after TODAY): the overdue active
+    stage gets no row: RED. (TC-6829)
 - **LLR-5844.5 — Ubiquitous.** The system shall draw, under the rule `── THE BOARD IN THOSE
   WEEKS · <board>'s other projects ──…`, one row per other unarchived project of the open board
   with a stage not done: `▾ <project>` in its hue, each of its stages through the shared bar
@@ -547,10 +597,24 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     (TC-6831)
 - **LLR-5844.7 — State.** While the text has no stage line and no problem line, the system
   shall draw `copy.hint` on the first field row's bar area and, as the foot, only the rule `──
-  HOW TO WRITE IT ──…` and the six rows of `copy.cues`.
+  HOW TO WRITE IT ──…` and the rows of `copy.cues` (7, the `Fase 2 ~` row among them:
+  R-OWN-8-1, item (k)).
   - Threshold: the empty text at 196×62 and 194×29 (shots `empty-*`) → the hint on row 6, the
-    foot equal to the HOW TO WRITE IT rule and `copy.cues`; 2/2.
+    foot equal to the HOW TO WRITE IT rule and `copy.cues`; each cue's typed form, read by P1,
+    reads as its words say (`cue_readings`: `Fase 2 ~` is the stage `Fase 2` with no typed
+    size); 3/3.
   - *NC:* draw the PLAN rule with `0 stages`: the empty foot holds `PLAN`: RED. (TC-6832)
+- **LLR-5844.8 — Ubiquitous.** The system shall build the index from one `(registry id, name,
+  board, models.board_calendar(board))` per readable board, each other board read through
+  `read_board_quiet` keeping its stored `settings` object, so that each board's finished
+  stages are counted on its own calendar (I-P1-3, item (a)).
+  - Threshold: the fixture → `fixture.index` (12 finished stages, keys `desarrollo` and
+    `comercial`); a board file whose settings hold `quiet_calendar.stored_settings`, read
+    through `read_board_quiet` → its calendar has `quiet_calendar.probe` as a working day
+    (`holiday_with_settings` false; without the settings it is a holiday); `Capacitación`'s
+    source names `Desarrollo` through the key `desarrollo`; 3/3.
+  - *NC:* give every board the open board's calendar: the US-only board's `2027-02-01` is a
+    holiday: RED. (TC-6871)
 
 ### 4.6 The keys (HLR-5845)
 
@@ -559,43 +623,52 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
   - Threshold: `key_line.196x62`, `key_line.194x29`, `key_line.80x24` (the words dropped from
     the right); 3/3.
   - *NC:* list `alt+1…9`: the line differs from `key_line.196x62`: RED. (TC-6833)
-- **LLR-5845.2 — Event.** When `alt+<n>` (n = 1…6) is pressed while the cursor is on a stage
-  line, the system shall replace the line's trailing size (its last word when it is digits
-  with an optional `d` or `w`) with `<n>`, or append ` <n>` when it has none.
-  - Threshold: `keys_on_line.alt5_on_capacitacion`, `keys_on_line.alt3_replaces_3w`; the
-    reading then marks the step typed (`scenarios.sizekey`: chip `5d`, bar `━`); 3/3.
-  - *NC:* append without replacing: `Desarrollo 3w` becomes `Desarrollo 3w 3`: RED. (TC-6834)
-- **LLR-5845.3 — Event.** When `alt+0` is pressed while the cursor is on a stage line, the
-  system shall remove the line's trailing size, leaving a line without one unchanged.
-  - Threshold: `keys_on_line.alt0_drops_size`, `keys_on_line.alt0_no_size`; 2/2.
-  - *NC:* clear the whole line: `Lanzamiento 2` becomes empty: RED. (TC-6835)
-- **LLR-5845.4 — Event.** When `alt+s` is pressed while the cursor is on a stage line, the
-  system shall add `! ` before the step's name, or remove it when present, keeping the line's
-  indentation and a leading `| `.
-  - Threshold: `keys_on_line.alts_adds_solo`, `alts_drops_solo`, `alts_keeps_alongside`,
-    `alts_keeps_indent`; 4/4.
-  - *NC:* put `!` before `|`: `| Integración con SAP` becomes `! | Integración con SAP`: RED.
-    (TC-6836)
-- **LLR-5845.5 — If `alt+1`…`alt+6`, `alt+0` or `alt+s` is pressed while the cursor is on a
-  task line, the deadline line, a problem line or any other line that is not a stage line, then
-  the system shall leave the text unchanged.**
-  - Threshold: `keys_on_line.alt5_on_task`, `alt5_on_deadline`, `alt5_on_blank`, and `alt+s`
-    on a task line; text bytes unchanged, no key inserted (`5`, `s`, `¶`); 4/4.
-  - *NC:* size any line: `  - Mockups` becomes `  - Mockups 5`: RED. (TC-6837)
+- **LLR-5845.2 — Event.** When `alt+<n>` (n = 1…6) is pressed, the system shall replace the
+  cursor's line with P1's `plan.with_size(line, n)` when that differs from the line, and put
+  the cursor at the end of the line (R-E3-B8-5, items (h) and (i)).
+  - Threshold: `keys_on_line.alt5_on_capacitacion`, `alt3_replaces_3w`,
+    `alt3_replaces_upper_W`, `alt5_on_tilde` (`Fase 2 ~` → `Fase 2 5`, the name kept) and
+    `alt2_fixes_a_problem` (a stage line with a problem is rewritten and then reads); the
+    reading then marks the step typed (`scenarios.sizekey`: chip `5d`, bar `━`); 6/6.
+  - *NC:* keep P2's own size rule (a last word of digits with a lower-case `d` or `w`): `QA 2W`
+    becomes `QA 2W 3`: RED. (TC-6834)
+- **LLR-5845.3 — Event.** When `alt+0` is pressed, the system shall replace the cursor's line
+  with P1's `plan.with_size(line, None)` when that differs from the line.
+  - Threshold: `keys_on_line.alt0_drops_size`, `alt0_no_size` (unchanged),
+    `alt0_keeps_number_in_name` (`Fase 2 5d` → `Fase 2 ~`, read as the stage `Fase 2` with no
+    typed size: R-OWN-8-1) and `alt0_on_tilde` (unchanged); 4/4.
+  - *NC:* drop the last word of digits: `Fase 2 5d` becomes `Fase 2`, read as `Fase` sized 2:
+    RED. (TC-6835)
+- **LLR-5845.4 — Event.** When `alt+s` is pressed, the system shall replace the cursor's line
+  with P1's `plan.with_solo(line, True)`, or with `plan.with_solo(line, False)` when the first
+  leaves the line as it is.
+  - Threshold: `keys_on_line.alts_adds_solo`, `alts_drops_solo`, `alts_drops_solo_unspaced`,
+    `alts_drops_solo_run`, `alts_drops_solo_keeps_bar`, `alts_keeps_alongside`,
+    `alts_keeps_indent`; 7/7.
+  - *NC:* toggle a leading `! ` as text: `!QA` becomes `! !QA`: RED. (TC-6836)
+- **LLR-5845.5 — If `alt+1`…`alt+6`, `alt+0` or `alt+s` is pressed on a line the helper
+  returns unchanged — a task line, the deadline line, a blank line — then the system shall
+  leave the text and the cursor as they are and insert no character.**
+  - Threshold: `keys_on_line.alt5_on_task`, `alt5_on_deadline`, `alt5_on_blank`,
+    `alts_on_task`; text bytes unchanged, no key inserted (`5`, `s`, `¶`); 4/4. (A stage line
+    that holds a problem is rewritten: LLR-5845.2, item (i).)
+  - *NC:* insert the key's character when the helper changes nothing: `  - Mockups` gains a
+    `5`: RED. (TC-6837)
 - **LLR-5845.6 — State.** While the Plan is open, the system shall run no action of the seat
-  but `quit` for a key pressed.
+  but `quit` for a key pressed. (What `quit` asks while a draft waits is P3's HLR-5860.)
   - Threshold: typing `qayu4?;BjkhlE` into the field → the text holds exactly those
     characters, and the view mode, the selection, the undo stack and the screen stack below the
     Plan are unchanged; `tab` changes nothing; 2/2.
   - *NC:* leave the Plan out of `check_action`'s holders: `j` moves the hidden board's
     selection (a priority seat binding): RED. (TC-6838)
-- **LLR-5845.7 — Ubiquitous.** The system shall bind on the Plan, and on the seat for `p` and
-  `Q`, only keys that Textual 8.2.8 (with the shipped `_unshadow_alt_digits`) reads as their
-  bound name from both the legacy form Windows Terminal sends and the kitty keyboard protocol
-  form.
-  - Threshold: `key_delivery`: `p`, `Q`, `ctrl+s`, `escape`, `alt+0`…`alt+6`, `alt+s`, `enter`
-    → the bound name in both forms (13 keys × 2); the Plan's bindings hold none of `alt+7`,
-    `alt+8`, `alt+9` (legacy `pilcrow_sign`, `bullet`, `ª`); 27/27.
+- **LLR-5845.7 — Ubiquitous.** The system shall bind on the Plan, and on the seat for `p`,
+  only keys that Textual 8.2.8 (with the shipped `_unshadow_alt_digits`) reads as their bound
+  name from both the legacy form Windows Terminal sends and the kitty keyboard protocol form.
+  - Threshold: `key_delivery`: `p`, `ctrl+s`, `escape`, `alt+0`…`alt+6`, `alt+s`, `enter`, and
+    `tilde` (the `~` the field takes as text, item (n)) → the bound name in both forms (13 keys
+    × 2); the Plan's bindings hold none of `alt+7`, `alt+8`, `alt+9` (legacy `pilcrow_sign`,
+    `bullet`, `ª`); 27/27. (`Q`'s delivery is P3's; `~` as an AltGr dead key on the owner's
+    layout is checked live: `key_delivery_tables.tilde_dead_key`.)
   - *NC:* bind `alt+7`: the binding exists while its legacy form reads `pilcrow_sign`: RED.
     (TC-6839)
 
@@ -617,32 +690,39 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     3/3.
   - *NC:* insert the paste raw: the text holds `\x07`: RED. (TC-6841)
 - **LLR-5846.3 — Ubiquitous.** The system shall paint every typed and stored string — step
-  names, problem texts, project, stage and board names — as literal cells cut by cell width,
-  never through a markup parser.
+  names, problem texts, project, stage, slot and board names — through the shipped
+  `views._plain_line` and then as literal cells cut by cell width, never through a markup
+  parser (E3-P2-12).
   - Threshold: steps named `[LINK=http://e]x`, `:smile: [b]y[/b]` and `x\\\` (x and three
     backslashes), a board named `[b]Dev[/b]` and another project named `[on red]Acme` → the
     screen stays up and each string is painted as typed in the read-back, the WHERE rows and
-    the board rows; a step named `日本語 🚀 Diseño` → every row is exactly the width; the
-    markup census (`tests/test_markup_census.py`) finds every Plan sink markup-inert with no new
-    exemption; 3/3.
+    the board rows; a step named `日本語 🚀 Diseño` → every row is exactly the width; a project
+    named `plain_line.stored` (`Acme\nX\tY`) with a finished `Diseño` on another board and a
+    solo stage on the open board → its WHERE detail and its slot row read `plain_line.painted`
+    / `plain_line.slot_label` on one row each; the markup census
+    (`tests/test_markup_census.py`) finds every Plan sink markup-inert with no new exemption;
+    4/4.
   - *NC:* build the read-back with `Text.from_markup`: `[LINK=http://e]x` raises: RED.
     (TC-6842)
 - **LLR-5846.4 — If a date of the reading — a row's start or end, the deadline, a solo slot —
   lies within 8 days of the calendar's limits, then the system shall draw the axis clamped as
   the stage gantt clamps it (LLR-5729.4) and raise nothing.**
   - Threshold: the texts `Diseño 3\nby 9999-12-30` and `Diseño 3\nby 0001-01-02` (each read by
-    P1 as a deadline or a problem) → the Plan paints, no `OverflowError`; 2/2.
+    P1 as a deadline or a problem) → the Plan paints, no `OverflowError`; 2/2. (P1 learns from
+    no edge day and holds no slot out of reach, R-E3-B8-7; the clamp stays as the guard.)
   - *NC:* add the two-day margin unclamped: `date.max` + 2 days raises: RED. (TC-6843)
 
 ### 4.8 The draft (HLR-5847)
 
-- **LLR-5847.1 — Event.** When the Plan closes — on `esc`, or after an accepted keep — the
-  system shall keep its text as the draft of the planned project of that board.
-  - Threshold: type `scenarios.typed.text`, `esc` → the kanban with `Accesos a SAP` selected,
-    the view mode, the focus and the board file's bytes unchanged, and `p` reopens with that
-    text (TC-6845); keep `scenarios.deadline.text`, `u`, `4`, `p` → the field holds
-    `scenarios.deadline.text`; 2/2.
-  - *NC:* clear the draft on `esc`: reopening shows an empty field: RED. (TC-6844)
+- **LLR-5847.1 — Event.** When the text changes, the system shall hold it as the draft of the
+  planned project of that board before the preview runs (R-E3-B8-9).
+  - Threshold: type `scenarios.typed.text` → after each key, before the idle, the draft's
+    `text` equals the field's text; with the preview patched to raise (TC-6870) the draft still
+    equals the text; `esc` → the kanban with `Accesos a SAP` selected, the view mode, the focus
+    and the board file's bytes unchanged, and `p` reopens with that text (TC-6845); 3/3. (The
+    draft after a keep is P3's LLR-5860.7.)
+  - *NC:* hold the draft only on `esc`: a failed preview's key is not in the draft: RED.
+    (TC-6844)
 - **LLR-5847.2 — Event.** When `p` opens the Plan on a project that has a draft, the system
   shall load the draft into the field with the cursor at the end of its last line.
   - Threshold: after TC-6844, `p` → the field holds `scenarios.typed.text`, the cursor at
@@ -650,142 +730,17 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
     board switch) → empty; 2/2.
   - *NC:* load the draft of the last project opened: Mudanza shows Portal Globex's text: RED.
     (TC-6845)
-- **LLR-5847.3 — Ubiquitous.** The system shall key each draft by the board file and the
-  project id and write no draft to any file.
+- **LLR-5847.3 — Ubiquitous.** The system shall key each draft by `(str(app.board.path),
+  project_id)` — the board path as the app holds it, the string `p` and `esc` both use — hold
+  in it the text and the project's name (`draft_key`), and write no draft to any file.
   - Threshold: two boards each with a project id `p-globex`, a draft typed on each → each
-    reopens with its own; after quitting, no file under the home folder or the boards' folders
-    holds any draft line (byte search for `Revisión con Globex`); 2/2.
+    reopens with its own, and each entry's `project` is its board's project name; after
+    quitting, no file under the home folder or the boards' folders holds any draft line (byte
+    search for `Revisión con Globex`); 3/3.
   - *NC:* key by project id only: the second board's Plan opens with the first's draft: RED.
     (TC-6846)
 
-### 4.9 Keep (HLR-5848)
-
-- **LLR-5848.1 — Event.** When `ctrl+s` is pressed and the reading holds at least one step, no
-  problem and at most 32 steps, the system shall append the stages of
-  `plan_records(schedule, project_id)` to the planned project's stages and its tasks to the
-  board's tasks, each task in the board's first phase.
-  - Threshold: `scenarios.deadline.text` → the project's stages equal P1's records in order
-    (`scenarios.deadline.rows`: 7 names, starts and ends) and 2 new tasks `Mockups`, `Revisión
-    con Globex` with stage `Diseño`'s id, dates `Diseño`'s, phase `Backlog`; the three existing
-    tasks unchanged; 3/3.
-  - *NC:* drop the tasks: the board has 3 tasks of the project, not 5: RED. (TC-6847)
-- **LLR-5848.2 — Event.** When a keep adds tasks, the system shall stamp every task it adds
-  that carries no `created` with one and the same `models.stamp()` value (LLR-4301.3's rule).
-  - Threshold: the 2 tasks of TC-6847 share one `created`, set during the keep; 1/1.
-    (`history.jsonl` stays untouched: LLR-5848.3.)
-  - *NC:* stamp each task with its own clock read across a second boundary (a patched clock):
-    two stamps: RED. (TC-6848)
-- **LLR-5848.3 — Event.** When a keep is accepted, the system shall write the open board's file
-  exactly once, atomically, and write no other file.
-  - Threshold: a spy on `Board.save`, `Board.save_atomic`, `write_atomic` and `history.append`
-    → 1 call of `save_atomic`, 0 others; every other board's bytes and mtime unchanged; 2/2.
-  - *NC:* `board.add_task` per task: `save` called 2 more times and `history.append` twice:
-    RED. (TC-6849)
-- **LLR-5848.4 — Event.** When a keep is accepted, the system shall put `copy.outcome` on the
-  status line through the outcome seat with the undo suffix.
-  - Threshold: `scenarios.deadline.outcome` + ` · u undo` on the status line;
-    `scenarios.default.outcome` for the Operación board (`0 tasks`); 2/2.
-  - *NC:* toast it through `notify` instead: the status line is blank: RED. (TC-6850)
-- **LLR-5848.5 — Event.** When a keep is accepted, the system shall replace the Plan with the
-  gantt focused on the planned project, with no stage selected.
-  - Threshold: after the keep the screen stack is the main screen only, `view_mode` is
-    `gantt`, `focused_project_id` is `p-globex`, `stage_sel` is None, and the frame's head reads
-    `◆ GANTT · STAGES (focused: Portal Globex)` (shot `kept`); 2/2.
-  - *NC:* leave the view in the kanban: `view_mode` is `kanban`: RED. (TC-6851)
-- **LLR-5848.6 — If the board file changed on disk after the board was loaded and before a
-  keep, then the system shall write the board as this window holds it with the kept stages and
-  tasks, merging nothing (HLR-2409: the last save wins).**
-  - Threshold: another process writes a project `Externo` into the board file while the Plan is
-    open; `ctrl+s` → the file holds the kept plan and no `Externo`; no extra notice; 1/1.
-  - *NC:* reload the file before writing: `Externo` survives: RED. (TC-6852)
-
-### 4.10 Refusals (HLR-5849)
-
-- **LLR-5849.1 — If `ctrl+s` is pressed while the reading holds a problem, then the system
-  shall keep nothing and show `copy.keep_problem` for the first problem line, or
-  `copy.keep_problem_more` with `<k>` the count of the other problem lines.**
-  - Threshold: `Diseño\nby banana` → `copy_examples.keep_problem` (with P1's message), board
-    file bytes and undo stack unchanged, the Plan open with the text; two more problem lines →
-    `… (and 2 more lines not read)`; 2/2.
-  - *NC:* keep the steps that read: the board gains `Diseño`: RED. (TC-6853)
-- **LLR-5849.2 — If `ctrl+s` is pressed while the text has no stage line and no problem, then
-  the system shall keep nothing and show `copy.keep_empty`.**
-  - Threshold: the empty text; a text of blank lines and `by mar 26` only; each → the notice,
-    file bytes unchanged; 2/2.
-  - *NC:* keep an empty plan: the undo stack gains an entry: RED. (TC-6854)
-- **LLR-5849.3 — If `ctrl+s` is pressed while the reading holds more than `constants.
-  stages_max` steps, then the system shall keep nothing and show `copy.keep_too_many` with the
-  step count.**
-  - Threshold: 33 stage lines → `copy_examples.keep_too_many_33`, file bytes unchanged; 32
-    lines → kept; 2/2.
-  - *NC:* let `normalise_stages` cut to 32: the project gets 32 stages silently: RED.
-    (TC-6855)
-- **LLR-5849.4 — If the board file cannot be written during a keep (`OSError`,
-  `PermissionError`), then the system shall remove the added stages and tasks from memory, push
-  no undo entry, show `copy.save_failed` and leave the Plan open with its text.**
-  - Threshold: `save_atomic` raising `PermissionError(13, "Permission denied")` →
-    `copy_examples.save_failed` once, the project's stages `[]`, the board's tasks as before,
-    the undo stack unchanged, the Plan on top with the text; 1/1.
-  - *NC:* keep the records in memory: a later save writes them: RED. (TC-6856)
-
-### 4.11 Undo (HLR-5850)
-
-- **LLR-5850.1 — Event.** When a keep is accepted, the system shall push one undo entry naming
-  the planned project and the ids of the stages and tasks it added.
-  - Threshold: the undo stack grows by exactly 1 entry, `{"plan": {"project_id": "p-globex",
-    "stage_ids": [7 ids], "task_ids": [2 ids]}}`; 1/1.
-  - *NC:* one entry per stage: the stack grows by 9: RED. (TC-6857)
-- **LLR-5850.2 — Event.** When `u` pops a keep's entry, the system shall remove from the
-  project the stages with those ids, and from the board the tasks with those ids that are still
-  present, with one write of the board file, leaving every other stage and task as it is.
-  - Threshold: (a) keep `scenarios.deadline`, `u` → the project's stages `[]`, the board's
-    tasks those before the keep, the board file's bytes equal to its bytes before the keep;
-    (b) keep, then `P` → `e` renames `Diseño` to `Diseño UX` and adds a stage `Extra` (the form
-    pushes no undo entry, HLR-5706), `u` → the project's stages are `Extra` alone, `Mockups`
-    and `Revisión con Globex` gone; one `Board.save` per `u`; 2/2. (A task whose stored stage
-    names a removed stage reads as no stage through `models.task_stage`, LLR-5701.4.)
-  - *NC:* restore the project's stages to their value before the keep (`[]`): arm (b) loses
-    `Extra`: RED. (TC-6858)
-- **LLR-5850.4 — Event.** When `u` has undone a keep, the system shall put `copy.undo`, with
-  the counts of stages and tasks it removed, on the status line through the outcome seat
-  without the undo suffix.
-  - Threshold: arm (a) of TC-6858 → `scenarios.deadline.undo`; keep, then `P` → `e` deletes
-    the kept stage `Lanzamiento` (no undo entry, HLR-5706), `u` → `Plan undone — 6 stages and 2
-    tasks removed from Portal Globex`; 2/2.
-  - *NC:* say the counts of the entry instead of the removed ones: the second arm reads
-    `7 stages`: RED. (TC-6866)
-- **LLR-5850.3 — If the planned project no longer exists when `u` pops a keep's entry, then the
-  system shall skip the entry with no write and continue down the undo stack.**
-  - Threshold: keep, delete Portal Globex through the projects list (`P`, its shipped delete),
-    `u` → the entry is skipped, the next entry below is undone or the shipped empty-stack
-    notice shows; no write for the skipped entry; 1/1.
-  - *NC:* raise on the missing project: `AttributeError`: RED. (TC-6859)
-
-### 4.12 `Q` and `p` (HLR-5851)
-
-- **LLR-5851.1 — Event.** When `Q` is pressed, the system shall open the shipped new-project
-  form as `p` opened it before this batch.
-  - Threshold: `Q` in the kanban → `ProjectModal` (new) with the shipped fields; save → the
-    project is added (the shipped `_on_project_added`); `p` in the kanban never opens it; 2/2.
-  - *NC:* keep `p` on `add_project`: `p` opens the form: RED. (TC-6860)
-- **LLR-5851.2 — Ubiquitous.** The system shall declare `p` as the seat row `seat.p` and `Q` as
-  the seat row `seat.Q`, both palette-only, so the `?` help pins `p Plan` and `Q New proj` among
-  the global keys in seat order.
-  - Threshold: `keymap.KEYMAP` holds `seat.p` and `seat.Q` and no other row on `p` or `Q`; the
-    help's pinned line at width 76 equals `help_global.after_76`; at 80×24 and 118×30 the pinned
-    rows are visible without scrolling (HLR-1603); 3/3.
-  - *NC:* put `p` on the bar (`bar=True`): the kanban bar gains `p`: RED. (TC-6861)
-- **LLR-5851.3 — Ubiquitous.** The system shall document `p` and `Q` in the README's key table
-  with the rows `seat.readme_rows`, replacing `seat.readme_row_replaced`.
-  - Threshold: the README holds both rows and not the replaced one; the shipped
-    `test_the_readme_keybinding_table_matches_the_seat` passes; 2/2.
-  - *NC:* leave the old row: `p` documented as New project: RED. (TC-6862)
-- **LLR-5851.4 — If `Q` is pressed while a lens is on, then the system shall open nothing and
-  show the board-wide refusal message with the verb `New project` (`copy.refuse_lens_new`).**
-  - Threshold: the `#` lens → `copy.refuse_lens_new`, title `# <tag>`, no form; 1/1.
-  - *NC:* drop the lens check from `action_add_project`: the form opens: RED. (TC-6863)
-
-### 4.13 Colour (HLR-5852)
+### 4.9 Colour (HLR-5852)
 
 - **LLR-5852.1 — Ubiquitous.** The system shall paint `HEX["accent"]` on the Plan only on the
   focus roles `accent_roles`: the ruler's today label and today marks, the field's today rule,
@@ -808,84 +763,78 @@ Base: `5b329ce` + `c9fe665` (E0), branch `feat/ux-a-batch8-plan`.
 - **AT-5840** — `p` on the fixture board: kanban, `Accesos a SAP` selected, `p` → the Plan for
   Portal Globex, empty, focused; `esc`; `3`, `p` → `copy.refuse_not_kanban`; `4`, select
   `Pruebas de carga`, `p` → `copy_examples.refuse_has_stages`; an Inbox card, `p` →
-  `copy.refuse_no_project`; `#` lens, `p` → `copy.refuse_lens_plan`.
-  - Covers HLR-5840, LLR-5840.1–.5.
+  `copy.refuse_no_project`; `#` lens, `p` → `copy.refuse_lens_plan`; the seat's `p` row and the
+  `?` help; a board with no project → the hint names `Q`.
+  - Covers HLR-5840, LLR-5840.1–.7.
 - **AT-5841** — the frame: type `scenarios.typed.text` at 196×62, 194×29 and 80×24 → row order,
-  widths (`layout`), field heights, the axis (`axis`), the ruler label, the bottom rows; 40
-  lines at 194×29 scrolled → each row's bar is its line's; every painted glyph in `glyphs`.
-  - Covers HLR-5841, LLR-5841.1–.7.
-- **AT-5842** — the bars, live: type the round's text key by key; after each key the rows
-  follow (`scenarios.live`); the `typed`, `deadline`, `late`, `default` rows (chips, fills,
-  wait run, task runs, `▼`/`┊`, a problem row); the stage gantt and the shipped gantt
-  byte-identical; the perf fixture under the threshold.
-  - Covers HLR-5842, LLR-5842.1–.9.
+  widths (`layout`), field heights, the axis (`axis`), the ruler label, the bottom rows (the
+  clock row ticking through `_tick`, P0's `StatusRow`); 40 lines at 194×29 scrolled → each
+  row's bar is its line's; every painted glyph in `glyphs`; 60×16 and 40×12 paint.
+  - Covers HLR-5841, LLR-5841.1–.8.
+- **AT-5842** — the bars, live: type the round's text, then line 10 key by key with pauses →
+  after each idle the rows follow (`scenarios.live`), and in a burst one preview runs; the
+  `typed`, `deadline`, `late`, `default` rows (chips, fills, wait run, task runs, `▼`/`┊`, a
+  problem row); the stage gantt and the shipped gantt byte-identical; the perf fixture under
+  the threshold; the date change re-reads.
+  - Covers HLR-5842, LLR-5842.1–.10.
 - **AT-5843** — the words: the header (left and three right forms), the read-back on seven
-  line kinds, the PLAN verdicts and the wait row.
-  - Covers HLR-5843, LLR-5843.1–.5.
-- **AT-5844** — the foot on a registry with one unreadable board: WHERE rows and the unreadable
-  row, solo slots, the board rows, the overflow at 194×29 and 80×24, the empty Plan's cues; no
-  file read or written while typing.
-  - Covers HLR-5844, LLR-5844.1–.7.
+  line kinds, the PLAN verdicts (the no-clear form among them), the wait row named by
+  `Row.behind`, a failing preview on the status line.
+  - Covers HLR-5843, LLR-5843.1–.6.
+- **AT-5844** — the foot on a registry with one unreadable board and a FIFO: WHERE rows and the
+  unreadable row, solo slots (an overdue active one), the board rows, the overflow at 194×29
+  and 80×24, the empty Plan's seven cues; each other board read once, quietly, with its own
+  calendar; no file read or written while typing.
+  - Covers HLR-5844, LLR-5844.1–.8.
 - **AT-5845** — the keys as the terminals send them: `alt+5` on Capacitación (shot `sizekey`),
-  `alt+3` on `Desarrollo 3w`, `alt+0`, `alt+s` (three shapes), the keys on a task, deadline and
-  blank line; letters typed are text; the key line at the three sizes; the delivery table.
+  `alt+3` on `Desarrollo 3w` and `QA 2W`, `alt+0` on `Fase 2 5d`, `alt+s` (seven shapes), the
+  keys on a task, deadline and blank line; letters and `~` typed are text; the key line at the
+  three sizes; the delivery table.
   - Covers HLR-5845, LLR-5845.1–.7.
-- **AT-5846** — hostile text: the cap (typed and pasted), the cleaned paste, the markup and wide
-  payloads painted literally, the calendar-end dates.
+- **AT-5846** — hostile text: the cap (typed and pasted), the cleaned paste, the markup, wide and
+  newline/tab payloads painted literally, the calendar-end dates.
   - Covers HLR-5846, LLR-5846.1–.4.
-- **AT-5847** — the draft: type, `esc`, `p` again → the text back; a board switch and another
-  project → empty; two boards with the same project id → each its own; quit → no file holds it.
+- **AT-5847** — the draft: type → held on each key, a failing preview loses nothing; `esc`, `p`
+  again → the text back; a board switch and another project → empty; two boards with the same
+  project id → each its own; quit → no file holds it.
   - Covers HLR-5847, LLR-5847.1–.3.
-- **AT-5848** — keep: `scenarios.deadline.text`, `ctrl+s` → the stages and tasks, one stamp, one
-  atomic write and nothing else, the outcome line, the gantt focused (shot `kept`); the file
-  changed on disk meanwhile → the last save wins.
-  - Covers HLR-5848, LLR-5848.1–.6.
-- **AT-5849** — the refusals: a problem line, no stage, 33 stages, a write that raises
-  `PermissionError`; each leaves the board file's bytes and the undo stack unchanged and the
-  Plan open.
-  - Covers HLR-5849, LLR-5849.1–.4.
-- **AT-5850** — undo: keep, `u` → exactly the kept stages and tasks leave, one write,
-  `scenarios.deadline.undo`; with intervening edits; a deleted project skips.
-  - Covers HLR-5850, LLR-5850.1–.4.
-- **AT-5851** — the keys moved: `Q` opens the new-project form; `p` never does; the seat rows;
-  the `?` help's pinned line; the README rows; `Q` in a lens refuses.
-  - Covers HLR-5851, LLR-5851.1–.4.
 - **AT-5852** — the colour census of the Plan: accent only on the focus roles; each mark's tone.
   - Covers HLR-5852, LLR-5852.1–.2.
 
-## 6. Slice of functions to change (verified at file:line on `c9fe665`)
+## 6. Slice of functions to change (verified at file:line on `c9fe665`; E3: rows 11, 12, 17 and the `Q` half of row 13 moved to P3)
 
 | # | file | function | change | requirements |
 |---|---|---|---|---|
-| 1 | plan_view.py (new) | `PlanView(Screen[None])`: `BINDINGS`, `DEFAULT_CSS`, `__init__(project_id, board_path, draft)`, `compose`, `on_mount`, `on_resize` | new: the pushed screen; priority bindings `ctrl+s`, `escape`, `alt+1`…`alt+6`, `alt+0`, `alt+s`; composes the head `Static`, the field and the bars `Static` side by side, the foot `Static`, a `Ribbon` and a `StatusLine` and the key line; reads the finished stages and the solo slots once on mount; a 1 s interval for the clock row | LLR-5840.1, LLR-5841.1, .2, .3, .6, LLR-5844.2, LLR-5845.6, .7 |
+| 1 | plan_view.py (new) | `PlanView(Screen[None])`: `BINDINGS`, `DEFAULT_CSS`, `__init__(project_id, board_path, draft)`, `compose`, `on_mount`, `on_resize` | new: the pushed screen; priority bindings `ctrl+s` (its action `keep` is P3's hook), `escape`, `alt+1`…`alt+6`, `alt+0`, `alt+s`; composes the head `Static`, the field and the bars `Static` side by side, the foot `Static`, a `Ribbon` and P0's `StatusRow` (I-P0-3) and the key line; builds the index and the solo slots once on mount (`readable_boards`, P1's `finished_stages` and `busy_solo`); no interval of its own (E3-P2-13) | LLR-5840.1, LLR-5841.1, .2, .3, .6, .8, LLR-5844.2, .8, LLR-5845.6, .7 |
 | 2 | plan_view.py (new) | `PlanArea(TextArea)`: `_on_paste`, `edit`, `watch_scroll_y` | new: the field; the paste cleaned (`strip_controls`, CR → LF), every edit refused past 20,000 characters, the scroll reported for the bars | LLR-5841.4, LLR-5846.1, .2 |
-| 3 | plan_view.py (new) | `PlanView.on_text_area_changed`, `on_text_area_selection_changed`, `_reread`, `_paint` | new: the reading on each text change (P1's `read_plan`/`size_of`/`schedule`), the repaint on each change, cursor move, scroll and resize | LLR-5842.7, .8, LLR-5844.2 |
-| 4 | plan_view.py (new) | pure renderers, each `-> Text` built from pieces (census-inert): `plan_widths`, `field_height`, `plan_axis`, `header_text`, `legend_text`, `ruler_texts`, `project_row`, `line_row`, `readback_text`, `verdict_rows`, `wait_rows`, `where_rows`, `slot_rows`, `board_rows`, `cue_rows`, `rule_text`, `foot_rows` | new: every row of the frame from the reading, the axis and the widths; literal cells cut by `views.fit`; the bars through `views.stage_cells` and the ground through `views.gantt_field_text` | LLR-5841.1, .2, .3, .5, .7, LLR-5842.1–.6, LLR-5843.1–.5, LLR-5844.1, .3–.7, LLR-5846.3, .4, LLR-5852.1, .2 |
-| 5 | plan_view.py (new) | `size_line(line, n)`, `solo_line(line)`, `PlanView.action_size(n)`, `action_solo` | new: the `alt` keys' text edits on the cursor's stage line; nothing on another line | LLR-5845.2–.5 |
-| 6 | plan_view.py (new) | `PlanView.action_keep`, `action_close` | new: the refusals (problems, no stage, > 32) and the call to `TaskboardApp.keep_plan`; `esc` stores the draft and pops | LLR-5847.1, LLR-5849.1–.3 |
-| 7 | plan_view.py (new) | `readable_boards(app)`, `solo_slots(board, project_id)` | new: `(name, board)` of every readable active board through `app.board_lanes` and the count of unreadable ones; the open board's solo slots with labels | LLR-5844.2–.4 |
-| 8 | app.py | `TaskboardApp.__init__` (`3018`…, beside `_undo_stack` `3074`) | add `plan_drafts: dict[tuple[str, str], str]` (session only) | LLR-5847.1–.3 |
+| 3 | plan_view.py (new) | `PlanView.on_text_area_changed`, `on_text_area_selection_changed`, `_preview`, `_paint`, `on_date_change` | new: on each change the draft is held, then the 120 ms idle timer is (re)armed; `_preview` runs the reading (P1's `read_plan`/`size_of`/`schedule`) and the repaint once per idle, total (a failure → `copy.preview_failed` on the Plan's status line, R-E3-B8-9); a cursor move, a scroll or a resize repaints only; the date change re-reads | LLR-5842.7, .8, .10, LLR-5843.6, LLR-5844.2, LLR-5847.1 |
+| 4 | plan_view.py (new) | pure renderers, each `-> Text` built from pieces (census-inert): `plan_widths`, `field_height`, `plan_axis`, `header_text`, `legend_text`, `ruler_texts`, `project_row`, `line_row`, `readback_text`, `verdict_rows`, `wait_rows`, `where_rows`, `slot_rows`, `board_rows`, `cue_rows`, `rule_text`, `foot_rows` | new: every row of the frame from the reading, the axis and the widths; every stored or typed string through `views._plain_line`, then literal cells cut by `views.fit`; the bars through `views.stage_cells` and the ground through `views.gantt_field_text`; the wait label from `Row.behind`; the no-clear verdict | LLR-5841.1, .2, .3, .5, .7, .8, LLR-5842.1–.6, LLR-5843.1–.5, LLR-5844.1, .3–.7, LLR-5846.3, .4, LLR-5852.1, .2 |
+| 5 | plan_view.py (new) | `PlanView.action_size(n)`, `action_solo` | new: the cursor's line through P1's `plan.with_size` / `plan.with_solo` (I-P1-7), replaced through the field (so the cap applies) only when the helper changes it, the cursor at the line's end; no grammar of P2's own (`size_line`/`solo_line` withdrawn, R-E3-B8-5) | LLR-5845.2–.5 |
+| 6 | plan_view.py (new) | `PlanView.action_close` | new: `esc` pops the Plan (the draft is already held, row 3) | LLR-5847.1 |
+| 7 | plan_view.py (new) | `readable_boards(app)` | new: `(key, name, board, models.board_calendar(board))` of the open board as held and of every other active board read through `read_board_quiet`, and the count of the unreadable ones (`solo_slots` withdrawn: P1's `busy_solo`, item (c)) | LLR-5844.2, .3, .8 |
+| 8 | app.py | `TaskboardApp.__init__` (`3018`…, beside `_undo_stack` `3074`) | add `plan_drafts: dict[tuple[str, str], dict]` (session only; `{"text", "project"}`, P3 adds `kept`) | LLR-5847.1–.3 |
 | 9 | app.py | new `TaskboardApp.action_plan` (beside `action_add_project` `7038`) | new: the lens refusal (`_board_wide_refusal("Plan")`), the kanban check, the project resolution (focus, else the selected card), the stages check, the push with the draft | LLR-5840.1–.5, LLR-5847.2 |
 | 10 | app.py | `TaskboardApp.check_action` (`3147`) | add `PlanView` to the screens that hold the seat (`BoardsHome`, … `CaptureView`) | LLR-5845.6 |
-| 11 | app.py | new `TaskboardApp.keep_plan(project_id, stages, tasks, text)` | new: append, one stamp, one `save_atomic`, rollback on `OSError` with `copy.save_failed`, the undo entry, the draft kept, `pop_screen`, `action_view("gantt")`, focus, `stage_sel = None`, `_outcome(copy.outcome, undo=True, title="Plan")` | LLR-5848.1–.6, LLR-5849.4, LLR-5850.1 |
-| 12 | app.py | `TaskboardApp.action_undo` (`5423`) | add the `"plan"` branch: remove the ids still present, one `save`, the shipped `fail_save` on error, `say_outcome(copy.undo, undo=False)`; a missing project skipped (no orphan clearing: `task_stage` reads an unknown id as no stage) | LLR-5850.2, .3, .4 |
-| 13 | keymap.py | `KEYMAP` row `p` (`180`) | `Key("p", "p", "plan", "Plan", group="misc", bar=False)` and a new row `Key("Q", "Q", "add_project", "New proj", group="misc", bar=False)` after it | LLR-5851.1, .2, .4 |
+| 11 | app.py | `TaskboardApp._tick` (`3929`; IP-7: P0 edits it too) | P2's lines: update the top screen's `#ribbon` when the top screen is not the default one; at the date change, call `on_date_change` on an open Plan | LLR-5841.6, LLR-5842.10 |
+| 12 | app.py | `read_board_quiet` (`1026`; shared with P0's notice) | the board it returns keeps the file's stored `settings` when it is an object (still never saved), so its calendar is its own | LLR-5844.8 |
+| 13 | keymap.py | `KEYMAP` row `p` (`180`) | `Key("p", "p", "plan", "Plan", group="misc", bar=False)`; the `Q` row is P3's | LLR-5840.6 |
 | 14 | views.py | `_stage_cells` (`4244`) | add the keyword `fill: str = "━"` drawn between `┣` and `┫`; the default keeps every shipped frame | LLR-5842.1, .9 |
 | 15 | views.py | new `stage_cells(ax, start, end, tone, today, fill="━")` (beside `_stage_cells`) | new: the public name of the one bar drawing for dates (a `Stage` stub over `_stage_cells`) | LLR-5842.1, LLR-5844.4, .5 |
 | 16 | views.py | new `gantt_field_text(cells, ax, guides, weekends) -> Text` and `gantt_ruler_texts(ax, today, marks) -> tuple[Text, Text]` (beside `_gantt_field` `3323`, `gantt_month_row` `3508`) | new: the shipped ground and ruler, as Rich `Text` for a Textual screen (the cells hold app glyphs only; no stored string) | LLR-5841.5, LLR-5842.1–.6, LLR-5846.3 |
-| 17 | README.md | the key table row `p` / `P` (`179`) | replaced by `seat.readme_rows` | LLR-5851.3 |
+| 17 | views.py | `render_swimlanes` (`2016`), `_kanban_matrix` (`7503`) | the empty-board hint names `Q` (`views_hints`) | LLR-5840.7 |
 
 **Count:** 17 slice units in 4 source files — `taskboard/plan_view.py` (new), `taskboard/app.py`,
-`taskboard/keymap.py`, `taskboard/views.py` — plus the README row; inside the cap of 4 and
-the commission's named files.
+`taskboard/keymap.py`, `taskboard/views.py`; inside the cap of 4 and the commission's named
+files. README.md is P3's (R-E3-B8-2).
 
-No change to `action_add_project`/`_on_project_added` (re-bound to `Q` by the seat), to
-`board_lanes` (reused), `say_outcome`/`_outcome` (reused), `_board_wide_refusal` (reused with
-the verb `Plan`), `views.gantt_axis`, `gantt_month_row`, `gantt_day_row`, `_gantt_field`,
-`board_chip_text`, `header`, `fit` (reused), `keymap.key_line` (reused), `ribbon.Ribbon`,
-`ribbon.StatusLine` (composed), `models.*`, `dates.*`, `modals.py` (`_unshadow_alt_digits` is
-reused as shipped), or any test file. Test files that press `p` to open the new-project form
-change to `Q` in E4 (list in `e1-notes.md`).
+No change to `action_add_project`/`_on_project_added` (P3 re-binds them to `Q`), to
+`board_lanes` (no longer used by the Plan), `say_outcome`/`_outcome`, `_board_wide_refusal`
+(reused with the verb `Plan`), `views.gantt_axis`, `gantt_month_row`, `gantt_day_row`,
+`_gantt_field`, `_plain_line`, `board_chip_text`, `header`, `fit` (reused), `keymap.key_line`
+(reused), `ribbon.Ribbon`, P0's `ribbon.StatusRow` (composed), `models.*`, `dates.*`,
+`modals.py` (`_unshadow_alt_digits` is reused as shipped), or any test file. Test files that
+press `p` to open the new-project form change to `Q` in P3's E4 (`e1-notes.md` §4 and
+`incP3/01-requirements.md`).
 
 ## 7. Windows-first key record
 
@@ -902,14 +851,15 @@ below was run through the parser (`examples.json` `key_delivery`, `e1-notes.md` 
 | key | Windows Terminal (legacy) | kitty (flag 1) | latam layout | bound? |
 |---|---|---|---|---|
 | `p` | `p` → `p` | `p` → `p` | unshifted | yes (seat) |
-| `Q` | `Q` → `Q` | `Q` → `Q` (text) | shift+q; Caps Lock inverts `q`/`Q` (risk R-3) | yes (seat) |
+| `Q` | `Q` → `Q` | `Q` → `Q` (text) | shift+q; Caps Lock inverts `q`/`Q` | P3 (seat; R-OWN-8-3 is the quit question) |
 | `ctrl+s` | `\x13` → `ctrl+s` | `CSI 115;5u` → `ctrl+s` | — | yes (Plan, priority; shipped in Setup) |
 | `esc` | `ESC` (100 ms floor) → `escape` | `CSI 27u` → `escape` | — | yes (Plan, priority) |
 | `alt+1`…`alt+6`, `alt+0` | `ESC <d>` → `alt+<d>` (unshadowed) | `CSI <48+d>;3u` → `alt+<d>` | digits unshifted | yes (Plan, priority) |
 | `alt+7`, `alt+8`, `alt+9` | `ESC <d>` → `pilcrow_sign`, `bullet`, `ª` | → `alt+<d>` | — | **no — dropped**; `7d`…`2w` are typed |
 | `alt+s` | `ESC s` → `alt+s` | `CSI 115;3u` → `alt+s` | — | yes (Plan, priority; shipped in forms) |
 | `↵` | `\r` → `enter` | `\r` → `enter` | — | the field's own newline |
-| letters, digits, `ñ`, `|`, `!`, `-`, space typed in the field | the character | the character (text) | `|` and `!` are shifted on latam | text (LLR-5845.6) |
+| `~` | `~` → `tilde` | `~` → `tilde` (text) | AltGr on latam (a dead key on some Spanish layouts: not checked here, item (n)) | text (LLR-5845.7) |
+| letters, digits, `ñ`, `|`, `!`, `-`, space typed in the field | the character | the character (text) | `|` is the unshifted key left of `1`; `!` is shift+`1` (E3-P2-21) | text (LLR-5845.6) |
 
 herdr (the owner's multiplexer on kitty) forwards the kitty protocol and swallows only
 `ctrl+b` (memory, measured 2026-12-08); it is not available here, so E5's real-terminal capture
@@ -917,31 +867,46 @@ on kitty and the owner's Windows Terminal pass confirm the table.
 
 ## 8. Counts
 
-13 HLR (5840..5852), 67 LLR (5840.1..5852.2), 13 AT (AT-5840..5852), 67 TC (TC-6800..6866);
-80 requirements; 4 source files, 17 slice units (+ the README row). At the commission's ~80
-mark; a split, if the conductor wants one, falls between the view (HLR-5840..5847, 5851,
-5852) and the keep (HLR-5848..5850), the boundary the commission names.
+After the E3 split (R-E3-B8-1): 9 HLR (5840..5847, 5852), 55 LLR (5840.1–.7, 5841.1–.8,
+5842.1–.10, 5843.1–.6, 5844.1–.8, 5845.1–.7, 5846.1–.4, 5847.1–.3, 5852.1–.2), 9 AT, 55 TC
+(TC-6800..6846, TC-6864, TC-6865, TC-6867..6872); **64 requirements**, plus the 2 amended canon
+rows below; 4 source files, 17 slice units. Under the commission's ~80 mark. P3 holds the 22
+moved requirements and its own (`incP3/01-requirements.md`).
 
 ## Amended or superseded canon requirements
 
 | canon id | status | reason / change |
 |---|---|---|
-| LLR-5604.1 | amended | "for a new project with `p`" reads "with `Q`" (US-5810). |
-| LLR-5607.1 | amended | "`p` opens the new form" reads "`Q` opens the new form". |
-| LLR-5607.3 | amended | "the shipped `p` (new project)" reads "`Q` (new project) and `p` (the Plan, LLR-5840.1)". |
-| LLR-5624.5 | amended | the board-wide keys read `a`, `p` (verb `Plan`), `Q` (verb `New project`), `P`, `f`, `X`, `O`, `L`, `I`, `K`/`shift+↑`, `J`/`shift+↓` (LLR-5840.5, LLR-5851.4). |
-| LLR-5704.1, LLR-5704.8, LLR-5708.2 | amended | "new (`p`)" / "`p` opens the new form" read `Q`. |
+| LLR-5624.5 | amended | the board-wide keys gain `p` with the verb `Plan` (LLR-5840.5); `Q` with the verb `New project` is P3's half of the same row (its LLR-5851.4). |
 | LLR-5722.2 | amended (extended) | the one bar drawing takes a fill: `━` on the stage gantt (unchanged), `╍` for the Plan's estimated size (LLR-5842.1, .9). |
 
-Checked and left unchanged: HLR-2409 (the last save wins — applied by LLR-5848.6),
-LLR-4203.16 (the unshadowing stays 0–6; the Plan drops `alt+7`…`alt+9` instead of extending it
-in `modals.py`, outside this increment's files), HLR-1603 (the help's pinned line stays visible
-— LLR-5851.2; at an inner width of 96 it grows from 2 to 3 rows, `help_global.rows.96`),
-HLR-201/HLR-202 (applied by LLR-5852.1/.2 and the key line's shipped style), HLR-401 (applied by
-LLR-5846.3), LLR-4301.3 (one stamp per insert, applied by LLR-5848.2), LLR-5729.4 (the axis
-clamp, applied by LLR-5846.4). No canon requirement is superseded.
+The `p` → `Q` amendments of LLR-5604.1, LLR-5607.1, LLR-5607.3, LLR-5704.1, LLR-5704.8 and
+LLR-5708.2 moved to P3 with the key (`incP3/01-requirements.md`).
+
+Checked and left unchanged: LLR-4203.16 (the unshadowing stays 0–6; the Plan drops
+`alt+7`…`alt+9` instead of extending it in `modals.py`, outside this increment's files),
+HLR-1603 (the help's pinned line stays visible — with `p Plan` alone its rows do not change,
+`help_global.rows`; the growth at 96 cells comes with P3's `Q`), HLR-201/HLR-202 (applied by
+LLR-5852.1/.2 and the key line's shipped style), HLR-401 (applied by LLR-5846.3), LLR-5729.4
+(the axis clamp, applied by LLR-5846.4), LLR-2202.2 (a non-regular path is unreadable, applied
+by LLR-5844.3). No canon requirement is superseded.
 
 ## Questions for the conductor
 
 See `e1-notes.md`: rulings R-E1-P2-1..7, interface proposals IP-1..IP-8, owner questions
-Q-P2-1..2.
+Q-P2-1..2 (answered: R-OWN-8-2, R-OWN-8-3, both now P3's). The E3 seams are in
+`e3-corrections.md` § "For the conductor".
+
+## Moved to P3 (R-E3-B8-1)
+
+The rows below now live in `incP3/01-requirements.md` with the same ids; this list only points
+there, and this file no longer defines them.
+
+- The keep: HLR-5848 with LLR-5848.1 to LLR-5848.6, AT-5848, TC-6847 to TC-6852.
+- The refusals: HLR-5849 with LLR-5849.1 to LLR-5849.4 (LLR-5849.3 withdrawn there, E3-P2-7),
+  AT-5849, TC-6853 to TC-6856.
+- The undo: HLR-5850 with LLR-5850.1 to LLR-5850.4, AT-5850, TC-6857 to TC-6859 and TC-6866.
+- `Q` New project: HLR-5851 with LLR-5851.1 to LLR-5851.4, AT-5851, TC-6860 to TC-6863; the
+  README rows; the `p` → `Q` canon amendments.
+- The E3 additions for these (R-OWN-8-2, R-OWN-8-3, E3-P2-4's law and `modals.py` string,
+  E3-P2-14, E3-P2-15) start at HLR-5860 / AT-5860 / TC-6900 in P3.
