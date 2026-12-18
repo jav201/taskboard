@@ -231,16 +231,12 @@ async def test_TC_1604_space_moves_the_cursor_and_the_ends_hold(tmp_path, monkey
         assert type(s.app.screen).__name__ == "PresentScreen"
 
 
-@pytest.mark.parametrize("size, hint, hint_hidden", [
-    ((118, 31), "1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave",
-     "1 gantt  2 split  3 all  ⇥ next · ←→ ↑↓ move · ␣ hide · a show all · x export · esc leave"),
-    # batch 2026-10-20-batch-03 (law-driven, D-14): `? keys` ends every wording, 8 cells
-    # off the room, so 80 columns take the short wording, and with a count the compact one
-    ((80, 25), "1 gantt 2 split 3 all ⇥ · ←→ · ␣ hide · a all · x export · esc",
-     "1 gantt 2 split 3 all ⇥ ←→ ␣ x esc"),
-])
+# incG4 (batch 2026-12-17-batch-03, LLR-5734.4 re-baseline): every wording carries the
+# entries key; the rows are the first-fits rule over the committed amended wordings
+# (`incG4/examples/examples.json` `hints.narrow_rebaseline`)
+@pytest.mark.parametrize("size", [(118, 31), (80, 25)])
 async def test_TC_1604_the_hint_row_carries_the_keys_and_the_count(
-        tmp_path, monkeypatch, frozen, size, hint, hint_hidden):
+        tmp_path, monkeypatch, frozen, size):
     """TC-1604 (LLR-1602.2 j): the commission's hint texts, then ` · <n> hidden`
     with n the hidden tasks (none → no tail). Since batch 2026-10-18-batch-01
     (LLR-1802.2) the hint opens with the view switch and `tab` (R opens on the
@@ -250,15 +246,16 @@ async def test_TC_1604_the_hint_row_carries_the_keys_and_the_count(
     the middle wording; with two hidden the count leaves room only for the
     short one. Since batch 2026-10-19-batch-01 (LLR-2104.1) the hint names three
     views and the count reads `u <n> hidden` (`u` lists them)."""
+    from followup_present_fixture import expected_hint
     s = _Presenting(tmp_path, monkeypatch, size)
     async with s.app.run_test(size=s.size) as pilot:
         await s.open(pilot)
-        assert s.hint().strip() == hint + "  ? keys"
+        assert s.hint().strip() == expected_hint("gantt", size[0])
         await pilot.press("space")
         await pilot.pause()
         await pilot.press("space")
         await pilot.pause()
-        assert s.hint().strip() == hint_hidden + " · u 2 hidden  ? keys"
+        assert s.hint().strip() == expected_hint("gantt", size[0], 2)
 
 
 # --------------------------------------------------------------------------- #
