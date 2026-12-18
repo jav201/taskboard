@@ -66,3 +66,22 @@
 - **R-E4-B8-12, the timing cases.** The tests print every run (`TIMING` lines). Windows CI is the
   check for the 50 ms keystroke case (31 ms on Linux). If windows-latest fails it, the fix is in the
   product: the idle debounce of R-E3-B8-6 already bounds typing, and the threshold is not relaxed.
+
+## E4 findings of P2 (implementer and tester)
+
+- **R-E4-B8-13, the cue is English (P2 implementer).** The "how to write it" cue for R-OWN-8-1 reads
+  `Phase 2 ~`, not `Fase 2 ~`: UI strings are English, which is `test_english`'s law. The guard
+  gets no exemption. The P2/P3 integrator amends the copy requirement and the examples.
+- **R-E4-B8-14, stale examples (P2 tester finding 1).** `help_global` changes with P0's `y` row.
+  The integrator re-runs `incP2/examples/compute_examples.py` on the integrated tree and drops
+  the base-state asserts that no longer hold (the hint count, `p New proj`).
+- **R-E4-B8-15, the glyph table (P2 tester finding 2).** `↵` and `—` are added to the one-cell
+  glyph table.
+- **R-E4-B8-16, A5's overrun (P2 tester finding 3 and the implementer's deviation).**
+  `views.stage_cells(closed=)` draws an overdue active stage's `┅` overrun to TODAY. This is
+  accepted as LLR-5844.5's implementation.
+- **R-E4-B8-17, backlog B8-3.** `BoardsHome._load` → `peek_board` blocks on a FIFO registered at
+  start-up. It is pre-existing, and the Plan's own FIFO arm is safe. Windows has no FIFOs in that
+  form.
+- **R-E4-B8-18, no key for New project between P2 and P3 (implementer).** P2 and P3 are
+  integrated together (R-E4-B8-4), so no build reaches the owner without `Q`.
