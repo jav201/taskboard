@@ -503,6 +503,33 @@ def test_TC_6633_LLR_5806_1_g1_rows(tmp_path):
     assert len(live.silent) == ex("live", "silent_count")
 
 
+def test_TC_6635_LLR_5806_2_only_today_is_due(tmp_path):
+    """TC-6635 (LLR-5806.2/3, pure; E4 mutfix, R-E4-B8-20): G2 is the follow-ups due TODAY
+    and nothing else. Two open roadblocks of this test's own are added to Portal Acme: one
+    whose follow-up is due tomorrow (2026-12-19), and one whose follow-up date has passed
+    (2026-12-15) with a note written since (2026-12-17), so it is not silent either. Neither
+    is due today and neither is silent: G2 stays `live.due_today` (`e3` alone) and G1
+    `live.silent`. NC: list a roadblock due tomorrow (any follow-up date at all) → G2 gains
+    both rows: RED."""
+    tray = need(TRAY)
+    portal = copy.deepcopy(PROJECTS["PORTAL"])
+    due = ex("live", "due_today")[0]
+    stage = next(e["stage"] for e in portal["entries"] if e["id"] == due["entry_id"])
+    portal["entries"] += [
+        FX["E"]("e-tomorrow", stage, "roadblock", "2026-12-17", "Firma del cliente",
+                "luis", "2026-12-19"),
+        FX["E"]("e-noted", stage, "roadblock", "2026-12-10", "Licencias pendientes",
+                "maria", "2026-12-15"),
+        FX["E"]("e-noted-f", stage, "followup", "2026-12-17", "Compras lo revisa",
+                parent="e-noted")]
+    dev_projects = next(p for n, _f, p, _t in LAYOUT if n == DEV)
+    dev = [portal if p["id"] == portal["id"] else p for p in dev_projects]
+    live = tray.live_groups(_m_lanes(write_fixture(tmp_path, projects={DEV: dev})), TODAY)
+    keys = list(ex("live", "silent")[0])
+    assert [_m_row(r, keys) for r in live.due_today] == ex("live", "due_today")
+    assert [_m_row(r, keys) for r in live.silent] == ex("live", "silent")
+
+
 @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="this OS has no FIFOs")
 def test_TC_6636_LLR_5806_3_fifo_never_opened(tmp_path, monkeypatch):
     """TC-6636 (LLR-5806.3/3): a registered board whose path is a FIFO, read for the live

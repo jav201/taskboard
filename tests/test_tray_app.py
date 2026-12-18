@@ -776,6 +776,29 @@ async def test_TC_6613_LLR_5803_1_resize_ends_the_row(tmp_path, frozen):
         assert field(notices(app)[0], "text") == EX["toasts"]["links_warning"]["kept_text"]
 
 
+@pytest.mark.parametrize("before, after", [((80, 24), (196, 62)), ((196, 62), (196, 40))],
+                         ids=["wider", "shorter"])
+async def test_TC_6613_LLR_5803_1_any_resize_ends_the_row(tmp_path, frozen, before, after):
+    """TC-6613 (LLR-5803.1/7, E3-P0-9; E4 mutfix, R-E4-B8-20): any resize while the toast row
+    shows ends it — wider (80×24 → 196×62, where a row kept from 80 columns would sit in
+    the middle of the wider clock row) and shorter at the same width (196×62 → 196×40,
+    where it would still end the row): the clock row after the resize equals the one with
+    no notice, and the notice is still in the tray. The 196 → 80 case alone cannot tell:
+    the row kept there is pushed off the 80 columns by its 196-column margin. NC: keep it
+    across the resize → `▌` on the clock row: RED."""
+    app, _built = fixture_app(tmp_path)
+    clock = ToastClock(app)
+    async with app.run_test(size=before, notifications=True) as pilot:
+        await _a1_boot(pilot, clock)
+        _a1_say(app, "links_warning")
+        await settle(pilot)
+        assert "▌" in clock_row(app)
+        await pilot.resize_terminal(*after)
+        await settle(pilot)
+        assert clock_row(app) == expected_clock_row(after[0])
+        assert field(notices(app)[0], "text") == EX["toasts"]["links_warning"]["kept_text"]
+
+
 async def test_TC_6614_LLR_5803_2_empty_text_row(tmp_path, frozen):
     """TC-6614 (LLR-5803.2): an empty message titled `Links` paints `hostile.empty.toast.80`
     (`▌ ! Links  · y `, the source alone) at 80×24 (1/1). NC: `<source>: ` with an empty
@@ -1056,6 +1079,37 @@ async def test_TC_6619_LLR_5803_7_nothing_else_moves(tmp_path, frozen, size):
         assert got[h - 2][:cx] == ref[h - 2][:cx]
 
 
+@pytest.mark.parametrize("size", [(80, 24), (196, 62)], ids=["80x24", "196x62"])
+@pytest.mark.parametrize("where", ["modal", "home", "task_form"])
+async def test_TC_6619_LLR_5803_7_nothing_else_moves_off_main(tmp_path, frozen, where, size):
+    """TC-6619 (LLR-5803.7 on the other screens; E4 mutfix, R-E4-B8-20): on `ProjectModal`,
+    on the boards home and on the `e` task form the toast row sits on the screen's last row
+    (`toast_seat.<size>.last_row`), with no 3-row statusbar under it. While it shows, every
+    other row of the screen on top, and that row left of the toast, equal the same frame with
+    no notice: the screen's own layout keeps all its rows. As in the main-screen case, the
+    main screen's `#counter` cells (seen behind `ProjectModal`) change by design (LLR-5804.5),
+    so its row is compared left of `#counter`. NC: mount the toast docked in the default
+    layer → the dock takes the last row from the screen's layout and the dialog moves: RED."""
+    w, h = size
+    last = ex("toast_seat", f"{w}x{h}", "last_row")
+    want = ex("toasts", "links_warning", "rows_off_main", w)
+    app, _built = fixture_app(tmp_path)
+    clock = ToastClock(app)
+    async with app.run_test(size=size, notifications=True) as pilot:
+        await _a1_boot(pilot, clock)
+        await _a1_push(app, pilot, where)
+        counter = app.screen_stack[0].query_one("#counter")
+        ref, cx = rows(app), counter.region.x
+        _a1_say(app, "links_warning")
+        await settle(pilot)
+        got, cx = rows(app), min(cx, counter.region.x)
+        assert _a1_ends(got[last], want), got[last]
+        others = [y for y in range(h) if y not in (last, h - 2)]
+        assert [got[y] for y in others] == [ref[y] for y in others]
+        assert got[h - 2][:cx] == ref[h - 2][:cx]
+        assert got[last][:-len(want)] == ref[last][:len(got[last]) - len(want)]
+
+
 async def test_TC_6620_LLR_5803_8_before_any_screen(tmp_path, frozen):
     """TC-6620 (LLR-5803.8): a notice recorded before the app runs (no screen) and the
     registry's load warning raised in `on_mount` (an unreadable `boards.json`) are both in
@@ -1285,6 +1339,26 @@ async def test_TC_6627_LLR_5804_3_no_new_row(tmp_path, frozen, size):
         assert app.query_one("#viewport").region.height == h - 3
         assert app.query_one("#counter").region.y == h - 2
         assert app.query_one("#statusline").region.y == h - 2
+
+
+@pytest.mark.parametrize("size", [(196, 62), (80, 24)], ids=["196x62", "80x24"])
+async def test_TC_6627_LLR_5804_3_each_row_its_own(tmp_path, frozen, size):
+    """TC-6627 (LLR-5804.3/4; E4 mutfix, R-E4-B8-20): with the counter showing, the
+    statusbar's three rows stay one each — the clock row `#ribbon` on `H − 3`, the status
+    row `#statusrow` (outcome and counter) on `H − 2`, the key bar `#keybar` on `H − 1`, its
+    keys painted there. The statusbar's fixed 3 rows absorb a taller status row, so the
+    board keeps its rows either way; what is lost is the key bar. NC: give the counter its
+    own row (a 2-row status row) → the key bar is pushed out of the statusbar: RED."""
+    w, h = size
+    app, _built = fixture_app(tmp_path)
+    async with app.run_test(size=size, notifications=True) as pilot:
+        await start(pilot)
+        await replay_session(app, pilot, frozen)
+        assert counter_text(app) == ex("counter_fixture", w, "session")
+        for wid, y in (("#ribbon", h - 3), ("#statusrow", h - 2), ("#keybar", h - 1)):
+            r = app.query_one(wid).region
+            assert (r.x, r.y, r.width, r.height) == (0, y, w, 1), (wid, r)
+        assert rows(app)[h - 1].strip(), "no key bar on the last row"
 
 
 @pytest.mark.parametrize("size", SIZES, ids=[str(w) for w, _h in SIZES])
@@ -1995,6 +2069,32 @@ async def test_TC_6637_LLR_5806_4_second_y_rereads(tmp_path, frozen):
         write_board(built["paths"]["Comercial"], [campaign])
         await press(pilot, "y")
         assert any(ln.startswith(f"▲ {added}") for ln in panel_rows(app)), panel_rows(app)
+
+
+async def test_TC_6637_LLR_5806_4_switch_rereads(tmp_path, frozen):
+    """TC-6637 (LLR-5806.4/4; E4 mutfix, R-E4-B8-20): Comercial edited on disk after the
+    start — a silent roadblock added to Campaña Q4 — then a board switch (`B` → Operación),
+    and no `y`: the switch itself read every board again, so the counter already counts the
+    added roadblock (`▲ 4`, where the start said `▲ 3`) and the live groups list it. The
+    switch's open-board recount (LLR-5806.5) cannot do this: it re-reads only the open
+    board. NC: read only at start (no read after a board switch) → `▲ 3` stays: RED."""
+    E = FX["E"]
+    app, built = fixture_app(tmp_path)
+    added = "Falta la aprobación del cliente"
+    n = len(EX["live"]["silent"])
+    start_counter = ex("counter_fixture", 196, "start_empty_tray")
+    assert start_counter.startswith(f"▲ {n} ")
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        await start(pilot)
+        assert counter_text(app) == start_counter
+        campaign = json.loads(json.dumps(PROJECTS["CAMPAIGN"]))
+        campaign["entries"].append(E("c-e9", "c1", "roadblock", "2026-12-09", added, "ana",
+                                     "2026-12-11"))
+        write_board(built["paths"]["Comercial"], [campaign])
+        await _a2_switch_to(pilot, built, "Operación")
+        assert not panel_open(app)
+        assert counter_text(app) == start_counter.replace(f"▲ {n} ", f"▲ {n + 1} ", 1)
+        assert added in [field(r, "text") for r in app._tray_live.silent]
 
 
 @pytest.mark.parametrize("event", ["start", "y", "switch", "day"])
@@ -3344,6 +3444,43 @@ async def test_TC_6671_LLR_5813_2_unlisted_open_board(tmp_path, frozen):
         assert str(n.message) in wants, (n.message, wants)
         assert (str(n.title), n.severity) == (_A3_REF["title"], _A3_REF["severity"])
         assert app._board_name() == _A3_DEV
+
+
+@pytest.mark.parametrize("case", ["renamed", "name_taken"])
+async def test_TC_6671_LLR_5813_2_board_found_by_path_not_name(tmp_path, frozen, case):
+    """TC-6671 (LLR-5813.2/4; E4 mutfix, R-E4-B8-20): the `11:15` outcome on Desarrollo is
+    recorded, then from Comercial, the panel open on that outcome, the registry changes under
+    it. `renamed`: Desarrollo's entry is renamed — the same file — so `↵` still finds it by
+    its path and selects Pruebas de carga. `name_taken`: Desarrollo leaves the registry and
+    Operación takes its name, so `↵` refuses with `jump.refusals.unregistered` and Comercial
+    stays open. NC: look the board up by name → `renamed` refuses, `name_taken` opens
+    Operación: RED."""
+    app, built = fixture_app(tmp_path)
+    other = next(n for n, _f, ps, _t in LAYOUT if ps and n not in (_A3_DEV, _A3_COM))
+    async with app.run_test(size=_A3_SIDE, notifications=True) as pilot:
+        await _a3_ready(app, pilot, frozen)
+        await press(pilot, "B")
+        await press(pilot, "right", "enter")
+        assert app._board_name() == _A3_COM
+        await _a3_open(pilot)
+        await _a3_goto(pilot, _a3_notice_row(app, _A3_CURRENT["text"]))
+        entries = app.registry.entries          # changed while the panel is open
+        i = next(i for i, e in enumerate(entries) if e.name == _A3_DEV)
+        if case == "renamed":
+            entries[i] = replace(entries[i], name=f"{_A3_DEV} 2027")
+        else:
+            del entries[i]
+            j = next(j for j, e in enumerate(entries) if e.name == other)
+            entries[j] = replace(entries[j], name=_A3_DEV)
+        await press(pilot, "enter")
+        if case == "renamed":
+            assert Path(app.board.path) == Path(built["paths"][_A3_DEV])
+            assert app.selected_task_id == _A3_CURRENT["target"]["id"]
+        else:
+            archivo = _A3_REF["unregistered"].split(" is no longer")[0]
+            _a3_assert_refusal(app, _A3_REF["unregistered"].replace(archivo, _A3_DEV, 1),
+                               _A3_REF["title"])
+            assert app._board_name() == _A3_COM
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows paths compare without regard to case; "

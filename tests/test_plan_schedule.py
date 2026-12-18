@@ -371,6 +371,24 @@ def test_tc_6748_owner_limit():
     assert iso(max(r.end for r in sc.rows)) == DEADLINE["owner_mar26"]["limit"]
 
 
+def test_tc_6748_the_search_window_counts_back_from_the_limit():
+    """TC-6748 (LLR-5826.1 with R-E3-B8-6's bounded window; E4 mutfix, R-E4-B8-20): by Sat
+    2029-06-16 the limit is Fri 2029-06-15, so the 2-day solo `QA` ignoring the slots starts at
+    the latest on 2029-06-14, and the 520-working-day search window reaches down to 2027-06-03.
+    A busy slot from 2027-06-07 on leaves only that first day of the window: the plan is laid
+    from 2027-06-03. The fit test alone cannot tell a Saturday from its Friday (a stage ends on
+    a working day); the window can. NC: the deadline used as it is counts the window back from
+    Saturday (2027-06-04 up to 2029-06-15), whose first day does not fit, and the plan falls
+    back to TODAY."""
+    sc = lay("! QA 2\nby 2029-06-16", [["2027-06-07", "2029-07-16", "Otro · QA"]])
+    assert iso(dates.last_workday_on_or_before(day("2029-06-16"), CAL)) == "2029-06-15"
+    assert dates.workdays_between(day("2027-06-03"), day("2029-06-14"), CAL) == \
+        plan("SCAN_BACK") - 1                        # 2027-06-03 is the window's first day
+    assert (sc.fits, iso(sc.latest_start), sc.short) == (True, "2027-06-03", 0)
+    assert [(r.step.name, iso(r.start), iso(r.end)) for r in sc.rows] == \
+        [("QA", "2027-06-03", "2027-06-04")]
+
+
 def test_tc_6749_a_plan_that_fits_is_laid_back():
     """TC-6749 (LLR-5826.2, `deadline.owner_mar26`): fits, latest start 2027-01-12
     (`owner_mar26_room` 15 working days from TODAY), `Lanzamiento` ends on 2027-03-26. NC: the
