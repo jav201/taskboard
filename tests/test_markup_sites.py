@@ -620,6 +620,79 @@ async def test_TC_412_the_sync_failure_toast_shows_the_exception_text(tmp_path):
     _verdict(failures, len(arms))
 
 
+# ======================================================== AT-401 (incP0) ==
+# site added (R-E1-P0-4, incP0): HLR-401 / LLR-401.2 amended — a notification's painted
+# forms are now the toast row on the clock row and the `y` panel's row; the `Toast` read
+# above (`str(toast.render())`) is a widget the app hides (R-E1-P0-2), so these two sites
+# are read off the painted screen. The toast row's `  · y ` suffix is read off incP0's
+# committed row (`incP0/examples/examples.json`), never typed.
+_P0 = json.loads((Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-18-batch-01"
+                  / "incP0" / "examples" / "examples.json").read_text(encoding="utf-8"))
+_P0_TOAST = _P0["toasts"]["short_info"]
+TOAST_SUFFIX = _P0_TOAST["rows"]["196"].split(_P0_TOAST["body"], 1)[1]
+
+
+async def _toast_row_arm(path: Path, keys, title: str, message: str):
+    """The painted toast row: the main screen's clock row (`H − 3`, incP0's toast seat)
+    ends with the toast row `▌ <glyph> <title>: <message…>  · y ` (incP0 LLR-5803.1/.2),
+    whose body holds `<title>: <message>` exactly (a longer notice is cut at its end,
+    LLR-5803.4, never inside the payload here)."""
+    app = _app(path)
+    async with app.run_test(size=SIZE, notifications=True) as pilot:
+        await _press_select(app, pilot, *keys)
+        row = _rows(app)[SIZE[1] - 3]
+        toast = row.rsplit("▌ ", 1)[-1] if "▌ " in row else ""
+        want = f"{title}: {message}"
+        if toast.endswith(TOAST_SUFFIX) and want in toast:
+            return None
+        return f"the clock row {row.strip()!r} holds no toast row with {want!r}"
+
+
+async def _panel_row_arm(path: Path, keys, title: str, message: str):
+    """The painted panel row: after `y`, the `#tray` panel paints the notice's row
+    `<at> <glyph> <title>  <message>` (incP0 LLR-5810.4/.5)."""
+    app = _app(path)
+    async with app.run_test(size=SIZE, notifications=True) as pilot:
+        await _press_select(app, pilot, *keys)
+        await pilot.press("y")
+        await _settle(pilot)
+        rows = _rows(app, "#tray")
+        want = f"{title}  {message}"
+        return None if _shows(rows, want) else _miss("#tray", want, rows)
+
+
+async def test_AT_401_the_toast_row_and_the_panel_row_paint_exactly(tmp_path):
+    """AT-401 (HLR-401, LLR-401.2 as amended by incP0 R-E1-P0-4) — a notice's painted
+    toast row and panel row.
+
+    Field report: incP0 hides the toolkit's toast box and paints every notice as ONE
+    toast row on the clock row and as a row of the `y` panel; a board title or project
+    name reaches both through the notice's text. Law: for each payload, each in its own
+    run, the archive (`x`) and project-pin (`T`) notices — raised with markup off — paint
+    their text exactly at the end of the clock row, and the archive notice's panel row
+    paints it exactly (read off the panel's painted content). RED on base: no toast row
+    (the toolkit's box paints title and message on separate rows) and no `#tray` panel."""
+    failures: list[str] = []
+    arms = []
+    n = iter(range(10_000))
+
+    def d():
+        return tmp_path / f"a{next(n)}"
+
+    for p in PAYLOADS:
+        arms += [
+            (f"archive toast row x [{p!r}]", lambda p=p: _toast_row_arm(
+                _one(d(), title=p), ["x"], "Archive", f'"{p}" archived')),
+            (f"pin toast row T [{p!r}]", lambda p=p: _toast_row_arm(
+                _one(d(), project=p), ["T"], "Pin project", f'"{p}" pinned')),
+            (f"archive panel row x y [{p!r}]", lambda p=p: _panel_row_arm(
+                _one(d(), title=p), ["x"], "Archive", f'"{p}" archived')),
+        ]
+    for name, fn in arms:
+        await _collect(failures, name, fn)
+    _verdict(failures, len(arms))
+
+
 # ================================================================== TC-415 ==
 FLAGS = ("bold", "dim", "reverse", "underline")
 HIGHLIGHT_NOTE = "a ==soon== b !!over!! c ++green++ d"
