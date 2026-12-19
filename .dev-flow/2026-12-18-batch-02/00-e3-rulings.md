@@ -282,3 +282,8 @@ to E4 as addenda.
   - **R-E4-B9-I6 is accepted:** `size_end` is None when the end is out of reach.
   - **R-E4-B9-I7:** 17 helpers carry public names, unlike the graph. The batch-end extraction
     updates the graph to the code's names, a record-only fix, so no test churns.
+- **Mutant battery R2** (`evidence/e4-mutants-r2.md`): 84 of 84 killed in the final run. The first
+  pass is kept: its 3 survivors were weak mutants, corrected.
+  - **B9-7, backlog:** TC-7256 kills the day-by-day NC at 206 ms against the 200 ms bound, which
+    is a thin margin. A deterministic operation-count spy would make that control independent of
+    the CPU.
