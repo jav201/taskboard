@@ -171,3 +171,59 @@ to E4 as addenda.
   - **5920.5's deep line runs on a fixed 4 MiB thread stack.** Its Python 3.12 behaviour is
     reasoned, and the CI (3.12) confirms it.
   - The six new tests get their case-table rows at the canon fold.
+
+## The owner's verdict on the R3 round (2026-12-19, `evidence/postmortem-round-verdict.json`)
+
+- **The view:** variant A, «un informe, un eje».
+- **The key:** `r`. It gets its palette row and its `?` legend row (the standing rule).
+- **The `H` section:** as shown.
+- **An open project** also opens its postmortem, as numbers to today.
+- **The all-projects `H` report** gets a «Closed projects» table, one row per project.
+- **All eight metrics:**
+  - plan against actual per stage;
+  - roadblocks, with count and days open;
+  - days without follow-up;
+  - roadblocks by owner;
+  - entries by kind over time;
+  - unforeseen tasks;
+  - date changes;
+  - phase times and lead time.
+- **R3 is built with these choices.**
+
+## R2 (`incR2/e3-review.md`: 1 BLOCKER, 7 MAJOR, 8 MINOR), ruled with the verdict
+
+- **Default ruling:** every finding is accepted with the reviewer's proposal, except where a ruling
+  below changes it.
+- **R-E3-B9-11, the fixtures come from R1's reader (E3-R2-1, BLOCKER).**
+  - An R1-era record is any record whose shape R1's every-kind reader returns as `kind`-ful, or a
+    `phase` record with `undo: true` (R-E3-B9-9).
+  - Every fixture is built through `history.read(every_kind=True)` on lines R1 writes. A test case
+    reads through it.
+  - The "no data before <date>" notes appear in the app.
+- **E3-R2-2:** settled by R-E3-B9-10, which reconstructs a task's project per day.
+- **R-E3-B9-12, `plan.stage_days` is public (E3-R2-3).** `finished_stages` calls it, and TC-7223/1
+  (a `git diff` that fails in CI's shallow checkout) is withdrawn.
+- **E3-R2-4:** the project's own start and due slips are computed from R1's `project_date` kind.
+- **E3-R2-5:** an undone phase move (`undo: true`) cancels the move it undoes. A stay is never
+  split by an undo.
+- **R-E3-B9-13, the `records=None` branch is removed (E3-R2-6).** R1's reader never raises. A file
+  it cannot read gives empty records plus its own notice, and the postmortem shows "no data".
+  I-R2-4 is withdrawn.
+- **R-E3-B9-14, the round's definitions win (E3-R2-7).** The owner approved variant A with its
+  definitions list:
+  - the plan is the plan as kept, not the last edited dates;
+  - "over" is measured against the planned size;
+  - silent days use the tray's rule, in working days (R-OWN-9-2);
+  - a slip is any later end or due date, cascaded moves included;
+  - lead time runs from Next to Done, with the median and p90 per phase.
+- **R-E3-B9-15, the result shape feeds variant A, the `H` section and the «Closed projects» table
+  (E3-R2-8).** R2's `Postmortem` carries every count R3 draws, so R3 counts no working day
+  itself:
+  - project plan against actual;
+  - «started N wd late»;
+  - an active stage's running days;
+  - per roadblock: its follow-up days and its silent spans;
+  - the chain of due-date values;
+  - the summary row for «Closed projects».
+  - For an open project, today is the end (owner: «sí» to an open project).
+- **The MINORs** are fixed in place, or go to E4 as addenda.
