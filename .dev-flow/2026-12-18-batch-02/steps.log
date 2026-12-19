@@ -16,3 +16,4 @@ E4 mutfix R0a+R0b+R1 | Claude subagent (Opus) | 7 survivors killed, 5909.5 kille
 E5 R0a+R0b+R1 | code-reviewer subagent (Opus) | OK to advance: 0 BLOCKER / 0 MAJOR / 5 MINOR → backlog B9-4..B9-6
 R3 round verdict | (owner) | A; key r; H section as shown; open projects too; Closed projects table; all 8 metrics; build R3
 E3 rulings R2 | conductor (Opus) | R-E3-B9-11..15 with the verdict
+E3 corr R2 | Claude subagent (Opus) | 16/16 applied; 79 requirements; examples through R1's real reader; lint not read=0

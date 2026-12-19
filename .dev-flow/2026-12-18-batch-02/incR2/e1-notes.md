@@ -17,6 +17,29 @@ Deliverables: `01-requirements.md` (13 HLR, 59 LLR, 13 AT, 59 TC), `examples/com
 + `examples/examples.json`, `graph-baseline-R2.cw.md`, `graph-R2.cw.md`, `02-test-cases-R2.md`
 (95 rows), this file.
 
+## E3 status (2026-12-19)
+
+The rulings and interface changes below are E1's proposals. `00-e1-rulings.md` accepted them, and
+`00-e3-rulings.md` (R-E3-B9-9..15 and the owner's verdict on the R3 round) amended them as
+follows. `e3-corrections.md` lists every change by file and section.
+- **R-E1-R2-3:** the alternative is taken. `plan.stage_days` is public, and `plan.py` is R2's
+  second source file (R-E3-B9-12).
+- **R-E1-R2-4 and Q-R2-1:** answered by the owner (R-OWN-9-2, «Hábiles en ambos»). The tray
+  counts working days since R0b, so the conflict is gone; TC-7269 checks one count against the
+  other.
+- **R-E1-R2-7:** slips now cover a task's due, a stage's end and the project's own due,
+  cascades included; a start change is never a slip (R-E3-B9-14).
+- **R-E1-R2-8:** the p90 and the lead time are added (R-E3-B9-14), and an undone move cancels
+  (E3-R2-5).
+- **R-E1-R2-10:** the action log's first day is the earliest R1-era record (R-E3-B9-11). The
+  note `no data — the history could not be read` is gone (R-E3-B9-13).
+- **R-E1-R2-12:** `skipped_records` counts only records whose moment is out of reach. R1's reader
+  skips and counts every damaged line, and R3 shows that count.
+- **I-R2-1:** settled without a new field (R-E3-B9-10). Legacy lines keep `project` null, and
+  R2 reconstructs a task's project per day from R1's `project` records.
+- **I-R2-2:** accepted as R-E3-B9-6 (`status`, `project_date`). **I-R2-3:** amended by
+  R-E3-B9-15. **I-R2-4:** withdrawn. **I-R2-5:** taken (R-E3-B9-12).
+
 ## Proposed rulings
 
 - **R-E1-R2-1 — the closed project and its end day.** Closed = status `completed` or `cancelled`
@@ -143,7 +166,7 @@ Deliverables: `01-requirements.md` (13 HLR, 59 LLR, 13 AT, 59 TC), `examples/com
 
 ## Open questions for the owner
 
-- **Q-R2-1 (R-E1-R2-4)** — In the postmortem, «días sin seguimiento» and «días abierto» count
+- **Q-R2-1 (R-E1-R2-4)** — *answered at E1 (`00-e1-rulings.md` R-OWN-9-2, «Hábiles en ambos»): working days in both.* — In the postmortem, «días sin seguimiento» and «días abierto» count
   working days on the board's calendar (as the brief and the Plan do). The tray and the stage
   strip count calendar days (`9d silent` today for a roadblock the postmortem shows as 2 working
   days to its close). Proposed answer: keep working days in the postmortem and label the unit;

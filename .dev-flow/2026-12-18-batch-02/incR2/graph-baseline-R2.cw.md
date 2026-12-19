@@ -1,8 +1,9 @@
 # Code-Wire baseline — incR2 — the history, the stages, the entry log and the Plan's ladder as the code stands
 
-The code incR2 builds on, as it stands on `489c32c` (branch `feat/ux-a-batch9-postmortem`,
-`taskboard/` identical to `main` 6c7221d): the history sidecar that records phase moves only, the
-stage loader and the date reader in `models.py`, the working day in `dates.py`, the entry log's
+The code incR2 builds on. Drawn at E1 on `489c32c`; corrected at E3 (`e3-corrections.md`) to
+`d6d9681`, the tree with R0a, R0b and R1 integrated: R1's action log (`append_records`, the
+every-kind `read`) replaces the phase-only sidecar, and R0b's `silent_wd` counts the tray's
+silence in working days. Also: the stage loader and the date reader in `models.py`, the working day in `dates.py`, the entry log's
 reader and its «no follow-up» rule in `entries.py`, the Plan's finished stages and median in
 `plan.py`, and the two readers of the history the views already hold (the FLOW view's cycle time
 and the added list's birth rule). No `taskboard/postmortem.py` exists. TODAY is Friday 2026-12-18
@@ -11,29 +12,21 @@ holidays (`calendar`).
 
 ## Nodes
 
-append
+append_records
 req: to trace
-in: object board_path; dict record; datetime? at = None
-out: dict? line_record
-func: appends one record to `history.jsonl` beside the board file with `at` (ISO, second precision, local, naive) added; on `OSError` sets `HISTORY_ERROR` and returns `None`; today's only records are phase moves `{"task", "from", "to", "at"}`, `from` null at a task's birth
+in: object board_path; list[dict] records; bool undo = False
+out: int written
+func: R1's writer (R1's HLR-5918): appends all records of one board write with one open, each an ASCII-only JSON line; a phase change no undo made and a birth (no `kind`) in today's legacy shape `{"task", "from", "to", "at"}`, every other record a kind line of R1's table, `"undo": true` before `at` when `undo`; refused past 32 MiB; never raises
 module: taskboard/history.py
-examples: (LLR-5931.2) `{"task": "a11", "from": null, "to": "Backlog"}` → line `{"task": "a11", "from": null, "to": "Backlog", "at": "2026-08-28T15:00:00"}` (`fixture.history_jsonl`)
+examples: (TC-7268) the fixture's 118 R1 lines (`fixture.history_jsonl`, `fixture.written_by_r1`); `{"task": "a11", "from": null, "to": "Backlog", "at": "2026-08-28T15:00:00"}`
 
 read
-req: to trace
-in: object board_path
+req: LLR-5931.1, LLR-5940.2
+in: object board_path; bool every_kind = False
 out: tuple(list[dict] records, int skipped)
-func: reads every line of `history.jsonl`; a missing file is `([], 0)`; a line is skipped and counted when it is blank-free and not JSON, not an object, or its `task` or `to` is not text, its `from` not null or text, its `at` not text; it opens the file, so an unreadable file raises `OSError`
+func: R1's reader (R1's HLR-5920, HLR-5922), never raises; with `every_kind=True` every valid line as an every-kind record — a legacy line as `{"kind": "phase", "task", "project": null, "from", "to", "at"}`, a `phase` kind line only with `undo`, each kind's fields validated — and every damaged line skipped and counted; a missing file `([], 0)`, an unreadable one `([], 1)`
 module: taskboard/history.py
-examples: (LLR-5931.7) a stage change `{"kind": "stage", "project": "p-acme", "stage": "s1", ...}` → skipped today (no `task`): R1 must keep it (seam)
-
-set_task_phase
-req: to trace
-in: Board self; Task task; str phase; date? today = None
-out: bool moved
-func: moves a task to the board's spelling of `phase`, stamps `phase_changed` and appends the phase move `{"task", "from", "to"}` (no `kind`, no `project`)
-module: taskboard/models.py
-examples: (LLR-5931.2) `a01` `Backlog` → `Doing` on 2026-09-08 → a record of today's shape
+examples: (TC-7268) the fixture's 135 lines → 120 records, 15 skipped (`fixture.reader`); `route.legacy_line_as_read`, `route.phase_undo_as_read`
 
 project_stages
 req: LLR-5932.1
@@ -57,7 +50,7 @@ in: object value
 out: str? sid
 func: a usable stage id: text, controls removed, trimmed, 1 to 64 characters with no whitespace; else `None`
 module: taskboard/models.py
-examples: (LLR-5931.5) `7` → `None`; `"s3"` → `"s3"`
+examples: (LLR-5932.2) `7` → `None`; `"s3"` → `"s3"`
 
 Calendar
 req: LLR-5942.3
@@ -88,9 +81,17 @@ open_roadblocks
 req: LLR-5934.4
 in: object project; date today
 out: tuple[Roadblock, ...] open
-func: every roadblock with no `resolved` child; `last_note` the latest `at` of it and its follow-ups, `next` the latest follow-up's carrying one else its own; `silent_days = (today − next).days` (calendar days) when `next` is before today and `last_note` before `next`, else `None` (LLR-5712.2)
+func: every roadblock with no `resolved` child; `last_note` the latest `at` of it and its follow-ups, `next` the latest follow-up's carrying one else its own; `silent_days = (today − next).days` (calendar days) when `next` is before today and `last_note` before `next`, else `None` (LLR-5712.2); the tray paints it in working days through `silent_wd`
 module: taskboard/entries.py
-examples: (LLR-5934.4) `Sitio Initech` today → `silent_days` 4 (`shipped.initech_open_roadblock.silent_days_calendar`); `Portal Acme` today → `[9]` (`shipped.acme_open_at_close.tray_silent_today`)
+examples: (LLR-5934.4) `Sitio Initech` today → `i01`, `next` 2026-12-14 (`tray_check.initech`)
+
+silent_wd
+req: LLR-5934.4
+in: str? next_iso; date today; Calendar? cal = None
+out: int n
+func: R0b's (R-OWN-9-2, LLR-5960.1): a roadblock's days without follow-up in working days, strictly after `next` and not after TODAY on `cal`, by the arithmetic seat; the tray's and the stage gantt's count
+module: taskboard/views.py
+examples: (TC-7269) `next` 2026-12-14, TODAY, MX → `4` (`tray_check.initech`); `Portal Acme`'s open `e12` today → `[7]` (`shipped.acme_open_at_close.tray_wd_today`)
 
 finished_stages
 req: LLR-5933.1, LLR-5933.2, LLR-5933.3
@@ -136,7 +137,7 @@ examples: (LLR-5937.1) `a11` «Bitácora heredada» (no `created`) → its birth
 
 [Data: history.jsonl]
 in: list
-desc: one JSON object per line beside the board file; today only phase moves `{"task", "from", "to", "at"}`; R1 adds kinds with `kind`, `project`, `from`, `to` (interfaces §R1→R2)
+desc: one JSON object per line beside the board file: R1's legacy lines `{"task", "from", "to", "at"}` and its kind lines (`incR1/01-requirements.md` §1, fourteen kinds)
 
 [Data: models.PROJECT_STATUSES]
 in: tuple
@@ -148,9 +149,9 @@ desc: `no owner`, the label of a roadblock with no owner on the stage strip and 
 
 ## Edges
 
-set_task_phase ──▶ append
-append ──▶ [Data: history.jsonl]
+append_records ──▶ [Data: history.jsonl]
 read ──▶ [Data: history.jsonl]
+silent_wd ──▶ parse_iso
 project_stages ──▶ normalise_stage_id
 project_stages ──▶ parse_iso
 open_roadblocks ──▶ project_entries

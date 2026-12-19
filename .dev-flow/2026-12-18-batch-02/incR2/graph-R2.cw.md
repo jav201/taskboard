@@ -1,47 +1,61 @@
-# Code-Wire prototype — incR2 (postmortem.py new) — the metrics engine
+# Code-Wire prototype — incR2 (postmortem.py new, plan.stage_days public) — the metrics engine
 
-Only the differences from `graph-baseline-R2.cw.md`: every node below is NEW, in
-`taskboard/postmortem.py`; nothing in the baseline changes. The design honours `interfaces.md`
-§R2→R3 with the result shape refined by I-R2-3, reads R1's records in the shapes of I-R2-1 and
-I-R2-2 (R1's draft kinds as read on 2026-12-18, `incR1/examples/compute_examples.py` `KIND_KEYS`;
-proposals in `e1-notes.md`), and takes `records=None` as "the history could not be read"
-(I-R2-4). TODAY is Friday 2026-12-18 (`examples.json` `today`); the calendar is weekend {5, 6}
-plus Mexico's national holidays; every value below is a value of `incR2/examples/examples.json`,
-computed by `examples/compute_examples.py`, whose reference engine is this graph function by
-function. `postmortem.py` is pure: it imports `models`, `dates`, `entries` and `plan` only, and
-reads no file, no clock, no environment and no app (LLR-5942.1).
+Only the differences from `graph-baseline-R2.cw.md`: every node below is NEW in
+`taskboard/postmortem.py`, except `stage_days` (NEW, public, `taskboard/plan.py`) and
+`finished_stages` (CHANGED: it calls `stage_days`), as R-E3-B9-12 rules. The design honours
+`interfaces.md` §R2→R3 with the result shape of I-R2-3 as amended by R-E3-B9-15, and reads
+exactly the records R1's every-kind reader returns (`history.read(board_path,
+every_kind=True)`, the shapes of `incR1/01-requirements.md` §1; R-E3-B9-9): a legacy line as a
+`phase` record with `project` null, every other kind as R1 writes it. `records` is always a
+list (R-E3-B9-13: R1's reader never raises; I-R2-4 withdrawn). TODAY is Friday 2026-12-18
+(`examples.json` `today`); the calendar is weekend {5, 6} plus Mexico's national holidays; every
+value below is a value of `incR2/examples/examples.json`, computed by
+`examples/compute_examples.py`, whose reference engine is this graph function by function and
+whose fixture is written by R1's writer and read by R1's reader. `postmortem.py` is pure: it
+imports `models`, `dates`, `entries` and `plan` only, and reads no file, no clock, no
+environment and no app (LLR-5942.1).
 
-> Reused seats kept as guards, unchanged: `plan.finished_stages` (the actual days, US-5905),
-> `plan._median`, `plan.EDGE_DAYS`, `plan.SIZE_MAX`, `entries.project_entries`,
-> `entries.ENTRY_KINDS`, `models.project_stages`, `models.parse_iso`,
-> `models.normalise_stage_id`, `dates.Calendar`, `dates.workdays_between` (the oracle of the
-> index), `dates.LIMIT_DAYS`. `history.read` is R1's: it must keep the records of I-R2-1.
+> Reused seats kept as guards, unchanged: `plan._real_days`, `plan._median`, `plan.EDGE_DAYS`,
+> `plan.SIZE_MAX`, `entries.project_entries`, `entries.ENTRY_KINDS`, `models.project_stages`,
+> `models.parse_iso`, `models.normalise_stage_id`, `dates.Calendar`, `dates.workdays_between`
+> (the oracle of the index), `dates.LIMIT_DAYS`. `history.read` is R1's: R3 and the tests call
+> it, `postmortem.py` never does. The tray's `views.silent_wd` (R0b) is the oracle of the last
+> silence (TC-7269).
 
 ## Nodes
 
 compile_postmortem
 req: HLR-5930, LLR-5930.1, LLR-5930.8, LLR-5941.3, LLR-5942.1, LLR-5942.2
-in: object board; object records; object project_id; Calendar cal; date today
+in: object board; list[dict] records; object project_id; Calendar cal; date today
 out: Postmortem? postmortem
-func: NEW: the one public call (interfaces §R2→R3): `None` when `project_id` is not text or names no project of `board.projects` (absent or empty included); else the project's tasks map, one `_read` of the records, the working-day index, the stages and entries through their loaders, the end day, the start day and the six sections, with `skipped_records` and `skipped_entries`; changes none of its inputs; never raises
+func: NEW: the one public call (interfaces §R2→R3): `None` when `project_id` is not text or names no project of `board.projects` (absent or empty included); else the project's tasks map, one `_Days` and one `_Workdays` for this call, one `_read` of the records, the stages and entries through their loaders, the end day, the start day, the six sections and the summary, with `skipped_records` and `skipped_entries`; changes none of its inputs; never raises on what R1's reader returns
 module: taskboard/postmortem.py
-examples: (TC-7200) fixture board, fixture records, `"p-acme"`, MX, 2026-12-18 → `acme` (closed, end 2026-12-11 `closed`, start 2026-09-07, skipped 12 / 0)
+examples: (TC-7200) fixture board, the 120 records R1's reader returns (`fixture.reader`), `"p-acme"`, MX, 2026-12-18 → `acme` (closed, end 2026-12-11 `closed`, start 2026-09-07, skipped 2 / 0)
 examples: (TC-7207) `"p-nada"`, `["p-acme"]`, `None`, board `None`, a board with no `projects` → `None` (`unknown_project`)
 examples: (TC-7254) inputs before and after → equal (`purity.inputs_unchanged` true)
 
 Postmortem
 req: LLR-5930.1
-in: str project_id; str name; str status; bool closed; date end; str end_basis; date? start; Stages stages; Roadblocks roadblocks; EntryWeeks entries; Unforeseen unforeseen; Slips slips; Phases phases; int skipped_records; int skipped_entries
+in: str project_id; str name; str status; bool closed; date end; str end_basis; date? start; Summary summary; Stages stages; Roadblocks roadblocks; EntryWeeks entries; Unforeseen unforeseen; Slips slips; Phases phases; int skipped_records; int skipped_entries
 out: Postmortem postmortem
-func: NEW (I-R2-3): one project's compilation, frozen; `end_basis` one of `closed`, `last activity`, `today`
+func: NEW (I-R2-3 as amended by R-E3-B9-15): one project's compilation, frozen; `end_basis` one of `closed`, `last activity`, `today`; an open project ends TODAY
 module: taskboard/postmortem.py
 examples: (TC-7200) `acme`, `app`, `globex`, `initech`, `hostil` field by field
+
+_summary
+req: LLR-5930.9, LLR-5930.10
+in: Stages stages; date? start; date end; _Workdays wd; Roadblocks roadblocks; Unforeseen unforeseen; Slips slips; Phases phases
+out: Summary summary
+func: NEW (R-E3-B9-15): the project's plan against actual — the earliest planned start through the latest planned end of the stage rows, `through` at least 1; actual `through(start, end)`; delta — and the row of the «Closed projects» table: roadblocks, days open, days without follow-up, slips, slip days, unforeseen against tasks, lead median, each its section's total; R3 counts no working day
+module: taskboard/postmortem.py
+examples: (TC-7259) `acme.summary` 2026-09-07–2026-11-18, 51 → 68, +17; `initech.summary` 29 → 34 (to TODAY)
+examples: (TC-7260) `acme.summary` 4 roadblocks, 26 open, 14 silent, 14 slips / 89, 4 of 12, lead 8
 
 _Workdays
 req: LLR-5942.3, LLR-5942.4
 in: Calendar cal; date today
 out: _Workdays index
-func: NEW: cumulative working days of `cal` over TODAY ± 7,320 days (clipped to the date range), built once per compile (about 14,641 `is_workday` calls)
+func: NEW: cumulative working days of `cal` over TODAY ± 7,320 days (clipped to the date range), built once per compile (about 14,641 `is_workday` calls); no state outside the instance
 module: taskboard/postmortem.py
 examples: (TC-7255) window `2006-12-03`–`2047-01-02` (`workdays_check.window`)
 
@@ -62,52 +76,52 @@ func: NEW: the working days from `a` through `b`, both included, 0 when `b` is b
 module: taskboard/postmortem.py
 examples: (TC-7218) `2026-09-07`, `2026-09-18` → `9` (2026-09-16 a holiday; `workdays_check.examples`)
 
+_Workdays.signed
+req: LLR-5932.7, LLR-5942.3
+in: date a; date b
+out: int n
+func: NEW: `between(a, b)` when `b` is not before `a`, else `−between(b, a)`
+module: taskboard/postmortem.py
+examples: (TC-7262) `2026-11-09`, `2026-11-23` → `9`; `2026-11-23`, `2026-11-09` → `-9` (`workdays_check.examples`)
+
 _moment
-req: LLR-5931.4
+req: LLR-5937.1, LLR-5937.3
 in: object at
 out: datetime? moment
-func: NEW: a text `datetime.fromisoformat` reads with no offset; else `None`
+func: NEW: a task's `created` stamp read as a naive moment (`datetime.fromisoformat`, no offset); else `None`; a record's `at` needs no guard (R1's reader checked it) and is read in `_read`
 module: taskboard/postmortem.py
-examples: (TC-7211) `"2026-12-11T17:30:00"` → that moment; `"ayer"`, `"2026-12-15T10:00:00Z"`, `7` → `None`
+examples: (TC-7238) `"2026-12-14T09:00:00"` → that moment; `"2026-12-15T09:00:00+02:00"` → `None` (`hostil.unforeseen` unknown 2)
 
-_day
-req: LLR-5941.2, LLR-5938.3
-in: object value; date today
-out: date? day
-func: NEW: a stored day: text read by `models.parse_iso`, within 7,320 days of `today`; else `None`; each distinct text read once per compile
+_Days
+req: LLR-5941.2, LLR-5938.3, LLR-5932.1
+in: date today
+out: _Days days
+func: NEW: one per compile (E3-R2-13: the memo lives in the instance, so two compiles in two threads share nothing); `days(value)` is a stored day: text read by `models.parse_iso`, within 7,320 days of `today`; else `None`; each distinct text read once per compile
 module: taskboard/postmortem.py
 examples: (TC-7251) `"2026-11-27"` → `2026-11-27`; `"9999-12-31"`, `"0001-01-01"`, `"mañana"`, `None` → `None`
 
-_fields_read
-req: LLR-5931.5
-in: str kind; dict record
-out: bool ok
-func: NEW: the field types R2 needs (I-R2-1): phase `task` text, `to` text, `from` null or text; `date` `task`, `field` text, `from`/`to` null or text; `project` (a move) `task` text, `to` null or text; `stage_added` `project`, `stage` text, `to` an object; `stage_changed` `project`, `stage`, `field` text; `status` `project`, `to` text; a task record's `project` absent, null or text
+_project_on
+req: LLR-5931.8
+in: str task; datetime moment; dict timeline; dict task_project
+out: str? project_id
+func: NEW (R-E3-B9-10): the project a task was in at `moment`: the `to` of its latest project move not later than it (a bisect over the task's moves), else the `from` of its first one, else its current project
 module: taskboard/postmortem.py
-examples: (TC-7212) `{"task": "h-t1", "to": 12, ...}` → `False`; `{"kind": "date", "project": ["p-hostil"], ...}` → `False`; `{"kind": "stage_changed", "stage": 7, ...}` → `False`
-
-_belongs
-req: LLR-5931.3
-in: str kind; dict record; str project_id; dict task_project
-out: bool mine
-func: NEW: a phase move or date change by its `project` when text, else (absent or null) by its task's current project; a `stage_added`, `stage_changed` or `status` by its `project`; a `project` move by its `to`
-module: taskboard/postmortem.py
-examples: (TC-7210) `{"task": "a09", "from": null, "to": "Backlog", "project": "p-initech", ...}` for `p-acme` → `False`; `{"task": "b01", "from": null, "to": "Backlog", ...}` (no `project`) for `p-app` → `True`; `{"kind": "project", "task": "a09", "to": "p-acme", ...}` for `p-acme` → `True`
+examples: (TC-7261) `a09` at 2026-09-10 (its move of 2026-10-14 from `p-initech` to `p-acme`) → `p-initech`; `b04` (no move) → `p-app`; `acme.phases.rows` `Backlog` 10, not 11 (`mutants.by_current_project`)
 
 _read
-req: HLR-5931, LLR-5931.1, LLR-5931.2, LLR-5931.4, LLR-5931.5, LLR-5931.6, LLR-5931.7, LLR-5937.1, LLR-5940.1
-in: object records; str project_id; dict task_project; date today
-out: tuple(dict own, dict births, int skipped, dict since)?
-func: NEW: `None` when `records` is not a list or tuple; else one pass in file order: a record not an object, with no readable naive moment within reach, a `kind` not text, or a read kind with a wrong field is skipped and counted; a text kind not in the table (`blocked`, `stage`, `deleted`, `board`, `entry_added`, …) is ignored; no `kind` key reads `phase`; the project's records kept per kind as (moment, file index, kind, record), each list sorted by moment then file index; the first birth (phase move, `from` null) in file order of each of the project's tasks; `since` `log` the earliest day of a record with a text `kind`, `phase` the earliest phase move, over the whole board
+req: HLR-5931, LLR-5931.1, LLR-5931.2, LLR-5931.3, LLR-5931.4, LLR-5931.6, LLR-5931.8, LLR-5937.1, LLR-5940.1
+in: list[dict] records; str project_id; dict task_project; date today
+out: tuple(dict own, dict births, int skipped, dict since)
+func: NEW: one pass over [Data: every-kind records] in file order: a record whose moment's day is out of reach is skipped and counted; an R1-era record (a kind other than `phase`, or a `phase` with `undo`) moves `since` `log`; a `phase` record moves `since` `phase` and gives the first birth (`from` null) in file order of each of the project's tasks; a kind not in the table (`blocked`, `stage`, `deleted`, `board`, `entry_*`, `stage_removed`) is ignored, not counted; a `project` move is kept per task for `_project_on` and is the project's when its `to` is; a `phase` or `date` record is the project's by its `project`, or with `project` null by `_project_on`; the other kinds by `project`; the project's records kept per kind as (moment, file index, kind, record), sorted by moment then file index
 module: taskboard/postmortem.py
-examples: (TC-7208) the fixture records reversed → `acme` unchanged (`order.reversed_equal` true)
-examples: (TC-7211) each of the 14 `skipped.cases` alone → `skipped` 1 (8 unreadable + 4 damaged) or 0 (`blocked`, `comment`); the board → 12
+examples: (TC-7208) the fixture's lines reversed, read by R1's reader → `acme` unchanged (`order.reversed_equal` true)
+examples: (TC-7211) `skipped.cases` `0001-01-01T00:00:00`, `9999-12-31T23:59:59` → `skipped` 1 each; `hostil.skipped_records` 2
+examples: (TC-7213) `skipped.cases` `blocked`, `deleted` → 0
 examples: (TC-7247) since `log` 2026-09-01, `phase` 2026-05-25
-examples: (TC-7214) `None`, `7` → `None`
 
 _end_day
 req: LLR-5930.2, LLR-5930.3, LLR-5930.4, LLR-5930.5, LLR-5930.6
-in: Project project; dict own; tuple[Stage, ...] stages; tuple[Entry, ...] entries; date today
+in: Project project; dict own; tuple[Stage, ...] stages; tuple[Entry, ...] entries; _Days days; date today
 out: tuple(bool closed, date end, str basis)
 func: NEW: closed when the status is `completed` or `cancelled`; not closed → TODAY `today`; closed → the day of the latest own status change to `completed`/`cancelled`, at most TODAY, `closed`; else the latest of the stages' closed days, the entries' days and the own records' days, at most TODAY, `last activity`; else TODAY `today`
 module: taskboard/postmortem.py
@@ -118,29 +132,38 @@ examples: (TC-7201) `end_day.initech_archived` → `(False, 2026-12-18, "today")
 
 _start
 req: LLR-5930.7
-in: Project project; tuple[Stage, ...] stages; date end; date today
+in: Project project; tuple[Stage, ...] stages; date end; _Days days
 out: date? start
 func: NEW: the earliest stored start of the stages not after `end`, else the project's stored `start_date` not after `end`, else `None`
 module: taskboard/postmortem.py
 examples: (TC-7206) `Sitio Initech` → 2026-11-02 (not its `start_date` 2026-10-26); with no stages → 2026-10-26; with neither → `None`; `project_start.after_end` → `None`
 
 _notes
-req: LLR-5931.7, LLR-5940.2, LLR-5940.3
-in: str source; bool read_ok; dict since; date? start
+req: LLR-5940.2, LLR-5940.3
+in: str source; dict since; date? start
 out: tuple[str, ...] notes
-func: NEW: `("no data — the history could not be read",)` when not read; `("no data — the history holds no <what> yet",)` with no `since` for the source (`log` for stage and date changes, `phase` for phase moves); `("no data before <since>",)` when `start` is before it; else `()`
+func: NEW: `("no data — the history holds no <what> yet",)` with no `since` for the source (`log` for stage and date changes, `phase` for phase moves); `("no data before <since>",)` when `start` is before it; else `()`
 module: taskboard/postmortem.py
 examples: (TC-7248) `App móvil` stages → `("no data before 2026-09-01",)`; `Portal Acme` → `()`
+examples: (TC-7268) the route: lines → `history.read(every_kind=True)` → compile → `route.app_stages_notes`
 examples: (TC-7249) records `[]` → `("no data — the history holds no stage changes yet",)`, `… date changes yet`, `… phase moves yet`
 
-_ladder_days
-req: HLR-5933, LLR-5933.1, LLR-5933.2
-in: Project project; Stage stage; Calendar cal
+stage_days
+req: HLR-5933, LLR-5933.1, LLR-5933.3
+in: Stage stage; Calendar cal
 out: int? days
-func: NEW (R-E1-R2-3): the `days` of the one record the shipped `plan.finished_stages` gives for a one-project, one-stage view of `stage` (its `asdict`), `None` when it gives none; the Plan's count, never a second one
-module: taskboard/postmortem.py
+func: NEW, public (R-E3-B9-12, I-R2-5): the count the ladder keeps for one stage, extracted from `finished_stages`: `None` unless `done`, with a readable start and a closed day not before it, none of start, end or closed an edge day, and `_real_days` at most 260; else `_real_days(start, closed, cal)`
+module: taskboard/plan.py
+examples: (TC-7223) the 19 fixture stages → equal to the shipped `finished_stages` on each, 11 days and 8 `None` (`stage_days`, 0 mismatches)
 examples: (TC-7221) `Portal Acme` `s1` (2026-09-07 to closed 2026-09-22) → `11`; `Hostil` `Larguísima` → `None`
-examples: (TC-7221) every fixture stage → `agreement` (11 matched, 0 mismatches)
+
+finished_stages
+req: LLR-5933.1, LLR-5933.3
+in: Iterable[tuple[str, str, Board, Calendar]] boards
+out: list[Finished] finished
+func: CHANGED: the same list as before, each stage's days now `stage_days(stage, cal)` (a stage with `None` left out); no behaviour change: batch 8's ladder tests (TC-6726..TC-6736, TC-6765, TC-6769) unchanged
+module: taskboard/plan.py
+examples: (TC-7221) the fixture board «Desarrollo», MX → 11 records, `Portal Acme` `Descubrimiento` 11 … `Hostil` `[bold]Diseño[/bold]` 4 (`agreement.rows`)
 
 _why
 req: LLR-5932.6
@@ -151,12 +174,14 @@ module: taskboard/postmortem.py
 examples: (TC-7220) `Estrategia` → `not done`; `Sin inicio`, `Sin cierre`, `Al revés`, `Borde`, `Larguísima` → the five others (`agreement.rows`)
 
 _stages
-req: HLR-5932, LLR-5932.1, LLR-5932.2, LLR-5932.3, LLR-5932.4, LLR-5932.5
-in: Project project; tuple[Stage, ...] stages; dict own; Calendar cal; _Workdays wd; date today; bool read_ok; dict since; date? start
+req: HLR-5932, LLR-5932.1, LLR-5932.2, LLR-5932.3, LLR-5932.4, LLR-5932.5, LLR-5932.7, LLR-5932.8
+in: Project project; tuple[Stage, ...] stages; dict own; Calendar cal; _Workdays wd; _Days days; date end; dict since; date? start
 out: Stages stages
-func: NEW: the first set start and end of each stage from its records in order (a `stage_added`'s `to` value of the field; a `stage_changed` of the field, its `from` then `to`; the first stored day), else its stored days; `planned_from` `history` when one came from a record; planned days `through`, at least 1, `None` when a day is missing or the end is before the start; actual from `_ladder_days`; delta actual − planned; `why` when there is no actual; `since` `log`; notes from `_notes`
+func: NEW: the first set start and end of each stage from its records in order (a `stage_added`'s `to` value of the field; a `stage_changed` of the field, its `from` then `to`; the first stored day: the plan as kept, R-E3-B9-14), else its stored days; `planned_from` `history` when one came from a record; planned days `through`, at least 1, `None` when a day is missing or the end is before the start; `start` and `closed` through `days` (E3-R2-10); actual `plan.stage_days`; delta actual − planned; start shift `signed(planned start, start)` for an active or done stage; days so far `through(start, end)` for an active stage; `why` when there is no actual; `since` `log`; notes from `_notes`
 module: taskboard/postmortem.py
 examples: (TC-7216) `acme.stages.rows` planned 9, 10, 25, 5, 2 (`history`) against actual 11, 13, 32, 10, 4; deltas 2, 3, 7, 5, 2
+examples: (TC-7262) `acme.stages.rows` start shift 0, 2, 5, 9, 15
+examples: (TC-7263) `initech` `Diseño` so far 24 (to TODAY); `globex` `Estrategia` 19 (to 2026-11-27)
 examples: (TC-7217) `app.stages.rows` planned from the stored plan (`stored`), deltas 0, 1, 5, 0; notes `("no data before 2026-09-01",)`
 
 Stages
@@ -168,12 +193,14 @@ module: taskboard/postmortem.py
 examples: (TC-7215) `acme.stages` 5 rows, since 2026-09-01, notes `()`
 
 _roadblocks
-req: HLR-5934, HLR-5935, LLR-5934.1, LLR-5934.2, LLR-5934.3, LLR-5934.4, LLR-5934.5, LLR-5934.6, LLR-5935.1, LLR-5935.2, LLR-5935.3
-in: tuple[Entry, ...] entries; date end; _Workdays wd; date today
+req: HLR-5934, HLR-5935, LLR-5934.1, LLR-5934.2, LLR-5934.3, LLR-5934.4, LLR-5934.5, LLR-5934.6, LLR-5934.7, LLR-5935.1, LLR-5935.2, LLR-5935.3
+in: tuple[Entry, ...] entries; date end; _Workdays wd; _Days days
 out: Roadblocks roadblocks
-func: NEW: resolved days (the earliest) and follow-ups grouped by parent in one pass; per roadblock entry within reach: days open `between(opened, resolved or end)`; days without follow-up summed note by note (the roadblock, then its follow-ups by day and stored order, up to the end of its life; the date in force the latest follow-up's `next` so far, else its own; counted from that date to the next note's day when the note was written before it); owners totalled and ordered by count, days open, first appearance, labelled `@<handle>` or `no owner`
+func: NEW: resolved days (the earliest) and follow-ups grouped by parent in one pass; per roadblock entry within reach: days open `between(opened, resolved or end)`; days without follow-up summed note by note under the tray's rule in working days (the roadblock, then its follow-ups by day and stored order, up to the end of its life; the date in force the latest follow-up's `next` so far, else its own; counted from that date to the next note's day when the note was written before it), each counted interval a [Data: SilentSpan]; the follow-up days in the life; owners totalled and ordered by count, days open, first appearance, labelled `@<handle>` or `no owner`
 module: taskboard/postmortem.py
 examples: (TC-7227) `acme.roadblocks.rows` → `e03` 9 / 5, `e07` 7 / 2, `e09` 6 / 5, `e12` 4 / 2 (unresolved, to 2026-12-11)
+examples: (TC-7264) `e03` follow-ups `[2026-10-20]`, spans 2026-10-16–2026-10-20 (3), 2026-10-23–2026-10-26 (2)
+examples: (TC-7269) `initech` `i01` last span 4 = the tray's `views.silent_wd` 4 (`tray_check.initech`)
 examples: (TC-7231) `acme.roadblocks.owners` → `@maria` 2 / 1 / 13 / 7, `@jorge` 1 / 0 / 7 / 2, `no owner` 1 / 0 / 6 / 5
 examples: (TC-7228) `hostil` `x02` resolved before it opened → 0 / 0
 
@@ -187,7 +214,7 @@ examples: (TC-7224) `acme.roadblocks` 4 rows, 3 owners
 
 _entry_weeks
 req: HLR-5936, LLR-5936.1, LLR-5936.2, LLR-5936.3
-in: tuple[Entry, ...] entries; date today
+in: tuple[Entry, ...] entries; _Days days
 out: EntryWeeks weeks
 func: NEW: each entry within reach counted in its ISO week (Monday first) per kind in `entries.ENTRY_KINDS` order; every week from the first holding one to the last, keyed `YYYY-Www` with its Monday, empty weeks zero; totals per kind
 module: taskboard/postmortem.py
@@ -205,9 +232,9 @@ examples: (TC-7235) `acme.entries.kinds` `["roadblock", "note", "task", "followu
 
 _unforeseen
 req: HLR-5937, LLR-5937.1, LLR-5937.2, LLR-5937.3, LLR-5937.4
-in: Board board; str project_id; dict births; dict own; date? start; date today; bool read_ok
+in: Board board; str project_id; dict births; dict own; date? start; date today
 out: Unforeseen unforeseen
-func: NEW: per task of the project, its added day: the latest own `project` move into it that is not an undo (`moved`), else its `created` moment within reach (`created`), else its first birth (`history`), else unknown; listed when after `start`, by added day then board order; foreseen when on or before it; with no `start` nothing listed or foreseen; notes: unreadable, `no start day — no stage of this project has started`, `1 task has no known added day` / `<n> tasks have no known added day`
+func: NEW: per task of the project, its added day: the latest own `project` move into it that is not an undo (`moved`), else its `created` moment within reach (`created`), else its first birth (`history`), else unknown; listed when after `start`, by added day then board order; foreseen when on or before it; with no `start` nothing listed or foreseen; notes: `no start day — no stage of this project has started`, `1 task has no known added day` / `<n> tasks have no known added day`
 module: taskboard/postmortem.py
 examples: (TC-7237) `acme.unforeseen` → start 2026-09-07, total 12, foreseen 7, rows `a09` `moved` 2026-10-14, `a06` 2026-10-20, `a07` 2026-11-03, `a08` 2026-11-24; unknown 1, note `1 task has no known added day`
 examples: (TC-7239) `project_start.no_start.unforeseen` → rows `()`, foreseen 0, note `no start day — no stage of this project has started`
@@ -221,57 +248,80 @@ module: taskboard/postmortem.py
 examples: (TC-7238) `hostil.unforeseen` unknown 2, notes `("2 tasks have no known added day",)`
 
 _slips
-req: HLR-5938, LLR-5938.1, LLR-5938.2, LLR-5938.3, LLR-5938.4, LLR-5938.5
-in: Board board; dict own; _Workdays wd; date today; bool read_ok; dict since; date? start
+req: HLR-5938, LLR-5938.1, LLR-5938.2, LLR-5938.3, LLR-5938.4, LLR-5938.5, LLR-5938.6
+in: Project project; tuple[Stage, ...] stages; Board board; dict own; _Workdays wd; _Days days; dict since; date? start
 out: Slips slips
-func: NEW: per task, its own date changes of field `due` in order: a slip when not an undo, `from` and `to` are stored days and `between(from, to)` ≥ 1; an undo (`"undo": true`) withdraws the latest counted slip of the task whose `from`/`to` are its `to`/`from`; first due the first stored day among `from` then `to`; rows for tasks with a slip, by working days, then slips (highest first), then board order, a task not on the board last with no title and no due; totals; `since` `log`; notes from `_notes`
+func: NEW: per slip item — a task's due (`date`), a stage's end (`stage_changed`), the project's own due (`project_date`); a start never — its changes in order: an undo (`"undo": true`) withdraws the item's latest remaining change whose `from`/`to` are its `to`/`from`, with its slip; a slip when not an undo, `from` and `to` stored days and `between(from, to)` ≥ 1, cascaded moves included; the chain: the first remaining change's `from` when a day, then each remaining `to` that is a day; rows for items with a slip, by working days, then slips (highest first), then project, stages, tasks, then stored order, an item not on the board last with no title and no current day; totals; `since` `log`; notes from `_notes`
 module: taskboard/postmortem.py
-examples: (TC-7240) `acme.slips.rows` → `a03` 2 / 10, `a04` 1 / 9, `a05` 1 / 9, `a13` 1 / 5 (title `None`), `a07` 1 / 4; tasks 5, slips 6, days 37
-examples: (TC-7242) `hostil` `h-t1`: `mañana` → 12-18 and 12-18 → `9999-12-31` no slip; 12-16 → 12-18 one slip of 2
+examples: (TC-7240) `acme.slips.rows` → `s5` 1 / 15, `s4` 1 / 14, `a03` 2 / 10, `s3` 2 / 9, `a04` 1 / 9, `a05` 1 / 9, `p-acme` 2 / 8, `s2` 1 / 5, `a13` 1 / 5 (title `None`), `a07` 1 / 4, `s1` 1 / 1; slips 14, days 89
+examples: (TC-7265) `p-acme` chain `[2026-11-18, 2026-11-25, 2026-11-30]` («the project's due 2× (+8 wd)»)
+examples: (TC-7242) `hostil` `h-t1`: null → 12-18, 12-18 → `9999-12-31`, `9999-12-31` → 12-16 no slip; 12-16 → 12-18 one slip of 2
 examples: (TC-7258) `a07` 2026-11-20 → 2026-11-27 then its undo → withdrawn: `a07` 1 / 4, not 2 / 9 (`mutants.undo_ignored`)
 
 Slips
 req: LLR-5938.2
-in: tuple[SlipRow, ...] rows; int tasks; int slips; int days; date? since; tuple[str, ...] notes
+in: tuple[SlipRow, ...] rows; int slips; int days; date? since; tuple[str, ...] notes
 out: Slips slips
 func: NEW (I-R2-3): the slip section; a row is [Data: SlipRow]
 module: taskboard/postmortem.py
 examples: (TC-7248) `app.slips` rows `()`, notes `("no data before 2026-09-01",)`
 
-_phases
-req: HLR-5939, LLR-5939.1, LLR-5939.2, LLR-5939.3
-in: Board board; dict own; _Workdays wd; bool read_ok; dict since; date? start
-out: Phases phases
-func: NEW: per task, its own phase moves in order; each opens a stay in its `to` phase that the next closes, lead time `between(open day, close day)`; per board phase in board order with a stay: closed count, `plan._median`, max, open count; a stay in a phase not on the board counted in `left_out`; `since` `phase`; notes from `_notes`
+_p90
+req: LLR-5939.2, LLR-5939.5
+in: list[int] values
+out: int p90
+func: NEW: the nearest-rank 90th percentile of the sorted values, index `(9k + 9) // 10 − 1`, integers only
 module: taskboard/postmortem.py
-examples: (TC-7245) `acme.phases.rows` → `Backlog` 10 / 9 / 63 / 0, `Doing` 10 / 7 / 22 / 0, `Revisión` 5 / 4 / 5 / 0, `Done` 0 / `None` / `None` / 11
+examples: (TC-7245) `acme` `Backlog`'s 10 stays → `54` (not the max 63: `mutants.p90_floor_index`)
+
+_phases
+req: HLR-5939, LLR-5939.1, LLR-5939.2, LLR-5939.3, LLR-5939.4, LLR-5939.5
+in: Board board; dict own; _Workdays wd; dict since; date? start
+out: Phases phases
+func: NEW: per task, its own phase moves in order; an undo's move (`"undo": true`) cancels the task's latest remaining move whose `from`/`to` are its `to`/`from` (E3-R2-5: a stay is never split); each remaining move opens a stay in its `to` phase that the next closes, lead time `between(open day, close day)`; per board phase in board order with a stay: closed count, `plan._median`, `_p90`, max, open count; a stay in a phase not on the board counted in `left_out`; the lead time per task from its first move into a phase between the board's first and last to its first later move into the last, with count, median, p90 and max; `since` `phase`; notes from `_notes`
+module: taskboard/postmortem.py
+examples: (TC-7245) `acme.phases.rows` → `Backlog` 10 / 9 / 54 / 63 / 0, `Doing` 10 / 7 / 11 / 22 / 0, `Revisión` 5 / 4 / 5 / 5 / 0, `Done` 0 / `None` / `None` / `None` / 11
+examples: (TC-7266) `a07`'s mistaken `]` and its undo → the rows above; read as a move → `Doing` 11 / 6, `Revisión` 6 / 3
+examples: (TC-7267) `acme.phases.lead` 10 / 8 / 15 / 27
 examples: (TC-7246) `hostil.phases` → `left_out` 1 (`Fase borrada`)
 
 Phases
 req: LLR-5939.2
-in: tuple[PhaseRow, ...] rows; int left_out; date? since; tuple[str, ...] notes
+in: tuple[PhaseRow, ...] rows; LeadRow lead; int left_out; date? since; tuple[str, ...] notes
 out: Phases phases
-func: NEW (I-R2-3): the lead-time section; a row is [Data: PhaseRow]
+func: NEW (I-R2-3): the lead-time section; a row is [Data: PhaseRow], the lead [Data: LeadRow]
 module: taskboard/postmortem.py
 examples: (TC-7247) `acme.phases.since` 2026-05-25
 
 ## Entities
 
+[Data: every-kind records]
+in: list
+desc: R1's (E3-R2-14): the list `history.read(board_path, every_kind=True)` returns, read by R3 and passed in; each a fresh dict of R1's table — a legacy line as `{"kind": "phase", "task", "project": null, "from", "to", "at"}`, never with `undo`; an undo's records with `"undo": true` before `at`; `at` a naive ISO moment; damaged lines already skipped and counted by the reader
+
 [Data: postmortem kind table]
 in: tuple
-desc: NEW: `phase`, `date`, `project`, `stage_added`, `stage_changed` (R1's draft, I-R2-1), `status` (I-R2-2, proposed); `DUE` = `due`; a record with no `kind` key reads `phase`; one table, so a kind R1 renames changes one line
+desc: NEW: R1's names `phase`, `date`, `project`, `project_date`, `stage_added`, `stage_changed`, `status` (R-E3-B9-6, R-E3-B9-9); `DUE` = `due`, `END` = `end`, `START` = `start`; the slip scopes `project`, `stage`, `task`; one table, so a kind R1 renames changes one line
 
 [Data: postmortem messages]
 in: str
-desc: NEW, exact, plain: `no owner`, `no data before {day}`, `no data — the history holds no {what} yet` (`stage changes`, `date changes`, `phase moves`), `no data — the history could not be read`, `no start day — no stage of this project has started`, `1 task has no known added day`, `{n} tasks have no known added day`, `not done`, `no start day`, `no closed day`, `closed before it started`, `a day at the calendar's edge`, `over 260 working days`
+desc: NEW, exact, plain: `no owner`, `no data before {day}`, `no data — the history holds no {what} yet` (`stage changes`, `date changes`, `phase moves`), `no start day — no stage of this project has started`, `1 task has no known added day`, `{n} tasks have no known added day`, `not done`, `no start day`, `no closed day`, `closed before it started`, `a day at the calendar's edge`, `over 260 working days`
+
+[Data: Summary]
+in: dataclass
+desc: NEW (R-E3-B9-15): `planned_start`, `planned_end`, `planned_days`, `actual_days`, `delta`, `roadblocks`, `days_open`, `days_silent`, `slips`, `slip_days`, `unforeseen`, `tasks`, `lead_median`
 
 [Data: StageRow]
 in: dataclass
-desc: NEW: `stage_id`, `name`, `state`, `planned_start`, `planned_end`, `planned_days`, `planned_from` (`history`/`stored`), `start`, `closed`, `actual_days`, `delta`, `why`
+desc: NEW: `stage_id`, `name`, `state`, `planned_start`, `planned_end`, `planned_days`, `planned_from` (`history`/`stored`), `start`, `closed`, `start_shift`, `actual_days`, `so_far`, `delta`, `why`
 
 [Data: RoadblockRow]
 in: dataclass
-desc: NEW: `entry_id`, `stage_id`, `text`, `owner`, `opened`, `resolved`, `days_open`, `days_silent`
+desc: NEW: `entry_id`, `stage_id`, `text`, `owner`, `opened`, `resolved`, `days_open`, `days_silent`, `followups` (days), `silent` (a tuple of [Data: SilentSpan])
+
+[Data: SilentSpan]
+in: dataclass
+desc: NEW (R-E3-B9-15): `start` (the day after the follow-up date in force), `end` (the day the silence ended), `days` (its working days, the tray's count that day)
 
 [Data: OwnerRow]
 in: dataclass
@@ -287,15 +337,20 @@ desc: NEW: `task_id`, `title`, `added`, `source` (`moved`, `created`, `history`)
 
 [Data: SlipRow]
 in: dataclass
-desc: NEW: `task_id`, `title` (`None` for a task no longer on the board), `slips`, `days`, `first_due`, `due`
+desc: NEW: `scope` (`project`, `stage`, `task`), `ref_id`, `title` (`None` for an item no longer on the board), `slips`, `days`, `values` (the chain), `current`
 
 [Data: PhaseRow]
 in: dataclass
-desc: NEW: `phase`, `count`, `median`, `max`, `open`
+desc: NEW: `phase`, `count`, `median`, `p90`, `max`, `open`
+
+[Data: LeadRow]
+in: dataclass
+desc: NEW (R-E3-B9-14): `count`, `median`, `p90`, `max`
 
 ## Edges
 
 compile_postmortem ──▶ _read
+compile_postmortem ──▶ _Days
 compile_postmortem ──▶ _Workdays
 compile_postmortem ──▶ project_stages
 compile_postmortem ──▶ project_entries
@@ -307,47 +362,57 @@ compile_postmortem ──▶ _entry_weeks
 compile_postmortem ──▶ _unforeseen
 compile_postmortem ──▶ _slips
 compile_postmortem ──▶ _phases
+compile_postmortem ──▶ _summary
 compile_postmortem ──▶ Postmortem
+_summary ──▶ _Workdays.through
+_summary ──▶ [Data: Summary]
 _Workdays ──▶ Calendar
-_read ──▶ _moment
-_read ──▶ _fields_read
-_read ──▶ _belongs
+_Workdays.signed ──▶ _Workdays.between
+_read ──▶ [Data: every-kind records]
 _read ──▶ [Data: postmortem kind table]
-_read ──▶ [Data: history.jsonl]
-_end_day ──▶ _day
-_start ──▶ _day
-_day ──▶ parse_iso
+_read ──▶ _project_on
+_end_day ──▶ _Days
+_start ──▶ _Days
+_Days ──▶ parse_iso
 _stages ──▶ normalise_stage_id
-_stages ──▶ _day
+_stages ──▶ _Days
 _stages ──▶ _Workdays.through
-_stages ──▶ _ladder_days
+_stages ──▶ _Workdays.signed
+_stages ──▶ stage_days
 _stages ──▶ _why
 _stages ──▶ _notes
 _stages ──▶ Stages
 _stages ──▶ [Data: StageRow]
-_ladder_days ──▶ finished_stages
+finished_stages ──▶ project_stages
+finished_stages ──▶ stage_days
+stage_days ──▶ parse_iso
+stage_days ──▶ _real_days
 _why ──▶ parse_iso
-_roadblocks ──▶ _day
+_roadblocks ──▶ _Days
 _roadblocks ──▶ _Workdays.between
 _roadblocks ──▶ Roadblocks
 _roadblocks ──▶ [Data: RoadblockRow]
+_roadblocks ──▶ [Data: SilentSpan]
 _roadblocks ──▶ [Data: OwnerRow]
 _roadblocks ──▶ [Data: postmortem messages]
-_entry_weeks ──▶ _day
+_entry_weeks ──▶ _Days
 _entry_weeks ──▶ EntryWeeks
 _entry_weeks ──▶ [Data: WeekRow]
 _unforeseen ──▶ _moment
 _unforeseen ──▶ Unforeseen
 _unforeseen ──▶ [Data: AddedRow]
 _unforeseen ──▶ [Data: postmortem messages]
-_slips ──▶ _day
+_slips ──▶ normalise_stage_id
+_slips ──▶ _Days
 _slips ──▶ _Workdays.between
 _slips ──▶ _notes
 _slips ──▶ Slips
 _slips ──▶ [Data: SlipRow]
 _phases ──▶ _Workdays.between
 _phases ──▶ _median
+_phases ──▶ _p90
 _phases ──▶ _notes
 _phases ──▶ Phases
 _phases ──▶ [Data: PhaseRow]
+_phases ──▶ [Data: LeadRow]
 _notes ──▶ [Data: postmortem messages]

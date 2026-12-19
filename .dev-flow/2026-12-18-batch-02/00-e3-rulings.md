@@ -227,3 +227,13 @@ to E4 as addenda.
   - the summary row for «Closed projects».
   - For an open project, today is the end (owner: «sí» to an open project).
 - **The MINORs** are fixed in place, or go to E4 as addenda.
+- **R2's correction pass** (`incR2/e3-corrections.md`): all 16 findings applied, 79 requirements.
+  - **R-E3-B9-16, a project's start change is not a slip.** R-E3-B9-14 wins over E3-R2-4's wording.
+    A slip is a later end or due date, as the round shows. A moved project start shows as
+    «started N wd late».
+  - The pinned rules are accepted:
+    - p90 is the nearest rank;
+    - lead time starts at the first move into a middle phase.
+  - The divergences R2 listed outside R-E3-B9-14 (stage actual, the unforeseen cut, owner order,
+    silence end) stay as R2 has them. The review page shows them.
+  - From now on, `trace_check` for R2 and R3 runs with `--base d6d9681`.
