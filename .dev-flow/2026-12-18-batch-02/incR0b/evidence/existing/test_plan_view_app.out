@@ -1,0 +1,49 @@
+....................F..F.............F...............F.................. [ 35%]
+............s........................................................... [ 70%]
+.........................................s..........F.......             [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ' ╎    1   15...   15    1   ' == '╎    1   15 ...  15    1  15'
+      
+      - ╎    1   15    1    15  1    15    1  15
+      ?                                       ^^
+      +  ╎    1   15    1    15  1    15    1   
+      ? +                                      ^
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_app.py:275: AssertionError: assert ' ╎    1   15...   15    1   ' == '╎    1   15 ...  15    1  15'
+E   AssertionError: ('Descubrimiento', '     ~9')
+    assert ('~9' == '~9d'
+      
+      - ~9d
+      ?   -
+      + ~9)
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_app.py:306: AssertionError: ('Descubrimiento', '     ~9')
+E   AssertionError: assert ' ╎    1   15...   15    1   ' == '╎    1   15 ...  15    1  15'
+      
+      - ╎    1   15    1    15  1    15    1  15
+      ?                                       ^^
+      +  ╎    1   15    1    15  1    15    1   
+      ? +                                      ^
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_app.py:398: AssertionError: assert ' ╎    1   15...   15    1   ' == '╎    1   15 ...  15    1  15'
+E   AssertionError: ([19, 19, 19, 19, 19], 20)
+    assert ([19, 19, 19, 19, 19] and {19} == {20}
+      
+      Extra items in the left set:
+      19
+      Extra items in the right set:
+      20
+      Use -v to get more diff)
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_app.py:531: AssertionError: ([19, 19, 19, 19, 19], 20)
+E   AssertionError: 80x24
+    assert ' ╎    1   15...   15    1   ' == '╎    1   15 ...  15    1  15'
+      
+      - ╎    1   15    1    15  1    15    1  15
+      ?                                       ^^
+      +  ╎    1   15    1    15  1    15    1   
+      ? +                                      ^
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_app.py:2260: AssertionError: 80x24
+=========================== short test summary info ============================
+FAILED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[80x24]
+FAILED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[80x24]
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[80x24]
+FAILED tests/test_plan_view_app.py::test_tc_6869_under_80x24[60x16] - Asserti...
+FAILED tests/test_plan_view_app.py::test_at_5841_the_frame_at_three_sizes - A...
+5 failed, 197 passed, 2 skipped in 274.11s (0:04:34)

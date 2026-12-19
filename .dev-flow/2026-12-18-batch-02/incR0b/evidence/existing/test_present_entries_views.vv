@@ -1,0 +1,247 @@
+============================= test session starts ==============================
+collecting ... collected 38 items
+
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-gantt] FAILED [  2%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-split] FAILED [  5%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-gantt] FAILED [  7%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-split] FAILED [ 10%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-gantt] FAILED [ 13%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-split] FAILED [ 15%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[80-gantt] PASSED [ 18%]
+tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[80-split] PASSED [ 21%]
+tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[196] FAILED [ 23%]
+tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[194] FAILED [ 26%]
+tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[118] PASSED [ 28%]
+tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[80] PASSED [ 31%]
+tests/test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails FAILED [ 34%]
+tests/test_present_entries_views.py::test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole FAILED [ 36%]
+tests/test_present_entries_views.py::test_TC_6440_LLR_5735_4_order_and_scope FAILED [ 39%]
+tests/test_present_entries_views.py::test_TC_6441_TC_6451_LLR_5735_5_LLR_5738_4_wide_rows_cut_on_a_glyph_boundary[80] PASSED [ 42%]
+tests/test_present_entries_views.py::test_TC_6441_TC_6451_LLR_5735_5_LLR_5738_4_wide_rows_cut_on_a_glyph_boundary[118] PASSED [ 44%]
+tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[196] FAILED [ 47%]
+tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[194] FAILED [ 50%]
+tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[118] FAILED [ 52%]
+tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[80] PASSED [ 55%]
+tests/test_present_entries_views.py::test_LLR_5735_2_view_3_at_a_small_height_keeps_a_whole_frame[10-80] PASSED [ 57%]
+tests/test_present_entries_views.py::test_LLR_5735_2_view_3_at_a_small_height_keeps_a_whole_frame[8-118] PASSED [ 60%]
+tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[80-11-1] PASSED [ 63%]
+tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[80-10-0] PASSED [ 65%]
+tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[80-9-None] PASSED [ 68%]
+tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[118-8-None] PASSED [ 71%]
+tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[118-29] PASSED [ 73%]
+tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[80-23] PASSED [ 76%]
+tests/test_present_entries_views.py::test_TC_6443_LLR_5736_2_entries_are_no_cursor_stops PASSED [ 78%]
+tests/test_present_entries_views.py::test_TC_6443_AT_5736_the_toggle_keeps_the_cursor_and_the_board PASSED [ 81%]
+tests/test_present_entries_views.py::test_AT_5735_AT_5736_the_frames_through_the_pilot FAILED [ 84%]
+tests/test_present_entries_views.py::test_TC_6449_LLR_5738_2_markup_in_board_text_is_painted_literally PASSED [ 86%]
+tests/test_present_entries_views.py::test_TC_6462_LLR_5738_2_backslashes_paint_exactly_at_every_width PASSED [ 89%]
+tests/test_present_entries_views.py::test_TC_6450_LLR_5738_3_controls_flattened_in_a_row PASSED [ 92%]
+tests/test_present_entries_views.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_name_flat_in_the_view_3_suffix PASSED [ 94%]
+tests/test_present_entries_views.py::test_LLR_4502_1_the_LOG_block_holds_no_entry_of_a_hidden_task PASSED [ 97%]
+tests/test_present_entries_views.py::test_TC_6452_LLR_5738_5_hostile_entries_draw_only_the_valid_ones_clipped PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-gantt] _
+tests/test_present_entries_views.py:85: in test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator
+    assert lines[i:i + len(want)] == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                      ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+_ test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-split] _
+tests/test_present_entries_views.py:85: in test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator
+    assert lines[i:i + len(want)] == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                      ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+_ test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-gantt] _
+tests/test_present_entries_views.py:85: in test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator
+    assert lines[i:i + len(want)] == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                    ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+_ test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-split] _
+tests/test_present_entries_views.py:85: in test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator
+    assert lines[i:i + len(want)] == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                    ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+_ test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-gantt] _
+tests/test_present_entries_views.py:85: in test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator
+    assert lines[i:i + len(want)] == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+_ test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-split] _
+tests/test_present_entries_views.py:85: in test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator
+    assert lines[i:i + len(want)] == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+____ test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[196] _____
+tests/test_present_entries_views.py:107: in test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline
+    assert tl[i:i + len(want["block"])] == want["block"]
+E   AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+E     
+E     At index 2 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2wd                                                               ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d                                                                '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (13 lines hidden), use '-vv' to show
+____ test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[194] _____
+tests/test_present_entries_views.py:107: in test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline
+    assert tl[i:i + len(want["block"])] == want["block"]
+E   AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+E     
+E     At index 2 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2wd                                                             ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d                                                              '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (13 lines hidden), use '-vv' to show
+_______________ test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails _______________
+tests/test_present_entries_views.py:135: in test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails
+    assert sorted(r.rstrip() for r in got) == sorted(ENT["portal_rows"])
+E   AssertionError: assert ['  Dec 10  •...gración', ...] == ['  Dec 10  •...gración', ...]
+E     
+E     At index 9 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d'
+E     
+E     Full diff:
+E       [
+E           '  Dec 10  • María escribió al proveedor; promete el viernes · Integración',
+E           '  Dec 11  ● Diseño entregado a desarrollo · Diseño',...
+E     
+E     ...Full output truncated (13 lines hidden), use '-vv' to show
+_ test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole _
+tests/test_present_entries_views.py:183: in test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole
+    k = lines.index(ENT["views"]["118"]["block"][5])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: list.index(x): x not in list
+___________________ test_TC_6440_LLR_5735_4_order_and_scope ____________________
+tests/test_present_entries_views.py:205: in test_TC_6440_LLR_5735_4_order_and_scope
+    assert block_in(present(g).plain.split("\n"), len(want)) == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+______ test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[196] ______
+tests/test_present_entries_views.py:262: in test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width
+    assert paint(lines, w) == ENT["views"][str(w)]["block"]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                      ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+______ test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[194] ______
+tests/test_present_entries_views.py:262: in test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width
+    assert paint(lines, w) == ENT["views"][str(w)]["block"]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                    ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (17 lines hidden), use '-vv' to show
+______ test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[118] ______
+tests/test_present_entries_views.py:262: in test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width
+    assert paint(lines, w) == ENT["views"][str(w)]["block"]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+______________ test_AT_5735_AT_5736_the_frames_through_the_pilot _______________
+tests/test_present_entries_views.py:396: in test_AT_5735_AT_5736_the_frames_through_the_pilot
+    assert block_in(painted_lines(app), len(want)) == want
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E     
+E     At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+E     
+E     Full diff:
+E       [
+E           '── LOG · the entries on the same days '
+E           '────────────────────────────────────────────────────────────────────────────────',...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-split]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-split]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-split]
+FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[196]
+FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[194]
+FAILED tests/test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails
+FAILED tests/test_present_entries_views.py::test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole
+FAILED tests/test_present_entries_views.py::test_TC_6440_LLR_5735_4_order_and_scope
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[196]
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[194]
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[118]
+FAILED tests/test_present_entries_views.py::test_AT_5735_AT_5736_the_frames_through_the_pilot
+======================== 15 failed, 23 passed in 2.43s =========================

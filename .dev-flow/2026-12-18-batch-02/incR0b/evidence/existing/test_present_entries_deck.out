@@ -1,0 +1,29 @@
+FF..F.F.F..                                                              [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert {'p-portal': ...ración', ...]} == {'p-portal': ...ración', ...]}
+      
+      Differing items:
+      {'p-portal': ['Nov 16 · ● Kickoff con Acme; alcance firmado · Descubrimiento', 'Dec 2 · ✓ Acme no aprueba los mockups ...ación · @maria · NO FOLLOW-UP · 2wd', 'Dec 10 · • María escribió al proveedor; promete el viernes · Integración', ...]} != {'p-portal': ['Nov 16 · ● Kickoff con Acme; alcance firmado · Descubrimiento', 'Dec 2 · ✓ Acme no aprueba los mockups ...ración · @maria · NO FOLLOW-UP · 2d', 'Dec 10 · • María escribió al proveedor; promete el viernes · Integración', ...]}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_deck.py:61: AssertionError: assert {'p-portal': ...ración', ...]} == {'p-portal': ...ración', ...]}
+E   assert ['Dec 9 · ▲ [...LOW-UP · 2wd'] == ['Dec 9 · ▲ [...LLOW-UP · 2d']
+      
+      At index 0 diff: 'Dec 9 · ▲ [b]Fix[/b] [@click=app.quit]now[/] <script>alert("x")</script> & "q" · Integración · @ma<script>ria · NO FOLLOW-UP · 2wd' != 'Dec 9 · ▲ [b]Fix[/b] [@click=app.quit]now[/] <script>alert("x")</script> & "q" · Integración · @ma<script>ria · NO FOLLOW-UP · 2d'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_deck.py:83: assert ['Dec 9 · ▲ [...LOW-UP · 2wd'] == ['Dec 9 · ▲ [...LLOW-UP · 2d']
+E   assert '<h3>Entries</h3><ul><li class="entry">Nov 16 · ● Kickoff con Acme; alcance firmado · Descubrimiento</li><li class="en...ervidor de QA · Integración</li><li class="entry">Dec 16 · + Acme pide SSO: se agrega la tarea · Integración</li></ul>' in '<h2><span class="chip" style="background:#38bdf8"></span><span class="pname">Portal Acme</span></h2><p class="sub">Ma...</li><li class="entry">Dec 16 · + Acme pide SSO: se agrega la tarea · Integración</li></ul><p class="foot">3 tasks</p>'
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_deck.py:126: assert '<h3>Entries</h3><ul><li class="entry">Nov 16 · ● Kickoff con Acme; alcance firmado · Descubrimiento</li><li class="en...ervidor de QA · Integración</li><li class="entry">Dec 16 · + Acme pide SSO: se agrega la tarea · Integración</li></ul>' in '<h2><span class="chip" style="background:#38bdf8"></span><span class="pname">Portal Acme</span></h2><p class="sub">Ma...</li><li class="entry">Dec 16 · + Acme pide SSO: se agrega la tarea · Integración</li></ul><p class="foot">3 tasks</p>'
+E   AssertionError: assert ['Nov 16 · ● ...LOW-UP · 2wd'] == ['Nov 16 · ● ...LLOW-UP · 2d']
+      
+      At index 1 diff: 'Dec 9 · ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd' != 'Dec 9 · ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_deck.py:211: AssertionError: assert ['Nov 16 · ● ...LOW-UP · 2wd'] == ['Nov 16 · ● ...LLOW-UP · 2d']
+E   assert '<li class="entry">Dec 9 · ▲ [b]Fix[/b] [@click=app.quit]now[/] &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;q&quot; · Integración · @ma&lt;script&gt;ria · NO FOLLOW-UP · 2d</li>' in '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, ini...y === \'End\') { show(slides.length - 1); e.preventDefault(); }\n  });\n  show(0);\n})();\n</script>\n</body></html>\n'
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_deck.py:268: assert '<li class="entry">Dec 9 · ▲ [b]Fix[/b] [@click=app.quit]now[/] &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;q&quot; · Integración · @ma&lt;script&gt;ria · NO FOLLOW-UP · 2d</li>' in '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n<meta name="viewport" content="width=device-width, ini...y === \'End\') { show(slides.length - 1); e.preventDefault(); }\n  });\n  show(0);\n})();\n</script>\n</body></html>\n'
+=========================== short test summary info ============================
+FAILED tests/test_present_entries_deck.py::test_TC_6444_TC_6447_LLR_5737_1_4_the_section_from_the_rows
+FAILED tests/test_present_entries_deck.py::test_TC_6448_TC_6458_LLR_5738_1_a_hostile_row_is_escaped
+FAILED tests/test_present_entries_deck.py::test_TC_6444_AT_5737_LLR_5737_1_x_with_entries_shown
+FAILED tests/test_present_entries_deck.py::test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope
+FAILED tests/test_present_entries_deck.py::test_TC_6448_AT_5738_the_hostile_deck_holds_no_raw_markup
+5 failed, 6 passed in 6.19s

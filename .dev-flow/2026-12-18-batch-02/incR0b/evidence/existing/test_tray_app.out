@@ -1,0 +1,124 @@
+...........................FFFF......................................... [ 30%]
+..........................................................FFF..F.F...... [ 60%]
+..............................F.F.F.FF....FF....FFF..................... [ 90%]
+..............s.s......                                                  [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:621: AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:621: AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:621: AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos                          3wd silent' != '▲ El proveedor no entrega la API de pagos                           3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:621: AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E   AssertionError: ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...]
+    assert False
+     +  where False = _a2_has_block(['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...], ['── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ El proveedor no entrega la API de pagos   3d silent', '  ... '▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...])
+     +    where ['── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ El proveedor no entrega la API de pagos   3d silent', '  ... '▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...] = _a2_g1_block()
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:1831: AssertionError: ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...]
+E   AssertionError: assert ['▲ El provee...  2wd silent'] == ['▲ El provee...   2d silent']
+      
+      At index 0 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:1870: AssertionError: assert ['▲ El provee...  2wd silent'] == ['▲ El provee...   2d silent']
+E   AssertionError: assert ['▲ El provee...  2wd silent'] == ['▲ El provee...   2d silent']
+      
+      At index 0 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:1888: AssertionError: assert ['▲ El provee...  2wd silent'] == ['▲ El provee...   2d silent']
+E   AssertionError: assert False
+     +  where False = _a2_has_block(['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...], ['── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ El proveedor no entrega la API de pagos   3d silent', '  ... '▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...])
+     +    where ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...] = panel_rows(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+     +    and   ['── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ El proveedor no entrega la API de pagos   3d silent', '  ... '▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...] = _a2_g1_block()
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:1950: AssertionError: assert False
+E   AssertionError: assert ['▲ El provee...  2wd silent'] == ['▲ El provee...   2d silent']
+      
+      At index 0 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2006: AssertionError: assert ['▲ El provee...  2wd silent'] == ['▲ El provee...   2d silent']
+E   AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme         4d silent', ...])
+    assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2540: AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme         4d silent', ...])
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2693: AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E   AssertionError: assert ['▲ El provee... silent', ...] == ['▲ El provee... silent', ...]
+      
+      At index 0 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2721: AssertionError: assert ['▲ El provee... silent', ...] == ['▲ El provee... silent', ...]
+E   AssertionError: assert ['▲ El provee...e Tue Dec 15'] == ['▲ El provee...e Tue Dec 15']
+      
+      At index 0 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2754: AssertionError: assert ['▲ El provee...e Tue Dec 15'] == ['▲ El provee...e Tue Dec 15']
+E   AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...])
+    assert ['NOTICES    ...ón     ', ...] == ['NOTICES    ...ón     ', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2540: AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...])
+E   ValueError: substring not found
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2846: ValueError: substring not found
+E   AssertionError: (['NOTICES                                                 ↑↓ ↵ go · y esc close', '▲ Falta acceso VPN a la red de Acm...                              ', 'Calidad: file unreadable                                                     ', ...])
+    assert ['NOTICES    ...       ', ...] == ['NOTICES    ...       ', ...]
+      
+      At index 1 diff: '▲ Falta acceso VPN a la red de Acme                                4wd silent' != '▲ Falta acceso VPN a la red de Acme                                 4d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2540: AssertionError: (['NOTICES                                                 ↑↓ ↵ go · y esc close', '▲ Falta acceso VPN a la red de Acm...                              ', 'Calidad: file unreadable                                                     ', ...])
+E   AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme         4d silent', ...])
+    assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2540: AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme         4d silent', ...])
+E   AssertionError: (['NOTICES                                                 ↑↓ ↵ go · y esc close', '▲ Falta acceso VPN a la red de Acm...                              ', 'Calidad: file unreadable                                                     ', ...])
+    assert ['NOTICES    ...       ', ...] == ['NOTICES    ...       ', ...]
+      
+      At index 1 diff: '▲ Falta acceso VPN a la red de Acme                                4wd silent' != '▲ Falta acceso VPN a la red de Acme                                 4d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2540: AssertionError: (['NOTICES                                                 ↑↓ ↵ go · y esc close', '▲ Falta acceso VPN a la red de Acm...                              ', 'Calidad: file unreadable                                                     ', ...])
+E   AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...])
+    assert ['NOTICES    ...ón     ', ...] == ['NOTICES    ...ón     ', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_app.py:2540: AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'▲ Falta acceso VPN a la red de Acme         4d silent', '  no owner · Atención · Soporte Acme · Operación     ', ...])
+=========================== short test summary info ============================
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[196x62]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[194x29]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[120x30]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[80x24]
+FAILED tests/test_tray_app.py::test_AT_5806_live_groups_across_boards - Asser...
+FAILED tests/test_tray_app.py::test_TC_6633_LLR_5806_1_lens_and_archived - As...
+FAILED tests/test_tray_app.py::test_TC_6634_LLR_5806_1_canon_order - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_bad_boards_named - Ass...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board_patched_stat
+FAILED tests/test_tray_app.py::test_AT_5810_painted_panel - AssertionError: (...
+FAILED tests/test_tray_app.py::test_TC_6654_LLR_5810_2_groups_in_order - Asse...
+FAILED tests/test_tray_app.py::test_TC_6655_LLR_5810_3_roadblock_rows - Asser...
+FAILED tests/test_tray_app.py::test_TC_6657_LLR_5810_5_expanded[roadblock] - ...
+FAILED tests/test_tray_app.py::test_TC_6657_LLR_5810_5_expanded[report] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6659_LLR_5810_7_panel_tones - ValueErr...
+FAILED tests/test_tray_app.py::test_AT_5811_moving_in_the_panel - AssertionEr...
+FAILED tests/test_tray_app.py::test_TC_6661_LLR_5811_2_reopen_at_top - Assert...
+FAILED tests/test_tray_app.py::test_TC_6663_LLR_5811_3_scroll[80x24] - Assert...
+FAILED tests/test_tray_app.py::test_TC_6663_LLR_5811_3_scroll[194x29] - Asser...
+19 failed, 218 passed, 2 skipped in 285.22s (0:04:45)

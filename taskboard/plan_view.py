@@ -99,7 +99,7 @@ class PlanWidths(NamedTuple):
 
 
 def plan_widths(width: int) -> PlanWidths:
-    """The width tiers (LLR-5841.2, .8): field 34/30/24 and chip 10/9/7 by width ≥ 150 /
+    """The width tiers (LLR-5841.2, .8): field 34/30/24 and chip 10/9/8 by width ≥ 150 /
     ≥ 100 / less, the end chip 7 from 100 columns else 6, the gantt field the rest after
     three gutters and never under `GANTT_MIN`: under 80 columns the 80 tier stays and the
     terminal clips what passes."""
@@ -108,7 +108,7 @@ def plan_widths(width: int) -> PlanWidths:
     elif width >= 100:
         fld, chip = 30, 9
     else:
-        fld, chip = 24, 7
+        fld, chip = 24, 8                      # 8 cells: `deadline` whole (LLR-5908.1)
     end = 7 if width >= 100 else 6
     return PlanWidths(fld, chip, end, max(GANTT_MIN, width - fld - chip - end - 3))
 
@@ -429,6 +429,8 @@ def line_row(line_no: int, reading: PlanReading, ax, hue: str, widths: PlanWidth
     elif kind == "task":
         row = reading.schedule.rows[idx]
         a, b = ax.cell(row.start), ax.end_cell(row.end)
+        if a == b and 0 <= a < ax.w and ax.w >= 2:      # `╶╴` under a one-cell stage's `┣┫`
+            a, b = (a, a + 1) if a + 1 < ax.w else (a - 1, a)
         for x in range(max(0, a), min(ax.w, b + 1)):
             cells[x] = ("─", "dim")
         if 0 <= a < ax.w:
@@ -676,7 +678,7 @@ def board_rows(board, project_id: str, ax, widths: PlanWidths, today: date, widt
                 continue
             closed = today if (st.state == "active" and e < today) else None
             part = views.stage_cells(ax, s, e, "reached" if st.state == "done" else hue,
-                                     today, "━", closed)
+                                     today, "━", closed, form=False)
             for x, cell in enumerate(part):
                 if cell[0] != " ":
                     cells[x] = cell

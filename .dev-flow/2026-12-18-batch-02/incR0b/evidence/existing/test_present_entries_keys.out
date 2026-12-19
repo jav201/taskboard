@@ -1,0 +1,16 @@
+........F.F...                                                           [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_keys.py:188: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_keys.py:238: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+=========================== short test summary info ============================
+FAILED tests/test_present_entries_keys.py::test_TC_6432_AT_5734_LLR_5734_1_e_and_E_toggle_without_a_write
+FAILED tests/test_present_entries_keys.py::test_TC_6433_LLR_5734_2_the_state_lives_for_one_presentation
+2 failed, 12 passed in 5.52s

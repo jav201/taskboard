@@ -1,0 +1,61 @@
+.FFFFF...FFFF.F....F..                                                   [100%]
+=================================== FAILURES ===================================
+E   assert None is not None
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:119: assert None is not None
+E   AssertionError: ('196x62', ['    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·...e ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────'])
+    assert None is not None
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:149: AssertionError: ('196x62', ['    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·...e ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────'])
+E   AssertionError: 118x30
+    assert None is not None
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:171: AssertionError: 118x30
+E   AssertionError: 118x30
+    assert None is not None
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:187: AssertionError: 118x30
+E   AssertionError: 196x62
+    assert None is not None
+     +  where None = block_at([' Desarrollo  ◆ GANTT · STAGES (focused: Portal Acme)                                                                ...·····┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       ✓', ...], [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO F...   @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'])
+     +    where [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO F...   @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'] = ex('roadblocks', 'project', '196x62', 'rows')
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:201: AssertionError: 196x62
+E   AssertionError: assert ['── THREAD ·...dez@acme.com'] == ['── THREAD ·...dez@acme.com']
+      
+      At index 2 diff: '   Mon Dec 14  ◇ follow-up was due · nothing written since · 3wd' != '   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:285: AssertionError: assert ['── THREAD ·...dez@acme.com'] == ['── THREAD ·...dez@acme.com']
+E   AssertionError: assert ['   Wed Dec ... since · 2wd'] == ['   Wed Dec ...nce · 2 days']
+      
+      At index 3 diff: '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2wd' != '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:298: AssertionError: assert ['   Wed Dec ... since · 2wd'] == ['   Wed Dec ...nce · 2 days']
+E   AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+      
+      At index 4 diff: '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2wd' != '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:348: AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+E   AssertionError: ('project', '194x29')
+    assert None is not None
+     +  where None = block_at([' Desarrollo  ◆ GANTT · STAGES (focused: Portal Acme)                                                                ...━━┫····┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆············       ✓', ...], [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO F...   @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'])
+     +    where [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO F...   @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'] = ex('roadblocks', 'project', '194x29', 'rows')
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:359: AssertionError: ('project', '194x29')
+E   AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+      
+      At index 4 diff: '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2wd' != '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:398: AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+E   AssertionError: assert [' Portal Acm...···┆       3'] == [' Portal Acm...···┆       3']
+      
+      At index 1 diff: '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd' != '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_lower.py:537: AssertionError: assert [' Portal Acm...···┆       3'] == [' Portal Acm...···┆       3']
+=========================== short test summary info ============================
+FAILED tests/test_stage_gantt_lower.py::test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note
+FAILED tests/test_stage_gantt_lower.py::test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable
+FAILED tests/test_stage_gantt_lower.py::test_TC_6395_LLR_5724_4_narrow_column_sets
+FAILED tests/test_stage_gantt_lower.py::test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80
+FAILED tests/test_stage_gantt_lower.py::test_AT_5724_HLR_5724_open_roadblocks
+FAILED tests/test_stage_gantt_lower.py::test_TC_6398_LLR_5726_1_thread_pick_and_header
+FAILED tests/test_stage_gantt_lower.py::test_TC_6399_LLR_5726_2_thread_fact_lines
+FAILED tests/test_stage_gantt_lower.py::test_TC_6400_LLR_5726_3_stakeholder_lines
+FAILED tests/test_stage_gantt_lower.py::test_TC_6482_LLR_5726_4_no_thread_below_45_rows
+FAILED tests/test_stage_gantt_lower.py::test_AT_5726_HLR_5726_the_thread - As...
+FAILED tests/test_stage_gantt_lower.py::test_TC_6406_LLR_5727_6_search_filters_only_task_rows
+11 failed, 11 passed in 43.41s

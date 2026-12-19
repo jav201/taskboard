@@ -1,0 +1,29 @@
+.......F............FFF....                                              [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+      
+      At index 0 diff: '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzz… 10wd silent' != '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_model.py:310: AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+E   AssertionError: 196x62
+    assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_model.py:607: AssertionError: 196x62
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_model.py:638: AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E   AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+      
+      At index 0 diff: '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzz… 10wd silent' != '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_model.py:650: AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+=========================== short test summary info ============================
+FAILED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_hostile_roadblock_rows
+FAILED tests/test_tray_model.py::test_TC_6653_LLR_5810_1_title_row[53] - Asse...
+FAILED tests/test_tray_model.py::test_TC_6654_LLR_5810_2_empty_group_left_out
+FAILED tests/test_tray_model.py::test_TC_6655_LLR_5810_3_hostile_roadblock_row
+4 failed, 23 passed in 7.64s

@@ -1,0 +1,75 @@
+============================= test session starts ==============================
+collecting ... collected 28 items
+
+tests/test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_head_title_right_and_lens_chip PASSED [  3%]
+tests/test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out PASSED [  7%]
+tests/test_stage_gantt_frame.py::test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today PASSED [ 10%]
+tests/test_stage_gantt_frame.py::test_TC_6383_LLR_5721_3_project_stage_and_task_rows PASSED [ 14%]
+tests/test_stage_gantt_frame.py::test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte PASSED [ 17%]
+tests/test_stage_gantt_frame.py::test_TC_6415_LLR_5721_4_fallback_guards_focus_and_next_refresh PASSED [ 21%]
+tests/test_stage_gantt_frame.py::test_TC_6480_LLR_5721_5_ruler_and_goal_marks PASSED [ 25%]
+tests/test_stage_gantt_frame.py::test_AT_5721_HLR_5721_the_stage_gantt_and_the_shipped_fallback PASSED [ 28%]
+tests/test_stage_gantt_frame.py::test_TC_6385_LLR_5722_1_stage_glyph_chip_and_name_tones PASSED [ 32%]
+tests/test_stage_gantt_frame.py::test_TC_6386_LLR_5722_2_stage_bar_cells_tones_clip_and_today PASSED [ 35%]
+tests/test_stage_gantt_frame.py::test_TC_6387_LLR_5722_3_overrun_run_and_close_in_soon PASSED [ 39%]
+tests/test_stage_gantt_frame.py::test_TC_6416_LLR_5722_3_no_overrun_when_closed_on_or_before_plan PASSED [ 42%]
+tests/test_stage_gantt_frame.py::test_AT_5722_HLR_5722_stage_colour_and_overrun PASSED [ 46%]
+tests/test_stage_gantt_frame.py::test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes FAILED [ 50%]
+tests/test_stage_gantt_frame.py::test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones FAILED [ 53%]
+tests/test_stage_gantt_frame.py::test_TC_6390_LLR_5723_3_open_roadblock_lanes FAILED [ 57%]
+tests/test_stage_gantt_frame.py::test_TC_6391_LLR_5723_4_entries_outside_the_window PASSED [ 60%]
+tests/test_stage_gantt_frame.py::test_AT_5723_HLR_5723_the_log_band FAILED [ 64%]
+tests/test_stage_gantt_frame.py::test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order PASSED [ 67%]
+tests/test_stage_gantt_frame.py::test_TC_6408_LLR_5728_2_section_order_gaps_and_pinned_legend PASSED [ 71%]
+tests/test_stage_gantt_frame.py::test_TC_6418_LLR_5728_3_every_line_exactly_the_width PASSED [ 75%]
+tests/test_stage_gantt_frame.py::test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes PASSED [ 78%]
+tests/test_stage_gantt_frame.py::test_TC_6488_LLR_5728_5_fold_marks PASSED [ 82%]
+tests/test_stage_gantt_frame.py::test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls FAILED [ 85%]
+tests/test_stage_gantt_frame.py::test_AT_5728_HLR_5728_folds_and_frame_at_four_sizes PASSED [ 89%]
+tests/test_stage_gantt_frame.py::test_HLR_107_LLR_102_4_a_selected_task_leaves_the_ruler_unechoed PASSED [ 92%]
+tests/test_stage_gantt_frame.py::test_HLR_209_LLR_209_1_weekend_ground_is_saturday_and_sunday_only PASSED [ 96%]
+tests/test_stage_gantt_frame.py::test_LLR_5016_3_the_help_legend_stays_the_shipped_gantt_legend PASSED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes ________________
+tests/test_stage_gantt_frame.py:399: in test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes
+    assert section(ls, "LOG") == [x.rstrip() for x in log["rows"]], (name, size)
+E   AssertionError: ('project', '196x62')
+E   assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+E     
+E     At index 3 diff: '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd' != '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d'
+E     
+E     Full diff:
+E       [
+E           '  Descubrimiento               '
+E           '··●·············┆·●···········┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       '...
+E     
+E     ...Full output truncated (18 lines hidden), use '-vv' to show
+_____________ test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones _____________
+tests/test_stage_gantt_frame.py:411: in test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones
+    assert start is not None
+E   assert None is not None
+_________________ test_TC_6390_LLR_5723_3_open_roadblock_lanes _________________
+tests/test_stage_gantt_frame.py:447: in test_TC_6390_LLR_5723_3_open_roadblock_lanes
+    assert start is not None
+E   assert None is not None
+______________________ test_AT_5723_HLR_5723_the_log_band ______________________
+tests/test_stage_gantt_frame.py:516: in test_AT_5723_HLR_5723_the_log_band
+    assert block_at(ls, ex("logs", name, size, "rows")) is not None, (name, size)
+E   AssertionError: ('project', '196x62')
+E   assert None is not None
+E    +  where None = block_at([' Desarrollo  ◆ GANTT · STAGES (focused: Portal Acme)                                                                                     ▲1 blocked stage · 2 open roadblocks · 1 without follow-up ', '             today Thu Dec 17  November 2026                   ┃December                       17                            ┃January 2027               ◆                                 ┃        ', '                                 16            23            30            7             14    ╎       21            28            4             11            18            25            1        ', '▾ Portal Acme ▲1               ··──────────────────────────────────────────────────────────────╎●────────────────────────────────────────────────────────◆·····┆·············┆·············┆  Jan 15', '  ✓ Descubrimiento             ··┣━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       ✓', '     Entrevistas con usuarios  ··╌╌╌╌╌╌╌╌╌◕····┆·············┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       ✓', ...], ['  Descubrimiento               ··●·············┆·●···········┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       2', '  Diseño                       ··┆·············┆·············┆···△───•───────✓─····●·····┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       2', '  Integración                  ··┆·············┆·············┆·············┆·············┆···+·╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       3', '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d', '    ▲ Ambiente de QA caído     ··┆·············┆·············┆·············┆·············┆·▲━•━╎·◇·····┆·············┆·············┆·············┆·············┆·············┆·············┆    open'])
+E    +    where ['  Descubrimiento               ··●·············┆·●···········┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       2', '  Diseño                       ··┆·············┆·············┆···△───•───────✓─····●·····┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       2', '  Integración                  ··┆·············┆·············┆·············┆·············┆···+·╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       3', '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d', '    ▲ Ambiente de QA caído     ··┆·············┆·············┆·············┆·············┆·▲━•━╎·◇·····┆·············┆·············┆·············┆·············┆·············┆·············┆    open'] = ex('logs', 'project', '196x62', 'rows')
+_________ test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls _________
+tests/test_stage_gantt_frame.py:672: in test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls
+    assert block_at(ls, ex("roadblocks", "all", "80x24", "rows")) is not None
+E   AssertionError: assert None is not None
+E    +  where None = block_at([' every board  3 boards · 4 projects  ◆ GANTT · STAGES                          ', '   today Thu Dec 17  November┃Dec    17      ┃Jan  ◆        ┃February          ', '                     15  ┆   1  ┆   15 ┆  ┆ 1 ┆  ┆ 15   ┆   1  ┆   15 ┆        ', '▌▾ Portal Acme ▲1 ✓2 ────────────────●─────────────◆·┆··┆···┆··┆···┆··┆· Jan 15', '  ▲ Integración 3▸   ┆···┆··┆···┣━━━━╎━━┫·┆···┆··┆···┆··┆···┆··┆···┆··┆· Dec 23', '  ○ Lanzamiento 3▸   ┆···┆··┆···┆··┆·╎·┆··┣━━━━━━━━┫·┆··┆···┆··┆···┆··┆· Jan 15', ...], [' ▲ Falta acceso VPN a l…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d', ' ▲ El proveedor no entr…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d', ' ▲ Ambiente de QA caído   @luis     since Tue Dec 15 · 2d   next Fri Dec 18'])
+E    +    where [' ▲ Falta acceso VPN a l…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d', ' ▲ El proveedor no entr…  @maria    since Wed Dec 9 · 8d     NO FOLLOW-UP · 2d', ' ▲ Ambiente de QA caído   @luis     since Tue Dec 15 · 2d   next Fri Dec 18'] = ex('roadblocks', 'all', '80x24', 'rows')
+=========================== short test summary info ============================
+FAILED tests/test_stage_gantt_frame.py::test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes
+FAILED tests/test_stage_gantt_frame.py::test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones
+FAILED tests/test_stage_gantt_frame.py::test_TC_6390_LLR_5723_3_open_roadblock_lanes
+FAILED tests/test_stage_gantt_frame.py::test_AT_5723_HLR_5723_the_log_band - ...
+FAILED tests/test_stage_gantt_frame.py::test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls
+=================== 5 failed, 23 passed in 72.54s (0:01:12) ====================
