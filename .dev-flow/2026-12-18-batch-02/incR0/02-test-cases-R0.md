@@ -1,5 +1,8 @@
 # Test cases — incR0, palette, legends and 80×24 (batch 2026-12-18-batch-02)
 
+> **Superseded at E3 (R-E3-B9-1):** the cases moved to `incR0a/02-test-cases-R0a.md` and
+> `incR0b/02-test-cases-R0b.md`. This file is E1's record.
+
 Requirements: `incR0/01-requirements.md` (they win). Examples: `incR0/examples/examples.json`
 (every expected value is read from it, or from `incR0/audit/audit.json` for the shipped outcomes
 LLR-5903.1 keeps; none is retyped, no width or position counted by hand). Format: the tester card

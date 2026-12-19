@@ -71,3 +71,20 @@ to E4 as addenda.
     reconstructs that from R1's reassignment records (the `project` kind's `from`/`to` per task).
     When there is no reassignment record, it uses the task's current project.
   - This settles E3-R2-2 without a new field.
+
+## R0 correction pass (`incR0a/`, `incR0b/`)
+
+- All 20 findings are applied. R0a has 47 requirements and R0b has 39.
+- **Accepted:**
+  - the stage gantt's follow-up cell grows from 19 to 21 cells under 100 columns, so `5wd` is never
+    cut (LLR-5961.3). The review page shows it.
+  - Textual's `Quit`/`Maximize`/`Minimize` leave the palette, because the app's own `q` is listed.
+  - `B Boards` is not listed over the boards home.
+- **Backlog:**
+  - **B9-2:** the open-age `since…·Nd`, the `strip.py` echo and the RETRO facts stay in calendar
+    days. The owner's choice («Hábiles en ambos») named the tray and the postmortem. Full
+    consistency is offered to him at the batch end.
+  - **B9-3:** in the lens, another board's roadblock is counted on the open board's calendar. The
+    fix needs `lens.py`, a fifth file.
+- **E3-R0-16:** the R3 round promises a help line the palette will not show. R3's E1 writes the real
+  rows (the round is throwaway).
