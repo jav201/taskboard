@@ -24,7 +24,7 @@ write_reports
 req: LLR-5984.2
 in: dict d; tuple[str, ...] kinds; Path folder; date today
 out: list[Path] paths
-func: renders each kind (`workspace`, `deck`) from the dict and writes it into `folder`; a bad kind writes nothing
+func: checks, renders and encodes each kind (`workspace`, `deck`) from the dict before the folder or any file is touched, then writes it into `folder`; a bad kind (`ValueError`) or a page UTF-8 cannot encode (a lone surrogate: `UnicodeEncodeError`, E5-B9-10) writes nothing
 module: taskboard/report_html.py
 examples: (TC-7460) Acme's project dict, kinds `("workspace",)` → one path `tc_7460.file`
 

@@ -222,6 +222,8 @@ Shipped rows amended in E4 (requirement changes, not test failures to hide):
 | LLR-5921.3/1 | `existing_readers.flow_identical` | A::test_tc_7154_the_flow_view_unchanged | full |
 | LLR-5921.3/2 | `reader_mixed.lines` | A::test_tc_7154_the_flow_legend_unchanged | full |
 | LLR-5921.3/3 | `reader_mixed.lines` | A::test_tc_7154_the_added_list_unchanged | full |
+| LLR-5921.3/4 | — (a line with a UTC offset among naive ones; E5-B9-9, R-E5-B9-1, composed at the batch end) | test_flow_view::test_TC_E5_B9_9_flow_reads_lines_with_and_without_a_utc_offset, test_flow_view::test_TC_E5_B9_9_key_7_opens_the_flow_over_an_offset_line | full |
+| LLR-5921.3/5 | — (a line at `0001-01-01` / `9999-12-31`; R-E4-B9-16 F2, composed at the batch end) | test_flow_view::test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day, test_flow_view::test_R_E4_B9_16_F2_edge_days_keep_the_in_window_counts, test_flow_view::test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day | full |
 | LLR-5922.1/1 | `reader_mixed.every_kind.kinds` | H::test_tc_7155_every_kind_of_the_mixed_file | full |
 | LLR-5922.1/2 | `reader_mixed.every_kind.first` | H::test_tc_7155_a_legacy_line_as_phase | full |
 | LLR-5922.1/3 | `reader_mixed.every_kind.undo_phase` | H::test_tc_7155_an_undo_phase_record | full |

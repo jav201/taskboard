@@ -172,7 +172,7 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
     census = ex("notify_census")
     assert "notify" in TaskboardApp.__dict__, "TaskboardApp does not override notify"
     root = Path(__file__).resolve().parents[1] / "taskboard"
-    shipped, target_kw = {}, 0
+    shipped, target_kw, postmortem = {}, 0, 0
     for f in census["per_file"]:
         tree = ast.parse((root / f).read_text(encoding="utf-8"))
         n = 0
@@ -196,11 +196,19 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
                 continue        # incR0a's own palette refusals (LLR-5903.2/.3): new sites, not
                                 # shipped ones (integrator ruling R-E4-B9-I4, batch
                                 # 2026-12-18-batch-02, as E4-P23-8 ruled for `Plan`)
+            if isinstance(title, ast.Name) and title.id == "PM_TITLE":
+                postmortem += 1     # incR3a's own `Postmortem` refusals (LLR-5970.2-.4, .7,
+                continue            # LLR-5971.2): new sites, not shipped ones (R-BE-B9-3, the
+                                    # batch-end pass, as R-E4-B9-I4 ruled for `Palette`; the
+                                    # R3 integration's row 5 re-baselined only AT-5801)
             n += 1
         shipped[f] = n
     assert target_kw == census["passing_target"]
     assert shipped["modals.py"] == census["per_file"]["modals.py"]
     assert shipped["app.py"] == census["per_file"]["app.py"] - 1, shipped
+    # set apart, never loosened (R-BE-B9-3): exactly the two `refuse` helpers in app.py,
+    # `action_postmortem`'s and `open_postmortem`'s, as AT-5801's real count holds them
+    assert postmortem == 2, postmortem
     assert sum(census["per_file"].values()) == census["total"]
 
 

@@ -21,7 +21,10 @@ handler records anything itself; `u` only marks its write (`log_next(undo=True)`
 the task removals and the put-back the difference cannot see (R-E1-R1-3).
 
 > Unchanged seats kept as guards: `history_path`, `render_flow`, `added_rows` and the flow
-> legend (fed by the legacy view of `read`), `team_sync.apply_config_to_board` (its in-memory
+> legend (fed by the legacy view of `read`; `render_flow`'s seat is unchanged, its unnamed
+> helpers are not: `_flow_heatmap` walks only the 8-week window, so an edge day is never a
+> raise, R-E4-B9-16 F2, and `_flow_parse_at` ignores a time with a UTC offset, E5-B9-9),
+> `team_sync.apply_config_to_board` (its in-memory
 > changes reach the log at the owner's next write), `entries.project_entries` and
 > `models.normalise_stages` (the readers the difference reads through), every action handler of
 > `app.py`, `modals.py` and `inbox.py` that ends in a board write.
@@ -79,10 +82,10 @@ module: taskboard/history.py
 examples: (TC-7113) `{"t-api": "En curso"}` after `Doing` → `En curso` → the next write appends `routes.phase_rename.lines` (`[]`), not `nc_without_rule`
 
 append_records
-req: LLR-5910.1, LLR-5910.2, LLR-5910.3, LLR-5916.1, LLR-5916.2, LLR-5917.3, LLR-5917.5, LLR-5918.1, LLR-5918.2, LLR-5918.3, LLR-5918.4, LLR-5918.5, LLR-5918.6, LLR-5919.1, LLR-5919.2, LLR-5924.1
+req: LLR-5910.1, LLR-5910.2, LLR-5910.3, LLR-5911.7, LLR-5911.8, LLR-5916.1, LLR-5916.2, LLR-5917.3, LLR-5917.5, LLR-5918.1, LLR-5918.2, LLR-5918.3, LLR-5918.4, LLR-5918.5, LLR-5918.6, LLR-5919.1, LLR-5919.2, LLR-5924.1
 in: str|Path board_path; list[dict] records; bool undo = False
 out: int written
-func: NEW: nothing to write → returns 0 without touching the file; else each record finished — a `phase` record not from an undo, or a record with no `kind` (a queued birth, `append`'s record), as the legacy line `{task, from, to, at}`; every other record as a kind line with exactly its table keys, `undo: true` before `at` when `undo`, `at` last (a record's own `at` kept, else one read of `now()` to the second); board and stage names cut to 200 characters after `strip_controls`; each line `json.dumps(record, ensure_ascii=True)` plus `\n`, encoded ASCII: every non-ASCII character escaped, so a lone surrogate encodes, U+0085/U+2028/U+2029 need no special case and the bytes are the same on every platform (E3-R1-2); then the folder made and ONE `open(path, "a+b")`: its size from the end, its last byte read when the size is positive (a newline prepended when it is not `\n`); refused when size + bytes > 33,554,432 or the path is a stopped log whose size is at least its size at the refusal → nothing written, `STOPPED[path]` kept at that size, `note_failure(full message)`, returns 0; else ONE `write`, `STOPPED` cleared for the path, `HISTORY_ERROR` None (`LAST_FAILURE` kept), returns the count; any exception → `note_failure("<type>: <message>")`, returns 0
+func: NEW: nothing to write → returns 0 without touching the file; else each record finished (E5-B9-1: a record whose `task` is not a recordable id dropped, LLR-5911.7; a kind line's `project` that is not one written null, LLR-5911.8; every record dropped → returns 0 before the folder is made or the file opened) — a `phase` record not from an undo, or a record with no `kind` (a queued birth, `append`'s record), as the legacy line `{task, from, to, at}`; every other record as a kind line with exactly its table keys, `undo: true` before `at` when `undo`, `at` last (a record's own `at` kept, else one read of `now()` to the second); board and stage names cut to 200 characters after `strip_controls`; each line `json.dumps(record, ensure_ascii=True)` plus `\n`, encoded ASCII: every non-ASCII character escaped, so a lone surrogate encodes, U+0085/U+2028/U+2029 need no special case and the bytes are the same on every platform (E3-R1-2); then the folder made and ONE `open(path, "a+b")`: its size from the end, its last byte read when the size is positive (a newline prepended when it is not `\n`); refused when size + bytes > 33,554,432 or the path is a stopped log whose size is at least its size at the refusal → nothing written, `STOPPED[path]` kept at that size, `note_failure(full message)`, returns 0; else ONE `write`, `STOPPED` cleared for the path, `HISTORY_ERROR` None (`LAST_FAILURE` kept), returns the count; any exception → `note_failure("<type>: <message>")`, returns 0
 module: taskboard/history.py
 examples: (TC-7136) the 4 records of `routes.week_shift` → 1 open, 1 write, 4 lines; two processes × 500 one-record appends → `writer.two_processes` (1,000 records, 0 skipped)
 examples: (TC-7138) after the torn line `writer.newline_guard.before` → `writer.newline_guard.after_lines`
@@ -127,9 +130,9 @@ examples: (TC-7165) the one-year file → within 100 ms with no option, 800 ms w
 
 Board.__init__
 req: LLR-5917.3, LLR-5917.4, LLR-5918.7
-in: list[Project] projects; list[Task] tasks; Path path; dict? settings = None; list[str]? phases = None
+in: list[Project] projects; list[Task] tasks; Path path; dict? settings = None; list[str]? phases = None; bool _baseline = True
 out: Board board
-func: CHANGED: also `self._logged = history.snapshot(self)` (the baseline of this board object; `snapshot` never raises, an empty baseline on a failure) and the empty queue `self._log_queue = []`, `self._log_undo = False`; a deep copy carries both
+func: CHANGED: also the baseline of this board object, `self._logged = self._take_baseline()` (`history.snapshot` guarded: an exception noted as `<type>: <message>` and the empty baseline), or with the keyword-only `_baseline=False` the empty baseline `{"tasks": {}, "projects": {}}` taken by no snapshot (`Board.load` takes it itself, R-E4-B9-2); and the empty queue `self._log_queue = []`, `self._log_undo = False`; a deep copy carries both
 module: taskboard/models.py
 examples: (TC-7142) two board objects loaded from one file → two baselines; `routes.two_writers.process_a` and `process_b` each hold only their own change
 
@@ -137,7 +140,7 @@ Board.load
 req: LLR-5911.1, LLR-5917.3, LLR-5917.4
 in: str|Path path
 out: Board board
-func: CHANGED: after the phase spelling is snapped, the baseline is taken again, so the spelling is never read as a move
+func: CHANGED: builds the board with `_baseline=False`, snaps the phase spelling, then takes the baseline ONCE through `_take_baseline()`, so the spelling is never read as a move and a failing snapshot is noted once per load (R-E4-B9-2, LLR-5917.3)
 module: taskboard/models.py
 examples: (TC-7105) a task stored `doing` → loaded `Doing`, then a write with no change → no line
 

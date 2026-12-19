@@ -186,8 +186,18 @@ def shifted(path: Path | str) -> Board:
         item.start_date, item.due_date = mv(item.start_date), mv(item.due_date)
     for t in b.tasks:
         t.phase_changed = mv(t.phase_changed)
+    b = fresh(b)
     b.save()
     return b
+
+
+def fresh(b: Board) -> Board:
+    """`b` as a board object just built in its present state. The action log's baseline is
+    a board's tracked state when it is built or loaded (batch 2026-12-18-batch-02, R1), so a
+    fixture that edits a built board in memory and then saves it would log its own setup —
+    `shifted`'s every moved date — as changes, a `history.jsonl` beside a board the shipped
+    app left on disk (R-BE-B9-1). The setup is the board's birth, not a change of it."""
+    return Board(b.projects, b.tasks, b.path, b.settings, b.phases)
 
 
 # The legacy shapes the shipped `b` wrote (prototype `deps_logic.legacy_board`,

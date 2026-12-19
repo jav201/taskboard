@@ -28,3 +28,4 @@ E4 mutants R3a+R3b | Claude subagent (Sonnet) | 107/112 killed, 2 survived (1 ki
 E5 R2+R3 | code-reviewer subagent (Opus) | OK to advance: 0 BLOCKER / 0 MAJOR / 6 MINOR; crashes + wrong numbers fixed now (E5 fix pass), B9-9 perf to backlog
 E5 fixes | Claude subagent (Opus) | 7/7 test first; GREEN groups (history 222, engine 107, view 310, report 108, FLOW+R0 297, guards 103)
 batch end: records | Claude subagent (Opus) | 04-validation x6; E2 0 drift (I7/I8 applied); canon +365 / 29 amended; trace --canon 0 gaps
+batch end: corrective | Claude subagent (Opus) | R-BE-B9-1..3 GREEN (fixture fresh(), TC-6214, TC-6601 re-baselines; no product defect); R-BE-B9-4 blocked: one test setup line needs the owner's OK; R-E2X-B9-8 graph fixes; LLR-5921.3 case rows

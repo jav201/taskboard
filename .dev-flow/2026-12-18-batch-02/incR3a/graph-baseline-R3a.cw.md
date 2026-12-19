@@ -150,7 +150,7 @@ TaskboardApp._write_report
 req: LLR-5982.5, LLR-5982.7
 in: (Callable) ->list[Path] write; Path folder; int skipped = 0
 out: Path? first
-func: the `H` and `x` write toast: runs `write`; on `OSError` the notice «Report not (fully) written: <e>» and None; else the toast naming the files, the folder and «o opens it (10 s)», and the first path
+func: the `H` and `x` write toast: runs `write`; on `OSError`, or `UnicodeError` (a lone surrogate in a board string: nothing written, E5-B9-10), the notice «Report not (fully) written: <e>» and None; else the toast naming the files, the folder and «o opens it (10 s)», and the first path
 module: taskboard/app.py
 examples: (TC-7462) `write` raising `PermissionError` → None and the error notice
 

@@ -14,7 +14,7 @@ Removed from the baseline (no node here, no code after): `palette_commands` (rep
 `palette_rows`), `CommandPalette.on_input_changed`, `CommandPalette.action_run` (the whole
 `modals.CommandPalette` and its `#palette-input` rules, R-E1-R0-2, R-OWN-9-1) and
 `TaskboardApp._on_palette_run` (replaced by `TaskboardApp.palette_run`). Unchanged and kept for
-the gate's evidence: `models._fold`, `TaskboardApp.open_on_board`, `CaptureView.on_unmount`,
+the gate's evidence: `models._fold`, `open_on_board`, `CaptureView.on_unmount`,
 `TaskboardApp.action_quit`, `key_bar_plain`.
 
 ## Nodes
