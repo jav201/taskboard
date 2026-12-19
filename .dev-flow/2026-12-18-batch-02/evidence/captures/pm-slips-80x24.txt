@@ -1,0 +1,24 @@
+ Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11      51→68wd +17
+ PLAN VS ACTUAL · plan = the plan as kept              ╌ plan  ━ actual  ┅ past
+      today Fri Dec 18  September    ┃October       ┃Nov    ▽      ┃Dec ▼18
+                        ┆   15 ┆    1 ┆    15    ┆  1   ┆  15  ┆   1  ┆  15
+── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ─
+   Lanzamiento    +15wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆◇╌╌╌╌╌╌╌╌╌╌◆·┆·
+   QA             +14wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌╌╌╌╌╌╌╌◆·┆··┆·
+   Maquetar ho…   +10wd ┆···┆··┆···┆·◇╌╌◆╌╌╌◆┆···┆··┆···┆··┆···┆··┆···┆··┆·
+   Desarrollo      +9wd ┆···┆··┆···┆··┆···┆··┆···┆··┆·◇╌╌╌◆╌╌◆·┆··┆···┆··┆·
+   API de pagos    +9wd ┆···┆··┆···┆··┆···┆··┆···┆··┆·◇╌╌╌╌╌╌◆·┆··┆···┆··┆·
+   Pruebas de …    +9wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌╌╌╌◆◆┆···┆··┆·
+   Portal Acme     +8wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆◇╌╌╌◆╌◆···┆··┆·
+   Diseño          +5wd ┆···┆··┆···┆·◇╌╌◆·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·
+   (deleted ta…    +5wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌◆·┆··┆·
+   Migrar cuen…    +4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌◆·┆··┆···┆··┆·
+   Descubrimie…    +1wd ┆···┆·◇◆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·
+
+── PHASE LEAD TIMES · working days each task sat in a phase (median, and the …
+   Backlog          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸
+   Doing            7wd ━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌┤                     ▅
+   Revisión         4wd ━━━━━━━━━━━━╌╌╌┤
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+                                                                             ▲2
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ?

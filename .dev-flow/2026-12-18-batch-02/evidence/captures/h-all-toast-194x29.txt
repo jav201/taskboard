@@ -1,0 +1,29 @@
+ Desarrollo  KANBAN · grouped                                                                                                                                                            26 tasks
+BACKLOG                                                                 1│DOING                                                 1/3│REVISIÓN                                    0│✓ DONE 24
+─────────────────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼────────────────
+▐ Portal Acme  1 open · project 18d late ────────────────────────────────┼─────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼────────────────
+▊ == Nota sin fecha                                                      │                                                         │                                             │✓ Inventario de…
+▊                                                                        │                                                         │                                             │
+                                                                         │                                                         │                                             │  +10 more
+▐ App móvil  0 open ─────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼────────────────
+                                                                         │                                                         │                                             │✓ Flujo de regi…
+                                                                         │                                                         │                                             │
+                                                                         │                                                         │                                             │  +3 more
+▐ Sitio Initech  1 open · ends Dec 11 · no due ──────────────────────────┼─────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼────────────────
+                                                                         │▊ == Wireframes                                          │                                             │
+                                                                         │▊ -7d                                                    │                                             │
+▐ Migración ERP  0 open · project 140d late ─────────────────────────────┼─────────────────────────────────────────────────────────┼─────────────────────────────────────────────┼────────────────
+                                                                         │                                                         │                                             │✓ Levantamiento…
+                                                                         │                                                         │                                             │
+                                                                         │                                                         │                                             │  +8 more
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05  ▌ • Report: Report written: workspace-2026-12-18.html · /tmp/tb-capture9-wkgy3z79/.taskboard/boards/desarrollo/rep…  · y
+                                                                                                                                                         ▲ 2 without follow-up · 1 new  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del  d  L  O  #  ⇥  H  ↓  ↑

@@ -1,0 +1,62 @@
+ Desarrollo  KANBAN · grouped · focus: Portal Acme                                                                                  4 tasks │ NOTICES                         ↑↓ ↵ go · y esc close
+BACKLOG                                                     1│DOING                                                     3/3│✓ DONE 0        │ ── WITHOUT FOLLOW-UP 1 ──────────────────────────────
+─────────────────────────────────────────────────────────────┼─────────────────────────────────────────────────────────────┼────────────────│ ▲ El proveedor no entrega la API de pagos  2wd silent
+▐ Portal Acme  4 open · ends Jan 8 · no due ─────────────────┼─────────────────────────────────────────────────────────────┼────────────────│   @maria · Integración · Portal Acme · Desarrollo
+▊ == Manual de usuario                                       │▊ == Pruebas de carga                                        │                │   last note Wed Dec 9 · follow-up was due Wed Dec 16
+▊ +21d                                                       │▊ ·0d                                                        │                │ ── FOLLOW-UP DUE TODAY 1 ────────────────────────────
+                                                             │┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                │ ◇ Ambiente de QA caído                follow-up today
+                                                             │▊ == Pasarela de pagos                                       │                │   @luis · Integración · Portal Acme · Desarrollo
+                                                             │▊ +3d                                                        │                │ ── THIS SESSION 2 · newest first ────────────────────
+                                                             │┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                │ 09:09 ! Transition log  history.jsonl is full (32 Mi…
+                                                             │▊ == Login con SSO                                           │                │ 09:05 • Archived old work  2 task(s) finished more t…
+                                                             │▊ +5d                                                        │                │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+                                                                                                                                            │
+  09:09:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:09 · New York 10:09
+                                                                                                                                                                   ▲ 1 without follow-up  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  #  ⇥  H  ↓  ↑

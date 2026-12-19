@@ -1,0 +1,62 @@
+ Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11 · 12 tasks · 5 stages                                                                      plan 51 wd → actual 68 wd · +17 wd (+33%)
+ PLAN VS ACTUAL · plan = the plan as kept                                                                              ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed
+                      today Fri Dec 18  September 2026           ┃October                       ┃November        ▽            ┃December ▼
+                                         7      14     21     28     5      12     19     26     2      9      16     23     30     7      14
+ ▾ Portal Acme                  51→68wd ·●────────────────────────────────────────────────────────────────────────┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┤··┆·  Dec 11 plan end Nov 18 · closed +17 wd
+  Descubrimiento              9→11wd +2 ·┣━━━━━━━━━━━┅┅┅┫·····┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 22 1 slip
+  Diseño                     10→13wd +3 ·┆······┆······╶╌┣━━━━━━━━━━━━━┅┅┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 started 2 wd late · 1 slip
+  Desarrollo                 25→32wd +7 ·┆······┆······┆······┆······╶╌╌╌╌╌╌┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅┅┅┅┅┅┫····┆······┆······┆·  Nov 25 started 5 wd late · ▲ 1 · 2 slips
+  QA                          5→10wd +5 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······╶╌╌╌╴··┆······┣━━━━┅┅┅┅┅┅┫··┆······┆·   Dec 4 started 9 wd late · ▲ 2 · 1 slip
+  Lanzamiento                  2→4wd +2 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······╶╌╴····┆······┆······┣━┅┫···┆·  Dec 10 started 15 wd late · ▲ 1 · 1 slip
+
+── ROADBLOCKS · 4 · 26 wd open · 14 wd without follow-up · 1 still open ────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved
+ ▲ El proveedor no entreg…          9wd ·┆······┆······┆······┆······┆······┆▲──┄┄┄┄•──┄┄┄✓······┆······┆······┆······┆······┆······┆······┆·  Oct 26 @maria · Desarrollo · 5 wd silent
+ ▲ Falta aprobación legal           7wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆▲─•─────┄✓···┆······┆·   Dec 3 @jorge · QA · 2 wd silent
+ ▲ Servidor de pruebas ca…          6wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▲─┄┄┄┄┄┄✓·····┆·   Dec 8 no owner · QA · 5 wd silent
+ ▲ Licencia de fuentes pe…          4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▲──┄▶··┆·    open @maria · Lanzamiento · 2 wd silent
+
+── BY OWNER · who held them, and how long nobody followed up ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   @maria                      2 blocks ━━━━━━━━━━━━┄┄┄┄┄┄┄┄┄┄┄┄┄┄                                                                                    13 wd open · 7 wd without follow-up · 1 open
+   @jorge                       1 block ━━━━━━━━━━┄┄┄┄                                                                                                7 wd open · 2 wd without follow-up
+   no owner                     1 block ━━┄┄┄┄┄┄┄┄┄┄                                                                                                  6 wd open · 5 wd without follow-up
+
+── ENTRIES BY KIND · 15 in 14 weeks · one column per week, height = entries that week (tallest 1) ─────────────────────────────────────────────────────────────────────────────────────────────────
+   roadblocks                         4 ·┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······█████··█████··█████··┆·         4 roadblocks · busiest week Oct 12
+   notes                              4 ·█████··┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······█████··┆······█████··┆·         4 notes · busiest week Sep 7
+   tasks                              2 ·█████··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······█████··┆······┆······┆·         2 tasks · busiest week Sep 7
+   follow-ups                         2 ·┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······█████··┆······┆······┆·         2 follow-ups · busiest week Oct 19
+   resolved                           3 ·┆······┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······█████··█████··┆·         3 resolved · busiest week Oct 26
+
+── ADDED AFTER THE START · 4 of 12 tasks (33%) · after Mon Sep 7 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+   ◌ 1 task has no known added day
+ + Integrar pasarela de p…              ·┆······┆······┆······┆······┆······┆·+····┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 14 — · moved in
+ + Ajustar contraste del …              ·┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆······┆······┆······┆······┆······┆·  Oct 20 —
+ + Migrar cuentas heredad…              ·┆······┆······┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆······┆······┆······┆·   Nov 3 —
+ + Corregir textos legales              ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆·  Nov 24 —
+
+── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ──────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date
+   Lanzamiento                    +15wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆····┆·   Dec 9 stage end · 1× · Nov 18 → Dec 9
+   QA                             +14wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆·   Dec 4 stage end · 1× · Nov 13 → Dec 4
+   Maquetar home                  +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 16 task due · 2× · Oct 2 → Oct 9 → Oct 16
+   Desarrollo                      +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 stage end · 2× · Nov 6 → Nov 13 → Nov 20
+   API de pagos                    +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 6 → Nov 20
+   Pruebas de carga                +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆·◆··┆······┆······┆·  Nov 25 task due · 1× · Nov 13 → Nov 27 → Nov 25
+   Portal Acme                     +8wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌◆╌╌╌╌◆······┆······┆·  Nov 30 project due · 2× · Nov 18 → Nov 25 → Nov 30
+   Diseño                          +5wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 stage end · 1× · Oct 2 → Oct 9
+   (deleted task)                  +5wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆·   Dec 4 task due · 1× · Nov 27 → Dec 4
+   Migrar cuentas heredad…         +4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇◆╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 13 → Nov 14 → Nov 20
+   Descubrimiento                  +1wd ·┆······┆···◇╌╌◆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 21 stage end · 1× · Sep 18 → Sep 21
+
+── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ─────────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90
+   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         10 tasks · p90 54 · max 63 · made by the pla…
+   Doing                            7wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                                 10 tasks · p90 11 · max 22
+   Revisión                         4wd ━━━━━━━━━━━━━━━━╌╌╌╌┤                                                                                         5 tasks · p90 5 · max 5
+   Done                               —                                                                                                               0 tasks · p90 — · max — · 11 still in it
+   lead time  Doing → Done          8wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                 10 tasks · p90 15 · max 27
+
+   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX)
+   ◌ 2 history records out of the calendar's reach
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05  ▌ • Report: Report written: workspace-desarrollo-portal-acme-2026-12-18.html · /tmp/tb-capture9-wkgy3z79/.taskboard/board…
+                                                                                                                                                                      ▲ 2 without follow-up · 1 new
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ? Keys

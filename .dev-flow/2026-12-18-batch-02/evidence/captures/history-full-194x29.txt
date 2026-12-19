@@ -1,0 +1,29 @@
+ Desarrollo  KANBAN · grouped · focus: Portal Acme                                                                                                                                        4 tasks
+BACKLOG                                                                                1│DOING                                                                                3/3│✓ DONE 0
+────────────────────────────────────────────────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────┼────────────────
+▐ Portal Acme  4 open · ends Jan 8 · no due ────────────────────────────────────────────┼────────────────────────────────────────────────────────────────────────────────────────┼────────────────
+▊ == Manual de usuario                                                                  │▊ == Pruebas de carga                                                                   │
+▊ +21d                                                                                  │▊ ·0d                                                                                   │
+                                                                                        │┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│
+                                                                                        │▊ == Pasarela de pagos                                                                  │
+                                                                                        │▊ +3d                                                                                   │
+                                                                                        │┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│
+                                                                                        │▊ == Login con SSO                                                                      │
+                                                                                        │▊ +5d                                                                                   │
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05  ▌ ! Transition log: history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new lo…  · y
+                                                                                                                                                         ▲ 1 without follow-up · 2 new  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del  d  L  O  #  ⇥  H  ↓  ↑

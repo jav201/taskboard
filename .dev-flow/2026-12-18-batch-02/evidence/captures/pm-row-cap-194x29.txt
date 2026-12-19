@@ -1,0 +1,29 @@
+ Desarrollo  ◆ POSTMORTEM · Migración ERP · completed — last activity Thu Aug 20 · 9 tasks · 5 stages                                                 plan 127 wd → actual 141 wd · +14 wd (+11%)
+ PLAN VS ACTUAL · plan = the stages' dates as they are now (no plan was kept)                                 ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ last activity
+                      today Fri Dec 18  February 2026 ┃March          ┃April         ┃May           ┃June          ┃July          ▽┃August  ▼
+                                        1   ┆  15  ┆  1   ┆  15  ┆   1  ┆   15 ┆  ┆ 1 ┆  ┆ 15   ┆   1  ┆   15 ┆    1 ┆    15    ┆ 1    ┆ 15   ┆
+ ▲ Falta acceso al servid…          3wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·▲─•✓·┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆   May 6 @diego · Migración de datos · 2 wd silent
+ ▲ Datos duplicados en el…          4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲•─✓···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 10 @maria · Migración de datos
+ ▲ El proveedor no respon…          5wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆▲─•─✓·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 14 @luis · Migración de datos · 1 wd silent
+ ▲ Error de mapeo de cuen…          6wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··▲─•─✓··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 19 @ana · Migración de datos · 3 wd silent
+ ▲ Usuario clave de vacac…          7wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆▲•─┄┄✓┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 22 @jorge · Migración de datos · 4 wd silent
+ ▲ Ambiente de pruebas ca…          8wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲•─┄┄✓·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 28 @sofia · Migración de datos · 5 wd silent
+ ▲ Falta validación del c…          3wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲─✓┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 23 @diego · Migración de datos · 1 wd silent
+ ▲ Falta acceso al servid…          3wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·▲•✓··┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 27 @maria · Migración de datos
+ ▲ Datos duplicados en el…          4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··▲─•✓┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  May 31 @luis · Migración de datos · 1 wd silent
+ ▲ El proveedor no respon…          5wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·▲┄•✓·┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆   Jun 4 @ana · Migración de datos · 1 wd silent  ▄
+ ▲ Permisos pendientes en…          6wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲•─┄✓··┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆   Jun 9 @jorge · Migración de datos · 2 wd silent
+ ▲ Usuario clave de vacac…          7wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆▲•─┄✓·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  Jun 12 @sofia · Migración de datos · 3 wd silent
+ ▲ Ambiente de pruebas ca…          8wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··▲─•─┄✓·┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  Jun 18 @diego · Migración de datos · 5 wd silent
+ ▲ Falta validación del c…          3wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆▲•✓┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  Jun 13 @maria · Migración de datos
+ ▲ Falta acceso al servid…          3wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·▲─•✓·┆···┆··┆···┆··┆···┆··┆···┆··┆···┆  Jun 17 @luis · Migración de datos · 1 wd silent
+ ▲ Datos duplicados en el…          4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲┄•✓···┆··┆···┆··┆···┆··┆···┆··┆···┆  Jun 21 @ana · Migración de datos · 2 wd silent  ▇
+ ▲ El proveedor no respon…          5wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆▲•─┄✓·┆··┆···┆··┆···┆··┆···┆··┆···┆  Jun 25 @jorge · Migración de datos · 2 wd silent
+ ▲ Permisos pendientes en…          6wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··▲─•─✓··┆···┆··┆···┆··┆···┆··┆···┆  Jun 30 @sofia · Pruebas · 3 wd silent
+ ▲ Error de mapeo de cuen…          7wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆▲─•─┄✓┆···┆··┆···┆··┆···┆··┆···┆   Jul 3 @diego · Pruebas · 2 wd silent
+ ▲ Ambiente de pruebas ca…          8wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲•─┄┄✓·┆··┆···┆··┆···┆··┆···┆   Jul 9 @maria · Pruebas · 4 wd silent
+ ▲ Falta validación del c…          3wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲─✓┆···┆··┆···┆··┆···┆··┆···┆   Jul 4 @luis · Pruebas · 1 wd silent
+   … 14 more roadblocks — H writes them all
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+                                                                                                                                                                            ▲ 2 without follow-up
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ? Keys

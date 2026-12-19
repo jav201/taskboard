@@ -1,0 +1,29 @@
+ Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11 · 12 tasks · 5 stages                                                                    plan 51 wd → actual 68 wd · +17 wd (+33%)
+ PLAN VS ACTUAL · plan = the plan as kept                                                                            ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed
+                      today Fri Dec 18  September 2026           ┃October                       ┃November        ▽            ┃December ▼
+                                         7      14     21     28     5      12     19     26     2      9      16     23     30     7      14
+── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date
+   Lanzamiento                    +15wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆····┆·   Dec 9 stage end · 1× · Nov 18 → Dec 9
+   QA                             +14wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆·   Dec 4 stage end · 1× · Nov 13 → Dec 4
+   Maquetar home                  +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 16 task due · 2× · Oct 2 → Oct 9 → Oct 16
+   Desarrollo                      +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 stage end · 2× · Nov 6 → Nov 13 → Nov 20
+   API de pagos                    +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 6 → Nov 20
+   Pruebas de carga                +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆·◆··┆······┆······┆·  Nov 25 task due · 1× · Nov 13 → Nov 27 → Nov 25
+   Portal Acme                     +8wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌◆╌╌╌╌◆······┆······┆·  Nov 30 project due · 2× · Nov 18 → Nov 25 → Nov 30
+   Diseño                          +5wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 stage end · 1× · Oct 2 → Oct 9
+   (deleted task)                  +5wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆·   Dec 4 task due · 1× · Nov 27 → Dec 4
+   Migrar cuentas heredad…         +4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇◆╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 13 → Nov 14 → Nov 20
+   Descubrimiento                  +1wd ·┆······┆···◇╌╌◆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 21 stage end · 1× · Sep 18 → Sep 21
+
+── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ───────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90
+   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         10 tasks · p90 54 · max 63 · made by the p…
+   Doing                            7wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                                 10 tasks · p90 11 · max 22
+   Revisión                         4wd ━━━━━━━━━━━━━━━━╌╌╌╌┤                                                                                         5 tasks · p90 5 · max 5
+   Done                               —                                                                                                               0 tasks · p90 — · max — · 11 still in it
+   lead time  Doing → Done          8wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                 10 tasks · p90 15 · max 27
+
+   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX)
+   ◌ 2 history records out of the calendar's reach
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+                                                                                                                                                                            ▲ 2 without follow-up
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ? Keys
