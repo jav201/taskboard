@@ -1,0 +1,966 @@
+{
+  "today": "2026-12-18",
+  "today_weekday": "Friday",
+  "now": "2026-12-18T10:30:00",
+  "created": "2026-12-18T10:29:59",
+  "constants": {
+    "id_max": 64,
+    "text_max": 200,
+    "cap_bytes": 33554432,
+    "read_max": 67108864,
+    "line_max": 65536,
+    "breakers": [
+      "U+0085",
+      "U+2028",
+      "U+2029"
+    ],
+    "full_message": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+    "notice_title": "Transition log",
+    "kind_prefix": "{\"kind\":",
+    "kinds": {
+      "phase": [
+        "kind",
+        "task",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
+      "date": [
+        "kind",
+        "task",
+        "project",
+        "field",
+        "from",
+        "to",
+        "at"
+      ],
+      "blocked": [
+        "kind",
+        "task",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
+      "project": [
+        "kind",
+        "task",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
+      "stage": [
+        "kind",
+        "task",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
+      "deleted": [
+        "kind",
+        "task",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
+      "board": [
+        "kind",
+        "task",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
+      "stage_added": [
+        "kind",
+        "project",
+        "stage",
+        "from",
+        "to",
+        "at"
+      ],
+      "stage_removed": [
+        "kind",
+        "project",
+        "stage",
+        "from",
+        "to",
+        "at"
+      ],
+      "stage_changed": [
+        "kind",
+        "project",
+        "stage",
+        "field",
+        "from",
+        "to",
+        "at"
+      ],
+      "entry_added": [
+        "kind",
+        "project",
+        "stage",
+        "entry",
+        "parent",
+        "from",
+        "to",
+        "at"
+      ],
+      "entry_removed": [
+        "kind",
+        "project",
+        "stage",
+        "entry",
+        "parent",
+        "from",
+        "to",
+        "at"
+      ]
+    },
+    "legacy_keys": [
+      "task",
+      "from",
+      "to",
+      "at"
+    ],
+    "task_fields": [
+      "phase",
+      "start",
+      "due",
+      "blocked",
+      "project",
+      "stage"
+    ],
+    "stage_fields": [
+      "name",
+      "start",
+      "end",
+      "state",
+      "solo"
+    ],
+    "stage_states": [
+      "planned",
+      "active",
+      "done"
+    ],
+    "entry_kinds": [
+      "roadblock",
+      "note",
+      "task",
+      "followup",
+      "resolved"
+    ]
+  },
+  "routes": {
+    "phase_move": {
+      "handler": "action_phase_move",
+      "action": "`]` on API pagos (Doing → Done)",
+      "lines": [
+        "{\"task\": \"t-api\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "when_strip": {
+      "handler": "_commit_when",
+      "action": "`d` on API pagos, `dec 25`",
+      "lines": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-25\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "due_bump_cascade": {
+      "handler": "action_due_bump → _apply_cascade",
+      "action": "`+` on API pagos (due Dec 22 → Dec 23); its dependent Checkout pushed one day",
+      "lines": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-23\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-12-23\", \"to\": \"2026-12-24\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-30\", \"to\": \"2026-12-31\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "week_shift": {
+      "handler": "action_week_later → _week_shift → _apply_cascade",
+      "action": "`w` on API pagos with its chain (together)",
+      "lines": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-12-14\", \"to\": \"2026-12-21\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-29\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-12-23\", \"to\": \"2026-12-30\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-30\", \"to\": \"2027-01-06\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "milestone": {
+      "handler": "action_milestone_toggle",
+      "action": "`M` on Pruebas (start → its due)",
+      "lines": [
+        "{\"kind\": \"date\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2027-01-18\", \"to\": \"2027-01-22\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "blocked_on": {
+      "handler": "action_toggle_blocked",
+      "action": "`b` on API pagos",
+      "lines": [
+        "{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "blocked_off": {
+      "handler": "action_toggle_blocked",
+      "action": "`b` again",
+      "lines": [
+        "{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": true, \"to\": false, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "editor_three_fields": {
+      "handler": "_on_task_edited",
+      "action": "`e` on Llamar a Globex: project Sitio Initech, phase Doing, due Jan 8",
+      "lines": [
+        "{\"task\": \"t-inbox\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-inbox\", \"project\": \"p-init\", \"field\": \"due\", \"from\": null, \"to\": \"2027-01-08\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"project\", \"task\": \"t-inbox\", \"project\": \"p-init\", \"from\": null, \"to\": \"p-init\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "stage_move": {
+      "handler": "action_stage_move",
+      "action": "`>` on Checkout (Desarrollo → QA)",
+      "lines": [
+        "{\"kind\": \"stage\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"from\": \"s-dev\", \"to\": \"s-qa\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "capture_waiting_append": {
+      "handler": "CaptureView._append → inbox.append_note",
+      "action": "a waiting note filed into Checkout: notes (not tracked) and blocked on",
+      "lines": [
+        "{\"kind\": \"blocked\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "capture_dump": {
+      "handler": "CaptureView._dump → inbox.dump_note → Board.add_task",
+      "action": "a note dumped into Portal Acme",
+      "lines": [
+        "{\"task\": \"t-new\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "project_deleted": {
+      "handler": "ProjectPicker._on_delete → Board.delete_project",
+      "action": "Sitio Initech deleted while Llamar a Globex was in it",
+      "lines": [
+        "{\"kind\": \"project\", \"task\": \"t-inbox\", \"project\": null, \"from\": \"p-init\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "project_form": {
+      "handler": "ProjectPicker._on_edited → apply_project_stages",
+      "action": "`P` → `e` on Portal Acme: Desarrollo renamed and slipped, QA removed, UAT added",
+      "lines": [
+        "{\"kind\": \"stage\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"s-qa\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"from\": {\"name\": \"QA\", \"start\": \"2027-01-18\", \"end\": \"2027-01-22\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s-uat\", \"from\": null, \"to\": {\"name\": \"UAT\", \"start\": \"2027-01-25\", \"end\": \"2027-01-29\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"name\", \"from\": \"Desarrollo\", \"to\": \"Desarrollo web\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-15\", \"to\": \"2027-01-22\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "stage_done": {
+      "handler": "ProjectPicker._on_edited",
+      "action": "Desarrollo set done",
+      "lines": [
+        "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"state\", \"from\": \"active\", \"to\": \"done\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "plan_keep": {
+      "handler": "TaskboardApp.keep_plan",
+      "action": "`ctrl+s` on Sitio Initech: two stages and one task kept",
+      "lines": [
+        "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"k1\", \"from\": null, \"to\": {\"name\": \"Descubrimiento\", \"start\": \"2026-12-18\", \"end\": \"2026-12-24\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"k2\", \"from\": null, \"to\": {\"name\": \"QA\", \"start\": \"2026-12-28\", \"end\": \"2026-12-30\", \"state\": \"planned\", \"solo\": true}, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "plan_keep_undo": {
+      "handler": "action_undo (plan)",
+      "action": "`u` after the keep",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-k1\", \"project\": \"p-init\", \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-init\", \"stage\": \"k1\", \"from\": {\"name\": \"Descubrimiento\", \"start\": \"2026-12-18\", \"end\": \"2026-12-24\", \"state\": \"planned\", \"solo\": false}, \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-init\", \"stage\": \"k2\", \"from\": {\"name\": \"QA\", \"start\": \"2026-12-28\", \"end\": \"2026-12-30\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "entry_followup": {
+      "handler": "_commit_entry",
+      "action": "`E` on the roadblock: `n: Escribí a soporte next mon`",
+      "lines": [
+        "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-fu1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"followup\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "entry_resolve": {
+      "handler": "_commit_entry",
+      "action": "`E` `r: Llegaron las credenciales`",
+      "lines": [
+        "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rs1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"resolved\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "entry_task": {
+      "handler": "_commit_entry → Board.add_task",
+      "action": "`E` `t: Configurar sandbox` (the task and its entry, one write)",
+      "lines": [
+        "{\"task\": \"t-sbx\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-18T10:29:59\"}",
+        "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-t1\", \"parent\": null, \"from\": null, \"to\": \"task\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "entry_task_undo": {
+      "handler": "action_undo (entry) → Board.delete_task(undo)",
+      "action": "`u` after the `t:` entry",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-sbx\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"entry_removed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-t1\", \"parent\": null, \"from\": \"task\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "entry_roadblock": {
+      "handler": "_commit_entry",
+      "action": "`E` on Contenido: `b: Faltan textos legales @ana +luis next tue`",
+      "lines": [
+        "{\"kind\": \"entry_added\", \"project\": \"p-init\", \"stage\": \"s-i1\", \"entry\": \"e-rb9\", \"parent\": null, \"from\": null, \"to\": \"roadblock\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "delete": {
+      "handler": "_on_delete → Board.delete_task",
+      "action": "`del` on Pruebas",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "delete_undo": {
+      "handler": "action_undo (plain, deleted)",
+      "action": "`u` after the delete",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": null, \"to\": \"Backlog\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "phase_undo": {
+      "handler": "action_undo (plain)",
+      "action": "`u` after `]` on API pagos",
+      "lines": [
+        "{\"kind\": \"phase\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": \"Done\", \"to\": \"Doing\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "due_undo": {
+      "handler": "action_undo (cascade)",
+      "action": "`u` after a due move made through the cascade (`+`, or `d` with a moving date)",
+      "lines": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-25\", \"to\": \"2026-12-22\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "add_strip": {
+      "handler": "_commit_add_strip → Board.add_task",
+      "action": "`a` `Revisar contrato mon`",
+      "lines": [
+        "{\"task\": \"t-add\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-18T10:29:59\"}"
+      ]
+    },
+    "add_strip_undo": {
+      "handler": "action_undo (created) → Board.delete_task(undo)",
+      "action": "`u` after the add",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-add\", \"project\": null, \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "template_insert": {
+      "handler": "_on_template_picked",
+      "action": "`I` Simple chain into Sitio Initech",
+      "lines": []
+    },
+    "template_insert_undo": {
+      "handler": "action_undo (templates)",
+      "action": "`u` after the insert",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-tp0\", \"project\": \"p-init\", \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"deleted\", \"task\": \"t-tp1\", \"project\": \"p-init\", \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"deleted\", \"task\": \"t-tp2\", \"project\": \"p-init\", \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "untracked_fields": {
+      "handler": "action_prio_cycle, _on_task_edited, action_archive, action_pin_toggle",
+      "action": "priority, title, archive and pin changed",
+      "lines": []
+    },
+    "phase_rename": {
+      "handler": "PhaseEditor → Board.rename_phase",
+      "action": "Doing renamed En curso",
+      "lines": [],
+      "nc_without_rule": [
+        "{\"task\": \"t-api\", \"from\": \"Doing\", \"to\": \"En curso\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "phase_delete": {
+      "handler": "PhaseEditor → Board.delete_phase",
+      "action": "En curso deleted (API pagos to Backlog)",
+      "lines": []
+    },
+    "failed_write": {
+      "handler": "any save raising OSError",
+      "action": "`d` on API pagos with the board file read-only",
+      "lines": [],
+      "after_rollback_next_write": [],
+      "no_rollback_next_write": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-29\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "two_writers": {
+      "handler": "two processes, each its own baseline",
+      "action": "process A: `d` on API pagos; process B: `b` on Checkout",
+      "lines": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-29\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"blocked\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "process_a": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-29\", \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "process_b": [
+        "{\"kind\": \"blocked\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    }
+  },
+  "shipped": {
+    "add_task_appends_before_save": true,
+    "set_task_phase_appends_before_caller_save": true
+  },
+  "moves": {
+    "source_history": [
+      "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-14T09:00:00\"}",
+      "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-08\", \"to\": \"2027-01-15\", \"at\": \"2026-12-15T11:00:00\"}",
+      "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rb1\", \"parent\": null, \"from\": null, \"to\": \"roadblock\", \"at\": \"2026-12-15T11:05:00\"}",
+      "{\"kind\": \"date\", \"task\": \"t-inbox\", \"project\": null, \"field\": \"due\", \"from\": null, \"to\": \"2026-12-19\", \"at\": \"2026-12-17T16:10:00\"}",
+      "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"s-i1\", \"from\": null, \"to\": {\"name\": \"Contenido\", \"start\": \"2026-12-14\", \"end\": \"2027-01-08\", \"state\": \"active\", \"solo\": false}, \"at\": \"2026-12-16T10:00:00\"}"
+    ],
+    "project_move": {
+      "project": "p-acme",
+      "names": [
+        "Main",
+        "Client · Retail RAG"
+      ],
+      "source_after": [
+        "{\"kind\": \"date\", \"task\": \"t-inbox\", \"project\": null, \"field\": \"due\", \"from\": null, \"to\": \"2026-12-19\", \"at\": \"2026-12-17T16:10:00\"}",
+        "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"s-i1\", \"from\": null, \"to\": {\"name\": \"Contenido\", \"start\": \"2026-12-14\", \"end\": \"2027-01-08\", \"state\": \"active\", \"solo\": false}, \"at\": \"2026-12-16T10:00:00\"}"
+      ],
+      "target_after": [
+        "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-14T09:00:00\"}",
+        "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-08\", \"to\": \"2027-01-15\", \"at\": \"2026-12-15T11:00:00\"}",
+        "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rb1\", \"parent\": null, \"from\": null, \"to\": \"roadblock\", \"at\": \"2026-12-15T11:05:00\"}",
+        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "nc_task_only_target": [
+        "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-14T09:00:00\"}",
+        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "task_move": {
+      "task": "t-inbox",
+      "target_project": null,
+      "record_line": "{\"kind\": \"board\", \"task\": \"t-inbox\", \"project\": null, \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+    }
+  },
+  "writer": {
+    "stage_name_markup_controls": {
+      "typed": "[bold]QA[/bold]\\x07 final\\u2028v2",
+      "stored_name": "[bold]QA[/bold] final v2",
+      "line": "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"field\": \"name\", \"from\": \"QA\", \"to\": \"[bold]QA[/bold] final v2\", \"at\": \"2026-12-18T10:30:00\"}",
+      "note": "the stage-name rule turns U+2028 into a space and drops BEL before the log sees it"
+    },
+    "phase_breaker": {
+      "line": "{\"task\": \"t-api\", \"from\": \"En\\u2028curso\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}",
+      "splitlines": 1,
+      "loads_from": true,
+      "unescaped_splitlines": 2
+    },
+    "board_name_cut": {
+      "typed_len": 10008,
+      "to_len": 200,
+      "line_bytes": 293
+    },
+    "hostile_ids_dates": {
+      "long_id_task_due_change": "no line (id of 65 characters)",
+      "list_project_and_word_due": [
+        "{\"kind\": \"project\", \"task\": \"t-list\", \"project\": null, \"from\": \"p-acme\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "word_to_word_due": []
+    },
+    "readers_decide": {
+      "stages_not_a_list": [
+        "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-dis\", \"from\": {\"name\": \"Diseño\", \"start\": \"2026-12-01\", \"end\": \"2026-12-11\", \"state\": \"done\", \"solo\": false}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"from\": {\"name\": \"Desarrollo\", \"start\": \"2026-12-14\", \"end\": \"2027-01-15\", \"state\": \"active\", \"solo\": false}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"from\": {\"name\": \"QA\", \"start\": \"2027-01-18\", \"end\": \"2027-01-22\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "stage_without_usable_id": [],
+      "entry_unknown_kind": [],
+      "entries_over_max": {
+        "stored": 1001,
+        "lines": [
+          "{\"kind\": \"entry_removed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rb1\", \"parent\": null, \"from\": \"roadblock\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
+        ]
+      }
+    },
+    "duplicate_id_second_holder": [],
+    "duplicate_id_first_holder": [
+      "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2027-02-02\", \"at\": \"2026-12-18T10:30:00\"}"
+    ],
+    "newline_guard": {
+      "before": "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doi",
+      "after_lines": [
+        "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doi",
+        "{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "nc_without_guard_lines": [
+        "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doi{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "cap": {
+      "one_record_bytes": 142,
+      "fits_at": 33554290,
+      "fits": true,
+      "size_after_fit": 33554432,
+      "one_more": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+      "size_after_refusal": 33554432
+    }
+  },
+  "bound": {
+    "sample_lines": 48,
+    "avg_line_bytes": 140.4,
+    "records_per_working_day": 100,
+    "working_days_per_year": 250,
+    "bytes_per_year": 3508854,
+    "years_to_cap": 9.6
+  },
+  "reader_mixed": {
+    "lines": [
+      "{\"task\": \"t-api\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-01T09:00:00\"}",
+      "{\"task\": \"t-api\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-23\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-12-23\", \"to\": \"2026-12-24\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-30\", \"to\": \"2026-12-31\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"stage\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"s-qa\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"from\": {\"name\": \"QA\", \"start\": \"2027-01-18\", \"end\": \"2027-01-22\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s-uat\", \"from\": null, \"to\": {\"name\": \"UAT\", \"start\": \"2027-01-25\", \"end\": \"2027-01-29\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"name\", \"from\": \"Desarrollo\", \"to\": \"Desarrollo web\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-15\", \"to\": \"2027-01-22\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-fu1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"followup\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"phase\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": \"Done\", \"to\": \"Doing\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"deleted\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+    ],
+    "legacy": {
+      "records": [
+        {
+          "task": "t-api",
+          "from": null,
+          "to": "Backlog",
+          "at": "2026-12-01T09:00:00"
+        },
+        {
+          "task": "t-api",
+          "from": "Doing",
+          "to": "Done",
+          "at": "2026-12-18T10:30:00"
+        }
+      ],
+      "skipped": 0
+    },
+    "every_kind": {
+      "kinds": [
+        "phase",
+        "phase",
+        "date",
+        "date",
+        "date",
+        "blocked",
+        "stage",
+        "stage_removed",
+        "stage_added",
+        "stage_changed",
+        "stage_changed",
+        "entry_added",
+        "phase",
+        "deleted",
+        "board"
+      ],
+      "skipped": 0,
+      "first": {
+        "kind": "phase",
+        "task": "t-api",
+        "project": null,
+        "from": null,
+        "to": "Backlog",
+        "at": "2026-12-01T09:00:00"
+      },
+      "undo_phase": {
+        "kind": "phase",
+        "task": "t-api",
+        "project": "p-acme",
+        "from": "Done",
+        "to": "Doing",
+        "undo": true,
+        "at": "2026-12-18T10:30:00"
+      }
+    },
+    "shipped": {
+      "records": 6,
+      "skipped": 9,
+      "non_phase_returned": [
+        "date",
+        "date",
+        "date",
+        "phase"
+      ]
+    }
+  },
+  "reader_hostile": {
+    "order": [
+      "valid_legacy",
+      "blank",
+      "not_json",
+      "not_object",
+      "wrong_shape_legacy",
+      "non_utf8",
+      "deep",
+      "long_line",
+      "unknown_kind",
+      "kind_bad_type",
+      "kind_aware_at",
+      "kind_long_id",
+      "kind_markup_stage",
+      "kind_undo_false",
+      "kind_torn",
+      "crlf_legacy"
+    ],
+    "per_line": {
+      "valid_legacy": {
+        "legacy": [
+          1,
+          0
+        ],
+        "every_kind": [
+          1,
+          0
+        ],
+        "shipped": {
+          "records": 1,
+          "skipped": 0,
+          "raises": null
+        }
+      },
+      "blank": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          0
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 0,
+          "raises": null
+        }
+      },
+      "not_json": {
+        "legacy": [
+          0,
+          1
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "not_object": {
+        "legacy": [
+          0,
+          1
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "wrong_shape_legacy": {
+        "legacy": [
+          0,
+          1
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "non_utf8": {
+        "legacy": [
+          0,
+          1
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": null,
+          "skipped": null,
+          "raises": "UnicodeDecodeError"
+        }
+      },
+      "deep": {
+        "legacy": [
+          0,
+          1
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": null,
+          "skipped": null,
+          "raises": "RecursionError"
+        }
+      },
+      "long_line": {
+        "legacy": [
+          0,
+          1
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 1,
+          "skipped": 0,
+          "raises": null
+        }
+      },
+      "unknown_kind": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_bad_type": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_aware_at": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_long_id": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_markup_stage": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          1,
+          0
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_undo_false": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_torn": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "crlf_legacy": {
+        "legacy": [
+          1,
+          0
+        ],
+        "every_kind": [
+          1,
+          0
+        ],
+        "shipped": {
+          "records": 1,
+          "skipped": 0,
+          "raises": null
+        }
+      }
+    },
+    "all": {
+      "legacy": [
+        2,
+        6
+      ],
+      "every_kind": [
+        3,
+        12
+      ],
+      "shipped": {
+        "records": null,
+        "skipped": null,
+        "raises": "UnicodeDecodeError"
+      }
+    },
+    "markup_kept": "[red]QA[/red]",
+    "directory_at_path": {
+      "proposed": [
+        [],
+        1
+      ],
+      "shipped": {
+        "records": null,
+        "skipped": null,
+        "raises": "IsADirectoryError"
+      }
+    },
+    "missing": {
+      "proposed": [
+        [],
+        0
+      ]
+    },
+    "over_read_max": {
+      "file_bytes": 67109634,
+      "line_bytes": 81,
+      "lines_in_file": 828514,
+      "records": 828504,
+      "skipped": 1,
+      "whole_lines_in_read_max": 828504
+    }
+  },
+  "existing_readers": {
+    "legacy_only_lines": 2,
+    "flow_identical": true,
+    "flow_shipped_reader_on_mixed_differs": true,
+    "flow_legacy_text": [
+      "FLOW                                                                ",
+      "────────────────────────────────────────────────────────────────────",
+      "CYCLE                                                               ",
+      "  Backlog                                                        17d",
+      "  Done                                                      open n=1",
+      "HEATMAP                                                             "
+    ]
+  },
+  "privacy": {
+    "planted": [
+      "Maquetas",
+      "API pagos",
+      "Checkout",
+      "Pruebas",
+      "Llamar a Globex",
+      "API de pagos sin credenciales",
+      "maria",
+      "Escribí a soporte",
+      "Llegaron las credenciales",
+      "Faltan textos legales",
+      "ana",
+      "luis",
+      "Configurar sandbox",
+      "wait for Globex",
+      "Revisar contrato"
+    ],
+    "found": []
+  },
+  "performance": {
+    "board": {
+      "tasks": 2000,
+      "projects": 50,
+      "stages_per_project": 32,
+      "entries_per_project": 200
+    },
+    "threshold_record_ms": 25,
+    "threshold_baseline_ms": 25,
+    "year_file": {
+      "records": 25000,
+      "phase_share": 0.1,
+      "bytes": 3377500
+    },
+    "threshold_legacy_read_ms": 100,
+    "threshold_every_kind_read_ms": 800
+  }
+}

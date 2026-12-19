@@ -1,1 +1,6 @@
 E0 open | conductor (Opus) | commission + interfaces; increments R0 → R1 → R2 → R3 approved by the owner; postmortem in the app + H report; base main 6c7221d
+E1+E2 R0 | Claude subagent (Opus) | audit of 14 contexts / 647 palette picks: ctrl+p shows only system commands; 52 requirements; graphs not read=0
+E1+E2 R1 | Claude subagent (Opus) | 82 requirements; 12 record kinds, recorded at the board write; graphs not read=0
+E1+E2 R2 | Claude subagent (Opus) | 72 requirements; postmortem.py pure; 2,000 tasks / 50,000 records in 0.12 s; graphs not read=0
+R3 round | Claude subagent (Opus) | prototypes/postmortem/round.html, 25 captures + HTML mock; recommends A
+E1 rulings | conductor + owner | R-OWN-9-1 (one palette on ctrl+p), R-OWN-9-2 (working days everywhere); R-E1-B9-1..6 (R0 split into R0a/R0b)

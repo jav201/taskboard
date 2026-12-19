@@ -1,0 +1,4 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python probe_keys_panel.py
+4 kanban     HelpPanel shown: True  rows: 88  listed: {'p': True, 'Q': True, 'y': True, 's': True, '<': True, 'd': True}
+3 gantt      HelpPanel shown: True  rows: 88  listed: {'p': True, 'Q': True, 'y': True, 's': True, '<': True, 'd': True}
+7 flow       HelpPanel shown: True  rows: 87  listed: {'p': True, 'Q': True, 'y': True, 's': True, '<': True, 'd': True}

@@ -1,0 +1,10 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I probe_ctrl_p.py
+textual 8.2.8
+linux kitty flags asked: 25
+ctrl+p byte 0x10 (win32 uChar / xterm)        -> [('ctrl+p', '\x10')]
+kitty CSI 112;5 u                             -> [('ctrl+p', None)]
+kitty CSI 112;5;16 u (report all + text)      -> [('ctrl+\x10', '\x10')]
+plain p                                       -> [('p', 'p')]
+ctrl+shift+p kitty CSI 112;6 u                -> [('ctrl+shift+p', None)]
+App.ENABLE_COMMAND_PALETTE: True
+App.COMMAND_PALETTE_BINDING: ctrl+p

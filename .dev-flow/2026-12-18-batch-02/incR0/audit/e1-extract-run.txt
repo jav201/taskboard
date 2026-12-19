@@ -1,0 +1,8 @@
+489c32c dev-flow(batch-09 E0): commission and interfaces — palette/legends + 80x24 (R0), action log (R1), metrics engine (R2), postmortem view + H section (R3)
+$ codewire_marks.py --repo <clone> --layered --graph /home/javierg/github/taskboard-wt/b9/.dev-flow/2026-12-18-batch-01/incP2/graph-baseline-P2.cw.md --graph /home/javierg/github/taskboard-wt/b9/.dev-flow/2026-12-18-batch-01/incP2/graph-P2.cw.md --graph /home/javierg/github/taskboard-wt/b9/.dev-flow/2026-12-18-batch-01/incP0/graph-baseline-P0.cw.md --graph /home/javierg/github/taskboard-wt/b9/.dev-flow/2026-12-18-batch-01/incP0/graph-P0.cw.md
+100 marks written, 3 nodes without code, 11 nodes replaced by a later graph: TaskboardApp._tick, read_board_quiet, render_swimlanes, _stage_cells, TaskboardApp.check_action, TaskboardApp.__init__, TaskboardApp.say_outcome, TaskboardApp._notify_followups, TaskboardApp.action_cursor, TaskboardApp.action_details, TaskboardApp.switch_board
+  missing: KEYMAP (taskboard/keymap.py): no def
+  missing: toast_content_width (taskboard/app.py): no def
+  missing: followup_notice_lines (taskboard/app.py): no def
+$ codewire_extract.py --repo <clone> --layered <same graphs> --path taskboard/{plan_view,keymap,views,modals,app}.py --out <dir>
+marks=77 graph_nodes=103 calls=152 findings=113 parse_failures=0
