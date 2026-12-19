@@ -66,6 +66,13 @@ def _snap(*folders) -> dict:
     return out
 
 
+def _board_line(project: str, names: tuple[str, str]) -> str:
+    """The `board` record R1's writer appends to the target after a project move, stamped by
+    the log's clock frozen at NOW (incR1 F-3 / LLR-5915.1, ruling R-E1-B9-2 accepting I-R1-1)."""
+    return json.dumps({"kind": "board", "project": project, "from": names[0], "to": names[1],
+                       "at": NOW.isoformat(timespec="seconds")}, ensure_ascii=True)
+
+
 def _deps(path) -> dict:
     return {t["id"]: t["depends_on"] for t in json.loads(Path(path).read_text(
         encoding="utf-8"))["tasks"]}
@@ -173,7 +180,9 @@ def test_TC_2206_a_target_changed_after_the_plan(home):
 # --------------------------------------------------------------------------- #
 # TC-2206 — the move (LLR-2206.1)
 # --------------------------------------------------------------------------- #
-def test_TC_2206_the_move(home):
+def test_TC_2206_the_move(home, monkeypatch):
+    from taskboard import history
+    monkeypatch.setattr(history, "now", lambda: NOW, raising=False)   # incR1: the log's clock
     src_p, dst_p = _pair(home)
     img = _image(home, src_p)
     (src_p.parent / "history.jsonl").write_text(
@@ -208,8 +217,12 @@ def test_TC_2206_the_move(home):
     assert (src_p.parent / "history.jsonl").read_text(encoding="utf-8").splitlines() == [
         json.dumps({"task": "tw1", "to": "Doing"}), "not json",
         json.dumps({"task": "tw2", "to": "Next"})]
+    # Re-baselined by incR1 (batch 2026-12-18-batch-02) F-3 / LLR-5915.1, ruling R-E1-B9-2
+    # (I-R1-1 accepted; E3-R1-7): the target's lines end with one `board` record (no kind line
+    # of pmr is in this fixture, so no other line moves). Was: the tr3 line only.
     assert (dst_p.parent / "history.jsonl").read_text(encoding="utf-8").splitlines() == [
-        json.dumps({"task": "tr3", "to": "Doing"})]
+        json.dumps({"task": "tr3", "to": "Doing"}),
+        _board_line("pmr", ("Main", "Client · Retail RAG"))]
     for folder in (src_p.parent, dst_p.parent):
         log = json.loads((folder / f"move-{DAY}.json").read_text(encoding="utf-8"))
         assert len(log) == 1 and log[0]["links_kept"] == 3 and log[0]["tasks"] == 7
@@ -511,9 +524,12 @@ def test_TC_2206_a_hard_linked_target_is_this_board(home):
     assert plan.refusal == "the target is this board"
 
 
-def test_TC_2206_a_bad_history_line_never_stops_the_handover(home):
+def test_TC_2206_a_bad_history_line_never_stops_the_handover(home, monkeypatch):
     """TC-2206 (code review F2, security F2): undecodable bytes and odd records in
-    the history are kept as they are; the moved lines move; nothing raises."""
+    the history are kept as they are; the moved lines move; nothing raises; the target's
+    lines end with the `board` record (incR1 F-3 / LLR-5915.1)."""
+    from taskboard import history
+    monkeypatch.setattr(history, "now", lambda: NOW, raising=False)   # incR1: the log's clock
     src_p, dst_p = _pair(home)
     hist = src_p.parent / "history.jsonl"
     hist.write_bytes(b'{"task": "tr3", "to": "Doing"}\n\xff\xfe junk\n{"task": ["tr3"]}\n'
@@ -524,7 +540,10 @@ def test_TC_2206_a_bad_history_line_never_stops_the_handover(home):
     new_src, steps = move_project(src, dst, "pmr", plan, DAY, ("Main", "Client"))
     assert "moved the history lines" in steps
     lines = (dst_p.parent / "history.jsonl").read_text(encoding="utf-8").splitlines()
-    assert lines == ['{"task": "tc1", "to": "Done"}', '{"task": "tr3", "to": "Doing"}']  # F6
+    # Re-baselined by incR1 (batch 2026-12-18-batch-02) F-3 / LLR-5915.1, ruling R-E1-B9-2
+    # (I-R1-1 accepted): one `board` record closes the target's lines (was: the two lines only).
+    assert lines == ['{"task": "tc1", "to": "Done"}', '{"task": "tr3", "to": "Doing"}',  # F6
+                     _board_line("pmr", ("Main", "Client"))]
     kept = hist.read_text(encoding="utf-8", errors="replace").splitlines()
     assert len(kept) == 3 and '{"task": ["tr3"]}' in kept
 
