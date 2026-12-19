@@ -121,3 +121,13 @@ to E4 as addenda.
   - README `## Keys` gains the `ctrl+p` row (LLR-5905.5).
 - **A-R0a-4,** whether a Spanish word not listed should still find a command, goes to the owner at
   the batch end. Until then, only the listed words find commands.
+- **R-E4-B9-8, `palette_commands` callers and unlisted re-baselines (R0a tester's
+  `e4-tester-unlisted.txt`).** The integrator moves the 11 callers of the removed
+  `palette_commands` to `palette_rows`, with their assertions unchanged in meaning. It re-baselines
+  the following, each with a comment naming this ruling:
+  - `test_added_list` TC-4321;
+  - `test_tray_keys:303`;
+  - `test_plan_keep_app` TC-6861 ×3 and AT-5851, where the label is `New project`.
+- **R-E4-B9-9, the E1 audit's off-by-one.** The audit (`probe_r0.invoke`) recorded the row above
+  for 38 choices. The tests compare against each key's own press, never against the audit's
+  outcome column. The audit table in `incR0/e1-notes.md` gets a note.
