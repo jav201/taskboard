@@ -28,6 +28,16 @@ from followup_present_fixture import (APP, CURSOR, EX, FRAME_H, FX, LOG_HEAD, PO
 
 __all__ = ["frozen", "no_clipboard"]
 
+# re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3; LLR-5735.3 amended): a silent roadblock's
+# LOG block and `x` deck token reads `NO FOLLOW-UP · <W>wd`, `<W>` its days without
+# follow-up in working days on the fixture boards' own calendar
+# (`r0b_fixture.rebase_tokens`); every other committed value as it is
+from followup_present_fixture import settings as _fp_settings  # noqa: E402
+from r0b_fixture import rebase_tokens, settings_calendar, wd_of  # noqa: E402,F401
+
+_CAL = settings_calendar(_fp_settings())
+EX = rebase_tokens(EX, TODAY, _CAL)
+
 ENT = EX["entries"]
 
 
@@ -122,8 +132,9 @@ def test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline(tmp_path, w
 def test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails(tmp_path):
     """TC-6439 / TC-6463 (LLR-5735.3): every Portal Acme row drawn at 196 is one of
     `entries.portal_rows` (`●` note, `✓` resolved roadblock with `@ana`, `•` follow-up,
-    `✓` resolved, `▲ … @maria · NO FOLLOW-UP · 2d`, `▲ … @luis · next Dec 18`, `+` task);
-    Soporte's owner-less roadblock ends `no owner · NO FOLLOW-UP · 3d`; the open
+    `✓` resolved, `▲ … @maria · NO FOLLOW-UP · 2wd`, `▲ … @luis · next Dec 18`, `+` task);
+    Soporte's owner-less roadblock ends `no owner · NO FOLLOW-UP · 3wd` (both re-baselined
+    for incR0b, R-OWN-9-2 / R-E3-B9-3: working days); the open
     roadblock with no `next` and the one with an unparsable `next` end ` · @luis`, nothing
     raised (`entries.tails`) (10/10)."""
     from taskboard import entries as ent_mod
@@ -145,7 +156,9 @@ def test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails(tmp_path):
     src = EX["notice"]["sources"]["silent"][1]
     sup = one_project_board(tmp_path, FX["SUPPORT"], "s.json").projects[0]
     o_e2 = next(e for e in ent_mod.project_entries(sup) if e.id == src["id"])
-    want_tail = f" · {ENT['owner_none']} · {ENT['no_follow_up']} · {src['days']}d"
+    # re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3): `<W>wd`, working days
+    want_tail = (f" · {ENT['owner_none']} · {ENT['no_follow_up']} · "
+                 f"{wd_of(src['days'], TODAY, _CAL)}wd")
     assert paint([row(sup, o_e2, TODAY, 196)], 196)[0].rstrip().endswith(want_tail)
     for key, fx in (("next_none", FX["NEXTLESS"]), ("next_bad", FX["NEXTBAD"])):
         t = ENT["tails"][key]
@@ -171,13 +184,15 @@ def _token_spans(text, line_no: int, token: str):
 
 
 def test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole(tmp_path):
-    """TC-6439 (LLR-5735.3): at 118 the uncut `NO FOLLOW-UP · 2d` lies in one span styled
+    """TC-6439 (LLR-5735.3): at 118 the uncut `NO FOLLOW-UP · 2wd` (re-baselined, R-OWN-9-2)
+    lies in one span styled
     reverse `over`; at 80 the row cut inside the token (`entries.views.80.block[5]`) holds
     no reverse span."""
     v = views_mod()
     g = g_board(tmp_path)
     days = EX["notice"]["sources"]["silent"][0]["days"]
-    token = f"{ENT['no_follow_up']} · {days}d"
+    # re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3): the token in working days, `<W>wd`
+    token = f"{ENT['no_follow_up']} · {wd_of(days, TODAY, _CAL)}wd"
     text = present(g, "gantt", 118)
     lines = text.plain.split("\n")
     k = lines.index(ENT["views"]["118"]["block"][5])

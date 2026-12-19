@@ -18,9 +18,21 @@ from pathlib import Path
 
 import pytest
 
-from tray_fixture import (EX, LAYOUT, PROJECTS, ex, fixture_app, frozen, no_clipboard,
+from tray_fixture import (EX, LAYOUT, PROJECTS, fixture_app, frozen, no_clipboard,
                           panel_open, panel_rows, press, replay_session, rows, screen_name,
                           settle, single_app, start, write_board, write_registry)
+from tray_fixture import ex as _p0_ex
+
+
+def ex(*path):
+    """One committed incP0 expected value (`tray_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5810.3/.7 amended): a G1 roadblock row ends `<W>wd silent`,
+    its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_tray`); every other value as committed."""
+    import tray_fixture
+    from r0b_fixture import rebase_tray, settings_calendar
+    return rebase_tray(_p0_ex(*path), tray_fixture.TODAY,
+                       settings_calendar(tray_fixture.settings()))
 
 __all__ = ["frozen", "no_clipboard"]          # the fixtures this module uses
 

@@ -1,0 +1,185 @@
+"""Validation only (never committed): a fuller mirror of R0b (the E3 examples' mirror plus the
+working-day count with each board's calendar, LiveRow.silent_wd and the help's stacking), so
+the new tests can be shown GREEN before the implementer's code lands."""
+import dataclasses
+import inspect
+import textwrap
+from datetime import date
+
+import r0b_mirror_plugin as base_mirror
+
+CTX = {}
+
+
+def _patched(module, name, reps, extra_globals=None):
+    src = textwrap.dedent(inspect.getsource(getattr(module, name)))
+    for old, new in reps:
+        assert src.count(old) == 1, (module.__name__, name, old, src.count(old))
+        src = src.replace(old, new)
+    ns = {}
+    g = module.__dict__
+    exec(compile(src, f"<r0b full mirror {name}>", "exec"), g, ns)
+    return ns[name]
+
+
+def pytest_configure(config):
+    base_mirror.pytest_configure(config)
+    from taskboard import models, tray, views, modals
+
+    def silent_wd(next_iso, today, cal):
+        return models._workdays_between(models.parse_iso(next_iso), today, cal)
+    views.silent_wd = silent_wd
+
+    def _r0b_wd(rb):
+        cal = CTX.get("cal") or models.board_calendar(models.Board([], [], None, None))
+        return silent_wd(rb.next, CTX.get("today") or date.today(), cal)
+    views._r0b_wd = _r0b_wd
+
+    # stage gantt / LOG blocks: the count in working days on the drawn board's calendar
+    reps = {
+        "_log_rows": [('chip = c(fit(f"{rb.silent_days}d", chip_w, "right"), "over", bold=True)',
+                       'chip = c(fit(f"{_r0b_wd(rb)}wd", chip_w, "right"), "over", bold=True)')],
+        "_roadblock_row": [('word = f" NO FOLLOW-UP · {rb.silent_days}d "',
+                            'word = f" NO FOLLOW-UP · {_r0b_wd(rb)}wd "'),
+                           ("fol_w = 19 if narrow else 31", "fol_w = 21 if narrow else 31")],
+        "_thread_lines": [('f"{rb.silent_days} days", "over"))', 'f"{_r0b_wd(rb)}wd", "over"))')],
+        "present_entry_tail": [('tail += f" · {PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"',
+                                'tail += f" · {PRESENT_NO_FOLLOW_UP} · {_r0b_wd(rb)}wd"')],
+        "present_entry_row": [('token = f"{PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"',
+                               'token = f"{PRESENT_NO_FOLLOW_UP} · {_r0b_wd(rb)}wd"')],
+    }
+    for name, r in reps.items():
+        setattr(views, name, _from_file(views, name, r))
+
+    def with_board(fn, board_arg=0):
+        def wrapped(*a, **k):
+            board = a[board_arg]
+            old = dict(CTX)
+            try:
+                CTX["cal"] = models.board_calendar(board)
+                today = a[3] if fn.__name__ == "stage_gantt" else a[2]
+                CTX["today"] = today or date.today()
+                return fn(*a, **k)
+            finally:
+                CTX.clear(); CTX.update(old)
+        return wrapped
+    views.stage_gantt = with_board(views.stage_gantt)
+    views.present_entries_data = with_board(views.present_entries_data)
+
+    orig_row = views.present_entry_row
+
+    def present_entry_row(project, entry, today, width, **k):
+        old = dict(CTX)
+        CTX.setdefault("today", today)
+        try:
+            return orig_row(project, entry, today, width, **k)
+        finally:
+            CTX.clear(); CTX.update(old)
+    views.present_entry_row = present_entry_row
+
+    # the tray: LiveRow.silent_wd on each lane's own board calendar
+    Old = tray.LiveRow
+
+    @dataclasses.dataclass(frozen=True)
+    class LiveRow(Old):
+        silent_wd: int | None = None
+    tray.LiveRow = LiveRow
+    orig_live = tray.live_groups
+
+    def live_groups(lanes, today):
+        live = orig_live(lanes, today)
+        cals = {}
+        for _n, _c, board, state in lanes:
+            if board is not None and not state:
+                cals[str(board.path)] = models.board_calendar(board)
+        silent = tuple(LiveRow(**{**{f.name: getattr(r, f.name) for f in dataclasses.fields(Old)},
+                                  "silent_wd": silent_wd(r.next, today, cals[r.path])})
+                       for r in live.silent)
+        return tray.LiveGroups(silent, live.due_today, live.bad)
+    tray.live_groups = live_groups
+    import taskboard.app as app_mod
+    if getattr(app_mod, "live_groups", None) is orig_live:
+        app_mod.live_groups = live_groups
+    tray._roadblock_lines = _from_file(tray, "_roadblock_lines", [
+        ('f"{x.silent_days}d silent"', 'f"{x.silent_wd}wd silent"')])
+
+    # the help: stacked when the right column cannot hold the widest fixed legend / example
+    from rich.cells import cell_len
+    from rich.text import Text
+    from textual.containers import Horizontal, Vertical, VerticalScroll
+    from textual.widgets import Label
+
+    def compose(self):
+        from taskboard.views import help_example, help_usage, legend_entries
+        entries = legend_entries(self._mode, self._board, self._today,
+                                 *self._dims, show_archived=self._show_archived,
+                                 team_state=self._team_state, team_filter=self._team_filter,
+                                 selected_id=self._selected_id, gantt_focus=self._gantt_focus,
+                                 gantt_previous=self._gantt_previous, **self._kanban)
+        example, example_meaning = help_example(self._mode)
+        W = min(110, self.app.size.width * 95 // 100) - 7
+        fixed = [cell_len(Text.from_markup(sw).plain + "  " + m) for sw, m in entries
+                 if not m.endswith(" · a milestone class")]
+        exc = cell_len(Text.from_markup(example).plain) if example else 0
+        stacked = (W - 48) < max(fixed + [exc])
+
+        def right():
+            if entries:
+                yield Label("[b]Legend[/b]", classes="modal-title")
+                for swatch, meaning in entries:
+                    yield modals._HelpLine(Text.assemble(Text.from_markup(swatch), "  "), meaning)
+            if example:
+                yield Label("[b]Example[/b]", classes="modal-title")
+                yield Label(Text.from_markup(example))
+                m = Label(Text(example_meaning, style="dim"))
+                m.styles.width = "1fr"
+                yield m
+
+        def left():
+            yield Label("[b]Usage[/b]", classes="modal-title")
+            for heading, bullets in help_usage(self._mode):
+                yield Label(Text(heading, style="underline"))
+                for bullet in bullets:
+                    yield modals._HelpLine(Text("  • "), bullet)
+        with VerticalScroll(id="help-modal-box"):
+            yield Label(Text(f"Help · {self._mode}", style="bold"), classes="modal-title")
+            if stacked:
+                r = Vertical(id="help-right")
+                r.styles.width = "100%"
+                with r:
+                    yield from right()
+                l_ = Vertical(id="help-left")
+                l_.styles.width = "100%"
+                l_.styles.margin = (1, 0, 0, 0)
+                with l_:
+                    yield from left()
+            else:
+                with Horizontal(id="help-cols"):
+                    with VerticalScroll(id="help-left"):
+                        yield from left()
+                    with VerticalScroll(id="help-right"):
+                        yield from right()
+            yield Label("[b]Keys[/b] [dim]· this view[/dim]", classes="modal-title",
+                        id="help-keys-title")
+            band, glob = self._key_texts(min(110, self.app.size.width * 95 // 100) - 8)
+            yield Label(Text(band), id="help-keys")
+            with Vertical(id="help-foot"):
+                yield Label(Text.assemble((glob[:len(modals.GLOBAL_LEAD)], "bold"),
+                                          glob[len(modals.GLOBAL_LEAD):]), id="help-global")
+                yield Label("[dim]m full map · ? palette · esc/q closes[/dim]", id="help-hint")
+    modals.HelpModal.compose = compose
+
+
+def _from_file(module, name, reps):
+    """`module.name` rebuilt from the module FILE's source (the attribute may be patched)."""
+    import sys
+    src = inspect.getsource(sys.modules[module.__name__])
+    start = src.index(f"def {name}(")
+    end = src.index("\ndef ", start + 10)
+    body = src[start:end]
+    for old, new in reps:
+        assert body.count(old) == 1, (name, old)
+        body = body.replace(old, new)
+    ns = {}
+    exec(compile(body, f"<r0b full mirror {name}>", "exec"), module.__dict__, ns)
+    return ns[name]

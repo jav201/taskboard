@@ -1,0 +1,98 @@
+"""Discovery only (never committed): patch the E3 mirror of R0b's rules into the product at
+session start, so the existing suites that pin the shipped drawing show up as failures."""
+import inspect
+import textwrap
+
+
+def _patched(module, name, reps):
+    src = textwrap.dedent(inspect.getsource(getattr(module, name)))
+    for old, new in reps:
+        assert src.count(old) == 1, (module.__name__, name, old, src.count(old))
+        src = src.replace(old, new)
+    ns = {}
+    exec(compile(src, f"<r0b mirror {name}>", "exec"), module.__dict__, ns)
+    return ns[name]
+
+
+def pytest_configure(config):
+    from taskboard import views, plan_view, tray
+
+    def r0b_stage_cells(ax, stage, tone, today=None, state=None, fill="━", form=True):
+        from taskboard.models import parse_iso
+        cells = [(" ", "dim")] * ax.w
+        s, e = parse_iso(stage.start), parse_iso(stage.end)
+        if s is None or e is None:
+            return cells
+        a0 = a = ax.cell(s)
+        b0 = b = ax.end_cell(e)
+        one = form and a == b and 0 <= a < ax.w and ax.w >= 2
+        if one:
+            a, b = (a, a + 1) if a + 1 < ax.w else (a - 1, a)
+        for x in range(max(0, a), min(ax.w, b + 1)):
+            cells[x] = (fill, tone)
+        if 0 <= a < ax.w:
+            cells[a] = ("┣", tone)
+        if 0 <= b < ax.w:
+            cells[b] = ("┫", tone)
+        reach = b0
+        closed = parse_iso(stage.closed)
+        if closed is not None and closed > e:
+            z = ax.end_cell(closed)
+            reach = z
+            if one and z <= b:
+                cells[b] = ("┫", "soon")
+            else:
+                for x in range(max(0, b + 1), min(ax.w, z + 1)):
+                    cells[x] = ("┅", "soon")
+                if 0 <= z < ax.w:
+                    cells[z] = ("┫", "soon")
+                b = z
+        if a < 0:
+            cells[0] = (views.OFF_LEFT, "mut")
+        if b >= ax.w:
+            cells[-1] = (views.OFF_RIGHT, "mut")
+        if a0 < ax.tc <= reach and 0 <= ax.tc < ax.w:
+            cells[ax.tc] = (" ", "dim")
+        return cells
+
+    shipped_widths = plan_view.plan_widths
+
+    def r0b_plan_widths(width):
+        w = shipped_widths(width)
+        if width >= 100:
+            return w
+        return plan_view.PlanWidths(w.field, 8, w.end, max(plan_view.GANTT_MIN, w.gantt - 1))
+
+    views._stage_cells = r0b_stage_cells
+    views.stage_cells = _patched(views, "stage_cells", [
+        ('fill: str = "━", closed: date | None = None)',
+         'fill: str = "━", closed: date | None = None, form: bool = True)'),
+        ("return _stage_cells(ax, stub, tone, today, None, fill)",
+         "return _stage_cells(ax, stub, tone, today, None, fill, form)")])
+    plan_view.board_rows = _patched(plan_view, "board_rows", [
+        ('today, "━", closed)', 'today, "━", closed, form=False)')])
+    plan_view.line_row = _patched(plan_view, "line_row", [
+        ("""        a, b = ax.cell(row.start), ax.end_cell(row.end)
+        for x in range(max(0, a), min(ax.w, b + 1)):
+            cells[x] = ("─", "dim")""",
+         """        a, b = ax.cell(row.start), ax.end_cell(row.end)
+        if a == b and 0 <= a < ax.w and ax.w >= 2:
+            a, b = (a, a + 1) if a + 1 < ax.w else (a - 1, a)
+        for x in range(max(0, a), min(ax.w, b + 1)):
+            cells[x] = ("─", "dim")""")])
+    plan_view.plan_widths = r0b_plan_widths
+    tray._roadblock_lines = _patched(tray, "_roadblock_lines", [
+        ('f"{x.silent_days}d silent"', 'f"{x.silent_days}wd silent"')])
+    for name, reps in {
+        "_log_rows": [('chip = c(fit(f"{rb.silent_days}d", chip_w, "right"), "over", bold=True)',
+                       'chip = c(fit(f"{rb.silent_days}wd", chip_w, "right"), "over", bold=True)')],
+        "_roadblock_row": [('word = f" NO FOLLOW-UP · {rb.silent_days}d "',
+                            'word = f" NO FOLLOW-UP · {rb.silent_days}wd "'),
+                           ("fol_w = 19 if narrow else 31", "fol_w = 21 if narrow else 31")],
+        "_thread_lines": [('f"{rb.silent_days} days", "over"))', 'f"{rb.silent_days}wd", "over"))')],
+        "present_entry_tail": [('tail += f" · {PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"',
+                                'tail += f" · {PRESENT_NO_FOLLOW_UP} · {rb.silent_days}wd"')],
+        "present_entry_row": [('token = f"{PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"',
+                               'token = f"{PRESENT_NO_FOLLOW_UP} · {rb.silent_days}wd"')],
+    }.items():
+        setattr(views, name, _patched(views, name, reps))
