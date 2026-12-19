@@ -61,3 +61,38 @@ The authors' proposed rulings are accepted as written unless a ruling below chan
   - I-R0-3: R0a owns its rows in `app.py` and in the README.
   - I-R1-1..5.
   - I-R2-1..5.
+
+## R3 (`incR3/`, written after the owner's postmortem verdict)
+
+- **R-E1-B9-7, R3 is split** (109 requirements, 6 files). This follows the author's R-E1-R3-1.
+  - **R3a, the view** (HLR-5970..5983, 83 requirements, accepted at 3 over the bound):
+    `postmortem_view.py` (new), `app.py`, `keymap.py`, `modals.py` (the `r` on the `P` list),
+    plus the README row.
+  - **R3b, the H section and the «Closed projects» table** (HLR-5984..5988, 26 requirements):
+    `report_html.py`, `report_workspace.py`. The page law (LLR-3102.1) keeps board text out of the
+    shell.
+  - The corrector creates `incR3a/` and `incR3b/` with the ids kept.
+- **R-E1-B9-8, the author's deviations from the round are accepted.** The review page lists each
+  one.
+  - `r` acts in the kanban and the gantt, plus the `P` list (R-E1-R3-2).
+  - `H` on the postmortem writes the project's workspace report, and the key line gains `o Open it`
+    (R-E1-R3-3).
+  - There are seven tab stops, because BY OWNER is its own stop (R-E1-R3-4).
+  - The accent colour stays reserved for today's marks, so the `+` marks, the lead-time row and
+    `✓ r` are not teal (R-E1-R3-5).
+  - Long lists in the view stop at 50 rows with «… n more — H writes them all» (R-E1-R3-8).
+  - The re-baselines are named exactly (R-E1-R3-6):
+    - the seat-length count goes from 76 to 77 in TC-6646, `test_quick_add.py:1620` and
+      `test_stage_gantt_keys.py:485`;
+    - `TOP_KEYS` in TC-3101 gains `postmortem`.
+  - The author's own R-E1-R3-9..15 are accepted.
+- **R-E1-B9-9, the unforeseen tasks (Q-R3-1).** R2 counts tasks added after the project's start, the
+  rule its E4 is building now. The section is titled «ADDED AFTER THE START» (R-E1-R3-7), so the
+  title states what the number counts.
+  - At the batch end the owner is asked whether the count should start when the plan was kept
+    instead, as the round's title said. That would be a small R2 change, made only if he wants it.
+- **Interfaces:**
+  - I-R3-1 (the field list R3 reads), I-R3-2 (the shared-file rows) and I-R3-3 (`extract` gets a
+    `postmortem` top key) are accepted.
+  - I-R3-4 (a shared pass for many closed projects) is declined, with a bound of 0.25 s per closed
+    project.

@@ -17,3 +17,5 @@ E5 R0a+R0b+R1 | code-reviewer subagent (Opus) | OK to advance: 0 BLOCKER / 0 MAJ
 R3 round verdict | (owner) | A; key r; H section as shown; open projects too; Closed projects table; all 8 metrics; build R3
 E3 rulings R2 | conductor (Opus) | R-E3-B9-11..15 with the verdict
 E3 corr R2 | Claude subagent (Opus) | 16/16 applied; 79 requirements; examples through R1's real reader; lint not read=0
+E1+E2 R3 | Claude subagent (Opus) | 109 requirements → split R3a (view, 83) / R3b (H section, 26); graphs not read=0
+E1 rulings R3 | conductor (Opus) | R-E1-B9-7..9
