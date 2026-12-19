@@ -147,3 +147,18 @@ to E4 as addenda.
 - **For the canon fold:**
   - LLR-5911.2's `when_strip` writes 3 lines.
   - LLR-5851.3's README row reads `New project / Projects`.
+
+## Mutant battery R0a+R0b+R1 (first pass, `evidence/e4-mutants-b9.md`)
+
+- **Result:** 138 mutants, 124 killed, 8 survived, 1 n/a; every anchor matched exactly once.
+  - The n/a is 5903.8: Textual's own `CommandPalette` closes the palette.
+- **R-E4-B9-11, the survivors go to the mutfix pass.** Each gets a test that is RED with its mutant
+  and GREEN without:
+  - **5902.6:** call `search('   ')` directly, because Textual strips the input first.
+  - **5960.8:** a recount that must come from the write stamp, not from reopening with `y`.
+  - **5914.2:** one entry leaves and another arrives in the same write.
+  - **5915.2:** a task moves between two real projects.
+  - **5920.5:** a deep-nesting line under `LINE_MAX` reaches `json.loads`.
+  - **5922.2:** an unknown kind whose fields pass the checks.
+  - **5909.5 is equivalent on today's data:** the widest Legend line already forces the stack.
+    TC-7042's data guard stays, and the mutant is recorded as equivalent.
