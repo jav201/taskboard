@@ -99,3 +99,25 @@ to E4 as addenda.
   implementer's deviations.
 - **R-E4-B9-3, `types` is allowed.** `history.py` may import `types`. LLR-5924.1's allowed set
   gains it, or the code avoids it; the integrator picks one and records it.
+
+## E4 findings of R0a: law-guard changes named exactly (R-OWN-9-1 requires them)
+
+- **R-E4-B9-4, `test_english` TC-206.** `Key.words` values are search words, which are data and not
+  copy, like the existing `KIND_WORDS` exemption. The guard exempts the `words=` field of `Key`
+  rows in `keymap.py`, and nothing else.
+- **R-E4-B9-5, `test_keymap`.** `^p` is universal but not on the bar (LLR-5905.1).
+  - `test_the_universal_keys_are_first_and_last_to_go` and
+    `test_at_a_normal_width_nothing_is_dropped_at_all` read a `RAW_UNIVERSAL` that excludes
+    `bar=False` rows.
+  - `test_the_palette_includes_palette_only_globals` reads `palette_rows`.
+  - No other assertion in these tests changes.
+- **R-E4-B9-6, `test_markup_census` TC-404.** `OptionList` leaves the required sink list, because
+  the retired `CommandPalette` was its last user. If an `OptionList` comes back, the sink returns
+  with it.
+- **R-E4-B9-7, the integrator's re-baselines with a comment naming this ruling.**
+  - `test_tray_keys.py:303` changes to 76.
+  - `test_added_list.py` TC-4321's Global line starts with `^p`.
+  - The integrator reads `test_colour_budget_app.py` TC-204's reason and rules it.
+  - README `## Keys` gains the `ctrl+p` row (LLR-5905.5).
+- **A-R0a-4,** whether a Spanish word not listed should still find a command, goes to the owner at
+  the batch end. Until then, only the listed words find commands.
