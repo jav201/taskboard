@@ -311,3 +311,7 @@ to E4 as addenda.
     rows, not their order.
   - **The six extra call-site tests** under LLR-5984.7 get case rows at the canon fold.
   - **The 21 browser nodes** run on the CI (`TASKBOARD_REQUIRE_BROWSER=1`).
+- **R-E4-B9-15, the R3b implementer's finding.** The hostile stage name is stored by R2 at 80
+  characters, so the test compares the section against the engine's stored, escaped name and not
+  the 112-character input. LLR-5987.3 is followed as written: the closed part's download ignores
+  the postmortem and notes chips.
