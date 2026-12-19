@@ -1,0 +1,2177 @@
+[
+ {
+  "req": "HLR-5971",
+  "nc": "no `r` binding on the list",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:HLR-5971",
+  "tcs": [
+   7408
+  ],
+  "anchor": "modals.py:1999",
+  "tests": "test_postmortem_view_app.py -k 'tc_7408 or tc-7408'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7408_r_on_the_list_pushes_over_it",
+  "seconds": 2.7
+ },
+ {
+  "req": "LLR-5970.4",
+  "nc": "open it with empty sections",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5970.4",
+  "tcs": [
+   7403
+  ],
+  "anchor": "app.py:7702",
+  "tests": "test_postmortem_view_app.py -k 'tc_7403 or tc-7403'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7403_no_stages_refusal",
+  "seconds": 2.7
+ },
+ {
+  "req": "LLR-5970.3",
+  "nc": "fall back to the first visible project",
+  "group": "R3a",
+  "note": "the NC names `present_project_id`; approximated by the first project of the board",
+  "key": "R3a:LLR-5970.3",
+  "tcs": [
+   7402
+  ],
+  "anchor": "app.py:7688",
+  "tests": "test_postmortem_view_app.py -k 'tc_7402 or tc-7402'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7402_no_project_nothing_selected",
+  "seconds": 2.9
+ },
+ {
+  "req": "LLR-5970.5",
+  "nc": "skip the lens check",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5970.5",
+  "tcs": [
+   7404
+  ],
+  "anchor": "app.py:7676",
+  "tests": "test_postmortem_view_app.py -k 'tc_7404 or tc-7404'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7404_lens_refusal_open_board_row",
+  "seconds": 3.2
+ },
+ {
+  "req": "LLR-5971.2",
+  "nc": "close the list with the refusal",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5971.2",
+  "tcs": [
+   7409
+  ],
+  "anchor": "app.py:7703",
+  "tests": "test_postmortem_view_app.py -k 'tc_7409 or tc-7409'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7409_stageless_row_refuses_and_keeps_the_list",
+  "seconds": 3.2
+ },
+ {
+  "req": "LLR-5971.3",
+  "nc": "read the disabled row's id",
+  "group": "R3a",
+  "note": "the empty list's `_current()` is None: `.id` of it raises AttributeError",
+  "key": "R3a:LLR-5971.3",
+  "tcs": [
+   7410
+  ],
+  "anchor": "modals.py:2073",
+  "tests": "test_postmortem_view_app.py -k 'tc_7410 or tc-7410'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7410_empty_list_r_does_nothing",
+  "seconds": 3.3
+ },
+ {
+  "req": "LLR-5971.1",
+  "nc": "dismiss the list before pushing",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5971.1",
+  "tcs": [
+   7408
+  ],
+  "anchor": "modals.py:2076",
+  "tests": "test_postmortem_view_app.py -k 'tc_7408 or tc-7408'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7408_r_on_the_list_pushes_over_it",
+  "seconds": 3.4
+ },
+ {
+  "req": "LLR-5970.2",
+  "nc": "open from the agenda too",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5970.2",
+  "tcs": [
+   7401
+  ],
+  "anchor": "app.py:7682",
+  "tests": "test_postmortem_view_app.py -k 'tc_7401 or tc-7401'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 299
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7401_r_refuses_in_view_2",
+  "seconds": 4.2
+ },
+ {
+  "req": "LLR-5970.6",
+  "nc": "pass None when the reader returns no record",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5970.6",
+  "tcs": [
+   7405
+  ],
+  "anchor": "postmortem_view.py:1009",
+  "tests": "test_postmortem_view_app.py -k 'tc_7405 or tc-7405'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 304
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7405_unreadable_history_passes_an_empty_list",
+  "seconds": 4.2
+ },
+ {
+  "req": "LLR-5970.7",
+  "nc": "let the exception escape",
+  "group": "R3a",
+  "note": "`compile_postmortem` is patched to raise ValueError: the narrowed except lets it out",
+  "key": "R3a:LLR-5970.7",
+  "tcs": [
+   7406
+  ],
+  "anchor": "app.py:7707",
+  "tests": "test_postmortem_view_app.py -k 'tc_7406 or tc-7406'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7406_a_raising_compilation_opens_nothing",
+  "seconds": 4.4
+ },
+ {
+  "req": "LLR-5972.1",
+  "nc": "priority=True on the row",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5972.1",
+  "tcs": [
+   7413
+  ],
+  "anchor": "keymap.py:192",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7413 or tc-7413'",
+  "counts": {
+   "failed": 1,
+   "deselected": 343
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7413_one_seat_row_after_p",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5971.4",
+  "nc": "keep the shipped one-row title with `r postmortem` added",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5971.4",
+  "tcs": [
+   7411
+  ],
+  "anchor": "modals.py:2012",
+  "tests": "test_postmortem_view_app.py -k 'tc_7411 or tc-7411'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7411_two_title_rows_196x62",
+  "seconds": 2.6
+ },
+ {
+  "req": "LLR-5972.6",
+  "nc": "no README row",
+  "group": "R3a",
+  "note": "README edit: the law guard reads the Keys table",
+  "key": "R3a:LLR-5972.6",
+  "tcs": [
+   7418
+  ],
+  "anchor": "README.md:314",
+  "tests": "test_postmortem_view_units.py -k 'tc_7418 or tc-7418'",
+  "counts": {
+   "failed": 1,
+   "deselected": 40
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7418_readme_row",
+  "seconds": 1.2
+ },
+ {
+  "req": "LLR-5970.8",
+  "nc": "refuse an open project",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5970.8",
+  "tcs": [
+   7407
+  ],
+  "anchor": "app.py:7701",
+  "tests": "test_postmortem_view_app.py -k 'tc_7407 or tc-7407'",
+  "counts": {
+   "passed": 1,
+   "deselected": 306
+  },
+  "result": "SURVIVED",
+  "detail": "1 passed, 306 deselected in 4.67s",
+  "seconds": 5.7
+ },
+ {
+  "req": "LLR-5972.5",
+  "nc": "`views=None`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5972.5",
+  "tcs": [
+   7417
+  ],
+  "anchor": "keymap.py:193",
+  "tests": "test_postmortem_view_app.py -k 'tc_7417 or tc-7417'",
+  "counts": {
+   "failed": 1,
+   "deselected": 300
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7417_help_global_kanban_196x62",
+  "seconds": 2.6
+ },
+ {
+  "req": "LLR-5972.4",
+  "nc": "run it everywhere",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5972.4",
+  "tcs": [
+   7416
+  ],
+  "anchor": "app.py:4447",
+  "tests": "test_postmortem_view_app.py -k 'tc_7416 or tc-7416'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7416_palette_refuses_in_the_agenda",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5973.1",
+  "nc": "drop the day row",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.1",
+  "tcs": [
+   7419
+  ],
+  "anchor": "postmortem_view.py:1155",
+  "tests": "test_postmortem_view_app.py -k 'tc_7419 or tc-7419'",
+  "counts": {
+   "failed": 1,
+   "deselected": 304
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7419_frame_rows_196x62",
+  "seconds": 2.7
+ },
+ {
+  "req": "LLR-5970.1",
+  "nc": "resolve by the selected card only",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5970.1",
+  "tcs": [
+   7400
+  ],
+  "anchor": "app.py:7684",
+  "tests": "test_postmortem_view_app.py -k 'tc_7400 or tc-7400'",
+  "counts": {
+   "failed": 1,
+   "passed": 3,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7400_r_opens_a_cancelled_project",
+  "seconds": 7.0
+ },
+ {
+  "req": "LLR-5973.5",
+  "nc": "the E1 words of the key line",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.5",
+  "tcs": [
+   7423
+  ],
+  "anchor": "postmortem_view.py:65, postmortem_view.py:70, postmortem_view.py:71",
+  "tests": "test_postmortem_view_app.py -k 'tc_7423 or tc-7423'",
+  "counts": {
+   "failed": 1,
+   "deselected": 302
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7423_key_line_196x62",
+  "seconds": 2.4
+ },
+ {
+  "req": "HLR-5973",
+  "nc": "one tier for every width",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:HLR-5973",
+  "tcs": [
+   7420
+  ],
+  "anchor": "postmortem_view.py:304",
+  "tests": "test_postmortem_view_app.py -k 'tc_7420 or tc-7420'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 300
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7420_columns_p_acme_80x24",
+  "seconds": 4.1
+ },
+ {
+  "req": "LLR-5973.3",
+  "nc": "take every slip value",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.3",
+  "tcs": [
+   7421
+  ],
+  "anchor": "postmortem_view.py:294",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7421 or tc-7421'",
+  "counts": {
+   "failed": 1,
+   "passed": 10,
+   "deselected": 337
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7421_a_far_slip_value_leaves_the_span",
+  "seconds": 4.0
+ },
+ {
+  "req": "LLR-5973.6",
+  "nc": "the field as the width less the columns, unclamped",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.6",
+  "tcs": [
+   7424
+  ],
+  "anchor": "postmortem_view.py:312",
+  "tests": "test_postmortem_view_app.py -k 'tc_7424 or tc-7424'",
+  "counts": {
+   "passed": 2,
+   "deselected": 305
+  },
+  "result": "SURVIVED",
+  "detail": "2 passed, 305 deselected in 2.66s",
+  "seconds": 3.4
+ },
+ {
+  "req": "LLR-5972.3",
+  "nc": "refuse it over the list with `refuse_screen`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5972.3",
+  "tcs": [
+   7415
+  ],
+  "anchor": "app.py:4458",
+  "tests": "test_postmortem_view_app.py -k 'tc_7415 or tc-7415'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 304
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7415_palette_row_runs_the_lists_r",
+  "seconds": 6.2
+ },
+ {
+  "req": "LLR-5974.1",
+  "nc": "percent against the actual days",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.1",
+  "tcs": [
+   7426
+  ],
+  "anchor": "postmortem_view.py:901",
+  "tests": "test_postmortem_view_app.py -k 'tc_7426 or tc-7426'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7426_head_closed_acme",
+  "seconds": 2.6
+ },
+ {
+  "req": "LLR-5971.5",
+  "nc": "mark every completed project",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5971.5",
+  "tcs": [
+   7412
+  ],
+  "anchor": "modals.py:2029",
+  "tests": "test_postmortem_view_app.py -k 'tc_7412 or tc-7412'",
+  "counts": {
+   "failed": 1,
+   "passed": 5,
+   "deselected": 301
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7412_stageless_completed_has_no_chip",
+  "seconds": 6.8
+ },
+ {
+  "req": "LLR-5973.7",
+  "nc": "the opened mark as `🚧` (2 cells)",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.7",
+  "tcs": [
+   7425
+  ],
+  "anchor": "postmortem_view.py:608",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7425 or tc-7425'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 346
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7425_painted_glyphs_are_in_the_table",
+  "seconds": 3.1
+ },
+ {
+  "req": "HLR-5974",
+  "nc": "write «completed» for every project",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:HLR-5974",
+  "tcs": [
+   7427
+  ],
+  "anchor": "postmortem_view.py:925, postmortem_view.py:928",
+  "tests": "test_postmortem_view_app.py -k 'tc_7427 or tc-7427'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7427_head_open_initech",
+  "seconds": 2.9
+ },
+ {
+  "req": "LLR-5973.4",
+  "nc": "mark `▼` on an open project",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.4",
+  "tcs": [
+   7422
+  ],
+  "anchor": "postmortem_view.py:983",
+  "tests": "test_postmortem_view_app.py -k 'tc_7422 or tc-7422'",
+  "counts": {
+   "failed": 1,
+   "passed": 3,
+   "deselected": 299
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7422_ruler_p_initech_196x62",
+  "seconds": 5.7
+ },
+ {
+  "req": "LLR-5974.3",
+  "nc": "drop the right part first",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.3",
+  "tcs": [
+   7428
+  ],
+  "anchor": "postmortem_view.py:939",
+  "tests": "test_postmortem_view_app.py -k 'tc_7428 or tc-7428'",
+  "counts": {
+   "failed": 1,
+   "deselected": 304
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7428_head_80x24",
+  "seconds": 2.6
+ },
+ {
+  "req": "LLR-5974.5",
+  "nc": "read the first stage only",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.5",
+  "tcs": [
+   7430
+  ],
+  "anchor": "postmortem_view.py:243",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7430 or tc-7430'",
+  "counts": {
+   "failed": 1,
+   "deselected": 345
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7430_legend_mixed",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5974.2",
+  "nc": "the end day instead of TODAY",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.2",
+  "tcs": [
+   7427
+  ],
+  "anchor": "postmortem_view.py:930",
+  "tests": "test_postmortem_view_app.py -k 'tc_7427 or tc-7427'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7427_head_open_initech",
+  "seconds": 4.2
+ },
+ {
+  "req": "LLR-5974.6",
+  "nc": "always the full key with `▼ closed`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.6",
+  "tcs": [
+   7431
+  ],
+  "anchor": "postmortem_view.py:961",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7431 or tc-7431'",
+  "counts": {
+   "failed": 1,
+   "deselected": 342
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7431_legend_key_basis_today",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5974.7",
+  "nc": "ignore `end_basis`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.7",
+  "tcs": [
+   7491
+  ],
+  "anchor": "postmortem_view.py:926",
+  "tests": "test_postmortem_view_app.py -k 'tc_7491 or tc-7491'",
+  "counts": {
+   "failed": 1,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7491_head_last_activity",
+  "seconds": 2.7
+ },
+ {
+  "req": "LLR-5974.4",
+  "nc": "the E1 painter (no not-started rule)",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5974.4",
+  "tcs": [
+   7429
+  ],
+  "anchor": "postmortem_view.py:232",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7429 or tc-7429'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 341
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7429_not_started_start_kept_196x62",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5975.3",
+  "nc": "paint the whole actual in the hue (ignore `size_end`)",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5975.3",
+  "tcs": [
+   7434
+  ],
+  "anchor": "postmortem_view.py:473",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7434 or tc-7434'",
+  "counts": {
+   "failed": 1,
+   "deselected": 339
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7434_stage_cells_past_size",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5975.2",
+  "nc": "ignore `so_far`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5975.2",
+  "tcs": [
+   7433
+  ],
+  "anchor": "postmortem_view.py:432",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7433 or tc-7433'",
+  "counts": {
+   "failed": 1,
+   "passed": 6,
+   "deselected": 341
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7433_active_stage_chip",
+  "seconds": 3.3
+ },
+ {
+  "req": "HLR-5976",
+  "nc": "draw no silent span",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:HLR-5976",
+  "tcs": [
+   7438
+  ],
+  "anchor": "postmortem_view.py:605",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7438 or tc-7438'",
+  "counts": {
+   "failed": 1,
+   "deselected": 343
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7438_roadblock_cells",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5976.3",
+  "nc": "paint the follow-ups before the spans",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5976.3",
+  "tcs": [
+   7438
+  ],
+  "anchor": "postmortem_view.py:603",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7438 or tc-7438'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 343
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7438_followup_drawn_over_a_span",
+  "seconds": 1.9
+ },
+ {
+  "req": "LLR-5973.2",
+  "nc": "start a span that does not fit at `lo`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5973.2",
+  "tcs": [
+   7420
+  ],
+  "anchor": "postmortem_view.py:322",
+  "tests": "test_postmortem_view_app.py -k 'tc_7420 or tc-7420'",
+  "counts": {
+   "failed": 1,
+   "passed": 6,
+   "deselected": 300
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7420_a_two_year_span_ends_on_its_last_day",
+  "seconds": 9.1
+ },
+ {
+  "req": "LLR-5975.4",
+  "nc": "count every slip on its first stage",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5975.4",
+  "tcs": [
+   7435
+  ],
+  "anchor": "postmortem_view.py:541",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7435 or tc-7435'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 340
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7435_stage_right_1",
+  "seconds": 3.0
+ },
+ {
+  "req": "LLR-5976.1",
+  "nc": "omit the still-open piece",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5976.1",
+  "tcs": [
+   7436
+  ],
+  "anchor": "postmortem_view.py:623",
+  "tests": "test_postmortem_view_app.py -k 'tc_7436 or tc-7436'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7436_roadblocks_rule_196x62",
+  "seconds": 2.9
+ },
+ {
+  "req": "LLR-5976.2",
+  "nc": "print the owner's handle bare",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5976.2",
+  "tcs": [
+   7437
+  ],
+  "anchor": "postmortem_view.py:266",
+  "tests": "test_postmortem_view_app.py -k 'tc_7437 or tc-7437'",
+  "counts": {
+   "failed": 1,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7437_roadblock_row_8",
+  "seconds": 2.9
+ },
+ {
+  "req": "LLR-5972.2",
+  "nc": "drop `also` from the join",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5972.2",
+  "tcs": [
+   7414
+  ],
+  "anchor": "keymap.py:434",
+  "tests": "test_postmortem_view_app.py -k 'tc_7414 or tc-7414'",
+  "counts": {
+   "failed": 1,
+   "passed": 10,
+   "deselected": 296
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7414_help_names_the_p_list",
+  "seconds": 11.5
+ },
+ {
+  "req": "LLR-5977.2",
+  "nc": "scale each kind on its own tallest week",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5977.2",
+  "tcs": [
+   7442
+  ],
+  "anchor": "postmortem_view.py:702",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7442 or tc-7442'",
+  "counts": {
+   "failed": 1,
+   "deselected": 345
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7442_one_scale_for_every_kind",
+  "seconds": 1.9
+ },
+ {
+  "req": "LLR-5976.4",
+  "nc": "draw the owner bar on the day lattice",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5976.4",
+  "tcs": [
+   7439
+  ],
+  "anchor": "postmortem_view.py:669",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7439 or tc-7439'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 344
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7439_owner_rows_196x62",
+  "seconds": 3.3
+ },
+ {
+  "req": "LLR-5975.1",
+  "nc": "draw the open project's end as `┤`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5975.1",
+  "tcs": [
+   7432
+  ],
+  "anchor": "postmortem_view.py:501",
+  "tests": "test_postmortem_view_app.py -k 'tc_7432 or tc-7432'",
+  "counts": {
+   "failed": 1,
+   "passed": 3,
+   "deselected": 301
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7432_project_row_p_initech_196x62",
+  "seconds": 6.1
+ },
+ {
+  "req": "LLR-5979.2",
+  "nc": "draw only the first and last values",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5979.2",
+  "tcs": [
+   7447
+  ],
+  "anchor": "postmortem_view.py:754",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7447 or tc-7447'",
+  "counts": {
+   "failed": 1,
+   "deselected": 343
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7447_slip_cells_and_right",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5978.2",
+  "nc": "paint `+` in the accent",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5978.2",
+  "tcs": [
+   7444
+  ],
+  "anchor": "postmortem_view.py:724",
+  "tests": "test_postmortem_view_app.py -k 'tc_7444 or tc-7444'",
+  "counts": {
+   "failed": 1,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7444_added_row_1",
+  "seconds": 2.8
+ },
+ {
+  "req": "LLR-5978.1",
+  "nc": "omit the cut day",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5978.1",
+  "tcs": [
+   7443
+  ],
+  "anchor": "postmortem_view.py:714",
+  "tests": "test_postmortem_view_app.py -k 'tc_7443 or tc-7443'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7443_added_rule_acme",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5976.5",
+  "nc": "draw nothing under BY OWNER",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5976.5",
+  "tcs": [
+   7440
+  ],
+  "anchor": "postmortem_view.py:656",
+  "tests": "test_postmortem_view_app.py -k 'tc_7440 or tc-7440'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7440_no_owner_line",
+  "seconds": 4.6
+ },
+ {
+  "req": "LLR-5979.1",
+  "nc": "count the rows as the dates",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5979.1",
+  "tcs": [
+   7446
+  ],
+  "anchor": "postmortem_view.py:772",
+  "tests": "test_postmortem_view_app.py -k 'tc_7446 or tc-7446'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7446_slips_rule_acme",
+  "seconds": 3.0
+ },
+ {
+  "req": "LLR-5980.1",
+  "nc": "no key",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5980.1",
+  "tcs": [
+   7448
+  ],
+  "anchor": "postmortem_view.py:810",
+  "tests": "test_postmortem_view_app.py -k 'tc_7448 or tc-7448'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7448_phases_rule",
+  "seconds": 2.9
+ },
+ {
+  "req": "LLR-5978.3",
+  "nc": "draw nothing when no task was added",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5978.3",
+  "tcs": [
+   7445
+  ],
+  "anchor": "postmortem_view.py:717",
+  "tests": "test_postmortem_view_app.py -k 'tc_7445 or tc-7445'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7445_no_task_added_after_the_start",
+  "seconds": 3.3
+ },
+ {
+  "req": "LLR-5977.1",
+  "nc": "always `weeks`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5977.1",
+  "tcs": [
+   7441
+  ],
+  "anchor": "postmortem_view.py:693",
+  "tests": "test_postmortem_view_app.py -k 'tc_7441 or tc-7441'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7441_entries_rule_one_week",
+  "seconds": 4.5
+ },
+ {
+  "req": "LLR-5981.1",
+  "nc": "drop the notes",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5981.1",
+  "tcs": [
+   7451
+  ],
+  "anchor": "postmortem_view.py:419",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7451 or tc-7451'",
+  "counts": {
+   "failed": 1,
+   "deselected": 345
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7451_stages_note_first",
+  "seconds": 1.9
+ },
+ {
+  "req": "LLR-5980.3",
+  "nc": "label the lead row `Next → Done`",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5980.3",
+  "tcs": [
+   7450
+  ],
+  "anchor": "postmortem_view.py:834",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7450 or tc-7450'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 346
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7450_lead_row_names_the_boards_phases",
+  "seconds": 2.9
+ },
+ {
+  "req": "LLR-5980.2",
+  "nc": "scale on the first phase's p90",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5980.2",
+  "tcs": [
+   7449
+  ],
+  "anchor": "postmortem_view.py:815",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7449 or tc-7449'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 345
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7449_phase_rows_acme",
+  "seconds": 3.0
+ },
+ {
+  "req": "LLR-5981.5",
+  "nc": "no cut",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5981.5",
+  "tcs": [
+   7455
+  ],
+  "anchor": "postmortem_view.py:189",
+  "tests": "test_postmortem_view_app.py -k 'tc_7455 or tc-7455'",
+  "counts": {
+   "failed": 1,
+   "deselected": 304
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7455_head_name_cut",
+  "seconds": 3.2
+ },
+ {
+  "req": "LLR-5981.4",
+  "nc": "feed the name to Static.update as markup",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5981.4",
+  "tcs": [
+   7454
+  ],
+  "anchor": "postmortem_view.py:206",
+  "tests": "test_postmortem_view_app.py -k 'tc_7454 or tc-7454'",
+  "counts": {
+   "failed": 1,
+   "deselected": 302
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7454_hostile_literal_markup",
+  "seconds": 3.6
+ },
+ {
+  "req": "LLR-5981.3",
+  "nc": "sum the reader's and R2's counts into one",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5981.3",
+  "tcs": [
+   7453
+  ],
+  "anchor": "postmortem_view.py:852",
+  "tests": "test_postmortem_view_app.py -k 'tc_7453 or tc-7453'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7453_foot_names_each_count",
+  "seconds": 4.2
+ },
+ {
+  "req": "LLR-5982.1",
+  "nc": "`esc` also leaves the focus",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.1",
+  "tcs": [
+   7456
+  ],
+  "anchor": "postmortem_view.py:1162",
+  "tests": "test_postmortem_view_app.py -k 'tc_7456 or tc-7456'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7456_esc_back_to_the_kanban",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5982.2",
+  "nc": "six stops with BY OWNER skipped",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.2",
+  "tcs": [
+   7457
+  ],
+  "anchor": "postmortem_view.py:1168",
+  "tests": "test_postmortem_view_app.py -k 'tc_7457 or tc-7457'",
+  "counts": {
+   "failed": 1,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7457_tab_reaches_added",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5982.4",
+  "nc": "one scroll for the whole screen",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.4",
+  "tcs": [
+   7459
+  ],
+  "anchor": "postmortem_view.py:1087",
+  "tests": "test_postmortem_view_app.py -k 'tc_7459 or tc-7459'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7459_wheel_scrolls_the_body_only",
+  "seconds": 3.2
+ },
+ {
+  "req": "LLR-5982.5",
+  "nc": "write the deck too",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.5",
+  "tcs": [
+   7490
+  ],
+  "anchor": "app.py:7731",
+  "tests": "test_postmortem_view_app.py -k 'tc_7490 or tc-7490'",
+  "counts": {
+   "failed": 1,
+   "deselected": 304
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7490_h_writes_the_project_report",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5982.8",
+  "nc": "leave the postmortem out of `check_action`'s early clause",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.8",
+  "tcs": [
+   7463
+  ],
+  "anchor": "app.py:3225",
+  "tests": "test_postmortem_view_app.py -k 'tc_7463 or tc-7463'",
+  "counts": {
+   "failed": 1,
+   "deselected": 231
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7463_every_held_seat_key_does_nothing[layer_toggle]",
+  "seconds": 2.8
+ },
+ {
+  "req": "LLR-5982.6",
+  "nc": "leave `o` unbound",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.6",
+  "tcs": [
+   7461
+  ],
+  "anchor": "postmortem_view.py:71",
+  "tests": "test_postmortem_view_app.py -k 'tc_7461 or tc-7461'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7461_o_opens_the_report",
+  "seconds": 3.3
+ },
+ {
+  "req": "LLR-5982.7",
+  "nc": "set the offer anyway",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.7",
+  "tcs": [
+   7462
+  ],
+  "anchor": "app.py:7732",
+  "tests": "test_postmortem_view_app.py -k 'tc_7462 or tc-7462'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7462_write_failure_notice_no_offer",
+  "seconds": 3.4
+ },
+ {
+  "req": "LLR-5984.1",
+  "nc": "emit the key only with a part",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.1",
+  "tcs": [
+   7469
+  ],
+  "anchor": "report_html.py:179",
+  "tests": "test_postmortem_report.py -k 'tc_7469 or tc-7469'",
+  "counts": {
+   "failed": 1,
+   "deselected": 60
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7469_key_always_present",
+  "seconds": 1.5
+ },
+ {
+  "req": "LLR-5984.2",
+  "nc": "compile for a closed project's heading against today (the open form)",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.2",
+  "tcs": [
+   7470
+  ],
+  "anchor": "report_html.py:242",
+  "tests": "test_postmortem_report.py -k 'tc_7470 or tc-7470'",
+  "counts": {
+   "failed": 1,
+   "deselected": 59
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7470_project_part_acme",
+  "seconds": 1.5
+ },
+ {
+  "req": "LLR-5984.3",
+  "nc": "an empty section for a project with no stage",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.3",
+  "tcs": [
+   7471
+  ],
+  "anchor": "report_html.py:538",
+  "tests": "test_postmortem_report.py -k 'tc_7471 or tc-7471'",
+  "counts": {
+   "failed": 1,
+   "deselected": 59
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7471_stageless_project_none",
+  "seconds": 1.5
+ },
+ {
+  "req": "LLR-5982.3",
+  "nc": "scroll a whole page",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.3",
+  "tcs": [
+   7458
+  ],
+  "anchor": "postmortem_view.py:1177",
+  "tests": "test_postmortem_view_app.py -k 'tc_7458 or tc-7458'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 302
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7458_pgdn",
+  "seconds": 5.4
+ },
+ {
+  "req": "LLR-5984.5",
+  "nc": "read per project",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.5",
+  "tcs": [
+   7473
+  ],
+  "anchor": "report_html.py:546, report_html.py:551",
+  "tests": "test_postmortem_report.py -k 'tc_7473 or tc-7473'",
+  "counts": {
+   "failed": 1,
+   "deselected": 58
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7473_one_read_per_board",
+  "seconds": 1.7
+ },
+ {
+  "req": "LLR-5984.4",
+  "nc": "skip the archived ones",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.4",
+  "tcs": [
+   7472
+  ],
+  "anchor": "report_html.py:539",
+  "tests": "test_postmortem_report.py -k 'tc_7472 or tc-7472'",
+  "counts": {
+   "failed": 1,
+   "passed": 3,
+   "deselected": 57
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7472_archived_closed_project_has_a_row",
+  "seconds": 1.9
+ },
+ {
+  "req": "LLR-5982.9",
+  "nc": "a window without the `o` row",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5982.9",
+  "tcs": [
+   7492
+  ],
+  "anchor": "postmortem_view.py:1030",
+  "tests": "test_postmortem_view_app.py -k 'tc_7492 or tc-7492'",
+  "counts": {
+   "failed": 1,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7492_question_mark_shows_the_keys_196x62",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5984.6",
+  "nc": "guard the compile only",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.6",
+  "tcs": [
+   7474
+  ],
+  "anchor": "report_html.py:553",
+  "tests": "test_postmortem_report.py -k 'tc_7474 or tc-7474'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 58
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7474_raising_row_builder",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5981.2",
+  "nc": "paint every row",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5981.2",
+  "tcs": [
+   7452
+  ],
+  "anchor": "postmortem_view.py:44",
+  "tests": "test_postmortem_view_app.py -k 'tc_7452 or tc-7452'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7452_roadblocks_cut_at_50",
+  "seconds": 7.3
+ },
+ {
+  "req": "LLR-5984.7",
+  "nc": "read the histories before looking at the flag",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5984.7",
+  "tcs": [
+   7493
+  ],
+  "anchor": "report_html.py:179",
+  "tests": "test_postmortem_report.py -k 'tc_7493 or tc-7493'",
+  "counts": {
+   "failed": 1,
+   "deselected": 52
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7493_no_part_no_read_all",
+  "seconds": 1.5
+ },
+ {
+  "req": "LLR-5983.4",
+  "nc": "an accent run on an ADDED row",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5983.4",
+  "tcs": [
+   7467
+  ],
+  "anchor": "postmortem_view.py:724",
+  "tests": "test_postmortem_view_app.py -k 'tc_7467 or tc-7467'",
+  "counts": {
+   "failed": 1,
+   "deselected": 301
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7467_accent_only_today_p_acme_196x62",
+  "seconds": 3.2
+ },
+ {
+  "req": "LLR-5983.3",
+  "nc": "leave the postmortem out of `_tick`'s date loop",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5983.3",
+  "tcs": [
+   7466
+  ],
+  "anchor": "app.py:4359",
+  "tests": "test_postmortem_view_app.py -k 'tc_7466 or tc-7466'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7466_date_change_compiles_again",
+  "seconds": 3.7
+ },
+ {
+  "req": "LLR-5985.1",
+  "nc": "ignore the end basis",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5985.1",
+  "tcs": [
+   7475
+  ],
+  "anchor": "report_html.py:245",
+  "tests": "test_postmortem_report.py -k 'tc_7475 or tc-7475'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 57
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7475_heading_last_activity",
+  "seconds": 1.6
+ },
+ {
+  "req": "LLR-5985.2",
+  "nc": "format R2's values with f-strings (no not-started tile)",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5985.2",
+  "tcs": [
+   7476
+  ],
+  "anchor": "report_html.py:254",
+  "tests": "test_postmortem_report.py -k 'tc_7476 or tc-7476'",
+  "counts": {
+   "failed": 1,
+   "passed": 3,
+   "deselected": 57
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7476_not_started_tile_holds_no_none",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5983.5",
+  "nc": "`┅` in the hue",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5983.5",
+  "tcs": [
+   7468
+  ],
+  "anchor": "postmortem_view.py:475",
+  "tests": "test_postmortem_view_app.py -k 'tc_7468 or tc-7468'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 299
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7468_tone_past",
+  "seconds": 4.3
+ },
+ {
+  "req": "LLR-5985.5",
+  "nc": "drop the notes",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5985.5",
+  "tcs": [
+   7479
+  ],
+  "anchor": "report_html.py:232",
+  "tests": "test_postmortem_report.py -k 'tc_7479 or tc-7479'",
+  "counts": {
+   "failed": 1,
+   "deselected": 59
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7479_missing_note_app",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5986.2",
+  "nc": "project order",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5986.2",
+  "tcs": [
+   7482
+  ],
+  "anchor": "report_html.py:566",
+  "tests": "test_postmortem_report.py -k 'tc_7482 or tc-7482'",
+  "counts": {
+   "failed": 1,
+   "deselected": 59
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7482_order_newest_first",
+  "seconds": 1.7
+ },
+ {
+  "req": "LLR-5985.6",
+  "nc": "a stage name unescaped",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5985.6",
+  "tcs": [
+   7480
+  ],
+  "anchor": "report_html.py:220",
+  "tests": "test_postmortem_report.py test_postmortem_report_page.py -k 'tc_7480 or tc-7480'",
+  "counts": {
+   "failed": 1,
+   "deselected": 78
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7480_constant_tags",
+  "seconds": 2.2
+ },
+ {
+  "req": "LLR-5986.1",
+  "nc": "the delta from the stage rows' sum",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5986.1",
+  "tcs": [
+   7481
+  ],
+  "anchor": "report_html.py:522",
+  "tests": "test_postmortem_report.py -k 'tc_7481 or tc-7481'",
+  "counts": {
+   "failed": 1,
+   "deselected": 57
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7481_closed_row_0",
+  "seconds": 2.0
+ },
+ {
+  "req": "LLR-5987.3",
+  "nc": "reduce the part by project only",
+  "group": "R3b",
+  "note": "JS edit; killer nodes are browser nodes",
+  "key": "R3b:LLR-5987.3",
+  "tcs": [
+   7485
+  ],
+  "anchor": "report_workspace.py:803",
+  "tests": "test_postmortem_report_page.py -k 'tc_7485 or tc-7485'",
+  "counts": {
+   "skipped": 11,
+   "deselected": 12
+  },
+  "result": "NOT-APPLICABLE",
+  "detail": "every node skipped: 11 skipped, 12 deselected in 0.91s",
+  "seconds": 1.5
+ },
+ {
+  "req": "LLR-5987.1",
+  "nc": "a chip with no part",
+  "group": "R3b",
+  "note": "JS edit; killer nodes are browser nodes",
+  "key": "R3b:LLR-5987.1",
+  "tcs": [
+   7483
+  ],
+  "anchor": "report_workspace.py:204",
+  "tests": "test_postmortem_report_page.py -k 'tc_7483 or tc-7483'",
+  "counts": {
+   "skipped": 3,
+   "deselected": 20
+  },
+  "result": "NOT-APPLICABLE",
+  "detail": "every node skipped: 3 skipped, 20 deselected in 1.09s",
+  "seconds": 1.8
+ },
+ {
+  "req": "LLR-5985.4",
+  "nc": "cap the tables at 50",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5985.4",
+  "tcs": [
+   7478
+  ],
+  "anchor": "report_html.py:470",
+  "tests": "test_postmortem_report.py -k 'tc_7478 or tc-7478'",
+  "counts": {
+   "failed": 1,
+   "passed": 4,
+   "deselected": 56
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7478_tables_hold_every_row",
+  "seconds": 2.5
+ },
+ {
+  "req": "LLR-5987.2",
+  "nc": "keep the rows of the projects that have a kept task",
+  "group": "R3b",
+  "note": "JS edit; killer nodes are browser nodes",
+  "key": "R3b:LLR-5987.2",
+  "tcs": [
+   7484
+  ],
+  "anchor": "report_workspace.py:763",
+  "tests": "test_postmortem_report_page.py -k 'tc_7484 or tc-7484'",
+  "counts": {
+   "skipped": 5,
+   "deselected": 18
+  },
+  "result": "NOT-APPLICABLE",
+  "detail": "every node skipped: 5 skipped, 18 deselected in 1.04s",
+  "seconds": 1.6
+ },
+ {
+  "req": "LLR-5985.3",
+  "nc": "every roadblock in the SVG",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5985.3",
+  "tcs": [
+   7477
+  ],
+  "anchor": "report_html.py:285",
+  "tests": "test_postmortem_report.py -k 'tc_7477 or tc-7477'",
+  "counts": {
+   "failed": 1,
+   "passed": 2,
+   "deselected": 58
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7477_chart_cut_at_50",
+  "seconds": 2.7
+ },
+ {
+  "req": "LLR-5987.5",
+  "nc": "the deck lists the part's HTML",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5987.5",
+  "tcs": [
+   7487
+  ],
+  "anchor": "report_deck.py:531",
+  "tests": "test_postmortem_report.py -k 'tc_7487 or tc-7487'",
+  "counts": {
+   "failed": 1,
+   "deselected": 60
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7487_deck_ignores_the_part",
+  "seconds": 1.4
+ },
+ {
+  "req": "LLR-5987.4",
+  "nc": "render the section into SHELL",
+  "group": "R3b",
+  "note": "",
+  "key": "R3b:LLR-5987.4",
+  "tcs": [
+   7486
+  ],
+  "anchor": "report_workspace.py:1028",
+  "tests": "test_postmortem_report_page.py -k 'tc_7486 or tc-7486'",
+  "counts": {
+   "failed": 1,
+   "deselected": 21
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7486_shell_holds_no_board_text_project",
+  "seconds": 1.9
+ },
+ {
+  "req": "LLR-5983.1",
+  "nc": "paint every roadblock row",
+  "group": "R3a",
+  "note": "timing test: run serially so the machine load does not decide it",
+  "key": "R3a:LLR-5983.1",
+  "tcs": [
+   7464
+  ],
+  "anchor": "postmortem_view.py:631",
+  "tests": "test_postmortem_view_app.py -k 'tc_7464 or tc-7464'",
+  "counts": {
+   "failed": 1,
+   "deselected": 306
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7464_open_within_bound",
+  "seconds": 10.3
+ },
+ {
+  "req": "LLR-5983.2",
+  "nc": "compile on every repaint",
+  "group": "R3a",
+  "note": "",
+  "key": "R3a:LLR-5983.2",
+  "tcs": [
+   7465
+  ],
+  "anchor": "postmortem_view.py:1137",
+  "tests": "test_postmortem_view_app.py -k 'tc_7465 or tc-7465'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7465_resize_repaint_within_bound",
+  "seconds": 20.3
+ },
+ {
+  "req": "LLR-5988.1",
+  "nc": "the SVG with every roadblock",
+  "group": "R3b",
+  "note": "timing test: run serially",
+  "key": "R3b:LLR-5988.1",
+  "tcs": [
+   7488
+  ],
+  "anchor": "report_html.py:285",
+  "tests": "test_postmortem_report.py -k 'tc_7488 or tc-7488'",
+  "counts": {
+   "passed": 1,
+   "deselected": 60
+  },
+  "result": "SURVIVED",
+  "detail": "1 passed, 60 deselected in 4.43s",
+  "seconds": 4.7
+ },
+ {
+  "req": "LLR-5988.2",
+  "nc": "read the history per project",
+  "group": "R3b",
+  "note": "timing test: run serially",
+  "key": "R3b:LLR-5988.2",
+  "tcs": [
+   7489
+  ],
+  "anchor": "report_html.py:546, report_html.py:551",
+  "tests": "test_postmortem_report.py -k 'tc_7489 or tc-7489'",
+  "counts": {
+   "failed": 1,
+   "deselected": 60
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7489_closed_extract_within_bound",
+  "seconds": 7.7
+ },
+ {
+  "req": "HLR-5970",
+  "nc": "resolve the project by the selected card only",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5970.1",
+  "key": "R3a:HLR-5970",
+  "tcs": [
+   7400
+  ],
+  "anchor": "app.py:7684",
+  "tests": "test_postmortem_view_app.py -k 'tc_7400 or tc-7400'",
+  "counts": {
+   "failed": 1,
+   "passed": 3,
+   "deselected": 303
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7400_r_opens_a_cancelled_project",
+  "seconds": 7.0,
+  "alias": "R3a:LLR-5970.1"
+ },
+ {
+  "req": "HLR-5972",
+  "nc": "declare the row with `views=None`",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5972.5",
+  "key": "R3a:HLR-5972",
+  "tcs": [
+   7417
+  ],
+  "anchor": "keymap.py:193",
+  "tests": "test_postmortem_view_app.py -k 'tc_7417 or tc-7417'",
+  "counts": {
+   "failed": 1,
+   "deselected": 300
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7417_help_global_kanban_196x62",
+  "seconds": 2.6,
+  "alias": "R3a:LLR-5972.5"
+ },
+ {
+  "req": "HLR-5975",
+  "nc": "paint the whole actual in the hue",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5975.3",
+  "key": "R3a:HLR-5975",
+  "tcs": [
+   7434
+  ],
+  "anchor": "postmortem_view.py:473",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7434 or tc-7434'",
+  "counts": {
+   "failed": 1,
+   "deselected": 339
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7434_stage_cells_past_size",
+  "seconds": 1.8,
+  "alias": "R3a:LLR-5975.3"
+ },
+ {
+  "req": "HLR-5977",
+  "nc": "scale each kind on its own tallest week",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5977.2",
+  "key": "R3a:HLR-5977",
+  "tcs": [
+   7442
+  ],
+  "anchor": "postmortem_view.py:702",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7442 or tc-7442'",
+  "counts": {
+   "failed": 1,
+   "deselected": 345
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7442_one_scale_for_every_kind",
+  "seconds": 1.9,
+  "alias": "R3a:LLR-5977.2"
+ },
+ {
+  "req": "HLR-5978",
+  "nc": "omit the cut day from the tail",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5978.1",
+  "key": "R3a:HLR-5978",
+  "tcs": [
+   7443
+  ],
+  "anchor": "postmortem_view.py:714",
+  "tests": "test_postmortem_view_app.py -k 'tc_7443 or tc-7443'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7443_added_rule_acme",
+  "seconds": 3.1,
+  "alias": "R3a:LLR-5978.1"
+ },
+ {
+  "req": "HLR-5979",
+  "nc": "draw only the first and last values",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5979.2",
+  "key": "R3a:HLR-5979",
+  "tcs": [
+   7447
+  ],
+  "anchor": "postmortem_view.py:754",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7447 or tc-7447'",
+  "counts": {
+   "failed": 1,
+   "deselected": 343
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7447_slip_cells_and_right",
+  "seconds": 1.8,
+  "alias": "R3a:LLR-5979.2"
+ },
+ {
+  "req": "HLR-5980",
+  "nc": "label the lead row `Next → Done`",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5980.3",
+  "key": "R3a:HLR-5980",
+  "tcs": [
+   7450
+  ],
+  "anchor": "postmortem_view.py:834",
+  "tests": "test_postmortem_view_units.py test_postmortem_view_app.py -k 'tc_7450 or tc-7450'",
+  "counts": {
+   "failed": 1,
+   "passed": 1,
+   "deselected": 346
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7450_lead_row_names_the_boards_phases",
+  "seconds": 2.9,
+  "alias": "R3a:LLR-5980.3"
+ },
+ {
+  "req": "HLR-5981",
+  "nc": "paint every roadblock",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5981.2",
+  "key": "R3a:HLR-5981",
+  "tcs": [
+   7452
+  ],
+  "anchor": "postmortem_view.py:44",
+  "tests": "test_postmortem_view_app.py -k 'tc_7452 or tc-7452'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7452_roadblocks_cut_at_50",
+  "seconds": 7.3,
+  "alias": "R3a:LLR-5981.2"
+ },
+ {
+  "req": "HLR-5982",
+  "nc": "leave the seat open under the postmortem",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5982.8",
+  "key": "R3a:HLR-5982",
+  "tcs": [
+   7463
+  ],
+  "anchor": "app.py:3225",
+  "tests": "test_postmortem_view_app.py -k 'tc_7463 or tc-7463'",
+  "counts": {
+   "failed": 1,
+   "deselected": 231
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7463_every_held_seat_key_does_nothing[layer_toggle]",
+  "seconds": 2.8,
+  "alias": "R3a:LLR-5982.8"
+ },
+ {
+  "req": "HLR-5983",
+  "nc": "compile on every repaint",
+  "group": "R3a",
+  "note": "same edit as R3a:LLR-5983.2",
+  "key": "R3a:HLR-5983",
+  "tcs": [
+   7465
+  ],
+  "anchor": "postmortem_view.py:1137",
+  "tests": "test_postmortem_view_app.py -k 'tc_7465 or tc-7465'",
+  "counts": {
+   "failed": 1,
+   "deselected": 305
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7465_resize_repaint_within_bound",
+  "seconds": 20.3,
+  "alias": "R3a:LLR-5983.2"
+ },
+ {
+  "req": "HLR-5984",
+  "nc": "emit the key only when there is a part",
+  "group": "R3b",
+  "note": "same edit as R3b:LLR-5984.1",
+  "key": "R3b:HLR-5984",
+  "tcs": [
+   7469
+  ],
+  "anchor": "report_html.py:179",
+  "tests": "test_postmortem_report.py -k 'tc_7469 or tc-7469'",
+  "counts": {
+   "failed": 1,
+   "deselected": 60
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7469_key_always_present",
+  "seconds": 1.5,
+  "alias": "R3b:LLR-5984.1"
+ },
+ {
+  "req": "HLR-5985",
+  "nc": "insert a stage name unescaped",
+  "group": "R3b",
+  "note": "same edit as R3b:LLR-5985.6",
+  "key": "R3b:HLR-5985",
+  "tcs": [
+   7480
+  ],
+  "anchor": "report_html.py:220",
+  "tests": "test_postmortem_report.py test_postmortem_report_page.py -k 'tc_7480 or tc-7480'",
+  "counts": {
+   "failed": 1,
+   "deselected": 78
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7480_constant_tags",
+  "seconds": 2.2,
+  "alias": "R3b:LLR-5985.6"
+ },
+ {
+  "req": "HLR-5986",
+  "nc": "take the delta from the stage rows' sum",
+  "group": "R3b",
+  "note": "same edit as R3b:LLR-5986.1",
+  "key": "R3b:HLR-5986",
+  "tcs": [
+   7481
+  ],
+  "anchor": "report_html.py:522",
+  "tests": "test_postmortem_report.py -k 'tc_7481 or tc-7481'",
+  "counts": {
+   "failed": 1,
+   "deselected": 57
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7481_closed_row_0",
+  "seconds": 2.0,
+  "alias": "R3b:LLR-5986.1"
+ },
+ {
+  "req": "HLR-5987",
+  "nc": "build the section into the shell",
+  "group": "R3b",
+  "note": "same edit as R3b:LLR-5987.4",
+  "key": "R3b:HLR-5987",
+  "tcs": [
+   7486
+  ],
+  "anchor": "report_workspace.py:1028",
+  "tests": "test_postmortem_report_page.py -k 'tc_7486 or tc-7486'",
+  "counts": {
+   "failed": 1,
+   "deselected": 21
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7486_shell_holds_no_board_text_project",
+  "seconds": 1.9,
+  "alias": "R3b:LLR-5987.4"
+ },
+ {
+  "req": "HLR-5988",
+  "nc": "read the history per project",
+  "group": "R3b",
+  "note": "same edit as R3b:LLR-5988.2",
+  "key": "R3b:HLR-5988",
+  "tcs": [
+   7489
+  ],
+  "anchor": "report_html.py:546, report_html.py:551",
+  "tests": "test_postmortem_report.py -k 'tc_7489 or tc-7489'",
+  "counts": {
+   "failed": 1,
+   "deselected": 60
+  },
+  "result": "KILLED",
+  "detail": "test_tc_7489_closed_extract_within_bound",
+  "seconds": 7.7,
+  "alias": "R3b:LLR-5988.2"
+ }
+]

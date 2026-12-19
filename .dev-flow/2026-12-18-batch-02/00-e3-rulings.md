@@ -343,3 +343,10 @@ to E4 as addenda.
     - The palette re-baseline is made once in `palette_fixture.py` by R0a's own rules.
   - **R-E4-B9-I8:** five section builders take one `Ctx`. The batch-end extraction updates the
     graph to match, a record-only fix as with I7.
+- **Mutant battery R3a+R3b** (`evidence/e4-mutants-r3.md`): 112 rows, 107 killed, 2 survived,
+  3 n/a.
+  - **LLR-5988.1** survives its timing test but is killed by TC-7477 (the cap). It is recorded as
+    killed by TC-7477.
+  - **R-E4-B9-17, LLR-5973.6.** The `max(10, …)` clamp acts only under 36 columns. The E5 fix pass
+    adds a 30-column case and corrects the NC text.
+  - **LLR-5987.1/.2/.3 are n/a here:** their only killers are browser nodes, which run on the CI.
