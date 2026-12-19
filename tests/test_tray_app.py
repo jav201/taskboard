@@ -32,7 +32,7 @@ from pathlib import Path
 
 import pytest
 
-from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, EX, ex,
+from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, EX,
                           expected_clock_row, field, fixture_app, frozen, FX, LAYOUT,
                           make_app, need, no_clipboard, notices, NOW, painted, panel,
                           panel_open, panel_rows, PHASES, PORTAL_ID, press, PROJECTS,
@@ -41,6 +41,19 @@ from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, 
                           snapshot, start, status_content, statusline_text, target_tuple,
                           TOAST_SECONDS, ToastClock, toolkit_notes, tray_of, write_board,
                           write_fixture, write_registry)
+from tray_fixture import ex as _p0_ex
+
+
+def ex(*path):
+    """One committed incP0 expected value (`tray_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5810.3/.7 amended): a G1 roadblock row ends `<W>wd silent`,
+    its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_tray`); every other value as committed."""
+    import tray_fixture
+    from r0b_fixture import rebase_tray, settings_calendar
+    return rebase_tray(_p0_ex(*path), tray_fixture.TODAY,
+                       settings_calendar(tray_fixture.settings()))
+
 
 __all__ = ["frozen", "no_clipboard"]          # the fixtures this module uses
 
@@ -2707,7 +2720,8 @@ async def test_TC_6654_LLR_5810_2_empty_panel(tmp_path, frozen):
 
 
 async def test_TC_6655_LLR_5810_3_roadblock_rows(tmp_path, frozen):
-    """TC-6655 (LLR-5810.3): the G1 rows (`▲ <text>` … `<N>d silent`, owner text, stage,
+    """TC-6655 (LLR-5810.3): the G1 rows (`▲ <text>` … `<N>wd silent` — re-baselined for
+    incR0b, R-OWN-9-2 / R-E3-B9-3, LLR-5810.3 amended: working days — owner text, stage,
     project, board; the bad-board rows) and the G2 row (`◇ … follow-up today`) paint
     `panel.196x62.lines_cursor_0[2:11]` and `[12:14]`; no `@None`. NC: `@None` for no
     owner → the Soporte row differs: RED."""
@@ -2830,7 +2844,7 @@ async def test_TC_6658_LLR_5810_6_after_board_switch(tmp_path, frozen):
 
 async def test_TC_6659_LLR_5810_7_panel_tones(tmp_path, frozen):
     """TC-6659 (LLR-5810.7): at 196×62 the cursor row's cells sit on `cursor_bg`, no other
-    row's do; G1's rule, `▲` and `3d silent` are `over`; G2's rule, `◇` and
+    row's do; G1's rule, `▲` and `3wd silent` (re-baselined, R-OWN-9-2) are `over`; G2's rule, `◇` and
     `follow-up today` `amber`; the row text `ink`, its second line `mut`, the expansion
     `dim`; the title bold `bright`; no cell carries the accent; the empty panel's line is
     `dim`. NC: the cursor on the accent → an accent cell: RED."""
@@ -2858,7 +2872,13 @@ async def test_TC_6659_LLR_5810_7_panel_tones(tmp_path, frozen):
         assert not any(c[2] == bg for row in cells[g1 + 3:len(want)] for c in row)
         assert fg(cells[rules[0]], "WITHOUT FOLLOW-UP") == {HEX["over"]}
         assert fg(cells[g1], "▲") == {HEX["over"]}
-        assert fg(cells[g1], f"{rb['silent_days']}d silent") == {HEX["over"]}
+        # re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3; LLR-5810.7 amended): the whole
+        # `<W>wd silent` is `over`, `<W>` the working days on the board's calendar
+        from r0b_fixture import settings_calendar, wd_of
+        import tray_fixture
+        wd = wd_of(rb["silent_days"], tray_fixture.TODAY,
+                   settings_calendar(tray_fixture.settings()))
+        assert fg(cells[g1], f"{wd}wd silent") == {HEX["over"]}
         assert fg(cells[g1], rb["text"]) == {HEX["ink"]}
         assert fg(cells[g1 + 1], rb["owner"]) == {HEX["mut"]}
         assert fg(cells[g1 + 2], "last note") == {HEX["dim"]}

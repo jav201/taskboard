@@ -29,7 +29,7 @@ import pytest
 from rich.cells import cell_len
 
 from plan_view_fixture import (BAR_GLYPHS, KEYS, OPEN, PROJECT, PROJECT_ID, SAP_CARD,
-                               SIZES, SMALL, STAGED_CARD, TEXT, TODAY, FileSpy, Geo, axis,
+                               SIZES, SMALL, STAGED_CARD, TEXT, TODAY, FileSpy,
                                bar_row, bar_span, bg, bold, boot, build, busy_of, card_of,
                                cursor_to, ddd, draft_of, ex, fg, field, fill, foot_rows,
                                freeze, grid, home_bytes, idle, index_of, lines, make_app,
@@ -38,9 +38,44 @@ from plan_view_fixture import (BAR_GLYPHS, KEYS, OPEN, PROJECT, PROJECT_ID, SAP_
                                row_named, scn, select, settle, shipped_ruler, spy_engine,
                                status_text, text_of, timed_lines, tree_holds, type_keys,
                                wall, write_board)
+from plan_view_fixture import Geo as _P2Geo, axis as _p2_axis
 from taskboard import models, views
 
 SIZE_IDS = list(SIZES)
+
+
+class Geo(_P2Geo):
+    """P2's columns at a size (`layout`), re-baselined for incR0b (batch 2026-12-18-batch-02,
+    R-E1-B9-1: R0b owns `plan_widths`): LLR-5908.1 amends LLR-5841.2 — under 100 columns
+    the size chip is 8 cells (R0b's `plan_80x24.widths_r0b`, so `deadline` reads whole) and
+    the gantt field gives the cell, never under `gantt_min_cells`; from 100 as P2's."""
+
+    def __init__(self, size: str):
+        super().__init__(size)
+        if self.W < 100:
+            from r0b_fixture import ex as r0b_ex
+            chip = r0b_ex("plan_80x24", "widths_r0b")[1]
+            grow = chip - self.chip
+            self.chip, self.label = chip, self.label + grow
+            self.gantt = max(ex("constants", "gantt_min_cells"), self.gantt - grow)
+            self.gantt_at = self.field + self.chip + 2
+            self.end_at = self.gantt_at + self.gantt + 1
+
+
+def _form(first: int, last: int, w: int) -> tuple[int, int]:
+    """A bar's first and last cell, re-baselined for incR0b (R-E3-B9-4, LLR-5907.1/.2 amend
+    LLR-5722.2): a stage whose span falls in one cell of a field of 2 or more draws `┣┫` on
+    that cell and the next (the one before at the field's last cell)."""
+    if first == last and 0 <= first < w and w >= 2:
+        return (first, first + 1) if first + 1 < w else (first - 1, first)
+    return (first, last)
+
+
+def axis(size: str, which: str | None = None) -> views.GanttAxis:
+    """P2's axis at `size` (`axis.<size>[.<which>]`), its width the re-baselined gantt field
+    (incR0b, LLR-5908.1): the same start and days per cell, one cell fewer under 100."""
+    ax = _p2_axis(size, which)
+    return views.GanttAxis(ax.start, ax.k, Geo(size).gantt, ax.today)
 HEX = views.HEX
 HUE = HEX[next(p["colour"] for p in ex("fixture", "projects", OPEN) if p["id"] == PROJECT_ID)]
 
@@ -306,8 +341,8 @@ async def test_tc_6806_columns_by_width_tier(tmp_path, monkeypatch, size):
             assert chip.strip() == r["chip"] and chip.endswith(r["chip"]), (r["name"], chip)
             span = bar_span(g.gantt_of(row))
             assert span is not None, r["name"]
-            assert span[:2] == (rows_ax[r["name"]]["first_cell"],
-                                rows_ax[r["name"]]["last_cell"]), (r["name"], span)
+            assert span[:2] == _form(rows_ax[r["name"]]["first_cell"],
+                                     rows_ax[r["name"]]["last_cell"], g.gantt), (r["name"], span)
             assert g.end_of(row).strip() == r["end_chip"]
 
 
@@ -401,7 +436,8 @@ async def test_tc_6809_the_axis_and_the_ruler(tmp_path, monkeypatch, arm):
         if arm in SIZES:
             for name, r in ex("axis", size, "rows").items():
                 row = cells[bar_row(app, row_named(scn("typed"), name)["line"])]
-                assert bar_span(g.gantt_of(row))[:2] == (r["first_cell"], r["last_cell"]), name
+                assert bar_span(g.gantt_of(row))[:2] == \
+                    _form(r["first_cell"], r["last_cell"], g.gantt), name
 
 
 def day(text):

@@ -25,8 +25,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from tray_fixture import (EX, FX, LAYOUT, PROJECTS, SCRIPT, SESSION, TODAY, WIDTHS, ex,
+from tray_fixture import (EX, FX, LAYOUT, PROJECTS, SCRIPT, SESSION, TODAY, WIDTHS,
                           field, need, write_board, write_fixture)
+from tray_fixture import ex as _p0_ex
+
+
+def ex(*path):
+    """One committed incP0 expected value (`tray_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5810.3/.7 amended): a G1 roadblock row ends `<W>wd silent`,
+    its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_tray`); every other value as committed."""
+    import tray_fixture
+    from r0b_fixture import rebase_tray, settings_calendar
+    return rebase_tray(_p0_ex(*path), tray_fixture.TODAY,
+                       settings_calendar(tray_fixture.settings()))
 
 TRAY = "taskboard.tray"
 DEV = LAYOUT[0][0]                   # the open board's registry name (Desarrollo)
@@ -640,8 +652,9 @@ def test_TC_6654_LLR_5810_2_empty_group_left_out(tmp_path):
 
 def test_TC_6655_LLR_5810_3_hostile_roadblock_row(tmp_path):
     """TC-6655 (LLR-5810.3/2, partial pure): a G1 roadblock row is `▲ <text>` with
-    `<N>d silent` at its right end, then `  <owner text> · <stage> · <project> · <board>`
-    (`no owner`, `no stage` when unset), expanded under the cursor with `last note … ·
+    `<N>wd silent` at its right end (re-baselined for incR0b: R-OWN-9-2 / R-E3-B9-3,
+    LLR-5810.3 amended — working days on the board's calendar), then
+    `  <owner text> · <stage> · <project> · <board>` (`no owner`, `no stage` when unset), expanded under the cursor with `last note … ·
     follow-up was due …`: the hostile roadblock reads `panel_hostile_roadblock`. NC: print
     `@None` for no owner → the second line differs: RED."""
     live = need(TRAY, "live_groups")(_m_hostile_board(tmp_path), TODAY)

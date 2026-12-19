@@ -1,0 +1,128 @@
+$ cd /home/javierg/github/taskboard-wt/r0b-test   # the worktree: taskboard/ is the base b59f502, tests/ hold R0b's tests
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r0b-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q -rA tests/test_stage_one_cell.py tests/test_r0_80x24_app.py tests/test_roadblock_workdays.py
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E       AssertionError: stage_cells takes no `form`
+E       AssertionError: _stage_cells takes no `form`
+E           AssertionError: ('mid', '........╴...........')
+E           assert '........╴...........' == '........╶╴..........'
+E       AssertionError:  Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9
+E       assert ' Lanzamiento...·┆····  Mar 9' == ' Lanzamiento...··┆···  Mar 9'
+E           AssertionError: ('typed', ' Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9')
+E           assert ' Lanzamiento...·┆····  Mar 9' == ' Lanzamiento...··┆···  Mar 9'
+E       AssertionError: assert ' Lanzamiento...·┆····  Mar 9' == ' Lanzamiento...··┆···  Mar 9'
+E           AssertionError: ('60', [24, 7, 6, 20])
+E           assert [24, 7, 6, 20] == [24, 8, 6, 19]
+E           AssertionError: ('deadline', 'deadli…')
+E           assert ('deadli…' == 'deadline'
+E       AssertionError: assert [' Desarrollo... Jan 22', ...] == [' Desarrollo... Jan 22', ...]
+E           AssertionError:  by mar 26               deadli… ╎····┆·········┆········┆········▼·┆···· Mar 26
+E           assert ' by mar 26  ...·┆···· Mar 26' == ' by mar 26  ...▼·┆··· Mar 26'
+E           AssertionError: (2, '               today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr', '                today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr')
+E           assert '            ...March    ┃Apr' == '            ...March    ┃Apr'
+E           AssertionError: (2, '               today Fri Dec 18  18   ┃January   ┃February┃March  ▼ ┃Apr', '                today Fri Dec 18  18   ┃January   ┃February┃March  ▼ ┃Apr')
+E           assert '            ...March  ▼ ┃Apr' == '            ...March  ▼ ┃Apr'
+E               AssertionError: ('kanban', (80, 24), {'Legend': 5, 'Example': 10, 'Usage': 5, 'Keys': 36})
+E               assert 5 < 5
+E       AssertionError: {'Legend': 5, 'Example': 10, 'Usage': 5, 'Keys': 36}
+E       assert 10 < 5
+E               AssertionError: ('kanban', '▐  project band, by colour')
+E               assert '▐  project band, by colour' in ['Help · kanban', 'Usage', 'what it is for', '  • run the work: move tasks between phases,', '  • group by project, priority or horizon.', 'first thing to do', ...]
+E       AssertionError: ['!! high (== normal, +']
+E       assert ['!! high (== normal, +'] == ['!! high (==... · due in 4d']
+E       AssertionError: ['!! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wa']
+E       assert ['!! high (==...phase · 2 wa'] == ['!! high (==... · due in 4d']
+E       AssertionError: ['folded: its row says']
+E       assert ['folded: its row says'] == ['folded: its...; ▾ opens it']
+E               AssertionError: ('kanban', (196, 62), 1, '                                           │    • the selection (j/k into a later column) ·                                                             │')
+E               assert ('            ...             ' == 'wait on it ·...1 · due in 4d'
+E           AssertionError: kanban
+E           assert 10 < 5
+E       AssertionError: taskboard.views.silent_wd does not exist
+E           AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['▲ El provee...   2d silent'] == ['▲ El provee...  2wd silent']
+E       AssertionError: assert ['▲ Firma pen...   1d silent'] == ['▲ Firma pen...  0wd silent']
+E           AssertionError: ['▲ El proveedor no entrega la API de pagos   3d silent', '▲ Falta acceso VPN a la red de Acme         4d silent', '▲ Contrato sin firmar                       2d silent']
+E           assert '▲ El proveedor no entrega la API de pagos  3wd silent' in ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec
+E           AssertionError: LiveRow.silent_wd does not exist
+E           assert False
+E       AssertionError: taskboard.views.silent_wd does not exist
+E           AssertionError: LiveRow.silent_wd does not exist
+E           assert False
+E       AssertionError: taskboard.views.silent_wd does not exist
+E           AssertionError: ▲ El proveedor no entrega la API de pagos   3d silent
+E           assert False
+E           AssertionError: assert ['▲ El provee...   2d silent'] == ['▲ El provee...  2wd silent']
+E           AssertionError: 196x59
+E           assert ['    ▲ El pr...────────────'] == ['    ▲ El pr...────────────']
+E           AssertionError: 80x21
+E           assert [' ▲ El prove...LLOW-UP · 3d'] == [' ▲ El prove...LOW-UP · 1wd']
+E               AssertionError: ('5', 'owner_8', ' ▲ Bloqueo de 5 días háb…  @maria    since Sun Dec 13 · 8d    NO FOLLOW-UP · 7d ')
+E               assert False
+E           AssertionError: assert [' ▲ El prove...LLOW-UP · 3d'] == [' ▲ El prove...LOW-UP · 1wd']
+E       AssertionError: assert ['   Tue Dec ...nce · 6 days'] == ['   Tue Dec ... since · 4wd']
+E               AssertionError: 196
+E               assert '  Dec 9  ▲ E...             ' == '  Dec 9  ▲ E...             '
+E       AssertionError: assert 'Dec 9 · ▲ El...OLLOW-UP · 6d' == 'Dec 9 · ▲ El...LLOW-UP · 4wd'
+E       AssertionError: taskboard.views.silent_wd does not exist
+E           AssertionError: assert ['    ▲ El pr...────────────'] == ['    ▲ El pr...────────────']
+PASSED tests/test_r0_80x24_app.py::test_tc_7038_stacked_when_narrow[wide]
+PASSED tests/test_r0_80x24_app.py::test_tc_7038_stacked_when_narrow[class-name]
+PASSED tests/test_r0_80x24_app.py::test_tc_7042_examples_fit_80
+PASSED tests/test_roadblock_workdays.py::test_rebaseline_rule_reproduces_the_r0b_oracle
+FAILED tests/test_stage_one_cell.py::test_tc_7031_one_cell_form[units] - Asse...
+FAILED tests/test_stage_one_cell.py::test_tc_7032_last_cell - AssertionError:...
+FAILED tests/test_stage_one_cell.py::test_tc_7033_overrun[far] - AssertionErr...
+FAILED tests/test_stage_one_cell.py::test_tc_7033_overrun[next] - AssertionEr...
+FAILED tests/test_stage_one_cell.py::test_tc_7033_overrun[same] - AssertionEr...
+FAILED tests/test_stage_one_cell.py::test_tc_7034_today_rule - AssertionError...
+FAILED tests/test_stage_one_cell.py::test_tc_7035_other_spans_as_shipped[sweep]
+FAILED tests/test_stage_one_cell.py::test_tc_7035_other_spans_as_shipped[edges]
+FAILED tests/test_stage_one_cell.py::test_tc_7074_board_rows_as_shipped[composed]
+FAILED tests/test_stage_one_cell.py::test_tc_7074_board_rows_as_shipped[form-off]
+FAILED tests/test_stage_one_cell.py::test_tc_7075_task_form[units] - Assertio...
+FAILED tests/test_r0_80x24_app.py::test_at_5907_one_cell_stage - AssertionErr...
+FAILED tests/test_r0_80x24_app.py::test_tc_7031_one_cell_form[plan-80x24] - A...
+FAILED tests/test_r0_80x24_app.py::test_tc_7075_task_form[plan-80x24] - Asser...
+FAILED tests/test_r0_80x24_app.py::test_tc_7036_width_tiers - AssertionError:...
+FAILED tests/test_r0_80x24_app.py::test_tc_7036_chip_words_fit - AssertionErr...
+FAILED tests/test_r0_80x24_app.py::test_at_5908_the_deadline_chip - Assertion...
+FAILED tests/test_r0_80x24_app.py::test_tc_7037_plan_at_80x24[deadline-row]
+FAILED tests/test_r0_80x24_app.py::test_tc_7037_plan_at_80x24[typed-frame] - ...
+FAILED tests/test_r0_80x24_app.py::test_tc_7037_plan_at_80x24[deadline-frame]
+FAILED tests/test_r0_80x24_app.py::test_tc_7038_stacked_when_narrow[80x24] - ...
+FAILED tests/test_r0_80x24_app.py::test_tc_7039_stacked_order - AssertionErro...
+FAILED tests/test_r0_80x24_app.py::test_tc_7040_legend_whole - AssertionError...
+FAILED tests/test_r0_80x24_app.py::test_tc_7041_meaning_wraps[80] - Assertion...
+FAILED tests/test_r0_80x24_app.py::test_tc_7041_meaning_wraps[196] - Assertio...
+FAILED tests/test_r0_80x24_app.py::test_tc_7041_meaning_wraps[one-row] - Asse...
+FAILED tests/test_r0_80x24_app.py::test_tc_7043_wide_help_unchanged - Asserti...
+FAILED tests/test_r0_80x24_app.py::test_at_5909_the_legend_column - Assertion...
+FAILED tests/test_roadblock_workdays.py::test_tc_7060_working_days_count - As...
+FAILED tests/test_roadblock_workdays.py::test_tc_7061_wd_silent[panel] - Asse...
+FAILED tests/test_roadblock_workdays.py::test_tc_7061_wd_silent[app] - Assert...
+FAILED tests/test_roadblock_workdays.py::test_tc_7061_wd_silent[saturday] - A...
+FAILED tests/test_roadblock_workdays.py::test_tc_7062_wd_silent_tone - Assert...
+FAILED tests/test_roadblock_workdays.py::test_tc_7063_another_boards_calendar
+FAILED tests/test_roadblock_workdays.py::test_tc_7064_far_past_timed - Assert...
+FAILED tests/test_roadblock_workdays.py::test_tc_7065_who_is_silent_unchanged
+FAILED tests/test_roadblock_workdays.py::test_tc_7066_unreadable_calendar_setting
+FAILED tests/test_roadblock_workdays.py::test_tc_7067_recount_after_setup_save
+FAILED tests/test_roadblock_workdays.py::test_at_5960_the_tray_in_working_days
+FAILED tests/test_roadblock_workdays.py::test_tc_7068_log_lane_chip - Asserti...
+FAILED tests/test_roadblock_workdays.py::test_tc_7069_open_roadblocks_cell - ...
+FAILED tests/test_roadblock_workdays.py::test_tc_7070_narrow_cell_21[units]
+FAILED tests/test_roadblock_workdays.py::test_tc_7070_narrow_cell_21[frame]
+FAILED tests/test_roadblock_workdays.py::test_tc_7071_thread_line - Assertion...
+FAILED tests/test_roadblock_workdays.py::test_tc_7072_log_block_and_deck[views]
+FAILED tests/test_roadblock_workdays.py::test_tc_7072_log_block_and_deck[deck]
+FAILED tests/test_roadblock_workdays.py::test_tc_7073_one_count_per_roadblock
+FAILED tests/test_roadblock_workdays.py::test_at_5961_the_stage_gantt_in_working_days
+48 failed, 4 passed in 23.70s

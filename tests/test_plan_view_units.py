@@ -54,8 +54,21 @@ def test_tc_6806_plan_widths_tiers(size):
     lay = ex("layout", size) if size in SIZES else ex("layout_small", size)
     w = int(size.split("x")[0])
     got = plan_widths(w)
-    assert [_w(got, k) for k in ("field", "chip", "gantt", "end")] == \
-        [lay["field"], lay["chip"], lay["gantt"], lay["end"]]
+    want = [lay["field"], lay["chip"], lay["gantt"], lay["end"]]
+    if w < 100:
+        # re-baselined for incR0b (batch 2026-12-18-batch-02, R-E1-B9-1 → R0b's
+        # `plan_widths`): LLR-5908.1 amends LLR-5841.2 — under 100 columns the size chip is
+        # 8 cells (`deadline` whole) and the gantt field gives the cell, never under
+        # `gantt_min_cells`; the chip read from R0b's examples (`plan_80x24.widths_r0b`)
+        from r0b_fixture import ex as r0b_ex
+        chip = r0b_ex("plan_80x24", "widths_r0b")[1]
+        want = [lay["field"], chip,
+                max(ex("constants", "gantt_min_cells"), lay["gantt"] - (chip - lay["chip"])),
+                lay["end"]]
+        tier = r0b_ex("plan_80x24", "widths_tiers").get(str(w))
+        if tier is not None:
+            assert list(got) == tier["r0b"]
+    assert [_w(got, k) for k in ("field", "chip", "gantt", "end")] == want
     assert _w(got, "gantt") >= ex("constants", "gantt_min_cells")
 
 

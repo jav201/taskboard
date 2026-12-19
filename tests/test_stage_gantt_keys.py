@@ -26,11 +26,27 @@ import re
 import pytest
 
 from stage_gantt_fixture import (HEXES, PEOPLE, SIZES, BOARDS, as_key, block_at, boot,  # noqa: F401
-                                 build, cols, ex, fg, fixture_projects, focus, frame, frozen,
+                                 build, cols, fg, fixture_projects, focus, frame, frozen,
                                  gantt_rows, lines, make_app, need, no_clipboard,
                                  no_stage_projects, open_scope, pick_tag, press, rows_map,
                                  rule_at, search, section, shot, state, status_plain, stripped,
                                  settle, style_at, to_gantt, toasts, walk_to)
+from stage_gantt_fixture import ex as _g3_ex
+
+
+def ex(*path):
+    """One committed incG3 expected value (`stage_gantt_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5723.3, LLR-5724.2/.4, LLR-5726.2 amended): a silent
+    roadblock's LOG lane chip `<W>wd`, its OPEN ROADBLOCKS cell ` NO FOLLOW-UP · <W>wd `
+    (21 cells below 100 columns, the title giving the 2) and its THREAD line `· <W>wd` —
+    `<W>` its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_stage`); every other value as committed."""
+    import stage_gantt_fixture as sg
+    from r0b_fixture import rebase_stage, settings_calendar
+    titles = [e["text"] for ps in sg.PROJECTS.values() for p in ps for e in p["entries"]]
+    return rebase_stage(_g3_ex(*path), path, sg.TODAY, settings_calendar(sg._settings()),
+                        titles)
+
 
 H = ex("literal", "hostile")
 
