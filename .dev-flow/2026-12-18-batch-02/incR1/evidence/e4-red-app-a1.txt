@@ -1,0 +1,296 @@
+# E4 RED on base b59f502 — tests/test_history_app.py (fork A1), cwd /home/javierg/github/taskboard-wt/r1-test
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r1-test/taskboard/__init__.py
+b59f502 dev-flow(batch-09 E3/E4): R0 split and corrected (R0a 47, R0b 39); E4 brief
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [100%]
+=================================== FAILURES ===================================
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: taskboard.history.snapshot does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.snapshot does not exist
+E   AssertionError: taskboard.history.snapshot does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.snapshot does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.rephase does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.rephase does not exist
+E   AssertionError: taskboard.history.rephase does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.rephase does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   assert ['{"task": "9...8T10:29:59"}'] == []
+      
+      Left contains one more item: '{"task": "9f209a6c", "from": null, "to": "Backlog", "at": "2026-12-18T10:29:59"}'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:948: assert ['{"task": "9...8T10:29:59"}'] == []
+E   assert ['{"task": "d...8T10:29:59"}'] == []
+      
+      Left contains one more item: '{"task": "d6dd1c1a", "from": null, "to": "Backlog", "at": "2026-12-18T10:29:59"}'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:971: assert ['{"task": "d...8T10:29:59"}'] == []
+E   AssertionError: taskboard.history.deleted does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.deleted does not exist
+E   AssertionError: taskboard.history.deleted does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.deleted does not exist
+E   AssertionError: taskboard.history.deleted does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.deleted does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: taskboard.history.changes does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.changes does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: Board.log_next does not exist
+    assert False
+     +  where False = hasattr(<class 'taskboard.models.Board'>, 'log_next')
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app.py:58: AssertionError: Board.log_next does not exist
+E   AssertionError: taskboard.history.deleted does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.deleted does not exist
+E   AssertionError: taskboard.history.deleted does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.deleted does not exist
+=========================== short test summary info ============================
+FAILED tests/test_history_app.py::test_at_5910_every_route_writes_its_lines
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[phase_move]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[when_strip]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[due_bump_cascade]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[week_shift]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[milestone]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[blocked_on]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[blocked_off]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[editor_three_fields]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[stage_move]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[capture_waiting_append]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[project_deleted]
+FAILED tests/test_history_app.py::test_at_5911_every_task_change_reaches_the_log[project_form]
+FAILED tests/test_history_app.py::test_at_5912_births_and_deletions_after_the_write[add_strip]
+FAILED tests/test_history_app.py::test_at_5912_births_and_deletions_after_the_write[entry_task]
+FAILED tests/test_history_app.py::test_at_5912_births_and_deletions_after_the_write[capture_dump]
+FAILED tests/test_history_app.py::test_at_5912_births_and_deletions_after_the_write[delete]
+FAILED tests/test_history_app.py::test_at_5912_births_and_deletions_after_the_write[template_insert]
+FAILED tests/test_history_app.py::test_at_5914_the_entry_log_in_the_history[entry_roadblock]
+FAILED tests/test_history_app.py::test_at_5914_the_entry_log_in_the_history[entry_followup]
+FAILED tests/test_history_app.py::test_at_5914_the_entry_log_in_the_history[entry_resolve]
+FAILED tests/test_history_app.py::test_at_5914_the_entry_log_in_the_history[entry_task]
+FAILED tests/test_history_app.py::test_at_5914_the_entry_log_in_the_history[entry_task_undo]
+FAILED tests/test_history_app.py::test_at_5916_each_undo_writes_its_own_records[due_undo]
+FAILED tests/test_history_app.py::test_at_5916_each_undo_writes_its_own_records[phase_undo]
+FAILED tests/test_history_app.py::test_at_5916_each_undo_writes_its_own_records[entry_task_undo]
+FAILED tests/test_history_app.py::test_at_5916_each_undo_writes_its_own_records[add_strip_undo]
+FAILED tests/test_history_app.py::test_at_5916_each_undo_writes_its_own_records[delete_undo]
+FAILED tests/test_history_app.py::test_at_5916_each_undo_writes_its_own_records[template_insert_undo]
+FAILED tests/test_history_app.py::test_tc_7102_a_phase_move_is_a_legacy_line
+FAILED tests/test_history_app.py::test_tc_7103_order_phase_date_project - Ass...
+FAILED tests/test_history_app.py::test_tc_7103_order_birth_then_entry - Asser...
+FAILED tests/test_history_app.py::test_tc_7103_order_deletion_then_entry_removed
+FAILED tests/test_history_app.py::test_tc_7104_priority_title_archive_pin_write_nothing
+FAILED tests/test_history_app.py::test_tc_7104_template_insert_writes_nothing
+FAILED tests/test_history_app.py::test_tc_7105_bracket_writes_one_phase_line_after_the_board
+FAILED tests/test_history_app.py::test_tc_7105_the_editor_phase_change - Asse...
+FAILED tests/test_history_app.py::test_tc_7106_when_strip_due - AssertionErro...
+FAILED tests/test_history_app.py::test_tc_7106_plus_and_its_cascade - Asserti...
+FAILED tests/test_history_app.py::test_tc_7106_week_shift_together - Assertio...
+FAILED tests/test_history_app.py::test_tc_7106_milestone_start_follows_due - ...
+FAILED tests/test_history_app.py::test_tc_7106_the_editor_due - AssertionErro...
+FAILED tests/test_history_app.py::test_tc_7107_b_on - AssertionError: taskboa...
+FAILED tests/test_history_app.py::test_tc_7107_b_off - AssertionError: taskbo...
+FAILED tests/test_history_app.py::test_tc_7107_capture_filing_of_a_waiting_note
+FAILED tests/test_history_app.py::test_tc_7108_editor_inbox_to_project - Asse...
+FAILED tests/test_history_app.py::test_tc_7109_greater_moves_the_stage - Asse...
+FAILED tests/test_history_app.py::test_tc_7113_a_phase_rename_moves_nothing
+FAILED tests/test_history_app.py::test_tc_7113_a_phase_delete_moves_nothing
+FAILED tests/test_history_app.py::test_tc_7114_add_strip_birth_after_the_write
+FAILED tests/test_history_app.py::test_tc_7114_t_entry_birth_keeps_created - ...
+FAILED tests/test_history_app.py::test_tc_7114_capture_dump_birth - Assertion...
+FAILED tests/test_history_app.py::test_tc_7115_add_strip_failed_save_writes_no_birth
+FAILED tests/test_history_app.py::test_tc_7115_t_entry_failed_save_writes_no_birth
+FAILED tests/test_history_app.py::test_tc_7116_del_writes_deleted - Assertion...
+FAILED tests/test_history_app.py::test_tc_7116_undo_of_an_add_writes_deleted
+FAILED tests/test_history_app.py::test_tc_7116_undo_of_a_t_entry_writes_deleted
+FAILED tests/test_history_app.py::test_tc_7117_template_insert_no_birth - Ass...
+FAILED tests/test_history_app.py::test_tc_7122_a_roadblock - AssertionError: ...
+FAILED tests/test_history_app.py::test_tc_7122_a_followup_with_its_parent - A...
+FAILED tests/test_history_app.py::test_tc_7122_a_resolve - AssertionError: ta...
+FAILED tests/test_history_app.py::test_tc_7122_a_task_entry_with_its_birth - ...
+FAILED tests/test_history_app.py::test_tc_7123_undo_removes_the_entry - Asser...
+FAILED tests/test_history_app.py::test_tc_7127_cascade_undo_marked - Assertio...
+FAILED tests/test_history_app.py::test_tc_7127_plain_undo_marked - AssertionE...
+FAILED tests/test_history_app.py::test_tc_7127_entry_undo_marked - AssertionE...
+FAILED tests/test_history_app.py::test_tc_7127_created_undo_marked - Assertio...
+FAILED tests/test_history_app.py::test_tc_7127_deleted_undo_marked - Assertio...
+FAILED tests/test_history_app.py::test_tc_7127_a_stale_undo_marks_nothing - A...
+FAILED tests/test_history_app.py::test_tc_7128_phase_undo_is_a_kind_line - As...
+FAILED tests/test_history_app.py::test_tc_7129_put_back_writes_deleted_null_to_phase
+FAILED tests/test_history_app.py::test_tc_7130_template_undo_deletes_three - ...
+72 failed in 2.82s
+
+# the two base-visible cases (no seam): how they fail on base
+______________ test_tc_7115_add_strip_failed_save_writes_no_birth ______________
+tests/test_history_app.py:948: in test_tc_7115_add_strip_failed_save_writes_no_birth
+    assert failed == []
+E   assert ['{"task": "7...8T10:29:59"}'] == []
+E     
+E     Left contains one more item: '{"task": "73026d46", "from": null, "to": "Backlog", "at": "2026-12-18T10:29:59"}'
+E     Use -v to get more diff
+_______________ test_tc_7115_t_entry_failed_save_writes_no_birth _______________
+tests/test_history_app.py:971: in test_tc_7115_t_entry_failed_save_writes_no_birth
+    assert failed == []
+E   assert ['{"task": "f...8T10:29:59"}'] == []
+E     
+E     Left contains one more item: '{"task": "f312b599", "from": null, "to": "Backlog", "at": "2026-12-18T10:29:59"}'
+E     Use -v to get more diff
+FAILED tests/test_history_app.py::test_tc_7115_add_strip_failed_save_writes_no_birth
+FAILED tests/test_history_app.py::test_tc_7115_t_entry_failed_save_writes_no_birth
+2 failed, 70 deselected in 2.71s

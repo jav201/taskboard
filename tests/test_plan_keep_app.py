@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -101,9 +102,11 @@ async def test_tc_6848_one_stamp(tmp_path, frozen, monkeypatch):
 
 @pytest.mark.parametrize("arm", ["one-save-atomic-no-history", "other-boards-untouched"])
 async def test_tc_6849_one_atomic_write(tmp_path, frozen, writes, arm):
-    """TC-6849 (LLR-5848.3): a spy on `Board.save`, `Board.save_atomic`, `write_atomic` and
-    `history.append` during the keep → 1 `save_atomic` of the open board, 0 of the others;
-    every other board's file (and the registry) keeps its bytes and mtime.
+    """TC-6849 (LLR-5848.3 as amended by incR1 F-2): a spy on `Board.save`,
+    `Board.save_atomic`, `write_atomic`, `history.append` and `history.append_records` during
+    the keep → 1 `save_atomic` of the open board and 1 `history.append_records` of its
+    records (LLR-5913.1, LLR-5918.1), 0 of the others; every other board's file (and the
+    registry) keeps its bytes and mtime.
     NC `board.add_task` per task: `save` twice more and `history.append` twice: RED."""
     fx.need_app("keep_plan")
     app, built = await _start(tmp_path)
@@ -120,6 +123,11 @@ async def test_tc_6849_one_atomic_write(tmp_path, frozen, writes, arm):
         assert not isinstance(app.screen, _plan_view()), "the keep was not accepted"
         if arm == "one-save-atomic-no-history":
             assert writes.calls == [("save_atomic", str(app.board.path))], writes.calls
+            # Re-baselined by incR1 (batch 2026-12-18-batch-02) F-2 / LLR-5913.1, LLR-5918.1,
+            # ruling R-E1-R1-1 (accepted by 00-e1-rulings.md): the keep's one write appends its
+            # records to the open board's history once (was: no history write).
+            assert len(writes.appends) == 1, writes.appends
+            assert Path(writes.appends[0][1]).parent == Path(app.board.path).parent
         else:
             assert fx.snapshot(others) == snap
 

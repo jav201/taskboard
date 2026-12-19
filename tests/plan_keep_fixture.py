@@ -256,10 +256,14 @@ def notices(monkeypatch):
 
 class Writes:
     """Counts `Board.save`, `Board.save_atomic`, a `write_atomic` not made by `save_atomic`
-    and `history.append` while armed (LLR-5848.3's spy)."""
+    and `history.append` while armed (LLR-5848.3's spy). `appends` holds the calls of R1's
+    writer `history.append_records` (re-baselined by incR1 F-2 / LLR-5913.1, LLR-5918.1: the
+    keep also appends its records once); it is kept apart from `calls` so the other spies'
+    exact `calls` stay as they were."""
 
     def __init__(self):
         self.calls: list[tuple[str, str]] = []
+        self.appends: list[tuple[str, str]] = []
         self.armed = False
         self._depth = 0
 
@@ -268,6 +272,7 @@ class Writes:
 
     def reset(self):
         self.calls.clear()
+        self.appends.clear()
 
 
 @pytest.fixture
@@ -308,6 +313,16 @@ def writes(monkeypatch):
         if getattr(mod, "write_atomic", None) is real_write:
             monkeypatch.setattr(mod, "write_atomic", write_atomic)
     monkeypatch.setattr(history, "append", append)
+    # incR1 (batch 2026-12-18-batch-02) F-2 / LLR-5913.1, LLR-5918.1, ruling R-E1-R1-1
+    # (accepted by 00-e1-rulings.md): R1's writer is spied when it exists (absent on base).
+    real_records = getattr(history, "append_records", None)
+    if real_records is not None:
+        def append_records(path, *args, **kwargs):
+            if w.armed:
+                w.appends.append(("history.append_records", str(path)))
+            return real_records(path, *args, **kwargs)
+
+        monkeypatch.setattr(history, "append_records", append_records)
     return w
 
 

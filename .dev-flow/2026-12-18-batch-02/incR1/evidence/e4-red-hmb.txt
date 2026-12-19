@@ -1,0 +1,110 @@
+# E4 RED on base b59f502 — tests/test_history_log.py, test_history_models.py, test_history_moves.py and the four re-baselines (tester), cwd /home/javierg/github/taskboard-wt/r1-test
+HEAD: b59f502 dev-flow(batch-09 E3/E4): R0 split and corrected (R0a 47, R0b 39); E4 brief
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r1-test/taskboard/__init__.py
+PASSED tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[note]
+PASSED tests/test_plan_keep_app.py::test_tc_6849_one_atomic_write[other-boards-untouched]
+FAILED tests/test_history_log.py::test_tc_7100_kind_lines_start_with_kind_and_end_with_at - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7101_each_kind_has_exactly_its_keys - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7101_undo_sits_before_at_only_on_an_undo - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7103_order_tasks_then_fields - AssertionError: taskboard.history.snapshot does not exist
+FAILED tests/test_history_log.py::test_tc_7128_the_legacy_view_skips_the_undo - AssertionError: assert ([{'task': 't...e', ...}], 11) == ([{'task': 't...0:30:00'}], 0)
+FAILED tests/test_history_log.py::test_at_5918_one_append_one_line_per_record - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7136_one_open_one_write_week_shift - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7136_one_open_one_write_keep_undo - AssertionError: taskboard.history.deleted does not exist
+FAILED tests/test_history_log.py::test_tc_7136_two_processes_append_to_one_file - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7137_at_most_one_byte_read - AssertionError: taskboard.history.deleted does not exist
+FAILED tests/test_history_log.py::test_tc_7137_read_never_called_while_writing - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7138_the_newline_guard - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7139_a_surrogate_id_is_one_ascii_line - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7139_a_line_separator_in_a_phase_is_one_line - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7139_history_append_writes_ascii_and_never_raises - UnicodeEncodeError: 'utf-8' codec can't encode character '\ud800' in position 11: surrogates not allowed
+FAILED tests/test_history_log.py::test_tc_7139_every_line_is_ascii - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7140_a_board_name_cut_to_200 - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7141_one_clock_read_per_write - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_at_5919_the_32_mib_bound - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7143_the_last_record_that_fits - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7143_the_full_message_counted - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7143_the_log_stops_after_a_refusal - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7143_a_renamed_log_starts_again - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_tc_7144_never_rotated_or_cut - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_at_5920_a_damaged_history_reads_to_the_end - UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 218: invalid start byte
+FAILED tests/test_history_log.py::test_tc_7145_missing_legacy_view - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7145_missing_every_kind - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7146_a_directory_at_the_path - IsADirectoryError: [Errno 21] Is a directory: '/tmp/pytest-of-javierg/pytest-2852/test_tc_7146_a_directory_at_th0/h/history....
+FAILED tests/test_history_log.py::test_tc_7147_a_non_utf8_line - UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 41: invalid start byte
+FAILED tests/test_history_log.py::test_tc_7147_the_lines_after_it_are_read - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7148_a_line_over_64_kib - assert [1, 0] == [0, 1]
+FAILED tests/test_history_log.py::test_tc_7149_not_json - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7149_too_deep - RecursionError: Stack overflow (used 8152 kB) while decoding a JSON array from a unicode string
+FAILED tests/test_history_log.py::test_tc_7149_not_an_object - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7150_over_64_mib - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7151_blank_not_counted - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7151_crlf_read - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7152_the_legacy_view_of_the_mixed_file - AssertionError: assert [{'task': 't-... 'Done', ...}] == [{'task': 't-...18T10:30:00'}]
+FAILED tests/test_history_log.py::test_tc_7153_unknown_kind_passed_over - assert [0, 1] == [0, 0]
+FAILED tests/test_history_log.py::test_tc_7153_bad_type_passed_over - assert [0, 1] == [0, 0]
+FAILED tests/test_history_log.py::test_tc_7153_torn_kind_line_passed_over - assert [0, 1] == [0, 0]
+FAILED tests/test_history_log.py::test_at_5922_every_kind_validated_for_r2 - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7155_every_kind_of_the_mixed_file - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7155_a_legacy_line_as_phase - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7155_an_undo_phase_record - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7155_markup_returned_as_stored - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7155_each_shape_r2_reads - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7155_a_stage_value_has_its_five_keys - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7156_unknown_kind_skipped - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_bad_type - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_long_id - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_undo_false - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_torn - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_status_outside_the_statuses - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_project_date_not_a_day - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7157_phase_kind_without_undo - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7158_a_zone_aware_time - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7161_history_imports_no_network_module - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_log.py::test_at_5925_the_log_costs_little - AssertionError: taskboard.history.snapshot does not exist
+FAILED tests/test_history_log.py::test_tc_7163_a_due_change_on_the_large_board - AssertionError: taskboard.history.snapshot does not exist
+FAILED tests/test_history_log.py::test_tc_7163_an_entry_added_on_the_large_board - AssertionError: taskboard.history.snapshot does not exist
+FAILED tests/test_history_log.py::test_tc_7164_the_large_boards_baseline - AssertionError: taskboard.history.snapshot does not exist
+FAILED tests/test_history_log.py::test_tc_7165_the_one_year_file_legacy - AssertionError: taskboard.history.MEMO does not exist
+FAILED tests/test_history_log.py::test_tc_7165_the_one_year_file_every_kind - AssertionError: history.read has no every_kind view
+FAILED tests/test_history_log.py::test_tc_7168_an_append_is_read_again - AssertionError: taskboard.history.MEMO does not exist
+FAILED tests/test_history_models.py::test_at_5917_the_board_always_wins - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7131_board_before_history_when - AssertionError: [('open', PosixPath('/tmp/pytest-of-javierg/pytest-2852/test_tc_7131_board_before_hist0/main/history.js...
+FAILED tests/test_history_models.py::test_tc_7131_board_before_history_add - AssertionError: [('open', PosixPath('/tmp/pytest-of-javierg/pytest-2852/test_tc_7131_board_before_hist1/main/history.jso...
+FAILED tests/test_history_models.py::test_tc_7132_a_failed_write_writes_nothing - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7132_after_the_rollback_nothing - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7132_the_next_write_carries_the_change - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7133_a_directory_at_the_path_never_raises - AssertionError: taskboard.history.FAILURES does not exist
+FAILED tests/test_history_models.py::test_tc_7133_a_value_error_in_building_never_raises - AssertionError: taskboard.history.changes does not exist
+FAILED tests/test_history_models.py::test_tc_7133_a_failed_baseline_never_stops_the_load - AssertionError: taskboard.history.snapshot does not exist
+FAILED tests/test_history_models.py::test_tc_7134_a_failed_append_is_not_retried - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7135_no_record_no_file - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7135_no_record_bytes_and_mtime_kept - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7102_a_birth_is_a_legacy_line - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7141_a_birth_keeps_created - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7142_two_board_objects_log_their_own - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7103_order_task_records_then_project_records - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7110_a_word_due_from_none_writes_no_date - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7110_word_to_word_writes_nothing - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7111_a_65_char_id_is_not_logged - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7111_a_second_holder_is_not_logged - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7111_the_first_holder_is_logged - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7112_a_list_project_reads_null - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7121_stages_not_a_list - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7121_a_stage_without_id - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7121_an_entry_of_unknown_kind - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7121_entries_over_1000 - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7166_a_status_outside_the_statuses_writes_nothing - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_models.py::test_tc_7167_a_due_that_does_not_read_is_null - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_at_5915_a_project_and_its_history_change_board - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_tc_7101_board_record_has_task_only_for_a_task_move - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_tc_7124_project_move_board_record_last - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_tc_7125_task_move_board_record - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_tc_7126_the_source_keeps_other_lines - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_tc_7126_the_projects_lines_follow_it - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_history_moves.py::test_tc_7126_a_deleted_tasks_slip_follows_the_project - AssertionError: taskboard.history.append_records does not exist
+FAILED tests/test_boards_move.py::test_TC_2206_the_move - assert ['{"task": "t...o": "Doing"}'] == ['{"task": "t...0T09:30:00"}']
+FAILED tests/test_boards_move.py::test_TC_2206_a_bad_history_line_never_stops_the_handover - assert ['{"task": "t...o": "Doing"}'] == ['{"task": "t...0T09:30:00"}']
+FAILED tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[task] - AssertionError: assert [{'task': '84...18T22:27:06'}] == []
+FAILED tests/test_plan_keep_app.py::test_tc_6849_one_atomic_write[one-save-atomic-no-history] - AssertionError: []
+104 failed, 2 passed in 5.17s

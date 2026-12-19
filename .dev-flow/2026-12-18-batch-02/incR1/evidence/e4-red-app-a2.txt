@@ -1,0 +1,149 @@
+# E4 RED on base b59f502 (worktree r1-test, tester fork A2) — tests/test_history_app_project.py
+# cwd: /home/javierg/github/taskboard-wt/r1-test; HEAD: b59f502
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r1-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest tests/test_history_app_project.py -p no:cacheprovider -rA --tb=line -q
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                              [100%]
+=================================== FAILURES ===================================
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: assert ('FLOW        ...             ' == 'FLOW        ...             '
+      
+      Skipping 782 identical leading characters in diff, use -v to show
+      Skipping 8462 identical trailing characters in diff, use -v to show
+          17d
+      -   Done                                                                                                                                                                                      open n=1
+      ?      ^^
+      +   Doing                                                                                                                                                                                     open n=1...
+      
+      ...Full output truncated (15 lines hidden), use '-vv' to show) is True
+     +  where True = <function ex at 0x7f78b03d8d50>('existing_readers', 'flow_identical')
+     +    where <function ex at 0x7f78b03d8d50> = fx.ex
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app_project.py:748: AssertionError: assert ('FLOW        ...             ' == 'FLOW        ...             '
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: (2, {'first_paint': 1, 'unchanged_repaint': 0, 'after_an_append': 1, 'records_equal_a_fresh_read': True, ...})
+    assert 2 == 1
+/home/javierg/github/taskboard-wt/r1-test/tests/test_history_app_project.py:810: AssertionError: (2, {'first_paint': 1, 'unchanged_repaint': 0, 'after_an_append': 1, 'records_equal_a_fresh_read': True, ...})
+E   AssertionError: taskboard.history.MEMO does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.MEMO does not exist
+E   AssertionError: taskboard.history.LAST_FAILURE does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.LAST_FAILURE does not exist
+E   AssertionError: taskboard.history.LAST_FAILURE does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.LAST_FAILURE does not exist
+E   AssertionError: taskboard.history.LAST_FAILURE does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.LAST_FAILURE does not exist
+E   AssertionError: taskboard.history.LAST_FAILURE does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.LAST_FAILURE does not exist
+E   AssertionError: taskboard.history.LAST_FAILURE does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.LAST_FAILURE does not exist
+E   AssertionError: taskboard.history.note_failure does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.note_failure does not exist
+E   AssertionError: taskboard.history.LAST_FAILURE does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.LAST_FAILURE does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+E   AssertionError: taskboard.history.append_records does not exist
+/home/javierg/github/taskboard-wt/r1-test/tests/history_fixture.py:63: AssertionError: taskboard.history.append_records does not exist
+=========================== short test summary info ============================
+FAILED tests/test_history_app_project.py::test_tc_7103_order_tasks_before_stages_removed_added_changed
+FAILED tests/test_history_app_project.py::test_tc_7109_the_form_clears_a_removed_stage
+FAILED tests/test_history_app_project.py::test_tc_7118_form_adds_uat - Assert...
+FAILED tests/test_history_app_project.py::test_tc_7119_form_removes_qa_with_its_values
+FAILED tests/test_history_app_project.py::test_tc_7120_form_renames - Asserti...
+FAILED tests/test_history_app_project.py::test_tc_7120_form_slips_the_end - A...
+FAILED tests/test_history_app_project.py::test_tc_7120_state_done_and_closed_not_logged
+FAILED tests/test_history_app_project.py::test_tc_7166_the_form_changes_the_status
+FAILED tests/test_history_app_project.py::test_tc_7167_the_form_slips_the_projects_due
+FAILED tests/test_history_app_project.py::test_tc_7103_order_project_due_then_status
+FAILED tests/test_history_app_project.py::test_tc_7166_two_sync_ticks_then_a_write_one_status_record[next_write]
+FAILED tests/test_history_app_project.py::test_tc_7166_two_sync_ticks_then_a_write_one_status_record[next_write_is_undo]
+FAILED tests/test_history_app_project.py::test_tc_7108_project_deleted_tasks_to_inbox
+FAILED tests/test_history_app_project.py::test_tc_7118_keep_adds_two_stages
+FAILED tests/test_history_app_project.py::test_tc_7117_keep_no_birth - Assert...
+FAILED tests/test_history_app_project.py::test_tc_7131_board_before_history_keep
+FAILED tests/test_history_app_project.py::test_tc_7127_plan_undo_marked - Ass...
+FAILED tests/test_history_app_project.py::test_tc_7130_keep_undo_deletes_its_task
+FAILED tests/test_history_app_project.py::test_tc_7119_keep_undo_removes_the_stages
+FAILED tests/test_history_app_project.py::test_tc_7103_order_queued_first - A...
+FAILED tests/test_history_app_project.py::test_tc_7167_the_keep_sets_the_empty_due
+FAILED tests/test_history_app_project.py::test_tc_7167_the_plan_undo_gives_the_due_back
+FAILED tests/test_history_app_project.py::test_tc_7103_order_queued_then_project_date_then_stages
+FAILED tests/test_history_app_project.py::test_at_5913_stage_and_project_changes_from_the_form_and_the_keep
+FAILED tests/test_history_app_project.py::test_tc_7132_the_forms_failed_save_and_rollback_log_nothing
+FAILED tests/test_history_app_project.py::test_tc_7139_a_surrogate_stage_name_from_the_form
+FAILED tests/test_history_app_project.py::test_tc_7140_markup_kept_controls_removed
+FAILED tests/test_history_app_project.py::test_tc_7154_the_flow_view_unchanged
+FAILED tests/test_history_app_project.py::test_tc_7154_the_flow_legend_unchanged
+FAILED tests/test_history_app_project.py::test_tc_7154_the_added_list_unchanged
+FAILED tests/test_history_app_project.py::test_at_5921_the_flow_view_and_the_added_list_see_todays_records
+FAILED tests/test_history_app_project.py::test_tc_7168_one_open_per_flow_paint
+FAILED tests/test_history_app_project.py::test_tc_7168_an_unchanged_file_is_not_opened_again
+FAILED tests/test_history_app_project.py::test_tc_7159_at_a3_one_notice - Ass...
+FAILED tests/test_history_app_project.py::test_tc_7159_the_project_forms_failure_is_said
+FAILED tests/test_history_app_project.py::test_tc_7159_ten_refusals_at_the_cap_one_notice
+FAILED tests/test_history_app_project.py::test_tc_7159_a_failure_then_a_success_is_still_said
+FAILED tests/test_history_app_project.py::test_tc_7159_a_new_launch_says_the_stop_again
+FAILED tests/test_history_app_project.py::test_tc_7160_a_failure_before_the_app_is_never_said
+FAILED tests/test_history_app_project.py::test_at_5923_the_failure_is_said_once
+FAILED tests/test_history_app_project.py::test_tc_7162_no_planted_text_in_any_decoded_line
+FAILED tests/test_history_app_project.py::test_tc_7161_only_history_jsonl_and_board_files_written
+FAILED tests/test_history_app_project.py::test_at_5924_nothing_of_the_owners_text_in_the_log
+43 failed in 2.59s
