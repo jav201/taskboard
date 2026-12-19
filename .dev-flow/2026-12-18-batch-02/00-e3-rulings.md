@@ -131,3 +131,10 @@ to E4 as addenda.
 - **R-E4-B9-9, the E1 audit's off-by-one.** The audit (`probe_r0.invoke`) recorded the row above
   for 38 choices. The tests compare against each key's own press, never against the audit's
   outcome column. The audit table in `incR0/e1-notes.md` gets a note.
+- **R-E4-B9-10, the R0b tester's findings.**
+  - **LLR-5961.3, confirmed:** under 100 columns the 21-cell follow-up cell applies to every OPEN
+    ROADBLOCKS row, followed or silent, so the column stays aligned.
+  - **AT-5961:** accepted on a board whose log starts at the roadblock. Views 1/2 show the first
+    `PRESENT_ENTRY_MAX` entries, which is the shipped rule.
+  - **`wd.board_holiday`:** read from the script's source. The integrator adds it to
+    `examples.json` on the next regeneration.
