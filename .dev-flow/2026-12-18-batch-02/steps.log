@@ -4,3 +4,7 @@ E1+E2 R1 | Claude subagent (Opus) | 82 requirements; 12 record kinds, recorded a
 E1+E2 R2 | Claude subagent (Opus) | 72 requirements; postmortem.py pure; 2,000 tasks / 50,000 records in 0.12 s; graphs not read=0
 R3 round | Claude subagent (Opus) | prototypes/postmortem/round.html, 25 captures + HTML mock; recommends A
 E1 rulings | conductor + owner | R-OWN-9-1 (one palette on ctrl+p), R-OWN-9-2 (working days everywhere); R-E1-B9-1..6 (R0 split into R0a/R0b)
+E3 R0 | Claude subagent (Opus) | 0 BLOCKER / 8 MAJOR / 12 MINOR
+E3 R1 | Claude subagent (Opus) | 0 BLOCKER / 3 MAJOR / 9 MINOR; recording 2.5-2.9 ms per save on a 2,000-task board
+E3 R2 | Claude subagent (Opus) | 1 BLOCKER / 7 MAJOR / 8 MINOR (rulings wait for the R3 verdict)
+E3 rulings R0+R1 | conductor (Opus) | R-E3-B9-1..9

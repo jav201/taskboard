@@ -1,0 +1,61 @@
+# E3 rulings — batch 2026-12-18-batch-02 (conductor, 2026-12-18)
+
+Reviews, one round each:
+- `incR0/e3-review.md`: 0 BLOCKER, 8 MAJOR, 12 MINOR.
+- `incR1/e3-review.md`: 0 BLOCKER, 3 MAJOR, 9 MINOR.
+- `incR2/e3-review.md`: 1 BLOCKER, 7 MAJOR, 8 MINOR. R2's rulings wait for the owner's verdict on
+  the R3 round, because E3-R2-7 and E3-R2-8 depend on it. Its section is added then.
+
+**Default ruling:** every finding of R0 and R1 is accepted with the reviewer's proposed ruling,
+except where a ruling below changes it. MAJOR findings are corrected in the requirements, the
+graph, the cases and the examples. MINOR findings are fixed in place when small, otherwise they go
+to E4 as addenda.
+
+## R0 (split into R0a / R0b by R-E1-B9-1)
+
+- **R-E3-B9-1, the split in the records (E3-R0-1).**
+  - The corrector creates `incR0a/` and `incR0b/`. Ids are kept, and new R0b ids start at
+    HLR-5960 / TC-7060.
+  - Each test case moves to its own increment's test file: TC-7036 and TC-7042 go to R0b.
+  - TC-7043 compares only the line its own increment changes.
+- **R-E3-B9-2, letters typed as text are never run from the palette (E3-R0-6).** Over the capture
+  pad and the Plan screen, the palette runs no command whose key is typed text there. Of the
+  board's commands, only `q` runs, and it keeps its quit question. The others refuse with the
+  copy the reviewer proposed. The commands are removed, not guarded.
+- **R-E3-B9-3, the tray's working days (E3-R0-2/3/4, R-OWN-9-2).**
+  - A roadblock's days without follow-up count working days on its own board's calendar, written
+    `<N>wd silent`. `0wd silent` is valid.
+  - This amends LLR-5810.3 and LLR-5810.7.
+  - The count is arithmetic, at most 1 ms per roadblock on the far-past case.
+  - The same roadblock's chips on the stage gantt move to `wd` too. They belong to R0b, so the owner
+    sees one unit everywhere, as he chose.
+- **R-E3-B9-4, the one-cell stage form (E3-R0-7).** It is used only where a single stage owns the
+  row. The Plan's lone `╴` (E3-R0-8) gets its requirement in R0b.
+- **R-E3-B9-5, Spanish search words, accent-blind (E3-R0-5).** Each command is found by its
+  English name and its listed Spanish words, ignoring case and accents.
+  - The list is R-E1-B9-1's: `avisos`, `bandeja`, `plan`, `nuevo proyecto`, `postmortem` and the
+    Spanish names of each view.
+  - R3 adds its own words.
+- **Windows Terminal's own `ctrl+p`.** Windows Terminal's default command-palette key is
+  `ctrl+shift+p`, so `ctrl+p` reaches the app. The owner's Windows pass confirms it, and it is a
+  row of the batch-end checklist.
+
+## R1
+
+- **R-E3-B9-6, the `status` and `project_date` kinds (E3-R1-1).** They implement I-R2-2 and
+  R-E1-B9-3. R1 grows to 84 requirements, which is accepted (R-E1-B9-2 amended). R2 reads both.
+- **R-E3-B9-7, `ensure_ascii=True` in both writers (E3-R1-2).** A lone surrogate never drops a
+  record. The privacy test decodes each line before it searches.
+- **R-E3-B9-8, the cap and failures are always told (E3-R1-3).**
+  - Every refusal and every failure is counted.
+  - A last-failure text is kept, and a success never clears it.
+  - The notice shows at the next repaint.
+- **R-E3-B9-9, how I-R2-1 is read.** R2 reads exactly what R1's every-kind reader returns, in the
+  shapes `incR1/01-requirements.md` defines. No other record shape is a fixture input
+  (E3-R2-1).
+- **R1's MINORs:**
+  - **Accepted as stated:** team-config changes are recorded at the owner's next write, and the
+    record says so.
+  - **Fixed:** the flow view reads the history once per paint, not twice, and reuses an unchanged
+    file by its size and modification time.
+  - **Fixed:** a two-process append test is added and runs on windows-latest.
