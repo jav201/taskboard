@@ -298,3 +298,16 @@ to E4 as addenda.
     - the section's `html` starts at its `<h2>`;
     - tasks are counted per stage through `models.task_stage`;
     - the foot's counts get their own row.
+- **R-E4-B9-14, the R3b tester's findings, for the R3b implementer.**
+  - **Hostile HTML:** the section uses no `b`, `em` or `i` tag (they are outside
+    `hostile.constant_tags`). Emphasis comes from classes on the allowed tags.
+  - **LLR-5985.3, the chart:**
+    - stage rows are dashed plan rectangles with the actual drawn over them;
+    - roadblock rows are solid `--over` lines;
+    - `--soon` starts at `size_end + 1` day on the plan's day scale;
+    - a project row above the stages is allowed.
+  - **LLR-5985.5:** one paragraph per «no data» note, where R2 gives one. App móvil has two.
+  - **LLR-5984.6:** a failed row's place in the table is not pinned; the test checks the set of
+    rows, not their order.
+  - **The six extra call-site tests** under LLR-5984.7 get case rows at the canon fold.
+  - **The 21 browser nodes** run on the CI (`TASKBOARD_REQUIRE_BROWSER=1`).
