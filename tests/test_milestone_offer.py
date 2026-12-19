@@ -48,7 +48,8 @@ def _legacy(path: Path) -> Path:
     """The AT board: shifted kg board, three one-day tasks, the renumber key and the
     links mark, nothing the sweep would archive, no offer mark (pre-start bytes ==
     pre-conversion bytes, D-612)."""
-    b = kg_board.one_day(kg_board.shifted(path), date.today())
+    # born one-day (R-BE-B9-1): `one_day`'s dates are setup, not changes the save would log
+    b = kg_board.fresh(kg_board.one_day(kg_board.shifted(path), date.today()))
     b.settings[RENUMBER] = True
     b.save()
     return path

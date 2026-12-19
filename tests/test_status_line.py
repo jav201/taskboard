@@ -95,8 +95,9 @@ _P0 = json.loads(
 _P2, _P3 = (json.loads((fx._REPO / ".dev-flow" / "2026-12-18-batch-01" / inc / "examples"
                         / "examples.json").read_text(encoding="utf-8"))
             for inc in ("incP2", "incP3"))
-_R0A = json.loads((fx._REPO / ".dev-flow" / "2026-12-18-batch-02" / "incR0a" / "examples"
-                   / "examples.json").read_text(encoding="utf-8"))
+_R0A, _R3A = (json.loads((fx._REPO / ".dev-flow" / "2026-12-18-batch-02" / inc / "examples"
+                          / "examples.json").read_text(encoding="utf-8"))
+              for inc in ("incR0a", "incR3a"))
 
 
 def _p0_room(key: str) -> int:
@@ -1414,8 +1415,16 @@ async def test_TC_6214_LLR_5679_1_no_key_changes_and_bindings(frozen, tmp_path):
     q = next(b for b in want if b["keys"] == "Q")
     assert q["label"] == _R0A["seat_r0a"]["q_label"]["before"]
     q["label"] = _R0A["seat_r0a"]["q_label"]["after"]
+    # re-baselined (R-E5-B9-2, the batch-end corrective pass R-BE-B9-2, under R-E1-B9-8 /
+    # R-E1-R3-6, batch 2026-12-18-batch-02 incR3a, LLR-5972.1): the seat gains exactly R3a's
+    # palette-only `r Postmortem` row (`seat.row`, not a priority binding) right after
+    # `seat.after` (`p` Plan), so `Q` follows it; the snapshot is otherwise unchanged
+    # (LLR-5679.1 is scoped to incS3's tree, E3-P0-6)
+    r = _R3A["seat"]["row"]
+    want.insert(next(i for i, b in enumerate(want) if b["action"] == _R3A["seat"]["after"]) + 1,
+                {"keys": r["keys"], "action": r["action"], "label": r["label"], "priority": False})
     assert got == want
-    assert len(got) == len(ex("bindings")) + 3
+    assert len(got) == len(ex("bindings")) + 4      # y, Q, ^p (re-baselines above) and r
     board = _empty_board(tmp_path)
     app = fx.outcome_app(board)
     async with app.run_test(size=(118, 30), notifications=True) as pilot:

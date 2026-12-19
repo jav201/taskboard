@@ -75,9 +75,9 @@ module: taskboard/app.py
 examples: (TC-7014) `tray` from the kanban's help palette → the panel opens (`incR0/audit/audit.json`: `y` acts in 10 views)
 examples: (TC-7015) `kanban_sort` is not offered outside the kanban (it is not listed there)
 
-TaskboardApp.open_on_board
+open_on_board
 req: LLR-5903.4
-in: str path; target
+in: TaskboardApp app; str bid; str task_id
 out: None
 func: pops every screen above the main screen, then opens the target; called by the agenda's `↵` (`app.py:1185`), `N` (`:1298`) and `@` (`:1390`)
 module: taskboard/app.py
@@ -150,4 +150,4 @@ HelpModal.action_palette ──▶ CommandPalette.on_input_changed
 CommandPalette.action_run ──▶ TaskboardApp._on_palette_run
 TaskboardApp._on_palette_run ──▶ TaskboardApp.check_action
 [Data: TaskboardApp.screen_stack] ──▶ TaskboardApp.check_action
-TaskboardApp.open_on_board ──▶ CaptureView.on_unmount
+open_on_board ──▶ CaptureView.on_unmount

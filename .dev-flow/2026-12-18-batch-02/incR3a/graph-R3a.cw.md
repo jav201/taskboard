@@ -337,10 +337,10 @@ module: taskboard/postmortem_view.py
 examples: (TC-7465) within `perf.paint_seconds` on the big board
 
 PostmortemView.on_date_change
-req: LLR-5983.3
+req: LLR-5983.3, LLR-5983.6
 in: date today
 out: None
-func: NEW: `_compile(today)` and `_paint`
+func: NEW: `_compile(today)` guarded as opening is (E5-B9-7, LLR-5983.6): a compilation that raises → one notice `copy.refuse_failed` with the class name (titled `copy.title`, warning, `markup=False`), the held compilation and its day kept, nothing leaving the timer callback; else `today` is the view's day; then `_paint`
 module: taskboard/postmortem_view.py
 examples: (TC-7466) Initech, Sat Dec 19 → «OPEN — numbers to Sat Dec 19»
 
@@ -475,7 +475,7 @@ ProjectPicker.compose
 req: LLR-5971.4
 in: (none)
 out: ComposeResult widgets
-func: CHANGED: two title rows, «[b]Projects[/b]  —  e edit · x archive · d delete» and «m move to board · [b]r postmortem[/b] · esc close», then the `OptionList`
+func: CHANGED: two title rows in ONE `Label` (`modal-title`, the rows joined by `\n`, so no margin falls between them; the R3 integration's row 8), «[b]Projects[/b]  —  e edit · x archive · d delete» and «m move to board · [b]r postmortem[/b] · esc close», then the `OptionList`
 module: taskboard/modals.py
 examples: (TC-7411) at 196×62 → both rows whole (`picker.title_widths` `42`, `42`)
 
