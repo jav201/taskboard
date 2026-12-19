@@ -1,0 +1,20 @@
+# touched shipped tests + law guards on base 5af6595 + R3b tests, 2026-12-19T13:26:36-06:00
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3b-test/taskboard/__init__.py
+F..........s..................................................           [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ({'boards', 'm... 'tasks', ...} == {'boards', 'm...rojects', ...}
+      
+      Extra items in the right set:
+      'postmortem'
+      Use -v to get more diff)
+/home/javierg/github/taskboard-wt/r3b-test/tests/test_report_html.py:59: AssertionError: assert ({'boards', 'm... 'tasks', ...} == {'boards', 'm...rojects', ...}
+=========================== short test summary info ============================
+FAILED tests/test_report_html.py::test_TC_3101_extract_is_json_and_holds_every_fact
+SKIPPED [1] tests/report_browser.py:28: could not import 'playwright.sync_api': No module named 'playwright'
+1 failed, 60 passed, 1 skipped in 129.07s (0:02:09)
+## law guards
+........................................................................ [ 86%]
+...........                                                              [100%]
+83 passed in 119.58s (0:01:59)
+..                                                                       [100%]
+2 passed, 48 deselected in 8.49s

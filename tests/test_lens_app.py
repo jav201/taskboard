@@ -1510,10 +1510,11 @@ async def test_TC_6023_team_sync_and_report_use_the_real_open_board(tmp_path,
         seen = {}
         orig_extract = report_html.extract
 
-        def spy_extract(boards, people, marks, today, project=None):
+        # re-baselined by R-E3-B9-22 (A-R3b-1): `H`'s call may pass `postmortem=`; the spy takes it
+        def spy_extract(boards, people, marks, today, project=None, **kw):
             seen["boards"] = boards
             seen["project"] = project
-            return orig_extract(boards, people, marks, today, project=project)
+            return orig_extract(boards, people, marks, today, project=project, **kw)
 
         def spy_write_reports(data, kinds, folder, today):
             seen["folder"] = Path(folder)
@@ -2145,11 +2146,12 @@ async def test_AT_5628_freshness_and_switching(tmp_path, monkeypatch):
                               for b in synced)
         seen = {}
         orig_extract = report_html.extract
+        # re-baselined by R-E3-B9-22 (A-R3b-1): `H`'s call may pass `postmortem=`; the spy takes it
         monkeypatch.setattr(report_html, "extract",
-                            lambda boards, people, marks, today, project=None: (
+                            lambda boards, people, marks, today, project=None, **kw: (
                                 seen.__setitem__("boards", boards),
                                 orig_extract(boards, people, marks, today,
-                                             project=project))[1])
+                                             project=project, **kw))[1])
         monkeypatch.setattr(report_html, "write_reports",
                             lambda data, kinds, folder, today: (
                                 seen.__setitem__("folder", Path(folder)),
