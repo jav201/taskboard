@@ -4003,6 +4003,9 @@ class _HelpLine(Label):
         return Text.assemble(self._prefix, clipped)
 
 
+HELP_CLASS_SUFFIX = " · a milestone class"     # the Legend line with stored text (views.py)
+
+
 class HelpModal(ModalScreen[None]):
     """`?` — the per-view help family: what the view is for, how to read it,
     and what keys work inside it.
@@ -4034,6 +4037,9 @@ class HelpModal(ModalScreen[None]):
     #help-left { width: 48; height: auto; }
     #help-right { width: 1fr; height: auto; }
     #help-cols { height: auto; }
+    #help-cols.stacked { layout: vertical; }
+    #help-cols.stacked #help-left, #help-cols.stacked #help-right { width: 100%; }
+    #help-meaning { width: 1fr; height: auto; }
     #help-keys-title { margin: 1 0 0 0; }
     #help-foot { dock: bottom; height: auto; }
     #help-global, #help-hint { width: 100%; }
@@ -4070,25 +4076,36 @@ class HelpModal(ModalScreen[None]):
                                  gantt_focus=self._gantt_focus,
                                  gantt_previous=self._gantt_previous, **self._kanban)
         example, example_meaning = help_example(self._mode)
+        lines = [_HelpLine(Text.assemble(Text.from_markup(swatch), "  "), meaning)
+                 for swatch, meaning in entries]
+        ex = Label(Text.from_markup(example)) if example else None
+        # the widest line the right column must hold: every Legend line but a milestone
+        # class's (its stored text clips by LLR-1104.1) and the Example line (LLR-5909.1)
+        self._need = max([ln._prefix.cell_len + cell_len(ln._tail) for ln in lines
+                          if not ln._tail.endswith(HELP_CLASS_SUFFIX)]
+                         + [ex.content.cell_len if ex is not None else 0])
+        stacked = self._is_stacked(min(110, self.app.size.width * 95 // 100) - 7)
         with VerticalScroll(id="help-modal-box"):
             yield Label(Text(f"Help · {self._mode}", style="bold"), classes="modal-title")
-            with Horizontal(id="help-cols"):
-                with VerticalScroll(id="help-left"):
-                    yield Label("[b]Usage[/b]", classes="modal-title")
-                    for heading, bullets in help_usage(self._mode):
-                        yield Label(Text(heading, style="underline"))
-                        for bullet in bullets:
-                            yield _HelpLine(Text("  • "), bullet)
-                with VerticalScroll(id="help-right"):
-                    if entries:
-                        yield Label("[b]Legend[/b]", classes="modal-title")
-                        for swatch, meaning in entries:
-                            yield _HelpLine(Text.assemble(Text.from_markup(swatch), "  "),
-                                            meaning)
-                    if example:
-                        yield Label("[b]Example[/b]", classes="modal-title")
-                        yield Label(Text.from_markup(example))
-                        yield Label(Text(example_meaning, style="dim"))
+            with Horizontal(id="help-cols", classes="stacked" if stacked else ""):
+                left = VerticalScroll(id="help-left")
+                right = VerticalScroll(id="help-right")
+                for box in ((right, left) if stacked else (left, right)):
+                    with box:
+                        if box is left:
+                            yield Label("[b]Usage[/b]", classes="modal-title")
+                            for heading, bullets in help_usage(self._mode):
+                                yield Label(Text(heading, style="underline"))
+                                for bullet in bullets:
+                                    yield _HelpLine(Text("  • "), bullet)
+                            continue
+                        if entries:
+                            yield Label("[b]Legend[/b]", classes="modal-title")
+                            yield from lines
+                        if ex is not None:
+                            yield Label("[b]Example[/b]", classes="modal-title")
+                            yield ex
+                            yield Label(Text(example_meaning, style="dim"), id="help-meaning")
             yield Label("[b]Keys[/b] [dim]· this view[/dim]", classes="modal-title",
                         id="help-keys-title")
             # composed at the box's ESTIMATED width so the first layout already
@@ -4114,10 +4131,24 @@ class HelpModal(ModalScreen[None]):
         width = self.query_one("#help-modal-box").scrollable_content_region.width
         if width <= 0:
             return
+        cols = self.query_one("#help-cols")
+        stacked = self._is_stacked(width)
+        if stacked != cols.has_class("stacked"):
+            cols.set_class(stacked, "stacked")
+            left, right = self.query_one("#help-left"), self.query_one("#help-right")
+            if stacked:
+                cols.move_child(right, before=left)
+            else:
+                cols.move_child(left, before=right)
         band, glob = self._key_texts(width)
         self.query_one("#help-keys", Label).update(Text(band))
         self.query_one("#help-global", Label).update(
             Text.assemble((glob[:len(GLOBAL_LEAD)], "bold"), glob[len(GLOBAL_LEAD):]))
+
+    def _is_stacked(self, width: int) -> bool:
+        """Legend and Example above the Usage while the right column (the content width
+        less the Usage's 48) cannot hold its widest fixed line (LLR-5909.1)."""
+        return width - 48 < self._need
 
     def _key_texts(self, width: int) -> tuple[str, str]:
         """The band (column-major `bar_keys`) and the pinned global line

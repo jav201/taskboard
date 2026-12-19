@@ -4292,48 +4292,73 @@ def _stage_chip(stage, state: str, chip_w: int) -> str:
 
 
 def _stage_cells(ax: GanttAxis, stage, tone: str, today: date | None = None,
-                 state: str | None = None, fill: str = "━") -> list[tuple[str, str]]:
+                 state: str | None = None, fill: str = "━",
+                 form: bool = True) -> list[tuple[str, str]]:
     """A stage on the axis (LLR-5722.2/.3): `┣` at its start, `fill` (`━`; the
     Plan's `╍` for an estimated size, LLR-5842.1) through its plan end, `┫`
     there, in `tone`; past the plan end through its closed day the overrun `┅`
     and a closing `┫` in `soon`; `◂`/`▸` at a window edge; the today column
-    left blank inside the span. No bar without both dates."""
+    left blank inside the span. No bar without both dates. A span that falls in one
+    cell draws `┣┫` in that cell and the next (the cell before when it is the field's
+    last) while `form` is on, i.e. where the stage owns its row (LLR-5907.1-.6)."""
     cells = [(" ", "dim")] * ax.w
     s, e = parse_iso(stage.start), parse_iso(stage.end)
     if s is None or e is None:
         return cells
-    a, b = ax.cell(s), ax.end_cell(e)
+    a0 = a = ax.cell(s)
+    b0 = b = ax.end_cell(e)
+    one = form and a == b and 0 <= a < ax.w and ax.w >= 2
+    if one:
+        a, b = (a, a + 1) if a + 1 < ax.w else (a - 1, a)
     for x in range(max(0, a), min(ax.w, b + 1)):
         cells[x] = (fill, tone)
     if 0 <= a < ax.w:
         cells[a] = ("┣", tone)
     if 0 <= b < ax.w:
         cells[b] = ("┫", tone)
+    reach = b0
     closed = parse_iso(stage.closed)
     if closed is not None and closed > e:
         z = ax.end_cell(closed)
-        for x in range(max(0, b + 1), min(ax.w, z + 1)):
-            cells[x] = ("┅", "soon")
-        if 0 <= z < ax.w:
-            cells[z] = ("┫", "soon")
-        b = z
+        reach = z
+        if one and z <= b:
+            cells[b] = ("┫", "soon")
+        else:
+            for x in range(max(0, b + 1), min(ax.w, z + 1)):
+                cells[x] = ("┅", "soon")
+            if 0 <= z < ax.w:
+                cells[z] = ("┫", "soon")
+            b = z
     if a < 0:
         cells[0] = (OFF_LEFT, "mut")
     if b >= ax.w:
         cells[-1] = (OFF_RIGHT, "mut")
-    if a < ax.tc <= b and 0 <= ax.tc < ax.w:
+    if a0 < ax.tc <= reach and 0 <= ax.tc < ax.w:
         cells[ax.tc] = (" ", "dim")            # the today rule crosses the stage
     return cells
 
 
 def stage_cells(ax: GanttAxis, start: date, end: date, tone: str, today: date,
-                fill: str = "━", closed: date | None = None) -> list[tuple[str, str]]:
+                fill: str = "━", closed: date | None = None,
+                form: bool = True) -> list[tuple[str, str]]:
     """The one bar drawing for two dates (batch 8, LLR-5842.1, LLR-5844.4/.5): a `Stage`
     stub over `_stage_cells`, so the Plan's bars are the stage gantt's own. `closed` is
     the optional day the overrun `┅` reaches (an active stage past its plan end)."""
     stub = models.Stage(id="plan", name="", start=start.isoformat(), end=end.isoformat(),
                         closed=closed.isoformat() if closed is not None else None)
-    return _stage_cells(ax, stub, tone, today, None, fill)
+    return _stage_cells(ax, stub, tone, today, None, fill, form)
+
+
+def silent_wd(next_iso: str | None, today: date, cal=None) -> int:
+    """A roadblock's days without follow-up in working days (R-OWN-9-2, LLR-5960.1): the
+    working days strictly after `next` and not after TODAY on `cal` (the default calendar
+    when none is given), by the arithmetic seat, never a per-day walk (LLR-5960.5)."""
+    nxt = parse_iso(next_iso)
+    if nxt is None:
+        return 0
+    if cal is None:
+        cal = models.board_calendar(models.Board([], [], Path("")))
+    return models._workdays_between(nxt, today, cal)
 
 
 def _stage_proj(board, sc: StageScoped, today: date) -> _StageProj:
@@ -4608,7 +4633,7 @@ def _log_cells(ax: GanttAxis, sp: _StageProj, items) -> list[tuple[str, str]]:
 
 
 def _log_rows(projs, ax: GanttAxis, geo, label_w: int, chip_w: int, w: int, sel,
-              today: date) -> list[str]:
+              today: date, cal=None) -> list[str]:
     """The LOG band (LLR-5723.1): one row per stage holding an entry (one
     project) or per project (several), its closed entries on their days and
     its entry count; one lane per open roadblock right under it."""
@@ -4624,7 +4649,8 @@ def _log_rows(projs, ax: GanttAxis, geo, label_w: int, chip_w: int, w: int, sel,
         if not chip_w:
             chip = ""
         elif rb.silent_days is not None:
-            chip = c(fit(f"{rb.silent_days}d", chip_w, "right"), "over", bold=True)
+            chip = c(fit(f"{silent_wd(rb.next, today, cal)}wd", chip_w, "right"), "over",
+                     bold=True)
         else:
             chip = c(fit("open", chip_w, "right"), "mut")
         return _stage_grow(ax, geo, label, cells, chip, label_w, chip_w, w)
@@ -4731,7 +4757,7 @@ def _follow_words(rb, today: date) -> tuple[str, str]:
 
 
 def _roadblock_row(sp: _StageProj, rb, width: int, owner_w: int, selected: bool,
-                   today: date, people) -> str:
+                   today: date, people, cal=None) -> str:
     """One OPEN ROADBLOCKS row (LLR-5724.2-.4), responsive at 180+, 100-179
     and below 100 columns, exactly `width` cells."""
     e = rb.entry
@@ -4744,9 +4770,9 @@ def _roadblock_row(sp: _StageProj, rb, width: int, owner_w: int, selected: bool,
     else:
         owner = c(fit(STAGE_OWNERLESS, owner_w), "over", bold=True)
     wide, narrow = width >= 180, width < 100
-    fol_w = 19 if narrow else 31
+    fol_w = 21 if narrow else 31          # 21: ` NO FOLLOW-UP · 99wd ` whole (LLR-5961.3)
     if rb.silent_days is not None:
-        word = f" NO FOLLOW-UP · {rb.silent_days}d "
+        word = f" NO FOLLOW-UP · {silent_wd(rb.next, today, cal)}wd "
         if vis(word) > fol_w:
             word = fit(word, fol_w)
         fol = f"[b reverse {HEX['over']}]{word}[/]"
@@ -4788,7 +4814,7 @@ def _roadblock_row(sp: _StageProj, rb, width: int, owner_w: int, selected: bool,
 
 
 def _roadblock_rows(projs, width: int, sel, rows: dict, top: int, today: date,
-                    people) -> list[str]:
+                    people, cal=None) -> list[str]:
     """OPEN ROADBLOCKS (LLR-5724.1): the rule with its counts, one row per open
     roadblock in roadblock order — each `("entry", project_id, entry_id)` into
     `rows` at its frame index — or `   none open`."""
@@ -4807,7 +4833,7 @@ def _roadblock_rows(projs, width: int, sel, rows: dict, top: int, today: date,
     for sp, rb in order:
         key = ("entry", sp.project.id, rb.entry.id)
         rows[top + len(out)] = key
-        out.append(_roadblock_row(sp, rb, width, owner_w, sel == key, today, people))
+        out.append(_roadblock_row(sp, rb, width, owner_w, sel == key, today, people, cal))
     return out
 
 
@@ -4857,7 +4883,8 @@ def _ahead_line(projs, width: int, today: date, board) -> str:
     return _pad(out, width)
 
 
-def _thread_lines(projs, sel, width: int, height: int, today: date, people) -> list[str]:
+def _thread_lines(projs, sel, width: int, height: int, today: date, people,
+                  cal=None) -> list[str]:
     """THREAD (LLR-5726.1-.5), on frames at least 45 rows tall: the selected
     roadblock, else the most urgent open one, else the longest held; its
     opening, at most its 8 latest follow-ups, its silence, resolution or next
@@ -4909,7 +4936,7 @@ def _thread_lines(projs, sel, width: int, height: int, today: date, people) -> l
     nxt = parse_iso(rb.next) if rb is not None else None
     if rb is not None and rb.silent_days is not None:
         out.append(ln(nxt, "◇", "over", "follow-up was due · nothing written since · "
-                      f"{rb.silent_days} days", "over"))
+                      f"{silent_wd(rb.next, today, cal)}wd", "over"))
     elif res is not None:
         out.append(ln(parse_iso(res.at), "✓", "done", res.text, "done"))
     elif nxt is not None and nxt >= today:
@@ -5118,12 +5145,13 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     top.append(_pad(_pad(mlabel, label_w) + " " + "".join(mcells) + tail, w))
     top.append(_pad(" " * label_w + " " + "".join(dcells) + tail, w))
 
-    log = _log_rows(projs, ax, geo, label_w, chip_w, w, sel, today)
+    cal = models.board_calendar(board)       # once per frame (LLR-5961.6)
+    log = _log_rows(projs, ax, geo, label_w, chip_w, w, sel, today, cal)
     low_keys: dict = {}
     if scope.retro and projs:
         low = _retro_rows(board, projs[0], w, h, sel, low_keys, 0, today)
     else:
-        low = _roadblock_rows(projs, w, sel, low_keys, 0, today, people)
+        low = _roadblock_rows(projs, w, sel, low_keys, 0, today, people, cal)
         low.append(_ahead_line(projs, w, today, board))
     for sc in scope.finished:
         p = sc.project
@@ -5137,7 +5165,7 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     # THREAD after the finished lines in every scope, the retro read-back included
     # (LLR-5728.2's section order; LLR-5726.1's longest-held pick serves a finished
     # project) — E4 integration of incG3, TC-6399
-    low += _thread_lines(projs, sel, w, h, today, people)
+    low += _thread_lines(projs, sel, w, h, today, people, cal)
 
     q = (search_query or "").strip().lower() or None
     room = h - (len(top) + 1 + 1 + len(log)) - len(low)
@@ -8497,11 +8525,16 @@ def _entry_md(iso: str | None) -> str:
     return f"{GRID_MONTHS[d.month - 1]} {d.day}" if d is not None else ""
 
 
-def _entry_ctx(project, today: date) -> tuple[dict, dict]:
-    """(open roadblocks by entry id, stage names by id) — read once per project,
-    so a long log costs one `open_roadblocks` pass, not one per row."""
+def _entry_ctx(project, today: date, cal=None) -> tuple[dict, dict, object]:
+    """(open roadblocks by entry id, stage names by id, the drawn board's calendar or
+    None for the default) — read once per project, so a long log costs one
+    `open_roadblocks` pass, not one per row."""
     return ({rb.entry.id: rb for rb in open_roadblocks(project, today)},
-            {s.id: s.name for s in models.project_stages(project)})
+            {s.id: s.name for s in models.project_stages(project)}, cal)
+
+
+def _ctx_cal(ctx):
+    return ctx[2] if len(ctx) > 2 else None
 
 
 def present_entry_glyph(project, entry, today: date, *, ctx=None) -> str:
@@ -8515,18 +8548,19 @@ def present_entry_glyph(project, entry, today: date, *, ctx=None) -> str:
 
 def present_entry_tail(project, entry, today: date, *, ctx=None) -> str:
     """A roadblock's plain tail: ` · @<handle>` (` · no owner` with no
-    owner), then for an open one ` · NO FOLLOW-UP · <N>d` while it is without
+    owner), then for an open one ` · NO FOLLOW-UP · <N>wd` while it is without
     follow-up, else ` · next <Mon D>` when its `Roadblock.next` (an ISO string)
     reads through `parse_iso`; an absent or unreadable next adds nothing. Other
     kinds have no tail (LLR-5735.3)."""
     if entry.kind != "roadblock":
         return ""
-    rb = (ctx or _entry_ctx(project, today))[0].get(entry.id)
+    ctx = ctx or _entry_ctx(project, today)
+    rb = ctx[0].get(entry.id)
     handle = _entry_flat(rb.owner if rb is not None else entry.owner)
     tail = f" · @{handle}" if handle else " · no owner"
     if rb is not None:
         if rb.silent_days is not None:
-            tail += f" · {PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"
+            tail += f" · {PRESENT_NO_FOLLOW_UP} · {silent_wd(rb.next, today, _ctx_cal(ctx))}wd"
         elif (nxt := parse_iso(rb.next)) is not None:
             tail += f" · next {GRID_MONTHS[nxt.month - 1]} {nxt.day}"
     return tail
@@ -8545,7 +8579,7 @@ def present_entry_row(project, entry, today: date, width: int, *,
     """One LOG row as markup exactly `width` cells:
     `  <Mon D>  <glyph> <text> · <stage>[ · <project>]<tail>`, clipped plain
     (`…` last on a glyph boundary), painted literally, its whole
-    `NO FOLLOW-UP · <N>d` token reverse `over` only when the clip leaves it
+    `NO FOLLOW-UP · <N>wd` token reverse `over` only when the clip leaves it
     whole (LLR-5735.3, .5, .6, LLR-5738.2-.4)."""
     ctx = ctx or _entry_ctx(project, today)
     tail = present_entry_tail(project, entry, today, ctx=ctx)
@@ -8554,7 +8588,8 @@ def present_entry_row(project, entry, today: date, width: int, *,
     cut = clip(plain, width)
     rb = ctx[0].get(entry.id) if entry.kind == "roadblock" else None
     if rb is not None and rb.silent_days is not None and cut == plain:
-        token = f"{PRESENT_NO_FOLLOW_UP} · {rb.silent_days}d"   # the tail's last token
+        token = (f"{PRESENT_NO_FOLLOW_UP} · "
+                 f"{silent_wd(rb.next, today, _ctx_cal(ctx))}wd")   # the tail's last token
         body = (_literal(plain[:len(plain) - len(token)])
                 + f"[b reverse {HEX['over']}]{_literal(token)}[/]")
     else:
@@ -8601,11 +8636,12 @@ def present_entries_block(board: Board, project_ids, today: date, width: int, *,
     rows first: rule + rows + the elision line within it, nothing below 2
     (LLR-5735.1, .2, .4-.6; E3-G4-9)."""
     rows = []
+    cal = models.board_calendar(board)
     for pid in project_ids:
         p = board.project_by_id(pid)
         if p is None:
             continue
-        ctx = _entry_ctx(p, today)
+        ctx = _entry_ctx(p, today, cal)
         rows += [(p, e, ctx) for e in _entries_in_order(board, p)]
     if not rows:
         return []
@@ -8633,11 +8669,12 @@ def present_entries_data(board: Board, project_ids, today: date) -> dict[str, li
     less a hidden task's entries, so `board` is the presented board itself,
     not the `x` proxy (LLR-4502.1 as amended)."""
     out: dict[str, list[str]] = {}
+    cal = models.board_calendar(board)
     for pid in project_ids:
         p = board.project_by_id(pid)
         if p is None:
             continue
-        ctx = _entry_ctx(p, today)
+        ctx = _entry_ctx(p, today, cal)
         out[pid] = [f"{_entry_md(e.at)} · {_entry_head(p, e, today, ctx, False)}"
                     f"{present_entry_tail(p, e, today, ctx=ctx)}"
                     for e in _entries_in_order(board, p)]

@@ -1,0 +1,138 @@
+============================= test session starts ==============================
+collecting ... collected 22 items
+
+tests/test_stage_gantt_lower.py::test_TC_6392_LLR_5724_1_rule_order_and_none_open PASSED [  4%]
+tests/test_stage_gantt_lower.py::test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note FAILED [  9%]
+tests/test_stage_gantt_lower.py::test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable FAILED [ 13%]
+tests/test_stage_gantt_lower.py::test_TC_6395_LLR_5724_4_narrow_column_sets FAILED [ 18%]
+tests/test_stage_gantt_lower.py::test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80 FAILED [ 22%]
+tests/test_stage_gantt_lower.py::test_AT_5724_HLR_5724_open_roadblocks FAILED [ 27%]
+tests/test_stage_gantt_lower.py::test_TC_6396_LLR_5725_1_ahead_events_and_order PASSED [ 31%]
+tests/test_stage_gantt_lower.py::test_TC_6397_LLR_5725_2_ahead_fit_and_empty PASSED [ 36%]
+tests/test_stage_gantt_lower.py::test_AT_5725_HLR_5725_the_ahead_line PASSED [ 40%]
+tests/test_stage_gantt_lower.py::test_TC_6398_LLR_5726_1_thread_pick_and_header FAILED [ 45%]
+tests/test_stage_gantt_lower.py::test_TC_6399_LLR_5726_2_thread_fact_lines FAILED [ 50%]
+tests/test_stage_gantt_lower.py::test_TC_6400_LLR_5726_3_stakeholder_lines FAILED [ 54%]
+tests/test_stage_gantt_lower.py::test_TC_6482_LLR_5726_4_no_thread_below_45_rows FAILED [ 59%]
+tests/test_stage_gantt_lower.py::test_TC_6483_LLR_5726_5_thread_keeps_the_8_latest_follow_ups PASSED [ 63%]
+tests/test_stage_gantt_lower.py::test_AT_5726_HLR_5726_the_thread FAILED [ 68%]
+tests/test_stage_gantt_lower.py::test_TC_6401_LLR_5727_1_scope_from_the_view_state PASSED [ 72%]
+tests/test_stage_gantt_lower.py::test_TC_6403_LLR_5727_3_finished_project_in_a_multi_project_scope PASSED [ 77%]
+tests/test_stage_gantt_lower.py::test_TC_6404_LLR_5727_4_retro_head_rule_and_facts PASSED [ 81%]
+tests/test_stage_gantt_lower.py::test_TC_6405_LLR_5727_5_retro_rows_and_the_log_read_back PASSED [ 86%]
+tests/test_stage_gantt_lower.py::test_TC_6406_LLR_5727_6_search_filters_only_task_rows FAILED [ 90%]
+tests/test_stage_gantt_lower.py::test_TC_6487_LLR_5727_10_retro_caps PASSED [ 95%]
+tests/test_stage_gantt_lower.py::test_AT_5727_HLR_5727_scope_and_finished_project PASSED [100%]
+
+=================================== FAILURES ===================================
+________ test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note ________
+tests/test_stage_gantt_lower.py:119: in test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note
+    assert at is not None
+E   assert None is not None
+_________ test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable __________
+tests/test_stage_gantt_lower.py:149: in test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable
+    assert i is not None, (size, [x.rstrip() for x in ls if "El proveedor" in x])
+E   AssertionError: ('196x62', ['    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd', ' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     no owner         since Wed Dec 9 · 8d       NO FOLLOW-UP · 2wd  was Dec 15  last Dec 14: Sin respuesta; escalado a Jorge…', '── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────'])
+E   assert None is not None
+__________________ test_TC_6395_LLR_5724_4_narrow_column_sets __________________
+tests/test_stage_gantt_lower.py:171: in test_TC_6395_LLR_5724_4_narrow_column_sets
+    assert at is not None, size
+E   AssertionError: 118x30
+E   assert None is not None
+_________ test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80 __________
+tests/test_stage_gantt_lower.py:187: in test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80
+    assert at is not None, size
+E   AssertionError: 118x30
+E   assert None is not None
+____________________ test_AT_5724_HLR_5724_open_roadblocks _____________________
+tests/test_stage_gantt_lower.py:201: in test_AT_5724_HLR_5724_open_roadblocks
+    assert block_at(ls, ex("roadblocks", "project", size, "rows")) is not None, size
+E   AssertionError: 196x62
+E   assert None is not None
+E    +  where None = block_at([' Desarrollo  ◆ GANTT · STAGES (focused: Portal Acme)                                                                                     ▲1 blocked stage · 2 open roadblocks · 1 without follow-up ', '             today Thu Dec 17  November 2026                   ┃December                       17                            ┃January 2027               ◆                                 ┃        ', '                                 16            23            30            7             14    ╎       21            28            4             11            18            25            1        ', '▾ Portal Acme ▲1               ··──────────────────────────────────────────────────────────────╎●────────────────────────────────────────────────────────◆·····┆·············┆·············┆  Jan 15', '  ✓ Descubrimiento             ··┣━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       ✓', '     Entrevistas con usuarios  ··╌╌╌╌╌╌╌╌╌◕····┆·············┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       ✓', ...], [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO FOLLOW-UP · 2d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge López …', ' ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'])
+E    +    where [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO FOLLOW-UP · 2d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge López …', ' ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'] = ex('roadblocks', 'project', '196x62', 'rows')
+________________ test_TC_6398_LLR_5726_1_thread_pick_and_header ________________
+tests/test_stage_gantt_lower.py:285: in test_TC_6398_LLR_5726_1_thread_pick_and_header
+    assert _thread(lines(txt)) == [x.rstrip() for x in ex("threads", "all", "196x62",
+E   AssertionError: assert ['── THREAD ·...dez@acme.com'] == ['── THREAD ·...dez@acme.com']
+E     
+E     At index 2 diff: '   Mon Dec 14  ◇ follow-up was due · nothing written since · 3wd' != '   Mon Dec 14  ◇ follow-up was due · nothing written since · 3 days'
+E     
+E     Full diff:
+E       [
+E           '── THREAD · «Falta acceso VPN a la red de Acme» · Mesa de ayuda · Soporte '
+E           'Acme '...
+E     
+E     ...Full output truncated (9 lines hidden), use '-vv' to show
+__________________ test_TC_6399_LLR_5726_2_thread_fact_lines ___________________
+tests/test_stage_gantt_lower.py:298: in test_TC_6399_LLR_5726_2_thread_fact_lines
+    assert th[1:5] == [x.rstrip() for x in want[1:5]]
+E   AssertionError: assert ['   Wed Dec ... since · 2wd'] == ['   Wed Dec ...nce · 2 days']
+E     
+E     At index 3 diff: '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2wd' != '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days'
+E     
+E     Full diff:
+E       [
+E           '   Wed Dec 9   ▲ opened · owner María Torres <maria.torres@estudio.mx>',
+E           '   Thu Dec 10  • María escribió al proveedor; promete el viernes',...
+E     
+E     ...Full output truncated (6 lines hidden), use '-vv' to show
+__________________ test_TC_6400_LLR_5726_3_stakeholder_lines ___________________
+tests/test_stage_gantt_lower.py:348: in test_TC_6400_LLR_5726_3_stakeholder_lines
+    assert _thread(lines(txt)) == [x.rstrip() for x in want]
+E   AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+E     
+E     At index 4 diff: '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2wd' != '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days'
+E     
+E     Full diff:
+E       [
+E           '── THREAD · «El proveedor no entrega la API de pagos» · Integración · '
+E           'Portal Acme '...
+E     
+E     ...Full output truncated (10 lines hidden), use '-vv' to show
+_______________ test_TC_6482_LLR_5726_4_no_thread_below_45_rows ________________
+tests/test_stage_gantt_lower.py:359: in test_TC_6482_LLR_5726_4_no_thread_below_45_rows
+    assert block_at(ls, ex("roadblocks", name, size, "rows")) is not None, (name, size)
+E   AssertionError: ('project', '194x29')
+E   assert None is not None
+E    +  where None = block_at([' Desarrollo  ◆ GANTT · STAGES (focused: Portal Acme)                                                                                   ▲1 blocked stage · 2 open roadblocks · 1 without follow-up ', '             today Thu Dec 17  November 2026                   ┃December                       17                            ┃January 2027               ◆                                        ', '                                 16            23            30            7             14    ╎       21            28            4             11            18            25                   ', '▾ Portal Acme ▲1               ··──────────────────────────────────────────────────────────────╎●────────────────────────────────────────────────────────◆·····┆·············┆············  Jan 15', '  ✓ Descubrimiento 2▸          ··┣━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆············       ✓', '  ✓ Diseño 2▸                  ··┆·············┆·············┣━━━━━━━━━━━━━━━━━━━━━━┫····┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆············       ✓', ...], [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO FOLLOW-UP · 2d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge Lópe…', ' ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'])
+E    +    where [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d       NO FOLLOW-UP · 2d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge Lópe…', ' ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA'] = ex('roadblocks', 'project', '194x29', 'rows')
+_______________________ test_AT_5726_HLR_5726_the_thread _______________________
+tests/test_stage_gantt_lower.py:398: in test_AT_5726_HLR_5726_the_thread
+    assert _thread(lines(frame(app))) == [
+E   AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+E     
+E     At index 4 diff: '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2wd' != '   Tue Dec 15  ◇ follow-up was due · nothing written since · 2 days'
+E     
+E     Full diff:
+E       [
+E           '── THREAD · «El proveedor no entrega la API de pagos» · Integración · '
+E           'Portal Acme '...
+E     
+E     ...Full output truncated (10 lines hidden), use '-vv' to show
+____________ test_TC_6406_LLR_5727_6_search_filters_only_task_rows _____________
+tests/test_stage_gantt_lower.py:537: in test_TC_6406_LLR_5727_6_search_filters_only_task_rows
+    assert section(ls, "LOG") == [r.rstrip() for r in ex("logs", "board", "196x62", "rows")]
+E   AssertionError: assert [' Portal Acm...···┆       3'] == [' Portal Acm...···┆       3']
+E     
+E     At index 1 diff: '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd' != '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d'
+E     
+E     Full diff:
+E       [
+E           ' Portal Acme                   '
+E           '··●·············┆·●···········┆···△───•───────✓─····●·····┆···+·╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       '...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_stage_gantt_lower.py::test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note
+FAILED tests/test_stage_gantt_lower.py::test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable
+FAILED tests/test_stage_gantt_lower.py::test_TC_6395_LLR_5724_4_narrow_column_sets
+FAILED tests/test_stage_gantt_lower.py::test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80
+FAILED tests/test_stage_gantt_lower.py::test_AT_5724_HLR_5724_open_roadblocks
+FAILED tests/test_stage_gantt_lower.py::test_TC_6398_LLR_5726_1_thread_pick_and_header
+FAILED tests/test_stage_gantt_lower.py::test_TC_6399_LLR_5726_2_thread_fact_lines
+FAILED tests/test_stage_gantt_lower.py::test_TC_6400_LLR_5726_3_stakeholder_lines
+FAILED tests/test_stage_gantt_lower.py::test_TC_6482_LLR_5726_4_no_thread_below_45_rows
+FAILED tests/test_stage_gantt_lower.py::test_AT_5726_HLR_5726_the_thread - As...
+FAILED tests/test_stage_gantt_lower.py::test_TC_6406_LLR_5727_6_search_filters_only_task_rows
+======================== 11 failed, 11 passed in 41.22s ========================

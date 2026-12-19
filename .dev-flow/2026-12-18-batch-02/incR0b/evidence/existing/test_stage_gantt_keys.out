@@ -1,0 +1,10 @@
+..............F.................                                         [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+      
+      At index 3 diff: '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd' != '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_keys.py:630: AssertionError: assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+=========================== short test summary info ============================
+FAILED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values
+1 failed, 31 passed in 116.99s (0:01:56)

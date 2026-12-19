@@ -1,0 +1,7 @@
+...............F..                                                       [100%]
+=================================== FAILURES ===================================
+E   FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r0b-shadow/README.md'
+/home/javierg/miniconda3/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r0b-shadow/README.md'
+=========================== short test summary info ============================
+FAILED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_readme_row - FileNotF...
+1 failed, 17 passed in 18.13s

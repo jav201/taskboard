@@ -1,0 +1,91 @@
+============================= test session starts ==============================
+collecting ... collected 27 items
+
+tests/test_tray_model.py::test_TC_6601_LLR_5801_1_call_sites_unchanged PASSED [  3%]
+tests/test_tray_model.py::test_TC_6605_LLR_5801_5_cap_drops_the_oldest PASSED [  7%]
+tests/test_tray_model.py::test_TC_6607_LLR_5802_1_markup_off_kept_literally PASSED [ 11%]
+tests/test_tray_model.py::test_TC_6608_LLR_5802_2_markup_on_literal PASSED [ 14%]
+tests/test_tray_model.py::test_TC_6610_LLR_5802_4_one_line_form[controls] PASSED [ 18%]
+tests/test_tray_model.py::test_TC_6610_LLR_5802_4_one_line_form[lines] PASSED [ 22%]
+tests/test_tray_model.py::test_TC_6612_LLR_5802_6_wide_glyph_never_split PASSED [ 25%]
+tests/test_tray_model.py::test_TC_6612_LLR_5802_6_hostile_roadblock_rows FAILED [ 29%]
+tests/test_tray_model.py::test_TC_6612_LLR_5802_6_glyph_widths PASSED    [ 33%]
+tests/test_tray_model.py::test_TC_6614_LLR_5803_2_toast_row_text PASSED  [ 37%]
+tests/test_tray_model.py::test_TC_6615_LLR_5803_3_toast_room PASSED      [ 40%]
+tests/test_tray_model.py::test_TC_6616_LLR_5803_4_fixed_parts_whole PASSED [ 44%]
+tests/test_tray_model.py::test_TC_6616_LLR_5803_4_tiny_rooms PASSED      [ 48%]
+tests/test_tray_model.py::test_TC_6623_LLR_5804_1_counter_forms PASSED   [ 51%]
+tests/test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n2_m0] PASSED [ 55%]
+tests/test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n0_m7] PASSED [ 59%]
+tests/test_tray_model.py::test_TC_6675_LLR_5804_6_ladder_room PASSED     [ 62%]
+tests/test_tray_model.py::test_TC_6633_LLR_5806_1_g1_rows PASSED         [ 66%]
+tests/test_tray_model.py::test_TC_6635_LLR_5806_2_only_today_is_due PASSED [ 70%]
+tests/test_tray_model.py::test_TC_6636_LLR_5806_3_fifo_never_opened PASSED [ 74%]
+tests/test_tray_model.py::test_TC_6653_LLR_5810_1_title_row[53] FAILED   [ 77%]
+tests/test_tray_model.py::test_TC_6654_LLR_5810_2_empty_group_left_out FAILED [ 81%]
+tests/test_tray_model.py::test_TC_6655_LLR_5810_3_hostile_roadblock_row FAILED [ 85%]
+tests/test_tray_model.py::test_TC_6656_LLR_5810_4_earlier_day PASSED     [ 88%]
+tests/test_tray_model.py::test_TC_6657_LLR_5810_5_four_lines_at_most PASSED [ 92%]
+tests/test_tray_model.py::test_TC_E5_B8_5_LLR_5810_8_panel_lines_at_any_width PASSED [ 96%]
+tests/test_tray_model.py::test_TC_E5_B8_6_no_unread_name_in_the_tray PASSED [100%]
+
+=================================== FAILURES ===================================
+________________ test_TC_6612_LLR_5802_6_hostile_roadblock_rows ________________
+tests/test_tray_model.py:310: in test_TC_6612_LLR_5802_6_hostile_roadblock_rows
+    assert lines[2:2 + len(want)] == want
+E   AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+E     
+E     At index 0 diff: '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzz… 10wd silent' != '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent'
+E     
+E     Full diff:
+E       [
+E     -     '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent',
+E     ?                         -                        ^...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+____________________ test_TC_6653_LLR_5810_1_title_row[53] _____________________
+tests/test_tray_model.py:607: in test_TC_6653_LLR_5810_1_title_row
+    assert lines == want, size
+E   AssertionError: 196x62
+E   assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E     
+E     At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+E     
+E     Full diff:
+E       [
+E           'NOTICES                         ↑↓ ↵ go · y esc close',
+E           '── WITHOUT FOLLOW-UP 3 ──────────────────────────────',...
+E     
+E     ...Full output truncated (32 lines hidden), use '-vv' to show
+_________________ test_TC_6654_LLR_5810_2_empty_group_left_out _________________
+tests/test_tray_model.py:638: in test_TC_6654_LLR_5810_2_empty_group_left_out
+    assert lines == want
+E   AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E     
+E     At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+E     
+E     Full diff:
+E       [
+E           'NOTICES                         ↑↓ ↵ go · y esc close',
+E           '── WITHOUT FOLLOW-UP 3 ──────────────────────────────',...
+E     
+E     ...Full output truncated (29 lines hidden), use '-vv' to show
+________________ test_TC_6655_LLR_5810_3_hostile_roadblock_row _________________
+tests/test_tray_model.py:650: in test_TC_6655_LLR_5810_3_hostile_roadblock_row
+    assert lines[2:] == want
+E   AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+E     
+E     At index 0 diff: '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzz… 10wd silent' != '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent'
+E     
+E     Full diff:
+E       [
+E     -     '▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent',
+E     ?                         -                        ^...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_hostile_roadblock_rows
+FAILED tests/test_tray_model.py::test_TC_6653_LLR_5810_1_title_row[53] - Asse...
+FAILED tests/test_tray_model.py::test_TC_6654_LLR_5810_2_empty_group_left_out
+FAILED tests/test_tray_model.py::test_TC_6655_LLR_5810_3_hostile_roadblock_row
+========================= 4 failed, 23 passed in 4.71s =========================

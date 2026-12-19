@@ -1,0 +1,93 @@
+============================= test session starts ==============================
+collecting ... collected 44 items
+
+tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[196x62] PASSED [  2%]
+tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[194x29] PASSED [  4%]
+tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[80x24] FAILED [  6%]
+tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[60x16] FAILED [  9%]
+tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[40x12] FAILED [ 11%]
+tests/test_plan_view_units.py::test_tc_6811_the_glyph_table PASSED       [ 13%]
+tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[stage-196x62] PASSED [ 15%]
+tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[stage-80x24] PASSED [ 18%]
+tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[shipped-196x62] PASSED [ 20%]
+tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[shipped-80x24] PASSED [ 22%]
+tests/test_plan_view_units.py::test_tc_6820_the_guard_sees_a_fill_change PASSED [ 25%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[p-legacy] PASSED [ 27%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[p-kitty] PASSED [ 29%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[tilde-legacy] PASSED [ 31%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[tilde-kitty] PASSED [ 34%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[ctrl+s-legacy] PASSED [ 36%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[ctrl+s-kitty] PASSED [ 38%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[escape-legacy] PASSED [ 40%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[escape-kitty] PASSED [ 43%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+0-legacy] PASSED [ 45%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+0-kitty] PASSED [ 47%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+1-legacy] PASSED [ 50%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+1-kitty] PASSED [ 52%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+2-legacy] PASSED [ 54%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+2-kitty] PASSED [ 56%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+3-legacy] PASSED [ 59%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+3-kitty] PASSED [ 61%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+4-legacy] PASSED [ 63%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+4-kitty] PASSED [ 65%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+5-legacy] PASSED [ 68%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+5-kitty] PASSED [ 70%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+6-legacy] PASSED [ 72%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+6-kitty] PASSED [ 75%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+s-legacy] PASSED [ 77%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+s-kitty] PASSED [ 79%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[enter-legacy] PASSED [ 81%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[enter-kitty] PASSED [ 84%]
+tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[no-alt7-9] PASSED [ 86%]
+tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[seat] PASSED [ 88%]
+tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[help-76] PASSED [ 90%]
+tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[rows-per-width] PASSED [ 93%]
+tests/test_plan_view_units.py::test_tc_6868_no_hint_names_p PASSED       [ 95%]
+tests/test_plan_view_units.py::test_tc_6871_read_board_quiet_keeps_the_settings PASSED [ 97%]
+tests/test_plan_view_units.py::test_tc_e5_b8_6_no_unread_name_in_the_plan_view PASSED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_tc_6806_plan_widths_tiers[80x24] _____________________
+tests/test_plan_view_units.py:57: in test_tc_6806_plan_widths_tiers
+    assert [_w(got, k) for k in ("field", "chip", "gantt", "end")] == \
+E   AssertionError: assert [24, 8, 39, 6] == [24, 7, 40, 6]
+E     
+E     At index 1 diff: 8 != 7
+E     
+E     Full diff:
+E       [
+E           24,
+E     -     7,...
+E     
+E     ...Full output truncated (7 lines hidden), use '-vv' to show
+____________________ test_tc_6806_plan_widths_tiers[60x16] _____________________
+tests/test_plan_view_units.py:57: in test_tc_6806_plan_widths_tiers
+    assert [_w(got, k) for k in ("field", "chip", "gantt", "end")] == \
+E   AssertionError: assert [24, 8, 19, 6] == [24, 7, 20, 6]
+E     
+E     At index 1 diff: 8 != 7
+E     
+E     Full diff:
+E       [
+E           24,
+E     -     7,...
+E     
+E     ...Full output truncated (7 lines hidden), use '-vv' to show
+____________________ test_tc_6806_plan_widths_tiers[40x12] _____________________
+tests/test_plan_view_units.py:57: in test_tc_6806_plan_widths_tiers
+    assert [_w(got, k) for k in ("field", "chip", "gantt", "end")] == \
+E   AssertionError: assert [24, 8, 10, 6] == [24, 7, 10, 6]
+E     
+E     At index 1 diff: 8 != 7
+E     
+E     Full diff:
+E       [
+E           24,
+E     -     7,...
+E     
+E     ...Full output truncated (6 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[80x24]
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[60x16]
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[40x12]
+========================= 3 failed, 41 passed in 7.01s =========================

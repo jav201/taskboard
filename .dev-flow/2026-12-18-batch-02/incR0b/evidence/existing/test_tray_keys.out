@@ -1,0 +1,18 @@
+.FF...............                                                       [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ('196x62', ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ─────────────────────────...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...])
+    assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_keys.py:147: AssertionError: ('196x62', ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ─────────────────────────...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...])
+E   AssertionError: ('80x24', ['NOTICES                                                 ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──...Dec 15                        ', '▲ Falta acceso VPN a la red de Acme                                4wd silent', ...])
+    assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+      
+      At index 2 diff: '▲ El proveedor no entrega la API de pagos                          3wd silent' != '▲ El proveedor no entrega la API de pagos                           3d silent'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_tray_keys.py:147: AssertionError: ('80x24', ['NOTICES                                                 ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──...Dec 15                        ', '▲ Falta acceso VPN a la red de Acme                                4wd silent', ...])
+=========================== short test summary info ============================
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[196x62] - Ass...
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[80x24] - Asse...
+2 failed, 16 passed in 18.88s
