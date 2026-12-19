@@ -1,0 +1,6153 @@
+{
+ "today": "2026-12-18",
+ "today_weekday": "Friday",
+ "calendar": {
+  "codes": [
+   "MX"
+  ],
+  "weekend": [
+   5,
+   6
+  ],
+  "holidays_2025_to_2027_01": [
+   "2025-01-01",
+   "2025-02-03",
+   "2025-03-17",
+   "2025-05-01",
+   "2025-09-16",
+   "2025-11-17",
+   "2025-12-25",
+   "2026-01-01",
+   "2026-02-02",
+   "2026-03-16",
+   "2026-05-01",
+   "2026-09-16",
+   "2026-11-16",
+   "2026-12-25",
+   "2027-01-01"
+  ],
+  "window_years": [
+   2025,
+   2034
+  ]
+ },
+ "constants": {
+  "closed_statuses": [
+   "completed",
+   "cancelled"
+  ],
+  "reach_days": 7320,
+  "kinds": [
+   "phase",
+   "date",
+   "project",
+   "project_date",
+   "stage_added",
+   "stage_changed",
+   "status"
+  ],
+  "scopes": [
+   "project",
+   "stage",
+   "task"
+  ],
+  "basis": [
+   "closed",
+   "last activity",
+   "today"
+  ],
+  "sources": [
+   "moved",
+   "created",
+   "history"
+  ],
+  "planned_from": [
+   "history",
+   "stored"
+  ],
+  "entry_kinds": [
+   "roadblock",
+   "note",
+   "task",
+   "followup",
+   "resolved"
+  ],
+  "size_max": 260,
+  "threshold_seconds": 0.2,
+  "project_statuses": [
+   "on_track",
+   "paused",
+   "cancelled",
+   "completed"
+  ],
+  "r1_kinds": [
+   "phase",
+   "date",
+   "blocked",
+   "project",
+   "stage",
+   "deleted",
+   "board",
+   "project_date",
+   "status",
+   "stage_added",
+   "stage_removed",
+   "stage_changed",
+   "entry_added",
+   "entry_removed"
+  ]
+ },
+ "messages": {
+  "no_owner": "no owner",
+  "gap_before": "no data before {day}",
+  "no_records": "no data — the history holds no {what} yet",
+  "what": {
+   "stage_changed": "stage changes",
+   "date": "date changes",
+   "phase": "phase moves"
+  },
+  "no_start": "no start day — no stage of this project has started",
+  "unknown_one": "1 task has no known added day",
+  "unknown_many": "{n} tasks have no known added day",
+  "why": {
+   "not_done": "not done",
+   "no_start": "no start day",
+   "no_closed": "no closed day",
+   "before": "closed before it started",
+   "edge": "a day at the calendar's edge",
+   "long": "over 260 working days"
+  }
+ },
+ "fixture": {
+  "board": "Desarrollo",
+  "board_key": "desarrollo",
+  "phases": [
+   "Backlog",
+   "Doing",
+   "Revisión",
+   "Done"
+  ],
+  "projects": [
+   {
+    "id": "p-acme",
+    "name": "Portal Acme",
+    "status": "completed",
+    "start_date": "2026-09-07",
+    "due_date": "2026-11-30",
+    "stages": 5,
+    "entries": 15
+   },
+   {
+    "id": "p-app",
+    "name": "App móvil",
+    "status": "completed",
+    "start_date": "2026-06-01",
+    "due_date": null,
+    "stages": 4,
+    "entries": 3
+   },
+   {
+    "id": "p-globex",
+    "name": "Campaña Globex",
+    "status": "cancelled",
+    "start_date": null,
+    "due_date": null,
+    "stages": 1,
+    "entries": 0
+   },
+   {
+    "id": "p-initech",
+    "name": "Sitio Initech",
+    "status": "on_track",
+    "start_date": "2026-10-26",
+    "due_date": null,
+    "stages": 2,
+    "entries": 1
+   },
+   {
+    "id": "p-hostil",
+    "name": "Hostil",
+    "status": "on_track",
+    "start_date": null,
+    "due_date": null,
+    "stages": 7,
+    "entries": 5
+   }
+  ],
+  "settings": {
+   "calendar": {
+    "countries": [
+     "MX"
+    ]
+   }
+  },
+  "board_json": {
+   "phases": [
+    "Backlog",
+    "Doing",
+    "Revisión",
+    "Done"
+   ],
+   "projects": [
+    {
+     "entries": [
+      {
+       "id": "e01",
+       "stage": "s1",
+       "kind": "note",
+       "at": "2026-09-08",
+       "text": "Arranque con el equipo de Acme",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e02",
+       "stage": "s1",
+       "kind": "task",
+       "at": "2026-09-09",
+       "text": "Inventario de contenidos",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": "a01"
+      },
+      {
+       "id": "e03",
+       "stage": "s3",
+       "kind": "roadblock",
+       "at": "2026-10-13",
+       "text": "El proveedor no entrega la API",
+       "owner": "maria",
+       "next": "2026-10-15",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e04",
+       "stage": "s3",
+       "kind": "followup",
+       "at": "2026-10-20",
+       "text": "Escalado con su gerente",
+       "owner": null,
+       "next": "2026-10-22",
+       "stakeholders": [],
+       "parent": "e03",
+       "task_id": null
+      },
+      {
+       "id": "e05",
+       "stage": "s3",
+       "kind": "resolved",
+       "at": "2026-10-26",
+       "text": "Entregaron la API",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": "e03",
+       "task_id": null
+      },
+      {
+       "id": "e06",
+       "stage": "s3",
+       "kind": "note",
+       "at": "2026-10-28",
+       "text": "Demo interna aprobada",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e07",
+       "stage": "s4",
+       "kind": "roadblock",
+       "at": "2026-11-24",
+       "text": "Falta aprobación legal",
+       "owner": "jorge",
+       "next": "2026-11-26",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e14",
+       "stage": "s4",
+       "kind": "task",
+       "at": "2026-11-24",
+       "text": "Corregir textos legales",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": "a08"
+      },
+      {
+       "id": "e08",
+       "stage": "s4",
+       "kind": "followup",
+       "at": "2026-11-26",
+       "text": "Legal pide otra revisión",
+       "owner": null,
+       "next": "2026-12-01",
+       "stakeholders": [],
+       "parent": "e07",
+       "task_id": null
+      },
+      {
+       "id": "e15",
+       "stage": "s4",
+       "kind": "note",
+       "at": "2026-11-29",
+       "text": "Revisión de fin de semana",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e09",
+       "stage": "s4",
+       "kind": "roadblock",
+       "at": "2026-11-30",
+       "text": "Servidor de pruebas caído",
+       "owner": null,
+       "next": "2026-12-01",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e10",
+       "stage": "s4",
+       "kind": "resolved",
+       "at": "2026-12-03",
+       "text": "Legal aprobó",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": "e07",
+       "task_id": null
+      },
+      {
+       "id": "e12",
+       "stage": "s5",
+       "kind": "roadblock",
+       "at": "2026-12-07",
+       "text": "Licencia de fuentes pendiente",
+       "owner": "maria",
+       "next": "2026-12-09",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "e11",
+       "stage": "s4",
+       "kind": "resolved",
+       "at": "2026-12-08",
+       "text": "Servidor restaurado",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": "e09",
+       "task_id": null
+      },
+      {
+       "id": "e13",
+       "stage": "s5",
+       "kind": "note",
+       "at": "2026-12-10",
+       "text": "Lanzamiento en producción",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      }
+     ],
+     "name": "Portal Acme",
+     "color": "violet",
+     "status": "completed",
+     "archived": false,
+     "pinned": false,
+     "start_date": "2026-09-07",
+     "due_date": "2026-11-30",
+     "id": "p-acme",
+     "stages": [
+      {
+       "id": "s1",
+       "name": "Descubrimiento",
+       "start": "2026-09-07",
+       "end": "2026-09-21",
+       "state": "done",
+       "closed": "2026-09-22"
+      },
+      {
+       "id": "s2",
+       "name": "Diseño",
+       "start": "2026-09-23",
+       "end": "2026-10-09",
+       "state": "done",
+       "closed": "2026-10-09"
+      },
+      {
+       "id": "s3",
+       "name": "Desarrollo",
+       "start": "2026-10-12",
+       "end": "2026-11-20",
+       "state": "done",
+       "closed": "2026-11-25"
+      },
+      {
+       "id": "s4",
+       "name": "QA",
+       "start": "2026-11-23",
+       "end": "2026-12-04",
+       "state": "done",
+       "closed": "2026-12-04",
+       "solo": true
+      },
+      {
+       "id": "s5",
+       "name": "Lanzamiento",
+       "start": "2026-12-07",
+       "end": "2026-12-09",
+       "state": "done",
+       "closed": "2026-12-10"
+      }
+     ]
+    },
+    {
+     "entries": [
+      {
+       "id": "m01",
+       "stage": "m1",
+       "kind": "note",
+       "at": "2026-06-02",
+       "text": "Arranque",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "m02",
+       "stage": "m3",
+       "kind": "roadblock",
+       "at": "2026-07-06",
+       "text": "Certificado de la tienda vencido",
+       "owner": "ana",
+       "next": "2026-07-08",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "m03",
+       "stage": "m3",
+       "kind": "resolved",
+       "at": "2026-07-15",
+       "text": "Certificado renovado",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": "m02",
+       "task_id": null
+      }
+     ],
+     "name": "App móvil",
+     "color": "violet",
+     "status": "completed",
+     "archived": false,
+     "pinned": false,
+     "start_date": "2026-06-01",
+     "due_date": null,
+     "id": "p-app",
+     "stages": [
+      {
+       "id": "m1",
+       "name": "Descubrimiento",
+       "start": "2026-06-01",
+       "end": "2026-06-12",
+       "state": "done",
+       "closed": "2026-06-12"
+      },
+      {
+       "id": "m2",
+       "name": "Diseño",
+       "start": "2026-06-15",
+       "end": "2026-06-26",
+       "state": "done",
+       "closed": "2026-06-29"
+      },
+      {
+       "id": "m3",
+       "name": "Desarrollo",
+       "start": "2026-06-29",
+       "end": "2026-08-14",
+       "state": "done",
+       "closed": "2026-08-21"
+      },
+      {
+       "id": "m4",
+       "name": "QA",
+       "start": "2026-08-24",
+       "end": "2026-09-04",
+       "state": "done",
+       "closed": "2026-09-04",
+       "solo": true
+      }
+     ]
+    },
+    {
+     "name": "Campaña Globex",
+     "color": "violet",
+     "status": "cancelled",
+     "archived": false,
+     "pinned": false,
+     "start_date": null,
+     "due_date": null,
+     "id": "p-globex",
+     "stages": [
+      {
+       "id": "g1",
+       "name": "Estrategia",
+       "start": "2026-11-02",
+       "end": "2026-11-20",
+       "state": "active",
+       "closed": null
+      }
+     ]
+    },
+    {
+     "entries": [
+      {
+       "id": "i01",
+       "stage": "i2",
+       "kind": "roadblock",
+       "at": "2026-12-10",
+       "text": "Esperando el logo final",
+       "owner": null,
+       "next": "2026-12-14",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      }
+     ],
+     "name": "Sitio Initech",
+     "color": "violet",
+     "status": "on_track",
+     "archived": false,
+     "pinned": false,
+     "start_date": "2026-10-26",
+     "due_date": null,
+     "id": "p-initech",
+     "stages": [
+      {
+       "id": "i1",
+       "name": "Descubrimiento",
+       "start": "2026-11-02",
+       "end": "2026-11-13",
+       "state": "done",
+       "closed": "2026-11-13"
+      },
+      {
+       "id": "i2",
+       "name": "Diseño",
+       "start": "2026-11-17",
+       "end": "2026-12-23",
+       "state": "active",
+       "closed": null
+      }
+     ]
+    },
+    {
+     "entries": [
+      {
+       "id": "x01",
+       "stage": null,
+       "kind": "roadblock",
+       "at": "0001-01-01",
+       "text": "Muy viejo",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "x02",
+       "stage": null,
+       "kind": "roadblock",
+       "at": "2026-12-14",
+       "text": "[red]Rojo[/red]",
+       "owner": "ana",
+       "next": "2026-12-15",
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      },
+      {
+       "id": "x03",
+       "stage": null,
+       "kind": "resolved",
+       "at": "2026-12-01",
+       "text": "Resuelto antes de abrir",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": "x02",
+       "task_id": null
+      },
+      {
+       "id": "x04",
+       "stage": null,
+       "kind": "followup",
+       "at": "2026-12-15",
+       "text": "Sin padre",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": "x99",
+       "task_id": null
+      },
+      {
+       "id": "x05",
+       "stage": null,
+       "kind": "note",
+       "at": "9999-12-31",
+       "text": "Futuro lejano",
+       "owner": null,
+       "next": null,
+       "stakeholders": [],
+       "parent": null,
+       "task_id": null
+      }
+     ],
+     "name": "Hostil",
+     "color": "violet",
+     "status": "on_track",
+     "archived": false,
+     "pinned": false,
+     "start_date": null,
+     "due_date": null,
+     "id": "p-hostil",
+     "stages": [
+      {
+       "id": "h1",
+       "name": "Larguísima",
+       "start": "2020-01-06",
+       "end": "2026-11-30",
+       "state": "done",
+       "closed": "2026-11-30"
+      },
+      {
+       "id": "h2",
+       "name": "Borde",
+       "start": "0001-01-01",
+       "end": "2026-01-05",
+       "state": "done",
+       "closed": "2026-01-05"
+      },
+      {
+       "id": "h3",
+       "name": "Sin inicio",
+       "start": null,
+       "end": "2026-12-04",
+       "state": "done",
+       "closed": "2026-12-04"
+      },
+      {
+       "id": "h4",
+       "name": "Sin cierre",
+       "start": "2026-12-01",
+       "end": "2026-12-04",
+       "state": "done",
+       "closed": null
+      },
+      {
+       "id": "h5",
+       "name": "Al revés",
+       "start": "2026-12-10",
+       "end": null,
+       "state": "done",
+       "closed": "2026-12-01"
+      },
+      {
+       "id": "h6",
+       "name": "[bold]Diseño[/bold]",
+       "start": "2026-12-01",
+       "end": "2026-12-04",
+       "state": "done",
+       "closed": "2026-12-04"
+      },
+      {
+       "id": "h7",
+       "name": "Borde fin",
+       "start": "2026-12-01",
+       "end": "9999-12-31",
+       "state": "done",
+       "closed": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "tasks": [
+    {
+     "title": "Inventario de contenidos",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-09-17",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-02T09:15:00",
+     "id": "a01"
+    },
+    {
+     "title": "Mapa del sitio",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-09-22",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-02T09:40:00",
+     "id": "a02"
+    },
+    {
+     "title": "Maquetar home",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-10-16",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-03T12:00:00",
+     "id": "a03"
+    },
+    {
+     "title": "API de pagos",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-11-20",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-04T10:20:00",
+     "id": "a04"
+    },
+    {
+     "title": "Pruebas de carga",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-11-25",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-04T10:25:00",
+     "id": "a05"
+    },
+    {
+     "title": "Checklist de lanzamiento",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-12-09",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-07T08:30:00",
+     "id": "a10"
+    },
+    {
+     "title": "Ajustar contraste del botón",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-10-23",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-10-20T16:40:00",
+     "id": "a06"
+    },
+    {
+     "title": "Migrar cuentas heredadas",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-11-20",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-11-03T11:05:00",
+     "id": "a07"
+    },
+    {
+     "title": "Corregir textos legales",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-11-24T10:00:00",
+     "id": "a08"
+    },
+    {
+     "title": "Integrar pasarela de pagos",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-10-30",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-09-10T13:00:00",
+     "id": "a09"
+    },
+    {
+     "title": "Bitácora heredada",
+     "project_id": "p-acme",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "id": "a11"
+    },
+    {
+     "title": "Nota sin fecha",
+     "project_id": "p-acme",
+     "phase": "Backlog",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "id": "a12"
+    },
+    {
+     "title": "Flujo de registro",
+     "project_id": "p-app",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-05-25T10:00:00",
+     "id": "b01"
+    },
+    {
+     "title": "Pantalla de pagos",
+     "project_id": "p-app",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-05-26T10:00:00",
+     "id": "b02"
+    },
+    {
+     "title": "Notificaciones push",
+     "project_id": "p-app",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-07-20T09:00:00",
+     "id": "b03"
+    },
+    {
+     "title": "Publicar en tiendas",
+     "project_id": "p-app",
+     "phase": "Done",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-05-27T10:00:00",
+     "id": "b04"
+    },
+    {
+     "title": "Wireframes",
+     "project_id": "p-initech",
+     "phase": "Doing",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": "2026-12-11",
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-11-03T09:00:00",
+     "id": "c01"
+    },
+    {
+     "title": "[red]Alerta[/red][2J",
+     "project_id": "p-hostil",
+     "phase": "Backlog",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-12-14T09:00:00",
+     "id": "h-t1"
+    },
+    {
+     "title": "Con zona",
+     "project_id": "p-hostil",
+     "phase": "Backlog",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "2026-12-15T09:00:00+02:00",
+     "id": "h-t2"
+    },
+    {
+     "title": "Del año 9999",
+     "project_id": "p-hostil",
+     "phase": "Backlog",
+     "priority": "normal",
+     "start_date": null,
+     "due_date": null,
+     "notes": "",
+     "urls": [],
+     "images": [],
+     "archived": false,
+     "pinned": false,
+     "blocked": false,
+     "depends_on": [],
+     "phase_changed": null,
+     "milestone": false,
+     "created": "9999-12-31T00:00:00",
+     "id": "h-t3"
+    }
+   ],
+   "settings": {
+    "calendar": {
+     "countries": [
+      "MX"
+     ]
+    }
+   }
+  },
+  "tasks": 20,
+  "history_jsonl": [
+   "{\"task\": \"b01\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-05-25T09:00:00\"}",
+   "{\"task\": \"b02\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-05-26T09:00:00\"}",
+   "{\"task\": \"b04\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-05-27T09:00:00\"}",
+   "{\"task\": \"b01\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-06-15T09:00:00\"}",
+   "{\"task\": \"b02\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-06-29T09:00:00\"}",
+   "{\"task\": \"b01\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-07-03T09:00:00\"}",
+   "{\"task\": \"b03\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-07-20T09:00:00\"}",
+   "{\"task\": \"b03\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-07-21T09:00:00\"}",
+   "{\"task\": \"b02\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-08-07T09:00:00\"}",
+   "{\"task\": \"b03\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-08-12T09:00:00\"}",
+   "{\"task\": \"b02\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Done\", \"at\": \"2026-08-14T09:00:00\"}",
+   "{\"task\": \"a11\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-08-28T15:00:00\"}",
+   "{\"task\": \"b04\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-08-31T09:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s1\", \"from\": null, \"to\": {\"name\": \"Descubrimiento\", \"start\": \"2026-09-07\", \"end\": \"2026-09-18\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-09-01T10:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s2\", \"from\": null, \"to\": {\"name\": \"Dise\\u00f1o\", \"start\": \"2026-09-21\", \"end\": \"2026-10-02\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-09-01T10:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s3\", \"from\": null, \"to\": {\"name\": \"Desarrollo\", \"start\": \"2026-10-05\", \"end\": \"2026-11-06\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-09-01T10:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s4\", \"from\": null, \"to\": {\"name\": \"QA\", \"start\": \"2026-11-09\", \"end\": \"2026-11-13\", \"state\": \"planned\", \"solo\": true}, \"at\": \"2026-09-01T10:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s5\", \"from\": null, \"to\": {\"name\": \"Lanzamiento\", \"start\": \"2026-11-16\", \"end\": \"2026-11-18\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-09-01T10:00:00\"}",
+   "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-18\", \"at\": \"2026-09-01T10:00:00\"}",
+   "{\"task\": \"a01\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-02T09:15:00\"}",
+   "{\"task\": \"a02\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-02T09:40:00\"}",
+   "{\"task\": \"a03\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-03T12:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a03\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-10-02\", \"at\": \"2026-09-03T12:05:00\"}",
+   "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-09-03\", \"to\": \"2026-09-07\", \"at\": \"2026-09-04T09:00:00\"}",
+   "{\"task\": \"a04\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-04T10:20:00\"}",
+   "{\"task\": \"a05\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-04T10:25:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a04\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-06\", \"at\": \"2026-09-04T10:30:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a05\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-13\", \"at\": \"2026-09-04T10:31:00\"}",
+   "{\"task\": \"a10\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-07T08:30:00\"}",
+   "{\"task\": \"b04\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-09-07T12:00:00\"}",
+   "{\"task\": \"a01\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-09-08T09:00:00\"}",
+   "{\"task\": \"a02\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-09-09T09:00:00\"}",
+   "{\"task\": \"a09\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-09-10T13:00:00\"}",
+   "{\"task\": \"a01\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-09-15T09:00:00\"}",
+   "{\"task\": \"a01\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Done\", \"at\": \"2026-09-17T09:00:00\"}",
+   "{\"task\": \"a02\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-09-18T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s1\", \"field\": \"end\", \"from\": \"2026-09-18\", \"to\": \"2026-09-21\", \"at\": \"2026-09-18T17:00:00\"}",
+   "{\"task\": \"a02\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Done\", \"at\": \"2026-09-22T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s2\", \"field\": \"start\", \"from\": \"2026-09-21\", \"to\": \"2026-09-23\", \"at\": \"2026-09-22T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s2\", \"field\": \"end\", \"from\": \"2026-10-02\", \"to\": \"2026-10-09\", \"at\": \"2026-09-22T09:00:00\"}",
+   "{\"task\": \"a03\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-09-23T09:00:00\"}",
+   "{\"task\": \"a11\", \"from\": \"Backlog\", \"to\": \"Done\", \"at\": \"2026-09-30T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a03\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-10-02\", \"to\": \"2026-10-09\", \"at\": \"2026-10-01T11:00:00\"}",
+   "{\"task\": \"a03\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-10-07T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a03\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-10-09\", \"to\": \"2026-10-16\", \"at\": \"2026-10-08T11:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s3\", \"field\": \"start\", \"from\": \"2026-10-05\", \"to\": \"2026-10-12\", \"at\": \"2026-10-09T16:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s3\", \"field\": \"end\", \"from\": \"2026-11-06\", \"to\": \"2026-11-13\", \"at\": \"2026-10-09T16:00:00\"}",
+   "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-18\", \"to\": \"2026-11-25\", \"at\": \"2026-10-09T16:00:00\"}",
+   "{\"task\": \"a04\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-10-12T09:00:00\"}",
+   "{\"kind\": \"blocked\", \"task\": \"a04\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-10-13T09:10:00\"}",
+   "{\"task\": \"a03\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Done\", \"at\": \"2026-10-14T09:00:00\"}",
+   "{\"kind\": \"project\", \"task\": \"a09\", \"project\": \"p-acme\", \"from\": \"p-initech\", \"to\": \"p-acme\", \"at\": \"2026-10-14T12:30:00\"}",
+   "{\"task\": \"a09\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-10-15T09:00:00\"}",
+   "{\"task\": \"a06\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-10-20T16:40:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a06\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-10-23\", \"at\": \"2026-10-20T16:45:00\"}",
+   "{\"task\": \"a06\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-10-21T09:00:00\"}",
+   "{\"task\": \"a06\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-10-23T09:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-initech\", \"stage\": \"i1\", \"from\": null, \"to\": {\"name\": \"Descubrimiento\", \"start\": \"2026-11-02\", \"end\": \"2026-11-13\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-10-29T10:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-initech\", \"stage\": \"i2\", \"from\": null, \"to\": {\"name\": \"Dise\\u00f1o\", \"start\": \"2026-11-16\", \"end\": \"2026-12-11\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-10-29T10:00:00\"}",
+   "{\"task\": \"a09\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-10-30T09:00:00\"}",
+   "{\"kind\": \"stage_added\", \"project\": \"p-globex\", \"stage\": \"g1\", \"from\": null, \"to\": {\"name\": \"Estrategia\", \"start\": \"2026-11-02\", \"end\": \"2026-11-13\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-10-30T10:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a13\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-27\", \"at\": \"2026-11-02T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-globex\", \"stage\": \"g1\", \"field\": \"state\", \"from\": \"planned\", \"to\": \"active\", \"at\": \"2026-11-02T09:00:00\"}",
+   "{\"task\": \"c01\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-11-03T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"c01\", \"project\": \"p-initech\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-27\", \"at\": \"2026-11-03T09:05:00\"}",
+   "{\"task\": \"a07\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-11-03T11:05:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a07\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-13\", \"at\": \"2026-11-03T11:10:00\"}",
+   "{\"task\": \"a07\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-11-04T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a04\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-06\", \"to\": \"2026-11-20\", \"at\": \"2026-11-05T11:00:00\"}",
+   "{\"task\": \"a07\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-11-10T15:00:00\"}",
+   "{\"kind\": \"phase\", \"task\": \"a07\", \"project\": \"p-acme\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Doing\", \"undo\": true, \"at\": \"2026-11-10T15:01:00\"}",
+   "{\"task\": \"a04\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-11-11T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-globex\", \"stage\": \"g1\", \"field\": \"end\", \"from\": \"2026-11-13\", \"to\": \"2026-11-20\", \"at\": \"2026-11-12T10:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a05\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-13\", \"to\": \"2026-11-27\", \"at\": \"2026-11-12T11:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a07\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-13\", \"to\": \"2026-11-14\", \"at\": \"2026-11-12T11:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s3\", \"field\": \"end\", \"from\": \"2026-11-13\", \"to\": \"2026-11-20\", \"at\": \"2026-11-12T12:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a07\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-14\", \"to\": \"2026-11-20\", \"at\": \"2026-11-13T11:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a07\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-20\", \"to\": \"2026-11-27\", \"at\": \"2026-11-16T10:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-initech\", \"stage\": \"i2\", \"field\": \"start\", \"from\": \"2026-11-16\", \"to\": \"2026-11-17\", \"at\": \"2026-11-16T10:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a07\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-27\", \"to\": \"2026-11-20\", \"undo\": true, \"at\": \"2026-11-16T10:01:00\"}",
+   "{\"task\": \"c01\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-11-17T09:00:00\"}",
+   "{\"task\": \"a07\", \"from\": \"Doing\", \"to\": \"Revisi\\u00f3n\", \"at\": \"2026-11-18T09:00:00\"}",
+   "{\"task\": \"a04\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Done\", \"at\": \"2026-11-19T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a05\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-27\", \"to\": \"2026-11-25\", \"at\": \"2026-11-20T11:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s4\", \"field\": \"start\", \"from\": \"2026-11-09\", \"to\": \"2026-11-23\", \"at\": \"2026-11-20T18:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s4\", \"field\": \"end\", \"from\": \"2026-11-13\", \"to\": \"2026-12-04\", \"at\": \"2026-11-20T18:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s5\", \"field\": \"start\", \"from\": \"2026-11-16\", \"to\": \"2026-12-07\", \"at\": \"2026-11-20T18:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s5\", \"field\": \"end\", \"from\": \"2026-11-18\", \"to\": \"2026-12-09\", \"at\": \"2026-11-20T18:00:00\"}",
+   "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-25\", \"to\": \"2026-11-30\", \"at\": \"2026-11-20T18:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a10\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-12-09\", \"at\": \"2026-11-20T18:05:00\"}",
+   "{\"task\": \"a05\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-11-23T09:00:00\"}",
+   "{\"task\": \"a07\", \"from\": \"Revisi\\u00f3n\", \"to\": \"Done\", \"at\": \"2026-11-24T09:00:00\"}",
+   "{\"task\": \"a08\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-11-24T10:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a08\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": null, \"to\": \"2026-11-27\", \"at\": \"2026-11-24T10:05:00\"}",
+   "{\"task\": \"a08\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-11-25T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a08\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-27\", \"to\": null, \"at\": \"2026-11-26T11:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"a13\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-11-27\", \"to\": \"2026-12-04\", \"at\": \"2026-11-26T11:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"c01\", \"project\": \"p-initech\", \"field\": \"due\", \"from\": \"2026-11-27\", \"to\": \"2026-12-11\", \"at\": \"2026-11-26T11:00:00\"}",
+   "{\"kind\": \"status\", \"project\": \"p-globex\", \"from\": \"paused\", \"to\": \"cancelled\", \"at\": \"2026-11-27T16:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": \"h6\", \"field\": \"start\", \"from\": null, \"to\": \"2026-12-01\", \"at\": \"2026-11-30T10:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": \"h6\", \"field\": \"end\", \"from\": null, \"to\": \"9999-12-31\", \"at\": \"2026-11-30T10:00:00\"}",
+   "{\"kind\": \"deleted\", \"task\": \"a13\", \"project\": \"p-acme\", \"from\": \"Doing\", \"to\": null, \"at\": \"2026-12-01T09:00:00\"}",
+   "{\"task\": \"a05\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-02T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": \"h6\", \"field\": \"end\", \"from\": \"9999-12-31\", \"to\": \"2026-12-03\", \"at\": \"2026-12-02T10:00:00\"}",
+   "{\"task\": \"a08\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-03T09:00:00\"}",
+   "{\"task\": \"a10\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-07T09:00:00\"}",
+   "{\"task\": \"a10\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-09T09:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-initech\", \"stage\": \"i2\", \"field\": \"end\", \"from\": \"2026-12-11\", \"to\": \"2026-12-23\", \"at\": \"2026-12-09T10:00:00\"}",
+   "{\"kind\": \"status\", \"project\": \"p-acme\", \"from\": \"on_track\", \"to\": \"completed\", \"at\": \"2026-12-11T17:30:00\"}",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-14T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"field\": \"due\", \"from\": null, \"to\": \"2026-12-18\", \"at\": \"2026-12-14T09:05:00\"}",
+   "{\"task\": \"h-t1\", \"from\": \"Backlog\", \"to\": \"Fase borrada\", \"at\": \"2026-12-15T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"field\": \"due\", \"from\": \"2026-12-18\", \"to\": \"9999-12-31\", \"at\": \"2026-12-15T11:00:00\"}",
+   "{\"task\": \"h-t1\", \"from\": \"Fase borrada\", \"to\": \"Backlog\", \"at\": \"2026-12-16T09:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"field\": \"due\", \"from\": \"9999-12-31\", \"to\": \"2026-12-16\", \"at\": \"2026-12-16T10:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"field\": \"due\", \"from\": \"2026-12-16\", \"to\": \"2026-12-18\", \"at\": \"2026-12-16T11:00:00\"}",
+   "{\"task\": \"h-t1\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-17T10:00:00\"}",
+   "{\"kind\": \"phase\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"from\": \"Doing\", \"to\": \"Backlog\", \"undo\": true, \"at\": \"2026-12-17T10:01:00\"}",
+   "[\"not\", \"an\", \"object\"]",
+   "\"texto\"",
+   "null",
+   "7",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\"}",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"ayer\"}",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-15T10:00:00Z\"}",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"0001-01-01T00:00:00\"}",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"9999-12-31T23:59:59\"}",
+   "{\"task\": \"h-t1\", \"from\": null, \"to\": 12, \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": 7, \"field\": \"start\", \"from\": null, \"to\": \"2026-12-01\", \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": \"h6\", \"field\": \"start\", \"from\": \"ma\\u00f1ana\", \"to\": \"2026-12-01\", \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"kind\": \"date\", \"task\": \"h-t1\", \"project\": [\"p-hostil\"], \"field\": \"due\", \"from\": null, \"to\": \"2026-12-01\", \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"kind\": [\"phase\"], \"task\": \"h-t1\", \"project\": null, \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"kind\": \"phase\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"kind\": \"comment\", \"task\": \"h-t1\", \"at\": \"2026-12-15T10:00:00\"}",
+   "{\"task\": \"h-t1\", \"from\""
+  ],
+  "lines": 135,
+  "written_by_r1": 118,
+  "damaged": 17,
+  "reader": {
+   "records": 120,
+   "skipped": 15,
+   "records_by_kind": {
+    "blocked": 1,
+    "date": 25,
+    "deleted": 1,
+    "phase": 2,
+    "phase (legacy line)": 59,
+    "project": 1,
+    "project_date": 4,
+    "stage_added": 8,
+    "stage_changed": 17,
+    "status": 2
+   }
+  },
+  "entries": {
+   "p-acme": [
+    {
+     "id": "e01",
+     "stage": "s1",
+     "kind": "note",
+     "at": "2026-09-08",
+     "text": "Arranque con el equipo de Acme",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e02",
+     "stage": "s1",
+     "kind": "task",
+     "at": "2026-09-09",
+     "text": "Inventario de contenidos",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": "a01"
+    },
+    {
+     "id": "e03",
+     "stage": "s3",
+     "kind": "roadblock",
+     "at": "2026-10-13",
+     "text": "El proveedor no entrega la API",
+     "owner": "maria",
+     "next": "2026-10-15",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e04",
+     "stage": "s3",
+     "kind": "followup",
+     "at": "2026-10-20",
+     "text": "Escalado con su gerente",
+     "owner": null,
+     "next": "2026-10-22",
+     "stakeholders": [],
+     "parent": "e03",
+     "task_id": null
+    },
+    {
+     "id": "e05",
+     "stage": "s3",
+     "kind": "resolved",
+     "at": "2026-10-26",
+     "text": "Entregaron la API",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": "e03",
+     "task_id": null
+    },
+    {
+     "id": "e06",
+     "stage": "s3",
+     "kind": "note",
+     "at": "2026-10-28",
+     "text": "Demo interna aprobada",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e07",
+     "stage": "s4",
+     "kind": "roadblock",
+     "at": "2026-11-24",
+     "text": "Falta aprobación legal",
+     "owner": "jorge",
+     "next": "2026-11-26",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e14",
+     "stage": "s4",
+     "kind": "task",
+     "at": "2026-11-24",
+     "text": "Corregir textos legales",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": "a08"
+    },
+    {
+     "id": "e08",
+     "stage": "s4",
+     "kind": "followup",
+     "at": "2026-11-26",
+     "text": "Legal pide otra revisión",
+     "owner": null,
+     "next": "2026-12-01",
+     "stakeholders": [],
+     "parent": "e07",
+     "task_id": null
+    },
+    {
+     "id": "e15",
+     "stage": "s4",
+     "kind": "note",
+     "at": "2026-11-29",
+     "text": "Revisión de fin de semana",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e09",
+     "stage": "s4",
+     "kind": "roadblock",
+     "at": "2026-11-30",
+     "text": "Servidor de pruebas caído",
+     "owner": null,
+     "next": "2026-12-01",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e10",
+     "stage": "s4",
+     "kind": "resolved",
+     "at": "2026-12-03",
+     "text": "Legal aprobó",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": "e07",
+     "task_id": null
+    },
+    {
+     "id": "e12",
+     "stage": "s5",
+     "kind": "roadblock",
+     "at": "2026-12-07",
+     "text": "Licencia de fuentes pendiente",
+     "owner": "maria",
+     "next": "2026-12-09",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "e11",
+     "stage": "s4",
+     "kind": "resolved",
+     "at": "2026-12-08",
+     "text": "Servidor restaurado",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": "e09",
+     "task_id": null
+    },
+    {
+     "id": "e13",
+     "stage": "s5",
+     "kind": "note",
+     "at": "2026-12-10",
+     "text": "Lanzamiento en producción",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    }
+   ],
+   "p-app": [
+    {
+     "id": "m01",
+     "stage": "m1",
+     "kind": "note",
+     "at": "2026-06-02",
+     "text": "Arranque",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "m02",
+     "stage": "m3",
+     "kind": "roadblock",
+     "at": "2026-07-06",
+     "text": "Certificado de la tienda vencido",
+     "owner": "ana",
+     "next": "2026-07-08",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "m03",
+     "stage": "m3",
+     "kind": "resolved",
+     "at": "2026-07-15",
+     "text": "Certificado renovado",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": "m02",
+     "task_id": null
+    }
+   ],
+   "p-globex": [],
+   "p-initech": [
+    {
+     "id": "i01",
+     "stage": "i2",
+     "kind": "roadblock",
+     "at": "2026-12-10",
+     "text": "Esperando el logo final",
+     "owner": null,
+     "next": "2026-12-14",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    }
+   ],
+   "p-hostil": [
+    {
+     "id": "x01",
+     "stage": null,
+     "kind": "roadblock",
+     "at": "0001-01-01",
+     "text": "Muy viejo",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "x02",
+     "stage": null,
+     "kind": "roadblock",
+     "at": "2026-12-14",
+     "text": "[red]Rojo[/red]",
+     "owner": "ana",
+     "next": "2026-12-15",
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    },
+    {
+     "id": "x03",
+     "stage": null,
+     "kind": "resolved",
+     "at": "2026-12-01",
+     "text": "Resuelto antes de abrir",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": "x02",
+     "task_id": null
+    },
+    {
+     "id": "x04",
+     "stage": null,
+     "kind": "followup",
+     "at": "2026-12-15",
+     "text": "Sin padre",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": "x99",
+     "task_id": null
+    },
+    {
+     "id": "x05",
+     "stage": null,
+     "kind": "note",
+     "at": "9999-12-31",
+     "text": "Futuro lejano",
+     "owner": null,
+     "next": null,
+     "stakeholders": [],
+     "parent": null,
+     "task_id": null
+    }
+   ]
+  },
+  "stages": {
+   "p-acme": [
+    {
+     "id": "s1",
+     "name": "Descubrimiento",
+     "start": "2026-09-07",
+     "end": "2026-09-21",
+     "state": "done",
+     "closed": "2026-09-22"
+    },
+    {
+     "id": "s2",
+     "name": "Diseño",
+     "start": "2026-09-23",
+     "end": "2026-10-09",
+     "state": "done",
+     "closed": "2026-10-09"
+    },
+    {
+     "id": "s3",
+     "name": "Desarrollo",
+     "start": "2026-10-12",
+     "end": "2026-11-20",
+     "state": "done",
+     "closed": "2026-11-25"
+    },
+    {
+     "id": "s4",
+     "name": "QA",
+     "start": "2026-11-23",
+     "end": "2026-12-04",
+     "state": "done",
+     "closed": "2026-12-04",
+     "solo": true
+    },
+    {
+     "id": "s5",
+     "name": "Lanzamiento",
+     "start": "2026-12-07",
+     "end": "2026-12-09",
+     "state": "done",
+     "closed": "2026-12-10"
+    }
+   ],
+   "p-app": [
+    {
+     "id": "m1",
+     "name": "Descubrimiento",
+     "start": "2026-06-01",
+     "end": "2026-06-12",
+     "state": "done",
+     "closed": "2026-06-12"
+    },
+    {
+     "id": "m2",
+     "name": "Diseño",
+     "start": "2026-06-15",
+     "end": "2026-06-26",
+     "state": "done",
+     "closed": "2026-06-29"
+    },
+    {
+     "id": "m3",
+     "name": "Desarrollo",
+     "start": "2026-06-29",
+     "end": "2026-08-14",
+     "state": "done",
+     "closed": "2026-08-21"
+    },
+    {
+     "id": "m4",
+     "name": "QA",
+     "start": "2026-08-24",
+     "end": "2026-09-04",
+     "state": "done",
+     "closed": "2026-09-04",
+     "solo": true
+    }
+   ],
+   "p-globex": [
+    {
+     "id": "g1",
+     "name": "Estrategia",
+     "start": "2026-11-02",
+     "end": "2026-11-20",
+     "state": "active",
+     "closed": null
+    }
+   ],
+   "p-initech": [
+    {
+     "id": "i1",
+     "name": "Descubrimiento",
+     "start": "2026-11-02",
+     "end": "2026-11-13",
+     "state": "done",
+     "closed": "2026-11-13"
+    },
+    {
+     "id": "i2",
+     "name": "Diseño",
+     "start": "2026-11-17",
+     "end": "2026-12-23",
+     "state": "active",
+     "closed": null
+    }
+   ],
+   "p-hostil": [
+    {
+     "id": "h1",
+     "name": "Larguísima",
+     "start": "2020-01-06",
+     "end": "2026-11-30",
+     "state": "done",
+     "closed": "2026-11-30"
+    },
+    {
+     "id": "h2",
+     "name": "Borde",
+     "start": "0001-01-01",
+     "end": "2026-01-05",
+     "state": "done",
+     "closed": "2026-01-05"
+    },
+    {
+     "id": "h3",
+     "name": "Sin inicio",
+     "start": null,
+     "end": "2026-12-04",
+     "state": "done",
+     "closed": "2026-12-04"
+    },
+    {
+     "id": "h4",
+     "name": "Sin cierre",
+     "start": "2026-12-01",
+     "end": "2026-12-04",
+     "state": "done",
+     "closed": null
+    },
+    {
+     "id": "h5",
+     "name": "Al revés",
+     "start": "2026-12-10",
+     "end": null,
+     "state": "done",
+     "closed": "2026-12-01"
+    },
+    {
+     "id": "h6",
+     "name": "[bold]Diseño[/bold]",
+     "start": "2026-12-01",
+     "end": "2026-12-04",
+     "state": "done",
+     "closed": "2026-12-04"
+    },
+    {
+     "id": "h7",
+     "name": "Borde fin",
+     "start": "2026-12-01",
+     "end": "9999-12-31",
+     "state": "done",
+     "closed": "2026-12-04"
+    }
+   ]
+  },
+  "tasks_list": [
+   {
+    "id": "a01",
+    "title": "Inventario de contenidos",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-02T09:15:00",
+    "due_date": "2026-09-17"
+   },
+   {
+    "id": "a02",
+    "title": "Mapa del sitio",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-02T09:40:00",
+    "due_date": "2026-09-22"
+   },
+   {
+    "id": "a03",
+    "title": "Maquetar home",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-03T12:00:00",
+    "due_date": "2026-10-16"
+   },
+   {
+    "id": "a04",
+    "title": "API de pagos",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-04T10:20:00",
+    "due_date": "2026-11-20"
+   },
+   {
+    "id": "a05",
+    "title": "Pruebas de carga",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-04T10:25:00",
+    "due_date": "2026-11-25"
+   },
+   {
+    "id": "a10",
+    "title": "Checklist de lanzamiento",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-07T08:30:00",
+    "due_date": "2026-12-09"
+   },
+   {
+    "id": "a06",
+    "title": "Ajustar contraste del botón",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-10-20T16:40:00",
+    "due_date": "2026-10-23"
+   },
+   {
+    "id": "a07",
+    "title": "Migrar cuentas heredadas",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-11-03T11:05:00",
+    "due_date": "2026-11-20"
+   },
+   {
+    "id": "a08",
+    "title": "Corregir textos legales",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-11-24T10:00:00",
+    "due_date": null
+   },
+   {
+    "id": "a09",
+    "title": "Integrar pasarela de pagos",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": "2026-09-10T13:00:00",
+    "due_date": "2026-10-30"
+   },
+   {
+    "id": "a11",
+    "title": "Bitácora heredada",
+    "project": "p-acme",
+    "phase": "Done",
+    "created": null,
+    "due_date": null
+   },
+   {
+    "id": "a12",
+    "title": "Nota sin fecha",
+    "project": "p-acme",
+    "phase": "Backlog",
+    "created": null,
+    "due_date": null
+   },
+   {
+    "id": "b01",
+    "title": "Flujo de registro",
+    "project": "p-app",
+    "phase": "Done",
+    "created": "2026-05-25T10:00:00",
+    "due_date": null
+   },
+   {
+    "id": "b02",
+    "title": "Pantalla de pagos",
+    "project": "p-app",
+    "phase": "Done",
+    "created": "2026-05-26T10:00:00",
+    "due_date": null
+   },
+   {
+    "id": "b03",
+    "title": "Notificaciones push",
+    "project": "p-app",
+    "phase": "Done",
+    "created": "2026-07-20T09:00:00",
+    "due_date": null
+   },
+   {
+    "id": "b04",
+    "title": "Publicar en tiendas",
+    "project": "p-app",
+    "phase": "Done",
+    "created": "2026-05-27T10:00:00",
+    "due_date": null
+   },
+   {
+    "id": "c01",
+    "title": "Wireframes",
+    "project": "p-initech",
+    "phase": "Doing",
+    "created": "2026-11-03T09:00:00",
+    "due_date": "2026-12-11"
+   },
+   {
+    "id": "h-t1",
+    "title": "[red]Alerta[/red][2J",
+    "project": "p-hostil",
+    "phase": "Backlog",
+    "created": "2026-12-14T09:00:00",
+    "due_date": null
+   },
+   {
+    "id": "h-t2",
+    "title": "Con zona",
+    "project": "p-hostil",
+    "phase": "Backlog",
+    "created": "2026-12-15T09:00:00+02:00",
+    "due_date": null
+   },
+   {
+    "id": "h-t3",
+    "title": "Del año 9999",
+    "project": "p-hostil",
+    "phase": "Backlog",
+    "created": "9999-12-31T00:00:00",
+    "due_date": null
+   }
+  ],
+  "round_trip_equal": true
+ },
+ "route": {
+  "app_stages_notes": [
+   "no data before 2026-09-01"
+  ],
+  "app_slips_notes": [
+   "no data before 2026-09-01"
+  ],
+  "legacy_line_as_read": {
+   "kind": "phase",
+   "task": "b04",
+   "project": null,
+   "from": "Doing",
+   "to": "Done",
+   "at": "2026-09-07T12:00:00"
+  },
+  "phase_undo_as_read": {
+   "kind": "phase",
+   "task": "a07",
+   "project": "p-acme",
+   "from": "Revisión",
+   "to": "Doing",
+   "undo": true,
+   "at": "2026-11-10T15:01:00"
+  },
+  "project_date_as_read": {
+   "kind": "project_date",
+   "project": "p-acme",
+   "field": "due",
+   "from": null,
+   "to": "2026-11-18",
+   "at": "2026-09-01T10:00:00"
+  },
+  "status_as_read": {
+   "kind": "status",
+   "project": "p-globex",
+   "from": "paused",
+   "to": "cancelled",
+   "at": "2026-11-27T16:00:00"
+  }
+ },
+ "texts": {
+  "in_memory_title": "[red]Alerta[/red]\u001b[2J",
+  "loaded_title": "[red]Alerta[/red][2J"
+ },
+ "acme": {
+  "project_id": "p-acme",
+  "name": "Portal Acme",
+  "status": "completed",
+  "closed": true,
+  "end": "2026-12-11",
+  "end_basis": "closed",
+  "start": "2026-09-07",
+  "summary": {
+   "planned_start": "2026-09-07",
+   "planned_end": "2026-11-18",
+   "planned_days": 51,
+   "actual_days": 68,
+   "delta": 17,
+   "roadblocks": 4,
+   "days_open": 26,
+   "days_silent": 14,
+   "slips": 14,
+   "slip_days": 89,
+   "unforeseen": 4,
+   "tasks": 12,
+   "lead_median": 8
+  },
+  "stages": {
+   "rows": [
+    {
+     "stage_id": "s1",
+     "name": "Descubrimiento",
+     "state": "done",
+     "planned_start": "2026-09-07",
+     "planned_end": "2026-09-18",
+     "planned_days": 9,
+     "planned_from": "history",
+     "start": "2026-09-07",
+     "closed": "2026-09-22",
+     "start_shift": 0,
+     "actual_days": 11,
+     "so_far": null,
+     "delta": 2,
+     "why": ""
+    },
+    {
+     "stage_id": "s2",
+     "name": "Diseño",
+     "state": "done",
+     "planned_start": "2026-09-21",
+     "planned_end": "2026-10-02",
+     "planned_days": 10,
+     "planned_from": "history",
+     "start": "2026-09-23",
+     "closed": "2026-10-09",
+     "start_shift": 2,
+     "actual_days": 13,
+     "so_far": null,
+     "delta": 3,
+     "why": ""
+    },
+    {
+     "stage_id": "s3",
+     "name": "Desarrollo",
+     "state": "done",
+     "planned_start": "2026-10-05",
+     "planned_end": "2026-11-06",
+     "planned_days": 25,
+     "planned_from": "history",
+     "start": "2026-10-12",
+     "closed": "2026-11-25",
+     "start_shift": 5,
+     "actual_days": 32,
+     "so_far": null,
+     "delta": 7,
+     "why": ""
+    },
+    {
+     "stage_id": "s4",
+     "name": "QA",
+     "state": "done",
+     "planned_start": "2026-11-09",
+     "planned_end": "2026-11-13",
+     "planned_days": 5,
+     "planned_from": "history",
+     "start": "2026-11-23",
+     "closed": "2026-12-04",
+     "start_shift": 9,
+     "actual_days": 10,
+     "so_far": null,
+     "delta": 5,
+     "why": ""
+    },
+    {
+     "stage_id": "s5",
+     "name": "Lanzamiento",
+     "state": "done",
+     "planned_start": "2026-11-16",
+     "planned_end": "2026-11-18",
+     "planned_days": 2,
+     "planned_from": "history",
+     "start": "2026-12-07",
+     "closed": "2026-12-10",
+     "start_shift": 15,
+     "actual_days": 4,
+     "so_far": null,
+     "delta": 2,
+     "why": ""
+    }
+   ],
+   "since": "2026-09-01",
+   "notes": []
+  },
+  "roadblocks": {
+   "rows": [
+    {
+     "entry_id": "e03",
+     "stage_id": "s3",
+     "text": "El proveedor no entrega la API",
+     "owner": "maria",
+     "opened": "2026-10-13",
+     "resolved": "2026-10-26",
+     "days_open": 9,
+     "days_silent": 5,
+     "followups": [
+      "2026-10-20"
+     ],
+     "silent": [
+      {
+       "start": "2026-10-16",
+       "end": "2026-10-20",
+       "days": 3
+      },
+      {
+       "start": "2026-10-23",
+       "end": "2026-10-26",
+       "days": 2
+      }
+     ]
+    },
+    {
+     "entry_id": "e07",
+     "stage_id": "s4",
+     "text": "Falta aprobación legal",
+     "owner": "jorge",
+     "opened": "2026-11-24",
+     "resolved": "2026-12-03",
+     "days_open": 7,
+     "days_silent": 2,
+     "followups": [
+      "2026-11-26"
+     ],
+     "silent": [
+      {
+       "start": "2026-12-02",
+       "end": "2026-12-03",
+       "days": 2
+      }
+     ]
+    },
+    {
+     "entry_id": "e09",
+     "stage_id": "s4",
+     "text": "Servidor de pruebas caído",
+     "owner": null,
+     "opened": "2026-11-30",
+     "resolved": "2026-12-08",
+     "days_open": 6,
+     "days_silent": 5,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-12-02",
+       "end": "2026-12-08",
+       "days": 5
+      }
+     ]
+    },
+    {
+     "entry_id": "e12",
+     "stage_id": "s5",
+     "text": "Licencia de fuentes pendiente",
+     "owner": "maria",
+     "opened": "2026-12-07",
+     "resolved": null,
+     "days_open": 4,
+     "days_silent": 2,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-12-10",
+       "end": "2026-12-11",
+       "days": 2
+      }
+     ]
+    }
+   ],
+   "owners": [
+    {
+     "owner": "maria",
+     "label": "@maria",
+     "count": 2,
+     "open": 1,
+     "days_open": 13,
+     "days_silent": 7
+    },
+    {
+     "owner": "jorge",
+     "label": "@jorge",
+     "count": 1,
+     "open": 0,
+     "days_open": 7,
+     "days_silent": 2
+    },
+    {
+     "owner": null,
+     "label": "no owner",
+     "count": 1,
+     "open": 0,
+     "days_open": 6,
+     "days_silent": 5
+    }
+   ],
+   "notes": []
+  },
+  "entries": {
+   "kinds": [
+    "roadblock",
+    "note",
+    "task",
+    "followup",
+    "resolved"
+   ],
+   "weeks": [
+    {
+     "week": "2026-W37",
+     "monday": "2026-09-07",
+     "counts": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W38",
+     "monday": "2026-09-14",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W39",
+     "monday": "2026-09-21",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W40",
+     "monday": "2026-09-28",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W41",
+     "monday": "2026-10-05",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W42",
+     "monday": "2026-10-12",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W43",
+     "monday": "2026-10-19",
+     "counts": [
+      0,
+      0,
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W44",
+     "monday": "2026-10-26",
+     "counts": [
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W45",
+     "monday": "2026-11-02",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W46",
+     "monday": "2026-11-09",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W47",
+     "monday": "2026-11-16",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W48",
+     "monday": "2026-11-23",
+     "counts": [
+      1,
+      1,
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W49",
+     "monday": "2026-11-30",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W50",
+     "monday": "2026-12-07",
+     "counts": [
+      1,
+      1,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "totals": [
+    4,
+    4,
+    2,
+    2,
+    3
+   ],
+   "notes": []
+  },
+  "unforeseen": {
+   "start": "2026-09-07",
+   "total": 12,
+   "foreseen": 7,
+   "rows": [
+    {
+     "task_id": "a09",
+     "title": "Integrar pasarela de pagos",
+     "added": "2026-10-14",
+     "source": "moved"
+    },
+    {
+     "task_id": "a06",
+     "title": "Ajustar contraste del botón",
+     "added": "2026-10-20",
+     "source": "created"
+    },
+    {
+     "task_id": "a07",
+     "title": "Migrar cuentas heredadas",
+     "added": "2026-11-03",
+     "source": "created"
+    },
+    {
+     "task_id": "a08",
+     "title": "Corregir textos legales",
+     "added": "2026-11-24",
+     "source": "created"
+    }
+   ],
+   "unknown": 1,
+   "notes": [
+    "1 task has no known added day"
+   ]
+  },
+  "slips": {
+   "rows": [
+    {
+     "scope": "stage",
+     "ref_id": "s5",
+     "title": "Lanzamiento",
+     "slips": 1,
+     "days": 15,
+     "values": [
+      "2026-11-18",
+      "2026-12-09"
+     ],
+     "current": "2026-12-09"
+    },
+    {
+     "scope": "stage",
+     "ref_id": "s4",
+     "title": "QA",
+     "slips": 1,
+     "days": 14,
+     "values": [
+      "2026-11-13",
+      "2026-12-04"
+     ],
+     "current": "2026-12-04"
+    },
+    {
+     "scope": "task",
+     "ref_id": "a03",
+     "title": "Maquetar home",
+     "slips": 2,
+     "days": 10,
+     "values": [
+      "2026-10-02",
+      "2026-10-09",
+      "2026-10-16"
+     ],
+     "current": "2026-10-16"
+    },
+    {
+     "scope": "stage",
+     "ref_id": "s3",
+     "title": "Desarrollo",
+     "slips": 2,
+     "days": 9,
+     "values": [
+      "2026-11-06",
+      "2026-11-13",
+      "2026-11-20"
+     ],
+     "current": "2026-11-20"
+    },
+    {
+     "scope": "task",
+     "ref_id": "a04",
+     "title": "API de pagos",
+     "slips": 1,
+     "days": 9,
+     "values": [
+      "2026-11-06",
+      "2026-11-20"
+     ],
+     "current": "2026-11-20"
+    },
+    {
+     "scope": "task",
+     "ref_id": "a05",
+     "title": "Pruebas de carga",
+     "slips": 1,
+     "days": 9,
+     "values": [
+      "2026-11-13",
+      "2026-11-27",
+      "2026-11-25"
+     ],
+     "current": "2026-11-25"
+    },
+    {
+     "scope": "project",
+     "ref_id": "p-acme",
+     "title": "Portal Acme",
+     "slips": 2,
+     "days": 8,
+     "values": [
+      "2026-11-18",
+      "2026-11-25",
+      "2026-11-30"
+     ],
+     "current": "2026-11-30"
+    },
+    {
+     "scope": "stage",
+     "ref_id": "s2",
+     "title": "Diseño",
+     "slips": 1,
+     "days": 5,
+     "values": [
+      "2026-10-02",
+      "2026-10-09"
+     ],
+     "current": "2026-10-09"
+    },
+    {
+     "scope": "task",
+     "ref_id": "a13",
+     "title": null,
+     "slips": 1,
+     "days": 5,
+     "values": [
+      "2026-11-27",
+      "2026-12-04"
+     ],
+     "current": null
+    },
+    {
+     "scope": "task",
+     "ref_id": "a07",
+     "title": "Migrar cuentas heredadas",
+     "slips": 1,
+     "days": 4,
+     "values": [
+      "2026-11-13",
+      "2026-11-14",
+      "2026-11-20"
+     ],
+     "current": "2026-11-20"
+    },
+    {
+     "scope": "stage",
+     "ref_id": "s1",
+     "title": "Descubrimiento",
+     "slips": 1,
+     "days": 1,
+     "values": [
+      "2026-09-18",
+      "2026-09-21"
+     ],
+     "current": "2026-09-21"
+    }
+   ],
+   "slips": 14,
+   "days": 89,
+   "since": "2026-09-01",
+   "notes": []
+  },
+  "phases": {
+   "rows": [
+    {
+     "phase": "Backlog",
+     "count": 10,
+     "median": 9,
+     "p90": 54,
+     "max": 63,
+     "open": 0
+    },
+    {
+     "phase": "Doing",
+     "count": 10,
+     "median": 7,
+     "p90": 11,
+     "max": 22,
+     "open": 0
+    },
+    {
+     "phase": "Revisión",
+     "count": 5,
+     "median": 4,
+     "p90": 5,
+     "max": 5,
+     "open": 0
+    },
+    {
+     "phase": "Done",
+     "count": 0,
+     "median": null,
+     "p90": null,
+     "max": null,
+     "open": 11
+    }
+   ],
+   "lead": {
+    "count": 10,
+    "median": 8,
+    "p90": 15,
+    "max": 27
+   },
+   "left_out": 0,
+   "since": "2026-05-25",
+   "notes": []
+  },
+  "skipped_records": 2,
+  "skipped_entries": 0
+ },
+ "app": {
+  "project_id": "p-app",
+  "name": "App móvil",
+  "status": "completed",
+  "closed": true,
+  "end": "2026-09-07",
+  "end_basis": "last activity",
+  "start": "2026-06-01",
+  "summary": {
+   "planned_start": "2026-06-01",
+   "planned_end": "2026-09-04",
+   "planned_days": 70,
+   "actual_days": 71,
+   "delta": 1,
+   "roadblocks": 1,
+   "days_open": 7,
+   "days_silent": 5,
+   "slips": 0,
+   "slip_days": 0,
+   "unforeseen": 1,
+   "tasks": 4,
+   "lead_median": 15
+  },
+  "stages": {
+   "rows": [
+    {
+     "stage_id": "m1",
+     "name": "Descubrimiento",
+     "state": "done",
+     "planned_start": "2026-06-01",
+     "planned_end": "2026-06-12",
+     "planned_days": 10,
+     "planned_from": "stored",
+     "start": "2026-06-01",
+     "closed": "2026-06-12",
+     "start_shift": 0,
+     "actual_days": 10,
+     "so_far": null,
+     "delta": 0,
+     "why": ""
+    },
+    {
+     "stage_id": "m2",
+     "name": "Diseño",
+     "state": "done",
+     "planned_start": "2026-06-15",
+     "planned_end": "2026-06-26",
+     "planned_days": 10,
+     "planned_from": "stored",
+     "start": "2026-06-15",
+     "closed": "2026-06-29",
+     "start_shift": 0,
+     "actual_days": 11,
+     "so_far": null,
+     "delta": 1,
+     "why": ""
+    },
+    {
+     "stage_id": "m3",
+     "name": "Desarrollo",
+     "state": "done",
+     "planned_start": "2026-06-29",
+     "planned_end": "2026-08-14",
+     "planned_days": 35,
+     "planned_from": "stored",
+     "start": "2026-06-29",
+     "closed": "2026-08-21",
+     "start_shift": 0,
+     "actual_days": 40,
+     "so_far": null,
+     "delta": 5,
+     "why": ""
+    },
+    {
+     "stage_id": "m4",
+     "name": "QA",
+     "state": "done",
+     "planned_start": "2026-08-24",
+     "planned_end": "2026-09-04",
+     "planned_days": 10,
+     "planned_from": "stored",
+     "start": "2026-08-24",
+     "closed": "2026-09-04",
+     "start_shift": 0,
+     "actual_days": 10,
+     "so_far": null,
+     "delta": 0,
+     "why": ""
+    }
+   ],
+   "since": "2026-09-01",
+   "notes": [
+    "no data before 2026-09-01"
+   ]
+  },
+  "roadblocks": {
+   "rows": [
+    {
+     "entry_id": "m02",
+     "stage_id": "m3",
+     "text": "Certificado de la tienda vencido",
+     "owner": "ana",
+     "opened": "2026-07-06",
+     "resolved": "2026-07-15",
+     "days_open": 7,
+     "days_silent": 5,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-07-09",
+       "end": "2026-07-15",
+       "days": 5
+      }
+     ]
+    }
+   ],
+   "owners": [
+    {
+     "owner": "ana",
+     "label": "@ana",
+     "count": 1,
+     "open": 0,
+     "days_open": 7,
+     "days_silent": 5
+    }
+   ],
+   "notes": []
+  },
+  "entries": {
+   "kinds": [
+    "roadblock",
+    "note",
+    "task",
+    "followup",
+    "resolved"
+   ],
+   "weeks": [
+    {
+     "week": "2026-W23",
+     "monday": "2026-06-01",
+     "counts": [
+      0,
+      1,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W24",
+     "monday": "2026-06-08",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W25",
+     "monday": "2026-06-15",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W26",
+     "monday": "2026-06-22",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W27",
+     "monday": "2026-06-29",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W28",
+     "monday": "2026-07-06",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W29",
+     "monday": "2026-07-13",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "totals": [
+    1,
+    1,
+    0,
+    0,
+    1
+   ],
+   "notes": []
+  },
+  "unforeseen": {
+   "start": "2026-06-01",
+   "total": 4,
+   "foreseen": 3,
+   "rows": [
+    {
+     "task_id": "b03",
+     "title": "Notificaciones push",
+     "added": "2026-07-20",
+     "source": "created"
+    }
+   ],
+   "unknown": 0,
+   "notes": []
+  },
+  "slips": {
+   "rows": [],
+   "slips": 0,
+   "days": 0,
+   "since": "2026-09-01",
+   "notes": [
+    "no data before 2026-09-01"
+   ]
+  },
+  "phases": {
+   "rows": [
+    {
+     "phase": "Backlog",
+     "count": 4,
+     "median": 20,
+     "p90": 68,
+     "max": 68,
+     "open": 0
+    },
+    {
+     "phase": "Doing",
+     "count": 4,
+     "median": 15,
+     "p90": 29,
+     "max": 29,
+     "open": 0
+    },
+    {
+     "phase": "Revisión",
+     "count": 1,
+     "median": 5,
+     "p90": 5,
+     "max": 5,
+     "open": 0
+    },
+    {
+     "phase": "Done",
+     "count": 0,
+     "median": null,
+     "p90": null,
+     "max": null,
+     "open": 4
+    }
+   ],
+   "lead": {
+    "count": 4,
+    "median": 15,
+    "p90": 34,
+    "max": 34
+   },
+   "left_out": 0,
+   "since": "2026-05-25",
+   "notes": []
+  },
+  "skipped_records": 2,
+  "skipped_entries": 0
+ },
+ "globex": {
+  "project_id": "p-globex",
+  "name": "Campaña Globex",
+  "status": "cancelled",
+  "closed": true,
+  "end": "2026-11-27",
+  "end_basis": "closed",
+  "start": "2026-11-02",
+  "summary": {
+   "planned_start": "2026-11-02",
+   "planned_end": "2026-11-13",
+   "planned_days": 10,
+   "actual_days": 19,
+   "delta": 9,
+   "roadblocks": 0,
+   "days_open": 0,
+   "days_silent": 0,
+   "slips": 1,
+   "slip_days": 4,
+   "unforeseen": 0,
+   "tasks": 0,
+   "lead_median": null
+  },
+  "stages": {
+   "rows": [
+    {
+     "stage_id": "g1",
+     "name": "Estrategia",
+     "state": "active",
+     "planned_start": "2026-11-02",
+     "planned_end": "2026-11-13",
+     "planned_days": 10,
+     "planned_from": "history",
+     "start": "2026-11-02",
+     "closed": null,
+     "start_shift": 0,
+     "actual_days": null,
+     "so_far": 19,
+     "delta": null,
+     "why": "not done"
+    }
+   ],
+   "since": "2026-09-01",
+   "notes": []
+  },
+  "roadblocks": {
+   "rows": [],
+   "owners": [],
+   "notes": []
+  },
+  "entries": {
+   "kinds": [
+    "roadblock",
+    "note",
+    "task",
+    "followup",
+    "resolved"
+   ],
+   "weeks": [],
+   "totals": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "notes": []
+  },
+  "unforeseen": {
+   "start": "2026-11-02",
+   "total": 0,
+   "foreseen": 0,
+   "rows": [],
+   "unknown": 0,
+   "notes": []
+  },
+  "slips": {
+   "rows": [
+    {
+     "scope": "stage",
+     "ref_id": "g1",
+     "title": "Estrategia",
+     "slips": 1,
+     "days": 4,
+     "values": [
+      "2026-11-13",
+      "2026-11-20"
+     ],
+     "current": "2026-11-20"
+    }
+   ],
+   "slips": 1,
+   "days": 4,
+   "since": "2026-09-01",
+   "notes": []
+  },
+  "phases": {
+   "rows": [],
+   "lead": {
+    "count": 0,
+    "median": null,
+    "p90": null,
+    "max": null
+   },
+   "left_out": 0,
+   "since": "2026-05-25",
+   "notes": []
+  },
+  "skipped_records": 2,
+  "skipped_entries": 0
+ },
+ "initech": {
+  "project_id": "p-initech",
+  "name": "Sitio Initech",
+  "status": "on_track",
+  "closed": false,
+  "end": "2026-12-18",
+  "end_basis": "today",
+  "start": "2026-11-02",
+  "summary": {
+   "planned_start": "2026-11-02",
+   "planned_end": "2026-12-11",
+   "planned_days": 29,
+   "actual_days": 34,
+   "delta": 5,
+   "roadblocks": 1,
+   "days_open": 6,
+   "days_silent": 4,
+   "slips": 2,
+   "slip_days": 18,
+   "unforeseen": 1,
+   "tasks": 1,
+   "lead_median": null
+  },
+  "stages": {
+   "rows": [
+    {
+     "stage_id": "i1",
+     "name": "Descubrimiento",
+     "state": "done",
+     "planned_start": "2026-11-02",
+     "planned_end": "2026-11-13",
+     "planned_days": 10,
+     "planned_from": "history",
+     "start": "2026-11-02",
+     "closed": "2026-11-13",
+     "start_shift": 0,
+     "actual_days": 10,
+     "so_far": null,
+     "delta": 0,
+     "why": ""
+    },
+    {
+     "stage_id": "i2",
+     "name": "Diseño",
+     "state": "active",
+     "planned_start": "2026-11-16",
+     "planned_end": "2026-12-11",
+     "planned_days": 19,
+     "planned_from": "history",
+     "start": "2026-11-17",
+     "closed": null,
+     "start_shift": 1,
+     "actual_days": null,
+     "so_far": 24,
+     "delta": null,
+     "why": "not done"
+    }
+   ],
+   "since": "2026-09-01",
+   "notes": []
+  },
+  "roadblocks": {
+   "rows": [
+    {
+     "entry_id": "i01",
+     "stage_id": "i2",
+     "text": "Esperando el logo final",
+     "owner": null,
+     "opened": "2026-12-10",
+     "resolved": null,
+     "days_open": 6,
+     "days_silent": 4,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-12-15",
+       "end": "2026-12-18",
+       "days": 4
+      }
+     ]
+    }
+   ],
+   "owners": [
+    {
+     "owner": null,
+     "label": "no owner",
+     "count": 1,
+     "open": 1,
+     "days_open": 6,
+     "days_silent": 4
+    }
+   ],
+   "notes": []
+  },
+  "entries": {
+   "kinds": [
+    "roadblock",
+    "note",
+    "task",
+    "followup",
+    "resolved"
+   ],
+   "weeks": [
+    {
+     "week": "2026-W50",
+     "monday": "2026-12-07",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "totals": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "notes": []
+  },
+  "unforeseen": {
+   "start": "2026-11-02",
+   "total": 1,
+   "foreseen": 0,
+   "rows": [
+    {
+     "task_id": "c01",
+     "title": "Wireframes",
+     "added": "2026-11-03",
+     "source": "created"
+    }
+   ],
+   "unknown": 0,
+   "notes": []
+  },
+  "slips": {
+   "rows": [
+    {
+     "scope": "task",
+     "ref_id": "c01",
+     "title": "Wireframes",
+     "slips": 1,
+     "days": 10,
+     "values": [
+      "2026-11-27",
+      "2026-12-11"
+     ],
+     "current": "2026-12-11"
+    },
+    {
+     "scope": "stage",
+     "ref_id": "i2",
+     "title": "Diseño",
+     "slips": 1,
+     "days": 8,
+     "values": [
+      "2026-12-11",
+      "2026-12-23"
+     ],
+     "current": "2026-12-23"
+    }
+   ],
+   "slips": 2,
+   "days": 18,
+   "since": "2026-09-01",
+   "notes": []
+  },
+  "phases": {
+   "rows": [
+    {
+     "phase": "Backlog",
+     "count": 1,
+     "median": 9,
+     "p90": 9,
+     "max": 9,
+     "open": 1
+    },
+    {
+     "phase": "Doing",
+     "count": 0,
+     "median": null,
+     "p90": null,
+     "max": null,
+     "open": 1
+    }
+   ],
+   "lead": {
+    "count": 0,
+    "median": null,
+    "p90": null,
+    "max": null
+   },
+   "left_out": 0,
+   "since": "2026-05-25",
+   "notes": []
+  },
+  "skipped_records": 2,
+  "skipped_entries": 0
+ },
+ "hostil": {
+  "project_id": "p-hostil",
+  "name": "Hostil",
+  "status": "on_track",
+  "closed": false,
+  "end": "2026-12-18",
+  "end_basis": "today",
+  "start": "2020-01-06",
+  "summary": {
+   "planned_start": "2020-01-06",
+   "planned_end": "2026-12-04",
+   "planned_days": 1792,
+   "actual_days": 1802,
+   "delta": 10,
+   "roadblocks": 1,
+   "days_open": 0,
+   "days_silent": 0,
+   "slips": 1,
+   "slip_days": 2,
+   "unforeseen": 1,
+   "tasks": 3,
+   "lead_median": null
+  },
+  "stages": {
+   "rows": [
+    {
+     "stage_id": "h1",
+     "name": "Larguísima",
+     "state": "done",
+     "planned_start": "2020-01-06",
+     "planned_end": "2026-11-30",
+     "planned_days": 1788,
+     "planned_from": "stored",
+     "start": "2020-01-06",
+     "closed": "2026-11-30",
+     "start_shift": 0,
+     "actual_days": null,
+     "so_far": null,
+     "delta": null,
+     "why": "over 260 working days"
+    },
+    {
+     "stage_id": "h2",
+     "name": "Borde",
+     "state": "done",
+     "planned_start": null,
+     "planned_end": "2026-01-05",
+     "planned_days": null,
+     "planned_from": "stored",
+     "start": null,
+     "closed": "2026-01-05",
+     "start_shift": null,
+     "actual_days": null,
+     "so_far": null,
+     "delta": null,
+     "why": "a day at the calendar's edge"
+    },
+    {
+     "stage_id": "h3",
+     "name": "Sin inicio",
+     "state": "done",
+     "planned_start": null,
+     "planned_end": "2026-12-04",
+     "planned_days": null,
+     "planned_from": "stored",
+     "start": null,
+     "closed": "2026-12-04",
+     "start_shift": null,
+     "actual_days": null,
+     "so_far": null,
+     "delta": null,
+     "why": "no start day"
+    },
+    {
+     "stage_id": "h4",
+     "name": "Sin cierre",
+     "state": "done",
+     "planned_start": "2026-12-01",
+     "planned_end": "2026-12-04",
+     "planned_days": 4,
+     "planned_from": "stored",
+     "start": "2026-12-01",
+     "closed": null,
+     "start_shift": 0,
+     "actual_days": null,
+     "so_far": null,
+     "delta": null,
+     "why": "no closed day"
+    },
+    {
+     "stage_id": "h5",
+     "name": "Al revés",
+     "state": "done",
+     "planned_start": "2026-12-10",
+     "planned_end": null,
+     "planned_days": null,
+     "planned_from": "stored",
+     "start": "2026-12-10",
+     "closed": "2026-12-01",
+     "start_shift": 0,
+     "actual_days": null,
+     "so_far": null,
+     "delta": null,
+     "why": "closed before it started"
+    },
+    {
+     "stage_id": "h6",
+     "name": "[bold]Diseño[/bold]",
+     "state": "done",
+     "planned_start": "2026-12-01",
+     "planned_end": "2026-12-03",
+     "planned_days": 3,
+     "planned_from": "history",
+     "start": "2026-12-01",
+     "closed": "2026-12-04",
+     "start_shift": 0,
+     "actual_days": 4,
+     "so_far": null,
+     "delta": 1,
+     "why": ""
+    },
+    {
+     "stage_id": "h7",
+     "name": "Borde fin",
+     "state": "done",
+     "planned_start": "2026-12-01",
+     "planned_end": null,
+     "planned_days": null,
+     "planned_from": "stored",
+     "start": "2026-12-01",
+     "closed": "2026-12-04",
+     "start_shift": 0,
+     "actual_days": null,
+     "so_far": null,
+     "delta": null,
+     "why": "a day at the calendar's edge"
+    }
+   ],
+   "since": "2026-09-01",
+   "notes": [
+    "no data before 2026-09-01"
+   ]
+  },
+  "roadblocks": {
+   "rows": [
+    {
+     "entry_id": "x02",
+     "stage_id": null,
+     "text": "[red]Rojo[/red]",
+     "owner": "ana",
+     "opened": "2026-12-14",
+     "resolved": "2026-12-01",
+     "days_open": 0,
+     "days_silent": 0,
+     "followups": [],
+     "silent": []
+    }
+   ],
+   "owners": [
+    {
+     "owner": "ana",
+     "label": "@ana",
+     "count": 1,
+     "open": 0,
+     "days_open": 0,
+     "days_silent": 0
+    }
+   ],
+   "notes": []
+  },
+  "entries": {
+   "kinds": [
+    "roadblock",
+    "note",
+    "task",
+    "followup",
+    "resolved"
+   ],
+   "weeks": [
+    {
+     "week": "2026-W49",
+     "monday": "2026-11-30",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W50",
+     "monday": "2026-12-07",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W51",
+     "monday": "2026-12-14",
+     "counts": [
+      1,
+      0,
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "totals": [
+    1,
+    0,
+    0,
+    1,
+    1
+   ],
+   "notes": []
+  },
+  "unforeseen": {
+   "start": "2020-01-06",
+   "total": 3,
+   "foreseen": 0,
+   "rows": [
+    {
+     "task_id": "h-t1",
+     "title": "[red]Alerta[/red][2J",
+     "added": "2026-12-14",
+     "source": "created"
+    }
+   ],
+   "unknown": 2,
+   "notes": [
+    "2 tasks have no known added day"
+   ]
+  },
+  "slips": {
+   "rows": [
+    {
+     "scope": "task",
+     "ref_id": "h-t1",
+     "title": "[red]Alerta[/red][2J",
+     "slips": 1,
+     "days": 2,
+     "values": [
+      "2026-12-18",
+      "2026-12-16",
+      "2026-12-18"
+     ],
+     "current": null
+    }
+   ],
+   "slips": 1,
+   "days": 2,
+   "since": "2026-09-01",
+   "notes": [
+    "no data before 2026-09-01"
+   ]
+  },
+  "phases": {
+   "rows": [
+    {
+     "phase": "Backlog",
+     "count": 1,
+     "median": 1,
+     "p90": 1,
+     "max": 1,
+     "open": 1
+    }
+   ],
+   "lead": {
+    "count": 0,
+    "median": null,
+    "p90": null,
+    "max": null
+   },
+   "left_out": 1,
+   "since": "2026-05-25",
+   "notes": [
+    "no data before 2026-05-25"
+   ]
+  },
+  "skipped_records": 2,
+  "skipped_entries": 2
+ },
+ "empty_history": {
+  "project_id": "p-acme",
+  "name": "Portal Acme",
+  "status": "completed",
+  "closed": true,
+  "end": "2026-12-10",
+  "end_basis": "last activity",
+  "start": "2026-09-07",
+  "summary": {
+   "planned_start": "2026-09-07",
+   "planned_end": "2026-12-09",
+   "planned_days": 66,
+   "actual_days": 67,
+   "delta": 1,
+   "roadblocks": 4,
+   "days_open": 25,
+   "days_silent": 13,
+   "slips": 0,
+   "slip_days": 0,
+   "unforeseen": 4,
+   "tasks": 12,
+   "lead_median": null
+  },
+  "stages": {
+   "rows": [
+    {
+     "stage_id": "s1",
+     "name": "Descubrimiento",
+     "state": "done",
+     "planned_start": "2026-09-07",
+     "planned_end": "2026-09-21",
+     "planned_days": 10,
+     "planned_from": "stored",
+     "start": "2026-09-07",
+     "closed": "2026-09-22",
+     "start_shift": 0,
+     "actual_days": 11,
+     "so_far": null,
+     "delta": 1,
+     "why": ""
+    },
+    {
+     "stage_id": "s2",
+     "name": "Diseño",
+     "state": "done",
+     "planned_start": "2026-09-23",
+     "planned_end": "2026-10-09",
+     "planned_days": 13,
+     "planned_from": "stored",
+     "start": "2026-09-23",
+     "closed": "2026-10-09",
+     "start_shift": 0,
+     "actual_days": 13,
+     "so_far": null,
+     "delta": 0,
+     "why": ""
+    },
+    {
+     "stage_id": "s3",
+     "name": "Desarrollo",
+     "state": "done",
+     "planned_start": "2026-10-12",
+     "planned_end": "2026-11-20",
+     "planned_days": 29,
+     "planned_from": "stored",
+     "start": "2026-10-12",
+     "closed": "2026-11-25",
+     "start_shift": 0,
+     "actual_days": 32,
+     "so_far": null,
+     "delta": 3,
+     "why": ""
+    },
+    {
+     "stage_id": "s4",
+     "name": "QA",
+     "state": "done",
+     "planned_start": "2026-11-23",
+     "planned_end": "2026-12-04",
+     "planned_days": 10,
+     "planned_from": "stored",
+     "start": "2026-11-23",
+     "closed": "2026-12-04",
+     "start_shift": 0,
+     "actual_days": 10,
+     "so_far": null,
+     "delta": 0,
+     "why": ""
+    },
+    {
+     "stage_id": "s5",
+     "name": "Lanzamiento",
+     "state": "done",
+     "planned_start": "2026-12-07",
+     "planned_end": "2026-12-09",
+     "planned_days": 3,
+     "planned_from": "stored",
+     "start": "2026-12-07",
+     "closed": "2026-12-10",
+     "start_shift": 0,
+     "actual_days": 4,
+     "so_far": null,
+     "delta": 1,
+     "why": ""
+    }
+   ],
+   "since": null,
+   "notes": [
+    "no data — the history holds no stage changes yet"
+   ]
+  },
+  "roadblocks": {
+   "rows": [
+    {
+     "entry_id": "e03",
+     "stage_id": "s3",
+     "text": "El proveedor no entrega la API",
+     "owner": "maria",
+     "opened": "2026-10-13",
+     "resolved": "2026-10-26",
+     "days_open": 9,
+     "days_silent": 5,
+     "followups": [
+      "2026-10-20"
+     ],
+     "silent": [
+      {
+       "start": "2026-10-16",
+       "end": "2026-10-20",
+       "days": 3
+      },
+      {
+       "start": "2026-10-23",
+       "end": "2026-10-26",
+       "days": 2
+      }
+     ]
+    },
+    {
+     "entry_id": "e07",
+     "stage_id": "s4",
+     "text": "Falta aprobación legal",
+     "owner": "jorge",
+     "opened": "2026-11-24",
+     "resolved": "2026-12-03",
+     "days_open": 7,
+     "days_silent": 2,
+     "followups": [
+      "2026-11-26"
+     ],
+     "silent": [
+      {
+       "start": "2026-12-02",
+       "end": "2026-12-03",
+       "days": 2
+      }
+     ]
+    },
+    {
+     "entry_id": "e09",
+     "stage_id": "s4",
+     "text": "Servidor de pruebas caído",
+     "owner": null,
+     "opened": "2026-11-30",
+     "resolved": "2026-12-08",
+     "days_open": 6,
+     "days_silent": 5,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-12-02",
+       "end": "2026-12-08",
+       "days": 5
+      }
+     ]
+    },
+    {
+     "entry_id": "e12",
+     "stage_id": "s5",
+     "text": "Licencia de fuentes pendiente",
+     "owner": "maria",
+     "opened": "2026-12-07",
+     "resolved": null,
+     "days_open": 3,
+     "days_silent": 1,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-12-10",
+       "end": "2026-12-10",
+       "days": 1
+      }
+     ]
+    }
+   ],
+   "owners": [
+    {
+     "owner": "maria",
+     "label": "@maria",
+     "count": 2,
+     "open": 1,
+     "days_open": 12,
+     "days_silent": 6
+    },
+    {
+     "owner": "jorge",
+     "label": "@jorge",
+     "count": 1,
+     "open": 0,
+     "days_open": 7,
+     "days_silent": 2
+    },
+    {
+     "owner": null,
+     "label": "no owner",
+     "count": 1,
+     "open": 0,
+     "days_open": 6,
+     "days_silent": 5
+    }
+   ],
+   "notes": []
+  },
+  "entries": {
+   "kinds": [
+    "roadblock",
+    "note",
+    "task",
+    "followup",
+    "resolved"
+   ],
+   "weeks": [
+    {
+     "week": "2026-W37",
+     "monday": "2026-09-07",
+     "counts": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W38",
+     "monday": "2026-09-14",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W39",
+     "monday": "2026-09-21",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W40",
+     "monday": "2026-09-28",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W41",
+     "monday": "2026-10-05",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W42",
+     "monday": "2026-10-12",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W43",
+     "monday": "2026-10-19",
+     "counts": [
+      0,
+      0,
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W44",
+     "monday": "2026-10-26",
+     "counts": [
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W45",
+     "monday": "2026-11-02",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W46",
+     "monday": "2026-11-09",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W47",
+     "monday": "2026-11-16",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W48",
+     "monday": "2026-11-23",
+     "counts": [
+      1,
+      1,
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W49",
+     "monday": "2026-11-30",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W50",
+     "monday": "2026-12-07",
+     "counts": [
+      1,
+      1,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "totals": [
+    4,
+    4,
+    2,
+    2,
+    3
+   ],
+   "notes": []
+  },
+  "unforeseen": {
+   "start": "2026-09-07",
+   "total": 12,
+   "foreseen": 6,
+   "rows": [
+    {
+     "task_id": "a09",
+     "title": "Integrar pasarela de pagos",
+     "added": "2026-09-10",
+     "source": "created"
+    },
+    {
+     "task_id": "a06",
+     "title": "Ajustar contraste del botón",
+     "added": "2026-10-20",
+     "source": "created"
+    },
+    {
+     "task_id": "a07",
+     "title": "Migrar cuentas heredadas",
+     "added": "2026-11-03",
+     "source": "created"
+    },
+    {
+     "task_id": "a08",
+     "title": "Corregir textos legales",
+     "added": "2026-11-24",
+     "source": "created"
+    }
+   ],
+   "unknown": 2,
+   "notes": [
+    "2 tasks have no known added day"
+   ]
+  },
+  "slips": {
+   "rows": [],
+   "slips": 0,
+   "days": 0,
+   "since": null,
+   "notes": [
+    "no data — the history holds no date changes yet"
+   ]
+  },
+  "phases": {
+   "rows": [],
+   "lead": {
+    "count": 0,
+    "median": null,
+    "p90": null,
+    "max": null
+   },
+   "left_out": 0,
+   "since": null,
+   "notes": [
+    "no data — the history holds no phase moves yet"
+   ]
+  },
+  "skipped_records": 0,
+  "skipped_entries": 0
+ },
+ "unknown_project": {
+  "p-nada": null,
+  "list_id": null,
+  "none_id": null,
+  "board_none": null,
+  "board_no_projects": null
+ },
+ "end_day": {
+  "acme": [
+   "2026-12-11",
+   "closed"
+  ],
+  "acme_without_status_record": [
+   "2026-12-10",
+   "last activity"
+  ],
+  "app": [
+   "2026-09-07",
+   "last activity"
+  ],
+  "globex": [
+   "2026-11-27",
+   "closed"
+  ],
+  "initech": [
+   "2026-12-18",
+   "today"
+  ],
+  "acme_reopened": [
+   "2026-12-18",
+   "today",
+   false,
+   [
+    {
+     "entry_id": "e12",
+     "stage_id": "s5",
+     "text": "Licencia de fuentes pendiente",
+     "owner": "maria",
+     "opened": "2026-12-07",
+     "resolved": null,
+     "days_open": 9,
+     "days_silent": 7,
+     "followups": [],
+     "silent": [
+      {
+       "start": "2026-12-10",
+       "end": "2026-12-18",
+       "days": 7
+      }
+     ]
+    }
+   ],
+   73
+  ],
+  "initech_archived": [
+   "2026-12-18",
+   "today",
+   false
+  ],
+  "globex_no_activity": [
+   "2026-12-18",
+   "today",
+   true
+  ]
+ },
+ "project_start": {
+  "initech": {
+   "start": "2026-11-02",
+   "end": "2026-12-18",
+   "unforeseen": {
+    "start": "2026-11-02",
+    "total": 1,
+    "foreseen": 0,
+    "rows": [
+     {
+      "task_id": "c01",
+      "title": "Wireframes",
+      "added": "2026-11-03",
+      "source": "created"
+     }
+    ],
+    "unknown": 0,
+    "notes": []
+   },
+   "summary": {
+    "planned_start": "2026-11-02",
+    "planned_end": "2026-12-11",
+    "planned_days": 29,
+    "actual_days": 34,
+    "delta": 5,
+    "roadblocks": 1,
+    "days_open": 6,
+    "days_silent": 4,
+    "slips": 2,
+    "slip_days": 18,
+    "unforeseen": 1,
+    "tasks": 1,
+    "lead_median": null
+   }
+  },
+  "initech_start_date": "2026-10-26",
+  "initech_no_stages": {
+   "start": "2026-10-26",
+   "end": "2026-12-18",
+   "unforeseen": {
+    "start": "2026-10-26",
+    "total": 1,
+    "foreseen": 0,
+    "rows": [
+     {
+      "task_id": "c01",
+      "title": "Wireframes",
+      "added": "2026-11-03",
+      "source": "created"
+     }
+    ],
+    "unknown": 0,
+    "notes": []
+   },
+   "summary": {
+    "planned_start": null,
+    "planned_end": null,
+    "planned_days": null,
+    "actual_days": 39,
+    "delta": null,
+    "roadblocks": 1,
+    "days_open": 6,
+    "days_silent": 4,
+    "slips": 2,
+    "slip_days": 18,
+    "unforeseen": 1,
+    "tasks": 1,
+    "lead_median": null
+   }
+  },
+  "no_start": {
+   "start": null,
+   "end": "2026-12-18",
+   "unforeseen": {
+    "start": null,
+    "total": 1,
+    "foreseen": 0,
+    "rows": [],
+    "unknown": 0,
+    "notes": [
+     "no start day — no stage of this project has started"
+    ]
+   },
+   "summary": {
+    "planned_start": null,
+    "planned_end": null,
+    "planned_days": null,
+    "actual_days": null,
+    "delta": null,
+    "roadblocks": 1,
+    "days_open": 6,
+    "days_silent": 4,
+    "slips": 2,
+    "slip_days": 18,
+    "unforeseen": 0,
+    "tasks": 1,
+    "lead_median": null
+   }
+  },
+  "after_end": {
+   "start": null,
+   "end": "2026-11-27",
+   "unforeseen": {
+    "start": null,
+    "total": 0,
+    "foreseen": 0,
+    "rows": [],
+    "unknown": 0,
+    "notes": [
+     "no start day — no stage of this project has started"
+    ]
+   },
+   "summary": {
+    "planned_start": "2026-12-01",
+    "planned_end": "2026-12-04",
+    "planned_days": 4,
+    "actual_days": null,
+    "delta": null,
+    "roadblocks": 0,
+    "days_open": 0,
+    "days_silent": 0,
+    "slips": 1,
+    "slip_days": 4,
+    "unforeseen": 0,
+    "tasks": 0,
+    "lead_median": null
+   }
+  }
+ },
+ "order": {
+  "reversed_equal": true,
+  "file_order_mutant": {
+   "phases": [
+    [
+     "Backlog",
+     0,
+     null,
+     null,
+     10
+    ],
+    [
+     "Doing",
+     9,
+     0,
+     0,
+     1
+    ],
+    [
+     "Revisión",
+     6,
+     0,
+     0,
+     0
+    ],
+    [
+     "Done",
+     11,
+     0,
+     0,
+     0
+    ]
+   ],
+   "slip_rows": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a07",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ]
+  }
+ },
+ "skipped": {
+  "cases": [
+   {
+    "line": "{\"kind\": \"blocked\", \"task\": \"a04\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-10-13T09:10:00\"}",
+    "reader_skipped": 0,
+    "records_read": 1,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": \"deleted\", \"task\": \"a13\", \"project\": \"p-acme\", \"from\": \"Doing\", \"to\": null, \"at\": \"2026-12-01T09:00:00\"}",
+    "reader_skipped": 0,
+    "records_read": 1,
+    "skipped": 0
+   },
+   {
+    "line": "[\"not\", \"an\", \"object\"]",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "\"texto\"",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "null",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "7",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"ayer\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-15T10:00:00Z\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"0001-01-01T00:00:00\"}",
+    "reader_skipped": 0,
+    "records_read": 1,
+    "skipped": 1
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\": null, \"to\": \"Backlog\", \"at\": \"9999-12-31T23:59:59\"}",
+    "reader_skipped": 0,
+    "records_read": 1,
+    "skipped": 1
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\": null, \"to\": 12, \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": 7, \"field\": \"start\", \"from\": null, \"to\": \"2026-12-01\", \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": \"stage_changed\", \"project\": \"p-hostil\", \"stage\": \"h6\", \"field\": \"start\", \"from\": \"ma\\u00f1ana\", \"to\": \"2026-12-01\", \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": \"date\", \"task\": \"h-t1\", \"project\": [\"p-hostil\"], \"field\": \"due\", \"from\": null, \"to\": \"2026-12-01\", \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": [\"phase\"], \"task\": \"h-t1\", \"project\": null, \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": \"phase\", \"task\": \"h-t1\", \"project\": \"p-hostil\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"kind\": \"comment\", \"task\": \"h-t1\", \"at\": \"2026-12-15T10:00:00\"}",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   },
+   {
+    "line": "{\"task\": \"h-t1\", \"from\"",
+    "reader_skipped": 1,
+    "records_read": 0,
+    "skipped": 0
+   }
+  ],
+  "total": 2,
+  "reader_total": 15
+ },
+ "agreement": {
+  "rows": [
+   {
+    "project": "Portal Acme",
+    "stage": "Descubrimiento",
+    "ladder": 11,
+    "compilation": 11,
+    "why": ""
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "Diseño",
+    "ladder": 13,
+    "compilation": 13,
+    "why": ""
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "Desarrollo",
+    "ladder": 32,
+    "compilation": 32,
+    "why": ""
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "QA",
+    "ladder": 10,
+    "compilation": 10,
+    "why": ""
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "Lanzamiento",
+    "ladder": 4,
+    "compilation": 4,
+    "why": ""
+   },
+   {
+    "project": "App móvil",
+    "stage": "Descubrimiento",
+    "ladder": 10,
+    "compilation": 10,
+    "why": ""
+   },
+   {
+    "project": "App móvil",
+    "stage": "Diseño",
+    "ladder": 11,
+    "compilation": 11,
+    "why": ""
+   },
+   {
+    "project": "App móvil",
+    "stage": "Desarrollo",
+    "ladder": 40,
+    "compilation": 40,
+    "why": ""
+   },
+   {
+    "project": "App móvil",
+    "stage": "QA",
+    "ladder": 10,
+    "compilation": 10,
+    "why": ""
+   },
+   {
+    "project": "Campaña Globex",
+    "stage": "Estrategia",
+    "ladder": null,
+    "compilation": null,
+    "why": "not done"
+   },
+   {
+    "project": "Sitio Initech",
+    "stage": "Descubrimiento",
+    "ladder": 10,
+    "compilation": 10,
+    "why": ""
+   },
+   {
+    "project": "Sitio Initech",
+    "stage": "Diseño",
+    "ladder": null,
+    "compilation": null,
+    "why": "not done"
+   },
+   {
+    "project": "Hostil",
+    "stage": "Larguísima",
+    "ladder": null,
+    "compilation": null,
+    "why": "over 260 working days"
+   },
+   {
+    "project": "Hostil",
+    "stage": "Borde",
+    "ladder": null,
+    "compilation": null,
+    "why": "a day at the calendar's edge"
+   },
+   {
+    "project": "Hostil",
+    "stage": "Sin inicio",
+    "ladder": null,
+    "compilation": null,
+    "why": "no start day"
+   },
+   {
+    "project": "Hostil",
+    "stage": "Sin cierre",
+    "ladder": null,
+    "compilation": null,
+    "why": "no closed day"
+   },
+   {
+    "project": "Hostil",
+    "stage": "Al revés",
+    "ladder": null,
+    "compilation": null,
+    "why": "closed before it started"
+   },
+   {
+    "project": "Hostil",
+    "stage": "[bold]Diseño[/bold]",
+    "ladder": 4,
+    "compilation": 4,
+    "why": ""
+   },
+   {
+    "project": "Hostil",
+    "stage": "Borde fin",
+    "ladder": null,
+    "compilation": null,
+    "why": "a day at the calendar's edge"
+   }
+  ],
+  "ladder_records": 11,
+  "matched": 11,
+  "mismatches": 0
+ },
+ "stage_days": {
+  "rows": [
+   {
+    "project": "Portal Acme",
+    "stage": "Descubrimiento",
+    "stage_days": 11,
+    "finished_stages": 11
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "Diseño",
+    "stage_days": 13,
+    "finished_stages": 13
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "Desarrollo",
+    "stage_days": 32,
+    "finished_stages": 32
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "QA",
+    "stage_days": 10,
+    "finished_stages": 10
+   },
+   {
+    "project": "Portal Acme",
+    "stage": "Lanzamiento",
+    "stage_days": 4,
+    "finished_stages": 4
+   },
+   {
+    "project": "App móvil",
+    "stage": "Descubrimiento",
+    "stage_days": 10,
+    "finished_stages": 10
+   },
+   {
+    "project": "App móvil",
+    "stage": "Diseño",
+    "stage_days": 11,
+    "finished_stages": 11
+   },
+   {
+    "project": "App móvil",
+    "stage": "Desarrollo",
+    "stage_days": 40,
+    "finished_stages": 40
+   },
+   {
+    "project": "App móvil",
+    "stage": "QA",
+    "stage_days": 10,
+    "finished_stages": 10
+   },
+   {
+    "project": "Campaña Globex",
+    "stage": "Estrategia",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Sitio Initech",
+    "stage": "Descubrimiento",
+    "stage_days": 10,
+    "finished_stages": 10
+   },
+   {
+    "project": "Sitio Initech",
+    "stage": "Diseño",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Hostil",
+    "stage": "Larguísima",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Hostil",
+    "stage": "Borde",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Hostil",
+    "stage": "Sin inicio",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Hostil",
+    "stage": "Sin cierre",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Hostil",
+    "stage": "Al revés",
+    "stage_days": null,
+    "finished_stages": null
+   },
+   {
+    "project": "Hostil",
+    "stage": "[bold]Diseño[/bold]",
+    "stage_days": 4,
+    "finished_stages": 4
+   },
+   {
+    "project": "Hostil",
+    "stage": "Borde fin",
+    "stage_days": null,
+    "finished_stages": null
+   }
+  ],
+  "stages": 19,
+  "mismatches": 0
+ },
+ "workdays_check": {
+  "pairs": 852,
+  "mismatches": 0,
+  "first_bad": [],
+  "window": [
+   "2006-12-03",
+   "2047-01-02"
+  ],
+  "examples": {
+   "between_2026-10-13_2026-10-26": 9,
+   "through_2026-09-07_2026-09-18": 9,
+   "between_2026-12-11_2026-12-14": 1,
+   "signed_2026-11-09_2026-11-23": 9,
+   "signed_2026-11-23_2026-11-09": -9
+  }
+ },
+ "tray_check": {
+  "initech": [
+   {
+    "entry": "i01",
+    "next": "2026-12-14",
+    "tray_wd": 4,
+    "last_span_days": 4,
+    "days_silent": 4
+   }
+  ],
+  "equal": true
+ },
+ "shipped": {
+  "acme_open_at_close": {
+   "tray_wd_today": [
+    7
+   ],
+   "compilation_to_end_day": [
+    2
+   ]
+  }
+ },
+ "purity": {
+  "inputs_unchanged": true
+ },
+ "mutants": {
+  "actual_to_end": {
+   "shipped_rule": 11,
+   "mutant": 10
+  },
+  "last_set": {
+   "shipped_rule": "2026-11-06",
+   "mutant": "2026-11-20"
+  },
+  "last_set_summary": {
+   "shipped_rule": "2026-11-18",
+   "mutant": "2026-12-09"
+  },
+  "calendar_days": {
+   "shipped_rule": 9,
+   "mutant": 13
+  },
+  "silent_last_only": {
+   "shipped_rule": 5,
+   "mutant": 2
+  },
+  "silent_day_before": {
+   "shipped_rule": [
+    5,
+    2,
+    5,
+    2
+   ],
+   "mutant": [
+    3,
+    1,
+    4,
+    1
+   ]
+  },
+  "open_inclusive": {
+   "shipped_rule": 9,
+   "mutant": 10
+  },
+  "sunday_weeks": {
+   "shipped_rule": [
+    {
+     "week": "2026-W37",
+     "monday": "2026-09-07",
+     "counts": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W38",
+     "monday": "2026-09-14",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W39",
+     "monday": "2026-09-21",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W40",
+     "monday": "2026-09-28",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W41",
+     "monday": "2026-10-05",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W42",
+     "monday": "2026-10-12",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W43",
+     "monday": "2026-10-19",
+     "counts": [
+      0,
+      0,
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W44",
+     "monday": "2026-10-26",
+     "counts": [
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W45",
+     "monday": "2026-11-02",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W46",
+     "monday": "2026-11-09",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W47",
+     "monday": "2026-11-16",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W48",
+     "monday": "2026-11-23",
+     "counts": [
+      1,
+      1,
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W49",
+     "monday": "2026-11-30",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W50",
+     "monday": "2026-12-07",
+     "counts": [
+      1,
+      1,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mutant": [
+    {
+     "week": "2026-W36",
+     "monday": "2026-09-06",
+     "counts": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W37",
+     "monday": "2026-09-13",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W38",
+     "monday": "2026-09-20",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W39",
+     "monday": "2026-09-27",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W40",
+     "monday": "2026-10-04",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W41",
+     "monday": "2026-10-11",
+     "counts": [
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W42",
+     "monday": "2026-10-18",
+     "counts": [
+      0,
+      0,
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W43",
+     "monday": "2026-10-25",
+     "counts": [
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W44",
+     "monday": "2026-11-01",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W45",
+     "monday": "2026-11-08",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W46",
+     "monday": "2026-11-15",
+     "counts": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "week": "2026-W47",
+     "monday": "2026-11-22",
+     "counts": [
+      1,
+      0,
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "week": "2026-W48",
+     "monday": "2026-11-29",
+     "counts": [
+      1,
+      1,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "week": "2026-W49",
+     "monday": "2026-12-06",
+     "counts": [
+      1,
+      1,
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "on_start_day": {
+   "shipped_rule": [
+    {
+     "task_id": "a09",
+     "title": "Integrar pasarela de pagos",
+     "added": "2026-10-14",
+     "source": "moved"
+    },
+    {
+     "task_id": "a06",
+     "title": "Ajustar contraste del botón",
+     "added": "2026-10-20",
+     "source": "created"
+    },
+    {
+     "task_id": "a07",
+     "title": "Migrar cuentas heredadas",
+     "added": "2026-11-03",
+     "source": "created"
+    },
+    {
+     "task_id": "a08",
+     "title": "Corregir textos legales",
+     "added": "2026-11-24",
+     "source": "created"
+    }
+   ],
+   "mutant": [
+    {
+     "task_id": "a10",
+     "title": "Checklist de lanzamiento",
+     "added": "2026-09-07",
+     "source": "created"
+    },
+    {
+     "task_id": "a09",
+     "title": "Integrar pasarela de pagos",
+     "added": "2026-10-14",
+     "source": "moved"
+    },
+    {
+     "task_id": "a06",
+     "title": "Ajustar contraste del botón",
+     "added": "2026-10-20",
+     "source": "created"
+    },
+    {
+     "task_id": "a07",
+     "title": "Migrar cuentas heredadas",
+     "added": "2026-11-03",
+     "source": "created"
+    },
+    {
+     "task_id": "a08",
+     "title": "Corregir textos legales",
+     "added": "2026-11-24",
+     "source": "created"
+    }
+   ]
+  },
+  "any_move": {
+   "shipped_rule": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     1,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ],
+   "mutant": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a05",
+     2,
+     11
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     1,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ]
+  },
+  "zero_slips": {
+   "shipped_rule": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     1,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ],
+   "mutant": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     2,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ]
+  },
+  "lead_inclusive": {
+   "shipped_rule": [
+    [
+     "Backlog",
+     10,
+     9,
+     54,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     7,
+     11,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     4,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ],
+   "mutant": [
+    [
+     "Backlog",
+     10,
+     10,
+     55,
+     64,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     8,
+     12,
+     23,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     5,
+     6,
+     6,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ]
+  },
+  "float_median": {
+   "shipped_rule": [
+    [
+     "Backlog",
+     10,
+     9,
+     54,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     7,
+     11,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     4,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ],
+   "mutant": [
+    [
+     "Backlog",
+     10,
+     9.0,
+     54,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     6.5,
+     11,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     4,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ]
+  },
+  "end_today": {
+   "shipped_rule": 4,
+   "mutant": 9
+  },
+  "end_today_summary": {
+   "shipped_rule": 68,
+   "mutant": 73
+  },
+  "by_current_project": {
+   "shipped_rule": [
+    "Backlog",
+    10,
+    9,
+    54,
+    63,
+    0
+   ],
+   "mutant": [
+    "Backlog",
+    11,
+    13,
+    54,
+    63,
+    0
+   ]
+  },
+  "unknown_kind_skipped": {
+   "shipped_rule": 2,
+   "mutant": 4
+  },
+  "planned_exclusive": {
+   "shipped_rule": 9,
+   "mutant": 8
+  },
+  "owner_alpha": {
+   "shipped_rule": [
+    "@maria",
+    "@jorge",
+    "no owner"
+   ],
+   "mutant": [
+    "@jorge",
+    "@maria",
+    "no owner"
+   ]
+  },
+  "undo_ignored": {
+   "shipped_rule": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     1,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ],
+   "mutant": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a07",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ]
+  },
+  "phase_undo_ignored": {
+   "shipped_rule": [
+    [
+     "Backlog",
+     10,
+     9,
+     54,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     7,
+     11,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     4,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ],
+   "mutant": [
+    [
+     "Backlog",
+     10,
+     9,
+     54,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     11,
+     6,
+     11,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     6,
+     3,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ]
+  },
+  "start_slips": {
+   "shipped_rule": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     1,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ],
+   "mutant": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "project",
+     "p-acme",
+     3,
+     10
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "task",
+     "a04",
+     1,
+     9
+    ],
+    [
+     "task",
+     "a05",
+     1,
+     9
+    ],
+    [
+     "stage",
+     "s2",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a13",
+     1,
+     5
+    ],
+    [
+     "task",
+     "a07",
+     1,
+     4
+    ],
+    [
+     "stage",
+     "s1",
+     1,
+     1
+    ]
+   ]
+  },
+  "chain_keeps_undone": {
+   "shipped_rule": [
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-20"
+   ],
+   "mutant": [
+    "2026-11-13",
+    "2026-11-14",
+    "2026-11-20",
+    "2026-11-27"
+   ]
+  },
+  "p90_floor_index": {
+   "shipped_rule": [
+    [
+     "Backlog",
+     10,
+     9,
+     54,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     7,
+     11,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     4,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ],
+   "mutant": [
+    [
+     "Backlog",
+     10,
+     9,
+     63,
+     63,
+     0
+    ],
+    [
+     "Doing",
+     10,
+     7,
+     22,
+     22,
+     0
+    ],
+    [
+     "Revisión",
+     5,
+     4,
+     5,
+     5,
+     0
+    ],
+    [
+     "Done",
+     0,
+     null,
+     null,
+     null,
+     11
+    ]
+   ]
+  },
+  "lead_from_birth": {
+   "shipped_rule": {
+    "count": 10,
+    "median": 8,
+    "p90": 15,
+    "max": 27
+   },
+   "mutant": {
+    "count": 11,
+    "median": 14,
+    "p90": 61,
+    "max": 65
+   }
+  },
+  "shift_through": {
+   "shipped_rule": [
+    0,
+    2,
+    5,
+    9,
+    15
+   ],
+   "mutant": [
+    1,
+    3,
+    6,
+    10,
+    15
+   ]
+  },
+  "sparse_weeks": {
+   "shipped_rule": 14,
+   "mutant": 7
+  },
+  "since_any_kind": {
+   "shipped_rule": [
+    "2026-09-01",
+    [
+     "no data before 2026-09-01"
+    ]
+   ],
+   "mutant": [
+    "2026-05-25",
+    []
+   ]
+  },
+  "why_long_first": {
+   "shipped_rule": "a day at the calendar's edge",
+   "mutant": "over 260 working days"
+  },
+  "resolved_ignored_when_early": {
+   "shipped_rule": 0,
+   "mutant": 4
+  },
+  "start_date_first": {
+   "shipped_rule": "2026-11-02",
+   "mutant": "2026-10-26"
+  },
+  "so_far_today": {
+   "shipped_rule": 19,
+   "mutant": 34
+  },
+  "no_reach": {
+   "shipped_rule": "no exception",
+   "mutant": {
+    "raises": "IndexError"
+   }
+  },
+  "moment_no_reach": {
+   "shipped_rule": 2,
+   "mutant": {
+    "raises": "IndexError"
+   }
+  },
+  "reassign_by_from": {
+   "shipped_rule": {
+    "task_id": "a09",
+    "title": "Integrar pasarela de pagos",
+    "added": "2026-10-14",
+    "source": "moved"
+   },
+   "mutant": {
+    "task_id": "a09",
+    "title": "Integrar pasarela de pagos",
+    "added": "2026-09-10",
+    "source": "created"
+   }
+  },
+  "slips_first": {
+   "shipped_rule": [
+    [
+     "stage",
+     "s5",
+     1,
+     15
+    ],
+    [
+     "stage",
+     "s4",
+     1,
+     14
+    ],
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ]
+   ],
+   "mutant": [
+    [
+     "task",
+     "a03",
+     2,
+     10
+    ],
+    [
+     "stage",
+     "s3",
+     2,
+     9
+    ],
+    [
+     "project",
+     "p-acme",
+     2,
+     8
+    ]
+   ]
+  }
+ },
+ "performance": {
+  "load": {
+   "tasks": 2000,
+   "records": 50000,
+   "stages": 32,
+   "entries": 1000,
+   "threshold_seconds": 0.2,
+   "file_bytes": 5470000,
+   "reader_skipped": 0,
+   "records_by_kind": {
+    "phase": 26000,
+    "date": 20000,
+    "project": 2000,
+    "project_date": 0,
+    "stage_added": 0,
+    "stage_changed": 0,
+    "status": 0,
+    "blocked": 2000
+   }
+  },
+  "load_result": {
+   "stage_rows": 32,
+   "roadblocks": 200,
+   "owners": [
+    "@maria",
+    "@jorge",
+    "@ana",
+    "no owner"
+   ],
+   "weeks": 101,
+   "entries_total": 1000,
+   "unforeseen": 2000,
+   "slip_rows": 1999,
+   "slips": 11972,
+   "slip_days": 35672,
+   "phases": [
+    {
+     "phase": "Backlog",
+     "count": 4000,
+     "median": 1,
+     "p90": 3,
+     "max": 3,
+     "open": 2000
+    },
+    {
+     "phase": "Doing",
+     "count": 5377,
+     "median": 1,
+     "p90": 3,
+     "max": 3,
+     "open": 0
+    },
+    {
+     "phase": "Revisión",
+     "count": 6000,
+     "median": 1,
+     "p90": 3,
+     "max": 3,
+     "open": 0
+    },
+    {
+     "phase": "Done",
+     "count": 6000,
+     "median": 1,
+     "p90": 3,
+     "max": 3,
+     "open": 0
+    }
+   ],
+   "lead": {
+    "count": 2000,
+    "median": 2,
+    "p90": 4,
+    "max": 5
+   },
+   "skipped_records": 0,
+   "end": "2026-12-10",
+   "end_basis": "last activity"
+  },
+  "recipe": "random.Random(5942); 2,000 tasks born 2025-01-06 + randrange(span - 60) days, each: 1 birth and 12 phase moves 1-3 days apart cycling the board's phases (legacy lines), 10 due changes (randrange(-3, 8) days each), 1 `project` record moving it from p-otro the day after its birth, 1 `blocked` record (2,000 x 25 = 50,000 records); 32 done stages 21 days apart; 1,000 entries (roadblock, note, task, followup, resolved in turn; owners ana, jorge, maria, none in turn); written by `history.append_records`, read by `history.read(every_kind=True)`; compute_examples.py `performance()` is the reference",
+  "wide": {
+   "entries": 1000,
+   "first": "2006-12-03",
+   "last": "2045-03-19",
+   "threshold_seconds": 0.2
+  },
+  "wide_result": {
+   "weeks": 1999,
+   "totals": [
+    0,
+    1000,
+    0,
+    0,
+    0
+   ],
+   "first_week": "2006-W48",
+   "last_week": "2045-W11"
+  },
+  "cap_size": {
+   "records": 250000
+  }
+ }
+}
