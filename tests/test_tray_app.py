@@ -2555,6 +2555,43 @@ def _a3_board_width(app) -> int:
     return app.screen_stack[0].query_one("#board").region.width
 
 
+async def _a3_layout_settled(pilot) -> None:
+    """Wait, bounded, until the layout has settled, and fail loudly if it never does
+    (CI windows-latest 2026-12-18; the pattern of `when_strip_fixture.hold_no_selection`).
+
+    Below 120 columns the panel covers the board, which renders at 0×0 behind it (24
+    lines): when `↵` closes the panel, `#viewport` lays out once with its scrollbar
+    (`#board` W-1 wide) before `BoardView.on_resize` re-renders it for its height and
+    the next pass gives it back the column. `pilot.pause()` forces one layout pass; on
+    Linux the screen's 60 fps timer usually adds another inside the pilot's 20 ms idle
+    probe, on windows-latest's 15.6 ms clock it can miss it — a fixed count of pauses
+    read the board one pass early (79 at 80x24). Settled: no `refresh_view` call and the same
+    `#board` region over three pauses in a row."""
+    app = pilot.app
+    calls = []
+    real = app.refresh_view
+
+    def counted():
+        calls.append(1)
+        real()
+
+    app.refresh_view = counted
+    try:
+        quiet, last = 0, None
+        for _ in range(50):
+            seen = len(calls)
+            await pilot.pause()
+            region = app.screen_stack[0].query_one("#board").region
+            quiet = quiet + 1 if len(calls) == seen and region == last else 0
+            last = region
+            if quiet >= 3:
+                return
+        raise AssertionError(f"the layout never settled: #board {last}, "
+                             f"{len(calls)} refreshes in 50 pauses")
+    finally:
+        del app.refresh_view
+
+
 async def _a3_open(pilot) -> None:
     await press(pilot, "y")
     assert _a3_is_open(pilot.app), "y did not open the panel"
@@ -3182,6 +3219,7 @@ async def test_TC_6676_LLR_5811_7_enter_closes_after_the_jump(tmp_path, frozen, 
         await press(pilot, "enter")
         assert not _a3_is_open(app)
         _a3_at(app, ex("jump", "portal_e1"))
+        await _a3_layout_settled(pilot)
         assert _a3_board_width(app) == size[0]
 
 
