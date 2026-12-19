@@ -75,6 +75,21 @@
         "to",
         "at"
       ],
+      "project_date": [
+        "kind",
+        "project",
+        "field",
+        "from",
+        "to",
+        "at"
+      ],
+      "status": [
+        "kind",
+        "project",
+        "from",
+        "to",
+        "at"
+      ],
       "stage_added": [
         "kind",
         "project",
@@ -141,6 +156,17 @@
       "end",
       "state",
       "solo"
+    ],
+    "project_fields": [
+      "start",
+      "due",
+      "status"
+    ],
+    "project_statuses": [
+      "on_track",
+      "paused",
+      "cancelled",
+      "completed"
     ],
     "stage_states": [
       "planned",
@@ -415,6 +441,79 @@
       "process_b": [
         "{\"kind\": \"blocked\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}"
       ]
+    },
+    "project_form_status_due": {
+      "handler": "ProjectPicker._on_edited",
+      "action": "`P` → `e` on Portal Acme: due Jan 29 → Feb 12, status on track → completed",
+      "lines": [
+        "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-29\", \"to\": \"2027-02-12\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"status\", \"project\": \"p-acme\", \"from\": \"on_track\", \"to\": \"completed\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "plan_keep_deadline": {
+      "handler": "TaskboardApp.keep_plan",
+      "action": "`ctrl+s` on Sitio Initech with the deadline Dec 30: two stages, one task, the empty due set",
+      "lines": [
+        "{\"kind\": \"project_date\", \"project\": \"p-init\", \"field\": \"due\", \"from\": null, \"to\": \"2026-12-30\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"k1\", \"from\": null, \"to\": {\"name\": \"Descubrimiento\", \"start\": \"2026-12-18\", \"end\": \"2026-12-24\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"k2\", \"from\": null, \"to\": {\"name\": \"QA\", \"start\": \"2026-12-28\", \"end\": \"2026-12-30\", \"state\": \"planned\", \"solo\": true}, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "plan_keep_deadline_undo": {
+      "handler": "action_undo (plan)",
+      "action": "`u` after that keep: the due given back",
+      "lines": [
+        "{\"kind\": \"deleted\", \"task\": \"t-k1\", \"project\": \"p-init\", \"from\": \"Backlog\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"project_date\", \"project\": \"p-init\", \"field\": \"due\", \"from\": \"2026-12-30\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-init\", \"stage\": \"k1\", \"from\": {\"name\": \"Descubrimiento\", \"start\": \"2026-12-18\", \"end\": \"2026-12-24\", \"state\": \"planned\", \"solo\": false}, \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-init\", \"stage\": \"k2\", \"from\": {\"name\": \"QA\", \"start\": \"2026-12-28\", \"end\": \"2026-12-30\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "team_config_next_write": {
+      "handler": "_run_team_sync ×2 → apply_config_to_board; action_toggle_blocked",
+      "action": "two sync ticks set Portal Acme paused in memory; then `b` on API pagos",
+      "lines": [
+        "{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"status\", \"project\": \"p-acme\", \"from\": \"on_track\", \"to\": \"paused\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "team_config_next_write_is_undo": {
+      "handler": "_run_team_sync → apply_config_to_board; action_undo",
+      "action": "`]` on API pagos, a sync tick sets Portal Acme paused, then `u`",
+      "lines": [
+        "{\"kind\": \"phase\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": \"Done\", \"to\": \"Doing\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"status\", \"project\": \"p-acme\", \"from\": \"on_track\", \"to\": \"paused\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "project_hostile": {
+      "handler": "any write",
+      "action": "Portal Acme's status set to `terminado` and its due to `mañana` in memory",
+      "lines": [
+        "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-29\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "undo_stale_then_phase_move": {
+      "handler": "action_undo (only stale entries: no write), then action_phase_move",
+      "action": "`u` with nothing left to undo, then `]` on API pagos",
+      "lines": [
+        "{\"task\": \"t-api\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
+    },
+    "form_failed_save_rollback": {
+      "handler": "ProjectPicker._on_edited (save raising PermissionError, then its rollback)",
+      "action": "`P` → `e` on Portal Acme: due, a rename and QA removed; the save fails",
+      "lines": [],
+      "next_write": []
+    },
+    "baseline_failed": {
+      "handler": "Board.load with `history.snapshot` raising",
+      "action": "the board loads; `d` on API pagos twice",
+      "counted": 1,
+      "failure_text": "ValueError: snapshot failed",
+      "lines": [],
+      "write_after": [
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-25\", \"to\": \"2026-12-29\", \"at\": \"2026-12-18T10:30:00\"}"
+      ]
     }
   },
   "shipped": {
@@ -427,7 +526,10 @@
       "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-08\", \"to\": \"2027-01-15\", \"at\": \"2026-12-15T11:00:00\"}",
       "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rb1\", \"parent\": null, \"from\": null, \"to\": \"roadblock\", \"at\": \"2026-12-15T11:05:00\"}",
       "{\"kind\": \"date\", \"task\": \"t-inbox\", \"project\": null, \"field\": \"due\", \"from\": null, \"to\": \"2026-12-19\", \"at\": \"2026-12-17T16:10:00\"}",
-      "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"s-i1\", \"from\": null, \"to\": {\"name\": \"Contenido\", \"start\": \"2026-12-14\", \"end\": \"2027-01-08\", \"state\": \"active\", \"solo\": false}, \"at\": \"2026-12-16T10:00:00\"}"
+      "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"s-i1\", \"from\": null, \"to\": {\"name\": \"Contenido\", \"start\": \"2026-12-14\", \"end\": \"2027-01-08\", \"state\": \"active\", \"solo\": false}, \"at\": \"2026-12-16T10:00:00\"}",
+      "{\"kind\": \"date\", \"task\": \"t-old\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-10\", \"to\": \"2026-12-16\", \"at\": \"2026-12-09T15:00:00\"}",
+      "{\"kind\": \"deleted\", \"task\": \"t-old\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-16T17:00:00\"}",
+      "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-22\", \"to\": \"2027-01-29\", \"at\": \"2026-12-16T17:05:00\"}"
     ],
     "project_move": {
       "project": "p-acme",
@@ -443,17 +545,31 @@
         "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-14T09:00:00\"}",
         "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-08\", \"to\": \"2027-01-15\", \"at\": \"2026-12-15T11:00:00\"}",
         "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rb1\", \"parent\": null, \"from\": null, \"to\": \"roadblock\", \"at\": \"2026-12-15T11:05:00\"}",
-        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+        "{\"kind\": \"date\", \"task\": \"t-old\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-10\", \"to\": \"2026-12-16\", \"at\": \"2026-12-09T15:00:00\"}",
+        "{\"kind\": \"deleted\", \"task\": \"t-old\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-16T17:00:00\"}",
+        "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-22\", \"to\": \"2027-01-29\", \"at\": \"2026-12-16T17:05:00\"}",
+        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
       ],
       "nc_task_only_target": [
         "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-14T09:00:00\"}",
-        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "nc_taskless_only_target": [
+        "{\"task\": \"t-api\", \"from\": \"Backlog\", \"to\": \"Doing\", \"at\": \"2026-12-14T09:00:00\"}",
+        "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-08\", \"to\": \"2027-01-15\", \"at\": \"2026-12-15T11:00:00\"}",
+        "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-rb1\", \"parent\": null, \"from\": null, \"to\": \"roadblock\", \"at\": \"2026-12-15T11:05:00\"}",
+        "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-22\", \"to\": \"2027-01-29\", \"at\": \"2026-12-16T17:05:00\"}",
+        "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+      ],
+      "deleted_task_lines_follow": [
+        "{\"kind\": \"date\", \"task\": \"t-old\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-10\", \"to\": \"2026-12-16\", \"at\": \"2026-12-09T15:00:00\"}",
+        "{\"kind\": \"deleted\", \"task\": \"t-old\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-16T17:00:00\"}"
       ]
     },
     "task_move": {
       "task": "t-inbox",
       "target_project": null,
-      "record_line": "{\"kind\": \"board\", \"task\": \"t-inbox\", \"project\": null, \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+      "record_line": "{\"kind\": \"board\", \"task\": \"t-inbox\", \"project\": null, \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
     }
   },
   "writer": {
@@ -463,11 +579,40 @@
       "line": "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"field\": \"name\", \"from\": \"QA\", \"to\": \"[bold]QA[/bold] final v2\", \"at\": \"2026-12-18T10:30:00\"}",
       "note": "the stage-name rule turns U+2028 into a space and drops BEL before the log sees it"
     },
-    "phase_breaker": {
-      "line": "{\"task\": \"t-api\", \"from\": \"En\\u2028curso\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}",
-      "splitlines": 1,
-      "loads_from": true,
-      "unescaped_splitlines": 2
+    "ascii_only": {
+      "task_id_surrogate": {
+        "line": "{\"kind\": \"date\", \"task\": \"t\\ud800\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-04\", \"to\": \"2027-01-05\", \"at\": \"2026-12-18T10:30:00\"}",
+        "ascii": true,
+        "splitlines": 1,
+        "reads_back_equal": true,
+        "nc_ensure_ascii_false": "UnicodeEncodeError",
+        "nc_ensure_ascii_false_splitlines": 1
+      },
+      "stage_name_surrogate": {
+        "line": "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"field\": \"name\", \"from\": \"QA\", \"to\": \"QA\\ud800\", \"at\": \"2026-12-18T10:30:00\"}",
+        "ascii": true,
+        "splitlines": 1,
+        "reads_back_equal": true,
+        "nc_ensure_ascii_false": "UnicodeEncodeError",
+        "nc_ensure_ascii_false_splitlines": 1
+      },
+      "phase_breaker": {
+        "line": "{\"task\": \"t-api\", \"from\": \"En\\u2028curso\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}",
+        "ascii": true,
+        "splitlines": 1,
+        "reads_back_equal": true,
+        "nc_ensure_ascii_false": "no error",
+        "nc_ensure_ascii_false_splitlines": 2
+      }
+    },
+    "append_wrapper": {
+      "record": {
+        "task": "t\\ud800",
+        "from": null,
+        "to": "Backlog"
+      },
+      "line": "{\"task\": \"t\\ud800\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-18T10:30:00\"}",
+      "shipped_raises": "UnicodeEncodeError"
     },
     "board_name_cut": {
       "typed_len": 10008,
@@ -483,7 +628,7 @@
     },
     "readers_decide": {
       "stages_not_a_list": [
-        "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-dis\", \"from\": {\"name\": \"Diseño\", \"start\": \"2026-12-01\", \"end\": \"2026-12-11\", \"state\": \"done\", \"solo\": false}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-dis\", \"from\": {\"name\": \"Dise\\u00f1o\", \"start\": \"2026-12-01\", \"end\": \"2026-12-11\", \"state\": \"done\", \"solo\": false}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
         "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"from\": {\"name\": \"Desarrollo\", \"start\": \"2026-12-14\", \"end\": \"2027-01-15\", \"state\": \"active\", \"solo\": false}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
         "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"from\": {\"name\": \"QA\", \"start\": \"2027-01-18\", \"end\": \"2027-01-22\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}"
       ],
@@ -516,16 +661,43 @@
       "fits": true,
       "size_after_fit": 33554432,
       "one_more": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
-      "size_after_refusal": 33554432
+      "size_after_refusal": 33554432,
+      "refusal_counted": 1,
+      "error_after_refusal": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+      "stop": {
+        "size_before": 33554289,
+        "batch_bytes": 284,
+        "batch": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+        "smaller_bytes": 142,
+        "smaller_fits_by_size": true,
+        "smaller": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+        "size_after": 33554289,
+        "refusals_counted": 12,
+        "last_failure": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+        "after_rename": null,
+        "after_rename_lines": 1,
+        "error_after_success": null,
+        "last_failure_after_success": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved."
+      }
+    },
+    "two_processes": {
+      "processes": 2,
+      "appends_each": 500,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "records": 1000,
+      "skipped": 0
     }
   },
   "bound": {
-    "sample_lines": 48,
-    "avg_line_bytes": 140.4,
+    "sample_lines": 63,
+    "avg_line_bytes": 141.5,
     "records_per_working_day": 100,
     "working_days_per_year": 250,
-    "bytes_per_year": 3508854,
-    "years_to_cap": 9.6
+    "bytes_per_year": 3537301,
+    "years_to_cap": 9.5
   },
   "reader_mixed": {
     "lines": [
@@ -540,10 +712,12 @@
       "{\"kind\": \"stage_added\", \"project\": \"p-acme\", \"stage\": \"s-uat\", \"from\": null, \"to\": {\"name\": \"UAT\", \"start\": \"2027-01-25\", \"end\": \"2027-01-29\", \"state\": \"planned\", \"solo\": false}, \"at\": \"2026-12-18T10:30:00\"}",
       "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"name\", \"from\": \"Desarrollo\", \"to\": \"Desarrollo web\", \"at\": \"2026-12-18T10:30:00\"}",
       "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-15\", \"to\": \"2027-01-22\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-29\", \"to\": \"2027-02-12\", \"at\": \"2026-12-18T10:30:00\"}",
+      "{\"kind\": \"status\", \"project\": \"p-acme\", \"from\": \"on_track\", \"to\": \"completed\", \"at\": \"2026-12-18T10:30:00\"}",
       "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-fu1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"followup\", \"at\": \"2026-12-18T10:30:00\"}",
       "{\"kind\": \"phase\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": \"Done\", \"to\": \"Doing\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
       "{\"kind\": \"deleted\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
-      "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client · Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
+      "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}"
     ],
     "legacy": {
       "records": [
@@ -575,6 +749,8 @@
         "stage_added",
         "stage_changed",
         "stage_changed",
+        "project_date",
+        "status",
         "entry_added",
         "phase",
         "deleted",
@@ -601,13 +777,352 @@
     },
     "shipped": {
       "records": 6,
-      "skipped": 9,
+      "skipped": 11,
       "non_phase_returned": [
         "date",
         "date",
         "date",
         "phase"
       ]
+    }
+  },
+  "reader_shapes": {
+    "order": [
+      "legacy_phase_move",
+      "legacy_birth",
+      "phase_undo",
+      "date",
+      "date_undo",
+      "blocked",
+      "project",
+      "project_to_inbox",
+      "stage",
+      "stage_cleared",
+      "deleted",
+      "deleted_put_back",
+      "board_project_move",
+      "board_task_move",
+      "project_date",
+      "project_date_set",
+      "project_date_given_back",
+      "status",
+      "stage_added",
+      "stage_removed",
+      "stage_changed",
+      "entry_added",
+      "entry_removed"
+    ],
+    "by_name": {
+      "legacy_phase_move": {
+        "line": "{\"task\": \"t-api\", \"from\": \"Doing\", \"to\": \"Done\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "phase",
+          "task": "t-api",
+          "project": null,
+          "from": "Doing",
+          "to": "Done",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "legacy_birth": {
+        "line": "{\"task\": \"t-add\", \"from\": null, \"to\": \"Backlog\", \"at\": \"2026-12-18T10:29:59\"}",
+        "every_kind": {
+          "kind": "phase",
+          "task": "t-add",
+          "project": null,
+          "from": null,
+          "to": "Backlog",
+          "at": "2026-12-18T10:29:59"
+        }
+      },
+      "phase_undo": {
+        "line": "{\"kind\": \"phase\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": \"Done\", \"to\": \"Doing\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "phase",
+          "task": "t-api",
+          "project": "p-acme",
+          "from": "Done",
+          "to": "Doing",
+          "undo": true,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "date": {
+        "line": "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-25\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "date",
+          "task": "t-api",
+          "project": "p-acme",
+          "field": "due",
+          "from": "2026-12-22",
+          "to": "2026-12-25",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "date_undo": {
+        "line": "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-25\", \"to\": \"2026-12-22\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "date",
+          "task": "t-api",
+          "project": "p-acme",
+          "field": "due",
+          "from": "2026-12-25",
+          "to": "2026-12-22",
+          "undo": true,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "blocked": {
+        "line": "{\"kind\": \"blocked\", \"task\": \"t-api\", \"project\": \"p-acme\", \"from\": false, \"to\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "blocked",
+          "task": "t-api",
+          "project": "p-acme",
+          "from": false,
+          "to": true,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "project": {
+        "line": "{\"kind\": \"project\", \"task\": \"t-inbox\", \"project\": \"p-init\", \"from\": null, \"to\": \"p-init\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "project",
+          "task": "t-inbox",
+          "project": "p-init",
+          "from": null,
+          "to": "p-init",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "project_to_inbox": {
+        "line": "{\"kind\": \"project\", \"task\": \"t-inbox\", \"project\": null, \"from\": \"p-init\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "project",
+          "task": "t-inbox",
+          "project": null,
+          "from": "p-init",
+          "to": null,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "stage": {
+        "line": "{\"kind\": \"stage\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"from\": \"s-dev\", \"to\": \"s-qa\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "stage",
+          "task": "t-chk",
+          "project": "p-acme",
+          "from": "s-dev",
+          "to": "s-qa",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "stage_cleared": {
+        "line": "{\"kind\": \"stage\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"s-qa\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "stage",
+          "task": "t-qa",
+          "project": "p-acme",
+          "from": "s-qa",
+          "to": null,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "deleted": {
+        "line": "{\"kind\": \"deleted\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": \"Backlog\", \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "deleted",
+          "task": "t-qa",
+          "project": "p-acme",
+          "from": "Backlog",
+          "to": null,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "deleted_put_back": {
+        "line": "{\"kind\": \"deleted\", \"task\": \"t-qa\", \"project\": \"p-acme\", \"from\": null, \"to\": \"Backlog\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "deleted",
+          "task": "t-qa",
+          "project": "p-acme",
+          "from": null,
+          "to": "Backlog",
+          "undo": true,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "board_project_move": {
+        "line": "{\"kind\": \"board\", \"project\": \"p-acme\", \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "board",
+          "task": null,
+          "project": "p-acme",
+          "from": "Main",
+          "to": "Client · Retail RAG",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "board_task_move": {
+        "line": "{\"kind\": \"board\", \"task\": \"t-inbox\", \"project\": null, \"from\": \"Main\", \"to\": \"Client \\u00b7 Retail RAG\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "board",
+          "task": "t-inbox",
+          "project": null,
+          "from": "Main",
+          "to": "Client · Retail RAG",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "project_date": {
+        "line": "{\"kind\": \"project_date\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-29\", \"to\": \"2027-02-12\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "project_date",
+          "project": "p-acme",
+          "field": "due",
+          "from": "2027-01-29",
+          "to": "2027-02-12",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "project_date_set": {
+        "line": "{\"kind\": \"project_date\", \"project\": \"p-init\", \"field\": \"due\", \"from\": null, \"to\": \"2026-12-30\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "project_date",
+          "project": "p-init",
+          "field": "due",
+          "from": null,
+          "to": "2026-12-30",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "project_date_given_back": {
+        "line": "{\"kind\": \"project_date\", \"project\": \"p-init\", \"field\": \"due\", \"from\": \"2026-12-30\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "project_date",
+          "project": "p-init",
+          "field": "due",
+          "from": "2026-12-30",
+          "to": null,
+          "undo": true,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "status": {
+        "line": "{\"kind\": \"status\", \"project\": \"p-acme\", \"from\": \"on_track\", \"to\": \"completed\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "status",
+          "project": "p-acme",
+          "from": "on_track",
+          "to": "completed",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "stage_added": {
+        "line": "{\"kind\": \"stage_added\", \"project\": \"p-init\", \"stage\": \"k2\", \"from\": null, \"to\": {\"name\": \"QA\", \"start\": \"2026-12-28\", \"end\": \"2026-12-30\", \"state\": \"planned\", \"solo\": true}, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "stage_added",
+          "project": "p-init",
+          "stage": "k2",
+          "from": null,
+          "to": {
+            "name": "QA",
+            "start": "2026-12-28",
+            "end": "2026-12-30",
+            "state": "planned",
+            "solo": true
+          },
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "stage_removed": {
+        "line": "{\"kind\": \"stage_removed\", \"project\": \"p-acme\", \"stage\": \"s-qa\", \"from\": {\"name\": \"QA\", \"start\": \"2027-01-18\", \"end\": \"2027-01-22\", \"state\": \"planned\", \"solo\": true}, \"to\": null, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "stage_removed",
+          "project": "p-acme",
+          "stage": "s-qa",
+          "from": {
+            "name": "QA",
+            "start": "2027-01-18",
+            "end": "2027-01-22",
+            "state": "planned",
+            "solo": true
+          },
+          "to": null,
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "stage_changed": {
+        "line": "{\"kind\": \"stage_changed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"field\": \"end\", \"from\": \"2027-01-15\", \"to\": \"2027-01-22\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "stage_changed",
+          "project": "p-acme",
+          "stage": "s-dev",
+          "field": "end",
+          "from": "2027-01-15",
+          "to": "2027-01-22",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "entry_added": {
+        "line": "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-fu1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"followup\", \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "entry_added",
+          "project": "p-acme",
+          "stage": "s-dev",
+          "entry": "e-fu1",
+          "parent": "e-rb1",
+          "from": null,
+          "to": "followup",
+          "at": "2026-12-18T10:30:00"
+        }
+      },
+      "entry_removed": {
+        "line": "{\"kind\": \"entry_removed\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-t1\", \"parent\": null, \"from\": \"task\", \"to\": null, \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "every_kind": {
+          "kind": "entry_removed",
+          "project": "p-acme",
+          "stage": "s-dev",
+          "entry": "e-t1",
+          "parent": null,
+          "from": "task",
+          "to": null,
+          "undo": true,
+          "at": "2026-12-18T10:30:00"
+        }
+      }
+    },
+    "kinds_seen": [
+      "blocked",
+      "board",
+      "date",
+      "deleted",
+      "entry_added",
+      "entry_removed",
+      "phase",
+      "project",
+      "project_date",
+      "stage",
+      "stage_added",
+      "stage_changed",
+      "stage_removed",
+      "status"
+    ],
+    "every_kind_skipped": 0,
+    "legacy_view": {
+      "records": [
+        {
+          "task": "t-api",
+          "from": "Doing",
+          "to": "Done",
+          "at": "2026-12-18T10:30:00"
+        },
+        {
+          "task": "t-add",
+          "from": null,
+          "to": "Backlog",
+          "at": "2026-12-18T10:29:59"
+        }
+      ],
+      "skipped": 0
     }
   },
   "reader_hostile": {
@@ -627,7 +1142,11 @@
       "kind_markup_stage",
       "kind_undo_false",
       "kind_torn",
-      "crlf_legacy"
+      "crlf_legacy",
+      "kind_phase_without_undo",
+      "kind_status_unknown",
+      "kind_project_date_word",
+      "kind_stage_extra_key"
     ],
     "per_line": {
       "valid_legacy": {
@@ -869,6 +1388,66 @@
           "skipped": 0,
           "raises": null
         }
+      },
+      "kind_phase_without_undo": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 1,
+          "skipped": 0,
+          "raises": null
+        }
+      },
+      "kind_status_unknown": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_project_date_word": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          0,
+          1
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
+      },
+      "kind_stage_extra_key": {
+        "legacy": [
+          0,
+          0
+        ],
+        "every_kind": [
+          1,
+          0
+        ],
+        "shipped": {
+          "records": 0,
+          "skipped": 1,
+          "raises": null
+        }
       }
     },
     "all": {
@@ -877,8 +1456,8 @@
         6
       ],
       "every_kind": [
-        3,
-        12
+        4,
+        15
       ],
       "shipped": {
         "records": null,
@@ -887,6 +1466,13 @@
       }
     },
     "markup_kept": "[red]QA[/red]",
+    "stage_extra_key_returned_keys": [
+      "name",
+      "start",
+      "end",
+      "state",
+      "solo"
+    ],
     "directory_at_path": {
       "proposed": [
         [],
@@ -924,7 +1510,34 @@
       "  Backlog                                                        17d",
       "  Done                                                      open n=1",
       "HEATMAP                                                             "
-    ]
+    ],
+    "opens_per_paint": {
+      "first_paint": 1,
+      "unchanged_repaint": 0,
+      "after_an_append": 1,
+      "records_equal_a_fresh_read": true,
+      "shipped_reads_per_paint": 2
+    }
+  },
+  "notice": {
+    "failure_then_success": {
+      "notices": 1,
+      "text_type": "IsADirectoryError",
+      "names_board_a": true,
+      "error_after_b": null,
+      "nc_shipped_gate_notices": 0
+    },
+    "eleven_refusals_one_session": {
+      "notices": 1,
+      "text": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved."
+    },
+    "next_session": {
+      "notices": 1,
+      "text": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved."
+    },
+    "before_the_app": {
+      "notices": 0
+    }
   },
   "privacy": {
     "planted": [
@@ -944,7 +1557,15 @@
       "wait for Globex",
       "Revisar contrato"
     ],
-    "found": []
+    "lines_searched": 63,
+    "found": [],
+    "nc_entry_text": {
+      "line": "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-fu1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"followup\", \"at\": \"2026-12-18T10:30:00\", \"text\": \"Escrib\\u00ed a soporte\"}",
+      "raw_search_finds": false,
+      "decoded_search_finds": [
+        "Escribí a soporte"
+      ]
+    }
   },
   "performance": {
     "board": {

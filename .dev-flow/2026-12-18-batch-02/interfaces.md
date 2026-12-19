@@ -57,3 +57,8 @@ group alone.
 - **R2** owns `postmortem.py` (new) and `plan.py` (`stage_days` becomes public, I-R2-5).
   - `compile_postmortem` returns the shape `incR2/01-requirements.md` pins (I-R2-3).
   - `records=None` means the history could not be read (I-R2-4).
+- **R-E3-B9-10:**
+  - Phase-move lines (`kind`-less, legacy and new) never carry `project`.
+  - R2 reconstructs a task's project on a given day from R1's reassignment records.
+  - R1's every-kind output shapes are pinned in `incR1/01-requirements.md` §1 and in
+    `examples.json` `reader_shapes.by_name` (14 kinds).

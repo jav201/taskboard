@@ -11,7 +11,8 @@ spy on it.
 
 Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/compute_examples.py`
 + `examples/examples.json`, `graph-baseline-R1.cw.md`, `graph-R1.cw.md`, `02-test-cases-R1.md`
-(163 rows), this file.
+(163 rows), this file. **Amended at E3** (`e3-corrections.md`): 16 HLR, 69 LLR, 69 TC, 193 rows;
+the rulings below carry an "E3:" line where the conductor's rulings changed them.
 
 ## Proposed rulings
 
@@ -40,6 +41,9 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
   (added, removed: entries are never edited in place). Nothing else (title, notes, priority, pin,
   archive, milestone flag, links, URLs, images, project fields, settings, phases). Reason:
   US-5902's list and US-5904's needs; everything else is noise for the postmortem.
+  E3: the project's status, start and due are tracked too (R-E1-B9-3, I-R2-2, R-E3-B9-6), as
+  the `status` and `project_date` kinds (LLR-5913.5, .6); a team sync's in-memory change of them
+  is recorded at the owner's next write (E3-R1-4, accepted as stated).
 - **R-E1-R1-5 — no births for template inserts and plan keeps.** As today: their tasks carry
   `created`, which R2 reads for "added after the start"; the shipped TC-4303 ("the insert still
   writes no history line") stays green.
@@ -53,6 +57,10 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
   the cap the board write still succeeds and the owner sees `constants.full_message` once; he
   renames the file to start a new log. `history.append` (kept for `inbox._dump_other`) is left
   outside the cap: one birth per dump to another board.
+  E3: confirmed by R-E1-B9-4 (Q-R1-2). `history.append` becomes a thin wrapper over the writer,
+  inside the cap (E3-R1-2). Once an append is refused, every later append to that file in this
+  process is refused while the file is no smaller (the log stops, no silent gap; a rename starts a
+  new log), and every refusal is counted (E3-R1-3, R-E3-B9-8).
 - **R-E1-R1-8 — reader bounds.** 65,536 bytes per line, 67,108,864 bytes per file (twice the
   write cap, so a move's appended lines never trip it), whole lines only, the rest one skipped
   line; strict UTF-8 per line; never raises (F-4).
@@ -66,12 +74,18 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
   module-level `FAILURES` count, read when the app starts, keeps a failure from an earlier app
   (or, in the test process, an earlier test) from being shown, and a board switch does not show
   the previous board's failure again. Title and format as shipped.
+  E3: the notice shows `history.LAST_FAILURE`, which a success never clears; `HISTORY_ERROR`
+  keeps its shipped meaning; every refusal and failure goes through `history.note_failure`;
+  "once" is once per app session (E3-R1-3, R-E3-B9-8).
 - **R-E1-R1-11 — values.** Ids recordable (1–64 characters, no control character) or the
   object is not logged (a from/to id that is not recordable is null); days canonical or null;
   stage and board names `strip_controls` then cut to 200; phase names in legacy lines as stored
   (as today); markup kept (R3 paints with markup off); U+0085, U+2028, U+2029 escaped because
   `json.dumps(ensure_ascii=False)` leaves them raw and the board move's `splitlines()` would cut
   the record (`writer.phase_breaker.unescaped_splitlines` 2).
+  E3: replaced by ASCII-only lines, `ensure_ascii=True` in both writers (R-E3-B9-7): a lone
+  surrogate no longer drops a write's records, the three breakers need no special case
+  (`writer.ascii_only`).
 - **R-E1-R1-12 — board names in `board` records.** As the move log `move-<day>.json` does; the
   registry ids are not passed to `boards.move_*`.
 - **R-E1-R1-13 — the capture's `alt+u` dump undo is not recorded as a deletion.** Its board write
@@ -86,7 +100,8 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
 
 ## Interface changes proposed (`interfaces.md` §R1→R2 and the shared-file table)
 
-- **I-R1-1 — R1's fourth file is `boards.py`, not `entries.py`.** `entries.py` needs no change
+- **I-R1-1 — R1's fourth file is `boards.py`, not `entries.py`.** (Accepted, R-E1-B9-2. E3: the
+  project's kind lines follow it with or without a task, E3-R1-7.) `entries.py` needs no change
   (the difference reads it through `project_entries`). `boards.py` is where a move is the only
   code that knows both boards: `move_project` and `move_task` write the `board` record, and the
   project's own lines (stage and entry records, no task) follow it (LLR-5915.1–.3). The table
@@ -101,7 +116,10 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
   every kind, null on the missing side of an addition or removal (`stage_added`,
   `stage_removed`, `entry_added`, `entry_removed`, `deleted`); `field` on `date` and
   `stage_changed`; `parent` on entry records; phase moves and births in today's shape, without
-  `project` (R-E1-R1-2); `undo: true` on an undo's records.
+  `project` (R-E1-R1-2); `undo: true` on an undo's records. E3: the table holds 14 kinds
+  (`project_date`, `status`); the every-kind reader's output shapes are pinned in
+  `01-requirements.md` §1 (R-E3-B9-9); a legacy line never carries `project` (E3-R1-10, read
+  under R-E1-B9-5).
 - **I-R1-4 — no "history began" marker.** R2's "data missing" rule: a board's R1 data begins at
   its first kind line; before it only phase moves and births exist.
 - **I-R1-5 — `Board.log_next(records=(), undo=False)`; `Board.save`/`save_atomic` keep their
@@ -117,6 +135,9 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
 - F-5 the shipped writers run before the board write — LLR-5917.1.
 
 ## Open questions for the owner
+
+Both answered at E1: Q-R1-1 by R-E1-B9-3 (yes: `project_date`), Q-R1-2 by R-E1-B9-4 (stop and
+say so; no rotation).
 
 - **Q-R1-1 — the project's own dates.** US-5904 asks for "date slips". R1 records the slips of
   tasks and stages. Should it also record a project's start and due changes (the project form,
@@ -141,6 +162,17 @@ Deliverables: `01-requirements.md` (16 HLR, 66 LLR, 16 AT, 66 TC), `examples/com
   E4 should reset the queue where such a spy is used with births or deletions.
 - The difference reads a project's entries by id: an entry edited in place (no route does it)
   would not be seen.
+- E3 (E3-R1-9): under "open twice" (`app.py:3258`: "the last save wins") each window logs its
+  own differences, so the history can hold a change the board file lost. Accepted; a diff
+  against the file read back would cost a read per write. Two processes appending to one file
+  are now tested on windows-latest (TC-7136/3); on Linux a guard can add a blank line when it
+  reads the other process's half-written last line, which the reader passes over.
+- E3 (E3-R1-4, accepted): a team sync's change of a shared project's status, start or due is
+  recorded at the owner's next write, stamped with that write's time, and carries `undo: true`
+  when that write is an undo (`routes.team_config_next_write_is_undo`).
+- E3 (E3-R1-5): the legacy view reuses an unchanged file by its size and `st_mtime_ns`. A
+  rewrite to the same size within the file system's time resolution would be missed; only the
+  board move rewrites the file, and it removes lines, so the size changes.
 
 ## Checks run
 

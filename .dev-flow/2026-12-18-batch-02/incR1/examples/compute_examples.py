@@ -12,10 +12,15 @@ only, the birth BEFORE the board write, and its reader raises on a non-UTF-8 byt
   the order the requirements fix; the undo flag; the legacy shape for a phase change no undo
   made;
 * the writer (`line_of`, `append`): one open and one write per board write, the newline guard,
-  the three `str.splitlines` breakers escaped, text cut to 200 characters, the 32 MiB cap;
-* the reader (`read`): the legacy view (today's records, kind lines passed over) and the
-  every-kind view (validated, normalised), damaged lines skipped and counted, bounded;
-* the board move's history step with the board record and the project lines that follow it.
+  every line ASCII-only JSON (E3-R1-2, R-E3-B9-7), text cut to 200 characters, the 32 MiB cap
+  and the stop after a refusal, every refusal and failure counted (E3-R1-3, R-E3-B9-8);
+* the reader (`read`): the legacy view (today's records, kind lines passed over, an unchanged
+  file reused by its size and modification time, E3-R1-5) and the every-kind view (validated,
+  normalised: the exact shapes R2 reads, R-E3-B9-9), damaged lines skipped and counted, bounded;
+* the board move's history step with the board record and the project lines that follow it
+  (every kind line of the project, with or without a task, E3-R1-7);
+* the project's own status and start/due changes (`status`, `project_date`, E3-R1-1,
+  R-E3-B9-6).
 
 Each example mutates a real `models.Board` the way the app's handler does (the handler is
 named), then records with the mirrored rules. TODAY is the frozen Friday 2026-12-18 and the
@@ -31,6 +36,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -61,13 +67,15 @@ TEXT_MAX = 200
 CAP_BYTES = 32 * 1024 * 1024
 READ_MAX = 64 * 1024 * 1024
 LINE_MAX = 65_536
-BREAKERS = ("\x85", "\u2028", "\u2029")       # what str.splitlines breaks on and JSON leaves raw
+BREAKERS = ("\x85", "\u2028", "\u2029")       # what str.splitlines breaks on (escaped as ASCII)
 FULL = ("history.jsonl is full (32 MiB): this change was not logged — rename the file to "
         "start a new log. The board is saved.")
 NOTICE_TITLE = "Transition log"               # the shipped title (`_warn_history_error`)
 KIND_PREFIX = '{"kind":'
 STAGE_FIELDS = ("name", "start", "end", "state", "solo")
 TASK_FIELDS = ("phase", "start", "due", "blocked", "project", "stage")
+PROJECT_FIELDS = ("start", "due", "status")           # E3-R1-1: in this order, before stages
+STATUSES = tuple(models.PROJECT_STATUSES)
 KIND_KEYS = {
     "phase": ("kind", "task", "project", "from", "to"),
     "date": ("kind", "task", "project", "field", "from", "to"),
@@ -76,6 +84,8 @@ KIND_KEYS = {
     "stage": ("kind", "task", "project", "from", "to"),
     "deleted": ("kind", "task", "project", "from", "to"),
     "board": ("kind", "task", "project", "from", "to"),
+    "project_date": ("kind", "project", "field", "from", "to"),
+    "status": ("kind", "project", "from", "to"),
     "stage_added": ("kind", "project", "stage", "from", "to"),
     "stage_removed": ("kind", "project", "stage", "from", "to"),
     "stage_changed": ("kind", "project", "stage", "field", "from", "to"),
@@ -129,7 +139,8 @@ def snapshot(board):
     """The tracked state as raw keys, read at the board's load or build and at each write:
     per task with a recordable id (its first holder) its project, phase, start, due, blocked
     and stage values as stored; per project with a recordable id (its first holder) the stored
-    values its stage reader and its entry reader read. Nothing is normalised here."""
+    values its stage reader and its entry reader read, and its own start, due and status as
+    stored (E3-R1-1). Nothing is normalised here."""
     tasks, projects = {}, {}
     for t in board.tasks:
         tid = t.id
@@ -140,8 +151,15 @@ def snapshot(board):
         if recordable(p.id) and p.id not in projects:
             extra = p.extra if isinstance(p.extra, dict) else {}
             projects[p.id] = (_stage_key(getattr(p, "stages", None)),
-                              _entry_key(extra.get("entries")))
+                              _entry_key(extra.get("entries")),
+                              (p.start_date, p.due_date, p.status))
     return {"tasks": tasks, "projects": projects}
+
+
+def _project_values(raw):
+    start, due, status = raw
+    return {"start": day(start), "due": day(due),
+            "status": status if status in STATUSES else None}
 
 
 def _task_values(raw):
@@ -180,10 +198,11 @@ def _entries_of(key):
 def changes(before, after):
     """The differences, in the fixed order: tasks in board order (after) and per task the
     fields phase, start, due, blocked, project, stage; then projects in board order (after),
-    per project removed stages (baseline order), added stages, changed stages (fields name,
-    start, end, state, solo), added entries (stored order), removed entries (baseline order).
+    per project its own start, due (`project_date`) and status (`status`), removed stages
+    (baseline order), added stages, changed stages (fields name, start, end, state, solo),
+    added entries (stored order), removed entries (baseline order).
     Only objects held both before and after are compared; values are read (canonical days,
-    the stage and entry readers) only where the raw keys differ."""
+    the statuses, the stage and entry readers) only where the raw keys differ."""
     out = []
     for tid, raw in after["tasks"].items():
         old = before["tasks"].get(tid)
@@ -207,10 +226,20 @@ def changes(before, after):
         if was["stage"] != now["stage"]:
             out.append({"kind": "stage", "task": tid, "project": pid,
                         "from": was["stage"], "to": now["stage"]})
-    for pid, (skey, ekey) in after["projects"].items():
+    for pid, (skey, ekey, fkey) in after["projects"].items():
         old = before["projects"].get(pid)
         if old is None:
             continue
+        if old[2] != fkey:
+            was_p, now_p = _project_values(old[2]), _project_values(fkey)
+            for f in ("start", "due"):
+                if was_p[f] != now_p[f]:
+                    out.append({"kind": "project_date", "project": pid, "field": f,
+                                "from": was_p[f], "to": now_p[f]})
+            if (was_p["status"] != now_p["status"] and was_p["status"] is not None
+                    and now_p["status"] is not None):
+                out.append({"kind": "status", "project": pid, "from": was_p["status"],
+                            "to": now_p["status"]})
         if old[0] != skey:
             was_s, now_s = _stages_of(old[0]), _stages_of(skey)
             for sid, st in was_s.items():
@@ -277,10 +306,23 @@ def finish(records, undo, at=AT):
 
 
 def line_of(rec):
-    s = json.dumps(rec, ensure_ascii=False)
-    for ch in BREAKERS:
-        s = s.replace(ch, "\\u%04x" % ord(ch))
-    return s
+    """ASCII-only JSON (E3-R1-2): every non-ASCII character escaped, so a lone surrogate
+    encodes, U+0085/U+2028/U+2029 need no special case and the bytes are the same on every
+    platform."""
+    return json.dumps(rec, ensure_ascii=True)
+
+
+# the failure state (`history.HISTORY_ERROR`, `LAST_FAILURE`, `FAILURES`) and the logs stopped
+# at the cap in this process (`history` keeps, per history path, the size at the refusal)
+FAIL = {"error": None, "last": None, "count": 0}
+STOPPED = {}
+
+
+def note_failure(text_):
+    """The one seat every refusal and failure passes through (R-E3-B9-8)."""
+    FAIL["error"] = text_
+    FAIL["last"] = text_
+    FAIL["count"] += 1
 
 
 class Recorder:
@@ -290,8 +332,12 @@ class Recorder:
     def __init__(self):
         self.base = {}
 
-    def track(self, board):
-        self.base[id(board)] = snapshot(board)
+    def track(self, board, take=None):
+        try:
+            self.base[id(board)] = (take or snapshot)(board)
+        except Exception as exc:                      # E3-R1-6: the baseline never raises
+            note_failure(f"{type(exc).__name__}: {exc}")
+            self.base[id(board)] = {"tasks": {}, "projects": {}}
 
     def write(self, board, explicit=(), undo=False, fail=False):
         if fail:                       # the board write raised: nothing, baseline kept
@@ -360,6 +406,8 @@ EX = {"today": TODAY.isoformat(), "today_weekday": TODAY.strftime("%A"), "now": 
                     "kinds": {k: list(v) + ["at"] for k, v in KIND_KEYS.items()},
                     "legacy_keys": list(LEGACY_KEYS),
                     "task_fields": list(TASK_FIELDS), "stage_fields": list(STAGE_FIELDS),
+                    "project_fields": list(PROJECT_FIELDS),
+                    "project_statuses": list(STATUSES),
                     "stage_states": list(models.STAGE_STATES),
                     "entry_kinds": list(entries.ENTRY_KINDS)}}
 
@@ -640,6 +688,107 @@ R["two_writers"] = {"handler": "two processes, each its own baseline",
                     "lines": lines(first) + lines(second),
                     "process_a": lines(first), "process_b": lines(second)}
 
+# --- E3 corrections -----------------------------------------------------------
+# the project form `P` → `e`: the project's due slips and its status changes (E3-R1-1)
+b = fixture()
+acme = b.project_by_id("p-acme")
+for k, v in {"status": "completed", "due_date": "2027-02-12"}.items():
+    setattr(acme, k, v)                                # ProjectPicker._on_edited's setattr
+models.apply_project_stages(b, acme, [dict(s) for s in acme.stages])
+route("project_form_status_due", "ProjectPicker._on_edited",
+      "`P` → `e` on Portal Acme: due Jan 29 → Feb 12, status on track → completed",
+      REC.write(b))
+
+# the Plan's keep with a deadline on a project with no due (`keep_plan`'s set_due), then `u`
+b = fixture()
+init = b.project_by_id("p-init")
+init.stages.extend(dict(s) for s in plan_stages)
+kt2 = Task("Entrevistas", "p-init", b.phases[0], start_date="2026-12-18",
+           due_date="2026-12-24", stage="k1", id="t-k1", created=AT)
+b.tasks.append(kt2)
+init.due_date = "2026-12-30"                           # the deadline, the due was empty
+route("plan_keep_deadline", "TaskboardApp.keep_plan",
+      "`ctrl+s` on Sitio Initech with the deadline Dec 30: two stages, one task, the empty due set",
+      REC.write(b))
+init.stages[:] = []
+b.tasks = [x for x in b.tasks if x.id != "t-k1"]
+init.due_date = None                                   # action_undo (plan): the due given back
+route("plan_keep_deadline_undo", "action_undo (plan)", "`u` after that keep: the due given back",
+      REC.write(b, [deleted(kt2)], undo=True))
+
+# a teammate's team.json sets a shared project's status in memory (`apply_config_to_board`,
+# no write); two sync ticks with the same file; the owner's next write carries the change,
+# stamped with that write's time (E3-R1-4, accepted as stated)
+b = fixture()
+for _tick in range(2):
+    b.project_by_id("p-acme").status = "paused"
+b.task_by_id("t-api").blocked = True
+route("team_config_next_write", "_run_team_sync ×2 → apply_config_to_board; action_toggle_blocked",
+      "two sync ticks set Portal Acme paused in memory; then `b` on API pagos", REC.write(b))
+# the same when that next write is an undo: the team's change carries the undo mark (accepted)
+b = fixture()
+b.task_by_id("t-api").phase = "Done"
+REC.write(b)
+b.project_by_id("p-acme").status = "paused"
+b.task_by_id("t-api").phase = "Doing"
+route("team_config_next_write_is_undo", "_run_team_sync → apply_config_to_board; action_undo",
+      "`]` on API pagos, a sync tick sets Portal Acme paused, then `u`", REC.write(b, undo=True))
+
+# a project's own values that do not read: a status outside the statuses (only in memory:
+# `Project.from_dict` coerces on load) writes nothing; a due that is not a day reads null
+b = fixture()
+acme = b.project_by_id("p-acme")
+acme.status = "terminado"
+acme.due_date = "mañana"
+route("project_hostile", "any write",
+      "Portal Acme's status set to `terminado` and its due to `mañana` in memory", REC.write(b))
+
+# `u` over a stack of only stale entries writes nothing and marks nothing; the next `]` is a
+# plain phase move (E3-R1-11)
+b = fixture()
+b.task_by_id("t-api").phase = "Done"
+route("undo_stale_then_phase_move", "action_undo (only stale entries: no write), then "
+      "action_phase_move", "`u` with nothing left to undo, then `]` on API pagos", REC.write(b))
+
+# the project form's failed save and its rollback, then a write (E3-R1-12)
+b = fixture()
+acme = b.project_by_id("p-acme")
+before_vars = {k: (list(v) if isinstance(v, list) else dict(v) if isinstance(v, dict) else v)
+               for k, v in vars(acme).items()}        # the form's own copy (modals.py)
+staged = [(x, x.stage) for x in b.tasks if x.project_id == acme.id]
+acme.due_date = "2027-02-12"
+form = [dict(s) for s in acme.stages][:2]
+form[1]["name"] = "Desarrollo web"
+models.apply_project_stages(b, acme, form)             # QA removed: Pruebas loses its stage
+failed = REC.write(b, fail=True)                       # `Board.save` raising PermissionError
+for k, v in before_vars.items():
+    setattr(acme, k, v)
+for x, sid in staged:
+    x.stage = sid
+R["form_failed_save_rollback"] = {
+    "handler": "ProjectPicker._on_edited (save raising PermissionError, then its rollback)",
+    "action": "`P` → `e` on Portal Acme: due, a rename and QA removed; the save fails",
+    "lines": lines(failed), "next_write": lines(REC.write(b))}
+
+# taking the baseline raises (E3-R1-6): the board still loads, the failure is counted, the
+# baseline is empty, so the next write records nothing and the one after records again
+b = fixture()
+count_before = FAIL["count"]
+
+
+def _boom(_board):
+    raise ValueError("snapshot failed")
+
+
+REC.track(b, take=_boom)
+b.task_by_id("t-api").due_date = "2026-12-25"
+first = REC.write(b)
+b.task_by_id("t-api").due_date = "2026-12-29"
+R["baseline_failed"] = {"handler": "Board.load with `history.snapshot` raising",
+                        "action": "the board loads; `d` on API pagos twice",
+                        "counted": FAIL["count"] - count_before, "failure_text": FAIL["last"],
+                        "lines": lines(first), "write_after": lines(REC.write(b))}
+
 EX["routes"] = R
 
 # the shipped order today: the birth line is written before the save (LLR-5719.4)
@@ -666,20 +815,34 @@ src_hist = [
     {"kind": "stage_added", "project": "p-init", "stage": "s-i1", "from": None,
      "to": {"name": "Contenido", "start": "2026-12-14", "end": "2027-01-08",
             "state": "active", "solo": False}, "at": "2026-12-16T10:00:00"},
+    # a task of Portal Acme deleted before the move: its due slip and its deletion (E3-R1-7)
+    {"kind": "date", "task": "t-old", "project": "p-acme", "field": "due",
+     "from": "2026-12-10", "to": "2026-12-16", "at": "2026-12-09T15:00:00"},
+    {"kind": "deleted", "task": "t-old", "project": "p-acme", "from": "Backlog", "to": None,
+     "at": "2026-12-16T17:00:00"},
+    {"kind": "project_date", "project": "p-acme", "field": "due", "from": "2027-01-22",
+     "to": "2027-01-29", "at": "2026-12-16T17:05:00"},
 ]
 ids = {"t-maq", "t-api", "t-chk", "t-qa"}
 
 
-def moves(rec, project_id, task_ids, with_rule):
+def moves(rec, project_id, task_ids, rule):
+    """`rule`: "r1" — a moved task's line, or any kind line whose `project` is the moved
+    project (E3-R1-7); "taskless" — E1's draft (a kind line with no task); "shipped" — a moved
+    task's line only."""
     task = rec.get("task")
     if isinstance(task, str) and task in task_ids:
         return True
-    return with_rule and task is None and rec.get("project") == project_id
+    if rule == "r1":
+        return isinstance(rec.get("kind"), str) and rec.get("project") == project_id
+    if rule == "taskless":
+        return task is None and rec.get("project") == project_id
+    return False
 
 
 src_lines = [line_of(r) for r in src_hist]
-moved = [ln for ln, r in zip(src_lines, src_hist) if moves(r, "p-acme", ids, True)]
-kept = [ln for ln, r in zip(src_lines, src_hist) if not moves(r, "p-acme", ids, True)]
+moved = [ln for ln, r in zip(src_lines, src_hist) if moves(r, "p-acme", ids, "r1")]
+kept = [ln for ln, r in zip(src_lines, src_hist) if not moves(r, "p-acme", ids, "r1")]
 board_rec = finish([{"kind": "board", "project": "p-acme", "from": "Main",
                      "to": "Client · Retail RAG"}], False)
 task_board_rec = finish([{"kind": "board", "task": "t-inbox", "project": None,
@@ -690,8 +853,13 @@ EX["moves"] = {
                      "source_after": kept,
                      "target_after": moved + lines(board_rec),
                      "nc_task_only_target": [ln for ln, r in zip(src_lines, src_hist)
-                                             if moves(r, "p-acme", ids, False)]
-                     + lines(board_rec)},
+                                             if moves(r, "p-acme", ids, "shipped")]
+                     + lines(board_rec),
+                     "nc_taskless_only_target": [ln for ln, r in zip(src_lines, src_hist)
+                                                 if moves(r, "p-acme", ids, "taskless")]
+                     + lines(board_rec),
+                     "deleted_task_lines_follow": [ln for ln, r in zip(src_lines, src_hist)
+                                                   if r.get("task") == "t-old"]},
     "task_move": {"task": "t-inbox", "target_project": None,
                   "record_line": lines(task_board_rec)[0]},
 }
@@ -711,7 +879,36 @@ W["stage_name_markup_controls"] = {
     "line": lines(REC.write(b))[0]}
 W["stage_name_markup_controls"]["note"] = (
     "the stage-name rule turns U+2028 into a space and drops BEL before the log sees it")
-# a phase name holding U+2028 (PhaseEditor does not clean it): one line, the same value back
+# ASCII-only lines (E3-R1-2): a lone surrogate in a task id or a stage name (a hand-edited board
+# file or a teammate's team.json loads it intact) and a phase name holding U+2028 (PhaseEditor
+# does not clean it): each one line that encodes, one line under `splitlines`, the value back
+def _ascii_case(recs, value, pick):
+    ln = lines(recs)[0]
+    try:
+        json.dumps(json.loads(ln), ensure_ascii=False).encode("utf-8")
+        nc = "no error"
+    except UnicodeEncodeError as exc:
+        nc = type(exc).__name__
+    return {"line": ln, "ascii": ln.isascii(),
+            "splitlines": len(ln.splitlines()), "reads_back_equal": pick(json.loads(ln)) == value,
+            "nc_ensure_ascii_false": nc,
+            "nc_ensure_ascii_false_splitlines": len(json.dumps(
+                json.loads(ln), ensure_ascii=False).splitlines())}
+
+
+AS = {}
+b = fixture()
+sur = Task("Sustituto", "p-acme", "Backlog", due_date="2027-01-04", id="t\ud800")
+b.tasks.append(sur)
+REC.track(b)
+sur.due_date = "2027-01-05"
+AS["task_id_surrogate"] = _ascii_case(REC.write(b), "t\ud800", lambda r: r["task"])
+b = fixture()
+acme = b.project_by_id("p-acme")
+form = [dict(s) for s in acme.stages]
+form[2]["name"] = "QA\ud800"
+models.apply_project_stages(b, acme, form)
+AS["stage_name_surrogate"] = _ascii_case(REC.write(b), "QA\ud800", lambda r: r["to"])
 b = fixture()
 b.phases[1] = "En\u2028curso"
 for x in b.tasks:
@@ -719,18 +916,27 @@ for x in b.tasks:
         x.phase = "En\u2028curso"
 REC.base[id(b)] = snapshot(b)
 b.task_by_id("t-api").phase = "Done"
-ln = lines(REC.write(b))[0]
-W["phase_breaker"] = {"line": ln, "splitlines": len(ln.splitlines()),
-                      "loads_from": json.loads(ln)["from"] == "En\u2028curso",
-                      "unescaped_splitlines": len(json.dumps(
-                          {"task": "t-api", "from": "En\u2028curso", "to": "Done", "at": AT},
-                          ensure_ascii=False).splitlines())}
+AS["phase_breaker"] = _ascii_case(REC.write(b), "En\u2028curso", lambda r: r["from"])
+W["ascii_only"] = AS
+# the kept `history.append` (inbox._dump_other's birth, the fixtures): the shipped one raises
+# out of its caller on a lone surrogate; the wrapper writes the same ASCII line as the writer
+sp = TMP / "shipped-append" / "board.json"
+sp.parent.mkdir(parents=True, exist_ok=True)
+try:
+    history.append(sp, {"task": "t\ud800", "from": None, "to": "Backlog"}, at=NOW)
+    shipped_raise = None
+except Exception as exc:                               # the finding: only OSError is caught
+    shipped_raise = type(exc).__name__
+W["append_wrapper"] = {
+    "record": {"task": "t\\ud800", "from": None, "to": "Backlog"},
+    "line": lines(finish([{"task": "t\ud800", "from": None, "to": "Backlog"}], False, AT))[0],
+    "shipped_raises": shipped_raise}
 # a long board name (move record): cut to 200
 long_name = "Cliente " + "x" * 10_000
 rec = finish([{"kind": "board", "project": "p-acme", "from": "Main",
                "to": text(long_name)}], False)[0]
 W["board_name_cut"] = {"typed_len": len(long_name), "to_len": len(rec["to"]),
-                       "line_bytes": len(line_of(rec).encode("utf-8"))}
+                       "line_bytes": len(line_of(rec).encode("ascii"))}
 # hostile ids and dates
 b = fixture()
 b.tasks.append(Task("Hostil", "p-acme", "Backlog", id="h" * 65))
@@ -779,21 +985,32 @@ W["duplicate_id_second_holder"] = lines(REC.write(b))
 b.tasks[1].due_date = "2027-02-02"
 W["duplicate_id_first_holder"] = lines(REC.write(b))
 
-# the newline guard and the cap, on real files
+# the newline guard, the cap and the stop after a refusal, on real files; every refusal and
+# failure goes through `note_failure` (counted, the last text kept); a success clears only the
+# shipped `HISTORY_ERROR` (E3-R1-3, R-E3-B9-8)
 def append(path, recs, cap=CAP_BYTES):
-    data = "".join(line_of(r) + "\n" for r in recs).encode("utf-8")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "a+b") as f:
-        f.seek(0, os.SEEK_END)
-        size = f.tell()
-        lead = b""
-        if size:
-            f.seek(-1, os.SEEK_END)
-            if f.read(1) != b"\n":
-                lead = b"\n"
-        if size + len(lead) + len(data) > cap:
-            return FULL
-        f.write(lead + data)
+    try:
+        data = "".join(line_of(r) + "\n" for r in recs).encode("ascii")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a+b") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            lead = b""
+            if size:
+                f.seek(-1, os.SEEK_END)
+                if f.read(1) != b"\n":
+                    lead = b"\n"
+            key = str(path)
+            if size + len(lead) + len(data) > cap or (key in STOPPED and size >= STOPPED[key]):
+                STOPPED[key] = min(size, STOPPED.get(key, size))
+                note_failure(FULL)
+                return FULL
+            f.write(lead + data)
+    except Exception as exc:
+        note_failure(f"{type(exc).__name__}: {exc}")
+        return FAIL["last"]
+    STOPPED.pop(str(path), None)
+    FAIL["error"] = None
     return None
 
 
@@ -814,23 +1031,87 @@ W["newline_guard"]["nc_without_guard_lines"] = g2.read_text(encoding="utf-8").sp
 
 one = finish([{"kind": "date", "task": "t-api", "project": "p-acme", "field": "due",
                "from": "2026-12-22", "to": "2026-12-25"}], False)
-one_bytes = len((line_of(one[0]) + "\n").encode("utf-8"))
+one_bytes = len((line_of(one[0]) + "\n").encode("ascii"))
+
+
+def edge_file(path, size):
+    """A sparse file of `size` bytes whose last byte is a newline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f:
+        f.truncate(size - 1)
+        f.seek(size - 1)
+        f.write(b"\n")
+
+
 c = TMP / "cap" / "history.jsonl"
-c.parent.mkdir(parents=True, exist_ok=True)
-with open(c, "wb") as f:                     # a full file of lines: its last byte a newline
-    f.truncate(CAP_BYTES - one_bytes - 1)
-    f.seek(CAP_BYTES - one_bytes - 1)
-    f.write(b"\n")
+edge_file(c, CAP_BYTES - one_bytes)
 W["cap"] = {"one_record_bytes": one_bytes,
             "fits_at": CAP_BYTES - one_bytes, "fits": append(c, one) is None,
             "size_after_fit": c.stat().st_size}
+n0 = FAIL["count"]
 W["cap"]["one_more"] = append(c, one)
 W["cap"]["size_after_refusal"] = c.stat().st_size
+W["cap"]["refusal_counted"] = FAIL["count"] - n0
+W["cap"]["error_after_refusal"] = FAIL["error"]
+os.remove(c)
+# the log stops (R-E1-B9-4): after a batch is refused, a smaller one that would fit is refused
+# too, every refusal counted; renaming the file starts a new log
+two = finish([{"kind": "date", "task": "t-api", "project": "p-acme", "field": "due",
+               "from": "2026-12-22", "to": "2026-12-25"},
+              {"kind": "date", "task": "t-chk", "project": "p-acme", "field": "due",
+               "from": "2026-12-30", "to": "2027-01-04"}], False)
+two_bytes = len("".join(line_of(r) + "\n" for r in two).encode("ascii"))
+s = TMP / "stop" / "history.jsonl"
+edge_file(s, CAP_BYTES - one_bytes - 1)                # room for one record, not for two
+n0 = FAIL["count"]
+ST = {"size_before": s.stat().st_size, "batch_bytes": two_bytes,
+      "batch": append(s, two), "smaller_bytes": one_bytes,
+      "smaller_fits_by_size": s.stat().st_size + one_bytes <= CAP_BYTES,
+      "smaller": append(s, one)}
+for _ in range(10):
+    append(s, one)
+ST["size_after"] = s.stat().st_size
+ST["refusals_counted"] = FAIL["count"] - n0
+ST["last_failure"] = FAIL["last"]
+s.rename(s.with_name("history-old.jsonl"))             # the owner renames the full log
+ST["after_rename"] = append(s, one)
+ST["after_rename_lines"] = len(s.read_bytes().splitlines())
+ST["error_after_success"] = FAIL["error"]
+ST["last_failure_after_success"] = FAIL["last"]
+W["cap"]["stop"] = ST
+shutil.rmtree(s.parent)
+
+# two processes appending to one file, 500 one-record writes each (E3-R1-9): run here on Linux;
+# the test runs the same on windows-latest
+pp = TMP / "procs" / "history.jsonl"
+pp.parent.mkdir(parents=True, exist_ok=True)
+child = r'''
+import json, os, sys
+path, who = sys.argv[1], sys.argv[2]
+for i in range(500):
+    rec = {"kind": "blocked", "task": f"t-{who}{i:03d}", "project": "p-acme",
+           "from": False, "to": True, "at": "2026-12-18T10:30:00"}
+    data = (json.dumps(rec, ensure_ascii=True) + "\n").encode("ascii")
+    with open(path, "a+b") as f:
+        f.seek(0, os.SEEK_END)
+        lead = b""
+        if f.tell():
+            f.seek(-1, os.SEEK_END)
+            if f.read(1) != b"\n":
+                lead = b"\n"
+        f.write(lead + data)
+'''
+procs = [subprocess.Popen([sys.executable, "-I", "-c", child, str(pp), who])
+         for who in ("a", "b")]
+codes = [p_.wait() for p_ in procs]
+W["two_processes"] = {"processes": 2, "appends_each": 500, "exit_codes": codes}
+# (the count of blank lines is not stored: when one process reads the other's half-written last
+# line, its newline guard adds a blank line, which the reader passes over; §4 counts the records)
 EX["writer"] = W
 
 # the rate and the years the cap holds (the routes' lines are the sample)
 sample = [ln for r in R.values() for ln in r["lines"]]
-avg = sum(len((ln + "\n").encode("utf-8")) for ln in sample) / len(sample)
+avg = sum(len((ln + "\n").encode("ascii")) for ln in sample) / len(sample)
 per_day = 100                              # a busy owner: cascades and week shifts count
 EX["bound"] = {"sample_lines": len(sample), "avg_line_bytes": round(avg, 1),
                "records_per_working_day": per_day, "working_days_per_year": 250,
@@ -879,8 +1160,9 @@ def norm_kind(obj):
     f, t_ = obj.get("from"), obj.get("to")
     if kind in ("phase", "date", "blocked", "project", "stage", "deleted"):
         ok = ident("task") and ident("project", opt=True)
-        if kind == "phase":
-            ok = ok and (f is None or isinstance(f, str)) and isinstance(t_, str)
+        if kind == "phase":                    # only an undo writes a `phase` kind line
+            ok = ok and (f is None or isinstance(f, str)) and isinstance(t_, str) \
+                and undo is True
         elif kind == "date":
             ok = ok and obj.get("field") in ("start", "due") and dayv(f) and dayv(t_)
         elif kind == "blocked":
@@ -893,6 +1175,10 @@ def norm_kind(obj):
     elif kind == "board":
         ok = (("task" not in obj) or ident("task")) and ident("project", opt=True) \
             and txt(f) and txt(t_)
+    elif kind == "project_date":
+        ok = ident("project") and obj.get("field") in ("start", "due") and dayv(f) and dayv(t_)
+    elif kind == "status":
+        ok = ident("project") and f in STATUSES and t_ in STATUSES
     elif kind in ("stage_added", "stage_removed"):
         ok = ident("project") and ident("stage") and (
             (f is None and stage_dict(t_)) if kind == "stage_added"
@@ -911,6 +1197,9 @@ def norm_kind(obj):
     if not ok:
         return None
     out = {k: obj.get(k) for k in KIND_KEYS[kind]}
+    for k in ("from", "to"):                   # a stage value: a fresh dict of its five keys
+        if isinstance(out[k], dict):
+            out[k] = {sk: out[k][sk] for sk in STAGE_FIELDS}
     if undo:
         out["undo"] = True
     out["at"] = at
@@ -923,16 +1212,39 @@ def legacy_ok(obj):
             and isinstance(obj.get("to"), str) and isinstance(obj.get("at"), str))
 
 
+MEMO = {}          # history path → (size, mtime_ns, records, skipped): the legacy view only
+OPENS = {"n": 0}   # how many times the reader opened a history file (the flow view's cost)
+
+
 def read(board_path, every_kind=False):
+    """Both views; with no option an unchanged file (the size and modification time taken
+    before the read equal the last read's) is not opened again (E3-R1-5); a new list each
+    call."""
     path = history.history_path(board_path)
-    if not path.exists():
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
         return [], 0
+    except OSError:
+        return [], 1
+    key = str(path)
+    hit = MEMO.get(key) if not every_kind else None
+    if hit is not None and hit[:2] == (st.st_size, st.st_mtime_ns):
+        return list(hit[2]), hit[3]
+    out, skipped, ok = _read_file(path, every_kind)
+    if ok and not every_kind:
+        MEMO[key] = (st.st_size, st.st_mtime_ns, out, skipped)
+    return list(out), skipped
+
+
+def _read_file(path, every_kind):
     out, skipped = [], 0
     try:
+        OPENS["n"] += 1
         with open(path, "rb") as f:
             data = f.read(READ_MAX + 1)
     except OSError:
-        return [], 1
+        return [], 1, False
     rest = len(data) > READ_MAX
     if rest:                                  # whole lines only; the rest is one skipped line
         data = data[:data.rfind(b"\n", 0, READ_MAX) + 1]
@@ -970,7 +1282,7 @@ def read(board_path, every_kind=False):
             skipped += 1
     if rest:
         skipped += 1
-    return out, skipped
+    return out, skipped, True
 
 
 def shipped(path):
@@ -985,6 +1297,7 @@ mixed_lines = (lines(finish([{"task": "t-api", "from": None, "to": "Backlog",
                               "at": "2026-12-01T09:00:00"}], False))
                + R["phase_move"]["lines"] + R["due_bump_cascade"]["lines"]
                + R["blocked_on"]["lines"] + R["project_form"]["lines"]
+               + R["project_form_status_due"]["lines"]
                + R["entry_followup"]["lines"] + R["phase_undo"]["lines"]
                + R["delete"]["lines"] + EX["moves"]["project_move"]["target_after"][-1:])
 mp = TMP / "mixed" / "board.json"
@@ -1000,6 +1313,59 @@ EX["reader_mixed"] = {
                    "first": allk[0], "undo_phase": next(r for r in allk if r.get("undo"))},
     "shipped": {"records": len(ship[0]), "skipped": ship[1],
                 "non_phase_returned": [r.get("kind") for r in ship[0] if r.get("kind")]},
+}
+
+
+# the every-kind view's exact output for each shape R1 writes (R-E3-B9-9: R2's fixtures are
+# built from these records and from no other shape)
+def pick(route_lines, kind, **match):
+    for ln in route_lines:
+        r = json.loads(ln)
+        if r.get("kind") == kind and all(r.get(k) == v for k, v in match.items()):
+            return ln
+    raise KeyError((kind, match))
+
+
+MV = EX["moves"]
+shape_src = {
+    "legacy_phase_move": pick(R["phase_move"]["lines"], None),
+    "legacy_birth": pick(R["add_strip"]["lines"], None),
+    "phase_undo": pick(R["phase_undo"]["lines"], "phase"),
+    "date": pick(R["when_strip"]["lines"], "date"),
+    "date_undo": pick(R["due_undo"]["lines"], "date"),
+    "blocked": pick(R["blocked_on"]["lines"], "blocked"),
+    "project": pick(R["editor_three_fields"]["lines"], "project"),
+    "project_to_inbox": pick(R["project_deleted"]["lines"], "project"),
+    "stage": pick(R["stage_move"]["lines"], "stage"),
+    "stage_cleared": pick(R["project_form"]["lines"], "stage"),
+    "deleted": pick(R["delete"]["lines"], "deleted"),
+    "deleted_put_back": pick(R["delete_undo"]["lines"], "deleted"),
+    "board_project_move": MV["project_move"]["target_after"][-1],
+    "board_task_move": MV["task_move"]["record_line"],
+    "project_date": pick(R["project_form_status_due"]["lines"], "project_date"),
+    "project_date_set": pick(R["plan_keep_deadline"]["lines"], "project_date"),
+    "project_date_given_back": pick(R["plan_keep_deadline_undo"]["lines"], "project_date"),
+    "status": pick(R["project_form_status_due"]["lines"], "status"),
+    "stage_added": pick(R["plan_keep"]["lines"], "stage_added", stage="k2"),
+    "stage_removed": pick(R["project_form"]["lines"], "stage_removed"),
+    "stage_changed": pick(R["project_form"]["lines"], "stage_changed", field="end"),
+    "entry_added": pick(R["entry_followup"]["lines"], "entry_added"),
+    "entry_removed": pick(R["entry_task_undo"]["lines"], "entry_removed"),
+}
+sh = TMP / "shapes" / "board.json"
+sh.parent.mkdir(parents=True, exist_ok=True)
+history.history_path(sh).write_text("".join(ln + "\n" for ln in shape_src.values()),
+                                    encoding="ascii")
+sh_all, sh_sk = read(sh, every_kind=True)
+sh_leg, sh_leg_sk = read(sh)
+assert len(sh_all) == len(shape_src) and sh_sk == 0, (len(sh_all), sh_sk)
+EX["reader_shapes"] = {
+    "order": list(shape_src),
+    "by_name": {name: {"line": ln, "every_kind": rec}
+                for (name, ln), rec in zip(shape_src.items(), sh_all)},
+    "kinds_seen": sorted({r["kind"] for r in sh_all}),
+    "every_kind_skipped": sh_sk,
+    "legacy_view": {"records": sh_leg, "skipped": sh_leg_sk},
 }
 
 H = TMP / "hostile" / "board.json"
@@ -1029,6 +1395,17 @@ cases = {
                        b'"from": false, "to": true, "undo": false, "at": "2026-12-18T10:30:00"}',
     "kind_torn": b'{"kind": "blocked", "task": "t-api", "proj',
     "crlf_legacy": good.encode() + b"\r",
+    "kind_phase_without_undo": b'{"kind": "phase", "task": "t-api", "project": "p-acme", '
+                               b'"from": "Done", "to": "Doing", "at": "2026-12-18T10:30:00"}',
+    "kind_status_unknown": b'{"kind": "status", "project": "p-acme", "from": "on_track", '
+                           b'"to": "terminado", "at": "2026-12-18T10:30:00"}',
+    "kind_project_date_word": b'{"kind": "project_date", "project": "p-acme", "field": "due", '
+                              b'"from": "2027-01-29", "to": "ma\\u00f1ana", '
+                              b'"at": "2026-12-18T10:30:00"}',
+    "kind_stage_extra_key": b'{"kind": "stage_added", "project": "p-acme", "stage": "s-x", '
+                            b'"from": null, "to": {"name": "X", "start": null, "end": null, '
+                            b'"state": "planned", "solo": false, "owner": "ana"}, '
+                            b'"at": "2026-12-18T10:30:00"}',
 }
 order = list(cases)
 H_hist = history.history_path(H)
@@ -1046,7 +1423,9 @@ for k in order:
 EX["reader_hostile"] = {"order": order, "per_line": per,
                         "all": {"legacy": [len(leg), leg_sk], "every_kind": [len(allk), all_sk],
                                 "shipped": shipped(H)},
-                        "markup_kept": next(r["to"] for r in allk if r["kind"] == "stage_changed")}
+                        "markup_kept": next(r["to"] for r in allk if r["kind"] == "stage_changed"),
+                        "stage_extra_key_returned_keys": list(next(
+                            r["to"] for r in allk if r["kind"] == "stage_added"))}
 # an unreadable file (a directory at the path) and a missing one
 d = TMP / "dir" / "board.json"
 history.history_path(d).mkdir(parents=True)
@@ -1066,6 +1445,10 @@ EX["reader_hostile"]["over_read_max"] = {"file_bytes": len(unit) * n_units,
                                           "records": len(br), "skipped": bs,
                                           "whole_lines_in_read_max": READ_MAX // len(unit)}
 shutil.rmtree(big.parent)
+
+# the two-process file (§3) through the every-kind view
+tp_recs, tp_sk = read(TMP / "procs" / "board.json", every_kind=True)
+EX["writer"]["two_processes"].update({"records": len(tp_recs), "skipped": tp_sk})
 
 # ============================================================================
 # 5. the existing readers keep seeing today's records
@@ -1091,6 +1474,97 @@ EX["existing_readers"] = {
     "flow_legacy_text": flow_legacy.splitlines()[:6],
 }
 
+
+# one paint of the flow view and its legend opens the history once; a repaint over an unchanged
+# file opens it 0 times; an append between paints opens it once more (E3-R1-5)
+def paint():
+    n = OPENS["n"]
+    views.render_flow(vb, False, None, today=TODAY, width=68)
+    views.legend_entries("flow", vb, TODAY)
+    return OPENS["n"] - n
+
+
+history.read = lambda p, every_kind=False: read(p, every_kind)
+MEMO.clear()
+OP = {"first_paint": paint(), "unchanged_repaint": paint()}
+append(history.history_path(vp), finish([{"kind": "blocked", "task": "t-chk",
+                                          "project": "p-acme", "from": False, "to": True}],
+                                        False))
+OP["after_an_append"] = paint()
+fresh = _read_file(history.history_path(vp), False)
+OP["records_equal_a_fresh_read"] = read(vp) == (fresh[0], fresh[1])
+calls = {"n": 0}
+
+
+def _counting(p):
+    calls["n"] += 1
+    return real_read(p)
+
+
+history.read = _counting
+views.render_flow(vb, False, None, today=TODAY, width=68)
+views.legend_entries("flow", vb, TODAY)
+history.read = real_read
+OP["shipped_reads_per_paint"] = calls["n"]
+EX["existing_readers"]["opens_per_paint"] = OP
+
+# ============================================================================
+# 5b. the failure notice (mirrors `_warn_history_error` at the repaint, R-E3-B9-8)
+# ============================================================================
+class AppMirror:
+    """`seen` is the failure count when the app started; a repaint shows `LAST_FAILURE` when the
+    count rose and the text differs from the last one shown. With `shipped_gate` it shows the
+    shipped `HISTORY_ERROR` instead (the NC: a later success clears it)."""
+
+    def __init__(self, shipped_gate=False):
+        self.seen, self.shown, self.notices, self.gate = FAIL["count"], None, [], shipped_gate
+
+    def repaint(self):
+        if FAIL["count"] == self.seen:
+            return
+        self.seen = FAIL["count"]
+        txt = FAIL["error"] if self.gate else FAIL["last"]
+        if txt and txt != self.shown:
+            self.notices.append(txt)
+            self.shown = txt
+
+
+NT = {}
+na_hist = TMP / "na" / "history.jsonl"
+na_hist.mkdir(parents=True)                            # board A's history: a directory
+nb_hist = TMP / "nb" / "history.jsonl"
+app, app_nc = AppMirror(), AppMirror(shipped_gate=True)
+append(na_hist, one)                                   # the capture view files into A: fails
+append(nb_hist, one)                                   # then into B: succeeds
+app.repaint()
+app_nc.repaint()
+NT["failure_then_success"] = {
+    "notices": len(app.notices), "text_type": app.notices[0].split(":")[0],
+    "names_board_a": "/na/" in app.notices[0].replace("\\", "/"),
+    "error_after_b": FAIL["error"], "nc_shipped_gate_notices": len(app_nc.notices)}
+cap_hist = TMP / "ncap" / "history.jsonl"
+edge_file(cap_hist, CAP_BYTES - one_bytes + 1)         # one record no longer fits
+app = AppMirror()
+for _ in range(11):                                    # one refusal, then ten more
+    append(cap_hist, one)
+    app.repaint()
+NT["eleven_refusals_one_session"] = {"notices": len(app.notices),
+                                     "text": app.notices[0] if app.notices else None}
+FAIL.update(error=None, last=None, count=0)            # a new launch: a new process
+STOPPED.clear()
+app = AppMirror()
+append(cap_hist, one)
+app.repaint()
+NT["next_session"] = {"notices": len(app.notices),
+                      "text": app.notices[0] if app.notices else None}
+note_failure("OSError: before the app started")        # a failure counted before the app
+app = AppMirror()
+app.repaint()
+app.repaint()                                          # a board switch (`B`) repaints again
+NT["before_the_app"] = {"notices": len(app.notices)}
+EX["notice"] = NT
+shutil.rmtree(cap_hist.parent)
+
 # ============================================================================
 # 6. privacy: no title, note, URL, image, entry text, owner or stakeholder in any line
 # ============================================================================
@@ -1099,9 +1573,34 @@ secrets = ["Maquetas", "API pagos", "Checkout", "Pruebas", "Llamar a Globex",
            "Llegaron las credenciales", "Faltan textos legales", "ana", "luis",
            "Configurar sandbox", "wait for Globex", "Revisar contrato"]
 all_lines = [ln for r in R.values() for ln in r["lines"]]
-EX["privacy"] = {"planted": secrets,
-                 "found": sorted({s for s in secrets for ln in all_lines
-                                  if f'"{s}"' in ln})}
+
+
+def strings(v):
+    """Every text of a decoded record, keys and nested values included."""
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            yield k
+            yield from strings(x)
+    elif isinstance(v, list):
+        for x in v:
+            yield from strings(x)
+
+
+def found_in(line_list):
+    """Each line decoded (`json.loads`) before the search (R-E3-B9-7): a raw search misses a
+    planted text the ASCII writer escaped."""
+    return sorted({s for s in secrets for ln in line_list for v in strings(json.loads(ln))
+                   if s in v})
+
+
+nc_line = line_of(dict(json.loads(R["entry_followup"]["lines"][0]), text="Escribí a soporte"))
+EX["privacy"] = {"planted": secrets, "lines_searched": len(all_lines),
+                 "found": found_in(all_lines),
+                 "nc_entry_text": {"line": nc_line,
+                                   "raw_search_finds": '"Escribí a soporte"' in nc_line,
+                                   "decoded_search_finds": found_in([nc_line])}}
 
 # ============================================================================
 # 7. performance (thresholds; timings printed, not stored)
@@ -1165,14 +1664,16 @@ for i in range(25_000):
                                          False)[0]))
 history.history_path(yf).write_text("\n".join(year_lines) + "\n", encoding="utf-8")
 EX["performance"]["year_file"]["bytes"] = history.history_path(yf).stat().st_size
-t_leg = best(lambda: read(yf))
+t_leg = best(lambda: (MEMO.clear(), read(yf)))         # a cold read (the memo emptied)
+read(yf)
+t_hit = best(lambda: read(yf))                         # an unchanged file again
 t_all = best(lambda: read(yf, every_kind=True))
 t_ship = best(lambda: history.read(yf))
 print(f"reference timings (not stored): record (snapshot+changes) {t_rec * 1000:.1f} ms "
       f"(a snapshot with no baseline, as at load: {t_full * 1000:.1f} ms; an entry added to a "
       f"project of 200: {t_ent * 1000:.1f} ms) "
       f"vs the board's serialisation {t_save * 1000:.1f} ms; legacy read {t_leg * 1000:.1f} ms;"
-      f" every-kind read {t_all * 1000:.1f} ms; shipped read of the same file "
+      f" again unchanged {t_hit * 1000:.2f} ms; every-kind read {t_all * 1000:.1f} ms; shipped read of the same file "
       f"{t_ship * 1000:.1f} ms")
 
 shutil.rmtree(TMP, ignore_errors=True)          # the throwaway files go

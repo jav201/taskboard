@@ -59,3 +59,15 @@ to E4 as addenda.
   - **Fixed:** the flow view reads the history once per paint, not twice, and reuses an unchanged
     file by its size and modification time.
   - **Fixed:** a two-process append test is added and runs on windows-latest.
+
+## R1 correction pass (`incR1/e3-corrections.md`)
+
+- All 12 findings are applied. R1 has 85 requirements, which is accepted: LLR-5925.4 carries the
+  MINOR that was ruled fixed.
+- **R-E3-B9-10, phase lines keep their shape (E3-R1-10, also E3-R2-2).**
+  - Phase-move lines never carry `project`, old or new: they keep today's shape (R-E1-B9-5,
+    R-E3-B9-9).
+  - R2 attributes each phase move to the project the task belonged to on that day. It
+    reconstructs that from R1's reassignment records (the `project` kind's `from`/`to` per task).
+    When there is no reassignment record, it uses the task's current project.
+  - This settles E3-R2-2 without a new field.
