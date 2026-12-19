@@ -2008,10 +2008,9 @@ class ProjectPicker(ModalScreen[None]):
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="picker-box", classes="modal"):
             # two rows (batch 9, R3a, LLR-5971.4): one row no longer holds `r postmortem` and
-            # `esc close` inside the box
-            yield Label("[b]Projects[/b]  —  e edit · x archive · d delete",
-                        classes="modal-title")
-            yield Label("m move to board · [b]r postmortem[/b] · esc close",
+            # `esc close` inside the box; one label, so no margin falls between its two rows
+            yield Label("[b]Projects[/b]  —  e edit · x archive · d delete\n"
+                        "m move to board · [b]r postmortem[/b] · esc close",
                         classes="modal-title")
             yield OptionList(id="proj-list")
 

@@ -237,18 +237,26 @@ def test_tc_7472_archived_closed_project_has_a_row(board):
 
 
 def test_tc_7473_one_read_per_board(tmp_path, monkeypatch):
-    """TC-7473 (LLR-5984.5/1): all scope over two boards (R2's, three closed projects; and one
-    holding only Sitio Initech, open), in folders whose names hold a space and `ñ` → 2 reads,
-    each `history.read(<that board's path>, every_kind=True)`, and 3 compiles (NC: 3 reads)."""
-    a = R.fixture_board(tmp_path / R.APP_BOARD_DIR)
-    bj = R.board_json()
-    bj["projects"] = [p for p in bj["projects"] if p["id"] == "p-initech"]
-    bj["tasks"] = [t for t in bj["tasks"] if t["project_id"] == "p-initech"]
-    b = R.fixture_board(tmp_path / "otro tablero", bj)
+    """TC-7473 (LLR-5984.5/1): all scope over two boards that hold the three closed projects
+    between them (R2's board less App móvil; and one holding App móvil and Sitio Initech, open),
+    in folders whose names hold a space and `ñ` → 2 reads, each `history.read(<that board's
+    path>, every_kind=True)`, and 3 compiles (NC: 3 reads)."""
+    # integrator fix (R3 integration, test side): the threshold's «two boards with three closed
+    # projects» puts a closed project on each board; the tester's second board held only the
+    # open Sitio Initech, which LLR-5984.5's «at most once» does not require to be read
+    def only(ids):
+        bj = R.board_json()
+        bj["projects"] = [p for p in bj["projects"] if p["id"] in ids]
+        bj["tasks"] = [t for t in bj["tasks"] if t["project_id"] in ids]
+        return bj
+    ids = [p["id"] for p in R.board_json()["projects"]]
+    a = R.fixture_board(tmp_path / R.APP_BOARD_DIR, only([i for i in ids if i != "p-app"]))
+    b = R.fixture_board(tmp_path / "otro tablero", only(["p-app", "p-initech"]))
     reads = R.read_spy(monkeypatch)
     comps = R.compile_spy(monkeypatch)
     d = R.extract([R.lane(a), R.lane(b, key="b", name="Otro")])
-    assert [r["project"] for r in R.closed_rows(d)] == CLOSED_KEYS
+    assert [r["project"] for r in R.closed_rows(d)] == \
+        [k if k != APP else "b:p-app" for k in CLOSED_KEYS]
     assert len(reads) == 2, reads
     assert sorted(Path(args[0]) for args, _kw in reads) == sorted([Path(a.path), Path(b.path)])
     assert all(kw.get("every_kind", args[1] if len(args) > 1 else False) is True
@@ -452,7 +460,11 @@ def test_tc_7493_call_site_cli_workspace(tmp_path, monkeypatch, capsys):
         written = _cli(monkeypatch, path, "--report-kind", kind)
         (ws,) = [p for p in written if p.name.startswith("workspace-")]
         _, d = R.data_element(ws.read_text(encoding="utf-8"))
-        assert [r["project"] for r in R.closed_rows(d)] == CLOSED_KEYS
+        # integrator fix (R3 integration, test side): the CLI opens the board by its path, not
+        # under the registry's key, so its lanes' key is `#0` (`__main__.run_report`); the rows
+        # are compared by project, in order, as AT-5984's CLI arm does
+        assert [r["project"].split(":")[1] for r in R.closed_rows(d)] == \
+            [k.split(":")[1] for k in CLOSED_KEYS]
     assert len(calls) == 2 and all(kw.get("postmortem", True) is True for _a, kw in calls)
     capsys.readouterr()
 
@@ -781,11 +793,25 @@ def test_tc_7480_hostile_payloads_are_text(hostile):
     (row,) = R.closed_rows(da)
     in_section = [k for k in FIELDS if k != "board_name"]
     in_row = ["project_name", "board_name"]
+    # R-E4-B9-15 (00-e3-rulings.md): R2 stores the hostile stage name at 80 characters, so the
+    # stage name is the engine's stored one — its plain line, and its escaped form by
+    # `hostile.escaped`'s own recipe (`report_html.esc(views._plain_line(…))`) — not the
+    # 112-character input; every other field is the examples' value
+    b = hostile["board"]
+    records, _skipped = history.read(b.path, every_kind=True)
+    pm = R.need("taskboard.postmortem", "compile_postmortem")(
+        b, records, R.HOSTILE_PID, models.board_calendar(b), R.TODAY)
+    (stored,) = [r.name for r in pm.stages.rows if r.stage_id == "h00"]   # stage 0: the payload
+    assert len(stored) < len(FIELDS["stage_name"]) and FIELDS["stage_name"].startswith(stored)
+    plain = {k: views._plain_line(v) for k, v in FIELDS.items()}
+    escaped = dict(R.HOSTILE["escaped"])
+    plain["stage_name"] = views._plain_line(stored)
+    escaped["stage_name"] = report_html.esc(views._plain_line(stored))
     for html, keys in ((section_html, in_section), (row["html"], in_row)):
         text = R.parse(html).text()
         for k in keys:
-            assert views._plain_line(FIELDS[k]) in text, k
-            assert R.HOSTILE["escaped"][k] in html, k
+            assert plain[k] in text, k
+            assert escaped[k] in html, k
 
 
 def test_tc_7480_data_element_is_script_safe(hostile):

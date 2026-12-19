@@ -37,8 +37,22 @@ SIZES = list(fx.SIZES)
 
 
 @pytest.fixture
-def ref(tmp_path):
+def ref(tmp_path, monkeypatch):
+    # integrator fix (R3 integration, test side): the examples' frames were painted at TODAY,
+    # and `cols_for` / the ruler read today's cell off the clock when no day is passed, so the
+    # clock is frozen at TODAY here as the pilot arms freeze it (`fx.freeze`): run on any other
+    # day, `axis.today_cell` was off by the days since TODAY
+    fx.freeze(monkeypatch)
     return fx.reference(tmp_path)
+
+
+def _x(pm, board, cols, ax, bw):
+    """The section builders' one argument (integrator fix, R3 integration, test side;
+    R-E4-B9-I8 proposed): the code bundles the graph's separate inputs (`pm`, `board`, `cols`,
+    `ax`, `bw`) into `postmortem_view.Ctx`, with the project's hue, the calendar and the day,
+    built as `body_rows` builds it; every expected value is unchanged."""
+    hue = views._stage_hue(board.project_by_id(pm.project_id))
+    return pmv("Ctx")(pm, board, cols, ax, bw, hue, models.board_calendar(board), TODAY)
 
 
 def a_stage(ref, **kw):
@@ -369,7 +383,9 @@ def test_tc_7435_stage_right_all_bits(ref):
     _fn, args = fx.script_inputs()["calls"]["start_shift_right"]
     n, shift = args[1], args[2]
     st = a_stage(ref, state=n.state, actual_days=n.actual_days, why=n.why, start_shift=shift)
-    got = plain(pmv("stage_right")(st, 1, 1, 1))
+    # integrator fix (R-E4-B9-I8 proposed): the code's order is (stage, shift, slips, added,
+    # rbs), the start shift passed as the stage's own `start_shift`; 1 roadblock, 1 slip, 1 added
+    got = plain(pmv("stage_right")(st, st.start_shift, 1, 1, 1))
     assert got == ex("formats", "start_shift_right")
 
 
@@ -451,7 +467,7 @@ def test_tc_7442_one_scale_for_every_kind(ref):
     every kind `▄`). NC each kind on its own tallest week: the notes' weeks draw `█`: RED."""
     pm = fx.v_two_heights(ref.compile("p-acme"))
     cols, ax = _cols_ax(pm)
-    got = [plain(x).rstrip() for x in pmv("entry_rows")(pm, cols, ax, 195)]
+    got = [plain(x).rstrip() for x in pmv("entry_rows")(_x(pm, ref.board, cols, ax, 195))]
     want = ex("variants", "entries_two_heights")
     assert got == [want["rule"], *want["rows"]]
 
@@ -471,8 +487,8 @@ def test_tc_7447_slip_cells_and_right(ref):
     row = next(r for r in pm.slips.rows if r.scope == "task")
     row = R(row, values=values, slips=len(values) - 1)
     one = R(pm, slips=R(pm.slips, rows=(row,)))
-    painted = [plain(x) for x in pmv("slip_rows")(one, fx.formats_cols(), ax,
-                                                  ex("formats", "axis", "body_width"))]
+    painted = [plain(x) for x in pmv("slip_rows")(_x(one, ref.board, fx.formats_cols(), ax,
+                                                     ex("formats", "axis", "body_width")))]
     assert any(x.rstrip().endswith(fs["right"]) for x in painted), painted
 
 
@@ -510,8 +526,8 @@ def test_tc_7450_no_lead_row_when_empty(ref, tmp_path):
     `variants.lead_count_0_rows`, no lead row. NC always the lead row: RED."""
     pm = fx.v_lead_0(ref.compile("p-acme"))
     cols, ax = _cols_ax(pm)
-    got = [plain(x).rstrip() for x in
-           pmv("phase_rows")(pm, list(ref.board.phases), cols, ax, 195)]
+    assert list(ref.board.phases)        # the code reads the phases off the Ctx's board
+    got = [plain(x).rstrip() for x in pmv("phase_rows")(_x(pm, ref.board, cols, ax, 195))]
     assert got == ex("variants", "lead_count_0_rows")
 
 
@@ -521,5 +537,5 @@ def test_tc_7451_stages_note_first(ref):
     NC drop the notes: the project row first: RED."""
     pm = fx.v_stage_note(ref.compile("p-acme"))
     cols, ax = _cols_ax(pm)
-    got = [plain(x).rstrip() for x in pmv("stage_rows")(pm, ref.board, cols, ax, 195)]
+    got = [plain(x).rstrip() for x in pmv("stage_rows")(_x(pm, ref.board, cols, ax, 195))]
     assert got[:2] == ex("variants", "stages_note_rows")

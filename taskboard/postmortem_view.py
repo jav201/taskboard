@@ -254,10 +254,11 @@ def stage_names(board, project_id: str) -> dict:
     return {s.id: s.name for s in models.project_stages(p)} if p else {}
 
 
-def task_stage(board, task_id: str):
+def task_stage(board, task_id: str, tasks: dict | None = None):
     """The task's stage TODAY (`models.task_stage`, E3-R3-11): a task that left the board, the
-    project or its stage counts on no stage."""
-    t = board.task_by_id(task_id)
+    project or its stage counts on no stage. `tasks`: the board's tasks by id (`task_index`), so
+    a section looks each one up once, not by a scan per row (LLR-5983.2)."""
+    t = tasks.get(task_id) if tasks is not None else board.task_by_id(task_id)
     return models.task_stage(board.project_by_id(t.project_id), t) if t else None
 
 
@@ -336,6 +337,7 @@ class Ctx(NamedTuple):
     hue: str
     cal: object
     today: date
+    ground: tuple = ()      # (guides, weekends) of `ax`, worked out once per paint (LLR-5983.2)
 
 
 def row(c: Cols, label: Text, chip: Text, field: Text, end: Text, right: Text, bw: int) -> Text:
@@ -360,7 +362,8 @@ def _blank(bw: int) -> Text:
 
 
 def _field(cells: list, x: Ctx) -> Text:
-    return views.gantt_field_text(cells, x.ax, x.ax.guides(), x.ax.weekends(x.cal))
+    guides, weekends = x.ground or (x.ax.guides(), x.ax.weekends(x.cal))
+    return views.gantt_field_text(cells, x.ax, guides, weekends)
 
 
 def _empty(ax) -> list:
@@ -521,20 +524,26 @@ def project_row_parts(pm, c: Cols) -> tuple[str, str, str]:
     return chip, end, right
 
 
+def task_index(board) -> dict:
+    """The board's tasks by id, the first of a repeated id kept (as `Board.task_by_id`)."""
+    return {t.id: t for t in reversed(board.tasks)}
+
+
 def per_stage(pm, board) -> tuple[dict, dict, dict]:
     """Per stage id, by the task's stage TODAY (E3-R3-11): roadblocks by their `stage_id`; the
     dates moved later (`SlipRow.slips`) of a stage end by its `ref_id` and of a task due by the
     task's stage today; added tasks by the task's stage today."""
     rb_by, slip_by, add_by = {}, {}, {}
+    tasks = task_index(board)
     for r in pm.roadblocks.rows:
         rb_by[r.stage_id] = rb_by.get(r.stage_id, 0) + 1
     for r in pm.slips.rows:
         sid = (r.ref_id if r.scope == "stage"
-               else task_stage(board, r.ref_id) if r.scope == "task" else None)
+               else task_stage(board, r.ref_id, tasks) if r.scope == "task" else None)
         if sid is not None:
             slip_by[sid] = slip_by.get(sid, 0) + r.slips
     for a in pm.unforeseen.rows:
-        sid = task_stage(board, a.task_id)
+        sid = task_stage(board, a.task_id, tasks)
         if sid is not None:
             add_by[sid] = add_by.get(sid, 0) + 1
     return rb_by, slip_by, add_by
@@ -709,11 +718,12 @@ def added_rows(x: Ctx) -> list[Text]:
         out.append(_pad(_t((COPY["added_empty"], HEX["mut"])), bw))
         return out
     names = stage_names(x.board, pm.project_id)
+    tasks = task_index(x.board)
     for a in u.rows[:ROW_CAP]:
         cells = _empty(ax)
         _put(cells, ax, ax.cell(a.added), "+", "bold:bright")
         title = a.title if a.title is not None else COPY["deleted"]
-        right = _lit(names.get(task_stage(x.board, a.task_id), "—"), 40) + (
+        right = _lit(names.get(task_stage(x.board, a.task_id, tasks), "—"), 40) + (
             f" · {COPY['moved_in']}" if a.source == "moved" else "")
         out.append(row(c, _t((" + ", _st("bright", True)), (_lit(title, c.label - 3), HEX["hd"])),
                        Text(), _field(cells, x), _fitted(mon_d(a.added), c.end, HEX["mut"],
@@ -862,7 +872,7 @@ def body_rows(pm, board, cols: Cols, ax, bw: int, reader_skipped: int = 0,
     today = today or date.today()
     cal = cal if cal is not None else models.board_calendar(board)
     hue = views._stage_hue(board.project_by_id(pm.project_id))
-    x = Ctx(pm, board, cols, ax, bw, hue, cal, today)
+    x = Ctx(pm, board, cols, ax, bw, hue, cal, today, (ax.guides(), ax.weekends(cal)))
     out, anchors = [], {}
     for i, name in enumerate(SECTIONS):
         if i:
@@ -977,6 +987,8 @@ def ruler_texts(ax, pm, cols: Cols, width: int, today: date | None = None,
     if cut:
         marks[0] = (COPY["cut_mark"], "mut")
     month, day = views.gantt_ruler_texts(ax, today, marks)
+    for x in marks:          # the shipped ruler bolds its marks; these are in their tone alone
+        month.stylize("not bold", x, x + 1)          # (LLR-5973.4: `mut`, `bright`, `mut`)
     lw = cols.label + 1 + cols.chip
     words = views.fit(f"today {day_label(today)}", lw - 1, "right")
     body = words.lstrip()

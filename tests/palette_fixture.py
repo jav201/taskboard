@@ -6,7 +6,8 @@ Every expected value is read from `incR0a/examples/examples.json` (`EX`, `ex(...
 E1 audit of the shipped app (`incR0/audit/audit.json`, `audit-table.md`, `probe-ctrl-p.txt`),
 or from the base tree's own key bar (`palette_seat_keybar_base.json`, written by
 `make_palette_seat_keybar_base.py` on the base). None is retyped; no position or width is
-counted by hand (tester card rule 2).
+counted by hand (tester card rule 2). incR3a's one seat row, `r  Postmortem`, is placed in R0a's
+values by `_with_r3a` (re-baselined by R-E1-B9-8 / R-E1-R3-6, the R3 integration).
 
 The product's new names (`keymap.palette_rows`, `palette_tier`, `works_in`, `refuse_view`,
 `refuse_screen`, `app.SeatCommands`) do not exist on the base tree. They are reached lazily
@@ -77,11 +78,159 @@ ENTER_KEY = {"home": "B", "capture": "n", "form": "Q", "all-agenda": "A", "direc
 
 
 def ex(*path):
-    """One committed expected value, by its path in `examples.json` (a deep copy)."""
-    node = EX
+    """One committed expected value, by its path in `examples.json` (a deep copy), with incR3a's
+    `r  Postmortem` row placed in it (`_with_r3a`)."""
+    node = _with_r3a()
     for key in path:
         node = node[key]
     return copy.deepcopy(node)
+
+
+# --------------------------------------------------------------------------- #
+# incR3a's seat row in R0a's oracle (the R3 integration)
+# --------------------------------------------------------------------------- #
+# re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md; batch 2026-12-18-batch-02 incR3a,
+# LLR-5972.1, LLR-5972.2, LLR-5972.5, LLR-5903.7 as amended by E3-R3-6): R3a declares one seat
+# row, `r  Postmortem`, right after `p  Plan`, live in the kanban and the gantt, with its words
+# and the help «works in Gantt, Kanban or the P list». R0a's committed `examples.json` stays as
+# written; that one row is placed in it by R0a's own rules, as incR0a's script mirrors them
+# (LLR-5901.4 the order, LLR-5902.2 the tiers, LLR-5902.6 the empty query, LLR-5905.2 the
+# Global line), the row's fields read from incR3a's `examples.json`, never retyped. The Global
+# line's wrapped rows are R3a's own (`seat.global_lines`); a width neither file holds is laid
+# out at the measured width by the shipped `modals.global_lines`, as TC-7024 does (R-E4-B9-16
+# F1). Only what the row changes is changed; every other expected value is R0a's.
+R3A_SEAT = json.loads((_BATCH / "incR3a" / "examples" / "examples.json")
+                      .read_text(encoding="utf-8"))["seat"]
+
+
+def _row_parts(text: str) -> tuple[str, str, list[str]]:
+    """A listed row → (key, name, R0a's extra words); a Textual command → ("", title, [])."""
+    if "  " not in text:
+        return "", text, []
+    show, label = text.split("  ", 1)
+    return show, label, list(EX["seat_r0a"]["words"].get(show, []))
+
+
+def _tier(show: str, label: str, words: list[str], q: str) -> int:
+    """LLR-5902.2's tiers, as incR0a's script mirrors them (`tier`)."""
+    cq, f = clean(q), fold(q)
+    name = fold(label)
+    extra = [fold(w) for w in words]
+    held = name.split() + extra + [p for w in extra for p in w.split()]
+    if (show and cq == show) or f == name:
+        return 3
+    if name.startswith(f) or any(w.startswith(f) for w in held):
+        return 2
+    fields = [fold(show), name] + extra
+    if all(any(part in fld for fld in fields) for part in f.split()):
+        return 1
+    return 0
+
+
+@functools.lru_cache(maxsize=1)
+def _with_r3a() -> dict:
+    """R0a's oracle with incR3a's `r` row placed in it (read once, inside a test body: the
+    other rows' seat order is the shipped `KEYMAP`'s, R0a's pinned seat)."""
+    from taskboard.keymap import KEYMAP
+    out = copy.deepcopy(EX)
+    row = R3A_SEAT["row"]
+    r_text = R3A_SEAT["palette_display"]
+    r_parts = (row["show"], row["label"], list(row["words"]))
+    r_views = list(row["views"])
+    p = EX["seat_shipped"]["p_row"]
+    p_text = f"{p['show']}  {p['label']}"
+    seat_at = {f"{k.show}  {k.label}": i for i, k in enumerate(KEYMAP)}
+    r_at = R3A_SEAT["index_in_seat"]
+
+    def place_row(rows: list[str], view: str, live_n: int) -> list[str]:
+        rows = list(rows)
+        if view in r_views:          # live, not universal: right after `p  Plan` (live everywhere)
+            rows.insert(rows.index(p_text) + 1, r_text)
+        else:                        # among the rows not live here, in seat order
+            later = [i for i in range(live_n, len(rows)) if seat_at[rows[i]] > r_at]
+            rows.insert(later[0] if later else len(rows), r_text)
+        return rows
+
+    pal = out["palette"]
+    rows_of = {}
+    for view in VIEWS:
+        live_n = EX["palette"][view]["live"]
+        rows_of[view] = pal[view]["rows"] = place_row(EX["palette"][view]["rows"], view, live_n)
+        pal[view]["live"] = live_n + (view in r_views)
+        pal[view]["help"][r_text] = R3A_SEAT["palette_help"]
+    assert "kanban" in r_views           # the home lists the kanban's rows but `B  Boards`
+    rows_of["home"] = pal["home"]["rows"] = place_row(EX["palette"]["home"]["rows"], "kanban", 0)
+    out["refuse_view"][row["show"]] = R3A_SEAT["palette_refuse_view"]       # LLR-5972.4
+    out["refuse_screen"][row["show"]] = R3A_SEAT["palette_refuse_screen"]
+    s = out["seat_r0a"]
+    s["rows"] += 1
+    s["palette_rows"] += 1
+    s["palette_rows_home"] += 1
+    s["words"][row["show"]] = list(row["words"])
+    for ctx in out["gate_screens"].values():
+        if "listed" in ctx:
+            ctx["listed"] += 1
+
+    def place(found: list[str], view: str, q: str, cut: bool = False) -> list[str]:
+        """`search(view, q)` with the row: every row on an empty folded query (LLR-5902.6), else
+        by tier, ties in discovery order; `cut`: `found` is only the search's head."""
+        rows = rows_of[view]
+        found = list(found)
+        if not fold(q):
+            found.insert(rows.index(r_text), r_text)
+            return found
+        t = _tier(*r_parts, q)
+        if not t:
+            return found
+        mine = (-t, rows.index(r_text))
+        for i, text in enumerate(found):
+            disc = rows.index(text) if text in rows else len(rows) + 1
+            if (-_tier(*_row_parts(text), q), disc) > mine:
+                found.insert(i, r_text)
+                return found
+        if not cut:
+            found.append(r_text)
+        return found
+
+    for view, by_word in out["search"].items():
+        for w in by_word:
+            by_word[w] = place(by_word[w], view, w)
+    for w, found in EX["search_es"].items():                     # the search's first three
+        out["search_es"][w] = place(found, "kanban", w, cut=len(found) >= 3)[:3]
+    for key in ("search_es_first", "search_keynames_first"):
+        for w in out[key]:
+            out[key][w] = place([out[key][w]], "kanban", w, cut=True)[0]
+    for key, found in EX["search_more"].items():                # keyed by `repr(query)[:60]`
+        try:
+            q = ast.literal_eval(key)
+        except (SyntaxError, ValueError):     # a repr cut at 60: the 10,000-character query
+            assert len(key) == 60 and found == [], key
+            continue
+        assert repr(q)[:60] == key, key
+        out["search_more"][key] = place(found, "kanban", q)
+    out["search_max_over_plan"] = place(EX["search_max_over_plan"], "kanban", "max")
+    s_list = out["search_more"][repr("s")]
+    out["search_s_screenshot_index"] = s_list.index("Screenshot")
+    out["search_s_seat_tier2_last"] = max(i for i, t in enumerate(s_list)
+                                          if t in rows_of["kanban"]
+                                          and _tier(*_row_parts(t), "s") == 2)
+    if r_text in s_list:
+        out["search_s_tiers"][r_text] = _tier(*r_parts, "s")
+    for w, found in out["search_es_casefold_only"].items():      # the E1 rule (the NC)
+        hay = row["label"].casefold() + " " + " ".join(x.casefold() for x in row["words"])
+        assert " ".join(models.strip_controls(w).split()).casefold() not in hay, w
+
+    entry = f"{row['show']} {row['label']}"
+    p_entry = f"{p['show']} {p['label']}"
+    for view, g in out["global"].items():
+        lines = R3A_SEAT["global_lines"].get(view, {})
+        if view in r_views:
+            g["r0a"].insert(g["r0a"].index(p_entry) + 1, entry)
+            g["rows_r0a"] = {w: lines[w]["after"] for w in lines}
+        else:
+            for w in lines:
+                assert lines[w]["after"] == g["rows_r0a"][w], (view, w)
+    return out
 
 
 def gs(ctx: str, *path):

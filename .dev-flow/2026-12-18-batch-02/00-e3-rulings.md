@@ -330,3 +330,16 @@ to E4 as addenda.
   - **F8, backlog B9-8:** on the big board, reading and compiling take 474 ms of the 1 s open bound
     on Linux. The Windows CI timing is read at the push. If it fails, the read is cached by size
     and modification time, as the flow view already does.
+- **The R3 integration** (`evidence/e4-integ-r3.md`) is GREEN: 3,566 passed. The only failures,
+  AT-4656 and TC-2409, fail on base and on `main` too. The conductor's re-run gave 755 passed and
+  25 skipped, the browser nodes included.
+  - **F2 is fixed test first.** The FLOW view's heatmap walks only its 8-week window. `main` has the
+    crash: OverflowError after 6.2 s on `9999-12-31`, and a 1.7 s freeze on `0001-01-01`. The fix
+    reaches `main` with this batch.
+  - **Accepted:**
+    - the `P` list title as one two-line label;
+    - the ruler's `◂ ▽ ▼` not bold (LLR-5973.4);
+    - the repaint now 45/64 ms, and the big-board open 655 ms.
+    - The palette re-baseline is made once in `palette_fixture.py` by R0a's own rules.
+  - **R-E4-B9-I8:** five section builders take one `Ctx`. The batch-end extraction updates the
+    graph to match, a record-only fix as with I7.

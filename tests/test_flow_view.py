@@ -123,3 +123,61 @@ async def test_key_7_switches_to_flow_view(tmp_path):
 def test_flow_nav_model_has_no_selectable_rows(tmp_path):
     board, _ = _fixture_board(tmp_path)
     assert nav_model("flow", board, False, today=date(2026, 8, 15)) == []
+
+
+# R-E4-B9-16 F2 (00-e3-rulings.md, batch 2026-12-18-batch-02; LLR-5729.4's rule for every
+# hostile stored date): a legacy history line at the edge of Python's date range (`9999-12-31`,
+# `0001-01-01`, both accepted by the history reader) never makes the FLOW view raise, and the
+# heatmap walks only its eight weeks, never the stored span (unclamped, the `0001` line walks
+# 740,000 days and the `9999` line ~2.9 million before `OverflowError`). Pre-existing on `main`
+# 6c7221d (`d += timedelta(days=1)` past `date.max` in `_flow_heatmap`).
+def _edge_history(tmp_path, edge_at: str):
+    board_path = tmp_path / "board.json"
+    p = Project("P", "sky")
+    t = Task("Edge", project_id=p.id, phase="Doing")
+    board = Board([p], [t], board_path)
+    board.save()
+    _write_history(board_path, [
+        {"task": t.id, "from": None, "to": "Backlog", "at": "2026-12-10T10:00:00"},
+        {"task": t.id, "from": "Backlog", "to": "Doing", "at": edge_at},
+    ])
+    assert len(history.read(board_path)[0]) == 2       # the reader keeps the edge line
+    return board
+
+
+@pytest.mark.parametrize("edge_at", ["9999-12-31T23:59:59", "0001-01-01T00:00:00"])
+def test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day(edge_at, tmp_path, monkeypatch):
+    from taskboard import views
+    board = _edge_history(tmp_path, edge_at)
+    calls = []
+    week_key = views._flow_week_key
+    monkeypatch.setattr(views, "_flow_week_key", lambda d: (calls.append(d), week_key(d))[1])
+    text = str(render_flow(board, False, None, today=date(2026, 12, 19), width=80, height=0))
+    assert "HEATMAP" in text and "THROUGHPUT" in text
+    # eight weeks of days per interval at most, plus the weeks and the throughput's lookups
+    assert len(calls) < 200, len(calls)
+
+
+def test_R_E4_B9_16_F2_edge_days_keep_the_in_window_counts():
+    from datetime import datetime
+    from taskboard.views import _flow_heatmap, _flow_last_weeks
+    weeks = _flow_last_weeks(date(2026, 12, 19))          # 2026-W44 … 2026-W51
+    intervals = {
+        "a": [("Doing", datetime(1, 1, 1), datetime(2026, 12, 15, 10))],
+        "b": [("Backlog", datetime(2026, 12, 10, 10), datetime(9999, 12, 31, 23, 59, 59))],
+    }
+    got = _flow_heatmap(intervals, ["Backlog", "Doing"], weeks)
+    # each day of the window inside the stored interval counts once, the edge day as a day
+    # beyond the window: Doing every day from W44's Monday to Dec 15, Backlog Dec 10 → W51's end
+    assert got["Doing"] == [7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 2.0]
+    assert got["Backlog"] == [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4.0, 7.0]
+
+
+async def test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day(tmp_path):
+    board = _edge_history(tmp_path, "9999-12-31T23:59:59")
+    app = TaskboardApp(board_path=str(board.path))
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.press("7")
+        await pilot.pause()
+        assert app.view_mode == "flow"
+        assert "HEATMAP" in str(app.query_one("#board").render())

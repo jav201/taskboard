@@ -1,0 +1,868 @@
+# E4 integration R3 — RED transcripts, 2026-12-19T14:49:06-06:00
+
+################ pass 0: the integrated tree as merged (fde9c8e), 90 files: 85 failed, 3,479 passed, 60 skipped
+pass0-g00.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 168 passed, 2 skipped in 52.39s
+pass0-g01.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 2 failed, 251 passed, 2 skipped in 300.02s (0:05:00)
+pass0-g02.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 257 passed, 3 skipped in 308.12s (0:05:08)
+pass0-g03.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 5 failed, 347 passed, 21 skipped in 451.78s (0:07:31)
+pass0-g04.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 7 failed, 228 passed in 161.69s (0:02:41)
+pass0-g05.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 132 passed, 1 skipped in 196.83s (0:03:16)
+pass0-g06.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 1 failed, 211 passed in 59.35s
+pass0-g07.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 3 failed, 181 passed in 145.91s (0:02:25)
+pass0-g08.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 295 passed in 109.69s (0:01:49)
+pass0-g09.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 22 failed, 125 passed, 4 skipped in 234.75s (0:03:54)
+pass0-g10.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 2 failed, 191 passed in 158.02s (0:02:38)
+pass0-g11.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 243 passed, 2 skipped in 146.25s (0:02:26)
+pass0-g12.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 331 passed in 172.76s (0:02:52)
+pass0-g13.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 42 failed, 119 passed, 24 skipped in 318.95s (0:05:18)
+pass0-g14.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 178 passed in 168.65s (0:02:48)
+pass0-g15.txt: taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py | 1 failed, 222 passed, 1 skipped in 232.90s (0:03:52)
+# the 85 failed nodes:
+FAILED tests/test_added_list.py::test_TC_4321_N_is_one_global_key_of_the_seat
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers
+FAILED tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat
+FAILED tests/test_palette_seat_app.py::test_at_5901_the_palette_lists_the_seat_everywhere
+FAILED tests/test_palette_seat_app.py::test_at_5902_the_owners_words
+FAILED tests/test_palette_seat_app.py::test_at_5904_one_palette
+FAILED tests/test_palette_seat_app.py::test_at_5905_the_legends
+FAILED tests/test_palette_seat_app.py::test_tc_7001_rows_in_every_context[screens]
+FAILED tests/test_palette_seat_app.py::test_tc_7001_rows_in_every_context[views]
+FAILED tests/test_palette_seat_app.py::test_tc_7002_row_text
+FAILED tests/test_palette_seat_app.py::test_tc_7003_help_lines[none]
+FAILED tests/test_palette_seat_app.py::test_tc_7003_help_lines[scoped]
+FAILED tests/test_palette_seat_app.py::test_tc_7004_discovery_order[plan]
+FAILED tests/test_palette_seat_app.py::test_tc_7004_discovery_order[views]
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[kanban]
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[plan]
+FAILED tests/test_palette_seat_app.py::test_tc_7011_spaces_list_every_row
+FAILED tests/test_palette_seat_app.py::test_tc_7022_help_opens_the_same_palette
+FAILED tests/test_palette_seat_app.py::test_tc_7024_global_line[118x30]
+FAILED tests/test_palette_seat_app.py::test_tc_7024_global_line[80x24]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[added]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[agenda]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[all-agenda]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[capture]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[chainmap]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[directory]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[flow]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[focus]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[form]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[gantt]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[help]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[home]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[kanban]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[lens]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[marks]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[people]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[picker]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[plan]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[present]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[setup]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[standup]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[swimlanes]
+FAILED tests/test_palette_seat_app.py::test_tc_7053_textual_rows_by_tier[after-seat]
+FAILED tests/test_palette_seat_app.py::test_tc_7054_no_boards_row_on_the_home
+FAILED tests/test_palette_seat_app.py::test_tc_7055_help_line_escaped_in_the_palette
+FAILED tests/test_palette_seat_units.py::test_tc_7002_row_text_is_plain
+FAILED tests/test_palette_seat_units.py::test_tc_7004_palette_rows_layer0
+FAILED tests/test_palette_seat_units.py::test_tc_7008_names_and_words[seat]
+FAILED tests/test_palette_seat_units.py::test_tc_7011_spaces_search_direct
+FAILED tests/test_palette_seat_units.py::test_tc_7023_ctrl_p_in_the_seat
+FAILED tests/test_palette_seat_units.py::test_tc_7027_readme_law
+FAILED tests/test_palette_seat_units.py::test_tc_7055_help_line_escaped
+FAILED tests/test_plan_keep_app.py::test_at_5851_q_is_new_project
+FAILED tests/test_plan_keep_app.py::test_tc_6861_the_help_pinned_line_is_visible[110x24]
+FAILED tests/test_plan_keep_app.py::test_tc_6861_the_help_pinned_line_is_visible[118x30]
+FAILED tests/test_plan_keep_app.py::test_tc_6861_the_help_pinned_line_is_visible[80x24]
+FAILED tests/test_plan_keep_units.py::test_tc_6861_the_seat_q_row_and_the_help[help-76]
+FAILED tests/test_plan_keep_units.py::test_tc_6861_the_seat_q_row_and_the_help[seat]
+FAILED tests/test_plan_keep_units.py::test_tc_6862_the_readme_rows[shipped-guards-unchanged]
+FAILED tests/test_postmortem_report.py::test_tc_7473_one_read_per_board
+FAILED tests/test_postmortem_report.py::test_tc_7480_hostile_payloads_are_text
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_cli_workspace
+FAILED tests/test_postmortem_view_app.py::test_at_5972_palette_legend_readme
+FAILED tests/test_postmortem_view_app.py::test_tc_7411_two_title_rows_196x62
+FAILED tests/test_postmortem_view_app.py::test_tc_7411_two_title_rows_80x24
+FAILED tests/test_postmortem_view_app.py::test_tc_7422_ruler_marks_the_cut_start
+FAILED tests/test_postmortem_view_app.py::test_tc_7465_resize_repaint_within_bound
+FAILED tests/test_postmortem_view_units.py::test_tc_7418_readme_row
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_acme_194x29
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_acme_196x62
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_acme_80x24
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_app_194x29
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_app_196x62
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_app_80x24
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_initech_194x29
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_initech_196x62
+FAILED tests/test_postmortem_view_units.py::test_tc_7421_axis_p_initech_80x24
+FAILED tests/test_postmortem_view_units.py::test_tc_7435_stage_right_all_bits
+FAILED tests/test_postmortem_view_units.py::test_tc_7442_one_scale_for_every_kind
+FAILED tests/test_postmortem_view_units.py::test_tc_7447_slip_cells_and_right
+FAILED tests/test_postmortem_view_units.py::test_tc_7450_no_lead_row_when_empty
+FAILED tests/test_postmortem_view_units.py::test_tc_7451_stages_note_first
+FAILED tests/test_present_entries_keys.py::test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_tray_app.py::test_AT_5801_every_notice_is_kept
+
+################ R-E4-B9-16 F2: the 4 new flow tests before the fix (RED)
+# 2026-12-19T14:14:56-06:00 HOME=/tmp/tmp.QCzn24tHeZ cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_flow_view.py -k R_E4_B9_16
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day[9999-12-31T23:59:59] _
+
+edge_at = '9999-12-31T23:59:59'
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-3466/test_R_E4_B9_16_F2_flow_never_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f905e5735c0>
+
+    @pytest.mark.parametrize("edge_at", ["9999-12-31T23:59:59", "0001-01-01T00:00:00"])
+    def test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day(edge_at, tmp_path, monkeypatch):
+        from taskboard import views
+        board = _edge_history(tmp_path, edge_at)
+        calls = []
+        week_key = views._flow_week_key
+        monkeypatch.setattr(views, "_flow_week_key", lambda d: (calls.append(d), week_key(d))[1])
+>       text = str(render_flow(board, False, None, today=date(2026, 12, 19), width=80, height=0))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_flow_view.py:155: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+taskboard/views.py:6323: in render_flow
+    heatmap = _flow_heatmap(intervals, phases, weeks)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+intervals = {'42ce94e9': [('Backlog', datetime.datetime(2026, 12, 10, 10, 0), datetime.datetime(9999, 12, 31, 23, 59, 59)), ('Doing', datetime.datetime(9999, 12, 31, 23, 59, 59), None)]}
+phases = ['Backlog', 'Doing']
+weeks = ['2026-W44', '2026-W45', '2026-W46', '2026-W47', '2026-W48', '2026-W49', ...]
+
+    def _flow_heatmap(intervals: dict[str, list[tuple[str, datetime, datetime | None]]],
+                      phases: list[str], weeks: list[str]) -> dict[str, list[float]]:
+        """Task-days per phase per ISO week over the last ``_FLOW_WEEKS`` weeks."""
+        values: dict[str, list[float]] = {p: [0.0] * len(weeks) for p in phases}
+        index = {w: i for i, w in enumerate(weeks)}
+        now = datetime.now()
+        for task_intervals in intervals.values():
+            for phase, start, end in task_intervals:
+                if phase not in values:
+                    continue
+                end_dt = end or now
+                d = start.date()
+                last = end_dt.date()
+                while d <= last:
+                    wk = _flow_week_key(d)
+                    if wk in index:
+                        values[phase][index[wk]] += 1.0
+>                   d += timedelta(days=1)
+E                   OverflowError: date value out of range
+
+taskboard/views.py:6246: OverflowError
+_ test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day[0001-01-01T00:00:00] _
+
+edge_at = '0001-01-01T00:00:00'
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-3466/test_R_E4_B9_16_F2_flow_never_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f905e572c40>
+
+    @pytest.mark.parametrize("edge_at", ["9999-12-31T23:59:59", "0001-01-01T00:00:00"])
+    def test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day(edge_at, tmp_path, monkeypatch):
+        from taskboard import views
+        board = _edge_history(tmp_path, edge_at)
+        calls = []
+        week_key = views._flow_week_key
+        monkeypatch.setattr(views, "_flow_week_key", lambda d: (calls.append(d), week_key(d))[1])
+        text = str(render_flow(board, False, None, today=date(2026, 12, 19), width=80, height=0))
+        assert "HEATMAP" in text and "THROUGHPUT" in text
+        # eight weeks of days per interval at most, plus the weeks and the throughput's lookups
+>       assert len(calls) < 200, len(calls)
+E       AssertionError: 739978
+E       assert 739978 < 200
+E        +  where 739978 = len([datetime.date(2026, 12, 19), datetime.date(2026, 12, 12), datetime.date(2026, 12, 5), datetime.date(2026, 11, 28), datetime.date(2026, 11, 21), datetime.date(2026, 11, 14), ...])
+
+tests/test_flow_view.py:158: AssertionError
+____________ test_R_E4_B9_16_F2_edge_days_keep_the_in_window_counts ____________
+
+    def test_R_E4_B9_16_F2_edge_days_keep_the_in_window_counts():
+        from datetime import datetime
+        from taskboard.views import _flow_heatmap, _flow_last_weeks
+        weeks = _flow_last_weeks(date(2026, 12, 19))          # 2026-W44 … 2026-W51
+        intervals = {
+            "a": [("Doing", datetime(1, 1, 1), datetime(2026, 12, 15, 10))],
+            "b": [("Backlog", datetime(2026, 12, 10, 10), datetime(9999, 12, 31, 23, 59, 59))],
+        }
+>       got = _flow_heatmap(intervals, ["Backlog", "Doing"], weeks)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_flow_view.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+intervals = {'a': [('Doing', datetime.datetime(1, 1, 1, 0, 0), datetime.datetime(2026, 12, 15, 10, 0))], 'b': [('Backlog', datetime.datetime(2026, 12, 10, 10, 0), datetime.datetime(9999, 12, 31, 23, 59, 59))]}
+phases = ['Backlog', 'Doing']
+weeks = ['2026-W44', '2026-W45', '2026-W46', '2026-W47', '2026-W48', '2026-W49', ...]
+
+    def _flow_heatmap(intervals: dict[str, list[tuple[str, datetime, datetime | None]]],
+                      phases: list[str], weeks: list[str]) -> dict[str, list[float]]:
+        """Task-days per phase per ISO week over the last ``_FLOW_WEEKS`` weeks."""
+        values: dict[str, list[float]] = {p: [0.0] * len(weeks) for p in phases}
+        index = {w: i for i, w in enumerate(weeks)}
+        now = datetime.now()
+        for task_intervals in intervals.values():
+            for phase, start, end in task_intervals:
+                if phase not in values:
+                    continue
+                end_dt = end or now
+                d = start.date()
+                last = end_dt.date()
+                while d <= last:
+                    wk = _flow_week_key(d)
+                    if wk in index:
+                        values[phase][index[wk]] += 1.0
+>                   d += timedelta(days=1)
+E                   OverflowError: date value out of range
+
+taskboard/views.py:6246: OverflowError
+_______ test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day _______
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-3466/test_R_E4_B9_16_F2_key_7_opens0')
+
+    async def test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day(tmp_path):
+        board = _edge_history(tmp_path, "9999-12-31T23:59:59")
+        app = TaskboardApp(board_path=str(board.path))
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.press("7")
+            await pilot.pause()
+            assert app.view_mode == "flow"
+>           assert "HEATMAP" in str(app.query_one("#board").render())
+                                    ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_flow_view.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'})
+selector = '#board', expect_type = None
+
+    def query_one(
+        self,
+        selector: str | type[QueryType],
+        expect_type: type[QueryType] | None = None,
+    ) -> QueryType | Widget:
+        """Get a widget from this widget's children that matches a selector or widget type.
+    
+        Args:
+            selector: A selector or widget type.
+            expect_type: Require the object be of the supplied type, or None for any type.
+    
+        Raises:
+            WrongType: If the wrong type was found.
+            NoMatches: If no node matches the query.
+    
+        Returns:
+            A widget matching the selector.
+        """
+        _rich_traceback_omit = True
+    
+        base_node = self._get_dom_base()
+    
+        if isinstance(selector, str):
+            query_selector = selector
+        else:
+            query_selector = selector.__name__
+    
+        if is_id_selector(query_selector):
+            cache_key = (base_node._nodes._updates, query_selector, expect_type)
+            cached_result = base_node._query_one_cache.get(cache_key)
+            if cached_result is not None:
+                return cached_result
+            if (
+                node := walk_breadth_search_id(
+                    base_node, query_selector[1:], with_root=False
+                )
+            ) is not None:
+                if expect_type is not None and not isinstance(node, expect_type):
+                    raise WrongType(
+                        f"Node matching {query_selector!r} is the wrong type; expected type {expect_type.__name__!r}, found {node}"
+                    )
+                base_node._query_one_cache[cache_key] = node
+                return node
+>           raise NoMatches(f"No nodes match {query_selector!r} on {base_node!r}")
+E           textual.css.query.NoMatches: No nodes match '#board' on Screen(id='_default')
+
+../../taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: NoMatches
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-3466/test_R_E4_B9_16_F2_key_7_opens0')
+
+    async def test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day(tmp_path):
+        board = _edge_history(tmp_path, "9999-12-31T23:59:59")
+        app = TaskboardApp(board_path=str(board.path))
+>       async with app.run_test(size=(120, 40)) as pilot:
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_flow_view.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../miniconda3/lib/python3.14/contextlib.py:235: in __aexit__
+    await self.gen.athrow(value)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/app.py:2218: in run_test
+    raise self._exception
+../../taskboard/.venv/lib/python3.14/site-packages/textual/message_pump.py:663: in _process_messages_loop
+    await self._dispatch_message(message)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/message_pump.py:727: in _dispatch_message
+    await self.on_event(message)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/app.py:4148: in on_event
+    await super().on_event(event)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/message_pump.py:808: in on_event
+    await self._on_message(event)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/message_pump.py:829: in _on_message
+    await invoke(method, message)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/_callback.py:96: in invoke
+    return await _invoke(callback, *params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../taskboard/.venv/lib/python3.14/site-packages/textual/_callback.py:58: in _invoke
+    result = await result
+             ^^^^^^^^^^^^
+../../taskboard/.venv/lib/python3.14/site-packages/textual/app.py:4342: in _on_key
+    if not (await self._check_bindings(event.key)):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../taskboard/.venv/lib/python3.14/site-packages/textual/app.py:3986: in _check_bindings
+    if await self.run_action(binding.action, namespace):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/app.py:3848: in run_action
+    return await super().run_action(action, default_namespace, namespaces)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../taskboard/.venv/lib/python3.14/site-packages/textual/app.py:4246: in run_action
+    return await self._dispatch_action(action_target, action_name, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../taskboard/.venv/lib/python3.14/site-packages/textual/app.py:4279: in _dispatch_action
+    await invoke(public_method, *params)
+../../taskboard/.venv/lib/python3.14/site-packages/textual/_callback.py:96: in invoke
+    return await _invoke(callback, *params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../taskboard/.venv/lib/python3.14/site-packages/textual/_callback.py:56: in _invoke
+    result = callback(*params[:parameter_count])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/app.py:6359: in action_view
+    self.refresh_view()
+taskboard/app.py:6256: in refresh_view
+    content = render_view(self.view_mode, self.board, self.show_archived,
+taskboard/views.py:10187: in render_view
+    return render_flow(board, show_archived, selected_id, today, width, height,
+taskboard/views.py:6323: in render_flow
+    heatmap = _flow_heatmap(intervals, phases, weeks)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+intervals = {'42c1d297': [('Backlog', datetime.datetime(2026, 12, 10, 10, 0), datetime.datetime(9999, 12, 31, 23, 59, 59)), ('Doing', datetime.datetime(9999, 12, 31, 23, 59, 59), None)]}
+phases = ['Backlog', 'Doing']
+weeks = ['2026-W44', '2026-W45', '2026-W46', '2026-W47', '2026-W48', '2026-W49', ...]
+
+    def _flow_heatmap(intervals: dict[str, list[tuple[str, datetime, datetime | None]]],
+                      phases: list[str], weeks: list[str]) -> dict[str, list[float]]:
+        """Task-days per phase per ISO week over the last ``_FLOW_WEEKS`` weeks."""
+        values: dict[str, list[float]] = {p: [0.0] * len(weeks) for p in phases}
+        index = {w: i for i, w in enumerate(weeks)}
+        now = datetime.now()
+        for task_intervals in intervals.values():
+            for phase, start, end in task_intervals:
+                if phase not in values:
+                    continue
+                end_dt = end or now
+                d = start.date()
+                last = end_dt.date()
+                while d <= last:
+                    wk = _flow_week_key(d)
+                    if wk in index:
+                        values[phase][index[wk]] += 1.0
+>                   d += timedelta(days=1)
+E                   OverflowError: date value out of range
+
+taskboard/views.py:6246: OverflowError
+----------------------------- Captured stderr call -----------------------------
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/javierg/github/taskboard-wt/r3-integ/taskboard/app.py:6359 in          │
+│ action_view                                                                  │
+│                                                                              │
+│   6356 │   │   │   self._setup_state = self._stage_setup_state()             │
+│   6357 │   │   self.view_mode = mode                                         │
+│   6358 │   │   self._refresh_keybar()      # the bar states the CURRENT view │
+│ ❱ 6359 │   │   self.refresh_view()                                           │
+│   6360 │                                                                     │
+│   6361 │   def action_setup_exit(self) -> None:                              │
+│   6362 │   │   """`esc` in setup view: discard staged changes and return.""" │
+│                                                                              │
+│ ╭────────────────── locals ───────────────────╮                              │
+│ │ mode = 'flow'                               │                              │
+│ │ self = TaskboardApp(                        │                              │
+│ │        │   title='taskboard',               │                              │
+│ │        │   classes={'-dark-mode'},          │                              │
+│ │        │   pseudo_classes={                 │                              │
+│ │        │   │   'dark',                      │                              │
+│ │        │   │   'focus'                      │                              │
+│ │        │   }                                │                              │
+│ │        )                                    │                              │
+│ ╰─────────────────────────────────────────────╯                              │
+│                                                                              │
+│ /home/javierg/github/taskboard-wt/r3-integ/taskboard/app.py:6256 in          │
+│ refresh_view                                                                 │
+│                                                                              │
+│   6253 │   │   │   # again before the update (E3-G3-14), at most twice       │
+│   6254 │   │   │   self._line_map: dict[str, int] = {}                       │
+│   6255 │   │   │   stage_rows: dict[int, tuple] = {}                         │
+│ ❱ 6256 │   │   │   content = render_view(self.view_mode, self.board, self.sh │
+│   6257 │   │   │   │   │   │   │   │     self.selected_task_id, width=w, hei │
+│   6258 │   │   │   │   │   │   │   │     line_map=self._line_map,            │
+│   6259 │   │   │   │   │   │   │   │     presentation=self.kanban_presentati │
+│                                                                              │
+│ ╭────────────────────── locals ───────────────────────╮                      │
+│ │        _pass = 0                                    │                      │
+│ │ board_widget = BoardView(id='board')                │                      │
+│ │       boards = <DOMQuery query='#board'>            │                      │
+│ │            h = 37                                   │                      │
+│ │         self = TaskboardApp(                        │                      │
+│ │                │   title='taskboard',               │                      │
+│ │                │   classes={'-dark-mode'},          │                      │
+│ │                │   pseudo_classes={                 │                      │
+│ │                │   │   'dark',                      │                      │
+│ │                │   │   'focus'                      │                      │
+│ │                │   }                                │                      │
+│ │                )                                    │                      │
+│ │        stage = False                                │                      │
+│ │   stage_rows = {}                                   │                      │
+│ │          vps = <DOMQuery query='#viewport'>         │                      │
+│ │            w = 120                                  │                      │
+│ ╰─────────────────────────────────────────────────────╯                      │
+│                                                                              │
+│ /home/javierg/github/taskboard-wt/r3-integ/taskboard/views.py:10187 in       │
+│ render_view                                                                  │
+│                                                                              │
+│   10184 │   │   │   │   │   │   │   │   height, line_map, tick=tick,         │
+│   10185 │   │   │   │   │   │   │   │   presentation=lanes_presentation)     │
+│   10186 │   if mode == "flow":                                               │
+│ ❱ 10187 │   │   return render_flow(board, show_archived, selected_id, today, │
+│   10188 │   │   │   │   │   │      line_map)                                 │
+│   10189 │   if mode == "standup":                                            │
+│   10190 │   │   return render_standup(board, show_archived, selected_id, tod │
+│                                                                              │
+│ ╭──────────────────────────────── locals ────────────────────────────────╮   │
+│ │              bar_h = 35                                                │   │
+│ │              board = <taskboard.models.Board object at 0x7f9058195810> │   │
+│ │ focus_presentation = 'tiles'                                           │   │
+│ │        gantt_focus = None                                              │   │
+│ │     gantt_previous = None                                              │   │
+│ │             height = 37                                                │   │
+│ │   kanban_collapsed = False                                             │   │
+│ │       kanban_focus = None                                              │   │
+│ │       kanban_group = 'project'                                         │   │
+│ │        kanban_sort = 'project'                                         │   │
+│ │ lanes_presentation = 'grid'                                            │   │
+│ │           line_map = {}                                                │   │
+│ │               mode = 'flow'                                            │   │
+│ │       presentation = 'grouped'                                         │   │
+│ │              query = ''                                                │   │
+│ │       search_query = None                                              │   │
+│ │        selected_id = '42c1d297'                                        │   │
+│ │        setup_state = None                                              │   │
+│ │      show_archived = False                                             │   │
+│ │         stage_rows = {}                                                │   │
+│ │          stage_sel = None                                              │   │
+│ │        team_filter = 'equipo'                                          │   │
+│ │         team_state = None                                              │   │
+│ │               tick = 0                                                 │   │
+│ │              today = None                                              │   │
+│ │                  w = 120                                               │   │
+│ │              width = 120                                               │   │
+│ ╰────────────────────────────────────────────────────────────────────────╯   │
+│                                                                              │
+│ /home/javierg/github/taskboard-wt/r3-integ/taskboard/views.py:6323 in        │
+│ render_flow                                                                  │
+│                                                                              │
+│    6320 │   weeks = _flow_last_weeks(today)                                  │
+│    6321 │   intervals = _flow_intervals(records)                             │
+│    6322 │   cycle = _flow_cycle_times(intervals, phases)                     │
+│ ❱  6323 │   heatmap = _flow_heatmap(intervals, phases, weeks)                │
+│    6324 │   terminal = board.phases[-1] if board.phases else ""              │
+│    6325 │   throughput = _flow_throughput(records, terminal, weeks)          │
+│    6326                                                                      │
+│                                                                              │
+│ ╭───────────────────────────────── locals ─────────────────────────────────╮ │
+│ │       _skipped = 0                                                       │ │
+│ │          board = <taskboard.models.Board object at 0x7f9058195810>       │ │
+│ │          cycle = {'Backlog': (2912099.0, 0), 'Doing': (None, 1)}         │ │
+│ │         height = 37                                                      │ │
+│ │ history_phases = {'Backlog', 'Doing'}                                    │ │
+│ │          inner = 120                                                     │ │
+│ │      intervals = {                                                       │ │
+│ │                  │   '42c1d297': [                                       │ │
+│ │                  │   │   (                                               │ │
+│ │                  │   │   │   'Backlog',                                  │ │
+│ │                  │   │   │   datetime.datetime(2026, 12, 10, 10, 0),     │ │
+│ │                  │   │   │   datetime.datetime(9999, 12, 31, 23, 59, 59) │ │
+│ │                  │   │   ),                                              │ │
+│ │                  │   │   (                                               │ │
+│ │                  │   │   │   'Doing',                                    │ │
+│ │                  │   │   │   datetime.datetime(9999, 12, 31, 23, 59,     │ │
+│ │                  59),                                                    │ │
+│ │                  │   │   │   None                                        │ │
+│ │                  │   │   )                                               │ │
+│ │                  │   ]                                                   │ │
+│ │                  }                                                       │ │
+│ │          known = {'42c1d297'}                                            │ │
+│ │       line_map = {}                                                      │ │
+│ │          lines = [                                                       │ │
+│ │                  │   '[b #e6edf7]FLOW[/]                                 │ │
+│ │                  '+54,                                                   │ │
+│ │                  │                                                       │ │
+│ │                  '[#334154]────────────────────────────────────────────… │ │
+│ │                  ]                                                       │ │
+│ │         phases = ['Backlog', 'Doing']                                    │ │
+│ │        records = [                                                       │ │
+│ │                  │   {                                                   │ │
+│ │                  │   │   'task': '42c1d297',                             │ │
+│ │                  │   │   'from': None,                                   │ │
+│ │                  │   │   'to': 'Backlog',                                │ │
+│ │                  │   │   'at': '2026-12-10T10:00:00'                     │ │
+│ │                  │   },                                                  │ │
+│ │                  │   {                                                   │ │
+│ │                  │   │   'task': '42c1d297',                             │ │
+│ │                  │   │   'from': 'Backlog',                              │ │
+│ │                  │   │   'to': 'Doing',                                  │ │
+│ │                  │   │   'at': '9999-12-31T23:59:59'                     │ │
+│ │                  │   }                                                   │ │
+│ │                  ]                                                       │ │
+│ │    selected_id = '42c1d297'                                              │ │
+│ │  show_archived = False                                                   │ │
+│ │          today = datetime.date(2026, 12, 19)                             │ │
+│ │              w = 120                                                     │ │
+│ │          weeks = [                                                       │ │
+│ │                  │   '2026-W44',                                         │ │
+│ │                  │   '2026-W45',                                         │ │
+│ │                  │   '2026-W46',                                         │ │
+│ │                  │   '2026-W47',                                         │ │
+│ │                  │   '2026-W48',                                         │ │
+│ │                  │   '2026-W49',                                         │ │
+│ │                  │   '2026-W50',                                         │ │
+│ │                  │   '2026-W51'                                          │ │
+│ │                  ]                                                       │ │
+│ │          width = 120                                                     │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+│                                                                              │
+│ /home/javierg/github/taskboard-wt/r3-integ/taskboard/views.py:6246 in        │
+│ _flow_heatmap                                                                │
+│                                                                              │
+│    6243 │   │   │   │   wk = _flow_week_key(d)                               │
+│    6244 │   │   │   │   if wk in index:                                      │
+│    6245 │   │   │   │   │   values[phase][index[wk]] += 1.0                  │
+│ ❱  6246 │   │   │   │   d += timedelta(days=1)                               │
+│    6247 │   return values                                                    │
+│    6248                                                                      │
+│    6249                                                                      │
+│                                                                              │
+│ ╭───────────────────────────────── locals ─────────────────────────────────╮ │
+│ │              d = datetime.date(9999, 12, 31)                             │ │
+│ │            end = datetime.datetime(9999, 12, 31, 23, 59, 59)             │ │
+│ │         end_dt = datetime.datetime(9999, 12, 31, 23, 59, 59)             │ │
+│ │          index = {                                                       │ │
+│ │                  │   '2026-W44': 0,                                      │ │
+│ │                  │   '2026-W45': 1,                                      │ │
+│ │                  │   '2026-W46': 2,                                      │ │
+│ │                  │   '2026-W47': 3,                                      │ │
+│ │                  │   '2026-W48': 4,                                      │ │
+│ │                  │   '2026-W49': 5,                                      │ │
+│ │                  │   '2026-W50': 6,                                      │ │
+│ │                  │   '2026-W51': 7                                       │ │
+│ │                  }                                                       │ │
+│ │      intervals = {                                                       │ │
+│ │                  │   '42c1d297': [                                       │ │
+│ │                  │   │   (                                               │ │
+│ │                  │   │   │   'Backlog',                                  │ │
+│ │                  │   │   │   datetime.datetime(2026, 12, 10, 10, 0),     │ │
+│ │                  │   │   │   datetime.datetime(9999, 12, 31, 23, 59, 59) │ │
+│ │                  │   │   ),                                              │ │
+│ │                  │   │   (                                               │ │
+│ │                  │   │   │   'Doing',                                    │ │
+│ │                  │   │   │   datetime.datetime(9999, 12, 31, 23, 59,     │ │
+│ │                  59),                                                    │ │
+│ │                  │   │   │   None                                        │ │
+│ │                  │   │   )                                               │ │
+│ │                  │   ]                                                   │ │
+│ │                  }                                                       │ │
+│ │           last = datetime.date(9999, 12, 31)                             │ │
+│ │            now = datetime.datetime(2026, 12, 19, 14, 15, 13, 284391)     │ │
+│ │          phase = 'Backlog'                                               │ │
+│ │         phases = ['Backlog', 'Doing']                                    │ │
+│ │          start = datetime.datetime(2026, 12, 10, 10, 0)                  │ │
+│ │ task_intervals = [                                                       │ │
+│ │                  │   (                                                   │ │
+│ │                  │   │   'Backlog',                                      │ │
+│ │                  │   │   datetime.datetime(2026, 12, 10, 10, 0),         │ │
+│ │                  │   │   datetime.datetime(9999, 12, 31, 23, 59, 59)     │ │
+│ │                  │   ),                                                  │ │
+│ │                  │   (                                                   │ │
+│ │                  │   │   'Doing',                                        │ │
+│ │                  │   │   datetime.datetime(9999, 12, 31, 23, 59, 59),    │ │
+│ │                  │   │   None                                            │ │
+│ │                  │   )                                                   │ │
+│ │                  ]                                                       │ │
+│ │         values = {                                                       │ │
+│ │                  │   'Backlog': [                                        │ │
+│ │                  │   │   0.0,                                            │ │
+│ │                  │   │   0.0,                                            │ │
+│ │                  │   │   0.0,                                            │ │
+│ │                  │   │   0.0,                                            │ │
+│ │                  │   │   0.0,                                            │ │
+│ │                  │   │   0.0,                                            │ │
+│ │                  │   │   4.0,                                            │ │
+│ │                  │   │   7.0                                             │ │
+│ │                  │   ],                                                  │ │
+│ │                  │   'Doing': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]   │ │
+│ │                  }                                                       │ │
+│ │          weeks = [                                                       │ │
+│ │                  │   '2026-W44',                                         │ │
+│ │                  │   '2026-W45',                                         │ │
+│ │                  │   '2026-W46',                                         │ │
+│ │                  │   '2026-W47',                                         │ │
+│ │                  │   '2026-W48',                                         │ │
+│ │                  │   '2026-W49',                                         │ │
+│ │                  │   '2026-W50',                                         │ │
+│ │                  │   '2026-W51'                                          │ │
+│ │                  ]                                                       │ │
+│ │             wk = '9999-W52'                                              │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+OverflowError: date value out of range
+
+NOTE: 1 of 2 errors shown. Run with textual run --dev to see all errors.
+=========================== short test summary info ============================
+FAILED tests/test_flow_view.py::test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day[9999-12-31T23:59:59]
+FAILED tests/test_flow_view.py::test_R_E4_B9_16_F2_flow_never_raises_on_an_edge_history_day[0001-01-01T00:00:00]
+FAILED tests/test_flow_view.py::test_R_E4_B9_16_F2_edge_days_keep_the_in_window_counts
+FAILED tests/test_flow_view.py::test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day
+4 failed, 125 deselected in 33.90s
+exit 1
+
+################ R-E4-B9-16 F2: the crash on main 6c7221d (scratch probe; git archive)
+# R-E4-B9-16 F2 on main 6c7221d (git archive of taskboard/, scratch probe /tmp/r3integ/probe/flow_probe.py), 2026-12-19T14:40:54-06:00
+== tree /tmp/r3integ/main-src
+-- legacy line at 9999-12-31T23:59:59
+taskboard.__file__ = /tmp/r3integ/main-src/taskboard/__init__.py
+RAISED OverflowError date value out of range 6.203 s
+-- legacy line at 0001-01-01T00:00:00
+taskboard.__file__ = /tmp/r3integ/main-src/taskboard/__init__.py
+no raise 1.692 s
+== tree /home/javierg/github/taskboard-wt/r3-integ
+-- legacy line at 9999-12-31T23:59:59
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+no raise 0.001 s
+-- legacy line at 0001-01-01T00:00:00
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+no raise 0.001 s
+
+################ TC-7465 alone before the repaint fix (RED, 301 ms vs 150 ms)
+# 2026-12-19T14:29:56-06:00 HOME=/tmp/tmp.eB6c8Fqmoj cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_postmortem_view_app.py -k 7465 or 7464
+TIMING TC-7464 postmortem open (big board): best of 5 runs (after 1 warm-up) 965.6 ms, bound 1000 ms; runs [975.0, 965.6, 981.1, 989.5, 985.3] ms; Linux x86_64, Python 3.14.10
+.TIMING TC-7465 postmortem repaint to 80x24 (big board): best of 5 runs (after 1 warm-up) 301.1 ms, bound 150 ms; runs [304.6, 308.5, 308.9, 304.8, 301.1] ms; Linux x86_64, Python 3.14.10
+F.                                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_tc_7465_resize_repaint_within_bound ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-javierg/pytest-3472/test_tc_7465_resize_repaint_wi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f767c5fb2f0>
+
+    async def test_tc_7465_resize_repaint_within_bound(tmp_path, monkeypatch):
+        """TC-7465 (LLR-5983.2/1): the big board's postmortem resized 196×62 → 80×24 → 196×62:
+        each repaint — the view's own `_paint` on that resize (graph `on_resize → _paint`) and one
+        full render of its screen (`render_strips`) — within `perf.paint_seconds` (150 ms), best of
+        5 after a warm-up, GC paused, a `TIMING` line each; no read, no compile. The pilot's own
+        resize round trip (about 100–170 ms on the kanban alone, measured at E4) and the screens
+        under it are not the postmortem's repaint, so they are left out (P2's `timed_preview`
+        rule). NC compile on every repaint: over the bound, and the compile spy counts: RED."""
+        import gc
+        import time
+        View = pmv("PostmortemView")
+        spent: list = []
+        real_paint = View._paint
+    
+        def timed_paint(self, *a, **kw):
+            t0 = time.perf_counter()
+            try:
+                return real_paint(self, *a, **kw)
+            finally:
+                spent.append(time.perf_counter() - t0)
+        monkeypatch.setattr(View, "_paint", timed_paint)
+        s = Scene(tmp_path, monkeypatch, built=fx.build_big(tmp_path / "big"))
+        app = s.app
+        calls = fx.engine(monkeypatch)
+        reads = fx.reads(monkeypatch)
+        async with s.run() as pilot:
+            await s.boot(pilot)
+            await select(pilot, app, None)
+            await fx.focus(pilot, app, "p-perf")
+            await press(pilot, "r")
+            await settle(pilot, 3)
+            assert on_pm(app)
+            c0, r0 = len(calls), len(fx.every_kind_reads(reads))
+            for target in ("80x24", "196x62"):
+                await resize(pilot, target)          # warm-up
+            for target in ("80x24", "196x62"):
+                back = "196x62" if target == "80x24" else "80x24"
+                times = []
+                gc.collect()
+                gc.disable()
+                try:
+                    for _ in range(plan_fixture.RUNS):
+                        await resize(pilot, back)
+                        spent.clear()
+                        await resize(pilot, target)
+                        assert spent, "no repaint ran on the resize"
+                        t0 = time.perf_counter()
+                        app.screen._compositor.render_strips(app.screen.size)
+                        times.append(sum(spent) + time.perf_counter() - t0)
+                finally:
+                    gc.enable()
+>               plan_fixture.assert_within(f"TC-7465 postmortem repaint to {target} (big board)",
+                                           ex("perf", "paint_seconds"), min(times), times)
+
+tests/test_postmortem_view_app.py:2651: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+case = 'TC-7465 postmortem repaint to 80x24 (big board)', threshold = 0.15
+best = 0.30105780900339596
+times = [0.3045833270007279, 0.3084950289921835, 0.308931589970598, 0.30483614502009004, 0.30105780900339596]
+
+    def assert_within(case: str, threshold: float, best: float, times) -> None:
+        where = f"{platform.system()} {platform.machine()}, Python {platform.python_version()}"
+        runs = ", ".join(f"{t * 1000:.1f}" for t in times)
+        line = (f"{case}: best of {len(times)} runs (after 1 warm-up) {best * 1000:.1f} ms, "
+                f"bound {threshold * 1000:.0f} ms; runs [{runs}] ms; {where}")
+        print("TIMING " + line)                 # shown with -rA / -s: the record A4 asks for
+>       assert best <= threshold, "over the bound (R-E3-B8-6, LLR-5829.2/.3, LLR-5821.15): " + line
+               ^^^^^^^^^^^^^^^^^
+E       AssertionError: over the bound (R-E3-B8-6, LLR-5829.2/.3, LLR-5821.15): TC-7465 postmortem repaint to 80x24 (big board): best of 5 runs (after 1 warm-up) 301.1 ms, bound 150 ms; runs [304.6, 308.5, 308.9, 304.8, 301.1] ms; Linux x86_64, Python 3.14.10
+
+tests/plan_fixture.py:477: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_postmortem_view_app.py::test_tc_7465_resize_repaint_within_bound
+1 failed, 2 passed, 304 deselected in 19.03s
+exit 1
+
+################ pre-existing: AT-4656 and TC-2409 on the R3 base 5af6595 (git archive)
+# 2026-12-19T14:21:03-06:00 HOME=/tmp/tmp.wg6T2UfZRu cwd=/tmp/r3integ/base-tree
+taskboard.__file__ = /tmp/r3integ/base-tree/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_tray_app.py::test_AT_5801_every_notice_is_kept tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck tests/test_boards_backlog_round.py::test_TC_2409_the_markers tests/test_present_entries_keys.py::test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added tests/test_plan_keep_app.py::test_at_5851_q_is_new_project tests/test_plan_keep_units.py
+.FF...........                                                           [100%]
+=================================== FAILURES ===================================
+___________________ test_AT_4656_the_x_deck_is_the_base_deck ___________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-3469/test_AT_4656_the_x_deck_is_the0/.taskboard')
+
+    async def test_AT_4656_the_x_deck_is_the_base_deck(home):
+        """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
+        the base oracle captured on 8ca174c through the same keys on the same fixture;
+        3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
+        (`test_present_milestone_row.py`), 3/3 RED."""
+        gold = mp.golden()["deck_app"]
+        async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
+            for v in (1, 2, 3):
+                await keys(pilot, str(v), "x")
+                name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
+                        f"present-pilot-rollout-{TODAY.isoformat()}.html")
+                path = home / "reports" / name
+>               assert mp.sha(path.read_bytes()) == gold[str(v)], v
+E               AssertionError: 1
+E               assert '16fc6e72ed37...332d0402aec76' == '0b941cb480b2...a83b5634f7cd6'
+E                 
+E                 - 0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6
+E                 + 16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76
+
+tests/test_present_milestone_row_at.py:291: AssertionError
+___________________________ test_TC_2409_the_markers ___________________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-3469/test_TC_2409_the_markers0/.taskboard')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb842690490>
+
+    def test_TC_2409_the_markers(home, monkeypatch):
+        """TC-2409: two announces are two files; another window's fresh marker counts,
+        one 121 s old (or 121 s in the future) is removed, 119 s counts; a marker of the
+        wrong shape counts with no time; a directory and a foreign name are left alone;
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+        spellings of one file share one pattern."""
+        p = home / "b" / "board.json"
+        a, b = boards.announce(p, NOW), boards.announce(p, NOW)
+        assert a and b and a != b and a.parent == home / "open"
+        assert json.loads(a.read_text(encoding="utf-8"))["since"] == "2026-10-20T09:30"
+        assert boards.open_elsewhere(p, a) == [NOW]
+        rel = Path(os.path.relpath(p, Path.cwd())) if p.drive == Path.cwd().drive else p
+>       assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+E       assert [] == [datetime.dat...0, 20, 9, 30)]
+E         
+E         Right contains one more item: datetime.datetime(2026, 10, 20, 9, 30)
+E         Use -v to get more diff
+
+tests/test_boards_backlog_round.py:179: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+2 failed, 12 passed in 7.19s
+exit 1
+
+################ pre-existing: the same two on main 6c7221d (git archive)
+# 2026-12-19T14:21:15-06:00 HOME=/tmp/tmp.00oTqYR6zs cwd=/tmp/r3integ/main-tree
+taskboard.__file__ = /tmp/r3integ/main-tree/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck tests/test_boards_backlog_round.py::test_TC_2409_the_markers
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________________ test_AT_4656_the_x_deck_is_the_base_deck ___________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-3470/test_AT_4656_the_x_deck_is_the0/.taskboard')
+
+    async def test_AT_4656_the_x_deck_is_the_base_deck(home):
+        """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
+        the base oracle captured on 8ca174c through the same keys on the same fixture;
+        3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
+        (`test_present_milestone_row.py`), 3/3 RED."""
+        gold = mp.golden()["deck_app"]
+        async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
+            for v in (1, 2, 3):
+                await keys(pilot, str(v), "x")
+                name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
+                        f"present-pilot-rollout-{TODAY.isoformat()}.html")
+                path = home / "reports" / name
+>               assert mp.sha(path.read_bytes()) == gold[str(v)], v
+E               AssertionError: 1
+E               assert '16fc6e72ed37...332d0402aec76' == '0b941cb480b2...a83b5634f7cd6'
+E                 
+E                 - 0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6
+E                 + 16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76
+
+tests/test_present_milestone_row_at.py:291: AssertionError
+___________________________ test_TC_2409_the_markers ___________________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-3470/test_TC_2409_the_markers0/.taskboard')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7531e7d250>
+
+    def test_TC_2409_the_markers(home, monkeypatch):
+        """TC-2409: two announces are two files; another window's fresh marker counts,
+        one 121 s old (or 121 s in the future) is removed, 119 s counts; a marker of the
+        wrong shape counts with no time; a directory and a foreign name are left alone;
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+        spellings of one file share one pattern."""
+        p = home / "b" / "board.json"
+        a, b = boards.announce(p, NOW), boards.announce(p, NOW)
+        assert a and b and a != b and a.parent == home / "open"
+        assert json.loads(a.read_text(encoding="utf-8"))["since"] == "2026-10-20T09:30"
+        assert boards.open_elsewhere(p, a) == [NOW]
+        rel = Path(os.path.relpath(p, Path.cwd())) if p.drive == Path.cwd().drive else p
+>       assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+E       assert [] == [datetime.dat...0, 20, 9, 30)]
+E         
+E         Right contains one more item: datetime.datetime(2026, 10, 20, 9, 30)
+E         Use -v to get more diff
+
+tests/test_boards_backlog_round.py:179: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+2 failed in 1.08s
+exit 1

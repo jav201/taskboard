@@ -419,7 +419,11 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
     # re-baselined again (integrator ruling R-E4-B9-I4, batch 2026-12-18-batch-02 incR0a, the
     # rule above): incR0a adds 3 `Palette`-titled refusals in app.py (LLR-5903.2/.3), each
     # `markup=False`: 161; total 198
-    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3 + 3,
+    # re-baselined again (R-E4-B8-6's rule, the R3 integration, batch 2026-12-18-batch-02
+    # incR3a, LLR-5970.2-.5, LLR-5972.3, LLR-5982.8): incR3a adds 3 refusal sites in app.py —
+    # `action_postmortem`'s and `open_postmortem`'s `Postmortem`-titled warnings and
+    # `palette_run`'s over the postmortem (`Palette`), each `markup=False`: 164; total 201
+    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3 + 3 + 3,
             "modals.py": census["per_file"]["modals.py"]}
     assert (total, per_file, target_kw) == (sum(real.values()), real,
                                             census["passing_target"])

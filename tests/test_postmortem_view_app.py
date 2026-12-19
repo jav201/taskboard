@@ -1176,7 +1176,9 @@ async def test_tc_7425_painted_glyphs_are_in_the_table(tmp_path, monkeypatch):
     and App móvil, and in `variants.long_80x24`, less those of the board's stored strings and
     of the view's words (`copy`), are a subset of `glyphs`, each one cell and EAW N/Na/A.
     NC the opened mark `🚧`: outside the table, and the row one cell too wide: RED."""
-    table = set(ex("glyphs"))
+    # R-E4-B9-16 F6 (00-e3-rulings.md): `—` (`copy.unknown`) is painted as a mark, so the glyph
+    # table gains it (one cell, EAW A), checked below with the examples' own glyphs
+    table = set(ex("glyphs")) | {ex("copy", "unknown")}
     s = scene(tmp_path, monkeypatch)
     app = s.app
     calls = fx.engine(monkeypatch)

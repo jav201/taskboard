@@ -57,7 +57,14 @@ def test_tc_6861_the_seat_q_row_and_the_help(arm):
     if arm == "seat":
         _q_bound()
         order = [_row(k) for k in keymap.KEYMAP]
-        assert order[order.index(_seat_q()) - 1] == ex("seat", "p") == ex2("seat", "p")
+        # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02
+        # incR3a, LLR-5972.1): R3a's `r Postmortem` row sits right after `p`, so `Q` follows it
+        r = r0a.R3A_SEAT["row"]
+        r_row = {f: r[f] for f in ("keys", "show", "action", "label", "bar")} | \
+            {"views": tuple(r["views"])}
+        at = order.index(_seat_q())
+        assert order[at - 1] == r_row
+        assert order[at - 2] == ex("seat", "p") == ex2("seat", "p")
         assert ex("seat", "Q_free_before") is True        # base: `Q` was free (examples)
     elif arm == "help-76":
         entries = [f"{k.show} {k.label}" for k in keymap.global_keys("gantt")]
@@ -67,8 +74,11 @@ def test_tc_6861_the_seat_q_row_and_the_help(arm):
         assert entries == r0a.ex("global", "gantt", "r0a")
         ctrl_p = r0a.ex("seat_r0a", "ctrl_p_row")
         q = r0a.ex("seat_r0a", "q_label")
+        # re-baselined (R-E1-B9-8 / R-E1-R3-6, incR3a LLR-5972.5): R3a's `r Postmortem` entry
+        # is taken back too, as R0a's two changes are
+        r = r0a.R3A_SEAT["row"]
         p3 = [e.replace(f"Q {q['after']}", f"Q {q['before']}") for e in entries
-              if e != f"{ctrl_p['show']} {ctrl_p['label']}"]
+              if e not in (f"{ctrl_p['show']} {ctrl_p['label']}", f"{r['show']} {r['label']}")]
         assert p3 == fx.help_entries()
         merged = [e for e in p3 if e in ex("help_global", "after_p3")]
         assert global_lines(merged, 76) == ex("help_global", "after_p3_76")

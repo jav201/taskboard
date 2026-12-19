@@ -6228,17 +6228,24 @@ def _flow_cycle_times(intervals: dict[str, list[tuple[str, datetime, datetime | 
 
 def _flow_heatmap(intervals: dict[str, list[tuple[str, datetime, datetime | None]]],
                   phases: list[str], weeks: list[str]) -> dict[str, list[float]]:
-    """Task-days per phase per ISO week over the last ``_FLOW_WEEKS`` weeks."""
+    """Task-days per phase per ISO week over the last ``_FLOW_WEEKS`` weeks.
+
+    Only the window's days are walked, so a stored day at the edge of the date range
+    (``0001-01-01``, ``9999-12-31``) is clamped to it and never raises (R-E4-B9-16, LLR-5729.4)."""
     values: dict[str, list[float]] = {p: [0.0] * len(weeks) for p in phases}
     index = {w: i for i, w in enumerate(weeks)}
+    if not weeks:
+        return values
+    lo = date.fromisocalendar(*map(int, weeks[0].split("-W")), 1)
+    hi = date.fromisocalendar(*map(int, weeks[-1].split("-W")), 7)
     now = datetime.now()
     for task_intervals in intervals.values():
         for phase, start, end in task_intervals:
             if phase not in values:
                 continue
             end_dt = end or now
-            d = start.date()
-            last = end_dt.date()
+            d = max(start.date(), lo)
+            last = min(end_dt.date(), hi)
             while d <= last:
                 wk = _flow_week_key(d)
                 if wk in index:

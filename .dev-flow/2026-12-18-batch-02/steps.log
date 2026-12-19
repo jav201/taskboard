@@ -23,3 +23,4 @@ E3 R3 | Claude subagent (Opus) | 0 BLOCKER / 8 MAJOR / 11 MINOR; rulings R-E3-B9
 E4 integ R2 | Claude subagent (Opus) + conductor re-run | GREEN; size_end addendum test first; conductor 145 passed
 E4 mutants R2 | Claude subagent (Sonnet) | 84/84 killed (first pass 81, 3 weak mutants corrected); B9-7 thin timing margin
 E3 corr R3 | Claude subagent (Opus) | 19/19 applied; split R3a (85) / R3b (27); lints not read=0; examples on R2's real engine
+E4 integ R3a+R3b | Claude subagent (Opus) + conductor re-run | GREEN (3,566; conductor 755); FLOW view OverflowError fixed test first (also on main)
