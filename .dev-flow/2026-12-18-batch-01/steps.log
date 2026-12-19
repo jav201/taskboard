@@ -24,3 +24,4 @@ batch end: full suite | conductor | once on 5ed8b40: 6,406 passed / 43 skipped /
 batch end: records | Claude subagent (Opus) | 04-validation x4; E2 extraction 0 drift (R-E2X-7 applied); canon +273/44 amended/6 superseded; trace --canon 0 gaps
 batch end: captures | Claude subagent (Opus) | 39 captures (13 scenes x 3 sizes), PNG font fixed (DejaVu Sans Mono, per-cell placement); kitty cell-grid check 536/536 rows, 13,043 glyphs in the same column; 2 controls fail as expected
 batch end: review page | Claude subagent (Opus) | review.html: 41 images, form round 2026-12-18-batch-8
+owner verdict | (owner) | P0-P3 approved; 80x24 notes → batch 9; push + merge; Windows test at the end; batch 5+6 items as built; standing rule: update ? legends and the ctrl+p palette, view-dependent bindings

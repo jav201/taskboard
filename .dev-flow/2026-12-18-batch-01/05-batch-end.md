@@ -289,7 +289,19 @@ From the validations and the records:
   row fills the room; LLR-5811.7's threshold says `a` hides the panel "under the task form", where
   `a` opens the add strip.
 
-## Owner decision
+## Owner decision (2026-12-18, `evidence/owner-verdict.json`, exported from `review.html`)
 
-**TODO (conductor).** Pending the review page (not built yet). It should ask for P0 to P3, each
-«Aprobado / Objeción (notas)»; the copy changes above; the Windows checklist; the push.
+- **P0, P1, P2, P3:** approved.
+- **The 80×24 observations** (a lone `┫` for a 2-day stage, `deadli…`, the help's Legend column
+  cut): «corrígelo en el lote 9». They are carried into batch 9.
+- **Push:** push the batch-8 branch and merge to main.
+- **Windows test:** not yet. The manual checklists of batches 4–8 run once, at the end.
+- **The batch 5+6 open items:** the status line's reserved row, the `Week+`/`Week−` labels and the
+  Lanes ordering stay as built («como está» for each).
+- **Owner's note, a standing rule from now on.** Verbatim: «Recuerda siempre actualizar las
+  leyendas (con binding ?) y también la paleta que aparecen con control+p ... me ha ayudado mucho
+  a buscar comandos cuando los necesito, sólo que revisa bien como escribirlos o manejarlos porque
+  tenemos bindings que aplican según la vista.»
+  - Every new or moved key updates the `?` legends and the `ctrl+p` palette.
+  - Each view-dependent binding is checked in the views where it applies.
+  - Batch 9 starts with an audit of batch 8's `p`, `Q` and `y` in the palette and the legends.
