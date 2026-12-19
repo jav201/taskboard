@@ -287,3 +287,14 @@ to E4 as addenda.
   - **B9-7, backlog:** TC-7256 kills the day-by-day NC at 206 ms against the 200 ms bound, which
     is a thin margin. A deterministic operation-count spy would make that control independent of
     the CPU.
+- **R3's correction pass** (`incR3a/`, `incR3b/`): all 19 findings applied. R3a has 85 requirements
+  and R3b has 27.
+  - **R-E3-B9-22, the `postmortem=False` call sites (A-R3b-1).** R3b owns them:
+    - `app.py:762` and `app.py:4511`, as a shared file;
+    - `__main__.py:213`.
+    - R3b's files are `report_html.py`, `report_workspace.py`, `app.py` (those two call sites only)
+      and `__main__.py`.
+  - The corrector's extra fixes are accepted:
+    - the section's `html` starts at its `<h2>`;
+    - tasks are counted per stage through `models.task_stage`;
+    - the foot's counts get their own row.

@@ -25,7 +25,9 @@ verdict.json`), R-E3-B9-11..15, R2's corrections (`incR2/e3-corrections.md` «Fo
   - R3b needs R3a only for `H` on the postmortem (LLR-5982.5), which calls `report_html`'s
     unchanged `extract`/`write_reports` and gets the section once R3b lands; R3a's test of
     `H` asserts the file and `<section id="s-postmortem">`, so it is RED until R3b. Order:
-    R3a and R3b in parallel, R3b integrated first or together.
+    R3a and R3b in parallel, R3b integrated first or together. **E3: superseded** — the order is
+    R3a, then R3b (R-E3-B9-17); TC-7460 moved to R3b as the integration case; R3b imports R3a's
+    pure names (E3-R3-8).
   - In-budget fallback, if the split is refused: the `P` list's `r` as a subclass of
     `ProjectPicker` in `postmortem_view.py`, pushed by `app.action_manage_projects` (no
     `modals.py`); the H section cannot be done without `report_workspace.py` and would wait.
@@ -147,8 +149,12 @@ verdict.json`), R-E3-B9-11..15, R2's corrections (`incR2/e3-corrections.md` «Fo
 - The mouse: the wheel scrolls the body (`VerticalScroll`); no click target is added (the round
   showed none). The memory note «wants full mouse» is the owner's general wish; a click on a
   section rule to jump is a later item, not in the verdict.
-- `?` on the postmortem does nothing (the seat is held, as on the Plan); the key line and the
-  legend row carry every key and glyph. `ctrl+p` works and refuses every row but `q`.
+- **Corrected at E3 (E3-R3-5, E3-R3-6, R-E3-B9-20).** The E1 text said «`?` on the postmortem
+  does nothing; `ctrl+p` refuses every row but `q`» — false as designed: `check_action`'s early
+  return let `A`, `@`, `%`, `N`, `n` and their palette rows act over a non-modal screen. Now
+  `?` on the postmortem shows its own keys window (incR3a LLR-5982.9); no seat key acts over it
+  but `q` and `ctrl+p` (a clause before that early return); the palette runs only `q` there, and
+  its `H`, `o` and `?` rows name the postmortem's own keys (incR3a LLR-5982.8).
 
 ## 6. Checks run (pasted)
 
@@ -221,3 +227,21 @@ ids they cite). US, CASE and SLICE: 0. With `--base 6c7221d` the SLICE check add
 **R2's shape** — the field names R3 reads are those of R2's mirror and of «For R3» in
 `incR2/e3-corrections.md` (2026-12-19 12:12); `provenance.standin` is empty (no field filled by
 this script).
+
+## 7. E3 status (2026-12-19, the corrector; `incR3a/e3-corrections.md`, `incR3b/e3-corrections.md`)
+
+- **R-E1-R3-1:** applied as R-E1-B9-7 rules it, in the order R-E3-B9-17 sets (above).
+- **R-E1-R3-3:** `H` writes the workspace report and `o` opens it, as proposed; the key line's
+  words are shorter so `H` and `o` keep theirs at 80×24 (`H Report`, `o Open`, `⇥ ⇧⇥ Section`,
+  `↑↓ j k pgup pgdn Scroll`, and `? Keys`, whose word alone drops at 80×24; E3-R3-6).
+- **R-E1-R3-13:** made true. R3 counts no working day: the size end is R2's
+  `StageRow.size_end` (R-E3-B9-19, integrated at `713f033`); the ROADBLOCKS rule, the ADDED tail
+  and the H tiles read R2's `Summary` (E3-R3-9). The one sum left is the per-stage tallies,
+  counted by each task's stage today (E3-R3-11).
+- **R-E1-R3-14:** superseded by E3-R3-10: the foot names the reader's skipped lines, R2's
+  `skipped_records`, `skipped_entries` and `Phases.left_out` once each, never one sum.
+- **I-R3-1:** amended by the corrector's seams — R3 also reads `end_basis` (E3-R3-3),
+  `StageRow.size_end`, `skipped_entries`, `Phases.left_out` and the `Summary` totals
+  `roadblocks`, `days_open`, `days_silent`, `unforeseen`, `tasks`.
+- **I-R3-3:** amended: `extract` gains the keyword `postmortem: bool = True` (E3-R3-14), and a
+  project part's `html` is the section's inner HTML, starting with its `<h2>` (C-R3b-1).
