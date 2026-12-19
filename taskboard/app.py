@@ -8,6 +8,7 @@ import os
 import stat
 import time
 import webbrowser
+from functools import partial
 from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,8 +21,10 @@ from textual import events
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.color import Color
+from textual.command import DiscoveryHit, Hit, Hits, Provider
 from textual.containers import Grid, Horizontal, Vertical, VerticalScroll
 from textual.keys import format_key
+from textual.markup import escape as escape_markup
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
@@ -50,7 +53,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar, task_stage)
-from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
+from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
@@ -60,7 +63,10 @@ from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkM
                      _byte_offsets, ink_highlights)
 from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
                    sources, tag_notices, tag_rows)
-from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
+from .keymap import (KEYMAP, KEY_STYLE, KeyBar, app_bindings, clean_query, help_line, key_line,
+                     palette_rows, palette_tier, present_bindings, refuse_screen, refuse_view,
+                     title_tier)
+from .keymap import _fold as fold_query
 from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
                         NOTICE_TITLE as PLAN_TITLE, _plural)
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
@@ -2975,8 +2981,64 @@ class ReviewList(ModalScreen[None]):
         self.dismiss(None)
 
 
+# Textual's own commands the palette does not re-list (E3-R0-12): `Quit` is the seat's `q`;
+# `Maximize`/`Minimize` would act on a screen whose `esc` closes it instead.
+PALETTE_DROPPED = ("Quit", "Maximize", "Minimize")
+# the seat actions the shipped `check_action` lets act while another screen is on the stack
+PALETTE_SCREEN_KEYS = ("quit", "agenda_all", "people_directory", "marks_manager", "added_list",
+                       "capture")
+# screens whose letters are typed text: over them the palette runs `q` alone (R-E3-B9-2)
+PALETTE_TEXT_SCREENS = (CaptureView, PlanView)
+PALETTE_TITLE = "Palette"
+
+
+class SeatCommands(Provider):
+    """The `ctrl+p` palette's one provider (HLR-5901, HLR-5902): every seat row, generated
+    from `KEYMAP`, then Textual's own commands but `Quit`, `Maximize` and `Minimize`."""
+
+    def _seat(self):
+        """(display text, plain text, help, command) of every seat row for this screen."""
+        app = self.app
+        home = isinstance(self.screen, BoardsHome)
+        for key in palette_rows(app.view_mode, home=home):
+            text = f"{key.show}  {key.label}"
+            help_ = help_line(key)
+            yield (key, Text(text), text, escape_markup(help_) if help_ else None,
+                   partial(app.palette_run, key.action))
+
+    def _textual(self):
+        """(title, help, callback) of Textual's listed commands, sorted by title."""
+        found = [c for c in self.app.get_system_commands(self.screen)
+                 if c.title not in PALETTE_DROPPED]
+        return sorted(found, key=lambda c: c.title)
+
+    async def discover(self) -> Hits:
+        for _key, shown, text, help_, command in self._seat():
+            yield DiscoveryHit(shown, command, text=text, help=help_)
+        for c in self._textual():
+            yield DiscoveryHit(Text(c.title), c.callback, text=c.title, help=c.help)
+
+    async def search(self, query: str) -> Hits:
+        cleaned = clean_query(query)
+        folded = fold_query(cleaned)
+        if not folded:
+            async for hit in self.discover():
+                yield Hit(1, hit.display, hit.command, text=hit.text, help=hit.help)
+            return
+        for key, shown, text, help_, command in self._seat():
+            tier = palette_tier(key, cleaned, folded)
+            if tier:
+                yield Hit(tier, shown, command, text=text, help=help_)
+        for c in self._textual():
+            tier = title_tier("", c.title, (), cleaned, folded)
+            if tier:
+                yield Hit(tier, Text(c.title), c.callback, text=c.title, help=c.help)
+
+
 class TaskboardApp(App):
     """Frameless kanban desktop widget."""
+
+    COMMANDS = {SeatCommands}
 
     CSS_PATH = "taskboard.tcss"
     CSS = """
@@ -3174,7 +3236,7 @@ class TaskboardApp(App):
             # the main screen acts behind it (architect A-9); Textual's own
             # actions (focus_next for tab in a modal) are not the seat's. The
             # capture view holds the seat too (Inc K, LLR-4401.12).
-            return action == "quit"
+            return action in ("quit", "command_palette")
         if (action in ("cursor", "hmove", "toggle_presentation", "boards",
                        "chain_toggle", "task_move_board")
                 and len(self.screen_stack) > 1):
@@ -4361,16 +4423,32 @@ class TaskboardApp(App):
                                    kanban_group=self.kanban_group,
                                    kanban_focus=self.focused_project_id))
 
-    async def _on_palette_run(self, action: str | None) -> None:
-        """Execute the action selected from the palette, if any.
-
-        The palette opens over the `?` help modal; choosing a command closes
-        that help first so the command's screen opens over the main screen
-        (LLR-5627.4: `# Tags` and `% Milestone classes` reachable by `;`)."""
-        if not action:
-            return
-        while isinstance(self.screen, HelpModal):
+    async def palette_run(self, action: str) -> None:
+        """Run the palette's chosen seat row where its key would act, else refuse it with
+        one notice and run nothing (HLR-5903). The help screens the palette opened over
+        close first; over the capture pad and the Plan, where letters are typed text, `q`
+        alone runs (R-E3-B9-2)."""
+        while isinstance(self.screen, (HelpModal, HelpScreen)):
             self.pop_screen()
+        key = next((k for k in KEYMAP if k.action == action), None)
+        if key is None:
+            await self.run_action(action)
+            return
+        name = action.split("(")[0]
+        if len(self.screen_stack) == 1:
+            if key.views is not None and self.view_mode not in key.views:
+                self.notify(refuse_view(key), title=PALETTE_TITLE, severity="warning",
+                            markup=False)
+                return
+        elif any(isinstance(sc, PALETTE_TEXT_SCREENS) for sc in self.screen_stack):
+            if name != "quit" or not self.check_action(name, ()):
+                self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
+                            markup=False)
+                return
+        elif name not in PALETTE_SCREEN_KEYS or not self.check_action(name, ()):
+            self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
+                        markup=False)
+            return
         await self.run_action(action)
 
     def action_layer_toggle(self) -> None:
