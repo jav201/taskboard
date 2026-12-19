@@ -237,3 +237,35 @@ to E4 as addenda.
   - The divergences R2 listed outside R-E3-B9-14 (stage actual, the unforeseen cut, owner order,
     silence end) stay as R2 has them. The review page shows them.
   - From now on, `trace_check` for R2 and R3 runs with `--base d6d9681`.
+
+## R3 (`incR3/e3-review.md`: 0 BLOCKER, 8 MAJOR, 11 MINOR)
+
+- **Default ruling:** every finding is accepted with the reviewer's proposal, except where a ruling
+  below changes it. The corrector applies the split R-E1-B9-7 (`incR3a/`, `incR3b/`).
+- **R-E3-B9-17, the order is R3a, then R3b (E3-R3-8).** R3b uses R3a's axis span, its copy texts and
+  its per-stage tallies. TC-7460 moves to R3b.
+- **R-E3-B9-18, «Download this view» keeps its promise (E3-R3-1, HLR-3103).**
+  - Under any filter, or with notes off, the saved file holds no task title, roadblock text or
+    owner handle of a task the view leaves out.
+  - The «Closed projects» table lists every closed project in the board's history, including those
+    with no kept task, but carries only their numbers and name.
+- **R-E3-B9-19, R2 gains `StageRow.size_end` (E3-R3-2, R-E3-B9-15).** It is the day a stage's
+  planned size ends, in working days on the board's calendar. R3 never calls `dates.add_workdays`.
+  This is an R2 addendum, owned by R2 and added at the R2 integration with its test.
+- **E3-R3-3, `end_basis`.** The view and the H report state how the end day was found: «completed
+  <day>» only when the status change is recorded, else «last activity <day>».
+- **E3-R3-4, no stage started.** An open project with no started stage shows «not started» in its
+  chip, its right part and the H tile. `None` is never drawn.
+- **R-E3-B9-20, nothing acts over the postmortem but its own keys (E3-R3-5).** Over the postmortem,
+  `A`, `@`, `%`, `N`, `n` and their palette rows refuse, as over the pad and the Plan
+  (R-E3-B9-2). The test arms cover every seat letter.
+- **E3-R3-6, the standing rule on legends.**
+  - `?` on the postmortem shows its legend.
+  - `H` and `o` keep their words at 80×24.
+  - The palette says where `H`, `o` and `r` act, accurately.
+- **R-E3-B9-21, real hostile HTML (E3-R3-7).**
+  - The hostile fixture holds HTML and script payloads in project, stage, task and owner names.
+  - The test parses the written file with `html.parser` and asserts that no element or attribute
+    comes from the data.
+  - A browser check runs where a browser is available. Playwright is not installed here, so the
+    review page states that.
