@@ -69,6 +69,8 @@ from .keymap import (KEYMAP, KEY_STYLE, KeyBar, app_bindings, clean_query, help_
 from .keymap import _fold as fold_query
 from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
                         NOTICE_TITLE as PLAN_TITLE, _plural)
+from .postmortem_view import (COPY as PM_COPY, NOTICE_TITLE as PM_TITLE, PostmortemView,
+                              compile_for, palette_own)
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
 from .tray import (PANEL_SIDE_MIN, LiveGroups, Notice, NoticeLine, Target, Tray,
@@ -760,7 +762,7 @@ class PresentScreen(ModalScreen[None]):
             key = project_name = None
         today = date.today()
         d = report_html.extract(boards, self.app.people.people, self.app.marks.marks,
-                                today, project=key)
+                                today, project=key, postmortem=False)   # the deck: no part
         if self._entries:
             # the scope's entries under the keys `extract` gives the projects
             # (`<board key>:<project id>`): the projects of the same proxy lanes,
@@ -3220,6 +3222,12 @@ class TaskboardApp(App):
             # manager, the picker, a modal or any pushed screen.
             return (len(self.screen_stack) == 1
                     and self.view_mode in ("kanban", "gantt"))
+        if action in SEAT_ACTIONS and any(isinstance(sc, PostmortemView)
+                                          for sc in self.screen_stack):
+            # the postmortem holds the whole seat (R-E3-B9-20): no seat action but `quit` and
+            # `command_palette` acts over it, `A` `@` `%` `N` `n` included; its own keys are
+            # screen bindings, not seat actions
+            return action in ("quit", "command_palette")
         if action in ("agenda_all", "people_directory", "marks_manager", "added_list",
                       "capture"):
             # the main screen and the home (batch 2026-10-20-batch-03, 2026-10-21-batch-01,
@@ -4348,7 +4356,7 @@ class TaskboardApp(App):
             # Recorded here too, so a screen with no board cannot make every tick retry.
             self._last_render_date = date.today()
             for screen in self.screen_stack:        # an open Plan reads again (LLR-5842.10)
-                if isinstance(screen, PlanView):
+                if isinstance(screen, (PlanView, PostmortemView)):
                     screen.on_date_change(date.today())
             if self._followup_noticed:
                 self._tray_read(full=True)      # the live groups move with the date
@@ -4440,6 +4448,16 @@ class TaskboardApp(App):
                 self.notify(refuse_view(key), title=PALETTE_TITLE, severity="warning",
                             markup=False)
                 return
+        elif any(isinstance(sc, PostmortemView) for sc in self.screen_stack):
+            # over the postmortem `q` alone runs; the rows whose key it binds itself name its
+            # own key, every other row is refused as over any other screen (R-E3-B9-20)
+            if name != "quit" or not self.check_action(name, ()):
+                self.notify(palette_own(name) or refuse_screen(key), title=PALETTE_TITLE,
+                            severity="warning", markup=False)
+                return
+        elif name == "postmortem" and isinstance(self.screen, ProjectPicker):
+            self.screen.action_postmortem()        # the list's own `r` (LLR-5972.3)
+            return
         elif any(isinstance(sc, PALETTE_TEXT_SCREENS) for sc in self.screen_stack):
             if name != "quit" or not self.check_action(name, ()):
                 self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
@@ -4509,7 +4527,8 @@ class TaskboardApp(App):
         kinds, scope = res
         today = date.today()
         d = report_html.extract(boards, self.people.people, self.marks.marks, today,
-                                project=key if scope == "project" else None)
+                                project=key if scope == "project" else None,
+                                postmortem="workspace" in kinds)
         first = self._write_report(
             lambda: report_html.write_reports(d, kinds, folder, today), folder, skipped)
         self._report_offer = (first, self._report_clock() + 10) if first is not None else None
@@ -7649,6 +7668,69 @@ class TaskboardApp(App):
         key = board_key(self.board.path)          # the drafts' board: its registry key
         draft = self.plan_drafts.get((key, project.id), {}).get("text", "")
         self.push_screen(PlanView(project.id, key, draft))
+
+    def action_postmortem(self) -> None:
+        """`r`: the postmortem (batch 2026-12-18-batch-02, HLR-5970) — a full screen with the
+        closing numbers of the focused project, else of the selected card's, from the kanban or
+        the gantt."""
+        if self._board_wide_refusal("Postmortem"):
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PM_TITLE, severity="warning", markup=False)
+
+        if self.view_mode not in ("kanban", "gantt"):
+            return refuse(PM_COPY["refuse_view"])
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return refuse(PM_COPY["refuse_no_project"])
+        self.open_postmortem(project.id)
+
+    def open_postmortem(self, project_id: str, from_list: bool = False) -> None:
+        """Read the history once, compile once, push the postmortem over the current screen
+        (LLR-5970.6, .7); a project with no stage, a compilation that raises or gives nothing
+        opens nothing and says why."""
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PM_TITLE, severity="warning", markup=False)
+
+        board = self._real_board()
+        project = board.project_by_id(project_id)
+        if project is not None and not models.project_stages(project):
+            key = "refuse_no_stages_list" if from_list else "refuse_no_stages"
+            return refuse(PM_COPY[key].format(name=_plain_line(project.name)))
+        try:
+            pm, skipped, unreadable = compile_for(board, board.path, project_id, date.today())
+        except Exception as exc:
+            return refuse(PM_COPY["refuse_failed"].format(reason=type(exc).__name__))
+        if pm is None:
+            return refuse(PM_COPY["refuse_failed"].format(reason=PM_COPY["no_compilation"]))
+        view = PostmortemView(project_id, board.path, pm, skipped)
+        view.unreadable = unreadable
+        self.push_screen(view)
+
+    def postmortem_report(self, project_id: str) -> Path | None:
+        """`H` on the postmortem: the open board's workspace report for this project, written
+        into the board's `reports/` folder through the shared write toast; the `o` offer lasts
+        10 s (LLR-5982.5, .7)."""
+        board = self._real_board()
+        entry = self.registry.get(self.board_id) if self.board_id is not None else None
+        if entry is not None:
+            lane = (entry.id, entry.name, entry.color, board)
+        else:
+            label = board.label or ("this board", "pink")
+            lane = (None, label[0], label[1], board)
+        today = date.today()
+        key = f"{lane[0] if lane[0] is not None else '#0'}:{project_id}"
+        d = report_html.extract([lane], self.people.people, self.marks.marks, today, project=key)
+        folder = Path(board.path).parent / "reports"
+        first = self._write_report(
+            lambda: report_html.write_reports(d, ("workspace",), folder, today), folder)
+        self._report_offer = (first, self._report_clock() + 10) if first is not None else None
+        return first
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:

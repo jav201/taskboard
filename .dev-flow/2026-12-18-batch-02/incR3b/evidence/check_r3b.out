@@ -1,0 +1,49 @@
+HELD    p-acme kind/project
+HELD    p-acme html starts <h2>
+HELD    p-acme h2
+HELD    p-acme sub
+HELD    p-acme tiles
+HELD    p-acme stage_rows
+HELD    p-acme rb_rows
+HELD    p-acme slip_rows
+HELD    p-acme added_rows
+HELD    p-acme notes
+HELD    p-acme chart stage rows (dashed rects = stages + project row)
+HELD    p-acme chart roadblock rows
+HELD    p-acme constant tags only
+HELD    p-acme no event attr / href / src / comment
+HELD    p-initech kind/project
+HELD    p-initech html starts <h2>
+HELD    p-initech h2
+HELD    p-initech sub
+HELD    p-initech tiles
+HELD    p-initech stage_rows
+HELD    p-initech rb_rows
+HELD    p-initech slip_rows
+HELD    p-initech added_rows
+HELD    p-initech notes
+HELD    p-initech chart stage rows (dashed rects = stages + project row)
+HELD    p-initech chart roadblock rows
+HELD    p-initech constant tags only
+HELD    p-initech no event attr / href / src / comment
+HELD    p-app kind/project
+HELD    p-app html starts <h2>
+HELD    p-app h2
+HELD    p-app sub
+HELD    p-app tiles
+HELD    p-app stage_rows
+HELD    p-app rb_rows
+HELD    p-app slip_rows
+HELD    p-app added_rows
+HELD    p-app notes
+HELD    p-app chart stage rows (dashed rects = stages + project row)
+HELD    p-app chart roadblock rows
+HELD    p-app constant tags only
+HELD    p-app no event attr / href / src / comment
+HELD    closed row keys/order
+HELD    closed row dev:p-acme
+HELD    closed row dev:p-globex
+HELD    closed row dev:p-app
+HELD    postmortem=False -> None
+HELD    inbox -> None
+TOTAL 48 / 48

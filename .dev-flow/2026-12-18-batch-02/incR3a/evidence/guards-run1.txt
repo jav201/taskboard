@@ -1,0 +1,345 @@
+F..................................F.................................... [ 32%]
+...........FF...F...F..F....F..F..FFFFFFFFF.F.FFF......F...F............ [ 64%]
+........FF.FF.FFFFFFFFFFFFFFFFFFFFFFF................................... [ 97%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+E   AssertionError: Textual sinks fed a markup str:
+        postmortem_view.py:1120 PostmortemView._set update(_inert(content))
+    assert not [{'qual': 'PostmortemView._set', 'sink': 'update', 'line': 1120, 'value': Call(func=Name(id='_inert', ctx=Load()), args=[Name(id='content', ctx=Load())], keywords=[]), ...}]
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_markup_census.py:424: AssertionError: Textual sinks fed a markup str:
+E   AssertionError: r (Postmortem) is bound but the README never mentions it
+    assert 'r' in {'!', '#', '%', '*.pre-links-migration', '*.pre-move-<date>', '+', ...}
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_keymap.py:439: AssertionError: r (Postmortem) is bound but the README never mentions it
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_units.py:79: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: swimlanes
+    assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Left contains one more item: '^s  Save'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_units.py:92: AssertionError: swimlanes
+E   AssertionError: assert {'d  Due': 'w...r Focus', ...} == {'d  Due': 'w...r Focus', ...}
+      
+      Omitting 21 identical items, use -vv to show
+      Left contains 1 more item:
+      {'r  Postmortem': 'works in Gantt, Kanban or the P list'}
+      Right contains 1 more item:
+      {'^s  Save': 'works in Setup'}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_units.py:129: AssertionError: assert {'d  Due': 'w...r Focus', ...} == {'d  Due': 'w...r Focus', ...}
+E   AssertionError: assert {'1': ['carri...nfoque'], ...} == {'1': ['carri...nfoque'], ...}
+      
+      Omitting 17 identical items, use -vv to show
+      Left contains 1 more item:
+      {'r': ['retro',
+             'metrics',
+             'retrospectiva',
+             'cierre',...
+      
+      ...Full output truncated (3 lines hidden), use '-vv' to show
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_units.py:196: AssertionError: assert {'1': ['carri...nfoque'], ...} == {'1': ['carri...nfoque'], ...}
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_units.py:245: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert 77 == 76
+     +  where 77 = len((Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group...universal=False, priority=False, views=None, primary=True, group='views', bar=True, words=('carriles',), also=''), ...))
+     +    where (Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group...universal=False, priority=False, views=None, primary=True, group='views', bar=True, words=('carriles',), also=''), ...) = keymap.KEYMAP
+     +  and   76 = ex('seat_r0a', 'rows')
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_units.py:339: AssertionError: assert 77 == 76
+E   AssertionError: r (Postmortem) is bound but the README never mentions it
+    assert 'r' in {'!', '#', '%', '*.pre-links-migration', '*.pre-move-<date>', '+', ...}
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_keymap.py:439: AssertionError: r (Postmortem) is bound but the README never mentions it
+E   AssertionError: swimlanes
+    assert ['!  Prio', '...-  Due-', ...] == ['!  Prio', '...-  Due-', ...]
+      
+      At index 44 diff: 'a  Add' != '^s  Save'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:91: AssertionError: swimlanes
+E   AssertionError: capture
+    assert 76 == 75
+     +  where 76 = len(['?  Map', ';  More', 'q  Quit', 'B  Boards', '1  Lanes', '2  Agenda', ...])
+     +  and   75 = <function gs at 0x7f7a56344250>('capture', 'listed')
+     +    where <function gs at 0x7f7a56344250> = fx.gs
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:103: AssertionError: capture
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:116: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert {'d  Due': 'w...r Focus', ...} == {'d  Due': 'w...r Focus', ...}
+      
+      Omitting 21 identical items, use -vv to show
+      Right contains 1 more item:
+      {'^s  Save': 'works in Setup'}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:132: AssertionError: assert {'d  Due': 'w...r Focus', ...} == {'d  Due': 'w...r Focus', ...}
+E   AssertionError: assert 54 == (75 - 22)
+     +  where 54 = len([('?  Map', ''), (';  More', ''), ('q  Quit', ''), ('B  Boards', ''), ('1  Lanes', ''), ('2  Agenda', ''), ...])
+     +  and   75 = ex('seat_r0a', 'palette_rows')
+     +  and   22 = len({'d  Due': 'works in Lanes, Agenda, Gantt, Kanban, Focus or Chains', 'L  Link': 'works in Lanes, Agenda, Gantt, Kanban... Lanes, Agenda, Gantt, Kanban, Focus or Chains', 'M  Milestone': 'works in Lanes, Agenda, Gantt, Kanban or Focus', ...})
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:135: AssertionError: assert 54 == (75 - 22)
+E   AssertionError: swimlanes
+    assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:153: AssertionError: swimlanes
+E   AssertionError: plan
+    assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:153: AssertionError: plan
+E   AssertionError: assert ['^s  Save', ...hot', 'Theme'] == ['Keys', 'Scr...hot', 'Theme']
+      
+      At index 0 diff: '^s  Save' != 'Keys'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:179: AssertionError: assert ['^s  Save', ...hot', 'Theme'] == ['Keys', 'Scr...hot', 'Theme']
+E   AssertionError: assert ['^s  Save', ...hot', 'Theme'] == ['Keys', 'Scr...hot', 'Theme']
+      
+      At index 0 diff: '^s  Save' != 'Keys'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:179: AssertionError: assert ['^s  Save', ...hot', 'Theme'] == ['Keys', 'Scr...hot', 'Theme']
+E   AssertionError: assert ['s  Sort', '... Stage−', ...] == ['s  Sort', '... Stage−', ...]
+      
+      At index 27 diff: 'r  Postmortem' != 'P  Projects'
+      Left contains one more item: 'Keys'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:198: AssertionError: assert ['s  Sort', '... Stage−', ...] == ['s  Sort', '... Stage−', ...]
+E   AssertionError: assert ['?  Map', ';...  Gantt', ...] == ['?  Map', ';...  Gantt', ...]
+      
+      At index 50 diff: 'r  Postmortem' != 'Q  New project'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:220: AssertionError: assert ['?  Map', ';...  Gantt', ...] == ['?  Map', ';...  Gantt', ...]
+E   AssertionError: assert {'d  Due': 'w...r Focus', ...} == {'d  Due': 'w...r Focus', ...}
+      
+      Omitting 21 identical items, use -vv to show
+      Left contains 1 more item:
+      {'r  Postmortem': 'works in Gantt, Kanban or the P list'}
+      Right contains 1 more item:
+      {'^s  Save': 'works in Setup'}
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:235: AssertionError: assert {'d  Due': 'w...r Focus', ...} == {'d  Due': 'w...r Focus', ...}
+E   AssertionError: kanban
+    assert [('?  Map', '...da', ''), ...] == [('?  Map', '...da', ''), ...]
+      
+      At index 51 diff: ('r  Postmortem', 'works in Gantt, Kanban or the P list') != ('Q  New project', '')
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:254: AssertionError: kanban
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:356: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: '   '
+    assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:436: AssertionError: '   '
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Left contains one more item: 'Theme'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:781: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:798: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: gantt
+    assert ['^p Palette'...project', ...] == ['^p Palette'...rojects', ...]
+      
+      At index 4 diff: 'r Postmortem' != 'Q New project'
+      Left contains one more item: 'y Notices'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:841: AssertionError: gantt
+E   AssertionError: gantt
+    assert ['^p Palette'...project', ...] == ['^p Palette'...rojects', ...]
+      
+      At index 4 diff: 'r Postmortem' != 'Q New project'
+      Left contains one more item: 'y Notices'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:841: AssertionError: gantt
+E   AssertionError: ('gantt', 103)
+    assert ['Global  ^p ...p  y Notices'] == ['Global  ^p ...p  y Notices']
+      
+      At index 0 diff: 'Global  ^p Palette  o URL  i Images  p Plan  r Postmortem  Q New project  P Projects  f Phases' != 'Global  ^p Palette  o URL  i Images  p Plan  Q New project  P Projects  f Phases  c Clocks  R Present'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:905: AssertionError: ('gantt', 103)
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 48 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 73 diff: 'r  Postmortem' != '␣  Toggle'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 72 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 74 diff: 'r  Postmortem' != ',  Save chain tpl'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';...  Gantt', ...] == ['?  Map', ';...  Gantt', ...]
+      
+      At index 50 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';...  Gantt', ...] == ['?  Map', ';...  Gantt', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+E   AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+      
+      At index 51 diff: 'r  Postmortem' != 'Q  New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r3a-impl/tests/test_palette_seat_app.py:945: AssertionError: assert ['?  Map', ';... Agenda', ...] == ['?  Map', ';... Agenda', ...]
+=========================== short test summary info ============================
+FAILED tests/test_markup_census.py::test_TC_401_no_textual_sink_takes_a_markup_str
+FAILED tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat
+FAILED tests/test_palette_seat_units.py::test_tc_7002_row_text_is_plain - Ass...
+FAILED tests/test_palette_seat_units.py::test_tc_7004_palette_rows_layer0 - A...
+FAILED tests/test_palette_seat_units.py::test_tc_7055_help_line_escaped - Ass...
+FAILED tests/test_palette_seat_units.py::test_tc_7008_names_and_words[seat]
+FAILED tests/test_palette_seat_units.py::test_tc_7011_spaces_search_direct - ...
+FAILED tests/test_palette_seat_units.py::test_tc_7023_ctrl_p_in_the_seat - As...
+FAILED tests/test_palette_seat_units.py::test_tc_7027_readme_law - AssertionE...
+FAILED tests/test_palette_seat_app.py::test_tc_7001_rows_in_every_context[views]
+FAILED tests/test_palette_seat_app.py::test_tc_7001_rows_in_every_context[screens]
+FAILED tests/test_palette_seat_app.py::test_tc_7002_row_text - AssertionError...
+FAILED tests/test_palette_seat_app.py::test_tc_7003_help_lines[scoped] - Asse...
+FAILED tests/test_palette_seat_app.py::test_tc_7003_help_lines[none] - Assert...
+FAILED tests/test_palette_seat_app.py::test_tc_7004_discovery_order[views] - ...
+FAILED tests/test_palette_seat_app.py::test_tc_7004_discovery_order[plan] - A...
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[kanban]
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[plan]
+FAILED tests/test_palette_seat_app.py::test_tc_7053_textual_rows_by_tier[after-seat]
+FAILED tests/test_palette_seat_app.py::test_tc_7054_no_boards_row_on_the_home
+FAILED tests/test_palette_seat_app.py::test_tc_7055_help_line_escaped_in_the_palette
+FAILED tests/test_palette_seat_app.py::test_at_5901_the_palette_lists_the_seat_everywhere
+FAILED tests/test_palette_seat_app.py::test_tc_7011_spaces_list_every_row - A...
+FAILED tests/test_palette_seat_app.py::test_at_5902_the_owners_words - Assert...
+FAILED tests/test_palette_seat_app.py::test_tc_7022_help_opens_the_same_palette
+FAILED tests/test_palette_seat_app.py::test_at_5904_one_palette - AssertionEr...
+FAILED tests/test_palette_seat_app.py::test_tc_7024_global_line[80x24] - Asse...
+FAILED tests/test_palette_seat_app.py::test_tc_7024_global_line[118x30] - Ass...
+FAILED tests/test_palette_seat_app.py::test_at_5905_the_legends - AssertionEr...
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[swimlanes]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[agenda]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[gantt]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[kanban]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[focus]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[chainmap]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[flow]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[standup]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[people]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[setup]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[lens]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[home]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[capture]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[plan]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[help]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[form]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[all-agenda]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[directory]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[marks]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[added]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[present]
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[picker]
+51 failed, 171 passed in 421.66s (0:07:01)

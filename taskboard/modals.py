@@ -1996,6 +1996,7 @@ class ProjectPicker(ModalScreen[None]):
         ("x", "archive", "Archive"),
         ("d", "delete", "Delete"),
         ("m", "move_board", "Move to board"),
+        ("r", "postmortem", "Postmortem"),
         Binding("j", "move(1)", show=False),
         Binding("k", "move(-1)", show=False),
     ]
@@ -2006,8 +2007,11 @@ class ProjectPicker(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="picker-box", classes="modal"):
-            yield Label("[b]Projects[/b]  —  e edit · x archive · d delete · m move to board · "
-                        "esc close",
+            # two rows (batch 9, R3a, LLR-5971.4): one row no longer holds `r postmortem` and
+            # `esc close` inside the box
+            yield Label("[b]Projects[/b]  —  e edit · x archive · d delete",
+                        classes="modal-title")
+            yield Label("m move to board · [b]r postmortem[/b] · esc close",
                         classes="modal-title")
             yield OptionList(id="proj-list")
 
@@ -2023,6 +2027,9 @@ class ProjectPicker(ModalScreen[None]):
             line.append("  ·  ")
             line.append("archived", "dim")
         line.append(f"  ·  {n} task{'s' if n != 1 else ''}")
+        if p.status == "completed" and project_stages(p):
+            line.append("  ·  ")                # `r` refuses a project with no stage (E3-R3-13)
+            line.append("✓ r", HEX["done"])
         return line
 
     def _reload(self, keep: str | None = None) -> None:
@@ -2060,6 +2067,14 @@ class ProjectPicker(ModalScreen[None]):
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         self.action_edit()   # Enter / click on a row opens the editor
+
+    def action_postmortem(self) -> None:
+        """`r`: the postmortem of the highlighted project over this list, which stays under it
+        (LLR-5971.1..3)."""
+        proj = self._current()
+        if proj is None:
+            return
+        self.app.open_postmortem(proj.id, from_list=True)
 
     def action_edit(self) -> None:
         proj = self._current()
