@@ -54,6 +54,12 @@ of a browser is reported as skipped, never as passed.
 | LLR-5984.7/1 | all scope, postmortem=False → None, 0 reads | H::test_tc_7493_no_part_no_read_all | full |
 | LLR-5984.7/2 | project scope, postmortem=False → None, 0 reads | H::test_tc_7493_no_part_no_read_project | full |
 | LLR-5984.7/3 | the default keeps the parts | H::test_tc_7493_default_builds_the_part | full |
+| LLR-5984.7/4 | `H`, `c` (the deck only): `extract` called with `postmortem=False`; the deck written (R-E3-B9-22, `app.py` `_on_report_chosen`) | H::test_tc_7493_call_site_h_deck_only | full |
+| LLR-5984.7/5 | `H`, `b` (the workspace): the call keeps the part; the file holds the three closed rows `CLOSED_KEYS` | H::test_tc_7493_call_site_h_workspace | full |
+| LLR-5984.7/6 | `H`, `a` (both): the part kept for the workspace | H::test_tc_7493_call_site_h_both | full |
+| LLR-5984.7/7 | the presentation's `x` (`PresentScreen.action_export`): the deck only, `postmortem=False` | H::test_tc_7493_call_site_present_x | full |
+| LLR-5984.7/8 | `taskboard --report --report-kind deck` (`__main__.run_report`): `postmortem=False` | H::test_tc_7493_call_site_cli_deck | full |
+| LLR-5984.7/9 | `taskboard --report --report-kind workspace` and `both`: the part kept, the closed rows by project in order (lane key `#0`) | H::test_tc_7493_call_site_cli_workspace | full |
 | HLR-5985/1 | AT-5985 | H::test_at_5985_the_section_html | full |
 | LLR-5985.1/1 | html.p-acme.h2 / sub | H::test_tc_7475_heading_closed | full |
 | LLR-5985.1/2 | html.p-initech.h2 | H::test_tc_7475_heading_open | full |
@@ -126,3 +132,7 @@ TC-7469..TC-7489, TC-7460 and TC-7493 are the LLRs' test ids, AT-5984..AT-5988 t
 E5 fix pass (`00-e5-rulings.md`): +3 rows — LLR-5985.4/6 (E5-B9-6; LLR-5985.4's phase-bars clause
 had no case, so the LLR was partial), LLR-5985.7/1 and LLR-5985.8/1 (E5-B9-10, the two new LLRs:
 29 requirements, 24 LLR).
+
+Batch end (the canon fold, R-E4-B9-14): +6 rows — LLR-5984.7/4–/9 above, the six call-site tests
+of R-E3-B9-22 (`app.py` `_on_report_chosen` ×3, `PresentScreen.action_export`, `__main__.run_report`
+×2); 89 case rows in all.

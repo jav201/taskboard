@@ -142,17 +142,17 @@ examples: (TC-7435) a03 in Diseño, a09 in Desarrollo → slips `s2` `3`, added 
 
 stage_right
 req: LLR-5975.4
-in: StageRow stage; int rbs; int slips; int added
+in: StageRow stage; int? shift; int slips; int added; int rbs
 out: Text right
-func: NEW: `still open` (active) or R2's `why` (no actual), `started <n> wd late` (start_shift > 0), `▲ <n>`, `<n> slip(s)`, `+<n> added`, joined by ` · `
+func: NEW: `still open` (active) or R2's `why` (no actual), `started <n> wd late` (`shift` > 0; `stage_rows` passes the row's own `start_shift`, then the counts in the code's order `slips`, `added`, `rbs`: R-E4-B9-I8), `▲ <n>`, `<n> slip(s)`, `+<n> added`, joined by ` · `
 module: taskboard/postmortem_view.py
 examples: (TC-7435) start shift `8`, 1, 1, 1 → `formats.start_shift_right` («started 8 wd late · ▲ 1 · 1 slip · +1 added»)
 
 stage_rows
 req: LLR-5975.1, LLR-5975.4, LLR-5981.1
-in: Postmortem pm; Board board; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: R2's stage notes as note rows, the project row (`project_row_parts`, `project_cells`), one row per stage in R2's order with its chip, cells, end chip (`<Mon D>` / `so far` / `—`) and right part from `per_stage`
+func: NEW: `x` is the one `Ctx` that `body_rows` builds per paint (`pm`, `board`, `cols`, `ax`, `bw`, the project's `hue`, the board's `cal`, and `ground`: the axis's guides and weekends, worked out once; R-E4-B9-I8); R2's stage notes as note rows, the project row (`project_row_parts`, `project_cells`), one row per stage in R2's order with its chip, cells, end chip (`<Mon D>` / `so far` / `—`) and right part from `per_stage`
 module: taskboard/postmortem_view.py
 examples: (TC-7435) Acme at 196×62 → `frames.p-acme.196x62.body[0..5]` (Desarrollo «… ▲ 1 · 2 slips»)
 
@@ -174,9 +174,9 @@ examples: (TC-7437) `maria` → «@maria»; None → «no owner»
 
 roadblock_rows
 req: LLR-5976.1, LLR-5976.2, LLR-5976.5, LLR-5981.2
-in: Postmortem pm; Board board; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: the ROADBLOCKS rule from `Summary.roadblocks`, `days_open`, `days_silent` (E3-R3-9), the still-open count and the key; R2's notes; one row per roadblock (at most 50, then the "more" line): ` ▲ <text>`, `<days open>wd`, the cells, the end chip, `owner_label` · stage · `<n> wd silent`; `   no roadblock was logged` with none
+func: NEW: `x` is `body_rows`' `Ctx` (R-E4-B9-I8); the ROADBLOCKS rule from `Summary.roadblocks`, `days_open`, `days_silent` (E3-R3-9), the still-open count and the key; R2's notes; one row per roadblock (at most 50, then the "more" line): ` ▲ <text>`, `<days open>wd`, the cells, the end chip, `owner_label` · stage · `<n> wd silent`; `   no roadblock was logged` with none
 module: taskboard/postmortem_view.py
 examples: (TC-7437) Acme at 196×62 → `frames.p-acme.196x62.body[7..11]`
 examples: (TC-7452) the hostile project → `52` rows, the last `copy_examples.more_roadblocks_950`
@@ -191,9 +191,9 @@ examples: (TC-7439) `formats.owner_bars` (14, 3, 2, 40 → 22 `━` and 6 `┄`;
 
 owner_rows
 req: LLR-5976.4, LLR-5976.5, LLR-5981.2
-in: Postmortem pm; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: the BY OWNER rule; one row per owner in R2's order (at most 50): the label, `<n> block(s)` (the count alone under 10 cells), the bar at max(1, min(2, field // top)) cells a day, `<d> wd open · <s> wd without follow-up · <n> open`
+func: NEW: `x` is `body_rows`' `Ctx` (R-E4-B9-I8); the BY OWNER rule; one row per owner in R2's order (at most 50): the label, `<n> block(s)` (the count alone under 10 cells), the bar at max(1, min(2, field // top)) cells a day, `<d> wd open · <s> wd without follow-up · <n> open`
 module: taskboard/postmortem_view.py
 examples: (TC-7439) Acme at 196×62 → `frames.p-acme.196x62.body[13..16]`; the hostile project → `52` rows
 
@@ -207,17 +207,17 @@ examples: (TC-7442) `variants.entries_two_heights` → the 2-entry week `█`, t
 
 entry_rows
 req: LLR-5977.1, LLR-5977.2
-in: Postmortem pm; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: the ENTRIES BY KIND rule (total, `1 week` / `<n> weeks`, tallest); R2's notes; one row per kind in R2's order with its total chip, cells and `<total> <label> · busiest week <Mon D>`
+func: NEW: `x` is `body_rows`' `Ctx` (R-E4-B9-I8); the ENTRIES BY KIND rule (total, `1 week` / `<n> weeks`, tallest); R2's notes; one row per kind in R2's order with its total chip, cells and `<total> <label> · busiest week <Mon D>`
 module: taskboard/postmortem_view.py
 examples: (TC-7441) Acme → «15 in 14 weeks»; Initech → «1 in 1 week»
 
 added_rows
 req: LLR-5978.1, LLR-5978.2, LLR-5978.3, LLR-5981.2
-in: Postmortem pm; Board board; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: the ADDED AFTER THE START rule (`Summary.unforeseen` of `Summary.tasks`, share, `after <Ddd Mon D>`), R2's notes, one row per added task (at most 50): ` + <title>` (`(deleted task)`), `+` bold bright on its added day, `<Mon D>`, `<its stage today> · moved in`; `   no task was added after the start` with none
+func: NEW: `x` is `body_rows`' `Ctx` (R-E4-B9-I8); the ADDED AFTER THE START rule (`Summary.unforeseen` of `Summary.tasks`, share, `after <Ddd Mon D>`), R2's notes, one row per added task (at most 50): ` + <title>` (`(deleted task)`), `+` bold bright on its added day, `<Mon D>`, `<its stage today> · moved in`; `   no task was added after the start` with none
 module: taskboard/postmortem_view.py
 examples: (TC-7443) Acme → «── ADDED AFTER THE START · 4 of 12 tasks (33%) · after Mon Sep 7 ──…»
 
@@ -239,9 +239,9 @@ examples: (TC-7447) `formats.slip.values` → `formats.slip.cells` (cells `66`, 
 
 slip_rows
 req: LLR-5979.1, LLR-5979.2, LLR-5981.2
-in: Postmortem pm; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: the DATE SLIPS rule (`<slips> dates moved later, <rows> items`, the project's due `<n>× (+<d> wd)`, or `no data`), R2's notes, one row per slip (at most 50): `slip_name` (bold bright for the project's due), `+<days>wd`, the cells, `<Mon D>` of the last value, `<scope words> · <n>× · <values joined by →>` cut with `…`
+func: NEW: `x` is `body_rows`' `Ctx` (R-E4-B9-I8); the DATE SLIPS rule (`<slips> dates moved later, <rows> items`, the project's due `<n>× (+<d> wd)`, or `no data`), R2's notes, one row per slip (at most 50): `slip_name` (bold bright for the project's due), `+<days>wd`, the cells, `<Mon D>` of the last value, `<scope words> · <n>× · <values joined by →>` cut with `…`
 module: taskboard/postmortem_view.py
 examples: (TC-7446) Acme → «── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ──…»; App móvil → «· no data» and «   ◌ no data before 2026-09-01»
 
@@ -255,9 +255,9 @@ examples: (TC-7449) `formats.phase_bars` (2, 3, 10, 100 → «━━━━━━
 
 phase_rows
 req: LLR-5980.1, LLR-5980.2, LLR-5980.3
-in: Postmortem pm; list phases; Cols cols; GanttAxis ax; int bw
+in: Ctx x
 out: list[Text] rows
-func: NEW: the PHASE LEAD TIMES rule and key; R2's notes; one row per R2 phase row (chip `<median>wd` or `—`, the bar, `<n> tasks · p90 <p> · max <m> · <n> still in it`, the first phase's note); the lead row `lead time  <phases[1]> → <phases[-1]>` when R2's lead count > 0
+func: NEW: `x` is `body_rows`' `Ctx`; the phases are `x.board.phases` (R-E4-B9-I8); the PHASE LEAD TIMES rule and key; R2's notes; one row per R2 phase row (chip `<median>wd` or `—`, the bar, `<n> tasks · p90 <p> · max <m> · <n> still in it`, the first phase's note); the lead row `lead time  <phases[1]> → <phases[-1]>` when R2's lead count > 0
 module: taskboard/postmortem_view.py
 examples: (TC-7450) Acme → «lead time  Doing → Done» chip «8wd»; lead count `0` → `variants.lead_count_0_rows`
 

@@ -75,6 +75,7 @@ stands beside a pilot test of the same rule.
 | LLR-5960.6/1 | `tray.g1_count_r0b`, `tray.saturday.in_g1` | D::test_tc_7065_who_is_silent_unchanged | full |
 | LLR-5960.7/1 | `wd.bad_setting`, `wd.bad_setting_equals_default` | D::test_tc_7066_unreadable_calendar_setting | full |
 | LLR-5960.8/1 | Setup adds a holiday, `^s`, `y` → one working day less | D::test_tc_7067_recount_after_setup_save | full |
+| LLR-5960.8/2 | the panel open at 196 columns through `0` Setup, a holiday and `ctrl+s`, no second `y`: the row one working day less from the write stamp (`board.writes` in `_held_stamp`) alone, no full read (E4 mutfix, R-E4-B9-11/-12) | D::test_tc_7067_recount_with_the_panel_open | full |
 | LLR-5961.1/1 | `stage.silent_rows_after` (196×59, 120×27) | D::test_tc_7068_log_lane_chip | full |
 | LLR-5961.2/1 | `stage.no_follow_up_after` (196×59, 120×27, 80×21) | D::test_tc_7069_open_roadblocks_cell | full |
 | LLR-5961.3/1 | `stage.narrow_cell`, `stage.narrow_title_cells` | D::test_tc_7070_narrow_cell_21[units] | partial |
@@ -103,3 +104,7 @@ for the trace.
   (LLR-5961.5).
 - `tests/test_help_keys.py`, `tests/test_legend.py`: the help's layout at 80×24 (stacked) where
   they read the right column's width.
+
+Batch end (the canon fold, R-E4-B9-12): +1 row — LLR-5960.8/2, the E4 mutfix test
+`test_tc_7067_recount_with_the_panel_open` (`evidence/e4-mutfix-b9.md`); 52 case rows in all.
+LLR-5909.5's mutant is killed by TC-7038 and AT-5909 (no new test, no new row).

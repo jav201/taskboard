@@ -350,3 +350,11 @@ to E4 as addenda.
   - **R-E4-B9-17, LLR-5973.6.** The `max(10, …)` clamp acts only under 36 columns. The E5 fix pass
     adds a 30-column case and corrects the NC text.
   - **LLR-5987.1/.2/.3 are n/a here:** their only killers are browser nodes, which run on the CI.
+- **Batch-end records** (`05-batch-end.md`, the six `04-validation.md`, E2, canon):
+  - **Count corrected:** the first R0a+R0b+R1 mutant pass killed 129 of 138, per the runner's JSON.
+    124 came from the hand-back text.
+  - **Six mutant anchors are stale after E5** (LLR-5903.4, 5906.2, 5911.7, 5932.4, 5932.8,
+    5981.5). The scores stand for the code they ran on. Any re-run refreshes those anchors first.
+  - **R-E2X-B9-8's graph fixes** (record only) are accepted and applied in the corrective pass.
+  - **LLR-5921.3** carries the FLOW view clauses (R-E5-B9-1, F2) and gets its case row pointing at
+    `tests/test_flow_view.py` in the corrective pass.

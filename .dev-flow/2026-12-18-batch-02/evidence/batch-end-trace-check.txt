@@ -1,0 +1,7 @@
+$ /home/javierg/github/taskboard/.venv/bin/python /home/javierg/.claude/skills/dev-flow/trace_check.py --req .dev-flow/2026-12-18-batch-02/incR0a/01-requirements.md .dev-flow/2026-12-18-batch-02/incR0b/01-requirements.md .dev-flow/2026-12-18-batch-02/incR1/01-requirements.md .dev-flow/2026-12-18-batch-02/incR2/01-requirements.md .dev-flow/2026-12-18-batch-02/incR3a/01-requirements.md .dev-flow/2026-12-18-batch-02/incR3b/01-requirements.md --base 6c7221d --src taskboard --canon REQUIREMENTS.md
+trace_check: 8 US, 355 active requirements (2 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, CANON, 0 gap(s)
+# The six files are listed because batch 8's glob form also matches incR0/ and incR3/, the pointer files of the two E3 splits (no requirement, no 04-validation.md). The glob form, for comparison:
+$ /home/javierg/github/taskboard/.venv/bin/python /home/javierg/.claude/skills/dev-flow/trace_check.py --req ".dev-flow/2026-12-18-batch-02/inc*/01-requirements.md" --base 6c7221d --src taskboard --canon REQUIREMENTS.md
+EVID   no 04-validation.md beside .dev-flow/2026-12-18-batch-02/incR0/01-requirements.md
+EVID   no 04-validation.md beside .dev-flow/2026-12-18-batch-02/incR3/01-requirements.md
+trace_check: 8 US, 355 active requirements (2 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, CANON, 2 gap(s)

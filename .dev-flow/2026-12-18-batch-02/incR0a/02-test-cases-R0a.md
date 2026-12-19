@@ -69,6 +69,7 @@ stands beside a pilot test of the same rule, or a feed that is not the owner's t
 | LLR-5902.4/2 | `search_more['pl\x1b[31man']` | U::test_tc_7009_controls[escape] | partial |
 | LLR-5902.5/1 | `search_more['[b]plan[/b]']` | P::test_tc_7010_markup_is_literal | full |
 | LLR-5902.6/1 | `search_more['   ']` (78 rows) | P::test_tc_7011_spaces_list_every_row | full |
+| LLR-5902.6/2 | `search_more['   ']` (78 rows) and `search_more['  NEW   Project ']` (`Q  New project`), through `SeatCommands.search` called directly, since Textual strips the typed query before the provider sees it (E4 mutfix, R-E4-B9-11/-12) | U::test_tc_7011_spaces_search_direct | full |
 | LLR-5902.7/1 | `search_more['zzz']`, `↵` | P::test_tc_7012_no_match_runs_nothing | full |
 | LLR-5902.8/1 | 10,000 `x`, best of 3 < 0.1 s | U::test_tc_7013_long_query_timed | full |
 | LLR-5902.9/1 | `search_es_first['reunion']`, `['REUNIÓN']`, `['configuracion']` typed | P::test_tc_7056_accents_ignored | full |
@@ -135,3 +136,6 @@ new cases start at TC-7060.
   `tests/test_plan_view_units.py:242-270`: `Q New project`, and `^p Palette` first on the line.
 - `tests/test_help_keys.py`: the Global line gains `^p Palette` (4 rows at 80×24 as before; 3 at
   118×30).
+
+Batch end (the canon fold, R-E4-B9-12): +1 row — LLR-5902.6/2, the E4 mutfix test
+`test_tc_7011_spaces_search_direct` (`evidence/e4-mutfix-b9.md`); 78 case rows in all.

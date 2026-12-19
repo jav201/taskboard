@@ -443,10 +443,11 @@ E3 corrections applied: `e3-corrections.md` (rulings R-E3-B9-6..9 of `00-e3-ruli
     (TC-7105)
 - **LLR-5911.2 — Event.** When a board write succeeds, the system shall write one `date` record
   for each start or due of a task held at the baseline and now whose day value differs.
-  - Threshold: `routes.when_strip` (1 line), `routes.due_bump_cascade` (3),
-    `routes.week_shift` (4), `routes.milestone` (1), `routes.editor_three_fields.lines[1]`;
-    5/5 routes, through `_commit_when`, `action_due_bump`, `action_week_later`,
-    `action_milestone_toggle`, `_on_task_edited`.
+  - Threshold: `routes.when_strip` (3 lines: the default cascade moves Checkout too, R-E4-B9-1,
+    as the regenerated examples read), `routes.due_bump_cascade` (3), `routes.week_shift` (4),
+    `routes.milestone` (1), `routes.editor_three_fields.lines[1]`; 5/5 routes, through
+    `_commit_when`, `action_due_bump`, `action_week_later`, `action_milestone_toggle`,
+    `_on_task_edited`.
   - *NC:* record the moved task only (not the cascade's dependents): `due_bump_cascade` has 1
     line, not 3: RED. (TC-7106)
 - **LLR-5911.3 — Event.** When a board write succeeds, the system shall write one `blocked`

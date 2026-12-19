@@ -148,8 +148,10 @@ Shipped rows amended in E4 (requirement changes, not test failures to hide):
 | LLR-5914.1/3 | `routes.entry_resolve` | A::test_tc_7122_a_resolve | full |
 | LLR-5914.1/4 | `routes.entry_task` | A::test_tc_7122_a_task_entry_with_its_birth | full |
 | LLR-5914.2/1 | `routes.entry_task_undo` | A::test_tc_7123_undo_removes_the_entry | full |
+| LLR-5914.2/2 | `routes.entry_task.lines[1]`, `writer.readers_decide.entries_over_max.lines[0]` (one entry leaves and another arrives in one write; the list keeps its length) | M::test_tc_7123_one_entry_leaves_one_arrives (E4 mutfix, R-E4-B9-11/-12) | full |
 | LLR-5915.1/1 | `moves.project_move.target_after` | B::test_tc_7124_project_move_board_record_last | full |
 | LLR-5915.2/1 | `moves.task_move.record_line` | B::test_tc_7125_task_move_board_record | full |
+| LLR-5915.2/2 | `moves.task_move.record_line` (a task of Portal Acme moved into Sitio Initech on the target: `project` the target project, never the source's) | B::test_tc_7125_task_move_between_two_projects (E4 mutfix, R-E4-B9-11/-12) | full |
 | LLR-5915.3/1 | `moves.project_move.source_after` | B::test_tc_7126_the_source_keeps_other_lines | full |
 | LLR-5915.3/2 | `moves.project_move.target_after` | B::test_tc_7126_the_projects_lines_follow_it | full |
 | LLR-5915.3/3 | `moves.project_move.deleted_task_lines_follow, nc_taskless_only_target` | B::test_tc_7126_a_deleted_tasks_slip_follows_the_project | full |
@@ -208,6 +210,7 @@ Shipped rows amended in E4 (requirement changes, not test failures to hide):
 | LLR-5920.5/1 | `reader_hostile.per_line.not_json` | H::test_tc_7149_not_json | full |
 | LLR-5920.5/2 | `reader_hostile.per_line.deep` | H::test_tc_7149_too_deep | full |
 | LLR-5920.5/3 | `reader_hostile.per_line.not_object` | H::test_tc_7149_not_an_object | full |
+| LLR-5920.5/4 | `constants.line_max` bytes of `[` (under the line bound, `RecursionError` in the parser) between two `per_line.valid_legacy` lines, on a fixed 4 MiB thread stack | H::test_tc_7149_too_deep_under_the_line_bound (E4 mutfix, R-E4-B9-11/-12; its Python 3.12 behaviour is the CI's) | full |
 | LLR-5920.6/1 | `reader_hostile.over_read_max` | H::test_tc_7150_over_64_mib | full |
 | LLR-5920.7/1 | `reader_hostile.per_line.blank` | H::test_tc_7151_blank_not_counted | full |
 | LLR-5920.7/2 | `reader_hostile.per_line.crlf_legacy` | H::test_tc_7151_crlf_read | full |
@@ -226,6 +229,7 @@ Shipped rows amended in E4 (requirement changes, not test failures to hide):
 | LLR-5922.1/5 | `reader_shapes.by_name` | H::test_tc_7155_each_shape_r2_reads (23 lines, 14 kinds: each record equal, keys and order) | full |
 | LLR-5922.1/6 | `reader_hostile.stage_extra_key_returned_keys` | H::test_tc_7155_a_stage_value_has_its_five_keys | full |
 | LLR-5922.2/1 | `reader_hostile.per_line.unknown_kind` | H::test_tc_7156_unknown_kind_skipped | full |
+| LLR-5922.2/2 | `writer.readers_decide.entries_over_max.lines[0]` with `per_line.unknown_kind`'s kind (every field passes the entry checks) between two valid legacy lines | H::test_tc_7156_unknown_kind_whose_fields_pass (E4 mutfix, R-E4-B9-11/-12) | full |
 | LLR-5922.3/1 | `reader_hostile.per_line.kind_bad_type` | H::test_tc_7157_bad_type | full |
 | LLR-5922.3/2 | `reader_hostile.per_line.kind_long_id` | H::test_tc_7157_long_id | full |
 | LLR-5922.3/3 | `reader_hostile.per_line.kind_undo_false` | H::test_tc_7157_undo_false | full |
@@ -259,3 +263,7 @@ E3-R1-12).
 
 E5 fix pass (`00-e5-rulings.md`, E5-B9-1): +4 rows — LLR-5911.7/4–/6 and LLR-5911.8/2 above
 (TC-E5-B9-1, three nodes); 197 rows in all.
+
+Batch end (the canon fold, R-E4-B9-12): +4 rows — LLR-5914.2/2, LLR-5915.2/2, LLR-5920.5/4 and
+LLR-5922.2/2 above, the E4 mutfix tests (`evidence/e4-mutfix-b9.md`; 5920.5 and 5920.5#b share
+one test); 201 rows in all.

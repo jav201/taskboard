@@ -1036,7 +1036,7 @@ exact negative control.
 - **E5-B9-10:** LLR-5982.7 amended (its `UnicodeError` arm); the fix is `TaskboardApp._write_report`
   (`app.py`, reused, now catching `UnicodeError` too). R3b holds the write's half
   (LLR-5985.7/.8).
-- **R-E4-B9-17:** LLR-5973.6's threshold gains the 30-column case and its NC text is corrected;
+- **The 30-column case (R-E4-B9-17):** LLR-5973.6's threshold gains the 30-column case and its NC text is corrected;
   no product change.
 - **E5-B9-11:** no requirement change: `_lit` is imported from `plan_view`, `Ctx.today` and
   `body_rows`' unused day are dropped (slice units 7 and 8); no behaviour changes.
