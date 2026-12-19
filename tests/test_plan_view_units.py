@@ -242,6 +242,9 @@ def _help_entries() -> tuple[list[str], list[str]]:
     (rows absent from the examples' shipped list that are not P2's `p Plan`: P3's `Q New proj`
     on the integrated tree. R-E4-B8-14: the examples are re-run there and read the seat before
     P2 from P2's base, which holds P0's `y Notices`, so `y` is no longer among them)."""
+    # re-baselined (incR0a, A-R0a-5; LLR-5905.2): R0a's `^p Palette` (first on the line) and
+    # `Q New project` are absent from P2's shipped list, so they fall among `added` as P3's
+    # row did: the arm's code holds unchanged
     entries = [f"{k.show} {k.label}" for k in keymap.global_keys("kanban")]
     shipped = ex("help_global", "shipped")
     added = [e for e in entries if e not in shipped and e != "p Plan"]

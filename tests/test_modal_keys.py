@@ -281,7 +281,9 @@ INVENTORY: dict[str, dict[str, str]] = {
     "CalendarModal": {}, "EmojiPicker": {}, "ProjectPicker": {}, "LinkPicker": {},
     "TemplatePicker": {}, "MilestoneOffer": {}, "PresentHiddenPicker": {}, "GanttLinkMode": {},
     "TeamIdentityPicker": {}, "PhaseEditor": {}, "ImageViewer": {}, "TaskDetails": {},
-    "HelpModal": {}, "StandupModal": {}, "CommandPalette": {}, "BoardForm": {},
+    # re-baselined (incR0a, E3-R0-11; R-OWN-9-1): `CommandPalette` left the package — the
+    # help's own list retired for Textual's palette on `ctrl+p` (LLR-5904.1)
+    "HelpModal": {}, "StandupModal": {}, "BoardForm": {},
     "MoveTarget": {}, "MoveProjectTarget": {}, "MoveConfirm": {}, "HelpScreen": {}, "PresentScreen": {},
     "PresentKeys": {},
     "ReportExport": {},    # the `H` export (batch 2026-10-29-batch-01, LLR-3107.2): keys only

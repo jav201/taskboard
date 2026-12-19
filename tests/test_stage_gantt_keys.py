@@ -464,8 +464,9 @@ def test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings():
     assert seat["entry_strip"].show == "E" and seat["view('gantt')"].show == "3"
     # re-baselined (R-E4-B8-8 / E3-P0-6, batch 2026-12-18-batch-01): incP0's `y` Notices
     # row (LLR-5808.4) is the one row added after incG3; the `<`/`>` rows are unchanged;
-    # re-baselined (R-E4-B8-22): incP3's `Q` New project row (LLR-5851.2) is one more
-    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1
+    # re-baselined (R-E4-B8-22): incP3's `Q` New project row (LLR-5851.2) is one more;
+    # re-baselined (incR0a, E3-R0-11, LLR-5905.1): the `^p Palette` seat row is one more
+    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1 + 1
     assert [k.keys for k in KEYMAP].count("y") == 1
     assert [k.keys for k in KEYMAP].count("Q") == 1
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")

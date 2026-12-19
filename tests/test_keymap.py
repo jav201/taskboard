@@ -83,9 +83,11 @@ def test_global_commands_are_palette_only_not_in_the_bar():
 
 
 def test_the_palette_includes_palette_only_globals():
-    from taskboard.keymap import palette_commands
+    # re-baselined (incR0a, A-R0a-5; LLR-5901.1): `palette_commands` became `palette_rows`,
+    # every seat row but `^p` in every view (live first)
+    from taskboard.keymap import palette_rows
     for view in VIEWS:
-        palette = {action_name(a) for _s, _l, a in palette_commands(view)}
+        palette = {action_name(k.action) for k in palette_rows(view)}
         for action in GLOBAL_ACTIONS:
             assert action in palette, f"{action} missing from {view} palette"
 
