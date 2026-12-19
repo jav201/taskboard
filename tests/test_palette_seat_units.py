@@ -223,6 +223,29 @@ async def test_tc_7009_controls(tmp_path, monkeypatch, arm):
             assert _rows(await _search(app, q)) == more(q), repr(q)
 
 
+async def test_tc_7011_spaces_search_direct(tmp_path, monkeypatch):
+    """TC-7011 (LLR-5902.6/1, partial; R-E4-B9-11): `SeatCommands.search` called directly —
+    Textual strips the typed query before the provider sees it (`event.value.strip()`), so
+    the pilot arm cannot reach the provider's own cleaning; these calls do. `'   '` lists
+    every row as with no text (`search_more["'   '"]`, 78). The *Cleaned* query (§
+    Definitions: outer whitespace trimmed, inner runs one space) is what the tiers read:
+    `'  NEW   Project '` lists `search_more["'  NEW   Project '"]` (`Q  New project`), the
+    whitespace never matched as text. (`'   '` alone cannot show the NC: `models._fold`
+    strips too, so the folded query is empty either way — mutfix b9.)
+    NC match the spaces as text (not trimmed, one substring): `'  NEW   Project '` lists no
+    row: RED."""
+    app = await _app(tmp_path, monkeypatch)
+    async with app.run_test(size=(118, 30)) as pilot:
+        await pf.boot(pilot, app)
+        prov = fx.seat_commands()(app.screen)
+        got = {}
+        for q in ("   ", "  NEW   Project "):
+            hits = [h async for h in prov.search(q)]
+            got[q] = _rows(sorted(hits, key=lambda h: h.score, reverse=True))
+    assert got["   "] == more("   ")
+    assert got["  NEW   Project "] == more("  NEW   Project ") != []
+
+
 async def test_tc_7013_long_query_timed(tmp_path, monkeypatch):
     """TC-7013 (LLR-5902.8/1): the provider's search of 10,000 `x` in the kanban → no row, best
     of 3 under 0.1 s (the query is cleaned and folded once, C-R0a-2; the mirror took

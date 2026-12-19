@@ -120,6 +120,33 @@ def test_tc_7125_task_move_board_record(tmp_path, frozen):
     assert all(ln not in fx.hist_lines(src_p) for ln in moved)
 
 
+def test_tc_7125_task_move_between_two_projects(tmp_path, frozen):
+    """TC-7125 (LLR-5915.2, the mutfix arm; R-E4-B9-11): a task of a real project — Pruebas,
+    of Portal Acme — moves into ANOTHER real project on the target (Sitio Initech, the
+    fixture's own project copied onto the target board). The target's last history line is
+    `moves.task_move.record_line` with this move's `task` and `project` = the TARGET project
+    (`{task, project: <the target project>, from, to}`), never the source's. The Inbox arm
+    above cannot show the NC: there the source and target projects are both null.
+    NC `project` = the source project: `p-acme`: RED."""
+    seam()
+    import copy
+    from taskboard.boards import move_task, peek_board, task_move_plan
+    from taskboard.models import Board
+    src_p, dst_p = _boards(tmp_path)
+    src = Board.load(src_p)
+    task = next(t for t in src.tasks if t.title == "Pruebas")
+    target = copy.deepcopy(next(p for p in src.projects if p.name == "Sitio Initech"))
+    assert task.project_id is not None and task.project_id != target.id
+    Board([target], [], dst_p, fx.board_settings()).save()
+    dst = peek_board(dst_p)
+    plan = task_move_plan(src, dst, task.id, set(), set())
+    assert plan.refusal is None, plan.refusal
+    move_task(src, dst, task.id, target.id, plan, fx.TODAY.isoformat(), tuple(PM["names"]))
+    want = json.loads(TM["record_line"])
+    want.update(task=task.id, project=target.id)
+    assert fx.hist_lines(dst_p)[-1] == json.dumps(want)
+
+
 def test_tc_7126_the_source_keeps_other_lines(tmp_path, frozen):
     """TC-7126 (LLR-5915.3): after the project move the source's history holds exactly
     `moves.project_move.source_after` (2 lines: the Inbox task's kind line and Sitio

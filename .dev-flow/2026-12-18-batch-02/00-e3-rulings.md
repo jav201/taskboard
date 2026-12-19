@@ -162,3 +162,12 @@ to E4 as addenda.
   - **5922.2:** an unknown kind whose fields pass the checks.
   - **5909.5 is equivalent on today's data:** the widest Legend line already forces the stack.
     TC-7042's data guard stays, and the mutant is recorded as equivalent.
+- **R-E4-B9-12, mutfix result** (`evidence/e4-mutfix-b9.md`, re-run appended).
+  - 7 survivors are now killed by new tests, which change test files only.
+  - **5909.5 is not equivalent:** at 80×24 in the chainmap, the Example line forces the stack. It
+    is recorded as killed by TC-7038 and AT-5909. The first pass ran it only under `-k tc_7042`,
+    and R-E4-B9-11's "equivalent" is withdrawn.
+  - **Re-run:** 136 killed, 1 n/a (5903.8), and 5909.5 killed under TC-7038.
+  - **5920.5's deep line runs on a fixed 4 MiB thread stack.** Its Python 3.12 behaviour is
+    reasoned, and the CI (3.12) confirms it.
+  - The six new tests get their case-table rows at the canon fold.

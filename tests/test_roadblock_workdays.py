@@ -312,6 +312,48 @@ async def test_tc_7067_recount_after_setup_save(tmp_path, monkeypatch):
     assert row_of(after).endswith(f"{want}wd silent"), row_of(after)
 
 
+async def test_tc_7067_recount_with_the_panel_open(tmp_path, monkeypatch):
+    """TC-7067 (LLR-5960.8/1, the write-stamp arm; R-E4-B9-11): as above, but the panel stays
+    open at 196 columns through `0` Setup, the holiday and `ctrl+s` — no second `y`, so no
+    full read. The recount is the repaint's own (LLR-5806.5), and only the write stamp
+    (`board.writes` in `_held_stamp`) tells it the board changed: the same projects, the same
+    entries, the same day. The open panel shows the row one working day less, and no full
+    read ran (`_tray_reads` unchanged). NC: the stamp keyed by the roadblocks alone, not by
+    `board.writes` → the row keeps its count: RED."""
+    from textual.widgets import Input
+    from taskboard import views
+    freeze(monkeypatch)
+    rb = ex("tray", "rows")[0]
+    before = ex("tray", "r0b_wd")[0]
+    holiday = _script_holiday()
+    assert rb["next"] < holiday <= TODAY.isoformat()
+    app, built = tf.fixture_app(tmp_path)
+    row_of = (lambda rows: next(ln for ln in rows if ln.startswith("▲ " + rb["text"])))
+    async with app.run_test(size=(196, 62), notifications=True) as pilot:
+        rows = await _tray_rows(app, pilot)
+        assert row_of(rows).endswith(f"{before}wd silent"), row_of(rows)
+        reads = app._tray_reads
+        await press(pilot, "0")
+        assert app.view_mode == "setup"
+        assert tf.panel_open(app)
+        app._setup_state["cursor_section"] = 3
+        app._setup_state["cursor_row"] = 1 + len(views.HOLIDAY_CODES)
+        await press(pilot, "a")
+        app.screen.query_one("#f-text", Input).value = holiday
+        await press(pilot, "enter")
+        await press(pilot, "ctrl+s")
+        await settle(pilot)
+        assert app.view_mode != "setup"
+        saved = json.loads(built["paths"][tf.LAYOUT[0][0]].read_text(encoding="utf-8"))
+        assert holiday in saved["settings"]["calendar"]["add"]
+        assert tf.panel_open(app)
+        assert app._tray_reads == reads
+        after = tf.panel_rows(app)
+    want = _ref(rb["next"], TODAY, calendar_of(built["paths"][tf.LAYOUT[0][0]]))
+    assert want == before - 1
+    assert row_of(after).endswith(f"{want}wd silent"), row_of(after)
+
+
 async def test_at_5960_the_tray_in_working_days(tmp_path, monkeypatch):
     """AT-5960 (TC-7076; HLR-5960/1): batch 8's tray boards, `y` → G1's rows read
     `tray.panel_r0b` in their tones (`▲` and `<N>wd silent` in `over`); with `Operación`'s

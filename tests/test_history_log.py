@@ -881,6 +881,52 @@ def test_tc_7149_too_deep(tmp_path):
     assert counts(read, p, every_kind=True) == PER["deep"]["every_kind"]
 
 
+def _on_a_fixed_stack(fn, *args, **kw):
+    """`fn(*args, **kw)` in a thread with a 4 MiB stack, its exception re-raised here. How deep
+    the parser goes depends on the stack (3.14 counts stack bytes: the 8 MiB main thread lets
+    ~65,000 levels through; 3.12 stops at a fixed C depth), so the line below is "deeper than
+    the parser allows" on every interpreter only on a stack the test fixes."""
+    import threading
+    out: dict = {}
+
+    def run():
+        try:
+            out["value"] = fn(*args, **kw)
+        except BaseException as exc:        # handed back to the test's own thread
+            out["error"] = exc
+    old = threading.stack_size(4 << 20)
+    try:
+        t = threading.Thread(target=run)
+        t.start()
+    finally:
+        threading.stack_size(old)
+    t.join()
+    if "error" in out:
+        raise out["error"]
+    return out["value"]
+
+
+def test_tc_7149_too_deep_under_the_line_bound(tmp_path):
+    """TC-7149 (LLR-5920.5; R-E4-B9-11): the `deep` fixture is over `constants.line_max`, so
+    the line bound skips it before the parser runs; this line is `line_max` bytes of `[` —
+    the deepest the bound lets through — and the parser raises `RecursionError` on it (checked
+    first). Between two valid legacy lines, each view reads the valid lines and skips the deep
+    one: the per-line counts summed (`per_line.valid_legacy` twice, `per_line.deep`).
+    NC RecursionError not caught on the line: the reader's own guard returns `[0, 1]` for the
+    whole file: RED; neither guard: `RecursionError` raised: RED."""
+    read = reader()
+    deep = b"[" * C["line_max"]
+    assert len(deep) <= C["line_max"]            # through the line bound to `json.loads`
+    with pytest.raises(RecursionError):
+        _on_a_fixed_stack(json.loads, deep.decode("ascii"))
+    p = board_of(tmp_path, "deep-under-the-bound")
+    put(p, b"\n".join((CASES["valid_legacy"], deep, CASES["valid_legacy"])) + b"\n")
+    for view, kw in (("legacy", {}), ("every_kind", {"every_kind": True})):
+        want = [a + b + c for a, b, c in zip(PER["valid_legacy"][view], PER["deep"][view],
+                                              PER["valid_legacy"][view])]
+        assert _on_a_fixed_stack(counts, read, p, **kw) == want, view
+
+
 def test_tc_7149_not_an_object(tmp_path):
     """TC-7149 (LLR-5920.5): a JSON array line: `reader_hostile.per_line.not_object` ([0, 1])
     in both views. NC return it: RED."""
@@ -1092,6 +1138,32 @@ def test_tc_7156_unknown_kind_skipped(tmp_path):
     read = reader()
     assert counts(read, one_case(tmp_path, "unknown_kind"), every_kind=True) == \
         PER["unknown_kind"]["every_kind"]
+
+
+def test_tc_7156_unknown_kind_whose_fields_pass(tmp_path):
+    """TC-7156 (LLR-5922.2; R-E4-B9-11): an `entry_removed` record of the examples
+    (`writer.readers_decide.entries_over_max.lines[0]`, which reads as one record) with its
+    `kind` swapped for the `unknown_kind` case's — every field passes the entry checks, only
+    the kind is unknown. Between two valid legacy lines, the every-kind view reads the two and
+    skips it (the per-line counts summed); the legacy view as the per-line counts say.
+    NC return unknown kinds: the line reaches `KIND_KEYS[kind]`, the read fails, `[0, 1]` for
+    the whole file: RED."""
+    read = reader()
+    real = EX["writer"]["readers_decide"]["entries_over_max"]["lines"][0]
+    p = board_of(tmp_path, "real")
+    put(p, real.encode("ascii") + b"\n")
+    recs, skipped = read(p, every_kind=True)
+    assert (len(recs), skipped) == (1, 0)                # its fields pass the checks
+    line = json.loads(real)
+    line["kind"] = json.loads(CASES["unknown_kind"])["kind"]
+    p = board_of(tmp_path, "unknown")
+    put(p, b"\n".join((CASES["valid_legacy"], json.dumps(line).encode("ascii"),
+                       CASES["valid_legacy"])) + b"\n")
+    for view, kw in (("legacy", {}), ("every_kind", {"every_kind": True})):
+        want = [a + b + c for a, b, c in zip(PER["valid_legacy"][view],
+                                              PER["unknown_kind"][view],
+                                              PER["valid_legacy"][view])]
+        assert counts(read, p, **kw) == want, view
 
 
 def test_tc_7157_bad_type(tmp_path):

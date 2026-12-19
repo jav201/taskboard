@@ -182,3 +182,30 @@ Tree: `feat/ux-a-batch9-postmortem` 3783606 (GREEN). Runner: `e4_mutants_b9.py`;
 | LLR-5925.2 | normalise every stage and entry in the baseline | history.py:147 | test_history_log.py -k 'tc_7164' | KILLED | 11.6 | test_tc_7164_the_large_boards_baseline |
 | LLR-5925.3 | open the file again for each line (reader) | history.py:493 | test_history_log.py -k 'tc_7165' | KILLED | 2.0 | test_tc_7165_the_one_year_file_legacy |
 | LLR-5925.4 | no reuse of an unchanged file | history.py:547 | test_history_app_project.py test_history_log.py -k 'tc_7168' | KILLED | 2.3 | test_tc_7168_one_open_per_flow_paint |
+
+## Re-run (mutfix pass, R-E4-B9-11) — survivors only
+
+The first pass above is kept as it ran. Re-run on the mutfix tree (the five test files changed, no product file touched) with the same runner and the same exact anchors (`e4_mutants_b9.py`, imported unchanged; the raw results in `e4-mutants-b9-rerun.json`, the first pass's `e4-mutants-b9.json` untouched). Anchors validated again: 139 (the 138 plus one 5909.5 selection clone), 0 failed. Each mutant is run against the test files that name its TC, as before, so a new test named by its TC id joins that selection. LLR-5909.5 is run twice with the same edit: its own selection (`-k tc_7042`) and `-k tc_7038`, the layout test of LLR-5909.1 that its edit breaks.
+
+| requirement | control (NC) | anchor | tests | result | s | detail |
+|---|---|---|---|---|---|---|
+| LLR-5902.6#q3 | match the spaces as text (query not trimmed, matched as one substring) | keymap.py:380, keymap.py:402 | test_palette_seat_app.py test_palette_seat_units.py -k 'tc_7011' | KILLED | 2.5 | test_tc_7011_spaces_search_direct |
+| LLR-5909.5 | an Example line does not count in the need | modals.py:4086 | test_r0_80x24_app.py -k 'tc_7042' | SURVIVED | 1.0 | 1 passed, 19 deselected in 0.59s |
+| LLR-5909.5#sel7038 | an Example line does not count in the need (same edit) | modals.py:4086 | test_r0_80x24_app.py -k 'tc_7038' | KILLED | 3.7 | test_tc_7038_stacked_when_narrow[80x24] |
+| LLR-5960.8 | key the held stamp by the roadblocks alone, not board.writes | app.py:1105 | test_roadblock_workdays.py -k 'tc_7067' | KILLED | 4.1 | test_tc_7067_recount_with_the_panel_open |
+| LLR-5914.2 | entries compared by count, not id | history.py:266 | test_history_app.py test_history_models.py -k 'tc_7123' | KILLED | 2.2 | test_tc_7123_one_entry_leaves_one_arrives |
+| LLR-5915.2 | project = the source project (a task move) | boards.py:1054 | test_history_moves.py -k 'tc_7125' | KILLED | 0.9 | test_tc_7125_task_move_between_two_projects |
+| LLR-5920.5 | RecursionError not caught on a deep line | history.py:508 | test_history_log.py -k 'tc_7149' | KILLED | 1.1 | test_tc_7149_too_deep_under_the_line_bound |
+| LLR-5920.5#b | RecursionError raised (neither the line's nor the reader's guard) | history.py:508, history.py:554 | test_history_log.py -k 'tc_7149' | KILLED | 1.1 | test_tc_7149_too_deep_under_the_line_bound |
+| LLR-5922.2 | return unknown kinds | history.py:403 | test_history_log.py -k 'tc_7156' | KILLED | 1.1 | test_tc_7156_unknown_kind_whose_fields_pass |
+
+### Totals after the re-run
+
+| increment | mutants | killed | survived | timeout | n-a |
+|---|---|---|---|---|---|
+| R0a | 35 | 34 | 0 | 0 | 1 |
+| R0b | 29 | 28 (+5909.5 under `-k tc_7038`) | 1 (5909.5 under `-k tc_7042`) | 0 | 0 |
+| R1 | 74 | 74 | 0 | 0 | 0 |
+| total | 138 | 136 (+1) | 1 | 0 | 1 |
+
+**LLR-5909.5 is not equivalent.** The first pass read it as equivalent: "the widest fixed Legend line already forces the stack at 80 columns in every view". That reading is wrong for the chainmap. At 80×24 the chainmap's Legend lines alone do not force the stack. Its Example line does. With the edit applied, the chainmap stays side by side, and two tests fail: `test_tc_7038_stacked_when_narrow[80x24]` (`('chainmap', (80, 24), {'Legend': 5, 'Example': 14, ...})`, `assert 5 < 5`) and `test_at_5909_the_legend_column` (`chainmap`, `assert 14 < 5`). The same file passes 20/20 without the edit. The mutant survived the first pass only because the runner gave it TC-7042's selection, and TC-7042 is LLR-5909.5's data guard: every Example is at most 69 cells. The edit is to the layout code of LLR-5909.1. It is caught, by TC-7038. TC-7042 is unchanged. See `e4-mutfix-b9.md`.

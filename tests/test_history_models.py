@@ -2,8 +2,8 @@
 `Board.save`/`save_atomic`, `Board.log_next`, `add_task`, `delete_task`, failed writes, hostile
 values, and two board objects on one file.
 
-HLR-5910..5913, HLR-5917, HLR-5918 · AT-5917 · TC-7102, TC-7103, TC-7110..7112, TC-7121,
-TC-7131..7135, TC-7141, TC-7142, TC-7166, TC-7167.
+HLR-5910..5914, HLR-5917, HLR-5918 · AT-5917 · TC-7102, TC-7103, TC-7110..7112, TC-7121,
+TC-7123 (partial, mutfix b9), TC-7131..7135, TC-7141, TC-7142, TC-7166, TC-7167.
 
 Why these matter: the board write is the one recording seat (R-E1-R1-1). The records must come
 after the board file is written and never for a write that raised; a recording failure must
@@ -616,6 +616,32 @@ def test_tc_7121_entries_over_1000(tmp_path, frozen):
     assert len(acme.extra["entries"]) == W["readers_decide"]["entries_over_max"]["stored"]
     board.save()
     assert fx.hist_lines(board.path) == W["readers_decide"]["entries_over_max"]["lines"]
+
+
+# =========================================================================== #
+# HLR-5914 — one entry leaves and another arrives in the same write
+# =========================================================================== #
+def test_tc_7123_one_entry_leaves_one_arrives(tmp_path, frozen):
+    """TC-7123 (LLR-5914.2, partial; R-E4-B9-11): in ONE write Portal Acme's one entry `e-rb1`
+    leaves and the `t:` entry `e-t1` (`_entry_task_write`'s dict) takes its place — the list
+    keeps its length. The write records the arrival, then the departure: `routes.entry_task.
+    lines[1]` (`entry_added` e-t1), then `writer.readers_decide.entries_over_max.lines[0]`
+    (`entry_removed` e-rb1), in `changes`' order (added, then removed). Entries are compared by
+    id: a swap is two changes, not none.
+    NC entries compared by count, not id: nothing written: RED."""
+    seam()
+    board = fx.load_fixture(tmp_path)
+    acme = board.project_by_id("p-acme")
+    added = json.loads(ROUTES["entry_task"]["lines"][1])
+    removed = json.loads(W["readers_decide"]["entries_over_max"]["lines"][0])
+    assert [e["id"] for e in acme.extra["entries"]] == [removed["entry"]]
+    acme.extra["entries"] = [
+        {"id": added["entry"], "stage": added["stage"], "kind": added["to"],
+         "at": EX["today"], "text": "Configurar sandbox", "owner": None, "next": None,
+         "stakeholders": [], "parent": added["parent"], "task_id": None}]
+    board.save()
+    assert fx.hist_lines(board.path) == [ROUTES["entry_task"]["lines"][1],
+                                         W["readers_decide"]["entries_over_max"]["lines"][0]]
 
 
 def _project_hostile(tmp_path):

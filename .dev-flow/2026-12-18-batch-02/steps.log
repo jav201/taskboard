@@ -12,3 +12,4 @@ E3 corr R1 | Claude subagent (Opus) | 12/12 applied; 85 requirements (accepted);
 E3 corr R0 | Claude subagent (Opus) | 20/20 applied; split R0a (47) / R0b (39); lints not read=0; backlog B9-2/B9-3
 E4 integ R0a+R0b+R1 | Claude subagent (Opus) + conductor re-run | GREEN (2,924 / conductor 1,028 passed); law-guard changes R-E4-B9-4..6 applied
 E4 mutants R0a+R0b+R1 | Claude subagent (Sonnet) | 124/138 killed, 8 survived (6 gaps + 1 strip + 1 equivalent), 1 n/a
+E4 mutfix R0a+R0b+R1 | Claude subagent (Opus) | 7 survivors killed, 5909.5 killed under TC-7038; re-run 136 killed + 1 n/a
