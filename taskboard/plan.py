@@ -287,6 +287,21 @@ def _real_days(start: date, closed: date, cal: Calendar) -> int:
     return max(1, n)
 
 
+def stage_days(stage, cal: Calendar) -> int | None:
+    """The working days the ladder keeps for one stage, start through closed day: None unless
+    it is `done` with a readable start and a closed day not before it, none of its start, end
+    or closed an edge day, and at most SIZE_MAX days. `finished_stages` counts each stage so."""
+    if stage.state != "done":
+        return None
+    start, closed = models.parse_iso(stage.start), models.parse_iso(stage.closed)
+    if start is None or closed is None or closed < start:
+        return None
+    if {start, closed, models.parse_iso(stage.end)} & set(EDGE_DAYS):
+        return None
+    n = _real_days(start, closed, cal)
+    return None if n > SIZE_MAX else n
+
+
 def finished_stages(boards: Iterable[tuple[str, str, object, Calendar]]) -> list[Finished]:
     """Every `done` stage of every project (archived included) of each `(board key, board
     name, board, calendar)`, in order, with a readable start and a closed day not before it,
@@ -296,15 +311,8 @@ def finished_stages(boards: Iterable[tuple[str, str, object, Calendar]]) -> list
     for board_key, board_name, board, cal in boards:
         for project in getattr(board, "projects", None) or ():
             for st in models.project_stages(project):
-                if st.state != "done":
-                    continue
-                start, closed = models.parse_iso(st.start), models.parse_iso(st.closed)
-                if start is None or closed is None or closed < start:
-                    continue
-                if {start, closed, models.parse_iso(st.end)} & set(EDGE_DAYS):
-                    continue
-                n = _real_days(start, closed, cal)
-                if n > SIZE_MAX:
+                n = stage_days(st, cal)
+                if n is None:
                     continue
                 out.append(Finished(getattr(project, "name", ""), st.name, board_name, n,
                                     board_key, words(st.name)))
