@@ -1,0 +1,5 @@
+# incR2 tester: batch 8's ladder suite (LLR-5933.3/2) and the law guards on base c703663 with the new test files present, 2026-12-19T18:27:32Z
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r2-test/taskboard/__init__.py
+........................................................................ [ 68%]
+.................................                                        [100%]
+105 passed in 121.77s (0:02:01)
