@@ -1,0 +1,25 @@
+R1 implementer evidence (worktree r1-impl, base b59f502)
+
+1. Examples: compute_examples.py run with its mirrored Recorder, writer (append), reader (read), snapshot and changes
+   replaced by the product's (impl-drive-examples.py), output diffed against incR1/examples/examples.json
+   (routes, moves-by-mirror excluded, writer, reader_mixed, reader_shapes, reader_hostile, existing_readers, bound,
+   privacy, constants; keys containing "shipped", notice, performance, shipped skipped):
+   result: 1 diff of the whole file = routes.phase_rename.nc_without_rule (the negative control: the product follows
+   the rename, so it writes [] where the NC expects one legacy line). Everything else equal, including writer.cap,
+   writer.cap.stop, writer.ascii_only, writer.newline_guard, reader_hostile (20 lines x 2 views, over_read_max
+   828,504/1), existing_readers.opens_per_paint (1, 0, 1).
+
+2. Moves (impl-moves-scratch.py, real boards.move_project / move_task under tmp): 2 passed.
+
+3. Existing tests touching the files + law guards (test_history, test_boards_move, test_task_created, test_boards,
+   test_boards_concurrency, test_boards_home, test_added_list, test_flow_view, test_plan_keep_app, test_entries_app,
+   test_capture_view, test_hotfix_2026_11_05, test_archive, test_momentum, test_markup_census, test_markup_sites,
+   test_keymap, test_readme, test_colour_budget_app, test_hygiene, test_english):
+   3 failed, 763 passed, 1 skipped in 546.84s. The 3 are the named re-baselines for the tester:
+     tests/test_boards_move.py::test_TC_2206_the_move                              F-3 (target gains the board line)
+     tests/test_boards_move.py::test_TC_2206_a_bad_history_line_never_stops_the_handover   F-3 (same)
+     tests/test_entries_app.py::test_tc_6375_a_failed_save_on_commit_rolls_back[task]      F-1 (no birth line on a failed save)
+
+4. Cost, 2,000 tasks / 50 projects x 32 stages x 200 entries (impl-perf.py, best of 5, Linux 3.14, two runs):
+   baseline snapshot 2.3 ms | record (snapshot+changes, 1 due change) 2.5-2.6 ms | _log_write (snapshot+changes+append) 2.7 ms
+   Board.save with recording 65.0-66.4 ms vs 61.8-61.9 ms without it (+3 to 4.5 ms; serialisation dominates). Thresholds 25 ms.

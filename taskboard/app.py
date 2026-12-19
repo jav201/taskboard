@@ -3068,6 +3068,8 @@ class TaskboardApp(App):
         self._tick_n = 0                 # tick counter; gates the % 30 presence renewal
         self._last_render_date = date.today()   # the date of the last board render (R-E5-2)
         self._last_history_error: str | None = None  # suppress duplicate warnings
+        # failures counted before this app started are never shown (LLR-5923.2)
+        self._history_failures = history.FAILURES
         self.team_sync_interval = team_sync_interval
         self.team_state: TeamState | None = None
         self.team_filter: str = "equipo"   # session-level classification filter
@@ -4870,11 +4872,17 @@ class TaskboardApp(App):
         # no non-empty column that direction -> no-op
 
     def _warn_history_error(self) -> None:
-        """Surface a history-append failure once per distinct message.
+        """Surface a history refusal or failure once per distinct message.
 
-        The global is left in place so the failure is discoverable; the app
-        only nags the operator when the message changes."""
-        err = history.HISTORY_ERROR
+        Gated by the failure count (`history.FAILURES`), not by `HISTORY_ERROR`, so a
+        later success never hides a failure (E3-R1-3); shows `history.LAST_FAILURE`,
+        and only when it differs from the last text this app showed. A failure
+        counted before the app started is never shown."""
+        count = history.FAILURES
+        if count == self._history_failures:
+            return
+        self._history_failures = count
+        err = history.LAST_FAILURE
         if err and err != self._last_history_error:
             self.notify(err, title="Transition log", severity="warning", markup=False)
             self._last_history_error = err
@@ -5830,6 +5838,7 @@ class TaskboardApp(App):
                 created_task = task
                 idx = board.tasks.index(created_task)
                 try:
+                    board.log_next(undo=True)
                     board.delete_task(tid)
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -5877,6 +5886,7 @@ class TaskboardApp(App):
                 else:
                     del project.extra["entries"]
                 try:
+                    board.log_next(undo=True)
                     if task is not None:
                         board.delete_task(tid)          # its own save, the one save
                     else:
@@ -5904,6 +5914,7 @@ class TaskboardApp(App):
                             prior.append((t, f, list(cur) if isinstance(cur, list) else cur))
                             setattr(t, f, v)
                 try:
+                    board.log_next(undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -5927,6 +5938,7 @@ class TaskboardApp(App):
                             prior.append((t, f, list(cur) if f == "depends_on" else cur))
                             setattr(t, f, list(v) if f == "depends_on" else v)
                 try:
+                    board.log_next(undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -5953,6 +5965,7 @@ class TaskboardApp(App):
                         current[tid] = (t.start_date, t.due_date)
                 restore(board, snap)
                 try:
+                    board.log_next(undo=True)
                     if len(cas["tasks"]) > 1:
                         board.save_atomic()
                     else:
@@ -5969,10 +5982,12 @@ class TaskboardApp(App):
                 n = len(entry["templates"])
                 before_tasks = list(board.tasks)
                 before_selected = self.selected_task_id
+                removed = [t for t in board.tasks if t.id in entry["templates"]]
                 board.tasks = [t for t in board.tasks
                                if t.id not in entry["templates"]]
                 self.selected_task_id = None
                 try:
+                    board.log_next([history.deleted(t) for t in removed], undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -6006,6 +6021,7 @@ class TaskboardApp(App):
                 if give_back:
                     project.due_date = info.get("due_before")
                 try:
+                    board.log_next([history.deleted(t) for t in gone_tasks], undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -6047,6 +6063,7 @@ class TaskboardApp(App):
                                 if id(p) not in placed)
                 board.projects[:] = restored
                 try:
+                    board.log_next(undo=True)
                     board.save_atomic()
                 except OSError as exc:
                     board.projects[:] = before
@@ -6068,12 +6085,15 @@ class TaskboardApp(App):
                 idx = min(entry["index"], len(board.tasks))
                 board.tasks.insert(idx, gone)   # SAME object, SAME id
                 task = gone
+                back = [history.deleted(gone, back=True)]
             else:
+                back = []
                 for f, v in entry["fields"].items():
                     cur = getattr(task, f)
                     prior_fields.append((task, f, list(cur) if f == "depends_on" else cur))
                     setattr(task, f, v)
             try:
+                board.log_next(back, undo=True)
                 board.save()
             except (OSError, PermissionError) as exc:
                 def rollback():
@@ -6111,6 +6131,7 @@ class TaskboardApp(App):
             self.focused_project_id = None
 
     def refresh_view(self) -> None:
+        self._warn_history_error()    # every screen's board writes are said at the repaint
         self._validate_focus()
         # the stage gantt (incG3, E3-G3-5): its selection lives only while the
         # stage mode holds; outside it `stage_sel` is None and the row map empty
