@@ -6151,11 +6151,14 @@ _FLOW_RAMP = (" ", "░", "▒", "▓", "█")
 
 
 def _flow_parse_at(value: str) -> datetime | None:
-    """Parse an ISO timestamp from the log; a malformed one is ignored."""
+    """Parse an ISO timestamp from the log; a malformed one is ignored, and so is one with a
+    UTC offset: the log's times carry no zone (R1's rule, LLR-5922.4), and an aware time beside
+    a naive one cannot be compared (E5-B9-9)."""
     try:
-        return datetime.fromisoformat(value)
+        at = datetime.fromisoformat(value)
     except (ValueError, TypeError):
         return None
+    return at if at.tzinfo is None else None
 
 
 def _flow_week_key(d: date) -> str:

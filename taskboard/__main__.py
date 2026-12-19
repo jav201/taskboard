@@ -216,7 +216,7 @@ def run_report(args, parser) -> None:
     try:
         paths = report_html.write_reports(data, kinds,
                                           Path(primary).parent / "reports", today)
-    except OSError as exc:
+    except (OSError, UnicodeError) as exc:     # a lone surrogate: nothing written (E5-B9-10)
         parser.exit(1, f"taskboard: report not written: {_safe(exc)}\n")
     if skipped:
         print(f"{skipped} board{'s' if skipped > 1 else ''} skipped "

@@ -473,17 +473,27 @@ E3 corrections applied: `e3-corrections.md` (rulings R-E3-B9-6..9 of `00-e3-ruli
     no date line) and `word_to_word_due` (`mañana` → `pasado mañana`: `[]`); 2/2.
   - *NC:* compare raw strings: `word_to_word_due` gains a line: RED. (TC-7110)
 - **LLR-5911.7 — Unwanted.** If a task's id is not a recordable id, or an earlier task on the
-  board holds the same id, then the system shall write no record of that task's changes.
+  board holds the same id, then the system shall write no record of that task's changes — its
+  birth, its deletion and a move's `board` record included (E5-B9-1).
   - Threshold: the 65-character id's due change writes nothing
     (`writer.hostile_ids_dates.long_id_task_due_change`); `duplicate_id_second_holder` `[]` and
-    `duplicate_id_first_holder` one line; 3/3.
+    `duplicate_id_first_holder` one line; 3/3. E5 fix pass (E5-B9-1, `00-e5-rulings.md`): a
+    task whose id is a list beside `t-api` → `t-api`'s due change writes what it writes without
+    the odd task, no failure noted; a `constants.id_max` + 1 character id added and the hostile
+    65-character task deleted → no line, the every-kind view `([], 0)`; the writer handed a
+    `board` record of a 70,000-character task → 0 written; 3/3 more.
   - *NC:* key by id, last holder wins: the twin's change is recorded under `t-api`: RED.
-    (TC-7111)
+    (TC-7111). E5: test membership before the id rule: the snapshot raises `TypeError` on the
+    list id and the board logs nothing; write the explicit records verbatim: a birth and a
+    `deleted` line holding the long ids, a 70 KB `board` line: RED. (TC-E5-B9-1)
 - **LLR-5911.8 — Unwanted.** If a task's project is not a recordable id, then the system shall
   record that project as null.
   - Threshold: `writer.hostile_ids_dates.list_project_and_word_due` (a list project:
-    `p-acme` → null); 1/1; no raise.
-  - *NC:* write the stored list: the line holds `["p-acme"]`: RED. (TC-7112)
+    `p-acme` → null); 1/1; no raise. E5 fix pass (E5-B9-1): a `board` record handed to the
+    writer whose project is a dict holding text → `project` null, the text in no line; 1/1 more.
+  - *NC:* write the stored list: the line holds `["p-acme"]`: RED. (TC-7112). E5: pass an
+    explicit record's project through verbatim: `Secret plan for client X` in the file: RED.
+    (TC-E5-B9-1)
 - **LLR-5911.9 — Event.** When a phase is renamed or deleted, the system shall write no phase
   change for the tasks the rename or deletion moves.
   - Threshold: `routes.phase_rename.lines` and `routes.phase_delete.lines` are `[]`; 2/2.

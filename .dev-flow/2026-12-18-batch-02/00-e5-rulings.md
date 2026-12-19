@@ -39,3 +39,13 @@ These are reviewed after their E4, which waits for the owner's postmortem verdic
     it fails, or a real board nears the bound, compilation moves to a worker, or the read is cached
     by size and modification time. That is recorded as a design choice for the owner.
   - **E5-B9-2..5 → B9-5/B9-6**, as ruled before.
+
+## Fix pass (`evidence/e5-fixes.md`)
+
+- All 7 items are done test first and GREEN. Each increment touches at most 2 of its own files.
+- **R-E5-B9-1, the FLOW view's row (E5-B9-9).** No batch-9 increment owns `views.py`'s flow view.
+  The requirement goes into the canon at the batch end, as an amendment of the FLOW view's canon
+  rows (it reads lines with and without a UTC offset without raising), with its test.
+- **R-E5-B9-2, TC-6214** (`test_status_line.py`, a frozen seat snapshot) misses R3a's `r` row. It is
+  re-baselined in the batch-end corrective pass, like any other frozen key list the full battery
+  finds.

@@ -488,8 +488,11 @@ def section_html(pm, board, hue: str, today: date, codes: str) -> str:
     out.append("<h3>Phase lead times (median · p90, working days)</h3>" + _notes(pm.phases.notes))
     lead = pm.phases.lead if pm.phases.lead and pm.phases.lead.count else None
     allp = list(pm.phases.rows) + ([lead] if lead else [])
-    top = max((p.p90 for p in allp if p.p90 is not None
-               and getattr(p, "phase", None) != "Backlog"), default=1) or 1
+    # R3a's rule (LLR-5980.2), by position, never by a phase's name (E5-B9-6): the scale is
+    # the largest p90 of every row but the first, the note sits on the board's first phase
+    rest = allp[1:] or allp
+    top = max(((p.p90 if p.p90 is not None else (p.max or 0)) for p in rest), default=1) or 1
+    phases = list(getattr(board, "phases", ()) or ())
     for p in allp:
         is_lead = p is lead
         med = p.median if p.median is not None else 0
@@ -500,8 +503,9 @@ def section_html(pm, board, hue: str, today: date, codes: str) -> str:
                 else f"{unknown} · p90 {pmv.num(p.p90)}")
         out.append(_bar("lead time" if is_lead else p.phase, track, text,
                         "pm-accent" if is_lead else ""))
-    if pm.phases.rows and pm.phases.rows[0].phase == "Backlog":
-        out.append('<p class="pm-sub">Backlog: the tasks the plan made wait there for their stage.</p>')
+    if phases and pm.phases.rows and pm.phases.rows[0].phase == phases[0]:
+        out.append(f'<p class="pm-sub">{_t(phases[0])}: the tasks the plan made wait there for '
+                   'their stage.</p>')
     out.append("</div></div>")
     return "".join(out)
 
@@ -594,22 +598,27 @@ def _scope_slugs(d: dict) -> tuple[str | None, str | None]:
 
 def write_reports(d: dict, kinds: tuple[str, ...], folder: Path, today: date) -> list[Path]:
     """Render each kind from the dict and write it into `folder` (a same-day
-    file is overwritten). Every kind is checked before the folder or any file
-    is touched, so a bad kind writes nothing. The renderers are imported here, not at module
-    level: they import this module."""
+    file is overwritten). Every kind is checked, rendered and encoded before the folder or any
+    file is touched, so a bad kind, or a page UTF-8 cannot encode (a lone surrogate the board
+    loader kept: `UnicodeEncodeError`, E5-B9-10), writes nothing. The renderers are imported
+    here, not at module level: they import this module."""
     bad = [k for k in kinds if k not in ("workspace", "deck")]
     if bad:
         raise ValueError(f"unknown report kind: {bad[0]}")
     board_slug, project_slug = _scope_slugs(d)
     folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    out = []
+    pages = []
     for kind in kinds:
         if kind == "workspace":
             from . import report_workspace as renderer
         else:
             from . import report_deck as renderer
-        path = folder / report_name(kind, today, board_slug, project_slug)
-        path.write_text(renderer.render(d), encoding="utf-8")
+        text = renderer.render(d)
+        text.encode("utf-8")            # raises before any file is opened
+        pages.append((folder / report_name(kind, today, board_slug, project_slug), text))
+    folder.mkdir(parents=True, exist_ok=True)
+    out = []
+    for path, text in pages:
+        path.write_text(text, encoding="utf-8")
         out.append(path)
     return out

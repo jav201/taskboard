@@ -1432,3 +1432,32 @@ def test_tc_7168_an_append_is_read_again(tmp_path, frozen, io_spy):
     fresh = read(p)
     assert (after == fresh) is op["records_equal_a_fresh_read"]
     assert len(after[0]) == len(first[0]) + 1
+
+
+# =========================================================================== #
+# E5-B9-1 (batch 2026-12-18-batch-02 E5 fix pass, `00-e5-rulings.md`): the writer applies the
+# id rules to every record it is handed — the board move's `board` record and any explicit
+# record — not only to the records `changes` builds (LLR-5911.7, LLR-5911.8, HLR-5918's
+# bounded values, HLR-5924's no free text).
+# =========================================================================== #
+def test_tc_e5_b9_1_the_writer_skips_an_unrecordable_task_and_nulls_its_project(tmp_path,
+                                                                                frozen):
+    """TC-E5-B9-1 (LLR-5911.7/6, LLR-5911.8/2): `append_records` handed a task move's `board`
+    record whose task id is 70,000 characters writes nothing and returns 0; one whose
+    project is a dict holding text writes the record with `project` null, and the text is
+    in no line. NC write them verbatim: a 70 KB line, and `Secret plan for client X` in the
+    file: RED."""
+    write = append_records()
+    p = board_of(tmp_path)
+    huge = {"kind": "board", "task": "z" * 70_000, "project": "p-acme",
+            "from": "Uno", "to": "Dos"}
+    assert write(p, [huge]) == 0
+    assert fx.hist_lines(p) == []
+    secret = {"kind": "board", "task": "t-api", "project": {"name": "Secret plan for client X"},
+              "from": "Uno", "to": "Dos"}
+    assert write(p, [secret]) == 1
+    (line,) = fx.hist_lines(p)
+    rec = json.loads(line)
+    assert (rec["kind"], rec["task"], rec["project"]) == ("board", "t-api", None)
+    assert "Secret" not in line
+    assert reader()(p, every_kind=True)[1] == 0

@@ -33,7 +33,7 @@ from textual.widgets import Static
 from . import entries, history, models, views
 from . import postmortem as _engine
 from .keymap import KEY_STYLE, key_line
-from .plan_view import _pad, _piece, _st
+from .plan_view import _lit, _pad, _piece, _st
 from .ribbon import Ribbon, StatusRow
 from .views import HEX
 
@@ -184,11 +184,6 @@ def _plural(n: int, word: str, many: str | None = None) -> str:
     return f"{n} {word if n == 1 else (many or word + 's')}"
 
 
-def _lit(text, width: int) -> str:
-    """A stored string as one plain line cut to `width` cells (`…` when cut)."""
-    return views._stage_cut(text, width)
-
-
 def _cut(text: Text, width: int) -> Text:
     """`text` exactly `width` cells: cut with `…`, or padded (the shipped `views.fit`, styled)."""
     if width <= 0:
@@ -336,7 +331,6 @@ class Ctx(NamedTuple):
     bw: int
     hue: str
     cal: object
-    today: date
     ground: tuple = ()      # (guides, weekends) of `ax`, worked out once per paint (LLR-5983.2)
 
 
@@ -866,13 +860,12 @@ _RENDER = {"stages": stage_rows, "roadblocks": roadblock_rows, "owners": owner_r
 
 
 def body_rows(pm, board, cols: Cols, ax, bw: int, reader_skipped: int = 0,
-              unreadable: bool = False, cal=None, today: date | None = None):
+              unreadable: bool = False, cal=None):
     """(rows, anchors): the seven sections in order, a blank row before each but the first, then a
-    blank row and the foot; `anchors` = each section's first row."""
-    today = today or date.today()
+    blank row and the foot; `anchors` = each section's first row. The day is the axis's own."""
     cal = cal if cal is not None else models.board_calendar(board)
     hue = views._stage_hue(board.project_by_id(pm.project_id))
-    x = Ctx(pm, board, cols, ax, bw, hue, cal, today, (ax.guides(), ax.weekends(cal)))
+    x = Ctx(pm, board, cols, ax, bw, hue, cal, (ax.guides(), ax.weekends(cal)))
     out, anchors = [], {}
     for i, name in enumerate(SECTIONS):
         if i:
@@ -1118,9 +1111,16 @@ class PostmortemView(Screen[None]):
 
     def on_date_change(self, today: date) -> None:
         """The shared `_tick` tells the view the date changed (LLR-5983.3): read and compile
-        again with the new day, then repaint."""
-        self.today = today
-        self._compile(today)
+        again with the new day, then repaint. A compilation that raises is refused as opening
+        refuses it (LLR-5970.7): the held compilation and its day stay, one notice says why, and
+        nothing leaves the timer callback (LLR-5983.6, E5-B9-7)."""
+        try:
+            self._compile(today)
+        except Exception as exc:
+            self.app.notify(COPY["refuse_failed"].format(reason=type(exc).__name__),
+                            title=NOTICE_TITLE, severity="warning", markup=False)
+        else:
+            self.today = today
         self._paint()
 
     def _dims(self) -> tuple[int, int]:
@@ -1145,7 +1145,7 @@ class PostmortemView(Screen[None]):
         hue = views._stage_hue(board.project_by_id(pm.project_id))
         chip = views.board_chip_text(getattr(board, "label", None))
         rows, self.anchors = body_rows(pm, board, cols, ax, bw, self.reader_skipped,
-                                       self.unreadable, today=today)
+                                       self.unreadable)
         head = head_text(pm, chip, w, today, hue)
         ruler = ruler_texts(ax, pm, cols, w, today, cut)
         stack = _t(*[p for i, r in enumerate(rows) for p in (("\n",) if i else ()) + (r,)])

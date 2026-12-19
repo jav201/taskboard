@@ -1043,3 +1043,31 @@ def test_tc_7249_an_empty_history_says_so(fx, tmp_path):
         assert got[section]["notes"] == [MSG["no_records"].format(what=what[kind])], section
         assert got[section]["notes"] == ex("empty_history", section, "notes"), section
     assert got == ex("empty_history")
+
+
+def test_tc_e5_b9_11_no_unused_parameter_alias_or_dead_test():
+    """TC-E5-B9-11 (E5-B9-11, inspection; no behaviour changes — the R2 suite stays green):
+    `stage_section` reads every parameter it takes and aliases no name it already holds
+    (`count = wd.through`, `upto = end`); `slip_section` holds no `fields[...] is not None`
+    test (every value of `fields` is a field name). NC the shipped signature with `project` and
+    `today` never read: RED."""
+    import ast
+    import inspect
+    import textwrap
+    pm = need("taskboard.postmortem", "stage_section").__globals__
+
+    def tree_of(fn):
+        return ast.parse(textwrap.dedent(inspect.getsource(fn)))
+
+    stage = tree_of(pm["stage_section"])
+    loads = {n.id for n in ast.walk(stage) if isinstance(n, ast.Name)
+             and isinstance(n.ctx, ast.Load)}
+    assert set(inspect.signature(pm["stage_section"]).parameters) - loads == set()
+    aliases = [ast.unparse(n) for n in ast.walk(stage) if isinstance(n, ast.Assign)
+               and (isinstance(n.value, ast.Name) and n.value.id == "end"
+                    or ast.unparse(n.value) == "wd.through")]
+    assert aliases == []
+    dead = [ast.unparse(n) for n in ast.walk(tree_of(pm["slip_section"]))
+            if isinstance(n, ast.Compare) and ast.unparse(n.left).startswith("fields[")
+            and isinstance(n.ops[0], ast.IsNot)]
+    assert dead == []

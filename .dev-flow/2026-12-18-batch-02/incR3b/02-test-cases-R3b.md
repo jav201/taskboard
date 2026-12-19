@@ -71,6 +71,7 @@ of a browser is reported as skipped, never as passed.
 | LLR-5985.4/3 | html.p-acme.slip_rows | H::test_tc_7478_table_slip_rows | full |
 | LLR-5985.4/4 | html.p-acme.added_rows | H::test_tc_7478_table_added_rows | full |
 | LLR-5985.4/5 | hostile 1,000 table rows | H::test_tc_7478_tables_hold_every_row | full |
+| LLR-5985.4/6 | E5-B9-6: the phase bars on R3a's rule; the first phase renamed `Pendiente` (board and history lines) | H::test_tc_7478_phase_bars_find_the_first_phase_by_position | full |
 | LLR-5985.5/1 | App móvil pm-missing | H::test_tc_7479_missing_note_app | full |
 | LLR-5985.5/2 | Acme pm-missing | H::test_tc_7479_missing_note_acme | full |
 | LLR-5985.6/1 | hostile.constant_tags ⊇ the parsed tags of the written file | H::test_tc_7480_constant_tags | full |
@@ -78,6 +79,8 @@ of a browser is reported as skipped, never as passed.
 | LLR-5985.6/3 | no href/src | H::test_tc_7480_no_link_or_resource | full |
 | LLR-5985.6/4 | hostile.fields as text; hostile.escaped in the source | H::test_tc_7480_hostile_payloads_are_text | full |
 | LLR-5985.6/5 | the data element holds no raw `<` `>` `&` | H::test_tc_7480_data_element_is_script_safe | full |
+| LLR-5985.7/1 | E5-B9-10: a lone surrogate in an Acme task note; a same-day file kept byte-equal | H::test_tc_e5_b9_10_a_lone_surrogate_writes_no_file | full |
+| LLR-5985.8/1 | E5-B9-10: `taskboard --report "Portal Acme"` on that board | H::test_tc_e5_b9_10_cli_exits_1_and_writes_nothing | full |
 | LLR-5985.6/6 | Chromium: window_x undefined, dialogs 0, no img/script/on* in #s-postmortem (project, all, downloaded) | P::test_tc_7480_hostile_pages_in_a_browser | full |
 | HLR-5986/1 | AT-5986 | H::test_at_5986_closed_rows | full |
 | LLR-5986.1/1 | closed_projects[0] | H::test_tc_7481_closed_row_0 | full |
@@ -119,3 +122,7 @@ of a browser is reported as skipped, never as passed.
 
 Case rows for 27 requirements (5 HLR, 22 LLR); every requirement has at least one row.
 TC-7469..TC-7489, TC-7460 and TC-7493 are the LLRs' test ids, AT-5984..AT-5988 the HLRs'.
+
+E5 fix pass (`00-e5-rulings.md`): +3 rows — LLR-5985.4/6 (E5-B9-6; LLR-5985.4's phase-bars clause
+had no case, so the LLR was partial), LLR-5985.7/1 and LLR-5985.8/1 (E5-B9-10, the two new LLRs:
+29 requirements, 24 LLR).

@@ -1123,10 +1123,46 @@ async def _small(tmp_path, monkeypatch, size):
 make("test_tc_7424_60x16_paints", _small, "60x16",
      doc="""TC-7424 (LLR-5973.6/1): Acme at 60×16 → the head, legend and ruler equal
      `frames.p-acme.60x16`, the body shows its 9 rows, nothing raises.
-     NC the field unclamped: RED at 40 columns.""")
+     NC the field unclamped: RED only at 30 columns (TC-7424/3, R-E4-B9-17).""")
 make("test_tc_7424_40x12_paints", _small, "40x12",
      doc="""TC-7424 (LLR-5973.6/2): Acme at 40×12 → `frames.p-acme.40x12` (a field of 10
-     cells at least), 5 body rows. NC the field as the width less the columns: 0 cells: RED.""")
+     cells at least), 5 body rows. The field clamp acts only under 36 columns (the narrow
+     tier's label, chip and gutters take 25 of the 39 body cells here, R-E4-B9-17): its NC is
+     killed by the 30-column case below.""")
+
+
+async def test_tc_7424_30x12_paints(tmp_path, monkeypatch):
+    """TC-7424 (LLR-5973.6/3, R-E4-B9-17): Acme opened at 40×12, the terminal then 30×12 →
+    the postmortem repaints at 29 body cells with the narrow tier (label, chip and end of
+    `frames.p-acme.40x12.cols`) and a field of at least 10 cells — the narrow tier's columns
+    leave 29 − 25 = 4, so only the clamp gives 10 — on an axis as wide as the field; every
+    painted row is 30 cells and nothing raises. NC the field as the width less the columns,
+    unclamped (the mutant runner's edit): a field of 4 cells: RED."""
+    import sys
+    s = scene(tmp_path, monkeypatch, "40x12")
+    app = s.app
+    real = fx.pmv("cols_for")
+    seen = []
+
+    def spy(bw, pm, today=None):
+        out = real(bw, pm, today)
+        seen.append((bw, out))
+        return out
+    monkeypatch.setattr(sys.modules[real.__module__], "cols_for", spy)
+    narrow = frame("p-acme", "40x12")["cols"]
+    async with s.run() as pilot:
+        await boot_open(s, pilot)
+        await pilot.resize_terminal(30, 12)
+        await settle(pilot, 4)
+        assert app.is_running and on_pm(app)
+        bw, (cols, ax, _cut) = seen[-1]
+        assert bw == 30 - C["scrollbar"]
+        assert (cols.label, cols.chip, cols.end) == \
+            (narrow["label"], narrow["chip"], narrow["end"])
+        assert bw - cols.label - cols.chip - cols.end - cols.gutters < 10
+        assert cols.field >= 10 and ax.w == cols.field
+        g = fx.grid(app)
+        assert len(g) == 12 and all(len(r) == 30 for r in g)
 
 
 def stored_chars(board: models.Board, pm) -> set[str]:
@@ -2390,6 +2426,35 @@ async def test_tc_7462_write_failure_notice_no_offer(tmp_path, monkeypatch):
         assert app._report_offer is None and on_pm(app)
 
 
+async def test_tc_7462_a_lone_surrogate_notice_no_offer_no_file(tmp_path, monkeypatch):
+    """TC-7462 (LLR-5982.7/2, E5-B9-10): the board file holds a lone surrogate in one of
+    Acme's task notes (a hand-edited `board.json`: `\\ud800`, JSON-escaped; `Board.load` keeps
+    it) → `H` on Acme's postmortem shows one notice `Report not (fully) written: <error>`
+    naming the `UnicodeEncodeError`, sets no offer, writes no file into the board's `reports/`,
+    and the app runs with the postmortem on top. NC catch `OSError` only: the
+    `UnicodeEncodeError` leaves the action and ends the app: RED."""
+    import json
+    from pathlib import Path
+    s = scene(tmp_path, monkeypatch)
+    path = Path(s.built.open)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    task = next(t for t in data["tasks"] if t["project_id"] == "p-acme")
+    task["notes"] = "una nota \ud800 rota"
+    path.write_text(json.dumps(data), encoding="ascii")
+    s.app = app = fx.make_app(s.built)
+    assert "\ud800" in app.board.task_by_id(task["id"]).notes
+    async with s.run() as pilot:
+        await boot_open(s, pilot)
+        n = len(fx.notes(app))
+        await press(pilot, "H")
+        await settle(pilot, 4)
+        msgs = [m for m, _t, _s, _mk in notes_since(app, n)]
+        assert len(msgs) == 1 and msgs[0].startswith("Report not (fully) written: ")
+        assert "surrogate" in msgs[0]
+        assert app._report_offer is None and app.is_running and on_pm(app)
+        assert list((path.parent / "reports").glob("*")) == []
+
+
 async def _held(tmp_path, monkeypatch, spec):
     s = scene(tmp_path, monkeypatch)
     app = s.app
@@ -2694,6 +2759,36 @@ async def test_tc_7466_date_change_compiles_again(tmp_path, monkeypatch):
         assert fill(COPY["head_open"], day=ddd(new)) in rows(app)[0]
         assert len(calls) == c0 + 1 and len(fx.every_kind_reads(reads)) == r0 + 1
         assert calls[-1][0]["today"] == new
+
+
+async def test_tc_e5_b9_7_a_raising_recompile_keeps_the_postmortem(tmp_path, monkeypatch):
+    """TC-E5-B9-7 (LLR-5983.6/1): Initech open; then the compilation raises `ValueError` and
+    the date changes (Sat Dec 19, one `_tick`, a timer callback) → `_tick` returns, the app
+    runs, the postmortem stays on top with its held compilation and day (the head still reads
+    `numbers to Fri Dec 18`), and exactly one notice `copy_examples.refuse_failed_value`
+    (opening's own refusal, LLR-5970.7) is shown. A second tick the same day adds none. NC
+    recompile unguarded, as before E5-B9-7: the exception leaves `_tick` and ends the app at
+    midnight: RED."""
+    s = scene(tmp_path, monkeypatch)
+    app = s.app
+    async with s.run() as pilot:
+        await boot_open(s, pilot, "p-initech")
+        head = rows(app)[0]
+        assert fill(COPY["head_open"], day=ddd(TODAY)) in head
+        calls = fx.engine(monkeypatch, raises=ValueError("broken"))
+        n = len(fx.notes(app))
+        new = TODAY + ONE
+        s.clock.today = new
+        s.clock.now = datetime(new.year, new.month, new.day, 0, 0, 1)
+        app._tick()
+        await settle(pilot, 4)
+        app._tick()
+        await settle(pilot, 2)
+        assert len(calls) == 1 and calls[0][0]["today"] == new
+        assert app.is_running and on_pm(app) and pm_of(app) == "p-initech"
+        assert notes_since(app, n) == [note(ex("copy_examples", "refuse_failed_value"))]
+        assert rows(app)[0] == head
+        assert app.screen.today == TODAY
 
 
 def assert_accent_only_today(app, pid, size):

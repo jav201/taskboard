@@ -107,7 +107,11 @@ Shipped rows amended in E4 (requirement changes, not test failures to hide):
 | LLR-5911.7/1 | `writer.hostile_ids_dates.long_id_task_due_change` | M::test_tc_7111_a_65_char_id_is_not_logged | partial |
 | LLR-5911.7/2 | `writer.duplicate_id_second_holder` | M::test_tc_7111_a_second_holder_is_not_logged | partial |
 | LLR-5911.7/3 | `writer.duplicate_id_first_holder` | M::test_tc_7111_the_first_holder_is_logged | partial |
+| LLR-5911.7/4 | E5-B9-1: a list id beside `t-api` (no example key: the oracle is the same write without the odd task) | M::test_tc_e5_b9_1_an_unhashable_id_never_empties_the_log | partial |
+| LLR-5911.7/5 | E5-B9-1: `constants.id_max` + 1 birth, the hostile 65-character deletion | M::test_tc_e5_b9_1_no_birth_or_deletion_of_an_unrecordable_id | partial |
+| LLR-5911.7/6 | E5-B9-1: a `board` record of a 70,000-character task | H::test_tc_e5_b9_1_the_writer_skips_an_unrecordable_task_and_nulls_its_project | full |
 | LLR-5911.8/1 | `writer.hostile_ids_dates.list_project_and_word_due` | M::test_tc_7112_a_list_project_reads_null | partial |
+| LLR-5911.8/2 | E5-B9-1: a `board` record whose project is a dict holding text | H::test_tc_e5_b9_1_the_writer_skips_an_unrecordable_task_and_nulls_its_project | full |
 | LLR-5911.9/1 | `routes.phase_rename` | A::test_tc_7113_a_phase_rename_moves_nothing | full |
 | LLR-5911.9/2 | `routes.phase_delete` | A::test_tc_7113_a_phase_delete_moves_nothing | full |
 | LLR-5912.1/1 | `routes.add_strip` | A::test_tc_7114_add_strip_birth_after_the_write | full |
@@ -252,3 +256,6 @@ Rows: 193 (16 HLR, 177 LLR alternatives) over 16 HLR and 69 LLR. E3 (`e3-correct
 +30 rows for LLR-5913.5/.6, LLR-5925.4 and the corrected thresholds; LLR-5917.2/2 re-marked
 partial (it simulates the form's rollback at the model layer; LLR-5917.2/4 drives it in the app,
 E3-R1-12).
+
+E5 fix pass (`00-e5-rulings.md`, E5-B9-1): +4 rows — LLR-5911.7/4–/6 and LLR-5911.8/2 above
+(TC-E5-B9-1, three nodes); 197 rows in all.

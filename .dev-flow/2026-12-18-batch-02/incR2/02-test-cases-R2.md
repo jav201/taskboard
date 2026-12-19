@@ -153,3 +153,9 @@ id of `01-requirements.md` appears in a test name above, except LLR-5933.3's sec
 the batch-8 suite itself. The E1 rows LLR-5931.4/1's eight unreadable records, LLR-5931.5/1 and
 LLR-5931.7/1–/3 are gone: a damaged line is R1's reader's to skip (LLR-5941.3/1 still feeds every
 one of them through the reader), and `records` is never `None`.
+
+## E5 fix pass (`00-e5-rulings.md`, E5-B9-11)
+
+| E5-B9-11/1 | — (inspection: `stage_section` reads every parameter, aliases no name; `slip_section` has no always-true `fields[...] is not None`) | P::test_tc_e5_b9_11_no_unused_parameter_alias_or_dead_test | inspection |
+
+No requirement changes: the simplicity pass changes no behaviour, and the R2 suite stays green.

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import json
 import sys
 from collections import Counter
 from datetime import timedelta
@@ -686,6 +687,52 @@ def test_tc_7478_tables_hold_every_row(hostile):
     assert len(R.table_rows(tree.root, COPY["rb_head"])) == R.HOSTILE["roadblocks"]
 
 
+def _phase_bars(board) -> tuple[list, list]:
+    """Acme's phase bars in order as (name, [the p90 fill's width %, the median fill's]), and
+    the section's `pm-sub` lines from the phase heading on."""
+    html, _tree = section(board, "p-acme")
+    tail = R.parse(html[html.index("<h3>Phase lead times"):])
+    bars = []
+    for div in tail.root.find_all("div"):
+        if "pm-bar" in div.classes():
+            name, track = [n for n in div.children if isinstance(n, R.Node)][:2]
+            bars.append((R.norm(name.text()),
+                         [f.attrs["style"].split("width:")[1].split("%")[0]
+                          for f in track.find_all("span")]))
+    subs = [R.norm(p.text()) for p in tail.root.find_all("p") if "pm-sub" in p.classes()]
+    return bars, subs
+
+
+def test_tc_7478_phase_bars_find_the_first_phase_by_position(tmp_path):
+    """TC-7478 (LLR-5985.4/6, E5-B9-6): the phase bars keep R3a's rule (LLR-5980.2) by
+    position, never by the name «Backlog»: the scale is the largest p90 of every row but the
+    first, and the first phase's note sits on the board's first phase. The board's first phase
+    renamed `Pendiente` (in the board and in its history lines, as a Spanish-first owner's
+    board holds it) → every bar's widths equal the unrenamed board's, the first bar is named
+    `Pendiente`, and the first phase's note names it. NC leave out the row named «Backlog» and
+    gate the note on that name: the first phase's long wait sets the scale (Doing's p90 width
+    20 %, not 73 %) and the note is gone: RED."""
+    base = R.fixture_board(tmp_path / "base")
+    renamed_json = json.loads(json.dumps(PF.FX["board_json"]).replace('"Backlog"', '"Pendiente"'))
+    renamed = R.fixture_board(tmp_path / "renamed", renamed_json,
+                              [ln.replace('"Backlog"', '"Pendiente"') for ln in PF.LINES])
+    assert (list(base.phases)[0], list(renamed.phases)[0]) == ("Backlog", "Pendiente")
+    bars0, subs0 = _phase_bars(base)
+    bars1, subs1 = _phase_bars(renamed)
+    # the unrenamed board on R3a's rule, from R2's own compilation
+    ph = compiled(base, "p-acme").phases
+    allp = list(ph.rows) + [ph.lead]
+    top = max(p.p90 for p in allp[1:] if p.p90 is not None)
+    assert [w[0] for _n, w in bars0] == \
+        [f"{min(100, 100 * (p.p90 or 0) / top):.0f}" for p in allp]
+    # the renamed board draws the same bars, its own first phase named
+    assert [w for _n, w in bars1] == [w for _n, w in bars0]
+    assert [n for n, _w in bars1] == ["Pendiente" if n == "Backlog" else n for n, _w in bars0]
+    first = [s for s in subs0 if s.startswith("Backlog: ")]
+    assert len(first) == 1
+    assert subs1 == [("Pendiente" + s[len("Backlog"):]) if s in first else s for s in subs0]
+
+
 def missing_notes(tree: R.Tree) -> list[str]:
     return [R.norm(p.text()) for p in tree.root.find_all("p") if "pm-missing" in p.classes()]
 
@@ -940,3 +987,55 @@ def test_tc_7489_closed_extract_within_bound(tmp_path, monkeypatch):
     assert_within("TC-7489 H closed rows, added cost of 20 projects",
                   20 * PERF["h_closed_seconds_per_project"], best_on - best_off,
                   [t - best_off for t in times_on])
+
+
+# =========================================================================== #
+# E5-B9-10 (batch 2026-12-18-batch-02 E5 fix pass, `00-e5-rulings.md`; pre-existing on `main`
+# 6c7221d): `Board.load` keeps a JSON-escaped lone surrogate (`"\ud800"`) and the page carries
+# it, so the UTF-8 write raised `UnicodeEncodeError` — not an `OSError` — after the file was
+# opened: a same-day report left empty, and the app's and the CLI's catch missed it. The pages
+# are now encoded before any file is touched; the routes say so (LLR-5982.7 for `H`).
+# =========================================================================== #
+def _surrogate_board(folder: Path) -> tuple[models.Board, str]:
+    """R2's fixture with one of Acme's task notes holding a lone surrogate, as a hand-edited
+    `board.json` holds it (`\\ud800`, JSON-escaped, ASCII on disk)."""
+    bj = copy.deepcopy(PF.FX["board_json"])
+    task = next(t for t in bj["tasks"] if t["project_id"] == "p-acme")
+    task["notes"] = "una nota \ud800 rota"
+    board = R.fixture_board(folder, bj)
+    assert "\ud800" in board.task_by_id(task["id"]).notes        # the loader keeps it
+    return board, task["id"]
+
+
+def test_tc_e5_b9_10_a_lone_surrogate_writes_no_file(tmp_path):
+    """TC-E5-B9-10 (LLR-5985.7/1): Acme's workspace report written once from the clean board;
+    then the same report, workspace and deck, from the board whose note holds a lone surrogate
+    → `write_reports` raises `UnicodeEncodeError` and the `reports/` folder holds the same one
+    file with the same bytes (no deck, nothing emptied). NC write each page as it renders
+    (`path.write_text`): the same-day workspace file is left empty: RED."""
+    clean = R.fixture_board(tmp_path / "clean")
+    folder = tmp_path / "reports"
+    (first,) = report_html.write_reports(R.extract([R.lane(clean)], ACME), ("workspace",),
+                                         folder, R.TODAY)
+    before = {p.name: p.read_bytes() for p in folder.iterdir()}
+    assert before[first.name]
+    board, _tid = _surrogate_board(tmp_path / "hostil")
+    d = R.extract([R.lane(board)], ACME)
+    with pytest.raises(UnicodeEncodeError):
+        report_html.write_reports(d, ("workspace", "deck"), folder, R.TODAY)
+    assert {p.name: p.read_bytes() for p in folder.iterdir()} == before
+
+
+def test_tc_e5_b9_10_cli_exits_1_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    """TC-E5-B9-10 (LLR-5985.8/1): `taskboard --report "Portal Acme"` on the board whose note
+    holds a lone surrogate → exit status 1, stderr `taskboard: report not written: <error>`
+    (the `OSError` line's form), no file in `reports/`. NC catch `OSError` only: the
+    `UnicodeEncodeError` leaves `main()` as a traceback: RED."""
+    board, _tid = _surrogate_board(tmp_path / R.APP_BOARD_DIR)
+    name = R.closed_by_key(ACME)["name"]
+    with pytest.raises(SystemExit) as stop:
+        _cli(monkeypatch, Path(board.path), name, "--report-kind", "workspace")
+    assert stop.value.code == 1
+    err = capsys.readouterr().err
+    assert err.startswith("taskboard: report not written: ") and "surrogate" in err
+    assert list((Path(board.path).parent / "reports").glob("*")) == []

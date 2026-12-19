@@ -236,10 +236,18 @@ throwaway). Base: `d6d9681` (`6c7221d` + R0a, R0b and R1 integrated), branch
   row of each, cells `html.<p>.stage_rows`, `rb_rows`, `slip_rows`, `added_rows` (the per-stage
   tallies and stages by R3a's `per_stage`, by the task's stage today; a slip with no title by
   R3a's `slip_name`), then the owners' bars, the entries per week and the phase bars with the lead
-  row.
+  row — the phase bars by R3a's rule (LLR-5980.2), by position and never by a phase's name: the
+  scale the largest p90 of every row but the first, the first phase's note on the board's first
+  phase, named by it (E5-B9-6).
   - Threshold: Acme's four tables' cells equal the examples; the hostile project's roadblocks
-    table has 1,000 rows; 5/5.
-  - *NC:* cap the tables at 50: the hostile table has 50 rows: RED. (TC-7478)
+    table has 1,000 rows; 5/5. E5 fix pass (E5-B9-6): Acme's p90 bar widths are R3a's rule on
+    R2's compilation (the first row left out of the scale), and with the board's first phase
+    renamed `Pendiente` in the board and its history lines → every bar's widths equal the
+    unrenamed board's, the first bar named `Pendiente`, and the first phase's note names it;
+    1/1 more.
+  - *NC:* cap the tables at 50: the hostile table has 50 rows: RED. (TC-7478). E5: leave out the
+    row named «Backlog» and gate the note on that name: on the renamed board the first phase's
+    long wait sets the scale (Doing's p90 width 20 %, not 73 %) and the note is gone: RED.
 - **LLR-5985.5 — Ubiquitous.** The system shall write each of R2's gap notes as
   `<p class="pm-missing">` with the note's text.
   - Threshold: App móvil's section → one `pm-missing` paragraph `no data before 2026-09-01` under
@@ -260,6 +268,25 @@ throwaway). Base: `d6d9681` (`6c7221d` + R0a, R0b and R1 integrated), branch
     attribute, each payload visible as text; 6/6.
   - *NC:* a stage name unescaped: an `img` element with `onerror` appears in the parse: RED.
     (TC-7480)
+- **LLR-5985.7 — Unwanted.** If a page of the report cannot be encoded as UTF-8 — a board string
+  holding a lone surrogate, which `Board.load` keeps (`\ud800` JSON-escaped in `board.json`) —
+  then the system shall write no file of that report and leave every file already in the
+  `reports/` folder as it was. (E5 fix pass, E5-B9-10, `00-e5-rulings.md`; pre-existing on
+  `main` 6c7221d.)
+  - Threshold: Acme's workspace report written once from the clean board; then workspace and
+    deck from the board whose Acme task note holds `\ud800` → `write_reports` raises
+    `UnicodeEncodeError`, and the folder holds the same one file with the same bytes; 1/1.
+  - *NC:* write each page as it renders (`path.write_text` opens the file before encoding): the
+    same-day workspace file is left empty: RED. (TC-E5-B9-10)
+- **LLR-5985.8 — Unwanted.** If `taskboard --report` cannot write the report because a page
+  cannot be encoded as UTF-8, then the system shall exit with status 1 and the line
+  `taskboard: report not written: <error>`, as it does for an `OSError`. (E5 fix pass,
+  E5-B9-10.)
+  - Threshold: `taskboard --report "Portal Acme" --report-kind workspace` on that board → exit 1,
+    stderr starting `taskboard: report not written: ` and naming the surrogate, no file in
+    `reports/`; 1/1.
+  - *NC:* catch `OSError` only: the `UnicodeEncodeError` leaves `main()` as a traceback: RED.
+    (TC-E5-B9-10)
 
 ### 4.3 The «Closed projects» rows (HLR-5986)
 
@@ -393,3 +420,12 @@ Every LLR has one exact negative control.
 - **Shipped tests with a fixed `extract` signature** (`tests/test_lens_app.py:1513`, `:2151`):
   spies that take `extract`'s arguments by name; they take the new keyword only once a caller
   passes it (A-R3b-1).
+
+## E5 fix pass (`00-e5-rulings.md`, R2/R3 «Fixed now»)
+
+- **E5-B9-6:** LLR-5985.4's phase-bars clause is stated (R3a's rule by position) and gets its case
+  row; the fix is `section_html` (`report_html.py`, slice unit 1).
+- **E5-B9-10:** LLR-5985.7 and LLR-5985.8 added (HLR-5985; 24 LLR, 29 requirements); the fixes are
+  `report_html.write_reports` (every page rendered and encoded before the folder or a file is
+  touched) and `__main__.run_report` (`UnicodeError` caught as `OSError` is), both in R3b's files
+  (R-E3-B9-22). The app's notice is R3a's LLR-5982.7.

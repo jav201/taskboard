@@ -435,7 +435,7 @@ def why_not(stage):
     return WHY_LONG
 
 
-def stage_section(project, stages, own, cal, wd, days, end, today, since, start):
+def stage_section(stages, own, cal, wd, days, end, since, start):
     first = {}
     changes = []
     for (m, i, k, r) in own[STAGE_ADDED]:
@@ -462,8 +462,7 @@ def stage_section(project, stages, own, cal, wd, days, end, today, since, start)
         source = "history" if (ps is not None or pe is not None) else "stored"
         ps = ps if ps is not None else days(s.start)
         pe = pe if pe is not None else days(s.end)
-        count = wd.through
-        pdays = max(1, count(ps, pe)) if ps is not None and pe is not None and pe >= ps \
+        pdays = max(1, wd.through(ps, pe)) if ps is not None and pe is not None and pe >= ps \
             else None
         actual = plan.stage_days(s, cal)
         begun, closed = days(s.start), days(s.closed)
@@ -471,9 +470,8 @@ def stage_section(project, stages, own, cal, wd, days, end, today, since, start)
         if s.state != "planned" and ps is not None and begun is not None:
             shift = wd.signed(ps, begun)
         so_far = None
-        upto = end
-        if s.state == "active" and begun is not None and begun <= upto:
-            so_far = wd.through(begun, upto)
+        if s.state == "active" and begun is not None and begun <= end:
+            so_far = wd.through(begun, end)
         rows.append(StageRow(s.id, s.name, s.state, ps, pe, pdays, source, begun, closed, shift,
                              actual, so_far,
                              actual - pdays if actual is not None and pdays is not None else None,
@@ -602,7 +600,7 @@ def slip_section(project, stages, board, own, wd, days, since, start):
     seen = []
     for kind, scope in ((PROJECT_DATE, "project"), (STAGE, "stage"), (DATE, "task")):
         for (m, i, _k, r) in own[kind]:
-            if fields[kind] is not None and r["field"] != fields[kind]:
+            if r["field"] != fields[kind]:
                 continue
             ref = (project.id if scope == "project" else
                    models.normalise_stage_id(r["stage"]) if scope == "stage" else r["task"])
@@ -751,7 +749,7 @@ def compile_postmortem(board, records, project_id, cal, today):
     es = entries.project_entries(project)
     closed, end, basis = end_day(project, own, stages, es, days, today)
     start = project_start(project, stages, end, days)
-    st = stage_section(project, stages, own, cal, wd, days, end, today, since, start)
+    st = stage_section(stages, own, cal, wd, days, end, since, start)
     rb = roadblock_section(es, end, wd, days)
     unf = unforeseen_section(board, project_id, births, own, start, today)
     sl = slip_section(project, stages, board, own, wd, days, since, start)

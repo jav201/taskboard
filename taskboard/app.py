@@ -4538,10 +4538,11 @@ class TaskboardApp(App):
         and the presentation's `x`: one write, one toast naming the file(s),
         the folder and the `o` offer; the first path, or None when the write
         raised OSError (a part may be written: no offer — the caller clears
-        the shared slot). It stores no offer itself (F-12)."""
+        the shared slot) or UnicodeError (a lone surrogate in a board string:
+        nothing written, E5-B9-10). It stores no offer itself (F-12)."""
         try:
             paths = write()
-        except OSError as e:
+        except (OSError, UnicodeError) as e:
             self.notify(f"Report not (fully) written: {e}", title="Report",
                         severity="error", timeout=10, markup=False)
             return None

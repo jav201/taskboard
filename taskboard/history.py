@@ -137,12 +137,12 @@ def snapshot(board) -> dict:
         projects: dict = {}
         for t in board.tasks:
             tid = t.id
-            if tid not in tasks and _recordable(tid):
+            if _recordable(tid) and tid not in tasks:     # an unhashable id never hashed
                 tasks[tid] = (t.project_id, t.phase, t.start_date, t.due_date,
                               bool(t.blocked), t.stage)
         for p in board.projects:
             pid = p.id
-            if pid not in projects and _recordable(pid):
+            if _recordable(pid) and pid not in projects:
                 extra = p.extra if isinstance(p.extra, dict) else {}
                 projects[pid] = (_stage_key(getattr(p, "stages", None)),
                                  _entry_key(extra.get("entries")),
@@ -310,9 +310,13 @@ def rephase(baseline: dict, moves: dict) -> None:
 def _finish(records, undo: bool, at: str) -> list[dict]:
     """Each record as written: a phase change no undo made and a record with no
     ``kind`` (a birth) in the legacy shape, every other one as a kind line with
-    exactly its table keys, ``undo`` before ``at``, ``at`` last."""
+    exactly its table keys, ``undo`` before ``at``, ``at`` last. The id rules hold for every
+    record handed in (E5-B9-1): one whose task is not a recordable id is not written
+    (LLR-5911.7), and a project that is not one is written as null (LLR-5911.8)."""
     out = []
     for r in records:
+        if "task" in r and not _recordable(r["task"]):
+            continue
         own = r.get("at")
         if "kind" not in r:
             out.append({"task": r["task"], "from": r["from"], "to": r["to"], "at": own or at})
@@ -322,6 +326,8 @@ def _finish(records, undo: bool, at: str) -> list[dict]:
             out.append({"task": r["task"], "from": r["from"], "to": r["to"], "at": at})
             continue
         rec = {k: r[k] for k in KIND_KEYS[kind] if k in r}
+        if "project" in rec:
+            rec["project"] = _id_or_none(rec["project"])
         if kind == "board":
             rec["from"], rec["to"] = _text(rec.get("from")), _text(rec.get("to"))
         if undo:
@@ -343,6 +349,8 @@ def append_records(board_path, records, undo: bool = False) -> int:
     try:
         at = now().isoformat(timespec="seconds")
         finished = _finish(records, undo, at)
+        if not finished:
+            return 0
         data = "".join(json.dumps(r, ensure_ascii=True) + "\n"
                        for r in finished).encode("ascii")
         path = history_path(board_path)

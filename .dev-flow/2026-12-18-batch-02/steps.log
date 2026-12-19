@@ -26,3 +26,4 @@ E3 corr R3 | Claude subagent (Opus) | 19/19 applied; split R3a (85) / R3b (27); 
 E4 integ R3a+R3b | Claude subagent (Opus) + conductor re-run | GREEN (3,566; conductor 755); FLOW view OverflowError fixed test first (also on main)
 E4 mutants R3a+R3b | Claude subagent (Sonnet) | 107/112 killed, 2 survived (1 killed by TC-7477, 1 to E5 fixes), 3 n/a (browser)
 E5 R2+R3 | code-reviewer subagent (Opus) | OK to advance: 0 BLOCKER / 0 MAJOR / 6 MINOR; crashes + wrong numbers fixed now (E5 fix pass), B9-9 perf to backlog
+E5 fixes | Claude subagent (Opus) | 7/7 test first; GREEN groups (history 222, engine 107, view 310, report 108, FLOW+R0 297, guards 103)

@@ -181,3 +181,58 @@ async def test_R_E4_B9_16_F2_key_7_opens_the_flow_over_an_edge_history_day(tmp_p
         await pilot.pause()
         assert app.view_mode == "flow"
         assert "HEATMAP" in str(app.query_one("#board").render())
+
+
+# E5-B9-9 (batch 2026-12-18-batch-02 E5 fix pass, `00-e5-rulings.md`; pre-existing on `main`
+# 6c7221d, the sibling of R-E4-B9-16 F2): the legacy reader keeps any `at` text, so a
+# hand-edited or foreign history line with a UTC offset reaches the FLOW view beside R1's naive
+# lines; sorting a task's records by both raised `TypeError` inside the render and view 7
+# ended the app. The FLOW view now reads a time the way R1 does (LLR-5922.4: a time with no
+# zone): a line with an offset is left out, like a malformed one, and nothing raises.
+_NAIVE = [
+    {"from": None, "to": "Backlog", "at": "2026-12-01T09:00:00"},
+    {"from": "Backlog", "to": "Doing", "at": "2026-12-03T09:00:00"},
+    {"from": "Doing", "to": "Done", "at": "2026-12-09T09:00:00"},
+]
+_AWARE = {"from": "Backlog", "to": "Done", "at": "2026-12-02T09:00:00+00:00"}
+
+
+def _offset_board(tmp_path, name: str, with_offset: bool):
+    board_path = tmp_path / name / "board.json"
+    board_path.parent.mkdir(parents=True)
+    p = Project("P", "sky")
+    t = Task("Zona", project_id=p.id, phase="Done", id="t-zona")
+    board = Board([p], [t], board_path)
+    board.save()
+    lines = [dict(r, task=t.id) for r in _NAIVE]
+    if with_offset:
+        lines.insert(1, dict(_AWARE, task=t.id))
+    _write_history(board_path, lines)
+    assert len(history.read(board_path)[0]) == len(lines)     # the reader keeps the line
+    return board
+
+
+def test_TC_E5_B9_9_flow_reads_lines_with_and_without_a_utc_offset(tmp_path):
+    """TC-E5-B9-9: one task's history mixes a line with a UTC offset (`+00:00`) into three
+    naive lines → `render_flow` paints CYCLE, HEATMAP and THROUGHPUT, and draws exactly what
+    it draws over the three naive lines alone (the offset line left out). NC parse the offset
+    as before: `TypeError: can't compare offset-naive and offset-aware datetimes`: RED."""
+    today = date(2026, 12, 18)
+    mixed = _offset_board(tmp_path, "mixed", with_offset=True)
+    plain = _offset_board(tmp_path, "plain", with_offset=False)
+    got = render_flow(mixed, False, None, today=today, width=80, height=0)
+    want = render_flow(plain, False, None, today=today, width=80, height=0)
+    assert all(word in got.plain for word in ("CYCLE", "HEATMAP", "THROUGHPUT"))
+    assert got.plain == want.plain
+
+
+async def test_TC_E5_B9_9_key_7_opens_the_flow_over_an_offset_line(tmp_path):
+    """TC-E5-B9-9 (the app): the same mixed history, `7` → the FLOW view is shown with its
+    HEATMAP and the app runs. NC as above: the render raises and the app ends: RED."""
+    board = _offset_board(tmp_path, "app", with_offset=True)
+    app = TaskboardApp(board_path=str(board.path))
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.press("7")
+        await pilot.pause()
+        assert app.view_mode == "flow" and app.is_running
+        assert "HEATMAP" in str(app.query_one("#board").render())

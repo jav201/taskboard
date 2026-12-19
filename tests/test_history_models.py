@@ -676,3 +676,54 @@ def test_tc_7167_a_due_that_does_not_read_is_null(tmp_path, frozen):
     assert lines[0] == ROUTES["project_hostile"]["lines"][0]
     rec = json.loads(lines[0])
     assert rec["kind"] == "project_date" and rec["field"] == "due" and rec["to"] is None
+
+
+# =========================================================================== #
+# E5-B9-1 (batch 2026-12-18-batch-02 E5 fix pass, `00-e5-rulings.md`): LLR-5911.7 and
+# LLR-5911.8 hold for every record, not only the diffed ones. An id that is not a recordable
+# id (a hand-edited board, a teammate's file) never empties the board's log for the other
+# tasks, and the explicit records (the birth, the deletion, a move's `board` record) skip it
+# as the diffed ones do — so no 70 KB line, no dict of text, nothing R2's reader must skip.
+# =========================================================================== #
+def test_tc_e5_b9_1_an_unhashable_id_never_empties_the_log(tmp_path, frozen):
+    """TC-E5-B9-1 (LLR-5911.7/4): a task whose id is a list (`["x"]`, a hand-edited board)
+    beside `t-api`; `t-api`'s due changes: the write is exactly what the same change writes on
+    the board without the odd task, and no failure is noted. NC test membership before the
+    id rule (`tid not in tasks` first): the snapshot raises `TypeError`, the board logs
+    nothing: RED."""
+    from taskboard.models import Task
+    seam()
+    plain = fx.load_fixture(tmp_path, name="plain")
+    plain.task_by_id("t-api").due_date = "2027-01-15"
+    plain.save()
+    want = fx.hist_lines(plain.path)
+    assert len(want) == 1 and json.loads(want[0])["task"] == "t-api"
+
+    def add(projects, tasks):
+        tasks.append(Task("Rara", "p-acme", "Backlog", id=["x"]))
+
+    f0 = failures()
+    board = fx.load_fixture(tmp_path, name="odd", mutate=add)
+    assert any(t.id == ["x"] for t in board.tasks)
+    board.task_by_id("t-api").due_date = "2027-01-15"
+    board.save()
+    assert fx.hist_lines(board.path) == want
+    assert failures() == f0
+
+
+def test_tc_e5_b9_1_no_birth_or_deletion_of_an_unrecordable_id(tmp_path, frozen):
+    """TC-E5-B9-1 (LLR-5911.7/5): a task added with a `constants.id_max` + 1 character id
+    (`Board.add_task`) and the 65-character task of the hostile board deleted
+    (`Board.delete_task`): no line at all, so the every-kind reader skips nothing. NC write
+    the explicit records verbatim: a birth and a `deleted` line holding the long ids, each
+    skipped by the every-kind view as damaged: RED."""
+    from taskboard.models import Task
+    seam()
+    board, _lst = _hostile_board(tmp_path)
+    born = "b" * (C["id_max"] + 1)
+    board.add_task(Task("Nacida", "p-acme", "Backlog", id=born))
+    board.delete_task(LONG_ID)
+    assert board.task_by_id(LONG_ID) is None and board.task_by_id(born) is not None
+    assert fx.hist_lines(board.path) == []
+    read = fx.need("taskboard.history", "read")
+    assert read(board.path, every_kind=True) == ([], 0)

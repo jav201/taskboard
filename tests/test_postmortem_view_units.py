@@ -49,10 +49,11 @@ def ref(tmp_path, monkeypatch):
 def _x(pm, board, cols, ax, bw):
     """The section builders' one argument (integrator fix, R3 integration, test side;
     R-E4-B9-I8 proposed): the code bundles the graph's separate inputs (`pm`, `board`, `cols`,
-    `ax`, `bw`) into `postmortem_view.Ctx`, with the project's hue, the calendar and the day,
-    built as `body_rows` builds it; every expected value is unchanged."""
+    `ax`, `bw`) into `postmortem_view.Ctx`, with the project's hue and the calendar, built as
+    `body_rows` builds it; every expected value is unchanged. (E5-B9-11: `Ctx` no longer
+    carries the day, which no painter read; the axis holds it.)"""
     hue = views._stage_hue(board.project_by_id(pm.project_id))
-    return pmv("Ctx")(pm, board, cols, ax, bw, hue, models.board_calendar(board), TODAY)
+    return pmv("Ctx")(pm, board, cols, ax, bw, hue, models.board_calendar(board))
 
 
 def a_stage(ref, **kw):
@@ -539,3 +540,32 @@ def test_tc_7451_stages_note_first(ref):
     cols, ax = _cols_ax(pm)
     got = [plain(x).rstrip() for x in pmv("stage_rows")(_x(pm, ref.board, cols, ax, 195))]
     assert got[:2] == ex("variants", "stages_note_rows")
+
+
+def _unread_params(fn) -> set:
+    """The parameters of `fn` its body never reads (an `ast.Name` load)."""
+    import ast
+    import inspect
+    import textwrap
+    tree = ast.parse(textwrap.dedent(inspect.getsource(fn)))
+    loads = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)
+             and isinstance(n.ctx, ast.Load)}
+    return set(inspect.signature(fn).parameters) - loads
+
+
+def test_tc_e5_b9_11_one_cut_helper_and_no_dead_ctx_field():
+    """TC-E5-B9-11 (E5-B9-11, inspection; no behaviour changes): the postmortem cuts a stored
+    string with the Plan's own `_lit` — one helper, so the two screens cannot cut a name
+    differently — every field of `Ctx` is read by a painter (`x.<field>`), and `body_rows`
+    reads every parameter it takes. NC a copy of `_lit` in the module, `Ctx.today` set and
+    never read: RED."""
+    import ast
+    import inspect
+    from taskboard import plan_view
+    ctx = pmv("Ctx")
+    assert pmv("_lit") is plan_view._lit
+    tree = ast.parse(inspect.getsource(inspect.getmodule(ctx)))
+    read = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)
+            and isinstance(n.value, ast.Name) and n.value.id == "x"}
+    assert set(ctx._fields) - read == set()
+    assert _unread_params(pmv("body_rows")) == set()

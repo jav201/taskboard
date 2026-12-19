@@ -506,9 +506,16 @@ R0b and R1 integrated), branch `feat/ux-a-batch9-postmortem`.
   columns or lower than 24 rows with the narrow tier and a field of at least 10 cells, raising
   nothing.
   - Threshold: `frames.p-acme.60x16` and `.40x12` → the head, legend and ruler equal theirs, the
-    body shows `body_rows` (9, 5) rows, no exception reaches the app; 2/2.
-  - *NC:* take the field as the width less the columns, unclamped: at 40 columns the axis has 0
-    cells: RED. (TC-7424)
+    body shows `body_rows` (9, 5) rows, no exception reaches the app; and (R-E4-B9-17, the E5 fix
+    pass) Acme opened at 40×12, the terminal then 30×12 → the narrow tier (label, chip and end
+    of `frames.p-acme.40x12.cols`) with a field of at least 10 cells on an axis as wide, every
+    painted row 30 cells, nothing raised; 3/3.
+  - *NC:* take the field as the width less the columns, unclamped: at 30 columns the narrow
+    tier's columns (15 + 7 + 3 gutters) leave 29 − 25 = 4 cells, so the field is 4: RED.
+    (TC-7424) (Corrected by R-E4-B9-17: the NC first read «at 40 columns the axis has 0
+    cells», which the shipped tiers never give — at 40 columns the field is 14, and the clamp
+    acts only under 36 columns; the runner's mutant survived the two original rows and is
+    killed by the 30-column row, `evidence/e5-fixes.md`.)
 - **LLR-5973.7 — Ubiquitous.** The system shall draw every glyph of its own (not a stored string)
   as a character of `glyphs`, each of cell width 1 and East Asian Width N, Na or A.
   - Threshold: the characters painted at the three sizes for Acme, Initech and App móvil, and in
@@ -829,11 +836,16 @@ R0b and R1 integrated), branch `feat/ux-a-batch9-postmortem`.
   - Threshold: `H` then `o` within 10 s (the report clock patched) → the opener called once with
     the path; `o` after 10 s → not called; 2/2.
   - *NC:* leave `o` unbound: the toast's promise opens nothing: RED. (TC-7461)
-- **LLR-5982.7 — If writing the report raises `OSError`, then the system shall show the shipped
-  notice `Report not (fully) written: <error>` and set no offer.**
+- **LLR-5982.7 — If writing the report raises `OSError`, or `UnicodeError` (a board string
+  holding a lone surrogate, which `Board.load` keeps; E5-B9-10), then the system shall show the
+  shipped notice `Report not (fully) written: <error>` and set no offer.**
   - Threshold: `write_reports` patched to raise `PermissionError` → the notice, `_report_offer`
-    None, the postmortem still on top; 1/1.
-  - *NC:* set the offer anyway: `o` opens a file that is not there: RED. (TC-7462)
+    None, the postmortem still on top; and (E5 fix pass) the board file holding `\ud800` in one
+    of Acme's task notes → `H` gives one notice `Report not (fully) written: <error>` naming the
+    `UnicodeEncodeError`, no offer, no file in `reports/` (R3b's LLR-5985.7), the app running
+    with the postmortem on top; 2/2.
+  - *NC:* set the offer anyway: `o` opens a file that is not there: RED. (TC-7462). E5: catch
+    `OSError` only: the `UnicodeEncodeError` leaves the action and ends the app: RED.
 - **LLR-5982.8 — State.** While the postmortem is on the screen stack, the system shall run no
   action of the seat but `quit` and `command_palette`, from its key or from its palette row, and
   refuse every palette row but `q` with `seat.palette_refuse_screen`'s rule (R0a's
@@ -891,6 +903,17 @@ R0b and R1 integrated), branch `feat/ux-a-batch9-postmortem`.
     last `◆` bold `soon`, the plan-stored legend bold `soon` on App móvil, the `✓ r` chip
     `done`); 8/8.
   - *NC:* `┅` in the hue: RED. (TC-7468)
+- **LLR-5983.6 — Unwanted.** If the compilation raises when the date changes while the postmortem
+  is open, then the system shall keep the held compilation and its day, show
+  `copy_examples.refuse_failed_value`'s notice (`copy.refuse_failed`, opening's own refusal,
+  LLR-5970.7) once, and return from the date tick with the app running. (E5 fix pass,
+  E5-B9-7, `00-e5-rulings.md`.)
+  - Threshold: Initech open, the engine then raising `ValueError`, the clock moved to Sat Dec 19
+    and two `_tick`s → one compile call with the new day, one notice
+    `copy_examples.refuse_failed_value`, the head row unchanged (`numbers to Fri Dec 18`), the
+    view's day TODAY, the postmortem on top, the app running; 1/1.
+  - *NC:* recompile unguarded: the exception leaves `_tick`, a timer callback, and ends the app
+    at midnight: RED. (TC-E5-B9-7)
 
 ## 5. Acceptance tests (black-box, through keys)
 
@@ -1005,3 +1028,15 @@ exact negative control.
 - **The Plan (batch 8).** The postmortem holds the seat as the Plan does (LLR-5845.6), and more:
   `A`, `@`, `%`, `N`, `n` refuse over it too (R-E3-B9-20); it is not a text screen
   (`PALETTE_TEXT_SCREENS` unchanged — `palette_run` names the postmortem in its own clause).
+
+## E5 fix pass (`00-e5-rulings.md`, R2/R3 «Fixed now»)
+
+- **E5-B9-7:** LLR-5983.6 added (HLR-5983; 72 LLR, 86 requirements); the fix is
+  `PostmortemView.on_date_change` (slice unit 8).
+- **E5-B9-10:** LLR-5982.7 amended (its `UnicodeError` arm); the fix is `TaskboardApp._write_report`
+  (`app.py`, reused, now catching `UnicodeError` too). R3b holds the write's half
+  (LLR-5985.7/.8).
+- **R-E4-B9-17:** LLR-5973.6's threshold gains the 30-column case and its NC text is corrected;
+  no product change.
+- **E5-B9-11:** no requirement change: `_lit` is imported from `plan_view`, `Ctx.today` and
+  `body_rows`' unused day are dropped (slice units 7 and 8); no behaviour changes.

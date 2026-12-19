@@ -145,6 +145,7 @@ a layer-0 call of a painter the pilot route also uses, beside a full row, or a s
 | LLR-5973.5/5 | one _tick, a second later | V::test_tc_7423_the_clock_row_ticks_with_the_app | full |
 | LLR-5973.6/1 | frames.p-acme.60x16 | V::test_tc_7424_60x16_paints | full |
 | LLR-5973.6/2 | frames.p-acme.40x12 | V::test_tc_7424_40x12_paints | full |
+| LLR-5973.6/3 | 30×12 after 40×12 (R-E4-B9-17): the narrow tier of frames.p-acme.40x12.cols, field ≥ 10 = the axis width | V::test_tc_7424_30x12_paints | full |
 | LLR-5973.7/1 | glyphs (table) | U::test_tc_7425_glyph_table_one_cell | full |
 | LLR-5973.7/2 | glyphs ⊇ painted, 9 frames + variants.long_80x24 | V::test_tc_7425_painted_glyphs_are_in_the_table | full |
 | HLR-5974/1 | AT-5974 | V::test_at_5974_head_and_legend | full |
@@ -290,6 +291,7 @@ a layer-0 call of a painter the pilot route also uses, beside a full row, or a s
 | LLR-5982.6/1 | o within 10 s | V::test_tc_7461_o_opens_the_report | full |
 | LLR-5982.6/2 | o after 10 s | V::test_tc_7461_o_after_the_offer_does_nothing | full |
 | LLR-5982.7/1 | PermissionError | V::test_tc_7462_write_failure_notice_no_offer | full |
+| LLR-5982.7/2 | E5-B9-10: a lone surrogate in an Acme task note, the real write | V::test_tc_7462_a_lone_surrogate_notice_no_offer_no_file | full |
 | LLR-5982.8/1 | every key of seat.held_keys (68, parametrized) does nothing | V::test_tc_7463_every_held_seat_key_does_nothing | full |
 | LLR-5982.8/2 | A (agenda) does nothing | V::test_tc_7463_seat_held_A | full |
 | LLR-5982.8/3 | @ (people) does nothing | V::test_tc_7463_seat_held_at | full |
@@ -323,9 +325,15 @@ a layer-0 call of a painter the pilot route also uses, beside a full row, or a s
 | LLR-5983.5/6 | tones.slip_last | V::test_tc_7468_tone_slip_last | full |
 | LLR-5983.5/7 | tones.legend_plan_stored | V::test_tc_7468_tone_legend_plan_stored | full |
 | LLR-5983.5/8 | tones.picker_chip | V::test_tc_7468_tone_picker_chip | full |
+| LLR-5983.6/1 | E5-B9-7: copy_examples.refuse_failed_value; Sat Dec 19 | V::test_tc_e5_b9_7_a_raising_recompile_keeps_the_postmortem | full |
 
 ## Counts
 
 Case rows for 85 requirements (14 HLR, 71 LLR); every requirement has at least one row.
 TC-7400..TC-7468 (less TC-7460, moved to R3b) and TC-7490..TC-7492 are the LLRs' test ids,
 AT-5970..AT-5983 the HLRs'.
+
+E5 fix pass (`00-e5-rulings.md`): +4 rows — LLR-5973.6/3 (R-E4-B9-17), LLR-5982.7/2 (E5-B9-10),
+LLR-5983.6/1 (E5-B9-7, the new LLR: 86 requirements, 72 LLR), and the inspection row
+`E5-B9-11/1 | — | U::test_tc_e5_b9_11_one_cut_helper_and_no_dead_ctx_field | inspection`
+(no behaviour change).
