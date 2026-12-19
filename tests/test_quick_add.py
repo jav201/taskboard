@@ -1615,8 +1615,9 @@ async def test_TC_6175_LLR_5669_4_keymap_and_key_bar_unchanged(frozen, tmp_path)
     # Stage+ (LLR-5729.2, R-E4-3): 73, computed from the merged KEYMAP; re-baselined
     # (R-E4-B8-8, batch 2026-12-18-batch-01 incP0 LLR-5808.4): `y` Notices adds one: 74;
     # re-baselined (R-E4-B8-22, incP3 LLR-5851.2): `Q` New project adds one (`p` stays one
-    # row, now the Plan, incP2 LLR-5840.6): 75
-    assert len(KEYMAP) == 75
+    # row, now the Plan, incP2 LLR-5840.6): 75; re-baselined (incR0a, E3-R0-11, LLR-5905.1):
+    # the `^p Palette` seat row adds one: 76
+    assert len(KEYMAP) == 76
     assert not [k for k in KEYMAP if "ctrl+i" in k.keys or "ctrl+m" in k.keys
                 or "ctrl+[" in k.keys or "left_square_brace" in k.keys]
     for view, by_width in ex("key_bar", "views").items():

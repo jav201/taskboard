@@ -1,0 +1,17 @@
+# Dry run of R0a's tests on a throwaway mirror of R0a (/tmp/r0a-proto: base b59f502 + a minimal SeatCommands/palette_run/seat written by the tester from the requirements and compute_examples.py's mirror; NOT the implementer's code, not committed): it checks the tests can pass, not the product
+$ HOME=$(mktemp -d) python -c "import taskboard; print(taskboard.__file__)"
+/tmp/r0a-proto/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q --durations=10 tests/test_palette_seat_units.py tests/test_palette_seat_app.py
+.....................................................................................................                                                                                            [100%]
+========================================================================================= slowest 10 durations =========================================================================================
+40.98s call     tests/test_palette_seat_app.py::test_tc_7014_live_rows_act_as_their_key[batch8]
+39.73s call     tests/test_palette_seat_app.py::test_tc_7014_live_rows_act_as_their_key[scoped]
+29.16s call     tests/test_palette_seat_app.py::test_tc_7016_refuse_over_screens[held-and-modal]
+18.36s call     tests/test_palette_seat_app.py::test_at_5902_the_owners_words
+13.01s call     tests/test_palette_seat_app.py::test_tc_7015_refuse_where_not_live[views]
+12.91s call     tests/test_palette_seat_app.py::test_at_5903_choosing
+10.87s call     tests/test_palette_seat_app.py::test_tc_7006_owner_words
+9.44s call     tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[agenda]
+9.27s call     tests/test_palette_seat_app.py::test_at_5905_the_legends
+8.64s call     tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[home]
+101 passed in 333.38s (0:05:33)

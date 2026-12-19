@@ -285,8 +285,11 @@ async def test_help_modal_m_opens_full_keymap(tmp_path):
 
 
 async def test_help_modal_question_mark_opens_command_palette(tmp_path):
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette, HelpModal
+    from taskboard.modals import HelpModal
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`); `modals.CommandPalette` retired
     app = TaskboardApp(board_path=str(tmp_path / "board.json"))
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()

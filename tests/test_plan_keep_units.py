@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import pytest
 
+import palette_fixture as r0a
 import plan_keep_fixture as fx
 from plan_keep_fixture import PROJECT, SIZE, ex, ex2, frozen, no_clipboard  # noqa: F401
 
@@ -25,11 +26,19 @@ def _row(k) -> dict:
             "bar": k.bar, "views": k.views}
 
 
+def _seat_q() -> dict:
+    """P3's `seat.Q`, re-baselined (incR0a, A-R0a-5; LLR-5902.3, HLR-5851 amended): `Q` is
+    named `seat_r0a.q_label.after` (`New project`, was `seat_r0a.q_label.before`)."""
+    row = ex("seat", "Q")
+    assert row["label"] == r0a.ex("seat_r0a", "q_label", "before")
+    return {**row, "label": r0a.ex("seat_r0a", "q_label", "after")}
+
+
 def _q_bound() -> None:
     """`Q` is on the seat and bound to `add_project` (the precondition of every `Q` arm)."""
     from taskboard import keymap
     from taskboard.app import TaskboardApp
-    assert [_row(k) for k in keymap.KEYMAP if k.keys == "Q"] == [ex("seat", "Q")]
+    assert [_row(k) for k in keymap.KEYMAP if k.keys == "Q"] == [_seat_q()]
     assert ("Q", "add_project") in {(b.key, b.action) for b in TaskboardApp.BINDINGS}
 
 
@@ -48,12 +57,20 @@ def test_tc_6861_the_seat_q_row_and_the_help(arm):
     if arm == "seat":
         _q_bound()
         order = [_row(k) for k in keymap.KEYMAP]
-        assert order[order.index(ex("seat", "Q")) - 1] == ex("seat", "p") == ex2("seat", "p")
+        assert order[order.index(_seat_q()) - 1] == ex("seat", "p") == ex2("seat", "p")
         assert ex("seat", "Q_free_before") is True        # base: `Q` was free (examples)
     elif arm == "help-76":
         entries = [f"{k.show} {k.label}" for k in keymap.global_keys("gantt")]
-        assert entries == fx.help_entries()
-        merged = [e for e in entries if e in ex("help_global", "after_p3")]
+        # re-baselined (incR0a, A-R0a-5; LLR-5905.2, LLR-1603.2 amended): `^p Palette` leads
+        # the line and `Q` reads `New project` (`global.gantt.r0a`); P3's own entries and
+        # their packing at 76 are checked with R0a's two changes taken back
+        assert entries == r0a.ex("global", "gantt", "r0a")
+        ctrl_p = r0a.ex("seat_r0a", "ctrl_p_row")
+        q = r0a.ex("seat_r0a", "q_label")
+        p3 = [e.replace(f"Q {q['after']}", f"Q {q['before']}") for e in entries
+              if e != f"{ctrl_p['show']} {ctrl_p['label']}"]
+        assert p3 == fx.help_entries()
+        merged = [e for e in p3 if e in ex("help_global", "after_p3")]
         assert global_lines(merged, 76) == ex("help_global", "after_p3_76")
     else:
         import codecs

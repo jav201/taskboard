@@ -23,6 +23,7 @@ import pytest
 from rich.text import Text
 
 import milestone_marks_fixture as fx
+import palette_fixture as pal
 from taskboard import app as app_module
 from taskboard import models, views
 from taskboard.keymap import KEYMAP, VIEWS
@@ -217,8 +218,12 @@ def test_the_legend_key_is_universal_so_it_can_never_be_dropped():
 
 
 async def test_pressing_question_mark_opens_help_modal(tmp_path):
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette, HelpModal
+    from taskboard.modals import HelpModal
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))
@@ -242,10 +247,13 @@ async def test_pressing_question_mark_opens_help_modal(tmp_path):
 
 
 async def test_the_palette_follows_the_view_the_reader_is_on(tmp_path):
-    """The palette lists only the commands live in the current view."""
+    """The palette lists the commands live in the current view — first (LLR-5901.4)."""
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette
-    from textual.widgets import OptionList
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
+    # and it lists every seat row, the view's live ones first (LLR-5901.1/.4)
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))
@@ -254,14 +262,14 @@ async def test_the_palette_follows_the_view_the_reader_is_on(tmp_path):
             await pilot.press(key)
             await pilot.pause()
             await pilot.press("question_mark", "question_mark")
-            await pilot.pause()
+            await pal.settled(pilot)
             palette = app.screen
             assert isinstance(palette, CommandPalette)
-            lst = palette.query_one("#palette-list", OptionList)
-            rows = [str(o.prompt) for o in lst.options]
-            expected = {k.show for k in KEYMAP if k.views is None or mode in k.views}
-            shown = {r.split()[0] for r in rows}
-            assert expected <= shown, f"{mode}: missing {expected - shown}"
+            rows = pal.heads(app)
+            expected = {k.show for k in KEYMAP if (k.views is None or mode in k.views)
+                        and k.action != "command_palette"}
+            shown = {r.split()[0] for r in rows[:len(expected)]}
+            assert expected == shown, f"{mode}: missing {expected - shown}"
             await pilot.press("escape", "escape")
             await pilot.pause()
 
@@ -271,17 +279,17 @@ async def test_the_palette_follows_the_view_the_reader_is_on(tmp_path):
 # the KEYS section (LLR-012.2): what the narrow bar drops stays one `?` away
 # --------------------------------------------------------------------------- #
 def _palette_rows(app) -> list[str]:
-    """The palette's option rows, read off the mounted CommandPalette."""
-    from textual.widgets import OptionList
-    lst = app.screen.query_one("#palette-list", OptionList)
-    return [str(o.prompt) for o in lst.options]
+    """The palette's option rows, read off the mounted CommandPalette (re-baselined, incR0a
+    R-OWN-9-1: Textual's `CommandList`, each row's first line)."""
+    return pal.heads(app)
 
 
 def _seat_live(view: str) -> list[str]:
     """The expected rows, computed off the RAW seat — never through the
     `bar_keys` accessor the palette consumes, or the test would certify the
     accessor against itself."""
-    live = [k for k in KEYMAP if k.views is None or view in k.views]
+    live = [k for k in KEYMAP if (k.views is None or view in k.views)
+            and k.action != "command_palette"]    # re-baselined (incR0a LLR-5901.1): not `^p`
     live = sorted(live, key=lambda k: not k.universal)
     return [f"{k.show}  {k.label}" for k in live]
 
@@ -289,9 +297,14 @@ def _seat_live(view: str) -> list[str]:
 async def test_the_palette_lists_exactly_the_current_views_live_keys(tmp_path):
     """LLR-012.2: the PALETTE is DERIVED from the same seat the bar reads —
     it lists the view's live keys, every one of them, in bar order, and none
-    the seat does not declare for that view. Exact equality is the pin."""
+    the seat does not declare for that view. Exact equality is the pin.
+    Re-baselined (incR0a, LLR-5901.1/.4): the live keys come first, in that order;
+    every other seat row follows them."""
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))
@@ -300,9 +313,9 @@ async def test_the_palette_lists_exactly_the_current_views_live_keys(tmp_path):
             await pilot.press(key)
             await pilot.pause()
             await pilot.press("question_mark", "question_mark")
-            await pilot.pause()
+            await pal.settled(pilot)
             assert isinstance(app.screen, CommandPalette)
-            assert _palette_rows(app) == _seat_live(view), view
+            assert _palette_rows(app)[:len(_seat_live(view))] == _seat_live(view), view
             await pilot.press("escape", "escape")
             await pilot.pause()
 
@@ -311,8 +324,11 @@ async def test_the_palette_keys_follow_the_views_scope(tmp_path):
     """The discriminating limbs: kanban's palette includes the kanban-scoped
     `tab` and the batch's new quick keys; swimlanes now includes `tab` too,
     but still scopes away keys that do not work there."""
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))
@@ -321,7 +337,7 @@ async def test_the_palette_keys_follow_the_views_scope(tmp_path):
         await pilot.press("4")
         await pilot.pause()
         await pilot.press("question_mark", "question_mark")
-        await pilot.pause()
+        await pal.settled(pilot)
         assert isinstance(app.screen, CommandPalette)
         rows = _palette_rows(app)
         assert any(r.startswith(tab.show) for r in rows)
@@ -332,7 +348,7 @@ async def test_the_palette_keys_follow_the_views_scope(tmp_path):
         await pilot.press("1")
         await pilot.pause()
         await pilot.press("question_mark", "question_mark")
-        await pilot.pause()
+        await pal.settled(pilot)
         assert isinstance(app.screen, CommandPalette)
         rows = _palette_rows(app)
         assert any(r.startswith(tab.show) for r in rows)
@@ -342,19 +358,20 @@ async def test_the_palette_keys_follow_the_views_scope(tmp_path):
 
 async def test_the_palette_filters_commands_by_name_or_key(tmp_path):
     """Typing in the palette narrows the list by label or key show."""
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette
-    from textual.widgets import Input
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.press("question_mark", "question_mark")
-        await pilot.pause()
+        await pal.settled(pilot)
         assert isinstance(app.screen, CommandPalette)
-        inp = app.screen.query_one("#palette-input", Input)
         await pilot.press("q", "u", "i", "t")
-        await pilot.pause()
+        await pal.settled(pilot)
         rows = _palette_rows(app)
         assert rows, "filtering quit should keep at least the quit row"
         assert all("quit" in r.lower() or "q" in r.lower() for r in rows)
@@ -364,9 +381,11 @@ async def test_the_palette_filters_commands_by_name_or_key(tmp_path):
 
 async def test_the_palette_runs_a_selected_command(tmp_path):
     """Enter on a palette item executes its action."""
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette
-    from textual.widgets import Input
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))
@@ -375,21 +394,23 @@ async def test_the_palette_runs_a_selected_command(tmp_path):
         await pilot.pause()
         assert app.view_mode == "swimlanes"
         await pilot.press("question_mark", "question_mark")
-        await pilot.pause()
+        await pal.settled(pilot)
         assert isinstance(app.screen, CommandPalette)
-        inp = app.screen.query_one("#palette-input", Input)
         await pilot.press("k", "a", "n", "b", "a", "n")
-        await pilot.pause()
+        await pal.settled(pilot)
         await pilot.press("enter")
-        await pilot.pause()
+        await pal.settled(pilot)
         assert not isinstance(app.screen, CommandPalette)
         assert app.view_mode == "kanban"
 
 
 async def test_the_palette_closes_without_running(tmp_path):
     """esc, ? and q close the palette and leave the board untouched."""
+    from textual.command import CommandPalette
     from taskboard.app import TaskboardApp
-    from taskboard.modals import CommandPalette
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`, `textual.command`); the help's own
+    # list (`modals.CommandPalette`) retired
     b = full(tmp_path)
     b.save()
     app = TaskboardApp(board_path=str(tmp_path / "full.json"))

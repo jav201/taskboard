@@ -566,9 +566,9 @@ def test_TC_204_modal_titles_and_the_key_map_are_bright():
     for focus_rule in (".modal Input:focus", "#proj-list:focus", "PadArea:focus"):
         rule = css[css.index(focus_rule):].split("}")[0]
         assert ACCENT in rule.lower(), focus_rule
-    from taskboard.modals import CommandPalette           # the palette's own field (F4)
-    palette = CommandPalette.DEFAULT_CSS
-    assert ACCENT in palette[palette.index("#palette-input:focus"):].split("}")[0].lower()
+    # re-baselined (incR0a, E3-R0-10; LLR-202.2 amended): `#palette-input:focus` retired with
+    # `modals.CommandPalette` (R-OWN-9-1: one palette, Textual's, on `ctrl+p` and `? ?`);
+    # Textual's own `CommandInput` is outside HLR-202's clause
     src = Path(app_module.__file__).read_text(encoding="utf-8")
     help_src = src[src.index("class HelpScreen"):src.index("class TaskboardApp")]
     assert ACCENT not in help_src.lower()
