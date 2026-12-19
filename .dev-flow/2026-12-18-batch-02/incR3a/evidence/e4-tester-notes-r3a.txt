@@ -1,0 +1,83 @@
+incR3a E4 tester notes (batch 2026-12-18-batch-02), worktree taskboard-wt/r3a-test at 5af6595
+
+FILES
+- new   tests/postmortem_view_fixture.py      shared seams (R3b may import it)
+- new   tests/test_postmortem_view_units.py   41 nodes (layer 0)
+- new   tests/test_postmortem_view_app.py     307 nodes (pilot; 68 of them TC-7463's parametrized held keys)
+- edit  tests/test_tray_keys.py:319-321       TC-6646 seat length +2 -> +3, comment names R-E1-B9-8 / R-E1-R3-6
+- edit  tests/test_quick_add.py:1619-1622     TC-6175 len(KEYMAP) 76 -> 77, same comment
+- edit  tests/test_stage_gantt_keys.py:484-487 TC-6412 one more row, same comment
+- Every case-table test name is collected one to one (281 names). trace_check: 85 requirements, 0 gaps
+  (e4-tester-trace-r3a.txt).
+
+RED ON BASE (e4-tester-red-r3a.txt): 351 failed, 0 passed, 0 errors (348 new nodes + the 3 re-baselines).
+- 321 at the lazy seam inside the body: ModuleNotFoundError taskboard.postmortem_view.
+- 30 as failed assertions on shipped behaviour (seat row, `Key.also`, binding, README row, palette row,
+  palette tiers/help/position, `?` Global line, P-list title and chip, the 3 seat lengths).
+
+DRY RUN (scratch only, nothing kept): the pilot bodies were run against a throwaway stand-in view built on
+compute_examples.py's reference painter (plain text, no tones, no seat row, no P-list change). 276 of 348
+passed; every one of the 72 failures is a stand-in limit (no seat/palette/legend/README row, no P-list `r`,
+no styles, no StatusRow, the reference painter's fixed TODAY, its slow paint). Bugs it found in my tests
+were fixed before the final RED run.
+
+DEVIATIONS
+- D1 Shared seams live in tests/postmortem_view_fixture.py, not tests/postmortem_fixture.py (R2 owns that
+  file; a tester writes only new files).
+- D2 The fixture history is R1's 118 lines plus the 2 damaged lines R1's reader accepts (years 0001/9999):
+  the reader gives R2's 120 records and skips 0, as the examples' frames assume (frame(..., skipped=0)).
+  R2's full 135 lines would add «15 history lines skipped» to every foot.
+- D3 Format inputs the examples keep only as outputs (formats.chips, phase_bars, owner_bars,
+  stage_active, start_shift_right, the formats' end day) are read from compute_examples.py's source by
+  `script_inputs()` (ast), never retyped.
+- D4 Variants of the compilation (variants.*) come from a patched engine: R2's real result with the one
+  field the variant names changed (fx.engine(..., transform)), painted by the real route.
+- D5 TC-7400/2 (gantt): the stage gantt hides done cards, so «Maquetar home» (done) never holds the
+  gantt's selection; the arm selects Acme's shown card «Nota sin fecha» (a12) with `j`.
+- D6 TC-7402/1 and AT-5970's no-project arm: the kanban reselects its first card on every repaint, so
+  «no card selected» is set after the repaint (fx.deselect), as the app itself clears it.
+- D7 TC-7401: the board's history is R1's lines only (see F2); the refusal reads no history.
+- D8 TC-7404: a tag lens (`# web`, Acme tagged in a variant board), since `*` titles `every board`, not
+  `# <tag>`.
+- D9 TC-7417: the help box's content at 196x62 is 104 (no scrollbar), not the examples' 103; the arm
+  follows R0a's TC-7024 rule: the examples' entries laid out by the shipped modals.global_lines at the
+  measured width, row count = after_rows = before_rows. At 104 the kanban/gantt lines wrap differently
+  (`c Clocks` moves to row 1); the agenda/lanes/focus lines are identical.
+- D10 TC-7465/1 times the view's own repaint (its `_paint` on the resize, graph on_resize -> _paint) plus
+  one render_strips of its screen, not the pilot round trip: a bare resize of the kanban alone measures
+  105-171 ms here (P2's timed_preview precedent). TC-7464 times `r` -> painted through the pilot
+  (overhead ~66 ms on the big board).
+- D11 TC-7454: `[@click=quit]x` and `:smile:` sit at the end of the 358-cell name and are never painted
+  (cut at 40 cells / the label column); those arms show no action on a click over every painted cell of
+  the name, and no emoji / no 2-cell character. The HTML arm runs at 196x62 only (the owner and stage
+  payloads appear only in right parts, absent under 100 columns) and checks each payload's first 12
+  characters (labels are cut).
+- D12 Arms RED on base only by the seam or by the seat row, because their asserted behaviour is
+  unchanged by R3a: TC-7412 lines of p-globex, p-initech, p-hostil (no chip); TC-7417 agenda, lanes,
+  focus (no `r`). TC-7425/1 also checks the product's PM_KEYS glyphs so it is not a data-only check.
+- D13 The big board (LLR-5983.1): R2's performance() load with its 1,000 mixed entries replaced by the
+  hostile recipe's 1,000 roadblocks on p-perf's stages (ENTRIES_MAX is 1,000, so they cannot be added).
+
+FINDINGS AGAINST THE REQUIREMENTS / THE BASE
+- F1 LLR-5972.5 / seat.global_lines: «196x62 (content 103)» is wrong for the shipped help: the box is
+  110 wide less border and padding = 104 with no scrollbar (103 only when it scrolls). The 103-wide lines
+  are not what paints at 196x62 in the kanban and the gantt. (D9)
+- F2 Pre-existing, outside R3a: the FLOW view (7) raises OverflowError (views._flow_heatmap,
+  `d += timedelta(days=1)` past 9999-12-31) on R2's fixture history, whose 9999-12-31 legacy phase line
+  R1's reader accepts. Reproduced on base by switching to view 7 (scratch probe).
+- F3 LLR-5970.1's gantt arm names a card the stage gantt cannot select (done cards hidden). (D5)
+- F4 LLR-5981.4's threshold lists `[@click=quit]x` and `:smile:` as «painted literally», but no size
+  paints them (the name is cut). (D11)
+- F5 LLR-5970.5 says the title is `# <tag>`; the shipped `*` lens titles `every board`. (D8)
+- F6 LLR-5973.7: `—` (copy.unknown) is painted but not in `glyphs`; the census treats every `copy`
+  character as text, not as a glyph.
+- F7 Board.load strips the hostile name's ESC: 358 characters loaded vs hostile.name_len 359; the plain
+  line, and so every painted row, is the same.
+- F8 Risk for LLR-5983.1 on windows-latest: on this Linux box the open's read (267 ms) and compile
+  (207 ms) of the big board already take 474 ms of the 1 s bound before any paint; the reference
+  painter as a stand-in view took 937 ms end to end (not the product's number).
+
+GAPS LEFT OPEN
+- None by trace_check. LLR-5972.6/2 and LLR-5981.4/6 are covered by shipped tests the case table names
+  (test_keymap README law, test_markup_census TC-404); not re-run here (they need the implementation).
+- The Windows arm of TC-7464 (LLR-5983.1/2) runs on the CI.
