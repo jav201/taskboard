@@ -10,3 +10,4 @@ E3 R2 | Claude subagent (Opus) | 1 BLOCKER / 7 MAJOR / 8 MINOR (rulings wait for
 E3 rulings R0+R1 | conductor (Opus) | R-E3-B9-1..9
 E3 corr R1 | Claude subagent (Opus) | 12/12 applied; 85 requirements (accepted); 14 kinds; lint not read=0
 E3 corr R0 | Claude subagent (Opus) | 20/20 applied; split R0a (47) / R0b (39); lints not read=0; backlog B9-2/B9-3
+E4 integ R0a+R0b+R1 | Claude subagent (Opus) + conductor re-run | GREEN (2,924 / conductor 1,028 passed); law-guard changes R-E4-B9-4..6 applied

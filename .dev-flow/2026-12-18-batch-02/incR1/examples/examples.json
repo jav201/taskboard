@@ -190,10 +190,12 @@
       ]
     },
     "when_strip": {
-      "handler": "_commit_when",
-      "action": "`d` on API pagos, `dec 25`",
+      "handler": "_commit_when → _apply_cascade",
+      "action": "`d` on API pagos, `dec 25`; the default rule pushes its dependent Checkout",
       "lines": [
-        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-25\", \"at\": \"2026-12-18T10:30:00\"}"
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-22\", \"to\": \"2026-12-25\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-12-23\", \"to\": \"2026-12-28\", \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-30\", \"to\": \"2027-01-04\", \"at\": \"2026-12-18T10:30:00\"}"
       ]
     },
     "due_bump_cascade": {
@@ -370,7 +372,9 @@
       "handler": "action_undo (cascade)",
       "action": "`u` after a due move made through the cascade (`+`, or `d` with a moving date)",
       "lines": [
-        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-25\", \"to\": \"2026-12-22\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
+        "{\"kind\": \"date\", \"task\": \"t-api\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2026-12-25\", \"to\": \"2026-12-22\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"start\", \"from\": \"2026-12-28\", \"to\": \"2026-12-23\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}",
+        "{\"kind\": \"date\", \"task\": \"t-chk\", \"project\": \"p-acme\", \"field\": \"due\", \"from\": \"2027-01-04\", \"to\": \"2026-12-30\", \"undo\": true, \"at\": \"2026-12-18T10:30:00\"}"
       ]
     },
     "add_strip": {
@@ -692,11 +696,11 @@
     }
   },
   "bound": {
-    "sample_lines": 63,
-    "avg_line_bytes": 141.5,
+    "sample_lines": 67,
+    "avg_line_bytes": 142.0,
     "records_per_working_day": 100,
     "working_days_per_year": 250,
-    "bytes_per_year": 3537301,
+    "bytes_per_year": 3550000,
     "years_to_cap": 9.5
   },
   "reader_mixed": {
@@ -1557,7 +1561,7 @@
       "wait for Globex",
       "Revisar contrato"
     ],
-    "lines_searched": 63,
+    "lines_searched": 67,
     "found": [],
     "nc_entry_text": {
       "line": "{\"kind\": \"entry_added\", \"project\": \"p-acme\", \"stage\": \"s-dev\", \"entry\": \"e-fu1\", \"parent\": \"e-rb1\", \"from\": null, \"to\": \"followup\", \"at\": \"2026-12-18T10:30:00\", \"text\": \"Escrib\\u00ed a soporte\"}",

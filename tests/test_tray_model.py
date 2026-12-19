@@ -192,6 +192,10 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
             if isinstance(title, ast.Name) and title.id == "PLAN_TITLE":
                 continue        # incP2/incP3's own `Plan` notices: new sites, not shipped ones
                                 # (E4-P23-8, the P2/P3 integration; LLR-5801.1 counts shipped)
+            if isinstance(title, ast.Name) and title.id == "PALETTE_TITLE":
+                continue        # incR0a's own palette refusals (LLR-5903.2/.3): new sites, not
+                                # shipped ones (integrator ruling R-E4-B9-I4, batch
+                                # 2026-12-18-batch-02, as E4-P23-8 ruled for `Plan`)
             n += 1
         shipped[f] = n
     assert target_kw == census["passing_target"]

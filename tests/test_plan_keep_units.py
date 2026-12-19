@@ -100,7 +100,9 @@ def test_tc_6862_the_readme_rows(arm):
     text = fx.README.read_text(encoding="utf-8")
     if arm == "keys-table":
         keys = fx.keys_section(text)
-        for row in ex("readme", "rows"):
+        # re-baselined (integrator ruling R-E4-B9-I1, batch 2026-12-18-batch-02 incR0a;
+        # HLR-5851 amended): the `Q` row names `New project` (`fx.readme_rows`)
+        for row in fx.readme_rows():
             assert keys.count(row) == 1, row
         assert ex("readme", "row_replaced") not in text
     elif arm == "no-p-for-new-project":

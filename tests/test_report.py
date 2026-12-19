@@ -298,12 +298,14 @@ def test_the_cli_scopes_to_a_project_and_refuses_an_unknown_one(tmp_path):
 # AC9 — the key, and the contract it owes
 # --------------------------------------------------------------------------- #
 def test_the_present_key_is_in_the_seat():
-    from taskboard.keymap import KEYMAP, fit_bar, palette_commands
+    # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+    from taskboard.keymap import KEYMAP, fit_bar, palette_rows
     entry = next(k for k in KEYMAP if k.action == "present")
     assert entry.show == "R"
     assert entry.bar is False
     assert "R" not in {show for show, _label in fit_bar(400, "swimlanes")[0]}
-    assert any(action == "present" for _s, _l, action in palette_commands("swimlanes"))
+    assert any(k.action == "present" for k in palette_rows("swimlanes"))
 
 
 async def test_pressing_R_opens_the_presentation_read_only(tmp_path, monkeypatch):

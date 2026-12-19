@@ -1433,7 +1433,8 @@ class Board:
     """Owns projects + tasks and the JSON file behind them."""
 
     def __init__(self, projects: list[Project], tasks: list[Task], path: Path,
-                 settings: dict | None = None, phases: list[str] | None = None):
+                 settings: dict | None = None, phases: list[str] | None = None,
+                 *, _baseline: bool = True):
         self.projects = projects
         self.tasks = tasks
         self.path = path
@@ -1460,8 +1461,10 @@ class Board:
         self.writes = 0
         # the action log (batch 2026-12-18-batch-02, R1): this board object's tracked
         # state as of its build, load or last successful write, and what its next write
-        # also carries (`log_next`). Never written to the file.
-        self._logged = self._take_baseline()
+        # also carries (`log_next`). Never written to the file. `load` takes it once,
+        # after the phase spelling (`_baseline=False`), so a failing snapshot is counted
+        # once per load (LLR-5917.3, R-E4-B9-2).
+        self._logged = self._take_baseline() if _baseline else {"tasks": {}, "projects": {}}
         self._log_queue: list = []
         self._log_undo = False
 
@@ -1536,7 +1539,7 @@ class Board:
         if not (isinstance(phases, list) and phases
                 and all(isinstance(p, str) and p for p in phases)):
             phases = None
-        board = cls(projects, tasks, path, settings, phases)
+        board = cls(projects, tasks, path, settings, phases, _baseline=False)
         for t in board.tasks:                # snap to the board's spelling;
             t.phase = board.canonical_phase(t.phase)   # unknown -> first
         board._logged = board._take_baseline()   # the spelling is never read as a move

@@ -496,7 +496,9 @@ def test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback():
     `> Stage+` in the gantt."""
     from textual._xterm_parser import XTermParser
     from textual.keys import _character_to_key
-    from taskboard.keymap import KEYMAP, palette_commands
+    # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+    from taskboard.keymap import KEYMAP, palette_rows
     seat = {k.action: [x.strip() for x in k.keys.split(",")] for k in KEYMAP}
     for ch, action in (("#", "tag_lens"), ("F", "focus_cycle"), ("E", "entry_strip"),
                        ("3", "view('gantt')"), ("<", "stage_move(-1)"),
@@ -506,7 +508,7 @@ def test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback():
     for ch, action in (("<", "stage_move(-1)"), (">", "stage_move(1)"), ("#", "tag_lens")):
         got = [getattr(m, "key", None) for m in XTermParser().feed(ch)]
         assert got and got[0] in seat[action], (ch, got)
-    listed = {f"{show} {label}" for show, label, _a in palette_commands("gantt")}
+    listed = {f"{k.show} {k.label}" for k in palette_rows("gantt")}
     for want in ("# Tags", "F Focus", "E Entry", "< Stage−", "> Stage+"):
         assert want in listed, want
 

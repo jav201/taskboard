@@ -427,11 +427,34 @@ t = b.task_by_id("t-api")
 t.phase = "Done"                       # set_task_phase's effect (its stamp is not tracked)
 route("phase_move", "action_phase_move", "`]` on API pagos (Doing → Done)", REC.write(b))
 
-# the when strip `d` + `dec 25`
+# the when strip `d` + `dec 25` — R-E4-B9-1 (00-e3-rulings.md, E4 integrator): the shipped `d`
+# plans through the shipped strip (`strip.echo_due`) and, on its default `cascade` plan, moves
+# through the shipped cascade (`plan_move` under `resolve_mode`, `apply_plan`), whose default rule
+# pushes Checkout too: the real route writes 3 records (was: API pagos alone, 1 record).
+
+
+def when_dec25(b):
+    """`_commit_when` of `d` `dec 25` on API pagos, through the shipped strip and cascade; the
+    cascade's snapshot (for its undo) or None."""
+    from taskboard import strip
+    t = b.task_by_id("t-api")
+    wp = strip.echo_due(b, t, "dec 25", TODAY).plan
+    assert isinstance(wp, strip.WhenPlan), wp
+    if wp.kind == "cascade":
+        plan = models.plan_move(b, t.id, wp.sd, wp.dd, models.resolve_mode(b, t.id), TODAY)
+        snap = models.snapshot(b, plan)
+        models.apply_plan(b, plan)
+        return snap
+    assert wp.kind == "set" and wp.field == "due", wp
+    t.due_date = wp.target_iso
+    return None
+
+
 b = fixture()
-t = b.task_by_id("t-api")
-t.due_date = "2026-12-25"
-route("when_strip", "_commit_when", "`d` on API pagos, `dec 25`", REC.write(b))
+when_dec25(b)
+route("when_strip", "_commit_when → _apply_cascade",
+      "`d` on API pagos, `dec 25`; the default rule pushes its dependent Checkout",
+      REC.write(b))
 
 # due bump `+` routed through the cascade (push): API pagos +1 working day, Checkout waits
 b = fixture()
@@ -609,9 +632,10 @@ t.phase = "Done"
 REC.write(b)
 t.phase = "Doing"
 route("phase_undo", "action_undo (plain)", "`u` after `]` on API pagos", REC.write(b, undo=True))
-t.due_date = "2026-12-25"
+snap = when_dec25(b)                       # R-E4-B9-1: the cascade `d`, then its one undo
+assert snap is not None
 REC.write(b)
-t.due_date = "2026-12-22"
+models.restore(b, snap)
 route("due_undo", "action_undo (cascade)",
       "`u` after a due move made through the cascade (`+`, or `d` with a moving date)",
       REC.write(b, undo=True))

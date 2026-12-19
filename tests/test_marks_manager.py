@@ -259,7 +259,9 @@ def test_TC_2606_keymap_percent_is_global_off_the_bar_and_listed():
     assert k.views is None and not k.bar and not k.universal
     assert hasattr(TaskboardApp, "action_marks_manager")
     assert ("% Milestone classes" in {f"{g.show} {g.label}" for g in keymap.global_keys("gantt")})
-    assert "marks_manager" in {a for _s, _l, a in keymap.palette_commands("kanban")}
+    # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+    assert "marks_manager" in {k.action for k in keymap.palette_rows("kanban")}
 
 
 @pytest.mark.parametrize("size", [(118, 30), (80, 24)])

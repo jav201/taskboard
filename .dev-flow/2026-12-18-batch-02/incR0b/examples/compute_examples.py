@@ -458,9 +458,9 @@ def r0b_silent_wd(next_iso: str, today: date, cal) -> int:
 
 def wd_cases() -> dict:
     default = models.board_calendar(models.Board([], [], pathlib.Path(HOME) / "x.json", None))
+    add_setting = {"weekend": [5, 6], "countries": [], "add": ["2026-12-16"]}
     cal_add = models.board_calendar(models.Board(
-        [], [], pathlib.Path(HOME) / "y.json",
-        {"calendar": {"weekend": [5, 6], "countries": [], "add": ["2026-12-16"]}}))
+        [], [], pathlib.Path(HOME) / "y.json", {"calendar": add_setting}))
     none_cal = models.board_calendar(models.Board(
         [], [], pathlib.Path(HOME) / "z.json", {"calendar": {"weekend": [5, 6], "countries": []}}))
     bad_cal = models.board_calendar(models.Board([], [], pathlib.Path(HOME) / "w.json",
@@ -482,6 +482,9 @@ def wd_cases() -> dict:
                      "r0b_wd": r0b_silent_wd(nxt, today, cal),
                      "per_day_reference": dates.workdays_between(n, today, cal)}
         assert out[name]["r0b_wd"] == out[name]["per_day_reference"], name
+    # R-E4-B9-10 (00-e3-rulings.md, E4 integrator): the board's own holiday of `board_holiday`,
+    # written out (the R0b tester read it from this source)
+    out["board_holiday"]["holiday_added"] = add_setting["add"][0]
     out["bad_setting_equals_default"] = (out["bad_setting"]["r0b_wd"]
                                          == out["default_mx_us"]["r0b_wd"])
     # LLR-5960.5: a far-past `next` (`models.parse_iso` reads year 1)

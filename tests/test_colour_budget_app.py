@@ -568,7 +568,9 @@ def test_TC_204_modal_titles_and_the_key_map_are_bright():
         assert ACCENT in rule.lower(), focus_rule
     # re-baselined (incR0a, E3-R0-10; LLR-202.2 amended): `#palette-input:focus` retired with
     # `modals.CommandPalette` (R-OWN-9-1: one palette, Textual's, on `ctrl+p` and `? ?`);
-    # Textual's own `CommandInput` is outside HLR-202's clause
+    # Textual's own `CommandInput` is outside HLR-202's clause. Integrator ruling under
+    # R-E4-B9-7 (00-e3-rulings.md): accepted — the reason is amended LLR-202.2's own
+    # parenthesis; TC-204's other assertions are unchanged.
     src = Path(app_module.__file__).read_text(encoding="utf-8")
     help_src = src[src.index("class HelpScreen"):src.index("class TaskboardApp")]
     assert ACCENT not in help_src.lower()

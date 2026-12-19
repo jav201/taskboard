@@ -39,9 +39,11 @@ SCRIPT = (INC / "examples" / "compute_examples.py").read_text(encoding="utf-8")
 
 def _script_holiday() -> str:
     """The board's own `add` holiday of `wd.board_holiday` — the examples script's input,
-    read from its source (never retyped)."""
+    read from its source (never retyped) and, since the integrator's regeneration
+    (R-E4-B9-10), from `examples.json` too (`wd.board_holiday.holiday_added`): both agree."""
     m = re.search(r'"add": \["(\d{4}-\d{2}-\d{2})"\]', SCRIPT)
     assert m, "the examples script no longer adds a holiday"
+    assert ex("wd", "board_holiday", "holiday_added") == m.group(1)
     return m.group(1)
 
 

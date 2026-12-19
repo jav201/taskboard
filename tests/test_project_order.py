@@ -216,7 +216,9 @@ def test_TC_5963_the_bars_and_help_list_the_keys_only_in_the_kanban():
     kanban_more = [(k.show, k.label, k.action) for k in keymap.bar_keys("kanban", "more")]
     assert (up in kanban_more) is ex["kanban_more_has_up"]
     assert (down in kanban_more) is ex["kanban_more_has_down"]
-    palette = keymap.palette_commands("kanban")
+    # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+    palette = [(k.show, k.label, k.action) for k in keymap.palette_rows("kanban")]
     assert (up in palette) is ex["kanban_palette_has_up"]
     assert (down in palette) is ex["kanban_palette_has_down"]
     primary = [(k.show, k.label, k.action) for k in keymap.bar_keys("kanban", "primary")]

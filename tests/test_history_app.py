@@ -24,11 +24,11 @@ and every node fails RED there on its own. The two base-visible cases — the sh
 and fail on base by their own assertion.
 
 Deviations from the examples' inputs (the values compared are untouched):
-- `routes.when_strip` and `routes.due_undo` were computed with `d` moving API pagos alone; the
-  shipped `d` routes the move through the cascade, whose default rule (`push_delta`) also
-  pushes Checkout. Those two routes run with Portal Acme's date-link rule `flag`
-  (`extra["date_links"]`, an untracked field), under which the shipped `d` moves the one task,
-  as the examples assumed. `+` and `w` keep the default rule, as their examples do.
+- (retired by R-E4-B9-1, 00-e3-rulings.md, at the E4 integration) `routes.when_strip` and
+  `routes.due_undo` were computed with `d` moving API pagos alone, and ran here under Portal
+  Acme's date-link rule `flag`. The integrator regenerated both through the shipped strip and
+  cascade (3 records each: the default rule pushes Checkout too), so `d` runs on the fixture
+  board's default rule, as `+` and `w` do.
 - `routes.capture_dump` was computed with the new task's `created` at `now`; its tests set the
   created clock to `now` and also assert that the birth's `at` is the task's `created`.
 - `routes.untracked_fields` changes priority, title, archive and pin on Pruebas, not API pagos:
@@ -68,12 +68,6 @@ def _line(name: str, i: int = 0) -> dict:
 # --------------------------------------------------------------------------- #
 # the fixture board's variants (untracked fields or the route's own precondition)
 # --------------------------------------------------------------------------- #
-def _flag_rule(projects, tasks) -> None:
-    """Portal Acme's date-link rule `flag`: the shipped `d` moves API pagos alone, as
-    `routes.when_strip` / `routes.due_undo` were computed (see the module docstring)."""
-    next(p for p in projects if p.id == "p-acme").extra["date_links"] = "flag"
-
-
 def _globex_in_initech(projects, tasks) -> None:
     """`routes.project_deleted`'s precondition: Llamar a Globex sits in Sitio Initech."""
     before = _line("project_deleted")
@@ -88,8 +82,8 @@ def _initech_contenido(projects, tasks) -> None:
          "state": "active", "closed": None}]
 
 
-MUTATE = {"when_strip": _flag_rule, "due_undo": _flag_rule,
-          "project_deleted": _globex_in_initech, "entry_roadblock": _initech_contenido}
+# R-E4-B9-1: `when_strip` / `due_undo` run on the default rule (their `flag` variant retired)
+MUTATE = {"project_deleted": _globex_in_initech, "entry_roadblock": _initech_contenido}
 
 
 def _people(folder: Path) -> None:

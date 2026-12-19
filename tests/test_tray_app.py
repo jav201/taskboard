@@ -416,7 +416,10 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
     # 153 + 37 call sites keep their calls, TC-6601); re-baselined again (E4-P23-8, R-E4-B8-6's
     # rule, the P2/P3 integration): incP2/incP3 add 3 `Plan`-titled warnings in app.py
     # (`action_plan`'s refusal, `keep_plan`'s two), each `markup=False`: 158; total 195
-    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3,
+    # re-baselined again (integrator ruling R-E4-B9-I4, batch 2026-12-18-batch-02 incR0a, the
+    # rule above): incR0a adds 3 `Palette`-titled refusals in app.py (LLR-5903.2/.3), each
+    # `markup=False`: 161; total 198
+    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3 + 3,
             "modals.py": census["per_file"]["modals.py"]}
     assert (total, per_file, target_kw) == (sum(real.values()), real,
                                             census["passing_target"])
@@ -1836,8 +1839,14 @@ async def test_AT_5806_live_groups_across_boards(tmp_path, frozen):
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await start(pilot)
         dev = built["paths"]["Desarrollo"].name
+        # re-baselined (integrator ruling R-E4-B9-I3, batch 2026-12-18-batch-02 incR1;
+        # LLR-5914.1, LLR-5918.1): the follow-up's write appends the open board's records to
+        # the `history.jsonl` beside its file; the fixture boards share that folder, so the
+        # log is set apart with the open board's own file
+        dev_log = str((built["paths"]["Desarrollo"].parent / "history.jsonl").relative_to(
+            tmp_path))                                  # `snapshot`'s own key form
         others = {k: v for k, v in snapshot(tmp_path).items()
-                  if k.startswith("boards") and not k.endswith(dev)}
+                  if k.startswith("boards") and not k.endswith(dev) and k != dev_log}
         await replay_session(app, pilot, frozen)
         await press(pilot, "y")
         painted = panel_rows(app)
@@ -1853,7 +1862,7 @@ async def test_AT_5806_live_groups_across_boards(tmp_path, frozen):
         assert EX["live"]["after_followup_on_e1"]["silent_count"] == \
             EX["live"]["silent_count"] - 1
         after = {k: v for k, v in snapshot(tmp_path).items()
-                 if k.startswith("boards") and not k.endswith(dev)}
+                 if k.startswith("boards") and not k.endswith(dev) and k != dev_log}
         assert EX["live"]["files_unchanged"] is True
         assert after == others
 

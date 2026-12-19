@@ -254,7 +254,10 @@ async def test_TC_3117_H_is_seated_once_on_the_bar(home):
     assert (h.keys, h.action, h.label, h.group, h.bar, h.primary) == (
         "H", "report_export", "Report", "misc", True, True)
     for view in keymap.VIEWS:
-        assert ("H", "Report", "report_export") in keymap.palette_commands(view)
+        # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+        # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+        assert ("H", "Report", "report_export") in [
+            (k.show, k.label, k.action) for k in keymap.palette_rows(view)]
         assert h in keymap.bar_keys(view, "primary")
         assert h in keymap.bar_keys(view, "more")
         assert h not in keymap.global_keys(view)

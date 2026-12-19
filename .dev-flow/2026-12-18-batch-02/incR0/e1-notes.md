@@ -295,3 +295,5 @@ acts unseen 47, refuses 44, silent 79, crash 0.
 
 The operator's standing rule sets 4,000 tokens per task; this E1 (a 647-choice audit, five
 records, two graphs) is far above it, as the brief's scope requires. Surfaced here, not hidden.
+
+> **Note (R-E4-B9-9, E4):** the audit tool `probe_r0.invoke` recorded, for 38 choices, the outcome of the row above the chosen one, for example `C` in the gantt recorded `m`'s notice. Use the "outcome" column of the table above only as a rough guide. The tests compare each key against its own press.

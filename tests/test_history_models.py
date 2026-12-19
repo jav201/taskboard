@@ -125,8 +125,8 @@ def test_at_5917_the_board_always_wins(tmp_path, frozen, monkeypatch):
 def test_tc_7131_board_before_history_when(tmp_path, frozen, io_spy):
     """TC-7131 (LLR-5917.1, partial): a spy on the file writes sees the board file written
     before the history file is opened — for a phase move (`set_task_phase` then the caller's
-    save) and for `routes.when_strip` (`d` `dec 25` at the model layer), whose one `date` line
-    is written. Base-visible: the shipped `set_task_phase` appends before its caller saves
+    save) and for `routes.when_strip` (`d` `dec 25` at the model layer), whose `date` lines
+    are written (3 since R-E4-B9-1: the cascade's). Base-visible: the shipped `set_task_phase` appends before its caller saves
     (`shipped.set_task_phase_appends_before_caller_save`): RED."""
     board = fx.load_fixture(tmp_path)
     hp = fx.hist_path(board.path)
@@ -142,8 +142,12 @@ def test_tc_7131_board_before_history_when(tmp_path, frozen, io_spy):
     io_spy.reset()
     io_spy.watch(hp)
     io_spy.watch_board(board.path)
-    want = rec0(ROUTES["when_strip"]["lines"])
-    board.task_by_id(want["task"]).due_date = want["to"]
+    # re-baselined (R-E4-B9-1, 00-e3-rulings.md, E4 integrator): `routes.when_strip` is the
+    # cascade's write (3 records: API pagos' due, Checkout's start and due), so every record's
+    # change is made at the model layer before the one save
+    for line in ROUTES["when_strip"]["lines"]:
+        want = json.loads(line)
+        setattr(board.task_by_id(want["task"]), f'{want["field"]}_date', want["to"])
     board.save()
     b_at, h_at = io_spy.first("board_written", board.path), io_spy.first("open", hp)
     assert b_at is not None and h_at is not None and b_at < h_at, io_spy.events

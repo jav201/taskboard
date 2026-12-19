@@ -138,3 +138,12 @@ to E4 as addenda.
     `PRESENT_ENTRY_MAX` entries, which is the shipped rule.
   - **`wd.board_holiday`:** read from the script's source. The integrator adds it to
     `examples.json` on the next regeneration.
+- **The R0+R1 integration** (`evidence/e4-integ-r0r1.md`) is GREEN: 2,924 passed. The only failure
+  is AT-4656, which fails on base too and passes on the Windows CI.
+  - The conductor's re-run gave 1,028 passed and 4 skipped.
+  - The integrator's own rulings R-E4-B9-I1..I4 are accepted.
+  - The `load` baseline fix (R-E4-B9-2) is accepted.
+  - R-E4-B9-3 is decided: no `types` import.
+- **For the canon fold:**
+  - LLR-5911.2's `when_strip` writes 3 lines.
+  - LLR-5851.3's README row reads `New project / Projects`.

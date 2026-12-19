@@ -1499,7 +1499,8 @@
    "today_weekday": "Friday",
    "calendar_days": 11,
    "r0b_wd": 8,
-   "per_day_reference": 8
+   "per_day_reference": 8,
+   "holiday_added": "2026-12-16"
   },
   "default_mx_us": {
    "next": "2026-11-13",
@@ -1523,7 +1524,7 @@
    "r0b_wd": 528517,
    "per_day_reference": 528517,
    "arithmetic_best_of_3_s": 1.4e-05,
-   "per_day_walk_s": 0.4771,
+   "per_day_walk_s": 0.4747,
    "calendar_days": 739966
   }
  },
