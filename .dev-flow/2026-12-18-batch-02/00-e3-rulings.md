@@ -88,3 +88,14 @@ to E4 as addenda.
     fix needs `lens.py`, a fifth file.
 - **E3-R0-16:** the R3 round promises a help line the palette will not show. R3's E1 writes the real
   rows (the round is throwaway).
+
+## E4 findings of R1 (for the R1 integrator)
+
+- **R-E4-B9-1, the `d` route writes 3 records.** The default cascade moves Checkout too, so the
+  real route writes 3 records. The examples' `routes.when_strip` and `due_undo` are regenerated
+  on the integrated tree, never retyped.
+- **R-E4-B9-2, a failing snapshot is counted once per load (LLR-5917.3).** The Board guards its
+  own baseline call. The implementer's `_take_baseline` already does this, as recorded in the R1
+  implementer's deviations.
+- **R-E4-B9-3, `types` is allowed.** `history.py` may import `types`. LLR-5924.1's allowed set
+  gains it, or the code avoids it; the integrator picks one and records it.
