@@ -48,6 +48,7 @@ class Key(NamedTuple):
     group: str = "misc"             # category used by the more-layer grouping
     bar: bool = True                # shown in the docked key bar (False = palette-only)
     words: tuple[str, ...] = ()     # extra search words (English or Spanish): matched, never painted
+    also: str = ""                  # a place besides the views where the row works (LLR-5972.1)
 
 
 # THE SEAT. Nothing else in the app may declare a key.
@@ -186,6 +187,12 @@ KEYMAP: tuple[Key, ...] = (
     Key("o", "o", "open_url", "URL", group="misc", bar=False),
     Key("i", "i", "open_images", "Images", group="misc", bar=False),
     Key("p", "p", "plan", "Plan", group="misc", bar=False),
+    # `r` — the postmortem (batch 2026-12-18-batch-02, R3a, LLR-5972.1): palette-only, live in
+    # the kanban and the gantt, and on `P`'s list (`also`)
+    Key("r", "r", "postmortem", "Postmortem", group="misc", bar=False,
+        views=("kanban", "gantt"), also="the P list",
+        words=("retro", "metrics", "retrospectiva", "cierre", "métricas",
+               "lecciones aprendidas")),
     Key("Q", "Q", "add_project", "New project", group="misc", bar=False,
         words=("nuevo proyecto",)),
     Key("P", "P", "manage_projects", "Projects", group="misc", bar=False),
@@ -424,7 +431,8 @@ def works_in(key: Key) -> tuple[str, str]:
     seen = [v for v in _view_names() if v[0] in (key.views or ())]
     if not seen:
         return "", ""
-    return _join_or([n for _m, _k, n in seen]), _join_or([k for _m, k, _n in seen])
+    names = [n for _m, _k, n in seen] + ([key.also] if key.also else [])
+    return _join_or(names), _join_or([k for _m, k, _n in seen])
 
 
 def help_line(key: Key) -> str:

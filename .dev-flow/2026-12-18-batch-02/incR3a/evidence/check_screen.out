@@ -1,0 +1,4 @@
+DIFF p-acme 196 62 body [(53, "   ◌ 15 history lines skipped · 2 history records out of the calendar's reach", "   ◌ 2 history records out of the calendar's reach")]
+DIFF p-initech 196 62 body [(29, "   ◌ 15 history lines skipped · 2 history records out of the calendar's reach", "   ◌ 2 history records out of the calendar's reach")]
+DIFF p-app 196 62 body [(34, "   ◌ 15 history lines skipped · 2 history records out of the calendar's reach", "   ◌ 2 history records out of the calendar's reach")]
+bad 3
