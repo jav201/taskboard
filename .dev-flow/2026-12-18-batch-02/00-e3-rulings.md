@@ -269,3 +269,10 @@ to E4 as addenda.
     comes from the data.
   - A browser check runs where a browser is available. Playwright is not installed here, so the
     review page states that.
+- **R-E4-B9-13, the R2 tester's findings.**
+  - LLR-5942.5's negative control becomes «scan every entry for each week» (713 ms against the
+    0.2 s bound).
+  - LLR-5942.1's «or the environment» gains a sealed-environment arm in its test: `os.environ`
+    is replaced, and the compile output is the same.
+  - The integrator adds the `after_end` stage (g9 «Tarde») to `examples.json` by re-running the
+    script.
