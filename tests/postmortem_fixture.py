@@ -1,7 +1,7 @@
 """Shared seams for incR2's tests (batch 2026-12-18-batch-02 · US-5904, US-5905): the metrics
 engine `taskboard.postmortem` and the public `plan.stage_days`.
 
-HLR-5930..5942 · LLR-5930.1..LLR-5942.5 · AT-5930..5942 · TC-7200..7269.
+HLR-5930..5942 · LLR-5930.1..LLR-5942.5 · AT-5930..5942 · TC-7200..7270 (TC-7270: R-E3-B9-19).
 
 Every expected value is read from `incR2/examples/examples.json` (`EX`, through `ex()`), never
 retyped. The inputs the examples do not store (the board variants, the performance load) are

@@ -1,0 +1,19 @@
+taskboard file: /home/javierg/github/taskboard-wt/r2-integ/taskboard/__init__.py
+MUTANT size_end one day late :: -k tc_7270 :: RED
+    FAILED tests/test_postmortem.py::test_tc_7270_a_stages_size_end - AssertionEr...
+    FAILED tests/test_postmortem_bounds.py::test_tc_7270_the_size_end_by_the_index
+    2 failed, 104 deselected in 0.34s
+MUTANT size_end start not counted (= size_end_elapsed) :: -k tc_7270 :: RED
+    FAILED tests/test_postmortem.py::test_tc_7270_a_stages_size_end - AssertionEr...
+    FAILED tests/test_postmortem_bounds.py::test_tc_7270_the_size_end_by_the_index
+    2 failed, 104 deselected in 0.33s
+MUTANT size_end past the window not none :: -k tc_7270 :: RED
+    FAILED tests/test_postmortem_bounds.py::test_tc_7270_the_size_end_by_the_index
+    1 failed, 1 passed, 104 deselected in 0.34s
+MUTANT size_end from the planned start :: -k tc_7270 :: RED
+    FAILED tests/test_postmortem.py::test_tc_7270_a_stages_size_end - AssertionEr...
+    1 failed, 1 passed, 104 deselected in 0.35s
+MUTANT the engine reads the environment :: -k tc_7253_no_environment :: RED
+    FAILED tests/test_postmortem_bounds.py::test_tc_7253_no_environment_read - As...
+    1 failed, 105 deselected in 0.31s
+restored: True

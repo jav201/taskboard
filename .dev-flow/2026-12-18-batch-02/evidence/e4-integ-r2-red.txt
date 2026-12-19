@@ -1,0 +1,23 @@
+## RED — R-E3-B9-19 tests before the product change (integ/r2 worktree, postmortem.py without size_end)
+$ /home/javierg/github/taskboard/.venv/bin/python -c 'import taskboard; print(taskboard.__file__)'
+/home/javierg/github/taskboard-wt/r2-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_postmortem.py tests/test_postmortem_bounds.py -k 'tc_7270 or tc_7253 or tc_7206 or tc_7239'
+E           KeyError: 'size_end'
+E           AttributeError: '_Workdays' object has no attribute 'size_end'
+E       AssertionError: assert {'acme': {'pr...: False, ...}} == {'acme': {'pr...: False, ...}}
+E         
+E         Differing items:
+E         {'acme': {'project_id': 'p-acme', 'name': 'Portal Acme', 'status': 'completed', 'closed': True, ...}} != {'acme': {'project_id': 'p-acme', 'name': 'Portal Acme', 'status': 'completed', 'closed': True, ...}}
+E         {'hostil': {'project_id': 'p-hostil', 'name': 'Hostil', 'status': 'on_track', 'closed': False, ...}} != {'hostil': {'project_id': 'p-hostil', 'name': 'Hostil', 'status': 'on_track', 'closed': False, ...}}
+E         Use -v to get more diff
+E       AssertionError: assert {'acme': {'pr...: False, ...}} == {'acme': {'pr...: False, ...}}
+E         
+E         Differing items:
+E         {'acme': {'project_id': 'p-acme', 'name': 'Portal Acme', 'status': 'completed', 'closed': True, ...}} != {'acme': {'project_id': 'p-acme', 'name': 'Portal Acme', 'status': 'completed', 'closed': True, ...}}
+E         {'hostil': {'project_id': 'p-hostil', 'name': 'Hostil', 'status': 'on_track', 'closed': False, ...}} != {'hostil': {'project_id': 'p-hostil', 'name': 'Hostil', 'status': 'on_track', 'closed': False, ...}}
+E         Use -v to get more diff
+FAILED tests/test_postmortem.py::test_tc_7270_a_stages_size_end - KeyError: '...
+FAILED tests/test_postmortem_bounds.py::test_tc_7270_the_size_end_by_the_index
+FAILED tests/test_postmortem_bounds.py::test_tc_7253_no_file_no_clock - Asser...
+FAILED tests/test_postmortem_bounds.py::test_tc_7253_no_environment_read - As...
+4 failed, 5 passed, 97 deselected in 0.66s

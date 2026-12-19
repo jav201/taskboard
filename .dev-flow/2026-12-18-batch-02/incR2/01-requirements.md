@@ -12,7 +12,8 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
 >   TC-7200..TC-7258. E3 adds LLR-5930.9/TC-7259, LLR-5930.10/TC-7260, LLR-5931.8/TC-7261,
 >   LLR-5932.7/TC-7262, LLR-5932.8/TC-7263, LLR-5934.7/TC-7264, LLR-5938.6/TC-7265,
 >   LLR-5939.4/TC-7266, LLR-5939.5/TC-7267, the route case TC-7268 and the tray cross-check
->   TC-7269. LLR-5931.5 (TC-7212) and LLR-5931.7 (TC-7214) are withdrawn.
+>   TC-7269. LLR-5931.5 (TC-7212) and LLR-5931.7 (TC-7214) are withdrawn. The R2 integration
+>   adds LLR-5932.9/TC-7270 (R-E3-B9-19, `StageRow.size_end`).
 > - Every computed value, day, count, label and exact message in this file is read from
 >   `incR2/examples/examples.json`, produced by `examples/compute_examples.py`.
 >   - Run it with `/home/javierg/github/taskboard/.venv/bin/python` from the worktree root. The
@@ -24,7 +25,8 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
 >     `models.Task`, `entries.project_entries`, `entries.open_roadblocks`,
 >     `entries.ENTRY_KINDS`, `plan.finished_stages`, `plan._real_days`, `plan._median`,
 >     `plan.EDGE_DAYS`, `plan.SIZE_MAX`, `views.silent_wd`, `dates.workdays_between`,
->     `dates.LIMIT_DAYS` and `dates.Calendar`.
+>     `dates.add_workdays` and `dates.last_workday_on_or_before` (the size end's oracle,
+>     R-E3-B9-19), `dates.LIMIT_DAYS` and `dates.Calendar`.
 >   - It writes its board and history files under that HOME, and nothing else but
 >     `examples.json`. Each threshold names its `examples.json` key; none is typed by hand.
 > - TODAY for every threshold is Friday 2026-12-18 (`today`, `today_weekday`). The board
@@ -193,7 +195,8 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
   - `Summary(planned_start, planned_end, planned_days, actual_days, delta, roadblocks,
     days_open, days_silent, slips, slip_days, unforeseen, tasks, lead_median)`;
   - `Stages(rows, since, notes)`, `StageRow(stage_id, name, state, planned_start, planned_end,
-    planned_days, planned_from, start, closed, start_shift, actual_days, so_far, delta, why)`;
+    planned_days, planned_from, start, closed, start_shift, actual_days, so_far, delta, why,
+    size_end)` (`size_end` added at the R2 integration, R-E3-B9-19);
   - `Roadblocks(rows, owners, notes)`, `RoadblockRow(entry_id, stage_id, text, owner, opened,
     resolved, days_open, days_silent, followups, silent)`, `SilentSpan(start, end, days)`,
     `OwnerRow(owner, label, count, open, days_open, days_silent)`;
@@ -257,11 +260,11 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
 ### HLR-5932 — stages, planned against actual
 - **Traceability:** US-5904 "planned against actual, per stage" · R-E1-R2-5 (first set) ·
   R-E1-R2-2 (one unit) · R-E3-B9-14 (the plan as kept, over measured against the planned size) ·
-  R-E3-B9-15 (start shift, days so far).
+  R-E3-B9-15 (start shift, days so far) · R-E3-B9-19 (size end).
 - **Statement:** The system shall give one row per stage of the project with its plan as first
   set — from the history when it holds one, else the stored plan — its planned working days, its
-  actual working days, the difference, its start shift, an active stage's days so far, and the
-  reason when it has no actual days.
+  actual working days, the difference, its start shift, an active stage's days so far, the
+  day its planned size ends, and the reason when it has no actual days.
 - **Validation:** `test` — `compile_postmortem(...).stages`.
 - **Numeric pass threshold:** all LLR-5932.n thresholds.
 - **Acceptance test(s):** AT-5932.
@@ -592,6 +595,22 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
     its end day 2026-11-27) against 10 planned; every done stage none; 3/3.
   - *NC:* count to TODAY for a closed project → `Estrategia` 34 (`mutants.so_far_today`): RED.
     (TC-7263)
+- **LLR-5932.9 — Ubiquitous.** The system shall give each stage row its size end — the working
+  day its planned size ends, counted from its stored start on the board's calendar: the earliest
+  day not before the start whose working days from the start through it equal its planned
+  working days — and none when the row has no start or no planned working days, or that day is
+  out of reach (R-E3-B9-19: R3 reads it and counts no working day).
+  - Threshold: `size_end.rows`: `acme` 2026-09-18, 2026-10-06, 2026-11-13, 2026-11-27,
+    2026-12-08; `hostil` `h2` and `h3` (no start), `h5` and `h7` (no planned days) none; every
+    row equal to R3's rule (`incR3/examples/compute_examples.py:366`: `dates.add_workdays(start,
+    planned − 1)` when the start is a working day, else `dates.add_workdays(start, planned)`);
+    `size_end.over_size`: on the 8 stages over their size, the working days after the size end
+    through the closed day equal the delta (`acme` `s1` 2, `s3` 7). The index: 400 seeded
+    starts and sizes across the reach window equal to that rule;
+    `size_end.window_last_workday` 2047-01-02 for 1 day; `size_end.past_window` none; 3/3.
+  - *NC:* leave the start uncounted (`dates.add_workdays(start, planned)` on a working day) →
+    `acme` 2026-09-21, 2026-10-07, 2026-11-17, 2026-11-30, 2026-12-09
+    (`mutants.size_end_elapsed`): RED. (TC-7270)
 
 ### 4.4 The compilation and the ladder agree (HLR-5933)
 
@@ -907,10 +926,12 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
   - Threshold: with `builtins.open`, `pathlib.Path.open`, `pathlib.Path.read_text` and the
     `date.today`/`datetime.now` seams of `taskboard.postmortem`, `taskboard.models`,
     `taskboard.entries`, `taskboard.plan` and `taskboard.dates` made to raise, `acme` and
-    `hostil` come out equal; a fresh interpreter importing `taskboard.postmortem` has no
-    `textual`, `taskboard.app`, `taskboard.views` in `sys.modules`; 2/2.
-  - *NC:* read `date.today()` for an open project's end day → the patched run raises: RED.
-    (TC-7253)
+    `hostil` come out equal; with `os.environ` replaced by a mapping whose every read raises
+    (the sealed environment, R-E4-B9-13), `acme` and `hostil` come out equal; a fresh
+    interpreter importing `taskboard.postmortem` has no `textual`, `taskboard.app`,
+    `taskboard.views` in `sys.modules`; 3/3.
+  - *NC:* read `date.today()` for an open project's end day, or `os.environ.get("TZ")` in the
+    compile → the patched run raises: RED. (TC-7253)
 - **LLR-5942.2 — Ubiquitous.** The system shall leave the board, its projects, tasks and entries,
   and the records list as they were.
   - Threshold: `purity.inputs_unchanged` true (the records' JSON and `Board._serialized()` equal
@@ -938,7 +959,8 @@ of `00-e3-rulings.md`) is written against `d6d9681`, the tree with R0a, R0b and 
   with every week of that span.
   - Threshold: `performance.wide` → `performance.wide_result` 1,999 weeks `2006-W48` …
     `2045-W11`, totals [0, 1000, 0, 0, 0], against the 50,000 load records; 2/2.
-  - *NC:* step weeks day by day through the span → over 0.2 s: RED. (TC-7257)
+  - *NC:* scan every entry for each week of the span → 713 ms against the 0.2 s bound
+    (R-E4-B9-13): RED. (TC-7257)
 
 ## 5. Acceptance tests (black-box, through `compile_postmortem`)
 
@@ -961,8 +983,8 @@ Every expected value is read from `examples.json`.
   - Covers HLR-5931, LLR-5931.1–.4, LLR-5931.6, LLR-5931.8.
 - **AT-5932** — planned against actual. `acme.stages.rows` (planned as first set, 9/10/25/5/2
   against 11/13/32/10/4; start shift 0/2/5/9/15) and `app.stages.rows` (stored plan);
-  `initech` `Diseño` 24 days so far.
-  - Covers HLR-5932, LLR-5932.1–.8.
+  `initech` `Diseño` 24 days so far; each row's size end (`size_end.rows`).
+  - Covers HLR-5932, LLR-5932.1–.9.
 - **AT-5933** — the ladder agrees. Every fixture stage against `plan.finished_stages` of the
   board → `agreement`, 0 mismatches; `plan.stage_days` on each → `stage_days`, 0 mismatches.
   - Covers HLR-5933, LLR-5933.1–.3.
@@ -997,11 +1019,11 @@ Every expected value is read from `examples.json`.
 |---|---|---|---|---|
 | 1 | `taskboard/postmortem.py` (new) | constants `CLOSED_STATUSES`, `REACH = dates.LIMIT_DAYS`, the kind table `KINDS` (`phase`, `date`, `project`, `project_date`, `stage_added`, `stage_changed`, `status`: R1's names), `DUE`, `END`, `START`, `SCOPES`, `LOG`, `WHAT`, the messages `NO_OWNER`, `GAP_BEFORE`, `NO_RECORDS`, `NO_START`, `UNKNOWN_ONE`, `UNKNOWN_MANY`, the six `WHY_*` | new | LLR-5930.2, LLR-5931.2, LLR-5931.6, LLR-5932.6, LLR-5935.3, LLR-5937.3, LLR-5937.4, LLR-5938.1, LLR-5940.2, LLR-5940.3 |
 | 2 | `taskboard/postmortem.py` | the result types `Postmortem`, `Summary`, `Stages`/`StageRow`, `Roadblocks`/`RoadblockRow`/`SilentSpan`/`OwnerRow`, `EntryWeeks`/`WeekRow`, `Unforeseen`/`AddedRow`, `Slips`/`SlipRow`, `Phases`/`PhaseRow`/`LeadRow` (frozen dataclasses, I-R2-3 as amended by R-E3-B9-15) | new | LLR-5930.1 |
-| 3 | `taskboard/postmortem.py` | `_Workdays(cal, today)` with `between(a, b)`, `through(a, b)` and `signed(a, b)` | new: cumulative working days over TODAY ± `REACH`, two lookups a count | LLR-5932.7, LLR-5942.3, LLR-5942.4 |
+| 3 | `taskboard/postmortem.py` | `_Workdays(cal, today)` with `between(a, b)`, `through(a, b)`, `signed(a, b)` and `size_end(a, n)` | new: cumulative working days over TODAY ± `REACH`, two lookups a count; the size end one bisection (R-E3-B9-19) | LLR-5932.7, LLR-5932.9, LLR-5942.3, LLR-5942.4 |
 | 4 | `taskboard/postmortem.py` | `_Days(today)` (a stored day within reach through `models.parse_iso`, its memo held by the instance, one per compile) | new | LLR-5941.2 |
 | 5 | `taskboard/postmortem.py` | `_read(records, project_id, task_project, today)`, `_project_on(task, moment, timeline, task_project)` | new: one pass in file order; a far moment skipped; R1-era and phase `since`; births; the project moves per task; a task record with `project` null by its task's project at its moment; the project's records per kind sorted by moment then file index | LLR-5931.1–.4, LLR-5931.6, LLR-5931.8, LLR-5937.1, LLR-5940.1 |
 | 6 | `taskboard/postmortem.py` | `_end_day(project, own, stages, entries, days, today)`, `_start(project, stages, end, days)` | new | LLR-5930.3–.7 |
-| 7 | `taskboard/postmortem.py` | `_why(stage)`, `_stages(...)` | new: the first set; planned through count; the actual from `plan.stage_days`; the start shift; the days so far | LLR-5932.1–.8, LLR-5933.1, LLR-5933.2 |
+| 7 | `taskboard/postmortem.py` | `_why(stage)`, `_stages(...)` | new: the first set; planned through count; the actual from `plan.stage_days`; the start shift; the days so far; the size end | LLR-5932.1–.9, LLR-5933.1, LLR-5933.2 |
 | 8 | `taskboard/postmortem.py` | `_roadblocks(entries, end, wd, days)` | new: resolved and follow-ups grouped by parent in one pass; the note-by-note silence, its spans and the follow-up days; the owners | LLR-5934.1–.7, LLR-5935.1–.3 |
 | 9 | `taskboard/postmortem.py` | `_entry_weeks(entries, days)` | new | LLR-5936.1–.3 |
 | 10 | `taskboard/postmortem.py` | `_unforeseen(board, project_id, births, own, start, today)` | new: a project move that is not an undo | LLR-5937.1–.4 |
@@ -1031,10 +1053,11 @@ so LLR-5942.4–.5 run on the CI's windows-latest too (R-E1-R2-16), printing the
 
 ## 8. Counts
 
-13 HLR (HLR-5930..HLR-5942); 68 LLR defined (LLR-5930.1..LLR-5942.5), of which 2 are withdrawn
-(LLR-5931.5, LLR-5931.7) and 66 are active; 13 AT (AT-5930..AT-5942); TC-7200..TC-7269, of which
+13 HLR (HLR-5930..HLR-5942); 69 LLR defined (LLR-5930.1..LLR-5942.5), of which 2 are withdrawn
+(LLR-5931.5, LLR-5931.7) and 67 are active; 13 AT (AT-5930..AT-5942); TC-7200..TC-7270, of which
 TC-7212 and TC-7214 are withdrawn; 2 source files, 15 slice units. Every active LLR has one exact
-negative control. 79 active requirements, under the ~80 bound: no split needed. If a later
+negative control. 80 active requirements with LLR-5932.9 (R-E3-B9-19, added at the R2
+integration), at the ~80 bound: no split needed. If a later
 amendment passes 80, the seam is `_read` + `_Workdays` + `_Days` + `compile_postmortem` +
 `plan.stage_days` (one builder) against the six section functions and `_summary` (another),
 which share only `_read`'s output.

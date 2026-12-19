@@ -276,3 +276,9 @@ to E4 as addenda.
     is replaced, and the compile output is the same.
   - The integrator adds the `after_end` stage (g9 «Tarde») to `examples.json` by re-running the
     script.
+- **The R2 integration** (`evidence/e4-integ-r2.md`) is GREEN: 106 R2 tests, 142 in the ladder
+  suite, 94 law guards. The conductor's re-run gave 145 passed.
+  - `size_end` is in (LLR-5932.9, TC-7270), test first.
+  - **R-E4-B9-I6 is accepted:** `size_end` is None when the end is out of reach.
+  - **R-E4-B9-I7:** 17 helpers carry public names, unlike the graph. The batch-end extraction
+    updates the graph to the code's names, a record-only fix, so no test churns.

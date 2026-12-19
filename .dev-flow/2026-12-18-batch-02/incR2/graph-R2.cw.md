@@ -84,6 +84,14 @@ func: NEW: `between(a, b)` when `b` is not before `a`, else `−between(b, a)`
 module: taskboard/postmortem.py
 examples: (TC-7262) `2026-11-09`, `2026-11-23` → `9`; `2026-11-23`, `2026-11-09` → `-9` (`workdays_check.examples`)
 
+_Workdays.size_end
+req: LLR-5932.9
+in: date a; int n
+out: date? d
+func: NEW (R-E3-B9-19, added at the R2 integration): the earliest day `d` not before `a` with `through(a, d) == n` — one bisection of the cumulative counts from `a`'s next slot; the day a size of `n` working days counted from `a` ends on, equal to R3's `dates.add_workdays(a, n − 1)` when `a` is a working day, else `dates.add_workdays(a, n)`; `None` when that day is past the window (out of reach)
+module: taskboard/postmortem.py
+examples: (TC-7270) `2026-09-07`, `9` → `2026-09-18`; `2047-01-02`, `1` → `2047-01-02`; `2047-01-02`, `2` → `None` (`size_end.rows.acme`, `size_end.window_last_workday`, `size_end.past_window`)
+
 _moment
 req: LLR-5937.1, LLR-5937.3
 in: object at
@@ -174,14 +182,15 @@ module: taskboard/postmortem.py
 examples: (TC-7220) `Estrategia` → `not done`; `Sin inicio`, `Sin cierre`, `Al revés`, `Borde`, `Larguísima` → the five others (`agreement.rows`)
 
 _stages
-req: HLR-5932, LLR-5932.1, LLR-5932.2, LLR-5932.3, LLR-5932.4, LLR-5932.5, LLR-5932.7, LLR-5932.8
+req: HLR-5932, LLR-5932.1, LLR-5932.2, LLR-5932.3, LLR-5932.4, LLR-5932.5, LLR-5932.7, LLR-5932.8, LLR-5932.9
 in: Project project; tuple[Stage, ...] stages; dict own; Calendar cal; _Workdays wd; _Days days; date end; dict since; date? start
 out: Stages stages
-func: NEW: the first set start and end of each stage from its records in order (a `stage_added`'s `to` value of the field; a `stage_changed` of the field, its `from` then `to`; the first stored day: the plan as kept, R-E3-B9-14), else its stored days; `planned_from` `history` when one came from a record; planned days `through`, at least 1, `None` when a day is missing or the end is before the start; `start` and `closed` through `days` (E3-R2-10); actual `plan.stage_days`; delta actual − planned; start shift `signed(planned start, start)` for an active or done stage; days so far `through(start, end)` for an active stage; `why` when there is no actual; `since` `log`; notes from `_notes`
+func: NEW: the first set start and end of each stage from its records in order (a `stage_added`'s `to` value of the field; a `stage_changed` of the field, its `from` then `to`; the first stored day: the plan as kept, R-E3-B9-14), else its stored days; `planned_from` `history` when one came from a record; planned days `through`, at least 1, `None` when a day is missing or the end is before the start; `start` and `closed` through `days` (E3-R2-10); actual `plan.stage_days`; delta actual − planned; start shift `signed(planned start, start)` for an active or done stage; days so far `through(start, end)` for an active stage; size end `size_end(start, planned days)` when both are known, else `None` (R-E3-B9-19: R3 reads it, never `dates.add_workdays`); `why` when there is no actual; `since` `log`; notes from `_notes`
 module: taskboard/postmortem.py
 examples: (TC-7216) `acme.stages.rows` planned 9, 10, 25, 5, 2 (`history`) against actual 11, 13, 32, 10, 4; deltas 2, 3, 7, 5, 2
 examples: (TC-7262) `acme.stages.rows` start shift 0, 2, 5, 9, 15
 examples: (TC-7263) `initech` `Diseño` so far 24 (to TODAY); `globex` `Estrategia` 19 (to 2026-11-27)
+examples: (TC-7270) `acme.stages.rows` size end 2026-09-18, 2026-10-06, 2026-11-13, 2026-11-27, 2026-12-08; on the 8 stages over their size, the working days after it through the closed day equal the delta (`size_end.over_size`)
 examples: (TC-7217) `app.stages.rows` planned from the stored plan (`stored`), deltas 0, 1, 5, 0; notes `("no data before 2026-09-01",)`
 
 Stages
@@ -313,7 +322,7 @@ desc: NEW (R-E3-B9-15): `planned_start`, `planned_end`, `planned_days`, `actual_
 
 [Data: StageRow]
 in: dataclass
-desc: NEW: `stage_id`, `name`, `state`, `planned_start`, `planned_end`, `planned_days`, `planned_from` (`history`/`stored`), `start`, `closed`, `start_shift`, `actual_days`, `so_far`, `delta`, `why`
+desc: NEW: `stage_id`, `name`, `state`, `planned_start`, `planned_end`, `planned_days`, `planned_from` (`history`/`stored`), `start`, `closed`, `start_shift`, `actual_days`, `so_far`, `delta`, `why`, `size_end` (the working day the planned size ends, counted from `start`; R-E3-B9-19)
 
 [Data: RoadblockRow]
 in: dataclass
@@ -378,6 +387,7 @@ _stages ──▶ normalise_stage_id
 _stages ──▶ _Days
 _stages ──▶ _Workdays.through
 _stages ──▶ _Workdays.signed
+_stages ──▶ _Workdays.size_end
 _stages ──▶ stage_days
 _stages ──▶ _why
 _stages ──▶ _notes

@@ -42,7 +42,7 @@ WHY_LONG = f"over {plan.SIZE_MAX} working days"
 
 
 # --- the working day (an index over the reach window, equal to dates.workdays_between) -------
-class Workdays:
+class _Workdays:
     """Cumulative working days over TODAY ± REACH (clipped to the date range), built once per
     compile, so every count is two lookups."""
 
@@ -72,6 +72,13 @@ class Workdays:
     def signed(self, a, b):
         """Working days from a to b, negative when b is before a."""
         return self.between(a, b) if b >= a else -self.between(b, a)
+
+    def size_end(self, a, n):
+        """The earliest day d not before a with through(a, d) == n: the working day a size of
+        n working days counted from a ends on (R-E3-B9-19); None past the window."""
+        i = a.toordinal() - self.lo
+        j = bisect.bisect_left(self.cum, self.cum[i] + n, i + 1)
+        return date.fromordinal(self.lo + j - 1) if j < len(self.cum) else None
 
 
 
@@ -211,6 +218,7 @@ class StageRow:
     so_far: int | None
     delta: int | None
     why: str
+    size_end: date | None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -469,7 +477,9 @@ def stage_section(project, stages, own, cal, wd, days, end, today, since, start)
         rows.append(StageRow(s.id, s.name, s.state, ps, pe, pdays, source, begun, closed, shift,
                              actual, so_far,
                              actual - pdays if actual is not None and pdays is not None else None,
-                             "" if actual is not None else why_not(s)))
+                             "" if actual is not None else why_not(s),
+                             wd.size_end(begun, pdays) if begun is not None and pdays is not None
+                             else None))
     return Stages(tuple(rows), since.get(LOG), notes_for(STAGE, since, start))
 
 
@@ -736,7 +746,7 @@ def compile_postmortem(board, records, project_id, cal, today):
     task_project = {t.id: t.project_id for t in (getattr(board, "tasks", None) or ())
                     if isinstance(getattr(t, "id", None), str)}
     own, births, skipped, since = read_records(records, project_id, task_project, today)
-    wd = Workdays(cal, today)
+    wd = _Workdays(cal, today)
     stages = models.project_stages(project)
     es = entries.project_entries(project)
     closed, end, basis = end_day(project, own, stages, es, days, today)

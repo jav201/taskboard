@@ -1,0 +1,29 @@
+## GREEN — integ/r2 worktree after the integrator's fixes (HOME=$(mktemp -d))
+$ /home/javierg/github/taskboard/.venv/bin/python -c 'import taskboard; print(taskboard.__file__)'
+/home/javierg/github/taskboard-wt/r2-integ/taskboard/__init__.py
+
+### 1. R2's tests
+$ python -m pytest -q -p no:cacheprovider -s tests/test_postmortem.py tests/test_postmortem_bounds.py | grep -E 'TIMING|passed|failed|FAILED|ERROR'
+..................................................................................TIMING AT-5942 load (2,000 tasks, 50,000 records): best of 5 runs (after 1 warm-up) 128.6 ms, bound 200 ms; runs [128.6, 132.4, 138.6, 137.6, 136.3] ms; Linux x86_64, Python 3.14.10
+TIMING AT-5942 wide (1,000 entries over 40 years): best of 5 runs (after 1 warm-up) 40.5 ms, bound 200 ms; runs [42.1, 40.7, 41.8, 41.3, 40.5] ms; Linux x86_64, Python 3.14.10
+......................TIMING TC-7256 load (2,000 tasks, 50,000 records): best of 5 runs (after 1 warm-up) 138.4 ms, bound 200 ms; runs [138.4, 140.0, 139.4, 139.0, 139.1] ms; Linux x86_64, Python 3.14.10
+.TIMING TC-7257 wide (1,000 entries over 40 years): best of 5 runs (after 1 warm-up) 38.1 ms, bound 200 ms; runs [43.0, 40.2, 39.3, 39.6, 38.1] ms; Linux x86_64, Python 3.14.10
+106 passed in 5.76s
+
+### 2. the batch-8 ladder suite
+$ python -m pytest -q -p no:cacheprovider tests/test_plan_ladder.py tests/test_plan_grammar.py tests/test_plan_schedule.py tests/test_plan_keep_units.py
+142 passed in 6.67s
+
+### 3. the law guards
+$ python -m pytest -q -p no:cacheprovider tests/test_markup_census.py tests/test_markup_sites.py tests/test_keymap.py tests/test_readme.py tests/test_colour_budget_app.py tests/test_hygiene.py tests/test_english.py tests/test_prism_laws.py
+94 passed in 118.78s (0:01:58)
+
+### 4. trace
+$ python /home/javierg/.claude/skills/dev-flow/trace_check.py --req ".dev-flow/2026-12-18-batch-02/incR2/01-requirements.md" --base d6d9681 --src taskboard
+EVID   no 04-validation.md beside .dev-flow/2026-12-18-batch-02/incR2/01-requirements.md
+trace_check: 2 US, 80 active requirements (2 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, 1 gap(s)
+exit 1
+
+### 5. graph lint
+$ python /home/javierg/github/code-wire/tools/codewire_lint.py .dev-flow/2026-12-18-batch-02/incR2/graph-R2.cw.md
+not read=0 nodes=31 entities=13 edges=68

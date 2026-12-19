@@ -23,7 +23,8 @@ records read and the ones skipped (a moment out of reach); which belong to the p
 project on the day, from its `project` records, R-E3-B9-10); the closed project, its end day and
 its start; per stage the plan as first set against the actual, the actual from the shipped
 `plan.finished_stages` (US-5905; `plan.stage_days` is mirrored and checked against it), the start
-shift and an active stage's days so far; the project's plan against actual; the roadblocks with
+shift, an active stage's days so far and its size end (R-E3-B9-19: R3's `dates.add_workdays`
+rule, an oracle independent of the index); the project's plan against actual; the roadblocks with
 their days open, their silences (the tray's rule in working days, R-OWN-9-2) and follow-up days,
 by owner; the entries by kind per ISO week; the unforeseen tasks; the slips of a task's due, a
 stage's end and the project's due (an undo withdraws the change it reverses); the phase stays
@@ -273,6 +274,7 @@ class StageRow:
     so_far: int | None
     delta: int | None
     why: str
+    size_end: date | None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -506,6 +508,20 @@ def ladder_days(project, stage, cal):
     return got[0].days if got else None
 
 
+def size_end_ref(start, size, cal, today):
+    """R-E3-B9-19 (E3-R3-2): the working day a stage's planned size ends, counted from its
+    start on the board's calendar — R3's own rule (`incR3/examples/compute_examples.py:366`,
+    `dates.add_workdays`), so the product's index is checked against an independent count.
+    None with no start or no planned size, or when that day is out of reach (LLR-5941.2)."""
+    if start is None or size is None:
+        return None
+    if M.get("size_end_elapsed") or not cal.is_workday(start):
+        d = dates.add_workdays(start, size, cal)
+    else:
+        d = dates.add_workdays(start, size - 1, cal)
+    return d if in_reach(d, today) else None
+
+
 def why_not(stage):
     if stage.state != "done":
         return WHY_NOT_DONE
@@ -567,7 +583,8 @@ def stage_section(project, stages, own, cal, wd, days, end, today, since, start)
         rows.append(StageRow(s.id, s.name, s.state, ps, pe, pdays, source, begun, closed, shift,
                              actual, so_far,
                              actual - pdays if actual is not None and pdays is not None else None,
-                             "" if actual is not None else why_not(s)))
+                             "" if actual is not None else why_not(s),
+                             size_end_ref(begun, pdays, cal, today)))
     return Stages(tuple(rows), since.get(LOG), notes_for(STAGE, since, start))
 
 
@@ -1447,14 +1464,14 @@ def main():
         pm = compile_postmortem(b, list(records), project.id, CAL, TODAY)
         return {"start": pm.start.isoformat() if pm.start else None, "end": pm.end.isoformat(),
                 "unforeseen": plain(pm.unforeseen), "summary": plain(pm.summary)}
+    late = stage("g9", "Tarde", "2026-12-01", "2026-12-04", "planned")   # R-E4-B9-13
     out["project_start"] = {
         "initech": start_of(INITECH, INITECH_TASKS, RECORDS),
         "initech_start_date": INITECH.start_date,
         "initech_no_stages": start_of(variant(INITECH, stages=[]), INITECH_TASKS, RECORDS),
         "no_start": start_of(variant(INITECH, stages=[], start_date=None), INITECH_TASKS, RECORDS),
-        "after_end": start_of(variant(GLOBEX, stages=[stage("g9", "Tarde", "2026-12-01",
-                                                            "2026-12-04", "planned")]),
-                              (), RECORDS),
+        "after_end": start_of(variant(GLOBEX, stages=[late]), (), RECORDS),
+        "after_end_stage": late,
     }
 
     # order: the compilation reads the records by their moment, not by their place in the file
@@ -1562,6 +1579,30 @@ def main():
     out["tray_check"] = {"initech": tray,
                          "equal": all(t["tray_wd"] == t["last_span_days"] for t in tray)}
     assert out["tray_check"]["equal"], tray
+
+    # R-E3-B9-19 (E3-R3-2): each stage's size end; for a stage over its size, the working days
+    # after its size end through its closed day are its delta (R3's `┅` boundary and R2's chip
+    # agree); the window's last working day is a size end, the day after it is not
+    over = []
+    for key in ("acme", "app", "globex", "initech", "hostil"):
+        for r in out[key]["stages"]["rows"]:
+            if r["delta"] is not None and r["delta"] > 0:
+                over.append([key, r["stage_id"], r["size_end"], r["closed"],
+                             dates.workdays_between(date.fromisoformat(r["size_end"]),
+                                                    date.fromisoformat(r["closed"]), CAL),
+                             r["delta"]])
+    assert over and all(o[4] == o[5] for o in over), over
+    last = dates.last_workday_on_or_before(TODAY + timedelta(days=REACH), CAL)
+    out["size_end"] = {
+        "rows": {key: [[r["stage_id"], r["start"], r["planned_days"], r["size_end"]]
+                       for r in out[key]["stages"]["rows"]]
+                 for key in ("acme", "app", "globex", "initech", "hostil")},
+        "over_size": over,
+        "window_last_workday": [last.isoformat(), 1,
+                                plain(size_end_ref(last, 1, CAL, TODAY))],
+        "past_window": [last.isoformat(), 2, plain(size_end_ref(last, 2, CAL, TODAY))]}
+    assert out["size_end"]["window_last_workday"][2] == last.isoformat()
+    assert out["size_end"]["past_window"][2] is None
     out["shipped"] = {"acme_open_at_close": {
         "tray_wd_today": [views.silent_wd(r.next, TODAY, CAL) for r in
                           entries.open_roadblocks(BOARD.project_by_id("p-acme"), TODAY)
@@ -1583,7 +1624,7 @@ def main():
                  "by_current_project", "unknown_kind_skipped", "planned_exclusive",
                  "owner_alpha", "sparse_weeks", "undo_ignored", "phase_undo_ignored",
                  "start_slips", "chain_keeps_undone", "p90_floor_index", "lead_from_birth",
-                 "shift_through", "reassign_by_from", "slips_first"):
+                 "shift_through", "reassign_by_from", "slips_first", "size_end_elapsed"):
         M.clear()
         M[flag] = True
         mut[flag] = plain(compile_("p-acme"))
@@ -1679,6 +1720,9 @@ def main():
                              "mutant": mut["reassign_by_from"]["unforeseen"]["rows"][0]},
         "slips_first": {"shipped_rule": slip_rows(acme)[:3],
                         "mutant": slip_rows(mut["slips_first"])[:3]},
+        "size_end_elapsed": {"shipped_rule": [r["size_end"] for r in acme["stages"]["rows"]],
+                             "mutant": [r["size_end"] for r in
+                                        mut["size_end_elapsed"]["stages"]["rows"]]},
     }
     # every negative control differs from the rule it breaks
     for k, v in out["mutants"].items():

@@ -29,6 +29,10 @@ produces what the test asserts. R2 has no screen: the engine's public call is it
 pilot the view. *partial* = a row that asserts a private helper's value (`_Workdays`) beside the
 public-call row that is full.
 
+R2 integration (R-E3-B9-19, R-E4-B9-13): LLR-5932.9/1–/2 (`StageRow.size_end`, TC-7270) and
+LLR-5942.1/3 (the sealed environment) are added; TC-7206 and TC-7239 read the late stage from
+`project_start.after_end_stage` instead of retyping it.
+
 ## Cases
 
 | case | example id | test | full / partial |
@@ -55,7 +59,7 @@ public-call row that is full.
 | LLR-5930.6/1 | `end_day.initech, end_day.acme_reopened, hostil.end` | P::test_tc_7205_an_open_project_ends_today | full |
 | LLR-5930.7/1 | `project_start.initech, initech_start_date, acme.start, hostil.start` | P::test_tc_7206_the_earliest_stage_start_is_the_start | full |
 | LLR-5930.7/2 | `project_start.initech_no_stages` | P::test_tc_7206_the_start_date_when_no_stage_starts | full |
-| LLR-5930.7/3 | `project_start.no_start, project_start.after_end` | P::test_tc_7206_no_start_or_after_the_end_is_none | full |
+| LLR-5930.7/3 | `project_start.no_start, project_start.after_end, project_start.after_end_stage` | P::test_tc_7206_no_start_or_after_the_end_is_none | full |
 | LLR-5930.8/1 | `unknown_project` | P::test_tc_7207_an_unknown_project_is_none | full |
 | LLR-5930.9/1 | `acme.summary, initech.summary, globex.summary, project_start.no_start.summary, mutants.last_set_summary` | P::test_tc_7259_the_projects_plan_against_actual | full |
 | LLR-5930.10/1 | `acme.summary` and each project's sections | P::test_tc_7260_the_summary_row_totals_its_sections | full |
@@ -82,6 +86,8 @@ public-call row that is full.
 | LLR-5932.7/1 | `acme, initech, app, hostil (start_shift), mutants.shift_through` | P::test_tc_7262_the_start_shift | full |
 | LLR-5932.7/2 | `workdays_check.examples (signed)` | B::test_tc_7262_the_signed_count | partial |
 | LLR-5932.8/1 | `initech.stages.rows, globex.stages.rows (so_far), mutants.so_far_today` | P::test_tc_7263_an_active_stages_days_so_far | full |
+| LLR-5932.9/1 | `size_end.rows, size_end.over_size, mutants.size_end_elapsed` (each row against R3's `dates.add_workdays` rule; R-E3-B9-19) | P::test_tc_7270_a_stages_size_end | full |
+| LLR-5932.9/2 | `size_end.window_last_workday, size_end.past_window` (and 400 seeded starts and sizes against R3's rule) | B::test_tc_7270_the_size_end_by_the_index | partial |
 | LLR-5933.1/1 | `agreement` | P::test_tc_7221_every_ladder_stage_reads_the_same_days | full |
 | LLR-5933.2/1 | `agreement.rows (ladder null)` | P::test_tc_7222_no_ladder_record_no_actual_days | full |
 | LLR-5933.3/1 | `stage_days` | P::test_tc_7223_stage_days_equals_the_ladder_on_every_stage | full |
@@ -107,7 +113,7 @@ public-call row that is full.
 | LLR-5937.2/1 | `acme.unforeseen, app.unforeseen` | P::test_tc_7237_added_after_the_start_is_unforeseen | full |
 | LLR-5937.3/1 | `acme.unforeseen (unknown 1), messages.unknown_one` | P::test_tc_7238_one_unknown_added_day | full |
 | LLR-5937.3/2 | `hostil.unforeseen (unknown 2), messages.unknown_many` | B::test_tc_7238_offset_and_far_stamps_are_unknown | full |
-| LLR-5937.4/1 | `project_start.no_start, project_start.after_end, messages.no_start` | P::test_tc_7239_no_start_lists_none | full |
+| LLR-5937.4/1 | `project_start.no_start, project_start.after_end, project_start.after_end_stage, messages.no_start` | P::test_tc_7239_no_start_lists_none | full |
 | LLR-5938.1/1 | `acme.slips.rows, mutants.start_slips, mutants.zero_slips` | P::test_tc_7240_slips_later_by_a_working_day | full |
 | LLR-5938.1/2 | `initech.slips.rows, globex.slips.rows` | P::test_tc_7240_stage_end_and_open_project_slips | full |
 | LLR-5938.2/1 | `acme.slips, mutants.slips_first` | P::test_tc_7241_rows_order_and_totals | full |
@@ -132,6 +138,7 @@ public-call row that is full.
 | LLR-5941.3/1 | `hostil, unknown_project, skipped.cases (19 lines through R1's reader)` | B::test_tc_7252_any_board_and_any_line_never_raise | full |
 | LLR-5942.1/1 | `acme, hostil (seams patched)` | B::test_tc_7253_no_file_no_clock | full |
 | LLR-5942.1/2 | — | B::test_tc_7253_no_app_views_or_textual_imported | full |
+| LLR-5942.1/3 | `acme, hostil` (`os.environ` sealed, R-E4-B9-13) | B::test_tc_7253_no_environment_read | full |
 | LLR-5942.2/1 | `purity.inputs_unchanged` | B::test_tc_7254_inputs_unchanged | full |
 | LLR-5942.3/1 | `workdays_check` | B::test_tc_7255_the_index_counts_as_workdays_between | partial |
 | LLR-5942.3/2 | `acme.roadblocks.rows, acme.stages.rows` | B::test_tc_7255_counts_through_the_public_call | full |
@@ -140,8 +147,8 @@ public-call row that is full.
 
 ## Counts
 
-13 AT rows (one per HLR) and 91 LLR alternative rows over the 66 active LLRs (TC-7200..TC-7269,
-TC-7212 and TC-7214 withdrawn with LLR-5931.5 and LLR-5931.7); 104 rows in all. Every active TC
+13 AT rows (one per HLR) and 94 LLR alternative rows over the 67 active LLRs (TC-7200..TC-7270,
+TC-7212 and TC-7214 withdrawn with LLR-5931.5 and LLR-5931.7); 107 rows in all. Every active TC
 id of `01-requirements.md` appears in a test name above, except LLR-5933.3's second row, which is
 the batch-8 suite itself. The E1 rows LLR-5931.4/1's eight unreadable records, LLR-5931.5/1 and
 LLR-5931.7/1–/3 are gone: a damaged line is R1's reader's to skip (LLR-5941.3/1 still feeds every

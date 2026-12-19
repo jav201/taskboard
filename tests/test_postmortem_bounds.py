@@ -3,7 +3,7 @@ lines through R1's reader, hostile stored values, purity and the bounds of
 `taskboard.postmortem.compile_postmortem` (`02-test-cases-R2.md`, file B).
 
 AT-5941, AT-5942 · TC-7211, TC-7213, TC-7228, TC-7229, TC-7238/2, TC-7242/2, TC-7246, TC-7248/2,
-TC-7250..TC-7257, TC-7262/2, TC-7269 (HLR-5931, HLR-5932, HLR-5934, HLR-5937..HLR-5942).
+TC-7250..TC-7257, TC-7262/2, TC-7269, TC-7270/2 (HLR-5931, HLR-5932, HLR-5934, HLR-5937..HLR-5942).
 
 Every expected value is read from `incR2/examples/examples.json` (`ex()`). The timed cases use
 `tests/plan_fixture.timed` and `assert_within` (a warm-up, the best of 5, the GC paused, a
@@ -153,6 +153,24 @@ def test_tc_7262_the_signed_count(fx):
         if method == "signed":
             assert wd.signed(day(a), day(b)) == value, key
             assert value == dates.workdays_between(day(a), day(b), CAL), key
+
+
+def test_tc_7270_the_size_end_by_the_index(fx):
+    """TC-7270 (LLR-5932.9/2, partial: the private index, R-E3-B9-19): the index's size end
+    equals R3's `dates.add_workdays` count for 400 seeded starts and sizes across the reach
+    window; the window's last working day is a size end, and a size ending past it gives none."""
+    wd = need("taskboard.postmortem", "_Workdays")(CAL, TODAY)
+    lo, hi = TODAY - timedelta(days=REACH), TODAY + timedelta(days=REACH)
+    rnd = random.Random(5932)
+    for _ in range(400):
+        a = lo + timedelta(days=rnd.randrange(0, 2 * REACH + 1))
+        n = rnd.randrange(1, 300)
+        want = dates.add_workdays(a, n - 1 if CAL.is_workday(a) else n, CAL)
+        assert wd.size_end(a, n) == (want if want <= hi else None), (a, n)
+    for start, n, want in (ex("size_end", "window_last_workday"), ex("size_end", "past_window")):
+        assert wd.size_end(day(start), n) == day(want), (start, n)
+    assert day(ex("size_end", "window_last_workday", 0)) == \
+        dates.last_workday_on_or_before(hi, CAL)
 
 
 def test_tc_7255_the_index_counts_as_workdays_between(fx):
@@ -360,6 +378,34 @@ def test_tc_7253_no_file_no_clock(fx):
     the engine and its four imports made to raise, Portal Acme and Hostil come out equal."""
     got = _sealed_compiles(fx, ("acme", "hostil"))
     assert got == {"acme": ex("acme"), "hostil": ex("hostil")}
+
+
+class _NoEnviron:
+    """`os.environ` sealed (LLR-5942.1 «or the environment», R-E4-B9-13): every read raises, so
+    `os.getenv`, `os.environ.get`, `in` and iteration all fail loud."""
+
+    def _read(self, *_a, **_k):
+        raise AssertionError("the engine read the environment")
+
+    __getitem__ = __contains__ = __iter__ = __len__ = _read
+
+    def __getattr__(self, name):
+        raise AssertionError(f"the engine read the environment (os.environ.{name})")
+
+
+def test_tc_7253_no_environment_read(fx):
+    """TC-7253 (LLR-5942.1/3, R-E4-B9-13): with `os.environ` replaced by a mapping whose every
+    read raises, Portal Acme and Hostil come out equal."""
+    cp = compile_postmortem()
+    keys = ("acme", "hostil")
+    for key in keys:                            # warm: every lazy import done before sealing
+        cp(fx.board, fx.records, PID[key], CAL, TODAY)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(os, "environ", _NoEnviron())
+        with pytest.raises(AssertionError):     # the seal holds: a read of the environment fails
+            os.getenv("HOME")
+        got = {key: cp(fx.board, fx.records, PID[key], CAL, TODAY) for key in keys}
+    assert {key: plain(v) for key, v in got.items()} == {key: ex(key) for key in keys}
 
 
 def test_tc_7253_no_app_views_or_textual_imported(tmp_path):

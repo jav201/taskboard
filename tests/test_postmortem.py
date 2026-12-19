@@ -2,7 +2,8 @@
 project's compilation through `taskboard.postmortem.compile_postmortem`, the one public call R3
 makes (`02-test-cases-R2.md`, file P).
 
-AT-5930..AT-5940 · TC-7200..TC-7249, TC-7258..TC-7261, TC-7263..TC-7268 (HLR-5930..HLR-5940).
+AT-5930..AT-5940 · TC-7200..TC-7249, TC-7258..TC-7261, TC-7263..TC-7268, TC-7270/1
+(HLR-5930..HLR-5940).
 
 Every expected value is read from `incR2/examples/examples.json` (`ex()`); the board is the
 fixture's file loaded by `Board.load`, and every record went through R1's writer and R1's
@@ -293,11 +294,11 @@ def test_tc_7206_the_start_date_when_no_stage_starts(fx):
 def test_tc_7206_no_start_or_after_the_end_is_none(fx):
     """TC-7206 (LLR-5930.7/3): no stage start and no `start_date` gives none; a cancelled
     project whose only stage starts after its end day gives none. The late stage is the input
-    `compute_examples.py` main() builds for `after_end` (g9 «Tarde», 2026-12-01–2026-12-04)."""
+    `compute_examples.py` main() builds for `after_end` (g9 «Tarde», 2026-12-01–2026-12-04),
+    read from `project_start.after_end_stage` (R-E4-B9-13: recorded by the script, not retyped)."""
     got = _start_of(fx, only(fx.board, "p-initech", stages=[], start_date=None), "p-initech")
     assert got == ex("project_start", "no_start")
-    late = [{"id": "g9", "name": "Tarde", "start": "2026-12-01", "end": "2026-12-04",
-             "state": "planned", "closed": None}]
+    late = [ex("project_start", "after_end_stage")]
     got = _start_of(fx, only(fx.board, "p-globex", stages=late), "p-globex")
     assert got == ex("project_start", "after_end")
     assert got["start"] is None and day(late[0]["start"]) > day(got["end"])
@@ -560,6 +561,36 @@ def test_tc_7263_an_active_stages_days_so_far(fx):
                 assert r["so_far"] is None, (key, r["stage_id"])
 
 
+def test_tc_7270_a_stages_size_end(fx):
+    """TC-7270 (LLR-5932.9/1, R-E3-B9-19): each stage row's size end — the working day its planned
+    size ends, counted from its start on the board's calendar — is the day R3 would have counted
+    with `dates.add_workdays` (`incR3/examples/compute_examples.py:366`), and none with no start
+    or no planned size. For a stage over its size, the working days after its size end through
+    its closed day are its delta, so R3's boundary and R2's chip cannot drift (E3-R3-2)."""
+    over = []
+    for key in PROJECTS:
+        rows = fx.plain(PID[key])["stages"]["rows"]
+        assert [[r["stage_id"], r["start"], r["planned_days"], r["size_end"]] for r in rows] == \
+            ex("size_end", "rows", key), key
+        for r in rows:
+            start, size = day(r["start"]), r["planned_days"]
+            if start is None or size is None:
+                assert r["size_end"] is None, (key, r["stage_id"])
+                continue
+            # R3's rule, counted here independently of the product's index
+            assert day(r["size_end"]) == dates.add_workdays(
+                start, size - 1 if CAL.is_workday(start) else size, CAL), (key, r["stage_id"])
+            assert dates.workdays_between(start - ONE, day(r["size_end"]), CAL) == size
+            if r["delta"] is not None and r["delta"] > 0:
+                n = dates.workdays_between(day(r["size_end"]), day(r["closed"]), CAL)
+                assert n == r["delta"], (key, r["stage_id"])
+                over.append([key, r["stage_id"], r["size_end"], r["closed"], n, r["delta"]])
+    assert over == ex("size_end", "over_size")
+    acme = [r["size_end"] for r in fx.plain("p-acme")["stages"]["rows"]]
+    assert acme == ex("mutants", "size_end_elapsed", "shipped_rule")
+    assert acme != ex("mutants", "size_end_elapsed", "mutant")
+
+
 # =========================================================================== #
 # 4.4 the compilation and the ladder agree (HLR-5933)
 # =========================================================================== #
@@ -815,9 +846,8 @@ def test_tc_7239_no_start_lists_none(fx):
     """TC-7239 (LLR-5937.4/1): with no start day, no task is unforeseen or foreseen, with the
     note `no start day — …`."""
     cases = (("no_start", only(fx.board, "p-initech", stages=[], start_date=None), "p-initech"),
-             ("after_end", only(fx.board, "p-globex", stages=[
-                 {"id": "g9", "name": "Tarde", "start": "2026-12-01", "end": "2026-12-04",
-                  "state": "planned", "closed": None}]), "p-globex"))
+             ("after_end", only(fx.board, "p-globex",               # R-E4-B9-13
+                                stages=[ex("project_start", "after_end_stage")]), "p-globex"))
     for key, board, pid in cases:
         got = fx.plain(pid, board=board)["unforeseen"]
         assert got == ex("project_start", key, "unforeseen"), key
