@@ -315,3 +315,18 @@ to E4 as addenda.
   characters, so the test compares the section against the engine's stored, escaped name and not
   the 112-character input. LLR-5987.3 is followed as written: the closed part's download ignores
   the postmortem and notes chips.
+- **R-E4-B9-16, the R3a tester's findings.**
+  - **F2, a product crash:** the FLOW view (7) raises OverflowError on a `9999-12-31` history line.
+    The R3 integrator fixes it test first: the line is skipped or clamped and nothing raises,
+    like every other hostile stored date (LLR-5729.4). The integrator checks whether the crash is
+    on `main` too and records it.
+  - **F1:** the `?` help content is 104 cells wide at 196×62. The test lays the Global line out at
+    the measured width, as TC-7024 does.
+  - **F3/F4/F5/F6:** accepted as the tester read them.
+    - F3: the stage gantt hides done cards, so the gantt arm uses an open card.
+    - F4: names that are never painted are checked for "nothing runs".
+    - F5: the `*` lens title.
+    - F6: `—` is added to the glyph table.
+  - **F8, backlog B9-8:** on the big board, reading and compiling take 474 ms of the 1 s open bound
+    on Linux. The Windows CI timing is read at the push. If it fails, the read is cached by size
+    and modification time, as the flow view already does.
