@@ -27,7 +27,9 @@ from taskboard.report import _due_word, report_path
 
 PKG = Path(report_html.__file__).parent
 
-TOP_KEYS = {"v", "meta", "boards", "projects", "tasks", "people", "marks"}
+# re-baselined by R-E1-B9-8 (R-E1-R3-6; batch 2026-12-18-batch-02, LLR-3101.1 as amended):
+# the extraction gains the top key `postmortem` (null, or the postmortem part, LLR-5984.1)
+TOP_KEYS = {"v", "meta", "boards", "projects", "tasks", "people", "marks", "postmortem"}
 META_KEYS = {"generated", "today", "scope", "view"}
 BOARD_KEYS = {"key", "name", "colour"}
 PROJECT_KEYS = {"key", "board", "id", "name", "colour", "archived", "status", "momentum",
