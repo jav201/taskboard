@@ -1,0 +1,15 @@
+│ │    self = TaskboardApp(                                                  │ │
+│ │           │   title='taskboard',                                         │ │
+│ │           │   classes={'-dark-mode'},                                    │ │
+│ │           │   pseudo_classes={'focus', 'dark'}                           │ │
+│ │           )                                                              │ │
+│ │ skipped = 0                                                              │ │
+│ │   today = datetime.date(2026, 12, 19)                                    │ │
+│ ╰──────────────────────────────────────────────────────────────────────────╯ │
+╰──────────────────────────────────────────────────────────────────────────────╯
+TypeError: test_AT_5628_freshness_and_switching.<locals>.<lambda>() got an 
+unexpected keyword argument 'postmortem'
+=========================== short test summary info ============================
+FAILED tests/test_lens_app.py::test_TC_6023_team_sync_and_report_use_the_real_open_board
+FAILED tests/test_lens_app.py::test_AT_5628_freshness_and_switching - TypeErr...
+2 failed, 48 deselected in 10.21s

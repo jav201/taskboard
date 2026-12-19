@@ -2,14 +2,17 @@
 
 It renders from the extraction dict ALONE (`report_html.extract`): the page
 shell carries no board text; every board-derived string is set by the page's
-script with `textContent`, the one exception being each task's server-built
-`notes_html`. The view (projects, status, people, classes, dates, search,
+script with `textContent`, the exceptions being each task's server-built
+`notes_html` and the postmortem part's server-built `html` (constant tags, every board
+string escaped, built in `report_html`; it travels only in the data element). The view (projects, status, people, classes, dates, search,
 sections, zoom) lives in the URL hash, parsed against whitelists drawn from
 the embedded data. Offline: inline CSS and JS, no external resource.
 """
 from __future__ import annotations
 
-from .report_html import embed_json
+import json
+
+from .report_html import REPORT_COPY, embed_json
 
 CSS = """
 :root{color-scheme:light dark;
@@ -116,6 +119,37 @@ a{color:var(--accent)}
 #cclose{position:absolute;top:.7rem;right:.8rem;border-radius:8px}
 footer{color:var(--mut);font-size:.82rem;margin-top:3rem;border-top:1px solid var(--line);
   padding-top:.75rem}
+#s-postmortem .pm-sub{color:var(--mut);font-size:.88rem;margin:.1rem 0 .8rem}
+#s-postmortem h3{font-size:.92rem;margin:1.4rem 0 .4rem;font-weight:600}
+#s-postmortem .pm-gantt{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#s-postmortem text{font:12px ui-sans-serif,system-ui,sans-serif;fill:var(--ink)}
+#s-postmortem .pm-tick{fill:var(--mut);font-size:10px}
+#s-postmortem .pm-month{fill:var(--ink);font-weight:600}
+#s-postmortem .pm-today{fill:var(--accent);font-size:10px}
+#s-postmortem .pm-b{font-weight:650}
+#s-postmortem .pm-chip{fill:var(--mut);font-variant-numeric:tabular-nums}
+#s-postmortem .pm-soon{fill:var(--soon);font-weight:650}
+#s-postmortem .pm-over{fill:var(--over)}
+#s-postmortem .pm-ok{fill:var(--green);font-weight:700}
+#s-postmortem .tile .n.pm-soon{color:var(--soon)}
+#s-postmortem .tile .n.pm-over{color:var(--over)}
+#s-postmortem .tile .n.pm-green{color:var(--green)}
+#s-postmortem .tile .n.pm-accent{color:var(--accent)}
+.pm-key{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.8rem;color:var(--mut);margin:.4rem 0 0}
+.pm-sw{display:inline-block;width:1.4rem;height:.55rem;border-radius:2px;margin-right:.35rem;vertical-align:middle}
+.pm-table{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+.pm-table .r{text-align:right}.pm-table .soon{color:var(--soon);font-weight:650}
+.pm-table .over{color:var(--over);font-weight:650}.pm-table .mut{color:var(--mut)}
+.pm-table .ok{color:var(--green)}
+.pm-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media(max-width:900px){.pm-cols{grid-template-columns:1fr}}
+.pm-bar{display:flex;align-items:center;gap:.6rem;font-size:.86rem;margin:.2rem 0}
+.pm-bn{display:inline-block;width:8.5rem;flex:none}
+.pm-bn.pm-soon{color:var(--soon)}.pm-bn.pm-accent{color:var(--accent)}
+.pm-bt{flex:1;height:.6rem;background:var(--chip);border-radius:3px;position:relative}
+.pm-f{position:absolute;top:0;bottom:0;border-radius:3px}
+.pm-bv{color:var(--mut);width:15rem;flex:none;white-space:nowrap}
+.pm-missing{border-left:3px solid var(--soon);padding:.3rem .7rem;color:var(--mut);font-size:.88rem;margin:.4rem 0}
 .glabel{fill:var(--ink);font-size:11px}
 .gtick{fill:var(--mut);font-size:10px}
 .gline{stroke:var(--line);stroke-width:1}
@@ -132,6 +166,9 @@ footer{color:var(--mut);font-size:.82rem;margin-top:3rem;border-top:1px solid va
   .prt{display:inline!important}
   .prtb{display:block!important}
   .tile,.tbl-wrap,table,.note,.ms{background:#fff;border-color:#bbb}
+  #s-postmortem .pm-gantt{background:#fff;border-color:#bbb}
+  #s-postmortem text{fill:#000}
+  .pm-cols{display:block}
   th,td{border-color:#ccc}
   .sub,.tile .k,th button,.showing,footer{color:#444}
   tr,.note,.ms{break-inside:avoid}
@@ -164,7 +201,7 @@ const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
 const STATUS = ['open', 'late', 'done', 'archived'];
 const STATUS_DEFAULT = ['open', 'late', 'done'];
-const SECTIONS = ['gantt', 'table', 'notes', 'milestones'];
+const SECTIONS = (DATA.postmortem ? ['postmortem'] : []).concat(['gantt', 'table', 'notes', 'milestones']);
 const ZOOMS = ['fit', 'day', 'week', 'month'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BOARDS = new Map(DATA.boards.map(b => [b.key, b]));
@@ -716,6 +753,56 @@ function renderMilestones(list){
   $('#ms-empty').hidden = ms.length > 0;
 }
 
+// ---- the postmortem part (LLR-5987.2): the server-built html only ------------------------------
+const CLOSED_H2 = __CLOSED_H2__;
+const CLOSED_HEAD = __CLOSED_HEAD__;
+let pmSig = null;
+// the «Closed projects» rows follow the project filter, never the kept tasks (R-E3-B9-18)
+function closedKept(v){
+  const pm = DATA.postmortem;
+  return pm && pm.kind === 'closed' ? pm.rows.filter(r => v.p.has(r.project)) : [];
+}
+function renderPostmortem(){
+  const pm = DATA.postmortem, sec = $('#s-postmortem');
+  if(!pm) return;
+  if(pm.kind === 'project'){
+    if(pmSig === null){ sec.innerHTML = pm.html; pmSig = ''; }
+    return;
+  }
+  const rows = closedKept(view), sig = rows.map(r => r.project).join('|');
+  if(sig === pmSig) return;
+  pmSig = sig;
+  sec.replaceChildren();
+  sec.appendChild(make('h2', null, CLOSED_H2));
+  if(!rows.length){
+    sec.appendChild(make('p', 'showing', 'No closed project among the projects shown.'));
+    return;
+  }
+  const wrap = make('div', 'tbl-wrap'), tbl = make('table', 'pm-table');
+  const hr = make('tr');
+  CLOSED_HEAD.forEach((h, i) => hr.appendChild(make('th', i >= 3 ? 'r' : null, h)));
+  tbl.appendChild(make('thead')).appendChild(hr);
+  const tb = make('tbody');
+  tb.innerHTML = rows.map(r => r.html).join('');
+  tbl.appendChild(tb);
+  wrap.appendChild(tbl);
+  sec.appendChild(wrap);
+}
+// what a downloaded view keeps of the part (R-E3-B9-18, E3-R3-1): the project part only when the
+// view leaves out nothing of its project, the closed rows by the project filter
+function keepPostmortem(){
+  const pm = DATA.postmortem;
+  if(!pm) return null;
+  if(pm.kind === 'closed'){
+    const rows = closedKept(view);
+    return rows.length ? {kind: 'closed', rows} : null;
+  }
+  const whole = DATA.tasks.filter(t => t.project === pm.project).every(t => keeps(view, t));
+  const ok = view.sec.has('postmortem') && view.sec.has('notes') &&
+    activeKinds(view).every(k => k === 'projects') && view.p.has(pm.project) && whole;
+  return ok ? pm : null;
+}
+
 // ---- export this view: print (LLR-3104.1) -------------------------------------------------------
 function setPrinted(){
   const e = $('#print-line');
@@ -750,13 +837,16 @@ function reduce(kept){
     deps: t.deps.filter(k => keys.has(k)), chain: t.chain.filter(k => keys.has(k)),
     notes_html: notes ? t.notes_html : '', notes_text: notes ? t.notes_text : '',
     mentions: keptMentions(t)}));
+  const part = keepPostmortem();
+  const rowKeys = new Set(part && part.kind === 'closed' ? part.rows.map(r => r.project) : []);
   const wl = {
-    p: inOrder(DATA.projects, p => p.key, new Set(tasks.map(t => t.project))),
+    p: inOrder(DATA.projects, p => p.key, new Set(tasks.map(t => t.project).concat([...rowKeys]))),
     s: WL.s,
     u: inOrder(DATA.people, p => p.id, new Set(tasks.flatMap(t => t.mentions))),
     m: inOrder(DATA.marks, m => m.key, new Set(tasks.map(t => t.mark).filter(Boolean))),
     sec: WL.sec, z: WL.z};
-  const boards = DATA.boards.filter(b => tasks.some(t => t.board === b.key));
+  const boards = DATA.boards.filter(b => tasks.some(t => t.board === b.key) ||
+    DATA.projects.some(p => rowKeys.has(p.key) && p.board === b.key));
   const only = (set, allowed) => new Set([...set].filter(x => allowed.has(x)));
   const rv = Object.assign({}, view, {p: only(view.p, wl.p), u: only(view.u, wl.u), m: only(view.m, wl.m)});
   const sc = DATA.meta.scope;
@@ -771,6 +861,7 @@ function reduce(kept){
     tasks,
     people: DATA.people.filter(p => wl.u.has(p.id)),
     marks: DATA.marks.filter(m => wl.m.has(m.key)),
+    postmortem: part,
   };
 }
 function scriptSafe(json){
@@ -834,6 +925,7 @@ function render(){
   renderHeader(kept);
   renderTiles(kept);
   for(const s of SECTIONS) $('#s-' + s).hidden = !view.sec.has(s);
+  renderPostmortem();
   renderGantt(kept);
   renderTable(kept);
   renderNotes(kept);
@@ -933,6 +1025,8 @@ SHELL = """<!doctype html>
 </div>
 <p class="showing" id="showing"></p>
 
+<section id="s-postmortem" hidden></section>
+
 <section id="s-gantt"><h2>The gantt: dated tasks</h2>
 <div class="gantt-wrap"><div id="gantt"></div></div></section>
 
@@ -971,6 +1065,10 @@ nothing here is a forecast. Work with no recorded phase change reads
 <script>{js}</script>
 </body></html>
 """
+
+
+JS = (JS.replace("__CLOSED_H2__", json.dumps(REPORT_COPY["closed_h2"], ensure_ascii=False))
+      .replace("__CLOSED_HEAD__", json.dumps(REPORT_COPY["closed_head"], ensure_ascii=False)))
 
 
 def render(d: dict) -> str:

@@ -762,7 +762,7 @@ class PresentScreen(ModalScreen[None]):
             key = project_name = None
         today = date.today()
         d = report_html.extract(boards, self.app.people.people, self.app.marks.marks,
-                                today, project=key)
+                                today, project=key, postmortem=False)   # the deck: no part
         if self._entries:
             # the scope's entries under the keys `extract` gives the projects
             # (`<board key>:<project id>`): the projects of the same proxy lanes,
@@ -4527,7 +4527,8 @@ class TaskboardApp(App):
         kinds, scope = res
         today = date.today()
         d = report_html.extract(boards, self.people.people, self.marks.marks, today,
-                                project=key if scope == "project" else None)
+                                project=key if scope == "project" else None,
+                                postmortem="workspace" in kinds)
         first = self._write_report(
             lambda: report_html.write_reports(d, kinds, folder, today), folder, skipped)
         self._report_offer = (first, self._report_clock() + 10) if first is not None else None

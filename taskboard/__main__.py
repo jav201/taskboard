@@ -210,9 +210,11 @@ def run_report(args, parser) -> None:
         bid = boards[0][0]
         key = f"{bid if bid is not None else '#0'}:{proj.id}"
     today = date.today()
-    data = report_html.extract(boards, people, marks, today, project=key)
+    kinds = REPORT_KINDS[args.report_kind or "both"]
+    data = report_html.extract(boards, people, marks, today, project=key,
+                               postmortem="workspace" in kinds)
     try:
-        paths = report_html.write_reports(data, REPORT_KINDS[args.report_kind or "both"],
+        paths = report_html.write_reports(data, kinds,
                                           Path(primary).parent / "reports", today)
     except OSError as exc:
         parser.exit(1, f"taskboard: report not written: {_safe(exc)}\n")
