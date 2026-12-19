@@ -126,6 +126,13 @@ class StatusLine(Static):
         return (self._text, self._undo)
 
     def _content_width(self) -> int:
+        """The outcome room beside `#counter` (LLR-5804.3) from the row's width and the
+        counter's cells now, not `#statusline`'s width from the last layout: a counter span
+        that changes width and the outcome are laid out from the same room in one refresh
+        (CI windows-latest 2026-12-19, TC-6201: a late layout left the old cut)."""
+        row = self.parent
+        if isinstance(row, StatusRow) and row.size.width:
+            return outcome_room(row.size.width - 2, sum(c.cells for c in row.query(Counter)))
         return self.content_size.width or max(0, self.size.width - 2)
 
     def _paint(self) -> None:
@@ -201,6 +208,8 @@ class Counter(Static):
     }
     """
 
+    cells: int = 0          # the painted counter's cells; 0 while not displayed
+
     def __init__(self, *, id: str | None = None) -> None:
         super().__init__("", id=id, markup=False)
 
@@ -209,6 +218,11 @@ class Counter(Static):
         text = make(self.screen) if make is not None else Text("")
         self.update(Text.assemble(text))        # a Text piece, never parsed (LLR-401.1)
         self.display = bool(text.plain)
+        self.cells = text.cell_len if text.plain else 0
+        # the outcome beside it is re-cut to the room this span leaves, in this same call
+        if self.parent is not None:
+            for line in self.parent.query(StatusLine):
+                line._paint()
 
     def on_mount(self) -> None:
         self._paint()

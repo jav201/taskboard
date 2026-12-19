@@ -518,6 +518,72 @@ def seen_rows(app) -> list[str]:
     return con.export_text().splitlines()
 
 
+# a toast row's mark, `▌ <glyph> ` (a modal's own `▐X▌` toggle holds a `▌` and is not one)
+TOAST_MARKS = tuple([f"▌ {g['glyph']} " for g in EX["constants"]["glyphs"].values()]
+                    + [f"▌ {EX['constants']['start_glyph']['glyph']} "])
+
+
+def toast_rows(text_rows: list[str]) -> list[int]:
+    """The indexes of the rows holding a toast row."""
+    return [y for y, r in enumerate(text_rows) if any(m in r for m in TOAST_MARKS)]
+
+
+class Terminal:
+    """What the terminal shows, frame by frame (CI windows-latest 2026-12-19, AT-5803): every
+    update the app writes goes through `App._display`; each is applied, in order, to a grid of
+    the run's size, as the terminal applies it, and `frames` keeps the grid's rows after each
+    write. `seen_rows` re-composites every screen from its current layout, so it never sees a
+    region a write left unpainted; a frame here is what the owner sees until the next write.
+    Built before `run_test`, so the grid holds every write from the first one."""
+
+    def __init__(self, app, size: tuple[int, int]) -> None:
+        self.w, self.h = size
+        self.grid = [[" "] * self.w for _ in range(self.h)]
+        self.frames: list[list[str]] = []
+        write = app._display
+
+        def display(screen, update) -> None:
+            if update is not None and not app._batch_count:     # `_display`'s own guards
+                assert tuple(app.size) == size, app.size
+                self._apply(update)
+                self.frames.append(["".join(r) for r in self.grid])
+            write(screen, update)
+
+        app._display = display
+
+    def _put(self, x: int, y: int, strip) -> None:
+        from rich.cells import cell_len
+        for seg in strip:
+            if seg.control:
+                continue
+            for ch in seg.text:
+                n = cell_len(ch)
+                if 0 <= y < self.h and 0 <= x < self.w:
+                    self.grid[y][x] = ch
+                    for k in range(1, min(n, self.w - x)):
+                        self.grid[y][x + k] = ""          # a wide glyph's second cell
+                x += n
+
+    def _apply(self, update) -> None:
+        """`LayoutUpdate` / `ChopsUpdate`, as their `render_segments` write them."""
+        from textual._compositor import ChopsUpdate, LayoutUpdate
+        if isinstance(update, LayoutUpdate):
+            for y, line in enumerate(update.strips, update.region.y):
+                x = update.region.x
+                for strip in line:
+                    self._put(x, y, strip)
+                    x += strip.cell_length
+            return
+        assert isinstance(update, ChopsUpdate), type(update)
+        for y, x1, x2 in update.spans:
+            for end, (x, strip) in zip(update.chop_ends[y], update.chops[y].items()):
+                if strip is None or x > x2 or end <= x1:
+                    continue
+                if not (x2 > x >= x1 and end <= x2):
+                    strip = strip.crop(0, min(end, x2) - x)
+                self._put(x, y, strip)
+
+
 def clock_row(app) -> str:
     return rows(app)[app.size[1] - 3]
 

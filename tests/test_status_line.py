@@ -755,6 +755,55 @@ async def test_TC_6201_LLR_5675_5_wide_glyph_cells_one_row(frozen, tmp_path):
         assert fx.status_widget(app).content_size.height == 1
 
 
+@pytest.mark.parametrize("main_timer", ["on_time", "late"])
+@pytest.mark.parametrize("change", ["first_outcome", "seven_notices"])
+async def test_TC_6201_LLR_5675_5_cut_to_the_room_in_every_frame(frozen, tmp_path, monkeypatch,
+                                                                 change, main_timer):
+    """TC-6201 (LLR-5675.5, LLR-5804.3; CI windows-latest 2026-12-19, run 50499447644): at 80
+    columns the counter span changes width with the outcome (`first_outcome`: the CJK outcome is
+    the tray's first row, so `y` appears) or under it (`seven_notices`: seven notices raised
+    under the shown outcome, so `7  y`). Every frame the app writes from then on shows the
+    status row either as before or as the final one: the outcome cut in cells to the room the
+    new counter leaves, ` · u undo` whole, the counter at the end; and `#statusline` reads that
+    cut after one pause. `late`: the main screen's update timer does not run (on Windows a
+    timer sleeps in a thread pool and can run late), the pilot's own pass is the only layout.
+    NC: cut the outcome to `#statusline`'s current width and re-cut it on its `Resize` → the
+    first frame holds the old cut in the new room (` · u    y`), and `late` reads the old cut
+    (CI: `…工作 don… · u undo`): RED."""
+    from tray_fixture import Terminal
+    text = ex("wide", "text")
+    w, h = 80, 24
+    board = _empty_board(tmp_path)
+    app = fx.outcome_app(board)
+    term = Terminal(app, (w, h))
+    async with app.run_test(size=(w, h), notifications=True) as pilot:
+        await _boot(pilot, app)
+        if change == "seven_notices":
+            _say_outcome(app, text, undo=True)
+            await _settle(pilot)
+        if main_timer == "late":
+            monkeypatch.setattr(app.screen._update_timer, "resume", lambda: None)
+        before = term.frames[-1][h - 2]
+        n = len(term.frames)
+        if change == "first_outcome":
+            _say_outcome(app, text, undo=True)
+            counter = _P0["counter"]["80"]["forms"]["n0_m0_rows"]
+        else:
+            for k in range(7):
+                app.notify(f"notice {k}")
+            counter = _P0["counter"]["80"]["forms"]["n0_m7"]
+        await pilot.pause()
+        room = _ribbon_module().outcome_room(ex("widths", "80", "content"), views.vis(counter))
+        want = _plain(_format_outcome(text, True, room))
+        assert fx.status_text(app) == want
+        await _settle(pilot)
+        final = " " + want + " " * (room - views.vis(want)) + "  " + counter + " "
+        assert views.vis(final) == w
+        status_rows = [frame[h - 2] for frame in term.frames[n:]]
+        assert status_rows and status_rows[-1] == final, status_rows
+        assert all(r in (before, final) for r in status_rows), status_rows
+
+
 # =========================================================================== #
 # HLR-5676 — markup safety and hostile text
 # =========================================================================== #

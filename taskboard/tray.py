@@ -437,14 +437,34 @@ class NoticeLine(Static):
         self.deadline: float | None = None
         self._timer = None
         self._size_at_show: tuple[int, int] | None = None
+        self._held: tuple | None = None     # a row waiting for its screen's next paint
 
-    def show_row(self, row: Text, clock_seat: bool, screen=None) -> None:
+    def show_row(self, row: Text, clock_seat: bool, screen=None, *,
+                 after_paint: bool = False) -> None:
+        """Show `row` on the seat; its 6 s count from now. `after_paint` (a row another screen
+        of the stack has just ended, E3-P0-2): the row is held until `screen` has painted what
+        is pending — the ended row's cells — so the two never share a frame; a row shown while
+        one is held is held too, and replaces it."""
         screen = screen or self.screen
+        deadline = self.app._tray_clock() + TOAST_SECONDS
+        if after_paint or self._held is not None:
+            self._held = (row, clock_seat, screen, deadline)
+            self._size_at_show = tuple(self.app.size)
+            screen.call_after_refresh(self._show_held)
+            return
+        self._paint_row(row, clock_seat, screen, deadline)
+
+    def _show_held(self) -> None:
+        held, self._held = self._held, None
+        if held is not None:
+            self._paint_row(*held)
+
+    def _paint_row(self, row: Text, clock_seat: bool, screen, deadline: float) -> None:
         app = self.app
         width = screen.size.width
         self.update(Text.assemble(row))     # a Text piece, never parsed (LLR-401.1)
         self.styles.margin = (0, 0, 2 if clock_seat else 0, max(0, width - row.cell_len))
-        self.deadline = app._tray_clock() + TOAST_SECONDS
+        self.deadline = deadline
         self._size_at_show = tuple(app.size)
         if self._timer is not None:
             self._timer.stop()
@@ -456,16 +476,18 @@ class NoticeLine(Static):
             self.expire()
 
     def expire(self) -> None:
-        """Remove the row: its seat paints as with no notice."""
+        """Remove the row (and a held one): its seat paints as with no notice."""
         if self._timer is not None:
             self._timer.stop()
             self._timer = None
         self.deadline = None
+        self._held = None
         self.display = False
 
     def expire_on_resize(self, size) -> None:
         """A resize to another size ends the row: its margin was set for the old width."""
-        if self.deadline is not None and tuple(size) != self._size_at_show:
+        if ((self.deadline is not None or self._held is not None)
+                and tuple(size) != self._size_at_show):
             self.expire()
 
 
