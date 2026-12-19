@@ -1,0 +1,5 @@
+# incP3 E4 tester — the 75 new nodes on the THROWAWAY STAND-IN (/tmp/p3standin, e4_tester_standin_patch.py; NOT the implementation): they run and pass against a minimal P2+P3
+taskboard: /tmp/p3standin/taskboard/__init__.py
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 133.62s (0:02:13)

@@ -880,8 +880,11 @@ def test_TC_4321_N_is_one_global_key_of_the_seat():
     assert hasattr(TaskboardApp, "action_added_list")
     # `%` for `#`: batch 5 incT3 LLR-5627.1 moved the milestone classes to `%` (global) and
     # made `#` the bar-seated tag picker, so `#` is no global key (re-baseline 2026-12-17).
+    # `Q` after `p`: batch 2026-12-18-batch-01 incP3 LLR-5851.2 (`p` is the Plan, incP2
+    # LLR-5840.6), re-baselined (R-E4-B8-22)
     assert [k.show for k in keymap.global_keys("gantt")] == [
-        "o", "i", "p", "P", "f", "c", "R", "A", "N", "n", "@", "%", "I", "S"]  # n: Inc K, LLR-4401.1
+        "o", "i", "p", "Q", "P", "f", "c", "R", "A", "N", "n", "@", "%", "I", "S",  # n: Inc K
+        "y"]   # `y` Notices: batch 2026-12-18-batch-01 incP0 LLR-5808.4 (E3-P0-19), re-baselined
     assert keymap.palette_commands("swimlanes").count(("N", "Added list", "added_list")) == 1
 
 

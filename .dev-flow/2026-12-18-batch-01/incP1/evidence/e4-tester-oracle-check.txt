@@ -1,0 +1,58 @@
+# E4 tester — oracle check of the incP1 tests (NOT the product; the implementer's code was never read)
+
+Purpose: prove the new tests can pass and can fail before the implementer's tree exists.
+Method: a THROWAWAY copy of the base tree under /tmp (outside the repo, never committed), with
+  - taskboard/plan.py = the examples' own mirror (incP1/examples/compute_examples.py) as a module,
+  - taskboard/models.py = base + Stage.solo, the solo key in normalise_stage_entry, and the
+    form's keep-by-id in apply_project_stages, as the mirror's *_solo functions state them.
+Nothing of it is in the worktree; it is evidence about the tests only.
+
+## GREEN on the stand-in (5 files: 141 new tests + test_english.py)
+$ HOME=$(mktemp -d) python -m pytest tests/test_plan_grammar.py tests/test_plan_ladder.py tests/test_plan_schedule.py tests/test_stage_solo.py tests/test_english.py -q -rA
+150 passed in 14.20s
+TIMING finished: best of 3 runs (after 1 warm-up) 275.8 ms, bound 1000 ms; runs [275.8, 277.1, 281.6] ms; Linux x86_64, Python 3.14.10
+TIMING finished_stages 5,000 stages of 20 years: best of 3 runs (after 1 warm-up) 277.6 ms, bound 1000 ms; runs [279.6, 278.7, 277.6] ms; Linux x86_64, Python 3.14.10
+TIMING keystroke: 32 size_of + schedule: best of 5 runs (after 1 warm-up) 30.4 ms, bound 50 ms; runs [30.4, 30.4, 30.4, 30.7, 30.9] ms; Linux x86_64, Python 3.14.10
+TIMING keystroke: best of 5 runs (after 1 warm-up) 31.2 ms, bound 50 ms; runs [32.2, 31.8, 32.5, 31.9, 31.2] ms; Linux x86_64, Python 3.14.10
+TIMING read_plan 100,000 lines: best of 3 runs (after 1 warm-up) 172.5 ms, bound 1000 ms; runs [176.2, 172.5, 176.4] ms; Linux x86_64, Python 3.14.10
+TIMING read_plan 100,000 lines: best of 3 runs (after 1 warm-up) 176.3 ms, bound 1000 ms; runs [178.0, 177.1, 176.3] ms; Linux x86_64, Python 3.14.10
+TIMING schedule: 32 steps, 200 busy: best of 5 runs (after 1 warm-up) 21.7 ms, bound 200 ms; runs [21.7, 22.1, 22.2, 22.5, 22.3] ms; Linux x86_64, Python 3.14.10
+TIMING schedule: best of 5 runs (after 1 warm-up) 22.3 ms, bound 200 ms; runs [22.5, 22.5, 22.4, 22.4, 22.3] ms; Linux x86_64, Python 3.14.10
+TIMING schedule_fit: best of 5 runs (after 1 warm-up) 18.9 ms, bound 200 ms; runs [18.9, 18.9, 19.2, 19.2, 19.2] ms; Linux x86_64, Python 3.14.10
+TIMING schedule_fit: best of 5 runs (after 1 warm-up) 19.0 ms, bound 200 ms; runs [19.0, 19.0, 19.1, 19.1, 19.1] ms; Linux x86_64, Python 3.14.10
+TIMING schedule_late: best of 5 runs (after 1 warm-up) 48.3 ms, bound 200 ms; runs [48.7, 48.3, 48.6, 48.4, 48.5] ms; Linux x86_64, Python 3.14.10
+TIMING schedule_late: best of 5 runs (after 1 warm-up) 48.5 ms, bound 200 ms; runs [48.5, 48.7, 48.9, 48.8, 48.8] ms; Linux x86_64, Python 3.14.10
+
+## Negative controls as mutants of the stand-in (one mutant at a time, its TC's tests selected with -k)
+Every requirement's NC, written as a one-place mutant: 76 mutants; 75 RED, 1 equivalent (below).
+Three first-try mutants were not the NC and survived; their faithful forms are RED and listed:
+`limit = deadline` alone (TC-6748), a 1,000-line rescan (TC-6725), a `len(toks) > 1` guard (TC-6711).
+TC-6700 split on LF only RED | TC-6701 fold names RED | TC-6702 w=7 RED | TC-6703 unicode digits RED
+TC-6704 bang needs space RED | TC-6705 leading bar only RED | TC-6706 size off title RED
+TC-6707 empty task kept RED | TC-6708 by case-sensitive RED | TC-6709 blank ends stage RED
+TC-6710 merge by name RED | TC-6711 a sole number read as the name RED | TC-6712 name cut RED
+TC-6713 attempt kept RED | TC-6714 clamp RED | TC-6715 bar first plain RED | TC-6716 no stage cap RED
+TC-6717 task to next stage RED | TC-6718 tasks to last read RED | TC-6719 title cut RED
+TC-6720 no task cap RED | TC-6721 `by` alone no line RED | TC-6722 later wins RED
+TC-6723 controls kept RED | TC-6724 every rule RED
+TC-6725 rescan every line above per task line RED (98.6 s: the bound assertion fails)
+TC-6726 count to end RED | TC-6727 zero kept RED | TC-6728 the end read for a missing closed day RED
+TC-6728 the `done` check dropped: EQUIVALENT (the shipped loader keeps `closed` only while `done`,
+        so no stage that is not done reaches the engine with a closed day) | TC-6729 no bound RED
+TC-6730 skip archived RED | TC-6731 ladder anyway RED | TC-6732 exact names RED | TC-6733 keep `con` RED
+TC-6734 board by name RED | TC-6735 default 5 RED | TC-6736 half to even RED | TC-6737 day after RED
+TC-6738 calendar days RED | TC-6739 first step only RED | TC-6740 alongside after above RED
+TC-6741 fits False RED | TC-6742 fits True with no step RED | TC-6743 busy only RED
+TC-6744 wait in calendar days RED | TC-6745 slot on every step RED | TC-6746 calendar compare RED
+TC-6747 keep done RED | TC-6747 overdue active holds none RED
+TC-6748 lay back from the raw deadline RED (limit = deadline alone is equivalent in the mirror:
+        rows always end on working days, so `end <= Sat` == `end <= Fri`; the faithful NC lays back
+        from the raw day) | TC-6749 forward kept RED | TC-6750 end on the limit RED
+TC-6751 short in calendar days RED | TC-6752 search ignores busy RED | TC-6753 past is a problem RED
+TC-6754 Stage values RED | TC-6755 index ids RED | TC-6756 due = plan finish RED | TC-6757 closed "" RED
+TC-6758 solo before closed RED | TC-6759 always solo false RED | TC-6760 truthiness RED
+TC-6761 shipped loader RED | TC-6762 shipped form save RED | TC-6763 date.today() read RED
+TC-6763 imports textual RED | TC-6764 day-by-day fit search RED (13.4 s) | TC-6764 late day-by-day RED
+TC-6764 history names folded per call RED | TC-6765 count every day RED (20.2 s)
+TC-6766 `~` in the name RED | TC-6767 no `~` written RED | TC-6768 leading `! ` only RED
+TC-6769 edge days counted RED (OverflowError) | TC-6770 out of reach kept RED (OverflowError)

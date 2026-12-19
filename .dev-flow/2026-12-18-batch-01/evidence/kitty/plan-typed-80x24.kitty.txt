@@ -1,0 +1,24 @@
+ Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages                        
+ STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼ 
+               today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr        
+                                 ╎    1   15    1    15  1    15    1  15       
+ ▾ Portal Globex            55wd ●──────────────────────────┤·······┆····  Mar 9
+ Descubrimiento              ~9d ┣╍╍╍┫┆·········┆········┆··········┆···· Dec 31
+ Diseño                     ~11d ╎····┆┣╍╍╍┫····┆········┆··········┆···· Jan 18
+   - Mockups                task ╎····┆╶───╴····┆········┆··········┆····       
+   - Revisión con Globex    task ╎····┆╶───╴····┆········┆··········┆····       
+ Desarrollo 3w               15d ╎····┆·····┣━━━━━━┫·····┆··········┆····  Feb 9
+ | Integración con SAP      ~13d ╎····┆·····┣╍╍╍╍┫·······┆··········┆····  Feb 5
+ ! QA                      ~5d ! ╎····┆·········┆··┄┄┣┫··┆··········┆···· Feb 19
+ Capacitación               ~10d ╎····┆·········┆······┣╍╍╍┫········┆····  Mar 5
+ Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9
+                                                                                
+ ▸ Lanzamiento · 2d typed · Mon Mar 8 → Tue Mar 9                               
+ ! App móvil · QA                ╎····┆·········┆·┣━┫····┆··········┆···· Feb 12
+                                                                                
+── PLAN · 7 stages · 2 tasks ───────────────────────────────────────────────────
+  start Fri Dec 18 → plan finish Tue Mar 9                                      
+  … 19 more rows: a taller window shows every source; the cursor line's is above
+  14:08:16 · Fri 18 Dec 2026 · W51 · Mexico City 14:08 · New York 15:08         
+                                                                         ▲1 · 1 
+ ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵

@@ -25,10 +25,11 @@ from textual.keys import format_key
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
-from . import dates, entries, history, report_html, report_deck, strip
+from . import dates, entries, history, models, report_html, report_deck, strip
 from .dates import add_workdays
 from .boards import (Registry, announce, file_state, move_task, name_for, open_elsewhere,
                      peek_board, renew, task_move_plan, withdraw)
+from .boards import _key as board_key     # one spelling per board file (E5-B8-4)
 from .people import PEOPLE_NAME, Directory
 from .marks import MARKS_NAME, Directory as MarksDirectory
 from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
@@ -55,15 +56,21 @@ from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkM
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
                      TagPicker, TaskDetails, TaskModal,
                      TeamIdentityPicker,
-                     TemplateEditor, TemplatePicker, TextPrompt,
+                     TemplateEditor, TemplatePicker, TextPrompt, QUIT_CONFIRM, quit_question,
                      _byte_offsets, ink_highlights)
 from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
                    sources, tag_notices, tag_rows)
 from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
-from .ribbon import Ribbon, StatusLine
+from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
+                        NOTICE_TITLE as PLAN_TITLE, _plural)
+from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
+                     outcome_room)
+from .tray import (PANEL_SIDE_MIN, LiveGroups, Notice, NoticeLine, Target, Tray,
+                   TrayPanel, kept_text, live_groups, source_of, start_toast_row,
+                   toast_room, toast_row)
 from .team_sync import (TEAM_FILENAME, TeamState, _read_json, clean_roster,
                         probe_setup_health)
-from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agenda,
+from .views import (HEX, _plain_line, ago, added_order, added_rows, agenda_buckets, all_agenda,
                     board_chip_text, board_hex, first_created, render_added_list,
                     board_summary, home_card, home_keys, render_all_agenda,
                     people_by_urgency, person_items, render_people_directory,
@@ -71,7 +78,7 @@ from .views import (HEX, ago, added_order, added_rows, agenda_buckets, all_agend
                     clip, filtered_board, focus_tasks, gantt_group_key, group_key,
                     gantt_plan, gantt_lane, nav_model, present_name, present_project_id,
                     present_hidden, present_hidden_rows, present_stop_order, present_tasks_m,
-                    render_present, present_entries_data, _entry_flat,
+                    render_present, present_entries_data,
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
@@ -1018,9 +1025,7 @@ def board_lanes(app) -> tuple[list, list]:
     return lanes, ids
 
 
-# --- the follow-up notice at start (batch 2026-12-17-batch-03, incG4) --------
-START_NOTICE_MAX = 8            # roadblock lines before `… +<K> more`
-NOTICE_FOOTER = "3 opens the gantt · # every board shows them all"
+# --- the live read of the other boards (batch 2026-12-17-batch-03, incG4) ---------
 
 
 def read_board_quiet(path) -> tuple[Board | None, str]:
@@ -1032,7 +1037,9 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
     `OSError`, a decode, type or recursion error, or a value that is not an
     object is `file unreadable` (LLR-5733.1-.3, LLR-5738.5). A path that is not a
     regular file (a FIFO, a folder, a device) is `file unreadable` and never
-    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7)."""
+    opened: a FIFO would block the start for ever (LLR-5733.6, R-E5-7). The unsaved
+    board keeps the file's stored `settings` when that is an object, so its calendar is
+    its own (the Plan's index, LLR-5844.8)."""
     p = Path(path)
     try:
         if not stat.S_ISREG(p.stat().st_mode):
@@ -1057,7 +1064,8 @@ def read_board_quiet(path) -> tuple[Board | None, str]:
                 projects.append(Project.from_dict(d))
             except Exception:           # an unreadable project holds no readable entry
                 pass
-    return Board(projects, [], p), ""
+    settings = raw.get("settings")
+    return Board(projects, [], p, settings if isinstance(settings, dict) else None), ""
 
 
 def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
@@ -1079,64 +1087,16 @@ def notice_lanes(app) -> list[tuple[str, str, Board | None, str]]:
     return lanes
 
 
-def toast_content_width(app, severity: str = "warning") -> int:
-    """The cells one line of a `severity` toast holds on `app`'s screen, as
-    Textual lays it out (LLR-5733.5 as amended by R-BE-2, F-CAP-2) — never typed:
-    the app's stylesheet plus Textual's own `ToastRack` and `Toast` rules is
-    applied to a detached rack and toast; the rack spans the screen less its
-    vertical scrollbar (`overflow-y: scroll`), the toast's box is resolved in it
-    (`width: 60`, `max-width: 50%`) and its gutter (padding and `border-left`)
-    taken off. A line cut any wider wraps in the paint, its `…` alone below."""
-    from fractions import Fraction
-    from textual.geometry import Size
-    from textual.notifications import Notification
-    from textual.widgets._toast import Toast, ToastRack
-    width, height = app.size
-    sheet = app.stylesheet.copy()
-    rack, toast = ToastRack(), Toast(Notification("", severity=severity))
-    for node in (rack, toast):
-        for read_from, css, tie_breaker, scope in node._get_default_css():
-            sheet.add_source(css, read_from=read_from, is_default_css=True,
-                             tie_breaker=tie_breaker, scope=scope)
-    sheet.parse()
-    sheet.apply(rack)
-    sheet.apply(toast)
-    screen = Size(width, height)
-    box = rack._get_box_model(screen, screen, Fraction(width), Fraction(height))
-    bar = rack.styles.scrollbar_size_vertical if rack.styles.overflow_y == "scroll" else 0
-    holder = Size(int(box.width) - rack.styles.gutter.width - bar, height)
-    box = toast._get_box_model(holder, screen, Fraction(holder.width), Fraction(height))
-    return max(1, int(box.width) - toast.styles.gutter.width)
-
-
-def followup_notice_lines(lanes, today: date, content_width: int) -> tuple[str, str, int]:
-    """(title, message, count) of the start notice: one line
-    `«<text>» · <@handle | no owner> · <N>d · <project>` per roadblock
-    without follow-up in lane, project and stored order (at most 8, then
-    `… +<K> more`), then each missing/unreadable board, then the footer — every
-    line cut to `content_width` (the painted toast's, `toast_content_width`) with
-    `…` on a glyph boundary. `count` 0: nothing to show (HLR-5732, HLR-5733)."""
-    rows, bad = [], []
-    for name, _colour, board, state in lanes:
-        if state:
-            bad.append(f"{_entry_flat(name)}: {state}")
-            continue
-        for p in (board.projects if board is not None else []):
-            for rb in entries.open_roadblocks(p, today):
-                if rb.silent_days is None:
-                    continue
-                owner = _entry_flat(rb.owner)
-                rows.append(f"«{_entry_flat(rb.entry.text)}» · "
-                            f"{'@' + owner if owner else 'no owner'} · "
-                            f"{rb.silent_days}d · {_entry_flat(p.name)}")
-    n = len(rows)
-    shown = rows[:START_NOTICE_MAX]
-    if n > START_NOTICE_MAX:
-        shown.append(f"… +{n - START_NOTICE_MAX} more")
-    cw = max(1, content_width)
-    lines = [clip(line, cw) for line in shown + bad + [NOTICE_FOOTER]]
-    title = f"{n} roadblock{'' if n == 1 else 's'} without follow-up"
-    return title, "\n".join(lines), n
+def _held_stamp(board: Board, today: date) -> tuple:
+    """What the open board's live groups depend on, cheaply (E5-B8-1): the board object,
+    its write count (every change of the open board ends in a `save`), the date, and each
+    project's identity, archive flag and entry list — the team sync changes those in
+    memory without a write. Equal stamps: the recount would give the same groups."""
+    shape = []
+    for p in board.projects:
+        held = p.extra.get("entries")
+        shape.append((id(p), p.archived, id(held), len(held) if isinstance(held, list) else -1))
+    return (board, board.writes, today, tuple(shape))
 
 
 def open_on_board(app, bid, task_id: str) -> None:
@@ -3021,6 +2981,7 @@ class TaskboardApp(App):
     CSS_PATH = "taskboard.tcss"
     CSS = """
     #statusbar { height: 3; }
+    Toast { visibility: hidden; }
     """
     TITLE = "taskboard"
 
@@ -3034,6 +2995,8 @@ class TaskboardApp(App):
 
     # the `H` export's one clock (D16): the `o` offer's 10 s are read here; tests replace it
     _report_clock = time.monotonic
+    # the toast row's 6 s are measured here; tests replace it (incP0, E3-P0-12)
+    _tray_clock = time.monotonic
 
     def __init__(self, board_path: str | Path | None = None, *,
                  team_sync_interval: float = 1800.0, registry: Registry | None = None):
@@ -3074,6 +3037,9 @@ class TaskboardApp(App):
         self._undo_stack: list[dict] = []  # session LIFO of pre-mutation
                                            # snapshots (LLR-010.1) — never a
                                            # file format, gone on restart
+        self.plan_drafts: dict[tuple[str, str], dict] = {}   # the Plan's drafts (LLR-5847.3):
+                                           # `(boards._key(board.path), project_id)` →
+                                           # `{"text", "project"}`, session only
         self.show_archived = False
         self.search_query: str | None = None   # session-level filter (LLR-003.2)
         self.selected_task_id: str | None = None
@@ -3110,8 +3076,20 @@ class TaskboardApp(App):
         self._presence = None              # this window's marker of the open board
         self._started_board: str | None = None   # the board key the start has run
                                            # for (batch 2026-10-24-batch-02, LLR-2702.1)
-        self._followup_noticed = False     # the start's follow-up notice was evaluated
-                                           # (incG4, LLR-5731.3): once per app, never saved
+        self._followup_noticed = False     # the start toast was evaluated (incG4,
+                                           # LLR-5731.3, incP0): once per app, never saved
+        # the notice tray (batch 2026-12-18-batch-01, incP0): in memory only
+        self.tray = Tray()
+        self._tray_open = False
+        self._tray_cursor = 0
+        self._tray_live = LiveGroups()
+        self._tray_lanes: list = []        # the last full read's lanes, and their board ids
+        self._tray_lane_ids: list = []
+        self._tray_parts: list = []        # each lane's live groups, parallel to the lanes
+        self._tray_keys: list = []         # the panel's row keys as last synced
+        self._tray_reads = 0               # how many full reads happened (once per event)
+        self._tray_counted = None          # the open board as last counted (`_held_stamp`)
+        self._unlisted_path = self.board.path if self.board_id is None else None
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -3167,6 +3145,11 @@ class TaskboardApp(App):
             # the seat and no Textual focus traversal (tab/shift+tab) fires
             # behind it (E3-S1-6; LLR-5659.1-.5).
             return False
+        if action == "tray":
+            # `y` is the tray's only on the main screen with no screen pushed over it and
+            # no one-line strip open (HLR-5808): a modal's own `y` (yes) is its own
+            return (len(self.screen_stack) == 1
+                    and getattr(self, "_when_strip", None) is None)
         if action == "tag_lens":
             # `#` opens the tag picker only on the main screen in kanban/gantt
             # (LLR-5627.1, LLR-5621.1): never behind the home, the marks
@@ -3181,7 +3164,8 @@ class TaskboardApp(App):
             return not any(isinstance(sc, ModalScreen) for sc in self.screen_stack)
         if action in SEAT_ACTIONS and any(isinstance(sc, (BoardsHome, AllBoardsAgenda,
                                                           PeopleDirectory, MarksManager,
-                                                          AddedList, CaptureView))
+                                                          AddedList, CaptureView,
+                                                          PlanView))
                                           for sc in self.screen_stack):
             # the home holds the keys — and the modals over it (its form, its
             # confirmation, a board's start-up modal) keep their own: no key of
@@ -3202,8 +3186,9 @@ class TaskboardApp(App):
             yield BoardView(id="board")
         with Vertical(id="statusbar"):     # ribbon + status line + key bar
             yield Ribbon(id="ribbon")
-            yield StatusLine(id="statusline")
+            yield StatusRow(id="statusrow")  # the outcome (`#statusline`) and `#counter`
             yield KeyBar(id="keybar")
+        yield TrayPanel(id="tray")
 
     def on_mount(self) -> None:
         self._label_board()
@@ -3470,21 +3455,57 @@ class TaskboardApp(App):
     async def action_quit(self) -> None:
         """`q` / `ctrl+q` (Inc K, SEC-5, LLR-4407.46/47): with the capture view
         holding an unsaved pad, write first; a failed write warns and arms, and
-        a second quit exits without saving."""
+        a second quit exits without saving. Then, while a Plan draft waits, the quit question
+        asks first (batch 2026-12-18-batch-01, HLR-5860, R-E4-B8-21)."""
         view = next((sc for sc in self.screen_stack if isinstance(sc, CaptureView)), None)
+        guarded = False
         if view is not None and view._unsaved():
-            if view._quit_armed:
-                self.exit()
+            # the capture view's guard acts first and as shipped; where it would quit (the pad
+            # written, or armed) a waiting Plan draft is still asked about (R-E4-B8-21)
+            if not view._quit_armed and not view._flush():
+                view._quit_armed = True
+                self.notify("inbox.json could not be saved — quit again exits without saving.",
+                            title="Capture", severity="warning", timeout=15, markup=False)
                 return
-            if view._flush():
-                self.exit()
-                return
-            view._quit_armed = True
-            self.notify("inbox.json could not be saved — quit again exits without saving.",
-                        title="Capture", severity="warning", timeout=15, markup=False)
+            guarded = True
+        if any(getattr(sc, "is_quit_question", False) for sc in self.screen_stack):
+            return                      # one question at a time (LLR-5860.5)
+        names = self.waiting_drafts()
+        if names:
+            ask = ConfirmModal(quit_question(names), confirm=QUIT_CONFIRM)
+            ask.is_quit_question = True
+
+            def answered(yes) -> None:
+                if yes:
+                    if not guarded:
+                        self._retry_pending_once()
+                    self.exit()
+
+            self.push_screen(ask, answered)
             return
-        self._retry_pending_once()
+        if not guarded:
+            self._retry_pending_once()
         self.exit()
+
+    def waiting_drafts(self) -> list[str]:
+        """The project names of the Plan drafts that wait (R-OWN-8-3, LLR-5860.1): a draft waits
+        when its text, outer whitespace ignored, is not empty and differs from its kept text,
+        else from the empty text. The text of a Plan on the screen stack is read from its
+        field, not from the entry. Insertion order of `plan_drafts`."""
+        open_plans = {(sc.board_path, sc.project_id): sc
+                      for sc in self.screen_stack if isinstance(sc, PlanView)}
+        out: list[str] = []
+        for key, entry in self.plan_drafts.items():
+            view = open_plans.pop(key, None)
+            text = view.field.text if view is not None else entry.get("text", "")
+            if text.strip() and text.strip() != (entry.get("kept") or "").strip():
+                out.append(entry.get("project", ""))
+        for key, view in open_plans.items():        # typed, the draft not held yet
+            text = view.field.text
+            if text.strip():
+                project = self.board.project_by_id(view.project_id)
+                out.append(getattr(project, "name", ""))
+        return out
 
     def _mount_board(self, at_mount: bool = False) -> None:
         """The read-only half of a board's start: first selection, the view, the clock.
@@ -3519,23 +3540,334 @@ class TaskboardApp(App):
         # identity picker included) until it is answered (D-615)
         self._offer_milestones()
         # the follow-up notice: once per application start, never under the home
-        # (batch 2026-12-17-batch-03, LLR-5731.1-.2)
-        if not any(isinstance(sc, BoardsHome) for sc in self.screen_stack):
-            self._notify_followups()
+        # (batch 2026-12-17-batch-03, LLR-5731.1-.2; incP0 LLR-5807.1). No guard: a start
+        # never runs with the home on the stack — at mount the home defers it (HD-1) and
+        # every way off the home pops the home first (E4 mutfix, R-E4-B8-20)
+        self._notify_followups()
         self._started_board = self._started_key()
         return True
 
     def _notify_followups(self) -> None:
-        """The roadblocks without follow-up across every active board, said once
-        per application start as a warning toast (markup off, 60 s); nothing
-        when there is none. Reads the other boards without writing (HLR-5731)."""
+        """The start moment (incG4, LLR-5731.3; incP0, HLR-5807): once per application
+        run the live groups are read across every active board (without writing), the
+        counter says them, and with at least one roadblock without follow-up the start
+        toast row says how many. No notice is recorded and nothing is handed to the
+        toolkit's notification list."""
         if self._followup_noticed:
             return
         self._followup_noticed = True
-        title, message, count = followup_notice_lines(notice_lanes(self), date.today(),
-                                                      toast_content_width(self))
-        if count:
-            self.notify(message, title=title, severity="warning", timeout=60, markup=False)
+        self._tray_read(full=True)
+        n = len(self._tray_live.silent)
+        if n:
+            self._show_toast(lambda room, main: start_toast_row(n, room, main))
+
+    # ---- the notice tray (batch 2026-12-18-batch-01, incP0) -------------------
+    def notify(self, message: str, *, title: str = "", severity: str = "information",
+               timeout: float | None = None, markup: bool = True) -> None:
+        """Every notification: the toolkit's own list first and unchanged (its toast box
+        is never painted, `Toast { visibility: hidden; }`), then a notice in the tray,
+        the counter, and one toast row on the screen on top (HLR-5801, HLR-5803)."""
+        super().notify(message, title=title, severity=severity, timeout=timeout,
+                       markup=markup)
+        tray = getattr(self, "tray", None)
+        if tray is None:
+            return
+        notice = Notice(at=datetime.now(), severity=severity, source=source_of(title),
+                        text=kept_text(message, markup), board=self._board_name(),
+                        seen=self._tray_open)
+        tray.record(notice)
+        self._tray_changed()
+        self._show_toast(lambda room, main: toast_row(severity, notice.source, notice.text,
+                                                      room, main))
+
+    def _clock_cells(self) -> int:
+        """`C`: the clock row's painted cells, the Ribbon's padding included."""
+        for screen in self.screen_stack:
+            for ribbon in screen.query(Ribbon):
+                if ribbon.cells:
+                    return ribbon.cells
+        return 72
+
+    def _show_toast(self, row_for) -> None:
+        """One toast row across the whole stack (E3-P0-2): every other screen's row ends,
+        then the screen on top shows `row_for(room, main)` on its toast seat — its clock
+        row when it holds a `Ribbon`, else its last row (R-E3-B8-4). The `y` hint is for
+        the main screen only (E3-P0-11). Before any screen exists, nothing."""
+        try:
+            stack = self.screen_stack
+            if not stack:
+                return
+            top = stack[-1]
+            for screen in stack[:-1]:
+                for line in screen.query(NoticeLine):
+                    line.expire()
+            width = top.size.width or self.size.width
+            if not width:
+                return
+            row = row_for(toast_room(width, self._clock_cells()), len(stack) == 1)
+            clock_seat = bool(top.query(Ribbon))
+            lines = top.query(NoticeLine)
+            if lines:
+                line = lines.first()
+            else:
+                line = NoticeLine()
+                top.mount(line)
+            line.show_row(row, clock_seat, top)
+        except Exception as exc:       # a toast row never breaks the call that raised it
+            self.log.error(f"toast row failed: {exc!r}")
+
+    def _repaint_counter(self) -> None:
+        """The counter on every screen of the stack (`app.query` sees the top one only)."""
+        for screen in self.screen_stack:
+            for counter in screen.query(Counter):
+                counter._paint()
+
+    def _counter_text(self, screen) -> Text:
+        """The counter as `Counter` on `screen` paints it now."""
+        live, stack = self._tray_live, self.screen_stack
+        rows = bool(self.tray.notices) or live.any
+        y_part = rows and bool(stack) and screen is stack[0]
+        return format_counter(len(live.silent), self.tray.unseen(), y_part,
+                              screen.size.width - 2)
+
+    def _tray_changed(self) -> None:
+        """The tray's rows or counts changed: the counter on every screen, and the open
+        panel keeps its cursor on the same row (the same notice or roadblock while it is
+        still listed, else the same index, clamped: LLR-5811.4)."""
+        self._repaint_counter()
+        if not self._tray_open:
+            return
+        keys = self._tray_row_keys()
+        old = getattr(self, "_tray_keys", [])
+        key = old[self._tray_cursor] if 0 <= self._tray_cursor < len(old) else None
+        if key in keys:
+            self._tray_cursor = keys.index(key)
+        else:
+            self._tray_cursor = max(0, min(self._tray_cursor, len(keys) - 1))
+        self._tray_keys = keys
+        self._tray_refresh_panel()
+
+    def _tray_rows(self) -> list[tuple[str, object]]:
+        """The panel's rows in order: G1 (roadblocks, bad boards), G2, G3 (newest first)."""
+        live = self._tray_live
+        return ([("silent", x) for x in live.silent] + [("bad", b) for b in live.bad]
+                + [("due", x) for x in live.due_today]
+                + [("notice", n) for n in self.tray.notices])
+
+    def _tray_row_keys(self) -> list[tuple]:
+        out = []
+        for kind, obj in self._tray_rows():
+            if kind in ("silent", "due"):
+                out.append((kind, obj.path, obj.project_id, obj.entry_id))
+            elif kind == "bad":
+                out.append((kind, obj.board))
+            else:
+                out.append((kind, id(obj)))
+        return out
+
+    def _tray_undo_notice(self) -> Notice | None:
+        """The notice whose row ends ` · u undo`: the newest outcome while the main
+        status line shows that outcome with its undo suffix; read at paint, never stored
+        (E3-P0-10)."""
+        lines = self.screen_stack[0].query("#statusline") if self.screen_stack else []
+        if not lines:
+            return None
+        text, undo = lines.first(StatusLine).outcome
+        if not undo or not text:
+            return None
+        text = kept_text(text, False)
+        for n in self.tray.notices:
+            if n.severity == "outcome":
+                return n if n.text == text else None
+        return None
+
+    def _tray_panel_data(self):
+        return (self._tray_live, self.tray.notices, self._tray_cursor, date.today(),
+                self._tray_undo_notice())
+
+    def _tray_panel(self) -> TrayPanel | None:
+        stack = self.screen_stack
+        found = stack[0].query(TrayPanel) if stack else []
+        return found.first() if found else None
+
+    def _tray_refresh_panel(self) -> None:
+        panel = self._tray_panel()
+        if panel is not None and self._tray_open:
+            panel.refresh()
+
+    def _tray_read(self, full: bool) -> None:
+        """The live groups (HLR-5806). `full`: every active board read again, the open
+        one as held and every other through `read_board_quiet` once (no write); else only
+        the open board is recounted from memory, and only when it changed since it was
+        last counted (E5-B8-1, LLR-5806.5), the other boards' groups kept."""
+        today = date.today()
+        open_board = self._real_board()
+        stamp = _held_stamp(open_board, today)
+        if full or not self._tray_lanes:
+            self._tray_lanes = notice_lanes(self)
+            self._tray_lane_ids = ([e.id for e in self.registry.active()]
+                                   + ([None] if self.board_id is None else []))
+            self._tray_parts = [live_groups([lane], today) for lane in self._tray_lanes]
+            self._tray_reads += 1
+        elif stamp == self._tray_counted:
+            return                         # a repaint with no change: nothing to recount
+        else:
+            for i, (lane, bid) in enumerate(zip(self._tray_lanes, self._tray_lane_ids)):
+                if bid == self.board_id:
+                    self._tray_lanes[i] = (lane[0], lane[1], open_board, "")
+                    self._tray_parts[i] = live_groups([self._tray_lanes[i]], today)
+        self._tray_counted = stamp
+        live = LiveGroups(tuple(r for p in self._tray_parts for r in p.silent),
+                          tuple(r for p in self._tray_parts for r in p.due_today),
+                          tuple(r for p in self._tray_parts for r in p.bad))
+        if live != self._tray_live:
+            self._tray_live = live
+            self._tray_changed()
+
+    def _tray_place(self, size=None) -> None:
+        """Show the open panel: on the right (56 columns, `H - 3` rows) from 120 columns,
+        over the whole board area below (HLR-5809). The statusbar keeps its width. `size`
+        is the new screen size while a resize is still being delivered (`app.size` follows
+        it a moment later)."""
+        size = size or self.size
+        panel, side = self._tray_panel(), size.width >= PANEL_SIDE_MIN
+        if panel is None:
+            return
+        panel.set_class(not side, "-full")
+        panel.styles.height = max(1, size.height - 3)
+        panel.display = True
+        self.screen_stack[0].query_one("#viewport").display = side
+        panel.refresh()
+        self.call_after_refresh(self.refresh_view)
+
+    def _tray_close(self) -> None:
+        self._tray_open = False
+        panel = self._tray_panel()
+        if panel is not None:
+            panel.display = False
+            self.screen_stack[0].query_one("#viewport").display = True
+        self.call_after_refresh(self.refresh_view)
+
+    def action_tray(self) -> None:
+        """`y` — open or close the notice panel (HLR-5808)."""
+        if self._tray_open:
+            self._tray_close()
+            return
+        self._tray_read(full=True)
+        self.tray.mark_seen()
+        self._tray_open = True
+        self._tray_cursor = 0
+        self._tray_keys = self._tray_row_keys()
+        self._tray_place()
+        self._repaint_counter()
+
+    def _tray_active(self) -> bool:
+        """The panel owns `↑ ↓ ↵ esc`: open, with the main screen alone on the stack."""
+        return self._tray_open and len(self.screen_stack) == 1
+
+    async def run_action(self, action, default_namespace=None, namespaces=None) -> bool:
+        """Below 120 columns the open panel covers the board: any action but the
+        panel's own closes it first, so no board key acts under it (E3-P0-3)."""
+        if self._tray_open and self.size.width < PANEL_SIDE_MIN:
+            name = action[1] if isinstance(action, tuple) else \
+                str(action).split("(", 1)[0].strip().rsplit(".", 1)[-1]
+            if name not in ("tray", "cursor", "details", "focus_exit"):
+                self._tray_close()
+        return await super().run_action(action, default_namespace, namespaces)
+
+    def on_resize(self, event: events.Resize) -> None:
+        """A resize ends the toast row (its margin and room were set for the old width) and
+        moves the open panel between the side and the whole width (LLR-5809.3)."""
+        for screen in self.screen_stack:
+            for line in screen.query(NoticeLine):
+                line.expire_on_resize(event.size)
+        if self._tray_open:
+            self._tray_place(event.size)
+
+    def _tray_move(self, delta: int) -> None:
+        n = len(self._tray_rows())
+        self._tray_cursor = max(0, min(n - 1, self._tray_cursor + delta)) if n else 0
+        self._tray_refresh_panel()
+
+    def _tray_click(self, row: int) -> None:
+        self._tray_cursor = row
+        self._tray_refresh_panel()
+        self._tray_jump(row)
+
+    def _outcome_target(self) -> Target | None:
+        """The selection's target on the real open board (LLR-5801.3): the stage gantt's
+        stage or entry, else the selected task; none in a lens or with no selection."""
+        if self._lens_on():
+            return None
+        path, sel = str(self.board.path), self.stage_sel
+        if isinstance(sel, (tuple, list)) and len(sel) == 3 and sel[0] in ("stage", "entry"):
+            return Target(path, sel[1], sel[0], sel[2])
+        if isinstance(sel, (tuple, list)) and len(sel) == 2 and sel[0] == "task":
+            return Target(path, None, "task", sel[1])
+        tid = self.selected_task_id
+        return Target(path, None, "task", tid) if tid else None
+
+    def _tray_jump(self, row: int) -> None:
+        """`↵` or a click on a panel row: go to the roadblock, stage, entry or task,
+        switching boards when it is on another one. Every refusal is a notice and no
+        change; below 120 columns a jump that reached its board closes the panel."""
+        rows = self._tray_rows()
+        if not 0 <= row < len(rows):
+            return
+        kind, obj = rows[row]
+        target = None if kind == "bad" else (obj.target)
+        if target is None:
+            return
+        name = obj.board
+        label = (f"«{obj.text}»" if kind != "notice" or target.kind == "entry"
+                 else clip(obj.text, 40))
+
+        def refuse(message: str) -> None:
+            self.notify(message, title="Notices", severity="warning", markup=False)
+
+        if self._lens_on():
+            self.leave_lens()
+        where = board_key(target.board_path)     # one spelling per file (E5-B8-4)
+        if where != board_key(self.board.path):
+            entry = next((e for e in self.registry.active() if board_key(e.path) == where),
+                         None)
+            if entry is None:
+                if self._unlisted_path is not None and board_key(self._unlisted_path) == where:
+                    refuse(f"{name} is not open and not a listed board. "
+                           "Nothing was opened.")
+                else:
+                    refuse(f"{name} is no longer a listed board. Nothing was opened.")
+                return
+            self.switch_board(entry.id)
+            if self.board_id != entry.id:
+                return
+        board = self.board
+        if target.kind == "task":
+            if board.task_by_id(target.id) is None:
+                refuse(f"No longer on {name}: {label}")
+                return
+            self.jump_to(target.id)
+        else:
+            project = board.project_by_id(target.project_id)
+            if target.kind == "entry":
+                found = project is not None and any(
+                    e.id == target.id for e in entries.project_entries(project))
+            else:
+                found = project is not None and any(
+                    st.id == target.id for st in models.project_stages(project))
+            if not found:
+                refuse(f"No longer on {name}: {label}")
+                return
+            self.search_query = None
+            self.action_view("gantt")
+            self.focused_project_id = project.id
+            key = (target.kind, project.id, target.id)
+            self.stage_sel = key
+            self.refresh_view()
+            if self.stage_sel != key:
+                refuse(f"{label} is not drawn in the gantt")
+        if self._tray_open and self.size.width < PANEL_SIDE_MIN:
+            self._tray_close()
 
     def _warn_registry(self) -> None:
         missing = self.registry.load_report.get("missing")
@@ -3616,6 +3948,7 @@ class TaskboardApp(App):
         self._label_board()
         self._refresh_keybar()
         self._clear_outcome()
+        reads = self._tray_reads
         if not self._open_board():
             # its migration failed: the board that was open comes back as it was
             # — its undo stack, search, setup staging and lens state too — without
@@ -3634,6 +3967,8 @@ class TaskboardApp(App):
         self.registry.touch(bid, datetime.now())
         # the board is open; only its record as the last one may not be (code review N1)
         self._notify_save_error(self.registry.load_report.pop("save_error", None))
+        if self._tray_reads == reads and self._followup_noticed:
+            self._tray_read(full=True)      # the live groups, once per event (LLR-5806.4)
 
     def _notify_save_error(self, failed: str | None) -> None:
         if failed:
@@ -3930,6 +4265,15 @@ class TaskboardApp(App):
         ribbons = self.query("#ribbon")
         if ribbons:
             ribbons.first(Ribbon).update_clock()
+        top = self.screen_stack[-1] if self.screen_stack else None
+        if top is not None and top is not self.screen_stack[0]:
+            for ribbon in top.query(Ribbon):        # the Plan's clock row (E3-P2-13)
+                if ribbons and ribbon is ribbons.first(Ribbon):
+                    continue
+                ribbon.update_clock()
+        for screen in self.screen_stack:        # a toast row whose 6 s have passed ends
+            for line in screen.query(NoticeLine):
+                line.check()
         self._tick_n += 1
         if self._tick_n % 30 == 0 and self._presence is not None and not renew(self._presence):
             # the marker went (removed by hand, or as stale by another window): back
@@ -3939,6 +4283,11 @@ class TaskboardApp(App):
             # (today rule, overdue chips, `ago` labels); the rest of the day rests (R-E5-2).
             # Recorded here too, so a screen with no board cannot make every tick retry.
             self._last_render_date = date.today()
+            for screen in self.screen_stack:        # an open Plan reads again (LLR-5842.10)
+                if isinstance(screen, PlanView):
+                    screen.on_date_change(date.today())
+            if self._followup_noticed:
+                self._tray_read(full=True)      # the live groups move with the date
             self.refresh_view()
 
     def _apply_clock_settings(self) -> None:
@@ -3957,6 +4306,12 @@ class TaskboardApp(App):
         lines = self.query("#statusline")
         if lines:
             lines.first(StatusLine).show(text, undo)
+        # the outcome is also kept in the tray, already seen, with the selection's target
+        # (no undo mark is stored: the panel reads the status line at paint, E3-P0-10)
+        self.tray.record(Notice(at=datetime.now(), severity="outcome", source="",
+                                text=kept_text(text, False), board=self._board_name(),
+                                target=self._outcome_target(), undo=undo, seen=True))
+        self._tray_changed()
 
     def _clear_outcome(self) -> None:
         """Clear the status line outcome (board switch and undo clears)."""
@@ -3987,6 +4342,11 @@ class TaskboardApp(App):
             # `◆` must not be explained. The filtered view is 2 rows shorter too.
             board = self._view_board()
             size = (size[0], max(1, size[1] - 2))
+        if self._tray_open and self.view_mode != "gantt":
+            # with the side panel open the legend explains the board as drawn (E3-P0-18)
+            boards = self.query("#board")
+            if boards:
+                size = (boards.first().size.width or size[0], size[1])
         self.push_screen(HelpModal(self.view_mode, board,
                                    today=date.today(), size=size,
                                    show_archived=self.show_archived,
@@ -4440,7 +4800,11 @@ class TaskboardApp(App):
     def action_cursor(self, delta: int) -> None:
         """Up/Down: move WITHIN the current column (no jump off the ends), or
         move the setup cursor up/down within the active section. In the stage
-        gantt: one drawn row of the row map, clamped (LLR-5729.1)."""
+        gantt: one drawn row of the row map, clamped (LLR-5729.1). While the notice
+        panel is open the arrows are the panel's (LLR-5811.1)."""
+        if self._tray_active():
+            self._tray_move(delta)
+            return
         if self._stage_scope() is not None:
             keys = [self._stage_rows[i] for i in sorted(self._stage_rows)]
             if not keys:
@@ -5199,7 +5563,9 @@ class TaskboardApp(App):
         law is that no toast parses markup (TC-401), so the prototype frame's
         colours stay out — the text the contract pins is the whole toast. The
         dependents sort tolerates a planned `None` due (code review 1-1)."""
-        width = self.screen.size.width - 11   # status-line outcome room (content - 9)
+        # the status line's outcome room beside the counter span, less 9 (LLR-5804.6)
+        width = outcome_room(self.screen.size.width - 2,
+                             self._counter_text(self.screen).cell_len) - 9
         deps = sorted((t for t in plan.moved if t != task.id
                        and plan.moved[t] != (None, None)),   # an undated dependent
                       key=lambda t: (plan.moved[t][1] is None, plan.moved[t][1] or date.min))
@@ -5618,6 +5984,45 @@ class TaskboardApp(App):
                 self.say_outcome(f"Template insert undone — {n} task"
                                  f"{'s' if n != 1 else ''} removed", undo=False)
                 return
+            if "plan" in entry:
+                # one keep is ONE step (batch 2026-12-18-batch-01, HLR-5850): its stages and
+                # tasks still present leave, and the due date it set goes back while it is
+                # still the one it wrote (R-OWN-8-2); a stale entry is skipped, no write
+                info = entry["plan"]
+                project = board.project_by_id(info.get("project_id"))
+                if project is None:
+                    continue
+                sids, tids = set(info.get("stage_ids", ())), set(info.get("task_ids", ()))
+                gone_stages = [st for st in project.stages
+                               if isinstance(st, dict) and st.get("id") in sids]
+                gone_tasks = [t for t in board.tasks if t.id in tids]
+                give_back = bool(info.get("due_set")) and project.due_date == info.get("due_written")
+                if not gone_stages and not gone_tasks and not give_back:
+                    continue
+                before_stages, before_tasks = list(project.stages), list(board.tasks)
+                before_due = project.due_date
+                project.stages[:] = [st for st in project.stages if st not in gone_stages]
+                board.tasks[:] = [t for t in board.tasks if t.id not in tids]
+                if give_back:
+                    project.due_date = info.get("due_before")
+                try:
+                    board.save()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        project.stages[:] = before_stages
+                        board.tasks[:] = before_tasks
+                        project.due_date = before_due
+                    fail_save(exc, entry, rollback)
+                    return
+                held = self.plan_drafts.get((board_key(board.path), project.id))
+                if held is not None:
+                    held.pop("kept", None)
+                done()
+                self._outcome(self.PLAN_UNDONE.format(
+                    stages=_plural(len(gone_stages), "stage"),
+                    tasks=_plural(len(gone_tasks), "task"),
+                    project=_plain_line(project.name)), undo=False, title="Undo")
+                return
             if "project_order" in entry:
                 # one project move is ONE step (HLR-5615): restore the recorded
                 # project ids over the current objects (per-id queues, so a
@@ -5770,6 +6175,8 @@ class TaskboardApp(App):
                 self._on_add_changed(widget.when_input.value)  # type: ignore[union-attr]
             else:
                 self._on_when_changed(widget.when_input.value)  # type: ignore[union-attr]
+        if self._followup_noticed:
+            self._tray_read(full=False)     # the open board recounted from memory (LLR-5806.5)
 
     def _heal_selection_after_repaint(self) -> None:
         """The resize heal in one pass (LLR-1105.1): re-verify the selection
@@ -6420,7 +6827,11 @@ class TaskboardApp(App):
     def action_focus_exit(self) -> None:
         """escape — clear search/focus in kanban/gantt, cancel setup, and do
         NOTHING otherwise (§6.5 AMD-03). In a lens it clears the search first,
-        then the focus, and only with neither leaves the lens (LLR-5626.2)."""
+        then the focus, and only with neither leaves the lens (LLR-5626.2). While the
+        notice panel is open it closes it and touches nothing else (LLR-5808.2)."""
+        if self._tray_active():
+            self._tray_close()
+            return
         if self.view_mode == "setup":
             self.action_setup_exit()
             return
@@ -6702,7 +7113,11 @@ class TaskboardApp(App):
     def action_details(self) -> None:
         """Read-only details view of the selected task (Enter), or edit the
         selected setup row when in setup view. On another board's row in a
-        lens, leave the lens and open that task on its board (LLR-5626.1)."""
+        lens, leave the lens and open that task on its board (LLR-5626.1). While the
+        notice panel is open it goes to the panel row's target (LLR-5812.1)."""
+        if self._tray_active():
+            self._tray_jump(self._tray_cursor)
+            return
         if self.view_mode == "setup":
             self.action_setup_edit()
             return
@@ -7042,6 +7457,99 @@ class TaskboardApp(App):
             ProjectModal(board_hint=calendar_names(self.board),
                          tags_in_use=self.tags_in_use(self.board)),
             self._on_project_added)
+
+    PLAN_KEPT = "{project}: {stages} and {tasks} planned · plan finish {finish}"
+    PLAN_DUE_SET = " · due set to {due}"
+    PLAN_DUE_KEPT = " · its due date {due} kept"
+    PLAN_UNDONE = "Plan undone — {stages} and {tasks} removed from {project}"
+    PLAN_CHANGED = "Nothing kept — {project} is gone, archived or has stages now."
+    PLAN_SAVE_FAILED = "Could not save the board: {reason}"
+
+    def keep_plan(self, project_id: str, stages: list[dict], tasks: list, text: str,
+                  deadline: date | None) -> bool:
+        """`ctrl+s` on the Plan (batch 2026-12-18-batch-01, HLR-5848): add the stage dicts as
+        they are and the tasks to the board, set the due date to the deadline when the project
+        has none (R-OWN-8-2), ONE `save_atomic`, one undo entry, the gantt on the project.
+        The project is re-checked first; a failed write rolls everything back."""
+        board = self._real_board()
+        key = (board_key(board.path), project_id)
+        project = board.project_by_id(project_id)
+        if project is None or project.archived or models.project_stages(project):
+            name = self.plan_drafts.get(key, {}).get("project", "") \
+                if project is None else project.name
+            self.notify(self.PLAN_CHANGED.format(project=_plain_line(name)), title=PLAN_TITLE,
+                        severity="warning", markup=False)
+            return False
+        due_before = project.due_date
+        has_due = isinstance(due_before, str) and bool(due_before.strip())
+        set_due = deadline is not None and not has_due
+        stamped = models.stamp()
+        for t in tasks:
+            if t.created is None:
+                t.created = stamped
+        before_tasks = list(board.tasks)
+        project.stages.extend(stages)
+        board.tasks.extend(tasks)
+        if set_due:
+            project.due_date = deadline.isoformat()
+        try:
+            board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            del project.stages[len(project.stages) - len(stages):]
+            board.tasks[:] = before_tasks
+            project.due_date = due_before
+            self.notify(self.PLAN_SAVE_FAILED.format(reason=exc), title=PLAN_TITLE,
+                        severity="warning", markup=False)
+            return False
+        self._undo_stack.append({"plan": {
+            "project_id": project_id, "stage_ids": [st["id"] for st in stages],
+            "task_ids": [t.id for t in tasks], "due_set": set_due, "due_before": due_before,
+            "due_written": project.due_date if set_due else None}})
+        entry = self.plan_drafts.setdefault(key, {})
+        entry["text"] = entry["kept"] = text
+        entry["project"] = project.name
+        if isinstance(self.screen, PlanView):
+            self.pop_screen()
+        self.action_view("gantt")
+        self.focused_project_id = project_id
+        self.stage_sel = None
+        self.refresh_view()
+        finish = max((d for d in (parse_iso(st.get("end")) for st in stages) if d), default=None)
+        line = self.PLAN_KEPT.format(
+            project=_plain_line(project.name), stages=_plural(len(stages), "stage"),
+            tasks=_plural(len(tasks), "task"),
+            finish=entries.day_label(finish) if finish is not None else "")
+        if set_due:
+            line += self.PLAN_DUE_SET.format(due=entries.mon_d(deadline))
+        elif deadline is not None:
+            stored = parse_iso(due_before)
+            shown = entries.mon_d(stored) if stored is not None else _plain_line(due_before)[:12]
+            line += self.PLAN_DUE_KEPT.format(due=shown)
+        self._outcome(line, undo=True, title=PLAN_TITLE)
+        return True
+
+    def action_plan(self) -> None:
+        """`p`: the Plan (batch 2026-12-18-batch-01, HLR-5840) — a full screen for the project
+        with no stage that is focused, else the one of the selected card, from the kanban."""
+        if self._board_wide_refusal("Plan"):
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PLAN_TITLE, severity="warning", markup=False)
+
+        if self.view_mode != "kanban":
+            return refuse(REFUSE_NOT_KANBAN)
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return refuse(REFUSE_NO_PROJECT)
+        if models.project_stages(project):
+            return refuse(REFUSE_HAS_STAGES.format(name=_plain_line(project.name)))
+        key = board_key(self.board.path)          # the drafts' board: its registry key
+        draft = self.plan_drafts.get((key, project.id), {}).get("text", "")
+        self.push_screen(PlanView(project.id, key, draft))
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:

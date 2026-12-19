@@ -1,0 +1,24 @@
+│ NOTICES                                                 ↑↓ ↵ go · y esc close 
+│ ── WITHOUT FOLLOW-UP 1 ────────────────────────────────────────────────────── 
+│ ▲ El proveedor no entrega la API de pagos                           2d silent 
+│   @maria · Integración · Portal Acme · Desarrollo                             
+│   last note Wed Dec 9 · follow-up was due Wed Dec 16                          
+│ ── FOLLOW-UP DUE TODAY 1 ──────────────────────────────────────────────────── 
+│ ◇ Ambiente de QA caído                                        follow-up today 
+│   @luis · Integración · Portal Acme · Desarrollo                              
+│ ── THIS SESSION 5 · newest first ──────────────────────────────────────────── 
+│ 14:08 ! Plan  The Plan opens from the kanban: press 4, select a card of the … 
+│ 14:08 ✓ Plan undone — 7 stages and 2 tasks removed from Portal Globex         
+│ 14:08 ✓ Portal Globex: 7 stages and 2 tasks planned · plan finish Tue Mar 9   
+│ 14:08 ! Plan  Portal Acme already has stages: the Plan opens on a project wi… 
+│ 14:08 • Archived old work  2 task(s) finished more than 20 days ago were arc… 
+│                                                                               
+│                                                                               
+│                                                                               
+│                                                                               
+│                                                                               
+│                                                                               
+│                                                                               
+  14:08:38 · Fri 18 Dec 2026 · W51 · Mexico City 14:08 · New York 15:08         
+ Plan undone — 7 stages and 2 tasks removed from Portal Globex            ▲1  y 
+ ?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  #  ⇥  H +2

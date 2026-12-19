@@ -1,0 +1,4 @@
+268 passed in 51.45s
+222 passed, 1 skipped in 265.52s (0:04:25)
+161 passed in 185.33s (0:03:05)
+126 passed in 313.00s (0:05:12)

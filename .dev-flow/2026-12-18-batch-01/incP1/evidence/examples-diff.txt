@@ -1,0 +1,19 @@
+4436c4436
+<   "shipped_loader_unchanged": false,
+---
+>   "shipped_loader_unchanged": true,
+4490c4490,4491
+<    "closed"
+---
+>    "closed",
+>    "solo"
+4551c4552,4553
+<    "closed"
+---
+>    "closed",
+>    "solo"
+4636c4638,4639
+<    "closed": null
+---
+>    "closed": null,
+>    "solo": true

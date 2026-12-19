@@ -1,0 +1,1005 @@
+# E4 RED on base 9cf0f6c (tree: 9cf0f6c, tests added uncommitted), 2026-12-18T10:37:57-06:00
+taskboard: /home/javierg/github/taskboard-wt/p0-test/taskboard/__init__.py
+python: 3.14.10
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 27%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 54%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 81%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFsFFFFFF                        [100%]
+=================================== FAILURES ===================================
+E   AssertionError: TaskboardApp does not override notify
+    assert 'notify' in mappingproxy({'__module__': 'taskboard.app', '__firstlineno__': 3018, '__doc__': 'Frameless kanban desktop widget.', '...]}), '_css_type_names': frozenset({'TaskboardApp', 'DOMNode', 'App'}), '_computes': frozenset(), '__parameters__': ()})
+     +  where mappingproxy({'__module__': 'taskboard.app', '__firstlineno__': 3018, '__doc__': 'Frameless kanban desktop widget.', '...]}), '_css_type_names': frozenset({'TaskboardApp', 'DOMNode', 'App'}), '_computes': frozenset(), '__parameters__': ()}) = <class 'taskboard.app.TaskboardApp'>.__dict__
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_model.py:161: AssertionError: TaskboardApp does not override notify
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   AssertionError: taskboard.ribbon.format_counter does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.format_counter does not exist
+E   AssertionError: taskboard.ribbon.format_counter does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.format_counter does not exist
+E   AssertionError: taskboard.ribbon.format_counter does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.format_counter does not exist
+E   AssertionError: taskboard.ribbon.outcome_room does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.outcome_room does not exist
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   ModuleNotFoundError: No module named 'taskboard.tray'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.tray'
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: []
+    assert 0 == 1
+     +  where 0 = len([])
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:295: AssertionError: []
+E   AssertionError: no y row in KEYMAP
+    assert False
+     +  where False = any(<generator object test_TC_6646_LLR_5808_4_key_bar_unchanged.<locals>.<genexpr> at 0x7f29c0c32960>)
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:317: AssertionError: no y row in KEYMAP
+E   AssertionError: assert 'y Notices' in '                                                                                \n  ╭────────────────────────────────...                                    \n                                                                                '
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:345: AssertionError: assert 'y Notices' in '                                                                                \n  ╭────────────────────────────────...                                    \n                                                                                '
+E   AssertionError: assert 'y Notices' in '                                                                                                                     ...                                                                                                                      '
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:345: AssertionError: assert 'y Notices' in '                                                                                                                     ...                                                                                                                      '
+E   AssertionError: assert '| `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this s...↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |' in ['## Keys', '', 'The key bar at the bottom shows the keys that work in the current view; `;` switches it', 'between the short and the full layer. Every key below is also in the command palette.', '', '| Key | Name | One line |', ...]
+     +  where ['## Keys', '', 'The key bar at the bottom shows the keys that work in the current view; `;` switches it', 'between the short and the full layer. Every key below is also in the command palette.', '', '| Key | Name | One line |', ...] = <built-in method splitlines of str object at 0x561e1a62c1e0>()
+     +    where <built-in method splitlines of str object at 0x561e1a62c1e0> = '## Keys\n\nThe key bar at the bottom shows the keys that work in the current view; `;` switches it\nbetween the short...data.\n\n## License\n\nReleased under the [MIT License](LICENSE). Copyright (c) 2026 José Javier Granados Hernández.\n'.splitlines
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:362: AssertionError: assert '| `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this s...↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |' in ['## Keys', '', 'The key bar at the bottom shows the keys that work in the current view; `;` switches it', 'between the short and the full layer. Every key below is also in the command palette.', '', '| Key | Name | One line |', ...]
+E   AssertionError: set()
+    assert set() == {'y'}
+      
+      Extra items in the right set:
+      'y'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:384: AssertionError: set()
+E   AssertionError: y did not open the tray panel
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_keys.py:40: AssertionError: y did not open the tray panel
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   textual.markup.MarkupError: auto closing tag ('[/]') has nothing to close
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/markup.py:320: textual.markup.MarkupError: auto closing tag ('[/]') has nothing to close
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+E   textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+E   textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+E   textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#tray' on Screen(id='_default')
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError:  ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  ⇥  H  ↓  ↑    
+    assert False
+     +  where False = _a1_ends(' ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  ⇥  H  ↓  ↑    ', '▌ ▲ 3 roadblocks without follow-up ')
+     +    where '▌ ▲ 3 roadblocks without follow-up ' = ex('start_toast_fixture', 'row_196_off_main')
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:797: AssertionError:  ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  ⇥  H  ↓  ↑
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            
+    assert False
+     +  where False = _a1_ends('  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            ', '▌ ▲ 3 roadblocks without follow-up  · y lists them ')
+     +    where '  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            ' = clock_row(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+     +    and   '▌ ▲ 3 roadblocks without follow-up  · y lists them ' = ex('start_toast_fixture', 'row_196')
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:994: AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   textual.css.query.NoMatches: No nodes match '#counter' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#counter' on Screen(id='_default')
+E   AssertionError: taskboard.ribbon.StatusRow does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.StatusRow does not exist
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 123 identical leading characters in diff, use -v to show
+      -                                ▲ 3 without follow-up · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1194: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 121 identical leading characters in diff, use -v to show
+      -                                ▲ 3 without follow-up · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1194: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 48 identical leading characters in diff, use -v to show
+      -                                                 ▲ 3 · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1194: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 47 identical leading characters in diff, use -v to show
+      -                                                ▲ 3 · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1194: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...    ▲3 · 7  y'
+      
+      - Pruebas de carga moved to Integración · u undo                       ▲3 · 7  y
+      + Pruebas de carga moved to Integración ▌ Nothing was opened.
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1194: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...    ▲3 · 7  y'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 48 identical leading characters in diff, use -v to show
+      -  Jan 11 → Wed Jan 13 · Manual de usu… · u undo  ▲ 3 · 7 new  y notices
+      +  Jan 11 → ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1215: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...            o' == 'Pruebas de c...do  ▲3 · 7  y'
+      
+      - Pruebas de carga moved to Integración · ends Mon Jan 11 →… · u undo  ▲3 · 7  y
+      + Pruebas de carga moved to Integración ▌ Nothing was opened.                  o
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1215: AssertionError: assert 'Pruebas de c...            o' == 'Pruebas de c...do  ▲3 · 7  y'
+E   textual.css.query.NoMatches: No nodes match '#counter' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#counter' on Screen(id='_default')
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: assert 196 == 154
+     +  where 196 = Region(x=0, y=60, width=196, height=1).width
+     +    where Region(x=0, y=60, width=196, height=1) = StatusLine(id='statusline').region
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1272: AssertionError: assert 196 == 154
+E   AssertionError: assert 194 == 152
+     +  where 194 = Region(x=0, y=27, width=194, height=1).width
+     +    where Region(x=0, y=27, width=194, height=1) = StatusLine(id='statusline').region
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1272: AssertionError: assert 194 == 152
+E   AssertionError: assert 120 == 96
+     +  where 120 = Region(x=0, y=28, width=120, height=1).width
+     +    where Region(x=0, y=28, width=120, height=1) = StatusLine(id='statusline').region
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1272: AssertionError: assert 120 == 96
+E   AssertionError: assert 118 == 94
+     +  where 118 = Region(x=0, y=28, width=118, height=1).width
+     +    where Region(x=0, y=28, width=118, height=1) = StatusLine(id='statusline').region
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1272: AssertionError: assert 118 == 94
+E   AssertionError: assert 80 == 69
+     +  where 80 = Region(x=0, y=22, width=80, height=1).width
+     +    where Region(x=0, y=22, width=80, height=1) = StatusLine(id='statusline').region
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1272: AssertionError: assert 80 == 69
+E   textual.css.query.NoMatches: No nodes match '#counter' on Screen(id='_default')
+/home/javierg/github/taskboard/.venv/lib/python3.14/site-packages/textual/dom.py:1505: textual.css.query.NoMatches: No nodes match '#counter' on Screen(id='_default')
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: taskboard.ribbon.StatusRow does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.StatusRow does not exist
+E   AssertionError: taskboard.ribbon.StatusRow does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:72: AssertionError: taskboard.ribbon.StatusRow does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 123 identical leading characters in diff, use -v to show
+      -                                ▲ 3 without follow-up · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1424: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 121 identical leading characters in diff, use -v to show
+      -                                ▲ 3 without follow-up · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1424: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 48 identical leading characters in diff, use -v to show
+      -                                                 ▲ 3 · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1424: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+      
+      Skipping 47 identical leading characters in diff, use -v to show
+      -                                                ▲ 3 · 7 new  y notices
+      +           ▌
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1424: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...ew  y notices'
+E   AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...    ▲3 · 7  y'
+      
+      - Pruebas de carga moved to Integración · u undo                       ▲3 · 7  y
+      + Pruebas de carga moved to Integración ▌ Nothing was opened.
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1424: AssertionError: assert 'Pruebas de c...             ' == 'Pruebas de c...    ▲3 · 7  y'
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1686: AssertionError: assert False
+E   AssertionError: no #tray panel in the app
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:547: AssertionError: no #tray panel in the app
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1760: AssertionError: assert False
+E   AssertionError: no #tray panel in the app
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:547: AssertionError: no #tray panel in the app
+E   AssertionError: no #tray panel in the app
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:547: AssertionError: no #tray panel in the app
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #tray panel in the app
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:547: AssertionError: no #tray panel in the app
+E   AssertionError: no #tray panel in the app
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:547: AssertionError: no #tray panel in the app
+E   AssertionError: no #tray panel in the app
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:547: AssertionError: no #tray panel in the app
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1908: AssertionError: assert False
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1956: AssertionError: assert False
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1908: AssertionError: assert False
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: no #counter span on the screen
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:566: AssertionError: no #counter span on the screen
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            
+    assert False
+     +  where False = <built-in method endswith of str object at 0x7f29c0b9f860>('▌ ▲ 3 roadblocks without follow-up  · y lists them ')
+     +    where <built-in method endswith of str object at 0x7f29c0b9f860> = '  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            '.endswith
+     +      where '  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            ' = clock_row(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2074: AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all
+E   AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            
+    assert False
+     +  where False = <built-in method endswith of str object at 0x7f29c046d5f0>('▌ ▲ 1 roadblock without follow-up  · y lists it ')
+     +    where <built-in method endswith of str object at 0x7f29c046d5f0> = '  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            '.endswith
+     +      where '  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all            ' = clock_row(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2074: AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                               ▌ 3 opens the gantt · # every board shows them all
+E   AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Me▌ 3 opens the gantt · # every board s…   
+    assert False
+     +  where False = <built-in method endswith of str object at 0x7f29bfa408f0>('▌ ▲ 2 roadblocks without follow-up  · y lists them ')
+     +    where <built-in method endswith of str object at 0x7f29bfa408f0> = '  12:34:56 · Fri 18 Dec 2026 · W51 · Me▌ 3 opens the gantt · # every board s…   '.endswith
+     +      where '  12:34:56 · Fri 18 Dec 2026 · W51 · Me▌ 3 opens the gantt · # every board s…   ' = clock_row(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2074: AssertionError:   12:34:56 · Fri 18 Dec 2026 · W51 · Me▌ 3 opens the gantt · # every board s…
+E   AssertionError: TaskboardApp.tray does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:436: AssertionError: TaskboardApp.tray does not exist
+E   AssertionError: assert ['3 roadblock...ut follow-up'] == []
+      
+      Left contains one more item: '3 roadblocks without follow-up'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2098: AssertionError: assert ['3 roadblock...ut follow-up'] == []
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2186: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2206: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2206: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2206: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2225: AssertionError: assert False
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: the panel is not open
+    assert False
+     +  where False = panel_open(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'focus', 'dark'}))
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:1502: AssertionError: the panel is not open
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: no #tray panel on the main screen
+    assert <DOMQuery query='#tray'>
+/home/javierg/github/taskboard-wt/p0-test/tests/test_tray_app.py:2329: AssertionError: no #tray panel on the main screen
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+E   AssertionError: TaskboardApp._tray_clock does not exist
+/home/javierg/github/taskboard-wt/p0-test/tests/tray_fixture.py:370: AssertionError: TaskboardApp._tray_clock does not exist
+=========================== short test summary info ============================
+FAILED tests/test_tray_model.py::test_TC_6601_LLR_5801_1_call_sites_unchanged
+FAILED tests/test_tray_model.py::test_TC_6605_LLR_5801_5_cap_drops_the_oldest
+FAILED tests/test_tray_model.py::test_TC_6607_LLR_5802_1_markup_off_kept_literally
+FAILED tests/test_tray_model.py::test_TC_6608_LLR_5802_2_markup_on_literal - ...
+FAILED tests/test_tray_model.py::test_TC_6610_LLR_5802_4_one_line_form[controls]
+FAILED tests/test_tray_model.py::test_TC_6610_LLR_5802_4_one_line_form[lines]
+FAILED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_wide_glyph_never_split
+FAILED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_hostile_roadblock_rows
+FAILED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_glyph_widths - Modul...
+FAILED tests/test_tray_model.py::test_TC_6614_LLR_5803_2_toast_row_text - Mod...
+FAILED tests/test_tray_model.py::test_TC_6615_LLR_5803_3_toast_room - ModuleN...
+FAILED tests/test_tray_model.py::test_TC_6616_LLR_5803_4_fixed_parts_whole - ...
+FAILED tests/test_tray_model.py::test_TC_6616_LLR_5803_4_tiny_rooms - ModuleN...
+FAILED tests/test_tray_model.py::test_TC_6623_LLR_5804_1_counter_forms - Asse...
+FAILED tests/test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n2_m0]
+FAILED tests/test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n0_m7]
+FAILED tests/test_tray_model.py::test_TC_6675_LLR_5804_6_ladder_room - Assert...
+FAILED tests/test_tray_model.py::test_TC_6633_LLR_5806_1_g1_rows - ModuleNotF...
+FAILED tests/test_tray_model.py::test_TC_6636_LLR_5806_3_fifo_never_opened - ...
+FAILED tests/test_tray_model.py::test_TC_6653_LLR_5810_1_title_row[53] - Modu...
+FAILED tests/test_tray_model.py::test_TC_6654_LLR_5810_2_empty_group_left_out
+FAILED tests/test_tray_model.py::test_TC_6655_LLR_5810_3_hostile_roadblock_row
+FAILED tests/test_tray_model.py::test_TC_6656_LLR_5810_4_earlier_day - Module...
+FAILED tests/test_tray_model.py::test_TC_6657_LLR_5810_5_four_lines_at_most
+FAILED tests/test_tray_keys.py::test_AT_5808_y_opens_and_closes - AssertionEr...
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[196x62] - Ass...
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[80x24] - Asse...
+FAILED tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_closes[y] - Assertion...
+FAILED tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_closes[esc] - Asserti...
+FAILED tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_esc_keeps_focus - Ass...
+FAILED tests/test_tray_keys.py::test_TC_6647_LLR_5808_3_move_confirm_keeps_y
+FAILED tests/test_tray_keys.py::test_TC_6647_LLR_5808_3_confirm_modal_keeps_y
+FAILED tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[form] - Asser...
+FAILED tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[strip] - Asse...
+FAILED tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_pushed_screens_keep_y
+FAILED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_keymap_row - Assertio...
+FAILED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_key_bar_unchanged - A...
+FAILED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y[80x24]
+FAILED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y[196x62]
+FAILED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_readme_row - Assertio...
+FAILED tests/test_tray_keys.py::test_TC_6648_LLR_5808_5_y_delivery - Assertio...
+FAILED tests/test_tray_keys.py::test_TC_6648_LLR_5808_5_shift_y_not_bound - A...
+FAILED tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[main]
+FAILED tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[modal]
+FAILED tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[home]
+FAILED tests/test_tray_app.py::test_TC_6602_LLR_5801_2_outcomes_recorded[stage_move]
+FAILED tests/test_tray_app.py::test_TC_6602_LLR_5801_2_outcomes_recorded[phase_move]
+FAILED tests/test_tray_app.py::test_TC_6602_LLR_5801_2_outcomes_recorded[undo]
+FAILED tests/test_tray_app.py::test_TC_6603_LLR_5801_3_outcome_target[task]
+FAILED tests/test_tray_app.py::test_TC_6603_LLR_5801_3_outcome_target[entry]
+FAILED tests/test_tray_app.py::test_TC_6603_LLR_5801_3_outcome_target[lens]
+FAILED tests/test_tray_app.py::test_TC_6604_LLR_5801_4_toolkit_list_unchanged
+FAILED tests/test_tray_app.py::test_TC_6604_LLR_5801_4_toast_widget_still_renders
+FAILED tests/test_tray_app.py::test_TC_6605_cap_through_notify - AssertionErr...
+FAILED tests/test_tray_app.py::test_TC_6606_LLR_5801_6_no_file_written - Asse...
+FAILED tests/test_tray_app.py::test_TC_6606_LLR_5801_6_a_new_run_starts_empty
+FAILED tests/test_tray_app.py::test_AT_5801_every_notice_is_kept - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[196]
+FAILED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[194]
+FAILED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[120]
+FAILED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[118]
+FAILED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[80]
+FAILED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_hostile_title - Assert...
+FAILED tests/test_tray_app.py::test_TC_6608_LLR_5802_2_markup_on_plain - Asse...
+FAILED tests/test_tray_app.py::test_TC_6609_LLR_5802_3_bad_markup_kept_raw - ...
+FAILED tests/test_tray_app.py::test_TC_6610_LLR_5802_4_only_controls - Assert...
+FAILED tests/test_tray_app.py::test_TC_6610_LLR_5802_4_no_control_byte_kept
+FAILED tests/test_tray_app.py::test_TC_6611_LLR_5802_5_long_text_cut - Assert...
+FAILED tests/test_tray_app.py::test_TC_6611_LLR_5802_5_long_title_cut - Asser...
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[196x62]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[194x29]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[120x30]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[80x24]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[196x62]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[194x29]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[120x30]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[118x30]
+FAILED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[80x24]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[196x62]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[194x29]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[120x30]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[118x30]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[80x24]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_short_toast[196] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_short_toast[80] - Asse...
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-80x24]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-196x62]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[home-80x24]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[home-196x62]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[task_form-80x24]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[task_form-196x62]
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_six_seconds - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_outcome_no_toast - Ass...
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_plan_seat_standin - As...
+FAILED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_resize_ends_the_row - ...
+FAILED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_empty_text_row - Asser...
+FAILED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[modal]
+FAILED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[home]
+FAILED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[start]
+FAILED tests/test_tray_app.py::test_TC_6615_LLR_5803_3_long_cities - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6615_LLR_5803_3_time_never_covered - A...
+FAILED tests/test_tray_app.py::test_TC_6616_LLR_5803_4_body_cut[120] - Assert...
+FAILED tests/test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[4s] - Asserti...
+FAILED tests/test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[restart] - As...
+FAILED tests/test_tray_app.py::test_TC_6617_LLR_5803_5_one_row_across_the_stack
+FAILED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[warning] - Asser...
+FAILED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[error] - Asserti...
+FAILED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[information] - A...
+FAILED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[start] - Asserti...
+FAILED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_no_accent - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves[196x62]
+FAILED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves[80x24]
+FAILED tests/test_tray_app.py::test_TC_6620_LLR_5803_8_before_any_screen - As...
+FAILED tests/test_tray_app.py::test_TC_6621_LLR_5803_9_no_toast_box[main] - A...
+FAILED tests/test_tray_app.py::test_TC_6622_LLR_5803_9_no_toast_box[modal] - ...
+FAILED tests/test_tray_app.py::test_TC_6622_LLR_5803_9_no_toast_box[home] - A...
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[196x62]
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[194x29]
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[120x30]
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[118x30]
+FAILED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[80x24]
+FAILED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[196]
+FAILED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[194]
+FAILED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[120]
+FAILED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[118]
+FAILED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[80] - ...
+FAILED tests/test_tray_app.py::test_TC_6624_LLR_5804_2_empty_and_bare - textu...
+FAILED tests/test_tray_app.py::test_TC_6624_LLR_5804_2_no_y_part_off_main - A...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[196] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[194] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[120] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[118] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[80] - Asse...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_long_outcome[120] - As...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_long_outcome[80] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_no_counter - textual.c...
+FAILED tests/test_tray_app.py::test_TC_6627_LLR_5804_3_no_new_row[196x62] - A...
+FAILED tests/test_tray_app.py::test_TC_6627_LLR_5804_3_no_new_row[80x24] - As...
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[196]
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[194]
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[120]
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[118]
+FAILED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[80]
+FAILED tests/test_tray_app.py::test_TC_6626_LLR_5804_4_counter_tones - textua...
+FAILED tests/test_tray_app.py::test_TC_6628_LLR_5804_5_repainted_under_a_modal
+FAILED tests/test_tray_app.py::test_TC_6628_LLR_5804_5_plan_seat_standin[mount]
+FAILED tests/test_tray_app.py::test_TC_6628_LLR_5804_5_plan_seat_standin[notice]
+FAILED tests/test_tray_app.py::test_TC_6675_LLR_5804_6_cascade_fits_beside_the_counter[118]
+FAILED tests/test_tray_app.py::test_TC_6675_LLR_5804_6_cascade_fits_beside_the_counter[80]
+FAILED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[196x62]
+FAILED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[194x29]
+FAILED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[120x30]
+FAILED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[118x30]
+FAILED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[80x24]
+FAILED tests/test_tray_app.py::test_AT_5805_new_until_the_panel_opens - Asser...
+FAILED tests/test_tray_app.py::test_TC_6629_LLR_5805_1_new_count - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6629_LLR_5805_1_modal_notice_is_new - ...
+FAILED tests/test_tray_app.py::test_TC_6630_LLR_5805_2_outcomes_are_seen - As...
+FAILED tests/test_tray_app.py::test_TC_6631_LLR_5805_3_open_marks_seen[open]
+FAILED tests/test_tray_app.py::test_TC_6631_LLR_5805_3_open_marks_seen[closed]
+FAILED tests/test_tray_app.py::test_TC_6631_LLR_5805_3_open_marks_seen[80] - ...
+FAILED tests/test_tray_app.py::test_TC_6632_LLR_5805_4_seen_while_open - Asse...
+FAILED tests/test_tray_app.py::test_AT_5806_live_groups_across_boards - Asser...
+FAILED tests/test_tray_app.py::test_TC_6633_LLR_5806_1_lens_and_archived - As...
+FAILED tests/test_tray_app.py::test_TC_6634_LLR_5806_1_canon_order - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6635_LLR_5806_2_g2_rows - AssertionErr...
+FAILED tests/test_tray_app.py::test_TC_6635_LLR_5806_2_day_change - Assertion...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_bad_boards_named - Ass...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board - Asserti...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board_patched_stat
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[start]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[y]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[switch]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[day]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_second_y_rereads - Ass...
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[start]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[y]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[switch]
+FAILED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[day]
+FAILED tests/test_tray_app.py::test_TC_6638_LLR_5806_5_open_board_recount - A...
+FAILED tests/test_tray_app.py::test_TC_6638_LLR_5806_5_others_not_reread - As...
+FAILED tests/test_tray_app.py::test_AT_5807_start_toast_through_the_home - As...
+FAILED tests/test_tray_app.py::test_TC_6639_LLR_5807_1_start_toast[fixture]
+FAILED tests/test_tray_app.py::test_TC_6639_LLR_5807_1_start_toast[one] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6639_LLR_5807_1_start_toast[80] - Asse...
+FAILED tests/test_tray_app.py::test_TC_6640_LLR_5807_2_start_records_nothing
+FAILED tests/test_tray_app.py::test_TC_6641_LLR_5807_2_no_start_box - Asserti...
+FAILED tests/test_tray_app.py::test_TC_6642_LLR_5807_3_bad_boards_alone[toast]
+FAILED tests/test_tray_app.py::test_TC_6642_LLR_5807_3_bad_boards_alone[counter]
+FAILED tests/test_tray_app.py::test_AT_5809_the_panel_places_itself - Asserti...
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[196x62] - A...
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[194x29] - A...
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[120x30] - A...
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_board_live_and_narrow
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[kanban]
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[gantt]
+FAILED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[lanes]
+FAILED tests/test_tray_app.py::test_TC_6650_LLR_5809_1_statusbar_free - Asser...
+FAILED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[119x30] - A...
+FAILED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[118x30] - A...
+FAILED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[80x24] - As...
+FAILED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_close_restores - Asser...
+FAILED tests/test_tray_app.py::test_TC_6652_LLR_5809_3_resize_across_120[narrow]
+FAILED tests/test_tray_app.py::test_TC_6652_LLR_5809_3_resize_across_120[wide]
+FAILED tests/test_tray_app.py::test_AT_5810_painted_panel - AssertionError: n...
+FAILED tests/test_tray_app.py::test_TC_6653_LLR_5810_1_title_row_painted[80x24]
+FAILED tests/test_tray_app.py::test_TC_6654_LLR_5810_2_groups_in_order - Asse...
+FAILED tests/test_tray_app.py::test_TC_6654_LLR_5810_2_empty_panel - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6655_LLR_5810_3_roadblock_rows - Asser...
+FAILED tests/test_tray_app.py::test_TC_6656_LLR_5810_4_notice_rows - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6657_LLR_5810_5_expanded[roadblock] - ...
+FAILED tests/test_tray_app.py::test_TC_6657_LLR_5810_5_expanded[report] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_undo_on_the_current_outcome
+FAILED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_older_outcome_plain - ...
+FAILED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_after_undo - Assertion...
+FAILED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_after_board_switch - A...
+FAILED tests/test_tray_app.py::test_TC_6659_LLR_5810_7_panel_tones - Assertio...
+FAILED tests/test_tray_app.py::test_AT_5811_moving_in_the_panel - AssertionEr...
+FAILED tests/test_tray_app.py::test_TC_6660_LLR_5811_1_cursor_clamped[down]
+FAILED tests/test_tray_app.py::test_TC_6660_LLR_5811_1_cursor_clamped[up] - A...
+FAILED tests/test_tray_app.py::test_TC_6660_LLR_5811_1_cursor_clamped[jk] - A...
+FAILED tests/test_tray_app.py::test_TC_6662_LLR_5811_1_board_selection_kept
+FAILED tests/test_tray_app.py::test_TC_6661_LLR_5811_2_reopen_at_top - Assert...
+FAILED tests/test_tray_app.py::test_TC_6663_LLR_5811_3_scroll[80x24] - Assert...
+FAILED tests/test_tray_app.py::test_TC_6663_LLR_5811_3_scroll[194x29] - Asser...
+FAILED tests/test_tray_app.py::test_TC_6664_LLR_5811_4_cursor_identity[new_notice]
+FAILED tests/test_tray_app.py::test_TC_6664_LLR_5811_4_cursor_identity[row_gone]
+FAILED tests/test_tray_app.py::test_TC_6665_LLR_5811_5_click_jumps - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6665_LLR_5811_5_click_on_chrome - Asse...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[3] - As...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[4] - As...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[]] - As...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[F] - As...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a] - As...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[e] - As...
+FAILED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_strip_beside_the_side_panel
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[E-80x24]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[E-118x30]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-80x24]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-118x30]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_enter_closes_after_the_jump[80x24]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_enter_closes_after_the_jump[118x30]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_refusal_keeps_it_open[80x24]
+FAILED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_refusal_keeps_it_open[118x30]
+FAILED tests/test_tray_app.py::test_AT_5812_enter_goes_there - AssertionError...
+FAILED tests/test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[same_board]
+FAILED tests/test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[other_board]
+FAILED tests/test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[lens] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6668_LLR_5812_1_panel_stays_open - Ass...
+FAILED tests/test_tray_app.py::test_TC_6669_LLR_5812_2_task_jump - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6669_LLR_5812_2_archived_task - Assert...
+FAILED tests/test_tray_app.py::test_AT_5813_refusals_never_crash - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[missing]
+FAILED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[unreadable]
+FAILED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[unreadable_patched]
+FAILED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_nothing_written - Asse...
+FAILED tests/test_tray_app.py::test_TC_6671_LLR_5813_2_unregistered_board - A...
+FAILED tests/test_tray_app.py::test_TC_6671_LLR_5813_2_unlisted_open_board - ...
+FAILED tests/test_tray_app.py::test_TC_6672_LLR_5813_3_gone[roadblock] - Asse...
+FAILED tests/test_tray_app.py::test_TC_6672_LLR_5813_3_gone[task] - Assertion...
+FAILED tests/test_tray_app.py::test_TC_6672_LLR_5813_3_gone[long_label] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6673_LLR_5813_4_not_drawn - AssertionE...
+FAILED tests/test_tray_app.py::test_TC_6674_LLR_5813_5_no_target[bad_row] - A...
+FAILED tests/test_tray_app.py::test_TC_6674_LLR_5813_5_no_target[notice] - As...
+SKIPPED [1] tests/test_tray_app.py:3300: Windows paths compare without regard to case; POSIX compares by case, as its file system does (runs on windows-latest)
+264 failed, 1 skipped in 166.73s (0:02:46)

@@ -177,7 +177,7 @@ The bottom key bar is generated from one single source (`taskboard/keymap.py`) a
 | `#` / `%` | Cross-board tag lens / Milestone classes | `M` / `!` / `b` | Toggle milestone / Priority / External block (`▲`) |
 | `K` / `J` | Reorder project up / down (`shift+↑`/`↓`) | `t` / `T` | Pin task / Pin project (Focus) |
 | `H` / `R` | Export HTML report / Open Presentation | `/` / `@` / `c` | Filter / People directory / City clocks |
-| `u` / `x` / `v` | Undo / Archive / Show archived (`X` purge done) | `p` / `P` / `f` | Add project / Manage projects / Phases |
+| `u` / `x` / `v` | Undo / Archive / Show archived (`X` purge done) | `p` / `Q` / `P` / `f` | Plan / Add project / Manage projects / Phases |
 
 ---
 
@@ -283,6 +283,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `;` | More | Toggle the key bar's layer |
 | `q` | Quit | Quit |
 | `B` | Boards | The home of your boards: one card per board; `Enter` opens one (see [Boards](#boards)) |
+| `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this session's notices, newest first; `↑` `↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |
 | `1`–`9`, `0` | Views | Switch view; see the **Ten Views** table above |
 | `↑` `↓` / `k` `j` | Move | Move the selection in the order the view draws |
 | `←` `→` / `h` `l` | Across | Move between columns (kanban) |
@@ -308,7 +309,8 @@ between the short and the full layer. Every key below is also in the command pal
 | `t` / `T` | Pin | Pin the task / its whole project (Focus view) |
 | `O` | Move board | The selected task moves to another board: pick the board, then the project there (Inbox is a choice), then confirm with `y`. Its notes, images, dates, milestone and mark go with it; links between it and this board's tasks are dropped and listed, both board files are backed up first (`*.pre-move-DATE`), and `u` cannot undo it — the backups are the way back, as with a project move |
 | `o` / `i` | Links / Images | Open the task's http(s) links / view its images |
-| `p` / `P` | Projects | Add a project / manage projects |
+| `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
+| `Q` / `P` | Projects | Add a project / manage projects |
 | `f` | Phases | Add, rename, reorder or delete the board's phases |
 | `s` `g` `z` | Kanban | Sort, group, collapse the last phase |
 | `K,shift+up` / `J,shift+down` | Kanban | Move the selected card's project one place up or down in the board's project order (project grouping, or matrix in any grouping); the kanban and gantt keep this order, the presentation's ranked projects keep their rank and unranked projects follow the board order (`K`/`J` in the presentation) |
@@ -321,7 +323,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `#` | Tags | Kanban and gantt: open the tag picker over every active board — `* every board` first, then each tag by name with its project count, open-task count and boards; `↑↓`/`k j` move, `↵` composes the lens, `esc` cancels. In a lens, `↵` on another board's row opens that task on its board and `esc` leaves the lens (search, then focus, then the lens) |
 | `%` | Milestone classes | The classes of `~/.taskboard/marks.json`: `n`/`e` add and edit a class, `space` hides or shows it, `%` or `esc` closes |
 | `R` / `S` | Present / Standup | Present the selected task's project, or every project (`3`), with gantt + brief, export the HTML deck / show the week's standup |
-| `H` | Report | Export an HTML report into the open board's `reports/` folder: `b` the workspace (filters, print, "download this view"), `c` the deck, `a` both; scope `o` all loaded boards (the default) or `p` the current project (the selected task's, else the focused one); the toast names the file, and `o` opens it while the toast is up (10 s). It sits on the key bar. The file lands beside the open board, and scope `o` writes every loaded board into it: do not export into a folder shared with people who should not see all your boards |
+| `H` | Report | Export an HTML report into the open board's `reports/` folder: `b` the workspace (filters, print, "download this view"), `c` the deck, `a` both; scope `o` all loaded boards (the default) or `p` the current project (the selected task's, else the focused one); the toast names the file, and `o` opens it for 10 s. It sits on the key bar. The file lands beside the open board, and scope `o` writes every loaded board into it: do not export into a folder shared with people who should not see all your boards |
 | `I` | Templates | Insert a process template (a named chain of tasks) into the selected task's project |
 | `comma` | Save chain | Save the selected chain as a template (chain map) |
 | `c` | Clocks | Choose the ribbon's two city clocks |
@@ -345,7 +347,7 @@ the capture pad.
 - **Finished work.** A task 20 days in its done phase is archived at startup (archived, never
   deleted). `X` archives all finished work that has no completion date (asks first); `v` shows archived
   tasks and `x` brings one back.
-- **Projects.** `p` adds one; `P` manages them (edit, archive, delete). Archiving a project
+- **Projects.** `Q` adds one; `P` manages them (edit, archive, delete). Archiving a project
   archives its open tasks too; deleting a project moves its tasks to the Inbox.
 
 ## Gantt
@@ -483,7 +485,7 @@ project and task of the view, done tasks and folded projects included with their
 notes (nothing the presentation hides is in it; `space` is how a task stays out), with no task
 URLs — as `present-<project>-<date>.html` in the board's `reports`
 folder (view 3: `present-<date>.html`; never `H`'s `deck-…` names, so a same-day export of both
-keeps both). The toast names the file, and `o` opens it while the toast is up (10 s); `esc`
+keeps both). The toast names the file, and `o` opens it for 10 s; `esc`
 leaves. The keys live in the hint row under the frame, never in the frame, so the room sees
 only the projects; with several boards the hint row opens with the board's name, which the
 frame never shows. `?` opens a window with every key of the presentation, the

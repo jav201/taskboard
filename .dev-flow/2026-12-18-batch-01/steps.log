@@ -1,0 +1,27 @@
+E0 open | conductor (Opus) | commission + interfaces from the 2026-12-18 round verdict; increments P0 → P1 → P2 approved by the owner; base fix/ci-b567 (PR #11)
+E1+E2 P0 | Claude subagent (Opus) | 79 requirements (13 HLR, 66 LLR), 74 TC ids; graphs lint not read=0; no split
+E1+E2 P1 | Claude subagent (Opus) | 76 requirements (10 HLR, 66 LLR), 66 TC ids; graphs lint not read=0; no split
+E1+E2 P2 | Claude subagent (Opus) | 80 requirements (13 HLR, 67 LLR), 67 TC ids; graphs lint not read=0; no split; engine examples are stand-ins until plan.py exists
+E1 rulings | conductor (Opus) + owner | R-OWN-8-1..3 (Fase 2 ~ escape; deadline → due only if none; quit asks while a draft waits), R-E1-B8-1..3, interfaces reconciled
+E3 P0 | Claude subagent (Opus) | 0 BLOCKER / 7 MAJOR / 12 MINOR
+E3 P1 | Claude subagent (Opus) | 0 BLOCKER / 5 MAJOR / 10 MINOR
+E3 P2 | Claude subagent (Opus) | 0 BLOCKER / 10 MAJOR / 11 MINOR
+E3 rulings | conductor (Opus) | R-E3-B8-1..9: P2 split into P2 (view) + P3 (keep/undo/quit/Q); README guards kept (PR #12); counter on the status line's row; toast row placement; P1 line helpers; keystroke cost; hostile dates; read_board_quiet; draft never lost
+E3 corr P0 | Claude subagent (Opus) | 19/19 applied; 81 requirements (no split, ruled); lint not read=0; trace TEST/EVID gaps only
+E3 corr P1 | Claude subagent (Opus) | 15/15 applied; 81 requirements (no split, ruled); lint not read=0; trace TEST/EVID gaps only
+E3 corr P2+P3 | Claude subagent (Opus) | 21/21 applied; P2 = 64 requirements, P3 = 34 (split per R-E3-B8-1); 4 graphs not read=0
+E4 P1 impl | Claude subagent (Sonnet) | plan.py + Stage.solo; examples equal the oracle; Linux timings in bounds
+E4 P1 test | Claude subagent (Opus) | 141 cases, RED 142 on base, trace 0 gaps; oracle check 75/76 NC killed (1 equivalent, R-E4-B8-11)
+E4 P0 impl | Claude subagent (Sonnet) | tray.py + app/ribbon/keymap; 245+50 examples held; 2 guards + 14 readers red pending rulings R-E4-B8-6/8
+E4 P0 test | Claude subagent (Opus) | 76 TC + 13 AT; RED 264 on base; trace 0 gaps; re-baselines with rulings
+E4 rulings | conductor (Opus) | R-E4-B8-1..12
+E4 integ P0+P1 | Claude subagent (Opus) + conductor re-run | GREEN, no product change at integration; conductor re-run 777 passed / 1 skipped (Windows-only); product diff = 6 files (P0 4, P1 2)
+E4 integ P2+P3 | Claude subagent (Opus) + conductor | GREEN 3,263 passed / 8 skipped; R-E4-B8-21 capture-pad fix test first; F-1 (second person, P0 copy) fixed by the conductor, R-E4-B8-25
+E4 mutants P0+P1 | Claude subagents (Sonnet battery, Opus mutfix) | first pass 145/156; mutfix: 7 tests, 1 dead guard removed, 1 equivalent; re-run 153/156 killed (1 eq, 1 removed, 1 n/a); branch e4/mutfix-p01 merges after the P2+P3 integration
+E5 review | code-reviewer subagent (Opus) | 0 BLOCKER / 1 MAJOR / 6 MINOR; rulings 00-e5-rulings.md (5 fix-now + 4 mutant gaps, 2 backlog)
+E5 fixes | Claude subagent (Opus) + conductor re-read | 9/9 test first; repaint 56.9 → 6.0 ms; 22 files GREEN; backlog B8-6/B8-7
+batch end: full suite | conductor | once on 5ed8b40: 6,406 passed / 43 skipped / 3 failed (all pre-existing Linux); no corrective pass
+batch end: records | Claude subagent (Opus) | 04-validation x4; E2 extraction 0 drift (R-E2X-7 applied); canon +273/44 amended/6 superseded; trace --canon 0 gaps
+batch end: captures | Claude subagent (Opus) | 39 captures (13 scenes x 3 sizes), PNG font fixed (DejaVu Sans Mono, per-cell placement); kitty cell-grid check 536/536 rows, 13,043 glyphs in the same column; 2 controls fail as expected
+batch end: review page | Claude subagent (Opus) | review.html: 41 images, form round 2026-12-18-batch-8
+owner verdict | (owner) | P0-P3 approved; 80x24 notes → batch 9; push + merge; Windows test at the end; batch 5+6 items as built; standing rule: update ? legends and the ctrl+p palette, view-dependent bindings

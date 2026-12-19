@@ -1,0 +1,589 @@
+{
+ "provenance": {
+  "engine": "taskboard.plan (P1)",
+  "p2_script": "incP2/examples/compute_examples.py",
+  "taskboard_file": "/home/javierg/github/taskboard-wt/p23-integ/taskboard/__init__.py",
+  "today": "2026-12-18",
+  "base": "ecfb236 (read-only git show: the seat, the help and the hint sites before this increment; R-E4-B8-14)"
+ },
+ "phase": {
+  "board_phases": [
+   "Backlog",
+   "Doing",
+   "Done"
+  ],
+  "first": "Backlog"
+ },
+ "keep": {
+  "deadline": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nby mar 26",
+   "stage_keys": [
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed",
+     "solo"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ]
+   ],
+   "stages": [
+    {
+     "name": "Descubrimiento",
+     "start": "2027-01-12",
+     "end": "2027-01-22",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "Diseño",
+     "start": "2027-01-25",
+     "end": "2027-02-09",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "Desarrollo",
+     "start": "2027-02-10",
+     "end": "2027-03-02",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "Integración con SAP",
+     "start": "2027-02-10",
+     "end": "2027-02-26",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "QA",
+     "start": "2027-03-03",
+     "end": "2027-03-09",
+     "state": "planned",
+     "closed": null,
+     "solo": true
+    },
+    {
+     "name": "Capacitación",
+     "start": "2027-03-10",
+     "end": "2027-03-24",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "Lanzamiento",
+     "start": "2027-03-25",
+     "end": "2027-03-26",
+     "state": "planned",
+     "closed": null
+    }
+   ],
+   "ids_fresh_8_hex": true,
+   "tasks": [
+    {
+     "title": "Mockups",
+     "stage_index": 1,
+     "phase": "Backlog",
+     "start_date": "2027-01-25",
+     "due_date": "2027-02-09",
+     "created": null,
+     "project_id": "p-globex"
+    },
+    {
+     "title": "Revisión con Globex",
+     "stage_index": 1,
+     "phase": "Backlog",
+     "start_date": "2027-01-25",
+     "due_date": "2027-02-09",
+     "created": null,
+     "project_id": "p-globex"
+    }
+   ],
+   "deadline": "2027-03-26",
+   "outcome": "Portal Globex: 7 stages and 2 tasks planned · plan finish Fri Mar 26 · due set to Mar 26",
+   "due_written": "2027-03-26",
+   "undo": "Plan undone — 7 stages and 2 tasks removed from Portal Globex",
+   "undo_after_form_delete": "Plan undone — 6 stages and 2 tasks removed from Portal Globex"
+  },
+  "default": {
+   "text": "Cotizar mudanza\nEmpacar archivo\n! Mudanza\nInstalar red y equipos",
+   "stage_keys": [
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed",
+     "solo"
+    ],
+    [
+     "id",
+     "name",
+     "start",
+     "end",
+     "state",
+     "closed"
+    ]
+   ],
+   "stages": [
+    {
+     "name": "Cotizar mudanza",
+     "start": "2026-12-18",
+     "end": "2026-12-22",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "Empacar archivo",
+     "start": "2026-12-23",
+     "end": "2026-12-28",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "name": "Mudanza",
+     "start": "2026-12-29",
+     "end": "2026-12-31",
+     "state": "planned",
+     "closed": null,
+     "solo": true
+    },
+    {
+     "name": "Instalar red y equipos",
+     "start": "2027-01-04",
+     "end": "2027-01-06",
+     "state": "planned",
+     "closed": null
+    }
+   ],
+   "ids_fresh_8_hex": true,
+   "tasks": [],
+   "outcome": "Mudanza de oficina: 4 stages and 0 tasks planned · plan finish Wed Jan 6"
+  },
+  "typed": {
+   "outcome": "Portal Globex: 7 stages and 2 tasks planned · plan finish Tue Mar 9"
+  },
+  "due": {
+   "none": {
+    "stored": null,
+    "suffix": " · due set to Mar 26",
+    "set": true,
+    "after": "2027-03-26",
+    "undo_restores": null
+   },
+   "blank": {
+    "stored": "",
+    "suffix": " · due set to Mar 26",
+    "set": true,
+    "after": "2027-03-26",
+    "undo_restores": ""
+   },
+   "has_one": {
+    "stored": "2027-04-30",
+    "suffix": " · its due date Apr 30 kept",
+    "set": false,
+    "after": "2027-04-30"
+   },
+   "unreadable": {
+    "stored": "someday",
+    "suffix": " · its due date someday kept",
+    "set": false,
+    "after": "someday"
+   },
+   "no_deadline": {
+    "stored": null,
+    "suffix": "",
+    "set": false,
+    "after": null
+   },
+   "form_changed_after_keep": {
+    "written": "2027-03-26",
+    "form": "2027-05-14",
+    "after_undo": "2027-05-14"
+   }
+  }
+ },
+ "undo_entry": {
+  "shape": {
+   "plan": {
+    "project_id": "p-globex",
+    "stage_ids": "[7 ids]",
+    "task_ids": "[2 ids]",
+    "due_set": true,
+    "due_before": null,
+    "due_written": "2027-03-26"
+   }
+  },
+  "stage_ids": 7,
+  "task_ids": 2
+ },
+ "copy": {
+  "outcome": "<project>: <S> stage(s) and <T> task(s) planned · plan finish <Ddd Mon D>",
+  "due_set": " · due set to <Mon D>",
+  "due_kept": " · its due date <due> kept",
+  "undo": "Plan undone — <S> stage(s) and <T> task(s) removed from <project>",
+  "keep_problem": "Nothing kept — line <n>: <message>",
+  "keep_problem_more": "Nothing kept — line <n>: <message> (and <k> more lines not read)",
+  "keep_empty": "Nothing kept — the plan has no stages yet.",
+  "keep_project_changed": "Nothing kept — <project> is gone, archived or has stages now.",
+  "save_failed": "Could not save the board: <reason>",
+  "refuse_lens_new": "New project works on one board — esc leaves the lens first.",
+  "quit_one": "A plan draft waits for <project> — quit anyway?",
+  "quit_many": "<n> plan drafts wait (<project>, <project>, …) — quit anyway?",
+  "quit_confirm": "Quit",
+  "notice_title": "Plan"
+ },
+ "copy_examples": {
+  "keep_problem": "Nothing kept — line 2: Not a date: deadline \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+  "keep_problem_more": "Nothing kept — line 2: Not a date: deadline \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD (and 2 more lines not read)",
+  "keep_problem_more_text": "Diseño\nby banana\nQA 0\n- \u0000\nQA ~5",
+  "keep_33": "Nothing kept — line 33: Too many stages — a project takes at most 32.",
+  "keep_32_problems": 0,
+  "save_failed": "Could not save the board: [Errno 13] Permission denied",
+  "keep_project_changed": "Nothing kept — Portal Globex is gone, archived or has stages now."
+ },
+ "waiting": {
+  "never_typed": {
+   "text": "",
+   "kept": null,
+   "waits": false
+  },
+  "blank_lines_only": {
+   "text": "\n  \n",
+   "kept": null,
+   "waits": false
+  },
+  "typed_unkept": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "kept": null,
+   "waits": true
+  },
+  "kept_unchanged": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "kept": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "waits": false
+  },
+  "kept_then_edited": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nQA final",
+   "kept": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "waits": true
+  },
+  "kept_then_undone": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "kept": null,
+   "waits": true
+  },
+  "kept_then_cleared": {
+   "text": "",
+   "kept": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "waits": false
+  },
+  "trailing_space_only": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2  \n",
+   "kept": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "waits": false
+  }
+ },
+ "quit": {
+  "one": "A plan draft waits for Portal Globex — quit anyway?",
+  "two": "2 plan drafts wait (Portal Globex, Mudanza de oficina) — quit anyway?",
+  "four": "4 plan drafts wait (Portal Globex, Mudanza de oficina, Campaña Q2, …) — quit anyway?",
+  "hostile_name": "A plan draft waits for Acme X Y — quit anyway?",
+  "names_max": 3,
+  "order": "the drafts' insertion order in `plan_drafts` (the order they were first typed)",
+  "keys": [
+   [
+    "y",
+    "quit"
+   ],
+   [
+    "n / esc",
+    "cancel"
+   ],
+   [
+    "⇥",
+    "the buttons"
+   ]
+  ]
+ },
+ "seat": {
+  "Q": {
+   "keys": "Q",
+   "show": "Q",
+   "action": "add_project",
+   "label": "New proj",
+   "bar": false,
+   "views": null
+  },
+  "p": {
+   "keys": "p",
+   "show": "p",
+   "action": "plan",
+   "label": "Plan",
+   "bar": false,
+   "views": null
+  },
+  "Q_free_before": true
+ },
+ "help_global": {
+  "after_p2": [
+   "o URL",
+   "i Images",
+   "p Plan",
+   "P Projects",
+   "f Phases",
+   "c Clocks",
+   "R Present",
+   "A All boards",
+   "N Added list",
+   "n Capture",
+   "@ People directory",
+   "% Milestone classes",
+   "I Templates",
+   "S Standup",
+   "y Notices"
+  ],
+  "after_p3": [
+   "o URL",
+   "i Images",
+   "p Plan",
+   "Q New proj",
+   "P Projects",
+   "f Phases",
+   "c Clocks",
+   "R Present",
+   "A All boards",
+   "N Added list",
+   "n Capture",
+   "@ People directory",
+   "% Milestone classes",
+   "I Templates",
+   "S Standup",
+   "y Notices"
+  ],
+  "rows": {
+   "36": {
+    "after_p2": 9,
+    "after_p3": 9
+   },
+   "40": {
+    "after_p2": 7,
+    "after_p3": 7
+   },
+   "56": {
+    "after_p2": 5,
+    "after_p3": 5
+   },
+   "60": {
+    "after_p2": 4,
+    "after_p3": 5
+   },
+   "69": {
+    "after_p2": 4,
+    "after_p3": 4
+   },
+   "76": {
+    "after_p2": 3,
+    "after_p3": 3
+   },
+   "96": {
+    "after_p2": 3,
+    "after_p3": 3
+   },
+   "97": {
+    "after_p2": 3,
+    "after_p3": 3
+   },
+   "103": {
+    "after_p2": 2,
+    "after_p3": 3
+   },
+   "116": {
+    "after_p2": 2,
+    "after_p3": 2
+   },
+   "156": {
+    "after_p2": 2,
+    "after_p3": 2
+   },
+   "192": {
+    "after_p2": 1,
+    "after_p3": 2
+   }
+  },
+  "after_p3_76": [
+   "Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks",
+   "        R Present  A All boards  N Added list  n Capture  @ People directory",
+   "        % Milestone classes  I Templates  S Standup  y Notices"
+  ],
+  "grows": [
+   60,
+   103,
+   192
+  ],
+  "screens": [
+   "80x24",
+   "110x24",
+   "118x30"
+  ]
+ },
+ "key_delivery": {
+  "Q": {
+   "legacy": [
+    "Q",
+    [
+     "Q"
+    ]
+   ],
+   "kitty": [
+    "Q",
+    [
+     "Q"
+    ]
+   ]
+  }
+ },
+ "law": {
+  "pattern": "press '?p'? to add|then p to add|'p' to add",
+  "hits_on_base": [
+   "taskboard/modals.py:2034",
+   "taskboard/views.py:2016",
+   "taskboard/views.py:7503"
+  ],
+  "modals_string": {
+   "before": "No projects yet — press esc, then p to add one.",
+   "after": "No projects yet — press esc, then Q to add one.",
+   "site": "modals.ProjectPicker._reload"
+  },
+  "views_strings": "P2's LLR-5840.7 (views.py is P2's file)"
+ },
+ "tests_pressing_p": {
+  "grep": [
+   "tests/stages_fixture.py:232",
+   "tests/test_app.py:175",
+   "tests/test_app.py:312",
+   "tests/test_date_echo.py:146",
+   "tests/test_date_echo_app.py:129",
+   "tests/test_edit_window.py:489",
+   "tests/test_emoji_picker.py:214",
+   "tests/test_modal_keys.py:400",
+   "tests/test_modal_keys.py:500",
+   "tests/test_present_html_export.py:146",
+   "tests/test_project_order_app.py:1031",
+   "tests/test_project_tags_app.py:157",
+   "tests/test_report_export_app.py:213",
+   "tests/test_report_export_app.py:311",
+   "tests/test_report_export_app.py:322",
+   "tests/test_report_export_app.py:330",
+   "tests/test_report_export_app.py:366",
+   "tests/test_report_export_app.py:375",
+   "tests/test_team_country.py:537",
+   "tests/test_team_country.py:549",
+   "tests/test_team_country.py:555",
+   "tests/test_team_country.py:566",
+   "tests/test_team_country_app.py:170",
+   "tests/test_tray_app.py:88",
+   "tests/test_tray_app.py:1615"
+  ],
+  "not_new_project": [
+   "tests/test_present_html_export.py:146",
+   "tests/test_report_export_app.py:213",
+   "tests/test_report_export_app.py:311",
+   "tests/test_report_export_app.py:322",
+   "tests/test_report_export_app.py:330",
+   "tests/test_report_export_app.py:366",
+   "tests/test_report_export_app.py:375"
+  ],
+  "not_new_project_why": "the `H` dialog's scope key `p` (E3-P2-18 checked 311 and 330; the others pass `p` after `H` in the same call)",
+  "law_tests": [
+   "tests/test_keymap.py:66 GLOBAL_ACTIONS gains `plan`",
+   "tests/test_project_tags.py:329-334 `Q` → add_project, `p` → plan"
+  ]
+ },
+ "readme": {
+  "ref": "origin/docs/readme-reference",
+  "sha": "77671d10dc04dd565be29a6e1c260a3f434e3194",
+  "keys_table_heading": "## Keys",
+  "row_replaced": "| `p` / `P` | Projects | Add a project / manage projects |",
+  "rows": [
+   "| `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |",
+   "| `Q` / `P` | Projects | Add a project / manage projects |"
+  ],
+  "key_reference_cell": {
+   "before": "| `p` / `P` / `f` | Add project / Manage projects / Phases |",
+   "after": "| `p` / `Q` / `P` / `f` | Plan / Add project / Manage projects / Phases |"
+  },
+  "projects_prose": {
+   "before": "- **Projects.** `p` adds one; `P` manages them",
+   "after": "- **Projects.** `Q` adds one; `P` manages them"
+  },
+  "teaches_p_for_new_project_before": 3
+ }
+}

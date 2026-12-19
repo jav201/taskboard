@@ -1,0 +1,4873 @@
+{
+ "today": "2026-12-18",
+ "today_weekday": "Friday",
+ "calendar": {
+  "rule": "weekend {5, 6}; Mexico's national holidays (the round's boards)",
+  "holidays_2026_08_to_2027_04": [
+   "2026-09-16",
+   "2026-11-16",
+   "2026-12-25",
+   "2027-01-01",
+   "2027-02-01",
+   "2027-03-15"
+  ]
+ },
+ "constants": {
+  "stages_max": 32,
+  "stage_name_max": 80,
+  "size_max": 260,
+  "week_days": 5,
+  "default_days": 3,
+  "tasks_max": 200,
+  "task_title_max": 200,
+  "scan_back": 520,
+  "word_min": 2,
+  "stop_words_added": [
+   "al",
+   "con",
+   "lo",
+   "sin",
+   "unas",
+   "unos"
+  ],
+  "stop_words": [
+   "a",
+   "about",
+   "after",
+   "al",
+   "all",
+   "also",
+   "an",
+   "and",
+   "any",
+   "are",
+   "as",
+   "ask",
+   "at",
+   "be",
+   "been",
+   "before",
+   "but",
+   "by",
+   "can",
+   "con",
+   "day",
+   "days",
+   "de",
+   "del",
+   "do",
+   "el",
+   "en",
+   "es",
+   "for",
+   "friday",
+   "from",
+   "get",
+   "got",
+   "has",
+   "have",
+   "how",
+   "i",
+   "if",
+   "in",
+   "into",
+   "is",
+   "it",
+   "its",
+   "just",
+   "la",
+   "las",
+   "let",
+   "lo",
+   "los",
+   "make",
+   "me",
+   "monday",
+   "month",
+   "more",
+   "most",
+   "my",
+   "need",
+   "needs",
+   "new",
+   "no",
+   "not",
+   "of",
+   "on",
+   "one",
+   "only",
+   "or",
+   "our",
+   "over",
+   "para",
+   "per",
+   "por",
+   "que",
+   "saturday",
+   "se",
+   "sin",
+   "so",
+   "some",
+   "still",
+   "sunday",
+   "the",
+   "their",
+   "them",
+   "then",
+   "there",
+   "these",
+   "this",
+   "thursday",
+   "to",
+   "today",
+   "tomorrow",
+   "too",
+   "tuesday",
+   "two",
+   "un",
+   "una",
+   "unas",
+   "under",
+   "unos",
+   "very",
+   "via",
+   "want",
+   "was",
+   "we",
+   "wednesday",
+   "week",
+   "weeks",
+   "were",
+   "what",
+   "when",
+   "where",
+   "which",
+   "who",
+   "will",
+   "with",
+   "y",
+   "you",
+   "your"
+  ],
+  "shipped_stop_has": {
+   "de": true,
+   "la": true,
+   "con": false,
+   "sin": false,
+   "al": false,
+   "lo": false,
+   "qa": false,
+   "by": true
+  }
+ },
+ "messages": {
+  "no_name": "A stage needs a name.",
+  "name_long": "A stage name takes at most 80 characters.",
+  "stages_many": "Too many stages — a project takes at most 32.",
+  "not_size": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size.",
+  "size_range": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size.",
+  "bar_first": "\"|\" runs alongside the stage above, and there is none.",
+  "task_first": "A task needs a stage above it.",
+  "task_long": "A task title takes at most 200 characters.",
+  "tasks_many": "Too many tasks — a plan adds at most 200.",
+  "deadline_twice": "The deadline is already set on line <line>.",
+  "deadline_refusal": "Not a date: deadline \"<text>\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+ },
+ "grammar": {
+  "owner": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "plan": {
+    "steps": [
+     {
+      "name": "Descubrimiento",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Diseño",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups",
+       "Revisión con Globex"
+      ],
+      "task_lines": [
+       3,
+       4
+      ]
+     },
+     {
+      "name": "Desarrollo",
+      "line_no": 5,
+      "size": 15,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Integración con SAP",
+      "line_no": 6,
+      "size": null,
+      "solo": false,
+      "alongside": true,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "QA",
+      "line_no": 7,
+      "size": null,
+      "solo": true,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Capacitación",
+      "line_no": 8,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Lanzamiento",
+      "line_no": 9,
+      "size": 2,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "owner_by_mar26": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nby mar 26",
+   "plan": {
+    "steps": [
+     {
+      "name": "Descubrimiento",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Diseño",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups",
+       "Revisión con Globex"
+      ],
+      "task_lines": [
+       3,
+       4
+      ]
+     },
+     {
+      "name": "Desarrollo",
+      "line_no": 5,
+      "size": 15,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Integración con SAP",
+      "line_no": 6,
+      "size": null,
+      "solo": false,
+      "alongside": true,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "QA",
+      "line_no": 7,
+      "size": null,
+      "solo": true,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Capacitación",
+      "line_no": 8,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Lanzamiento",
+      "line_no": 9,
+      "size": 2,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": "2027-03-26",
+    "deadline_line": 10,
+    "problems": []
+   }
+  },
+  "owner_by_feb26": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nby feb 26",
+   "plan": {
+    "steps": [
+     {
+      "name": "Descubrimiento",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Diseño",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups",
+       "Revisión con Globex"
+      ],
+      "task_lines": [
+       3,
+       4
+      ]
+     },
+     {
+      "name": "Desarrollo",
+      "line_no": 5,
+      "size": 15,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Integración con SAP",
+      "line_no": 6,
+      "size": null,
+      "solo": false,
+      "alongside": true,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "QA",
+      "line_no": 7,
+      "size": null,
+      "solo": true,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Capacitación",
+      "line_no": 8,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Lanzamiento",
+      "line_no": 9,
+      "size": 2,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": "2027-02-26",
+    "deadline_line": 10,
+    "problems": []
+   }
+  },
+  "lines": {
+   "text": "Diseño\r\nQA 2\rLanzamiento Cierre 1\u000bExtra\n\nFinal",
+   "split": [
+    "Diseño",
+    "QA 2",
+    "Lanzamiento",
+    "Cierre 1",
+    "Extra",
+    "",
+    "Final"
+   ],
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "QA",
+      "line_no": 2,
+      "size": 2,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Lanzamiento",
+      "line_no": 3,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Cierre",
+      "line_no": 4,
+      "size": 1,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Extra",
+      "line_no": 5,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "Final",
+      "line_no": 7,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "sizes": [
+   {
+    "line": "QA 3",
+    "name": "QA",
+    "size": 3,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 3d",
+    "name": "QA",
+    "size": 3,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 3D",
+    "name": "QA",
+    "size": 3,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 2w",
+    "name": "QA",
+    "size": 10,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 2W",
+    "name": "QA",
+    "size": 10,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Desarrollo 3w",
+    "name": "Desarrollo",
+    "size": 15,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 52w",
+    "name": "QA",
+    "size": 260,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 260",
+    "name": "QA",
+    "size": 260,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Lanzamiento 2",
+    "name": "Lanzamiento",
+    "size": 2,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Sprint 1 5",
+    "name": "Sprint 1",
+    "size": 5,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Fase 2",
+    "name": "Fase",
+    "size": 2,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Diseño",
+    "name": "Diseño",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Release v2",
+    "name": "Release v2",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Fase dos",
+    "name": "Fase dos",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA ３",
+    "name": "QA ３",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 3 d",
+    "name": "QA 3 d",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA 0",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 0d",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 0w",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 261",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 53w",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 9999w",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 12345",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 99999999999999999999",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA -3",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA +3",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 3.5",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "QA 3x",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "Fase 2b",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   }
+  ],
+  "estimate": [
+   {
+    "line": "Fase 2 ~",
+    "name": "Fase 2",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Fase 2 5d",
+    "name": "Fase 2",
+    "size": 5,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Lanzamiento 2027 ~",
+    "name": "Lanzamiento 2027",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "! Fase 2 ~",
+    "name": "Fase 2",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA ~",
+    "name": "QA",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "Sprint 1 ~",
+    "name": "Sprint 1",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "~",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A stage needs a name."
+   },
+   {
+    "line": "! ~",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A stage needs a name."
+   },
+   {
+    "line": "QA ~5",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "Fase 2~",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "Not a size — use 3, 3d or 2w; to keep a number in the name, end the line with ~ or a size."
+   },
+   {
+    "line": "Lanzamiento 2027",
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   }
+  ],
+  "marks": [
+   {
+    "line": "! QA",
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "!QA",
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "| ! QA",
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": true,
+    "problem": null
+   },
+   {
+    "line": "!| QA",
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": true,
+    "problem": null
+   },
+   {
+    "line": "!! QA",
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "QA !",
+    "name": "QA !",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "  !   QA  3 ",
+    "name": "QA",
+    "size": 3,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   {
+    "line": "| Integración con SAP",
+    "name": "Integración con SAP",
+    "size": null,
+    "solo": false,
+    "alongside": true,
+    "problem": null
+   },
+   {
+    "line": "|QA",
+    "name": "QA",
+    "size": null,
+    "solo": false,
+    "alongside": true,
+    "problem": null
+   },
+   {
+    "line": "||  QA",
+    "name": "QA",
+    "size": null,
+    "solo": false,
+    "alongside": true,
+    "problem": null
+   }
+  ],
+  "tasks": {
+   "text": "Diseño\n  - Mockups\n-Revisión\n- Mockups 3\n  -   \n- ! no mark\nQA\n - x",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups",
+       "Revisión",
+       "Mockups 3",
+       "! no mark"
+      ],
+      "task_lines": [
+       2,
+       3,
+       4,
+       6
+      ]
+     },
+     {
+      "name": "QA",
+      "line_no": 7,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "x"
+      ],
+      "task_lines": [
+       8
+      ]
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "deadline": [
+   {
+    "line": "by mar 26",
+    "deadline": "2027-03-26",
+    "deadline_line": 2
+   },
+   {
+    "line": "BY fri",
+    "deadline": "2026-12-25",
+    "deadline_line": 2
+   },
+   {
+    "line": "By +2w",
+    "deadline": "2027-01-01",
+    "deadline_line": 2
+   },
+   {
+    "line": "by 2027-02-26",
+    "deadline": "2027-02-26",
+    "deadline_line": 2
+   },
+   {
+    "line": "by today",
+    "deadline": "2026-12-18",
+    "deadline_line": 2
+   },
+   {
+    "line": "by eom",
+    "deadline": "2026-12-31",
+    "deadline_line": 2
+   },
+   {
+    "line": "by 26 feb",
+    "deadline": "2027-02-26",
+    "deadline_line": 2
+   },
+   {
+    "line": "  by   feb   26  ",
+    "deadline": "2027-02-26",
+    "deadline_line": 2
+   }
+  ],
+  "blank": {
+   "text": "Diseño\n\n  - Mockups\n\n   \n| QA",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups"
+      ],
+      "task_lines": [
+       3
+      ]
+     },
+     {
+      "name": "QA",
+      "line_no": 6,
+      "size": null,
+      "solo": false,
+      "alongside": true,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "duplicates": {
+   "text": "QA\nQA\n- x\n- x",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     },
+     {
+      "name": "QA",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "x",
+       "x"
+      ],
+      "task_lines": [
+       3,
+       4
+      ]
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "markup_accents": {
+   "text": "[bold]Diseño[/bold] Ñandú\n- [link=https://x.test]Sitio[/link] çà\n! ÁRBOL de pruebas 2",
+   "plan": {
+    "steps": [
+     {
+      "name": "[bold]Diseño[/bold] Ñandú",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "[link=https://x.test]Sitio[/link] çà"
+      ],
+      "task_lines": [
+       2
+      ]
+     },
+     {
+      "name": "ÁRBOL de pruebas",
+      "line_no": 3,
+      "size": 2,
+      "solo": true,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  }
+ },
+ "line_helpers": {
+  "with_size": [
+   {
+    "line": "Capacitación",
+    "days": 5,
+    "result": "Capacitación 5",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Capacitación",
+     "size": 5,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Desarrollo 3w",
+    "days": 3,
+    "result": "Desarrollo 3",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Desarrollo",
+     "size": 3,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "QA 2W",
+    "days": 3,
+    "result": "QA 3",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": 3,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Fase 2 ~",
+    "days": 5,
+    "result": "Fase 2 5",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase 2",
+     "size": 5,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Fase 2 5d",
+    "days": 4,
+    "result": "Fase 2 4",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase 2",
+     "size": 4,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "  | QA  ",
+    "days": 4,
+    "result": "  | QA 4",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": 4,
+     "solo": false,
+     "alongside": true,
+     "problem": null
+    }
+   },
+   {
+    "line": "QA 0",
+    "days": 2,
+    "result": "QA 2",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": 2,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Lanzamiento 2",
+    "days": null,
+    "result": "Lanzamiento",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Lanzamiento",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Fase 2 5d",
+    "days": null,
+    "result": "Fase 2 ~",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase 2",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Fase 2 ~",
+    "days": null,
+    "result": "Fase 2 ~",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase 2",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Fase 2",
+    "days": null,
+    "result": "Fase",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! Fase 2 5d",
+    "days": null,
+    "result": "! Fase 2 ~",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase 2",
+     "size": null,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Sprint 1 5",
+    "days": null,
+    "result": "Sprint 1 ~",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Sprint 1",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Fase 2b",
+    "days": null,
+    "result": "Fase 2b ~",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Fase 2b",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Capacitación",
+    "days": null,
+    "result": "Capacitación",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "Capacitación",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "Lanzamiento 2027",
+    "days": null,
+    "result": "Lanzamiento",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Lanzamiento",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "  - Mockups",
+    "days": 5,
+    "result": "  - Mockups",
+    "unchanged": true,
+    "reads": {
+     "kind": "task"
+    }
+   },
+   {
+    "line": "by mar 26",
+    "days": 5,
+    "result": "by mar 26",
+    "unchanged": true,
+    "reads": {
+     "kind": "deadline"
+    }
+   },
+   {
+    "line": "",
+    "days": 5,
+    "result": "",
+    "unchanged": true,
+    "reads": {
+     "kind": "blank"
+    }
+   },
+   {
+    "line": "   ",
+    "days": null,
+    "result": "   ",
+    "unchanged": true,
+    "reads": {
+     "kind": "blank"
+    }
+   }
+  ],
+  "with_solo": [
+   {
+    "line": "QA",
+    "on": true,
+    "result": "! QA",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "| Integración con SAP",
+    "on": true,
+    "result": "| ! Integración con SAP",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Integración con SAP",
+     "size": null,
+     "solo": true,
+     "alongside": true,
+     "problem": null
+    }
+   },
+   {
+    "line": "  Diseño 3",
+    "on": true,
+    "result": "  ! Diseño 3",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "Diseño",
+     "size": 3,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "QA !",
+    "on": true,
+    "result": "! QA !",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA !",
+     "size": null,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! QA",
+    "on": false,
+    "result": "QA",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "!! QA",
+    "on": false,
+    "result": "QA",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "!| QA",
+    "on": false,
+    "result": "| QA",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": false,
+     "alongside": true,
+     "problem": null
+    }
+   },
+   {
+    "line": "|! QA",
+    "on": false,
+    "result": "| QA",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": false,
+     "alongside": true,
+     "problem": null
+    }
+   },
+   {
+    "line": "  !   QA  3 ",
+    "on": false,
+    "result": "  QA  3 ",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": 3,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! QA",
+    "on": true,
+    "result": "! QA",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "QA",
+    "on": false,
+    "result": "QA",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "QA",
+     "size": null,
+     "solo": false,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "  - Mockups",
+    "on": true,
+    "result": "  - Mockups",
+    "unchanged": true,
+    "reads": {
+     "kind": "task"
+    }
+   },
+   {
+    "line": "by fri",
+    "on": true,
+    "result": "by fri",
+    "unchanged": true,
+    "reads": {
+     "kind": "deadline"
+    }
+   },
+   {
+    "line": "",
+    "on": true,
+    "result": "",
+    "unchanged": true,
+    "reads": {
+     "kind": "blank"
+    }
+   },
+   {
+    "line": "! by hand 2",
+    "on": false,
+    "result": "! by hand 2",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "by hand",
+     "size": 2,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! by mar 26",
+    "on": false,
+    "result": "! by mar 26",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "by mar",
+     "size": 26,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "! - Mockups 3",
+    "on": false,
+    "result": "! - Mockups 3",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "- Mockups",
+     "size": 3,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "!By the river",
+    "on": false,
+    "result": "!By the river",
+    "unchanged": true,
+    "reads": {
+     "kind": "stage",
+     "name": "By the river",
+     "size": null,
+     "solo": true,
+     "alongside": false,
+     "problem": null
+    }
+   },
+   {
+    "line": "|! by mar 26",
+    "on": false,
+    "result": "| by mar 26",
+    "unchanged": false,
+    "reads": {
+     "kind": "stage",
+     "name": "by mar",
+     "size": 26,
+     "solo": false,
+     "alongside": true,
+     "problem": null
+    }
+   }
+  ],
+  "solo_kind_kept": [
+   "! by hand 2",
+   "! by mar 26",
+   "! - Mockups 3",
+   "!By the river"
+  ],
+  "round_trip": {
+   "lines": 32,
+   "size_none_same_name": 32,
+   "size_5_same_name": 32,
+   "solo_flip_same_rest": 32,
+   "solo_same_unchanged": 32
+  }
+ },
+ "problems": {
+  "only_size": {
+   "text": "3",
+   "plan": {
+    "steps": [],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "A stage needs a name."
+     ]
+    ]
+   }
+  },
+  "only_marks_size": {
+   "text": "! 3",
+   "plan": {
+    "steps": [],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "A stage needs a name."
+     ]
+    ]
+   }
+  },
+  "only_bar": {
+   "text": "|",
+   "plan": {
+    "steps": [],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "A stage needs a name."
+     ]
+    ]
+   }
+  },
+  "only_bang": {
+   "text": "!",
+   "plan": {
+    "steps": [],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "A stage needs a name."
+     ]
+    ]
+   }
+  },
+  "bar_first": {
+   "text": "| QA\nDiseño",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "\"|\" runs alongside the stage above, and there is none."
+     ]
+    ]
+   }
+  },
+  "task_first": {
+   "text": "- Mockups\nDiseño\n- Mockups",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups"
+      ],
+      "task_lines": [
+       3
+      ]
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "A task needs a stage above it."
+     ]
+    ]
+   }
+  },
+  "unread_stage_tasks": {
+   "text": "Descubrimiento\nDiseño 0\n- Mockups\n- Revisión",
+   "plan": {
+    "steps": [
+     {
+      "name": "Descubrimiento",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      2,
+      "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+     ]
+    ]
+   }
+  },
+  "deadline_empty": {
+   "text": "QA\nby",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      2,
+      "Not a date: deadline \"\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+     ]
+    ]
+   }
+  },
+  "deadline_spanish": {
+   "text": "QA\nby mañana",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      2,
+      "Not a date: deadline \"mañana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+     ]
+    ]
+   }
+  },
+  "deadline_feb30": {
+   "text": "QA\nby feb 30",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      2,
+      "Not a date: deadline \"feb 30\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+     ]
+    ]
+   }
+  },
+  "deadline_far": {
+   "text": "QA\nby 2050-01-01",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      2,
+      "Not a date: deadline \"2050-01-01\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+     ]
+    ]
+   }
+  },
+  "deadline_long": {
+   "text": "QA\nby next month after the review next month after the review ",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      2,
+      "Not a date: deadline — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+     ]
+    ]
+   }
+  },
+  "deadline_twice": {
+   "text": "by fri\nQA\nby mon",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": "2026-12-25",
+    "deadline_line": 1,
+    "problems": [
+     [
+      3,
+      "The deadline is already set on line 1."
+     ]
+    ]
+   }
+  },
+  "deadline_after_bad": {
+   "text": "by banana\nQA\nby fri",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 2,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": "2026-12-25",
+    "deadline_line": 3,
+    "problems": [
+     [
+      1,
+      "Not a date: deadline \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+     ]
+    ]
+   }
+  },
+  "one_per_line": {
+   "text": "| 0\n! 3\n|  \nDiseño\n- ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 4,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": [
+     [
+      1,
+      "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+     ],
+     [
+      2,
+      "A stage needs a name."
+     ],
+     [
+      3,
+      "A stage needs a name."
+     ],
+     [
+      5,
+      "A task title takes at most 200 characters."
+     ]
+    ]
+   }
+  },
+  "name_80": [],
+  "name_81": [
+   [
+    1,
+    "A stage name takes at most 80 characters."
+   ]
+  ],
+  "name_81_spaces": {
+   "steps": [],
+   "deadline": null,
+   "deadline_line": null,
+   "problems": [
+    [
+     1,
+     "A stage name takes at most 80 characters."
+    ]
+   ]
+  },
+  "title_200": [],
+  "title_201": [
+   [
+    2,
+    "A task title takes at most 200 characters."
+   ]
+  ],
+  "stages_33": {
+   "steps": 32,
+   "last_step": "Etapa k32",
+   "problems": [
+    [
+     65,
+     "Too many stages — a project takes at most 32."
+    ]
+   ],
+   "tasks": 32
+  },
+  "tasks_201": {
+   "tasks": 200,
+   "last_task": "t200",
+   "problems": [
+    [
+     202,
+     "Too many tasks — a plan adds at most 200."
+    ]
+   ]
+  }
+ },
+ "hostile": {
+  "bell_nul": {
+   "text": "Dise\u0007ño\u0000 3",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": 3,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "escape_bang": {
+   "text": "\u001b! QA",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": true,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "c1_task": {
+   "text": "QA\n- Mockups",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [
+       "Mockups"
+      ],
+      "task_lines": [
+       2
+      ]
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "nul_by": {
+   "text": "QA\nb\u0000y fri",
+   "plan": {
+    "steps": [
+     {
+      "name": "QA",
+      "line_no": 1,
+      "size": null,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": "2026-12-25",
+    "deadline_line": 2,
+    "problems": []
+   }
+  },
+  "tab_size": {
+   "text": "Diseño\t3",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": 3,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "nbsp_size": {
+   "text": "Diseño 3",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": 3,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "del_char": {
+   "text": "Diseño 2w",
+   "plan": {
+    "steps": [
+     {
+      "name": "Diseño",
+      "line_no": 1,
+      "size": 10,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "csi_title": {
+   "text": "\u001b[31mRojo\u001b[0m 2",
+   "plan": {
+    "steps": [
+     {
+      "name": "[31mRojo[0m",
+      "line_no": 1,
+      "size": 2,
+      "solo": false,
+      "alongside": false,
+      "tasks": [],
+      "task_lines": []
+     }
+    ],
+    "deadline": null,
+    "deadline_line": null,
+    "problems": []
+   }
+  },
+  "big_100k_lines": {
+   "lines": 100000,
+   "chars": 990906,
+   "steps": 32,
+   "tasks": 200,
+   "problems": 18173,
+   "deadline": null
+  },
+  "one_line_1m": {
+   "chars": 1000000,
+   "steps": 0,
+   "problems": [
+    [
+     1,
+     "A stage name takes at most 80 characters."
+    ]
+   ]
+  }
+ },
+ "words": [
+  {
+   "name": "Diseño de la API",
+   "words": [
+    "api",
+    "diseno"
+   ]
+  },
+  {
+   "name": "Integración con SAP",
+   "words": [
+    "integracion",
+    "sap"
+   ]
+  },
+  {
+   "name": "Integración con ERP",
+   "words": [
+    "erp",
+    "integracion"
+   ]
+  },
+  {
+   "name": "QA 2",
+   "words": [
+    "qa"
+   ]
+  },
+  {
+   "name": "Fase 2026",
+   "words": [
+    "fase"
+   ]
+  },
+  {
+   "name": "DISEÑO",
+   "words": [
+    "diseno"
+   ]
+  },
+  {
+   "name": "Diseno",
+   "words": [
+    "diseno"
+   ]
+  },
+  {
+   "name": "Сборка модуля",
+   "words": []
+  },
+  {
+   "name": "De la",
+   "words": []
+  },
+  {
+   "name": "A y B",
+   "words": []
+  },
+  {
+   "name": "Pruebas sin usuarios",
+   "words": [
+    "pruebas",
+    "usuarios"
+   ]
+  },
+  {
+   "name": "e-mail",
+   "words": [
+    "mail"
+   ]
+  },
+  {
+   "name": "Pruebas con usuarios",
+   "words": [
+    "pruebas",
+    "usuarios"
+   ]
+  },
+  {
+   "name": "Diseño",
+   "words": [
+    "diseno"
+   ]
+  },
+  {
+   "name": "Capacitación",
+   "words": [
+    "capacitacion"
+   ]
+  },
+  {
+   "name": "Mudanza_de_oficina",
+   "words": [
+    "mudanza",
+    "oficina"
+   ]
+  }
+ ],
+ "finished": {
+  "round": [
+   [
+    "Portal Acme",
+    "Descubrimiento",
+    "Desarrollo",
+    9,
+    "desarrollo"
+   ],
+   [
+    "Portal Acme",
+    "Diseño",
+    "Desarrollo",
+    11,
+    "desarrollo"
+   ],
+   [
+    "App móvil",
+    "Diseño",
+    "Desarrollo",
+    10,
+    "desarrollo"
+   ],
+   [
+    "Sitio Initech",
+    "Descubrimiento",
+    "Desarrollo",
+    8,
+    "desarrollo"
+   ],
+   [
+    "Sitio Initech",
+    "Diseño",
+    "Desarrollo",
+    13,
+    "desarrollo"
+   ],
+   [
+    "Sitio Initech",
+    "Desarrollo",
+    "Desarrollo",
+    19,
+    "desarrollo"
+   ],
+   [
+    "Sitio Initech",
+    "Integración con ERP",
+    "Desarrollo",
+    13,
+    "desarrollo"
+   ],
+   [
+    "Sitio Initech",
+    "QA",
+    "Desarrollo",
+    5,
+    "desarrollo"
+   ],
+   [
+    "Sitio Initech",
+    "Lanzamiento",
+    "Desarrollo",
+    2,
+    "desarrollo"
+   ],
+   [
+    "Campaña Q4",
+    "Estrategia",
+    "Comercial",
+    10,
+    "comercial"
+   ],
+   [
+    "Campaña Q4",
+    "Producción",
+    "Comercial",
+    17,
+    "comercial"
+   ],
+   [
+    "Campaña Q4",
+    "Lanzamiento",
+    "Comercial",
+    14,
+    "comercial"
+   ]
+  ],
+  "round_words": [
+   [
+    "descubrimiento"
+   ],
+   [
+    "diseno"
+   ],
+   [
+    "diseno"
+   ],
+   [
+    "descubrimiento"
+   ],
+   [
+    "diseno"
+   ],
+   [
+    "desarrollo"
+   ],
+   [
+    "erp",
+    "integracion"
+   ],
+   [
+    "qa"
+   ],
+   [
+    "lanzamiento"
+   ],
+   [
+    "estrategia"
+   ],
+   [
+    "produccion"
+   ],
+   [
+    "lanzamiento"
+   ]
+  ],
+  "edge": [
+   [
+    "Bordes",
+    "Fin de semana",
+    "Bordes",
+    1,
+    "bordes"
+   ],
+   [
+    "Bordes",
+    "Un año",
+    "Bordes",
+    260,
+    "bordes"
+   ],
+   [
+    "Bordes",
+    "Casi borde inicio",
+    "Bordes",
+    4,
+    "bordes"
+   ],
+   [
+    "Bordes",
+    "Casi borde fin",
+    "Bordes",
+    4,
+    "bordes"
+   ],
+   [
+    "Archivado",
+    "Archivada",
+    "Bordes",
+    5,
+    "bordes"
+   ]
+  ],
+  "edge_input": [
+   [
+    "w1",
+    "Fin de semana",
+    "2026-12-05",
+    "2026-12-06",
+    "done"
+   ],
+   [
+    "w2",
+    "Cerrada antes",
+    "2026-12-10",
+    "2026-12-09",
+    "done"
+   ],
+   [
+    "w3",
+    "Sin inicio",
+    null,
+    "2026-12-11",
+    "done"
+   ],
+   [
+    "w4",
+    "Sin cierre",
+    "2026-12-01",
+    null,
+    "done"
+   ],
+   [
+    "w5",
+    "Activa",
+    "2026-12-01",
+    "2026-12-11",
+    "active"
+   ],
+   [
+    "w6",
+    "Larguísima",
+    "2025-01-06",
+    "2026-12-01",
+    "done"
+   ],
+   [
+    "w7",
+    "Un año",
+    "2026-01-05",
+    "2027-01-12",
+    "done"
+   ],
+   [
+    "w8",
+    "Un año y un día",
+    "2026-01-05",
+    "2027-01-13",
+    "done"
+   ],
+   [
+    "w9",
+    "Fecha mala",
+    "2026-1-5",
+    "2026-12-01",
+    "done"
+   ],
+   [
+    "w10",
+    "Borde inicio",
+    "0001-01-01",
+    "0001-01-05",
+    "done"
+   ],
+   [
+    "w11",
+    "Borde fin",
+    "9999-12-20",
+    "9999-12-31",
+    "done"
+   ],
+   [
+    "w12",
+    "Fin al borde",
+    "2026-12-01",
+    "2026-12-04",
+    "done"
+   ],
+   [
+    "w13",
+    "Casi borde inicio",
+    "0001-01-02",
+    "0001-01-05",
+    "done"
+   ],
+   [
+    "w14",
+    "Casi borde fin",
+    "9999-12-27",
+    "9999-12-30",
+    "done"
+   ]
+  ],
+  "edge_dates_input": [
+   [
+    "w10",
+    "Borde inicio",
+    "0001-01-01",
+    "0001-01-05",
+    "0001-01-05"
+   ],
+   [
+    "w11",
+    "Borde fin",
+    "9999-12-20",
+    "9999-12-31",
+    "9999-12-31"
+   ],
+   [
+    "w12",
+    "Fin al borde",
+    "2026-12-01",
+    "9999-12-31",
+    "2026-12-04"
+   ],
+   [
+    "w13",
+    "Casi borde inicio",
+    "0001-01-02",
+    "0001-01-05",
+    "0001-01-05"
+   ],
+   [
+    "w14",
+    "Casi borde fin",
+    "9999-12-27",
+    "9999-12-30",
+    "9999-12-30"
+   ]
+  ],
+  "edge_closed_260": "2027-01-12",
+  "edge_closed_261": "2027-01-13",
+  "calendar_per_board": {
+   "stage": [
+    "2027-01-11",
+    "2027-01-22"
+   ],
+   "mx_days": 10,
+   "mx_us_days": 9,
+   "boards": [
+    [
+     "Solo MX",
+     10
+    ],
+    [
+     "MX y US",
+     9
+    ]
+   ]
+  }
+ },
+ "ladder": {
+  "owner": [
+   {
+    "name": "Descubrimiento",
+    "days": 9,
+    "estimated": true,
+    "rung": "similar",
+    "basis": [
+     [
+      "Portal Acme",
+      "Descubrimiento",
+      "Desarrollo",
+      9,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Descubrimiento",
+      "Desarrollo",
+      8,
+      "desarrollo"
+     ]
+    ]
+   },
+   {
+    "name": "Diseño",
+    "days": 11,
+    "estimated": true,
+    "rung": "similar",
+    "basis": [
+     [
+      "Portal Acme",
+      "Diseño",
+      "Desarrollo",
+      11,
+      "desarrollo"
+     ],
+     [
+      "App móvil",
+      "Diseño",
+      "Desarrollo",
+      10,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Diseño",
+      "Desarrollo",
+      13,
+      "desarrollo"
+     ]
+    ]
+   },
+   {
+    "name": "Desarrollo",
+    "days": 15,
+    "estimated": false,
+    "rung": "typed",
+    "basis": []
+   },
+   {
+    "name": "Integración con SAP",
+    "days": 13,
+    "estimated": true,
+    "rung": "similar",
+    "basis": [
+     [
+      "Sitio Initech",
+      "Integración con ERP",
+      "Desarrollo",
+      13,
+      "desarrollo"
+     ]
+    ]
+   },
+   {
+    "name": "QA",
+    "days": 5,
+    "estimated": true,
+    "rung": "similar",
+    "basis": [
+     [
+      "Sitio Initech",
+      "QA",
+      "Desarrollo",
+      5,
+      "desarrollo"
+     ]
+    ]
+   },
+   {
+    "name": "Capacitación",
+    "days": 10,
+    "estimated": true,
+    "rung": "board",
+    "basis": [
+     [
+      "Portal Acme",
+      "Descubrimiento",
+      "Desarrollo",
+      9,
+      "desarrollo"
+     ],
+     [
+      "Portal Acme",
+      "Diseño",
+      "Desarrollo",
+      11,
+      "desarrollo"
+     ],
+     [
+      "App móvil",
+      "Diseño",
+      "Desarrollo",
+      10,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Descubrimiento",
+      "Desarrollo",
+      8,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Diseño",
+      "Desarrollo",
+      13,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Desarrollo",
+      "Desarrollo",
+      19,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Integración con ERP",
+      "Desarrollo",
+      13,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "QA",
+      "Desarrollo",
+      5,
+      "desarrollo"
+     ],
+     [
+      "Sitio Initech",
+      "Lanzamiento",
+      "Desarrollo",
+      2,
+      "desarrollo"
+     ]
+    ]
+   },
+   {
+    "name": "Lanzamiento",
+    "days": 2,
+    "estimated": false,
+    "rung": "typed",
+    "basis": []
+   }
+  ],
+  "board_rung": {
+   "name": "Pruebas con usuarios",
+   "board": "Desarrollo",
+   "board_key": "desarrollo",
+   "days": 10,
+   "estimated": true,
+   "rung": "board",
+   "basis": [
+    [
+     "Portal Acme",
+     "Descubrimiento",
+     "Desarrollo",
+     9,
+     "desarrollo"
+    ],
+    [
+     "Portal Acme",
+     "Diseño",
+     "Desarrollo",
+     11,
+     "desarrollo"
+    ],
+    [
+     "App móvil",
+     "Diseño",
+     "Desarrollo",
+     10,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Descubrimiento",
+     "Desarrollo",
+     8,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Diseño",
+     "Desarrollo",
+     13,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Desarrollo",
+     "Desarrollo",
+     19,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Integración con ERP",
+     "Desarrollo",
+     13,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "QA",
+     "Desarrollo",
+     5,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Lanzamiento",
+     "Desarrollo",
+     2,
+     "desarrollo"
+    ]
+   ]
+  },
+  "default_rung": {
+   "name": "Cotizar mudanza",
+   "board": "Operación",
+   "board_key": "operacion",
+   "days": 3,
+   "estimated": true,
+   "rung": "default",
+   "basis": []
+  },
+  "no_words": {
+   "name": "De la",
+   "board": "Desarrollo",
+   "board_key": "desarrollo",
+   "days": 10,
+   "estimated": true,
+   "rung": "board",
+   "basis": [
+    [
+     "Portal Acme",
+     "Descubrimiento",
+     "Desarrollo",
+     9,
+     "desarrollo"
+    ],
+    [
+     "Portal Acme",
+     "Diseño",
+     "Desarrollo",
+     11,
+     "desarrollo"
+    ],
+    [
+     "App móvil",
+     "Diseño",
+     "Desarrollo",
+     10,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Descubrimiento",
+     "Desarrollo",
+     8,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Diseño",
+     "Desarrollo",
+     13,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Desarrollo",
+     "Desarrollo",
+     19,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Integración con ERP",
+     "Desarrollo",
+     13,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "QA",
+     "Desarrollo",
+     5,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Lanzamiento",
+     "Desarrollo",
+     2,
+     "desarrollo"
+    ]
+   ]
+  },
+  "accent_case": {
+   "name": "DISENO",
+   "board": "Comercial",
+   "board_key": "comercial",
+   "days": 11,
+   "estimated": true,
+   "rung": "similar",
+   "basis": [
+    [
+     "Portal Acme",
+     "Diseño",
+     "Desarrollo",
+     11,
+     "desarrollo"
+    ],
+    [
+     "App móvil",
+     "Diseño",
+     "Desarrollo",
+     10,
+     "desarrollo"
+    ],
+    [
+     "Sitio Initech",
+     "Diseño",
+     "Desarrollo",
+     13,
+     "desarrollo"
+    ]
+   ]
+  },
+  "other_board_similar": {
+   "name": "Estrategia digital",
+   "board": "Operación",
+   "board_key": "operacion",
+   "days": 10,
+   "estimated": true,
+   "rung": "similar",
+   "basis": [
+    [
+     "Campaña Q4",
+     "Estrategia",
+     "Comercial",
+     10,
+     "comercial"
+    ]
+   ]
+  },
+  "typed": {
+   "name": "Desarrollo",
+   "days": 15,
+   "estimated": false,
+   "rung": "typed",
+   "basis": []
+  },
+  "same_name_boards": {
+   "name": "Pruebas con usuarios",
+   "boards": [
+    [
+     "desarrollo",
+     "Desarrollo"
+    ],
+    [
+     "desarrollo-2",
+     "Desarrollo"
+    ]
+   ],
+   "board_key": "desarrollo-2",
+   "days": 5,
+   "estimated": true,
+   "rung": "board",
+   "basis": [
+    [
+     "Intranet",
+     "Arranque",
+     "Desarrollo",
+     4,
+     "desarrollo-2"
+    ],
+    [
+     "Intranet",
+     "Cierre",
+     "Desarrollo",
+     5,
+     "desarrollo-2"
+    ]
+   ],
+   "by_name_median": 9
+  }
+ },
+ "median": [
+  {
+   "days": [
+    1
+   ],
+   "median": 1
+  },
+  {
+   "days": [
+    10,
+    11
+   ],
+   "median": 11
+  },
+  {
+   "days": [
+    10,
+    11,
+    13
+   ],
+   "median": 11
+  },
+  {
+   "days": [
+    2,
+    3
+   ],
+   "median": 3
+  },
+  {
+   "days": [
+    3,
+    2,
+    10,
+    1
+   ],
+   "median": 3
+  },
+  {
+   "days": [
+    4,
+    4
+   ],
+   "median": 4
+  },
+  {
+   "days": [
+    11,
+    10,
+    13
+   ],
+   "median": 11
+  }
+ ],
+ "busy_solo": {
+  "round": [
+   [
+    "2027-02-08",
+    "2027-02-12",
+    "App móvil · QA"
+   ]
+  ],
+  "edge": [
+   [
+    "2026-12-21",
+    "2026-12-23",
+    "Abierto · Solo vigente"
+   ],
+   [
+    "2026-12-14",
+    "2026-12-18",
+    "Abierto · Solo vencido"
+   ],
+   [
+    "2026-12-14",
+    "2026-12-18",
+    "Abierto · Solo hoy"
+   ],
+   [
+    "2026-12-21",
+    "2047-01-02",
+    "Abierto · Solo al límite"
+   ]
+  ],
+  "reach": {
+   "limit_days": 7320,
+   "earliest": "2006-12-03",
+   "latest": "2047-01-02"
+  },
+  "edge_only": {
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-21"
+  },
+  "overdue_active": {
+   "busy": [
+    [
+     "2026-12-14",
+     "2026-12-18",
+     "Abierto · Solo vencido"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-21",
+     "end": "2026-12-22",
+     "wait": 1,
+     "behind": "Abierto · Solo vencido"
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-22"
+  }
+ },
+ "schedule": {
+  "first_day": [
+   {
+    "today": "2026-12-18",
+    "weekday": "Friday",
+    "first_day": "2026-12-18"
+   },
+   {
+    "today": "2026-12-19",
+    "weekday": "Saturday",
+    "first_day": "2026-12-21"
+   },
+   {
+    "today": "2026-12-25",
+    "weekday": "Friday",
+    "first_day": "2026-12-28"
+   },
+   {
+    "today": "2026-12-31",
+    "weekday": "Thursday",
+    "first_day": "2026-12-31"
+   }
+  ],
+  "owner": {
+   "rows": [
+    {
+     "name": "Descubrimiento",
+     "line_no": 1,
+     "days": 9,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-31",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Diseño",
+     "line_no": 2,
+     "days": 11,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-04",
+     "end": "2027-01-18",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Desarrollo",
+     "line_no": 5,
+     "days": 15,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-19",
+     "end": "2027-02-09",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Integración con SAP",
+     "line_no": 6,
+     "days": 13,
+     "estimated": true,
+     "solo": false,
+     "alongside": true,
+     "start": "2027-01-19",
+     "end": "2027-02-05",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 7,
+     "days": 5,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "wait": 3,
+     "behind": "App móvil · QA"
+    },
+    {
+     "name": "Capacitación",
+     "line_no": 8,
+     "days": 10,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Lanzamiento",
+     "line_no": 9,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-08",
+     "end": "2027-03-09",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2027-03-09"
+  },
+  "owner_prototype_start": {
+   "rows": [
+    {
+     "name": "Descubrimiento",
+     "line_no": 1,
+     "days": 9,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-21",
+     "end": "2027-01-04",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Diseño",
+     "line_no": 2,
+     "days": 11,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-05",
+     "end": "2027-01-19",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Desarrollo",
+     "line_no": 5,
+     "days": 15,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-20",
+     "end": "2027-02-10",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Integración con SAP",
+     "line_no": 6,
+     "days": 13,
+     "estimated": true,
+     "solo": false,
+     "alongside": true,
+     "start": "2027-01-20",
+     "end": "2027-02-08",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 7,
+     "days": 5,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "wait": 2,
+     "behind": "App móvil · QA"
+    },
+    {
+     "name": "Capacitación",
+     "line_no": 8,
+     "days": 10,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Lanzamiento",
+     "line_no": 9,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-08",
+     "end": "2027-03-09",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-21",
+   "finish": "2027-03-09"
+  },
+  "span_holiday": {
+   "text": "QA 3",
+   "today": "2026-12-23",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 3,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-23",
+     "end": "2026-12-28",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-23",
+   "finish": "2026-12-28"
+  },
+  "alongside": {
+   "text": "A 5\n| B 2\n| C 7\nD 1",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "A",
+     "line_no": 1,
+     "days": 5,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-24",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "B",
+     "line_no": 2,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": true,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "C",
+     "line_no": 3,
+     "days": 7,
+     "estimated": false,
+     "solo": false,
+     "alongside": true,
+     "start": "2026-12-18",
+     "end": "2026-12-29",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "D",
+     "line_no": 4,
+     "days": 1,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-30",
+     "end": "2026-12-30",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-30"
+  },
+  "solo_plan": {
+   "text": "! A 3\n| ! B 2\n! C 1\nD 1",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "A",
+     "line_no": 1,
+     "days": 3,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-22",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "B",
+     "line_no": 2,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": true,
+     "start": "2026-12-23",
+     "end": "2026-12-24",
+     "wait": 3,
+     "behind": "A"
+    },
+    {
+     "name": "C",
+     "line_no": 3,
+     "days": 1,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-28",
+     "end": "2026-12-28",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "D",
+     "line_no": 4,
+     "days": 1,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-29",
+     "end": "2026-12-29",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-29"
+  },
+  "solo_busy": {
+   "text": "! QA 2",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2026-12-21",
+     "2026-12-23",
+     "Portal Acme · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-24",
+     "end": "2026-12-28",
+     "wait": 4,
+     "behind": "Portal Acme · QA"
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-28"
+  },
+  "not_solo_ignores_busy": {
+   "text": "QA 2",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2026-12-21",
+     "2026-12-23",
+     "Portal Acme · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-21"
+  },
+  "busy_weekend": {
+   "text": "! QA 2",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2026-12-19",
+     "2026-12-20",
+     "Fin · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-21"
+  },
+  "busy_reversed": {
+   "text": "! QA 2",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2026-12-22",
+     "2026-12-21",
+     "Al revés · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-21"
+  },
+  "busy_chain": {
+   "text": "! QA 2",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2026-12-21",
+     "2026-12-22",
+     "Uno · QA"
+    ],
+    [
+     "2026-12-23",
+     "2026-12-29",
+     "Dos · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-30",
+     "end": "2026-12-31",
+     "wait": 7,
+     "behind": "Dos · QA"
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-31"
+  },
+  "no_steps": {
+   "text": "by fri",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": null,
+   "finish": null
+  },
+  "no_steps_empty": {
+   "text": "",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": null,
+   "finish": null
+  },
+  "default_sizes": {
+   "text": "Cotizar\nEmpacar\n! Mudanza",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "Cotizar",
+     "line_no": 1,
+     "days": 3,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-22",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Empacar",
+     "line_no": 2,
+     "days": 3,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-23",
+     "end": "2026-12-28",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Mudanza",
+     "line_no": 3,
+     "days": 3,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2026-12-29",
+     "end": "2026-12-31",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": null,
+   "latest_start": null,
+   "short": 0,
+   "limit": null,
+   "first_day": "2026-12-18",
+   "finish": "2026-12-31"
+  },
+  "bisection_check": {
+   "cases": 402,
+   "differ": 0,
+   "first_diff": null
+  }
+ },
+ "deadline": {
+  "owner_mar26": {
+   "rows": [
+    {
+     "name": "Descubrimiento",
+     "line_no": 1,
+     "days": 9,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-12",
+     "end": "2027-01-22",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Diseño",
+     "line_no": 2,
+     "days": 11,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-25",
+     "end": "2027-02-09",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Desarrollo",
+     "line_no": 5,
+     "days": 15,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-02-10",
+     "end": "2027-03-02",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Integración con SAP",
+     "line_no": 6,
+     "days": 13,
+     "estimated": true,
+     "solo": false,
+     "alongside": true,
+     "start": "2027-02-10",
+     "end": "2027-02-26",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 7,
+     "days": 5,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-03-03",
+     "end": "2027-03-09",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Capacitación",
+     "line_no": 8,
+     "days": 10,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-10",
+     "end": "2027-03-24",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Lanzamiento",
+     "line_no": 9,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-25",
+     "end": "2027-03-26",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2027-01-12",
+   "short": 0,
+   "limit": "2027-03-26",
+   "first_day": "2026-12-18",
+   "finish": "2027-03-26"
+  },
+  "owner_feb26": {
+   "rows": [
+    {
+     "name": "Descubrimiento",
+     "line_no": 1,
+     "days": 9,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-31",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Diseño",
+     "line_no": 2,
+     "days": 11,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-04",
+     "end": "2027-01-18",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Desarrollo",
+     "line_no": 5,
+     "days": 15,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-19",
+     "end": "2027-02-09",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Integración con SAP",
+     "line_no": 6,
+     "days": 13,
+     "estimated": true,
+     "solo": false,
+     "alongside": true,
+     "start": "2027-01-19",
+     "end": "2027-02-05",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 7,
+     "days": 5,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "wait": 3,
+     "behind": "App móvil · QA"
+    },
+    {
+     "name": "Capacitación",
+     "line_no": 8,
+     "days": 10,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Lanzamiento",
+     "line_no": 9,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-08",
+     "end": "2027-03-09",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": false,
+   "latest_start": "2026-12-09",
+   "short": 7,
+   "limit": "2027-02-26",
+   "first_day": "2026-12-18",
+   "finish": "2027-03-09"
+  },
+  "prototype_start_mar26": {
+   "rows": [
+    {
+     "name": "Descubrimiento",
+     "line_no": 1,
+     "days": 9,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-12",
+     "end": "2027-01-22",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Diseño",
+     "line_no": 2,
+     "days": 11,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-25",
+     "end": "2027-02-09",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Desarrollo",
+     "line_no": 5,
+     "days": 15,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-02-10",
+     "end": "2027-03-02",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Integración con SAP",
+     "line_no": 6,
+     "days": 13,
+     "estimated": true,
+     "solo": false,
+     "alongside": true,
+     "start": "2027-02-10",
+     "end": "2027-02-26",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 7,
+     "days": 5,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-03-03",
+     "end": "2027-03-09",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Capacitación",
+     "line_no": 8,
+     "days": 10,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-10",
+     "end": "2027-03-24",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Lanzamiento",
+     "line_no": 9,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-25",
+     "end": "2027-03-26",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2027-01-12",
+   "short": 0,
+   "limit": "2027-03-26",
+   "first_day": "2026-12-21",
+   "finish": "2027-03-26"
+  },
+  "prototype_start_feb26": {
+   "rows": [
+    {
+     "name": "Descubrimiento",
+     "line_no": 1,
+     "days": 9,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-21",
+     "end": "2027-01-04",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Diseño",
+     "line_no": 2,
+     "days": 11,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-05",
+     "end": "2027-01-19",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Desarrollo",
+     "line_no": 5,
+     "days": 15,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-20",
+     "end": "2027-02-10",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Integración con SAP",
+     "line_no": 6,
+     "days": 13,
+     "estimated": true,
+     "solo": false,
+     "alongside": true,
+     "start": "2027-01-20",
+     "end": "2027-02-08",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 7,
+     "days": 5,
+     "estimated": true,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "wait": 2,
+     "behind": "App móvil · QA"
+    },
+    {
+     "name": "Capacitación",
+     "line_no": 8,
+     "days": 10,
+     "estimated": true,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "Lanzamiento",
+     "line_no": 9,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-03-08",
+     "end": "2027-03-09",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": false,
+   "latest_start": "2026-12-09",
+   "short": 7,
+   "limit": "2027-02-26",
+   "first_day": "2026-12-21",
+   "finish": "2027-03-09"
+  },
+  "owner_mar26_room": 15,
+  "non_working": {
+   "text": "QA 3\nby sat",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 3,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-22",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": false,
+   "latest_start": "2026-12-16",
+   "short": 2,
+   "limit": "2026-12-18",
+   "first_day": "2026-12-18",
+   "finish": "2026-12-22"
+  },
+  "non_working_one": {
+   "text": "QA 1\nby sat",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 1,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-18",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2026-12-18",
+   "short": 0,
+   "limit": "2026-12-18",
+   "first_day": "2026-12-18",
+   "finish": "2026-12-18"
+  },
+  "holiday": {
+   "text": "QA 2\nby 2027-01-01",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-30",
+     "end": "2026-12-31",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2026-12-30",
+   "short": 0,
+   "limit": "2026-12-31",
+   "first_day": "2026-12-18",
+   "finish": "2026-12-31"
+  },
+  "past": {
+   "text": "QA 2\nby 2026-12-01",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": false,
+   "latest_start": "2026-11-30",
+   "short": 14,
+   "limit": "2026-12-01",
+   "first_day": "2026-12-18",
+   "finish": "2026-12-21"
+  },
+  "today_exact": {
+   "text": "QA 1\nby today",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 1,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-18",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2026-12-18",
+   "short": 0,
+   "limit": "2026-12-18",
+   "first_day": "2026-12-18",
+   "finish": "2026-12-18"
+  },
+  "today_short": {
+   "text": "QA 2\nby today",
+   "today": "2026-12-18",
+   "busy": [],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2026-12-18",
+     "end": "2026-12-21",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": false,
+   "latest_start": "2026-12-17",
+   "short": 1,
+   "limit": "2026-12-18",
+   "first_day": "2026-12-18",
+   "finish": "2026-12-21"
+  },
+  "solo_gap": {
+   "text": "! QA 5\nby 2027-01-13",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2027-01-11",
+     "2027-01-15",
+     "Otro · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 5,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-01-04",
+     "end": "2027-01-08",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2027-01-04",
+   "short": 0,
+   "limit": "2027-01-13",
+   "first_day": "2026-12-18",
+   "finish": "2027-01-08"
+  },
+  "no_clear": {
+   "text": "! QA 2\nby 2027-01-15",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2024-01-01",
+     "2027-12-31",
+     "Eterno · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "QA",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2028-01-03",
+     "end": "2028-01-04",
+     "wait": 265,
+     "behind": "Eterno · QA"
+    }
+   ],
+   "fits": false,
+   "latest_start": null,
+   "short": 248,
+   "limit": "2027-01-15",
+   "first_day": "2026-12-18",
+   "finish": "2028-01-04"
+  },
+  "fits_wait": {
+   "text": "A 2\n! QA 2\nby 2027-01-08",
+   "today": "2026-12-18",
+   "busy": [
+    [
+     "2027-01-04",
+     "2027-01-05",
+     "Otro · QA"
+    ]
+   ],
+   "rows": [
+    {
+     "name": "A",
+     "line_no": 1,
+     "days": 2,
+     "estimated": false,
+     "solo": false,
+     "alongside": false,
+     "start": "2027-01-05",
+     "end": "2027-01-06",
+     "wait": 0,
+     "behind": ""
+    },
+    {
+     "name": "QA",
+     "line_no": 2,
+     "days": 2,
+     "estimated": false,
+     "solo": true,
+     "alongside": false,
+     "start": "2027-01-07",
+     "end": "2027-01-08",
+     "wait": 0,
+     "behind": ""
+    }
+   ],
+   "fits": true,
+   "latest_start": "2027-01-05",
+   "short": 0,
+   "limit": "2027-01-08",
+   "first_day": "2026-12-18",
+   "finish": "2027-01-08"
+  }
+ },
+ "records": {
+  "project_id": "p-globex",
+  "phase": "Backlog",
+  "id_pattern": "^[0-9a-f]{8}$",
+  "stages": [
+   {
+    "name": "Descubrimiento",
+    "start": "2027-01-12",
+    "end": "2027-01-22",
+    "state": "planned",
+    "closed": null
+   },
+   {
+    "name": "Diseño",
+    "start": "2027-01-25",
+    "end": "2027-02-09",
+    "state": "planned",
+    "closed": null
+   },
+   {
+    "name": "Desarrollo",
+    "start": "2027-02-10",
+    "end": "2027-03-02",
+    "state": "planned",
+    "closed": null
+   },
+   {
+    "name": "Integración con SAP",
+    "start": "2027-02-10",
+    "end": "2027-02-26",
+    "state": "planned",
+    "closed": null
+   },
+   {
+    "name": "QA",
+    "start": "2027-03-03",
+    "end": "2027-03-09",
+    "state": "planned",
+    "closed": null,
+    "solo": true
+   },
+   {
+    "name": "Capacitación",
+    "start": "2027-03-10",
+    "end": "2027-03-24",
+    "state": "planned",
+    "closed": null
+   },
+   {
+    "name": "Lanzamiento",
+    "start": "2027-03-25",
+    "end": "2027-03-26",
+    "state": "planned",
+    "closed": null
+   }
+  ],
+  "stage_keys": [
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed"
+   ],
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed"
+   ],
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed"
+   ],
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed"
+   ],
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed",
+    "solo"
+   ],
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed"
+   ],
+   [
+    "id",
+    "name",
+    "start",
+    "end",
+    "state",
+    "closed"
+   ]
+  ],
+  "tasks": [
+   {
+    "title": "Mockups",
+    "project_id": "p-globex",
+    "phase": "Backlog",
+    "start_date": "2027-01-25",
+    "due_date": "2027-02-09",
+    "stage_index": 1,
+    "priority": "normal",
+    "milestone": false,
+    "created": null
+   },
+   {
+    "title": "Revisión con Globex",
+    "project_id": "p-globex",
+    "phase": "Backlog",
+    "start_date": "2027-01-25",
+    "due_date": "2027-02-09",
+    "stage_index": 1,
+    "priority": "normal",
+    "milestone": false,
+    "created": null
+   }
+  ],
+  "loader_unchanged": true,
+  "shipped_loader_unchanged": false,
+  "all_dicts": true,
+  "empty": [
+   0,
+   0
+  ],
+  "late": {
+   "first_stage": {
+    "name": "Descubrimiento",
+    "start": "2026-12-18",
+    "end": "2026-12-31",
+    "state": "planned",
+    "closed": null
+   },
+   "states": [
+    "planned"
+   ],
+   "today": "2026-12-18"
+  },
+  "ids_unique_1000_runs": true
+ },
+ "solo_model": {
+  "stored_with_solo": {
+   "id": "s1",
+   "name": "QA",
+   "start": "2027-02-08",
+   "end": "2027-02-12",
+   "state": "planned",
+   "closed": null,
+   "solo": true
+  },
+  "stored_with_solo_keys": [
+   "id",
+   "name",
+   "start",
+   "end",
+   "state",
+   "closed",
+   "solo"
+  ],
+  "stored_without_solo_keys": [
+   "id",
+   "name",
+   "start",
+   "end",
+   "state",
+   "closed"
+  ],
+  "shipped_drops_solo_keys": [
+   "id",
+   "name",
+   "start",
+   "end",
+   "state",
+   "closed"
+  ],
+  "hostile": [
+   {
+    "value": true,
+    "solo": true
+   },
+   {
+    "value": "true",
+    "solo": false
+   },
+   {
+    "value": 1,
+    "solo": false
+   },
+   {
+    "value": 1.0,
+    "solo": false
+   },
+   {
+    "value": "yes",
+    "solo": false
+   },
+   {
+    "value": null,
+    "solo": false
+   },
+   {
+    "value": [],
+    "solo": false
+   },
+   {
+    "value": {},
+    "solo": false
+   },
+   {
+    "value": false,
+    "solo": false
+   },
+   {
+    "value": [
+     true
+    ],
+    "solo": false
+   }
+  ],
+  "stage_fields": [
+   "id",
+   "name",
+   "start",
+   "end",
+   "state",
+   "closed",
+   "solo"
+  ],
+  "stage_fields_shipped": [
+   "id",
+   "name",
+   "start",
+   "end",
+   "state",
+   "closed"
+  ],
+  "positional": {
+   "id": "s1",
+   "name": "A",
+   "start": "2026-12-01",
+   "end": "2026-12-02",
+   "state": "done",
+   "closed": "2026-12-02",
+   "solo": false
+  },
+  "form_keep": {
+   "stored": [
+    {
+     "id": "s1",
+     "name": "QA",
+     "start": "2027-02-08",
+     "end": "2027-02-12",
+     "state": "planned",
+     "closed": null,
+     "solo": true
+    },
+    {
+     "id": "s2",
+     "name": "Docs",
+     "start": null,
+     "end": null,
+     "state": "planned",
+     "closed": null
+    }
+   ],
+   "payload": [
+    {
+     "id": "s1",
+     "name": "QA final",
+     "start": "2027-02-08",
+     "end": "2027-02-12",
+     "state": "planned",
+     "closed": null
+    },
+    {
+     "id": "a1b2c3d4",
+     "name": "Nueva",
+     "start": null,
+     "end": null,
+     "state": "planned",
+     "closed": null
+    }
+   ],
+   "result": [
+    {
+     "id": "s1",
+     "name": "QA final",
+     "start": "2027-02-08",
+     "end": "2027-02-12",
+     "state": "planned",
+     "closed": null,
+     "solo": true
+    },
+    {
+     "id": "a1b2c3d4",
+     "name": "Nueva",
+     "start": null,
+     "end": null,
+     "state": "planned",
+     "closed": null
+    }
+   ],
+   "explicit_false": [
+    {
+     "id": "s1",
+     "name": "QA final",
+     "start": "2027-02-08",
+     "end": "2027-02-12",
+     "state": "planned",
+     "closed": null
+    }
+   ]
+  },
+  "shipped_round_trip_stage": {
+   "id": "s1",
+   "name": "QA",
+   "start": "2027-02-08",
+   "end": "2027-02-12",
+   "state": "planned",
+   "closed": null
+  },
+  "proposed_round_trip_stage": {
+   "id": "s1",
+   "name": "QA",
+   "start": "2027-02-08",
+   "end": "2027-02-12",
+   "state": "planned",
+   "closed": null,
+   "solo": true
+  },
+  "no_solo_bytes_kept_shipped": true,
+  "no_solo_saved_stage_keys": [
+   "id",
+   "name",
+   "start",
+   "end",
+   "state",
+   "closed"
+  ]
+ },
+ "performance": {
+  "read_plan": {
+   "lines": 100000,
+   "chars": 990906,
+   "threshold_seconds": 1.0
+  },
+  "schedule": {
+   "steps": 32,
+   "solo_steps": 16,
+   "size": 5,
+   "busy_intervals": 200,
+   "busy_first": [
+    "2026-12-21",
+    "2026-12-23"
+   ],
+   "busy_last": [
+    "2030-10-14",
+    "2030-10-16"
+   ],
+   "deadline_word": "by +52w",
+   "threshold_seconds": 0.2,
+   "result": {
+    "fits": false,
+    "short": 876,
+    "latest_start": "2026-05-07",
+    "first_end": "2026-12-24",
+    "finish": "2031-05-29"
+   }
+  },
+  "finished": {
+   "stages": 5000,
+   "span": [
+    "2006-12-18",
+    "2026-12-18"
+   ],
+   "threshold_seconds": 1.0,
+   "result_count": 0
+  },
+  "schedule_fit": {
+   "text_lines": 17,
+   "steps": 16,
+   "deadline": "2046-11-23",
+   "busy": [
+    [
+     "2042-06-01",
+     "2051-12-31",
+     "Otro · QA"
+    ]
+   ],
+   "threshold_seconds": 0.2,
+   "result": {
+    "fits": true,
+    "short": 0,
+    "latest_start": "2026-12-18",
+    "first_day": "2026-12-18",
+    "finish": "2042-02-03",
+    "window": [
+     "2029-11-02",
+     "2031-11-21",
+     520
+    ]
+   }
+  },
+  "schedule_late": {
+   "text_lines": 33,
+   "steps": 32,
+   "deadline": "2027-12-17",
+   "busy": [
+    [
+     "1990-01-01",
+     "2059-12-31",
+     "Eterno · QA"
+    ]
+   ],
+   "threshold_seconds": 0.2,
+   "result": {
+    "fits": false,
+    "short": 8578,
+    "latest_start": null,
+    "first_day": "2026-12-18",
+    "finish": "2060-12-29",
+    "window": [
+     "1994-01-05",
+     "1996-01-02",
+     520
+    ]
+   }
+  },
+  "keystroke": {
+   "steps": 32,
+   "solo_steps": 16,
+   "finished": 5000,
+   "busy_intervals": 200,
+   "deadline_word": "by +52w",
+   "threshold_seconds": 0.05,
+   "result": {
+    "rungs": [
+     "similar"
+    ],
+    "days": [
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8,
+     5,
+     6,
+     7,
+     8
+    ],
+    "fits": false,
+    "short": 924,
+    "latest_start": "2026-02-26",
+    "finish": "2031-08-05"
+   }
+  }
+ }
+}

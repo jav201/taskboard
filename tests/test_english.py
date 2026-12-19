@@ -126,6 +126,12 @@ def test_TC_206_no_literal_in_the_source_carries_the_old_copy():
     from taskboard.inbox import RESERVED_STEMS       # Windows device names are data (`con`, SEC-7)
     from taskboard.suggest import STOP               # the tokenizer's stop words are data, never painted
     from taskboard.entries import KIND_WORDS         # typed kind words are input, never painted (R-BE-5)
+    # Re-baseline, batch 2026-12-18-batch-01 incP1 (00-e1-rulings.md, "Law-guard changes E4 must
+    # make"): the Plan's sizing ladder matches stage names on `plan.STOP_WORDS`, `suggest.STOP`
+    # plus Spanish stop words (`al`, `con`, `lo`, `sin`, `unas`, `unos`). They are data, never
+    # painted, so they join the stop-word exemption as `suggest.STOP` did.
+    from taskboard.plan import STOP_WORDS as PLAN_STOP
+    stop = set(STOP) | set(PLAN_STOP)
 
     # the entry line's kind words: the owner asked that "the Spanish words also
     # work" (batch 7 commission; LLR-5714.1, R-E5-4) — `tarea` is what he TYPES,
@@ -136,7 +142,7 @@ def test_TC_206_no_literal_in_the_source_carries_the_old_copy():
     def stop_words(value: str) -> bool:
         # the exemption covers a literal only when EVERY word of it is a stop word:
         # a painted sentence that merely shares `para`/`que` with the list stays seen
-        return bool(value.split()) and set(value.split()) <= STOP
+        return bool(value.split()) and set(value.split()) <= stop
 
     assert not stop_words("abre la columna para ver que hay")    # guard: not a blind spot
     assert "tarea" in kind_words and "revisa la tarea" not in kind_words   # guard: exact only

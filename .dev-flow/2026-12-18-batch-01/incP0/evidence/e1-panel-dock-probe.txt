@@ -1,0 +1,10 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I e1_panel_dock_probe.py
+Docked      196x62: closed viewport=Region(x=0, y=0, width=196, height=59) | open viewport=Region(x=0, y=0, width=140, height=59) tray=Region(x=140, y=0, width=56, height=62) content_w=53 statusbar=Region(x=0, y=59, width=196, height=3)
+Docked      120x30: closed viewport=Region(x=0, y=0, width=120, height=27) | open viewport=Region(x=0, y=0, width=64, height=27) tray=Region(x=64, y=0, width=56, height=30) content_w=53 statusbar=Region(x=0, y=27, width=120, height=3)
+Docked      80x24: closed viewport=Region(x=0, y=0, width=80, height=21) | open viewport=hidden tray=Region(x=0, y=0, width=80, height=24) content_w=77 statusbar=Region(x=0, y=21, width=80, height=3)
+Row         196x62: closed viewport=Region(x=0, y=0, width=196, height=59) | open viewport=Region(x=0, y=0, width=140, height=59) tray=Region(x=140, y=0, width=56, height=59) content_w=53 statusbar=Region(x=0, y=59, width=196, height=3)
+Row         120x30: closed viewport=Region(x=0, y=0, width=120, height=27) | open viewport=Region(x=0, y=0, width=64, height=27) tray=Region(x=64, y=0, width=56, height=27) content_w=53 statusbar=Region(x=0, y=27, width=120, height=3)
+Row         80x24: closed viewport=Region(x=0, y=0, width=80, height=21) | open viewport=hidden tray=Region(x=0, y=0, width=80, height=21) content_w=77 statusbar=Region(x=0, y=21, width=80, height=3)
+DockedSized 196x62: closed viewport=Region(x=0, y=0, width=196, height=59) | open viewport=Region(x=0, y=0, width=140, height=59) tray=Region(x=140, y=0, width=56, height=59) content_w=53 statusbar=Region(x=0, y=59, width=196, height=3)
+DockedSized 120x30: closed viewport=Region(x=0, y=0, width=120, height=27) | open viewport=Region(x=0, y=0, width=64, height=27) tray=Region(x=64, y=0, width=56, height=27) content_w=53 statusbar=Region(x=0, y=27, width=120, height=3)
+DockedSized 80x24: closed viewport=Region(x=0, y=0, width=80, height=21) | open viewport=hidden tray=Region(x=0, y=0, width=80, height=21) content_w=77 statusbar=Region(x=0, y=21, width=80, height=3)

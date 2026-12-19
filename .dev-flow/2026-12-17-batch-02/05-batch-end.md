@@ -241,3 +241,9 @@ No push has been made.
   - `Week+`/`Week−`;
   - the Lanes ordering.
 - The Windows test is deferred to the end («probar hasta finalizar»).
+
+
+## Owner decision on the open items (2026-12-18, through batch 8's review page)
+
+- The status line's reserved row, the `Week+`/`Week−` labels and the Lanes ordering stay as
+  built («como está» for each). Recorded in `2026-12-18-batch-01/evidence/owner-verdict.json`.

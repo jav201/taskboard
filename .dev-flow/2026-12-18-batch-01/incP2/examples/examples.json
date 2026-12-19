@@ -1,0 +1,3329 @@
+{
+ "layout": {
+  "196x62": {
+   "field": 34,
+   "chip": 10,
+   "end": 7,
+   "gantt": 142,
+   "label": 45,
+   "sum": 196,
+   "field_rows_9_lines": 10,
+   "field_rows_0_lines": 8,
+   "field_rows_40_lines": 41,
+   "field_rows_max": 52,
+   "foot_rows_9_lines": 44
+  },
+  "194x29": {
+   "field": 34,
+   "chip": 10,
+   "end": 7,
+   "gantt": 140,
+   "label": 45,
+   "sum": 194,
+   "field_rows_9_lines": 10,
+   "field_rows_0_lines": 8,
+   "field_rows_40_lines": 19,
+   "field_rows_max": 19,
+   "foot_rows_9_lines": 11
+  },
+  "80x24": {
+   "field": 24,
+   "chip": 7,
+   "end": 6,
+   "gantt": 40,
+   "label": 32,
+   "sum": 80,
+   "field_rows_9_lines": 10,
+   "field_rows_0_lines": 8,
+   "field_rows_40_lines": 14,
+   "field_rows_max": 14,
+   "foot_rows_9_lines": 6
+  }
+ },
+ "layout_small": {
+  "60x16": {
+   "field": 24,
+   "chip": 7,
+   "end": 6,
+   "gantt": 20,
+   "label": 32,
+   "sum": 60,
+   "field_rows_9_lines": 8,
+   "foot_rows_9_lines": 0,
+   "rows_drawn": 16,
+   "clipped_cells": 0
+  },
+  "40x12": {
+   "field": 24,
+   "chip": 7,
+   "end": 6,
+   "gantt": 10,
+   "label": 32,
+   "sum": 50,
+   "field_rows_9_lines": 8,
+   "foot_rows_9_lines": 0,
+   "rows_drawn": 16,
+   "clipped_cells": 10
+  }
+ },
+ "constants": {
+  "text_max": 20000,
+  "field_min_rows": 8,
+  "head_rows": 5,
+  "bottom_rows": 3,
+  "foot_min_rows": 2,
+  "gantt_min_cells": 10,
+  "stages_max": 32,
+  "idle_ms": 120,
+  "axis_margin_before_days": 1,
+  "axis_margin_after_days": 2,
+  "empty_axis_days": 60,
+  "busy_reach_days": 21
+ },
+ "fixture": {
+  "today": "2026-12-18",
+  "today_label": "Fri Dec 18",
+  "today_weekday": "Friday",
+  "open_board": "Desarrollo",
+  "open_board_key": "desarrollo",
+  "other_boards": [
+   "Comercial",
+   "Operación"
+  ],
+  "project": "Portal Globex",
+  "project_id": "p-globex",
+  "project_tasks": 3,
+  "staged_card": {
+   "title": "Pruebas de carga",
+   "project": "Portal Acme",
+   "stages": 4
+  },
+  "registry_keys": {
+   "Desarrollo": "desarrollo",
+   "Comercial": "comercial",
+   "Operación": "operacion"
+  },
+  "projects": {
+   "Desarrollo": [
+    {
+     "id": "p-portal",
+     "name": "Portal Acme",
+     "colour": "violet",
+     "stages": [
+      {
+       "id": "s1",
+       "name": "Descubrimiento",
+       "start": "2026-11-16",
+       "end": "2026-11-27",
+       "state": "done",
+       "closed": "2026-11-27"
+      },
+      {
+       "id": "s2",
+       "name": "Diseño",
+       "start": "2026-11-30",
+       "end": "2026-12-11",
+       "state": "done",
+       "closed": "2026-12-14"
+      },
+      {
+       "id": "s3",
+       "name": "Integración",
+       "start": "2026-12-07",
+       "end": "2026-12-23",
+       "state": "active",
+       "closed": null
+      },
+      {
+       "id": "s4",
+       "name": "Lanzamiento",
+       "start": "2026-12-28",
+       "end": "2027-01-15",
+       "state": "planned",
+       "closed": null
+      }
+     ],
+     "cards": [
+      "Pruebas de carga"
+     ]
+    },
+    {
+     "id": "p-app",
+     "name": "App móvil",
+     "colour": "sky",
+     "stages": [
+      {
+       "id": "a1",
+       "name": "Diseño",
+       "start": "2026-11-02",
+       "end": "2026-11-13",
+       "state": "done",
+       "closed": "2026-11-13"
+      },
+      {
+       "id": "a2",
+       "name": "MVP",
+       "start": "2026-11-16",
+       "end": "2027-02-05",
+       "state": "active",
+       "closed": null
+      },
+      {
+       "id": "a3",
+       "name": "QA",
+       "start": "2027-02-08",
+       "end": "2027-02-12",
+       "state": "planned",
+       "closed": null,
+       "solo": true
+      },
+      {
+       "id": "a4",
+       "name": "Publicación",
+       "start": "2027-02-15",
+       "end": "2027-02-26",
+       "state": "planned",
+       "closed": null
+      }
+     ],
+     "cards": [
+      "Build 1.2"
+     ]
+    },
+    {
+     "id": "p-initech",
+     "name": "Sitio Initech",
+     "colour": "lime",
+     "stages": [
+      {
+       "id": "i1",
+       "name": "Descubrimiento",
+       "start": "2026-08-03",
+       "end": "2026-08-12",
+       "state": "done",
+       "closed": "2026-08-12"
+      },
+      {
+       "id": "i2",
+       "name": "Diseño",
+       "start": "2026-08-13",
+       "end": "2026-08-28",
+       "state": "done",
+       "closed": "2026-08-31"
+      },
+      {
+       "id": "i3",
+       "name": "Desarrollo",
+       "start": "2026-08-31",
+       "end": "2026-09-25",
+       "state": "done",
+       "closed": "2026-09-25"
+      },
+      {
+       "id": "i4",
+       "name": "Integración con ERP",
+       "start": "2026-09-21",
+       "end": "2026-10-02",
+       "state": "done",
+       "closed": "2026-10-07"
+      },
+      {
+       "id": "i5",
+       "name": "QA",
+       "start": "2026-10-08",
+       "end": "2026-10-14",
+       "state": "done",
+       "closed": "2026-10-14",
+       "solo": true
+      },
+      {
+       "id": "i6",
+       "name": "Lanzamiento",
+       "start": "2026-10-15",
+       "end": "2026-10-16",
+       "state": "done",
+       "closed": "2026-10-16"
+      }
+     ],
+     "cards": []
+    },
+    {
+     "id": "p-globex",
+     "name": "Portal Globex",
+     "colour": "blue",
+     "stages": [],
+     "cards": [
+      "Accesos a SAP",
+      "Kickoff con Globex",
+      "Contrato firmado"
+     ]
+    }
+   ],
+   "Comercial": [
+    {
+     "id": "c-q4",
+     "name": "Campaña Q4",
+     "colour": "pink",
+     "stages": [
+      {
+       "id": "q1",
+       "name": "Estrategia",
+       "start": "2026-10-05",
+       "end": "2026-10-16",
+       "state": "done",
+       "closed": "2026-10-16"
+      },
+      {
+       "id": "q2",
+       "name": "Producción",
+       "start": "2026-10-19",
+       "end": "2026-11-06",
+       "state": "done",
+       "closed": "2026-11-10"
+      },
+      {
+       "id": "q3",
+       "name": "Lanzamiento",
+       "start": "2026-11-09",
+       "end": "2026-11-27",
+       "state": "done",
+       "closed": "2026-11-27"
+      }
+     ],
+     "cards": []
+    },
+    {
+     "id": "c-q1",
+     "name": "Campaña Q1",
+     "colour": "fuchsia",
+     "stages": [
+      {
+       "id": "k1",
+       "name": "Estrategia",
+       "start": "2026-12-14",
+       "end": "2026-12-23",
+       "state": "active",
+       "closed": null
+      },
+      {
+       "id": "k2",
+       "name": "Producción",
+       "start": "2027-01-04",
+       "end": "2027-01-29",
+       "state": "planned",
+       "closed": null
+      },
+      {
+       "id": "k3",
+       "name": "Lanzamiento",
+       "start": "2027-02-01",
+       "end": "2027-02-19",
+       "state": "planned",
+       "closed": null
+      }
+     ],
+     "cards": []
+    }
+   ],
+   "Operación": [
+    {
+     "id": "o-acme",
+     "name": "Soporte Acme",
+     "colour": "indigo",
+     "stages": [
+      {
+       "id": "o2",
+       "name": "Mesa de ayuda",
+       "start": "2026-12-14",
+       "end": "2027-01-29",
+       "state": "active",
+       "closed": null
+      }
+     ],
+     "cards": []
+    },
+    {
+     "id": "o-mudanza",
+     "name": "Mudanza de oficina",
+     "colour": "green",
+     "stages": [],
+     "cards": [
+      "Cotizar camión",
+      "Inventario"
+     ]
+    }
+   ]
+  },
+  "calendar": {
+   "countries": [
+    "MX"
+   ],
+   "add": [],
+   "drop": []
+  },
+  "holidays_2026_12_to_2027_03": [
+   "2026-12-25",
+   "2027-01-01",
+   "2027-02-01",
+   "2027-03-15"
+  ],
+  "index": {
+   "finished": 12,
+   "boards": [
+    "Comercial",
+    "Desarrollo"
+   ],
+   "keys": [
+    "comercial",
+    "desarrollo"
+   ]
+  },
+  "busy": [
+   [
+    "2027-02-08",
+    "2027-02-12",
+    "App móvil · QA"
+   ]
+  ]
+ },
+ "provenance": {
+  "engine": "taskboard.plan (P1)",
+  "p1_script": "incP1/examples/compute_examples.py",
+  "taskboard_file": "/home/javierg/github/taskboard-wt/p23-integ/taskboard/__init__.py",
+  "base": "ecfb236 (read-only git show: the seat, the help and the hint sites before this increment; R-E4-B8-14)",
+  "home": "a throwaway mkdtemp folder",
+  "today": "2026-12-18"
+ },
+ "scenarios": {
+  "typed": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "lines": 9,
+   "cursor_line": 2,
+   "header_left": "◆ PLAN · Portal Globex · 3 tasks, no stages",
+   "header_right": "plan finish Tue Mar 9 · 55 wd · 5 of 7 sizes ~",
+   "project_row": {
+    "chip": "55wd",
+    "start": "2026-12-18",
+    "finish": "2027-03-09",
+    "end_chip": "Mar 9"
+   },
+   "rows": [
+    {
+     "line": 1,
+     "name": "Descubrimiento",
+     "chip": "~9d",
+     "start": "2026-12-18",
+     "end": "2026-12-31",
+     "end_chip": "Dec 31",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 2,
+     "name": "Diseño",
+     "chip": "~11d",
+     "start": "2027-01-04",
+     "end": "2027-01-18",
+     "end_chip": "Jan 18",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [
+      "Mockups",
+      "Revisión con Globex"
+     ],
+     "task_lines": [
+      3,
+      4
+     ]
+    },
+    {
+     "line": 5,
+     "name": "Desarrollo",
+     "chip": "15d",
+     "start": "2027-01-19",
+     "end": "2027-02-09",
+     "end_chip": "Feb 9",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 6,
+     "name": "Integración con SAP",
+     "chip": "~13d",
+     "start": "2027-01-19",
+     "end": "2027-02-05",
+     "end_chip": "Feb 5",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 7,
+     "name": "QA",
+     "chip": "~5d !",
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "end_chip": "Feb 19",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 3,
+     "behind": "App móvil · QA",
+     "would_start": "2027-02-10",
+     "bar_fill": "╍",
+     "solo": true,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 8,
+     "name": "Capacitación",
+     "chip": "~10d",
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "end_chip": "Mar 5",
+     "estimated": true,
+     "rung": "board",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 9,
+     "name": "Lanzamiento",
+     "chip": "2d",
+     "start": "2027-03-08",
+     "end": "2027-03-09",
+     "end_chip": "Mar 9",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    }
+   ],
+   "deadline": null,
+   "deadline_line": null,
+   "deadline_chip": null,
+   "fits": null,
+   "short": 0,
+   "latest_start": null,
+   "plan_rule": "PLAN · 7 stages · 2 tasks",
+   "verdict": [
+    "start Fri Dec 18 → plan finish Tue Mar 9",
+    "55 working days · no deadline (type «by feb 26»)"
+   ],
+   "waits": [
+    "┄ QA waits 3 wd: App móvil · QA is solo too (Feb 15 instead of Feb 10)"
+   ],
+   "where": [
+    {
+     "name": "Descubrimiento",
+     "size": "~9d",
+     "rung": "similar",
+     "source": "median of 2 finished stages like «Descubrimiento» · Portal Acme 9 · Sitio Initech 8",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Diseño",
+     "size": "~11d",
+     "rung": "similar",
+     "source": "median of 3 finished stages like «Diseño» · Portal Acme 11 · App móvil 10 · Sitio Initech 13",
+     "basis": [
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Integración con SAP",
+     "size": "~13d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «Integración con ERP» · Sitio Initech 13",
+     "basis": [
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "QA",
+     "size": "~5d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «QA» · Sitio Initech 5",
+     "basis": [
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Capacitación",
+     "size": "~10d",
+     "rung": "board",
+     "source": "board median: 9 finished stages on Desarrollo (2–19 wd)",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Desarrollo",
+       "Desarrollo",
+       19,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Lanzamiento",
+       "Desarrollo",
+       2,
+       "desarrollo"
+      ]
+     ]
+    }
+   ],
+   "readback": "Diseño · ~11d · Mon Jan 4 → Mon Jan 18 · median of 3 finished stages like «Diseño» · Portal Acme 11 · App móvil 10 · Sitio Initech 13",
+   "problems": [],
+   "busy_rows": [
+    {
+     "label": "! App móvil · QA",
+     "start": "2027-02-08",
+     "end": "2027-02-12",
+     "end_chip": "Feb 12"
+    }
+   ],
+   "board_rows": [
+    {
+     "label": "▾ Portal Acme",
+     "end_chip": "Jan 15"
+    },
+    {
+     "label": "▾ App móvil",
+     "end_chip": "Feb 26"
+    }
+   ],
+   "rule_board": "THE BOARD IN THOSE WEEKS · Desarrollo's other projects",
+   "rule_where": "WHERE EACH ~ COMES FROM · real working days of finished stages"
+  },
+  "deadline": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nby mar 26",
+   "lines": 10,
+   "cursor_line": 10,
+   "header_left": "◆ PLAN · Portal Globex · 3 tasks, no stages",
+   "header_right": "start by Tue Jan 12 · deadline Mar 26 · 5 of 7 sizes ~",
+   "project_row": {
+    "chip": "52wd",
+    "start": "2027-01-12",
+    "finish": "2027-03-26",
+    "end_chip": "Mar 26"
+   },
+   "rows": [
+    {
+     "line": 1,
+     "name": "Descubrimiento",
+     "chip": "~9d",
+     "start": "2027-01-12",
+     "end": "2027-01-22",
+     "end_chip": "Jan 22",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 2,
+     "name": "Diseño",
+     "chip": "~11d",
+     "start": "2027-01-25",
+     "end": "2027-02-09",
+     "end_chip": "Feb 9",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [
+      "Mockups",
+      "Revisión con Globex"
+     ],
+     "task_lines": [
+      3,
+      4
+     ]
+    },
+    {
+     "line": 5,
+     "name": "Desarrollo",
+     "chip": "15d",
+     "start": "2027-02-10",
+     "end": "2027-03-02",
+     "end_chip": "Mar 2",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 6,
+     "name": "Integración con SAP",
+     "chip": "~13d",
+     "start": "2027-02-10",
+     "end": "2027-02-26",
+     "end_chip": "Feb 26",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 7,
+     "name": "QA",
+     "chip": "~5d !",
+     "start": "2027-03-03",
+     "end": "2027-03-09",
+     "end_chip": "Mar 9",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": true,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 8,
+     "name": "Capacitación",
+     "chip": "~10d",
+     "start": "2027-03-10",
+     "end": "2027-03-24",
+     "end_chip": "Mar 24",
+     "estimated": true,
+     "rung": "board",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 9,
+     "name": "Lanzamiento",
+     "chip": "2d",
+     "start": "2027-03-25",
+     "end": "2027-03-26",
+     "end_chip": "Mar 26",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    }
+   ],
+   "deadline": "2027-03-26",
+   "deadline_line": 10,
+   "deadline_chip": "Mar 26",
+   "fits": true,
+   "short": 0,
+   "latest_start": "2027-01-12",
+   "plan_rule": "PLAN · 7 stages · 2 tasks",
+   "verdict": [
+    "deadline Fri Mar 26 · fits",
+    "laid back from it: start by Tue Jan 12 (15 wd from today)"
+   ],
+   "waits": [],
+   "where": [
+    {
+     "name": "Descubrimiento",
+     "size": "~9d",
+     "rung": "similar",
+     "source": "median of 2 finished stages like «Descubrimiento» · Portal Acme 9 · Sitio Initech 8",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Diseño",
+     "size": "~11d",
+     "rung": "similar",
+     "source": "median of 3 finished stages like «Diseño» · Portal Acme 11 · App móvil 10 · Sitio Initech 13",
+     "basis": [
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Integración con SAP",
+     "size": "~13d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «Integración con ERP» · Sitio Initech 13",
+     "basis": [
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "QA",
+     "size": "~5d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «QA» · Sitio Initech 5",
+     "basis": [
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Capacitación",
+     "size": "~10d",
+     "rung": "board",
+     "source": "board median: 9 finished stages on Desarrollo (2–19 wd)",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Desarrollo",
+       "Desarrollo",
+       19,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Lanzamiento",
+       "Desarrollo",
+       2,
+       "desarrollo"
+      ]
+     ]
+    }
+   ],
+   "readback": "deadline Fri Mar 26 · fits · laid back from it: start by Tue Jan 12 (15 wd from today)",
+   "problems": []
+  },
+  "late": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nby feb 26",
+   "lines": 10,
+   "cursor_line": 7,
+   "header_left": "◆ PLAN · Portal Globex · 3 tasks, no stages",
+   "header_right": "▲ 7 wd past the deadline · 5 of 7 sizes ~",
+   "project_row": {
+    "chip": "55wd",
+    "start": "2026-12-18",
+    "finish": "2027-03-09",
+    "end_chip": "Mar 9"
+   },
+   "rows": [
+    {
+     "line": 1,
+     "name": "Descubrimiento",
+     "chip": "~9d",
+     "start": "2026-12-18",
+     "end": "2026-12-31",
+     "end_chip": "Dec 31",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 2,
+     "name": "Diseño",
+     "chip": "~11d",
+     "start": "2027-01-04",
+     "end": "2027-01-18",
+     "end_chip": "Jan 18",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [
+      "Mockups",
+      "Revisión con Globex"
+     ],
+     "task_lines": [
+      3,
+      4
+     ]
+    },
+    {
+     "line": 5,
+     "name": "Desarrollo",
+     "chip": "15d",
+     "start": "2027-01-19",
+     "end": "2027-02-09",
+     "end_chip": "Feb 9",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 6,
+     "name": "Integración con SAP",
+     "chip": "~13d",
+     "start": "2027-01-19",
+     "end": "2027-02-05",
+     "end_chip": "Feb 5",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 7,
+     "name": "QA",
+     "chip": "~5d !",
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "end_chip": "Feb 19",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 3,
+     "behind": "App móvil · QA",
+     "would_start": "2027-02-10",
+     "bar_fill": "╍",
+     "solo": true,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 8,
+     "name": "Capacitación",
+     "chip": "~10d",
+     "start": "2027-02-22",
+     "end": "2027-03-05",
+     "end_chip": "Mar 5",
+     "estimated": true,
+     "rung": "board",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 9,
+     "name": "Lanzamiento",
+     "chip": "2d",
+     "start": "2027-03-08",
+     "end": "2027-03-09",
+     "end_chip": "Mar 9",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    }
+   ],
+   "deadline": "2027-02-26",
+   "deadline_line": 10,
+   "deadline_chip": "Feb 26",
+   "fits": false,
+   "short": 7,
+   "latest_start": "2026-12-09",
+   "plan_rule": "PLAN · 7 stages · 2 tasks",
+   "verdict": [
+    "deadline Fri Feb 26 · ▲ 7 wd short",
+    "it needed to start Wed Dec 9 · from today it ends Tue Mar 9"
+   ],
+   "waits": [
+    "┄ QA waits 3 wd: App móvil · QA is solo too (Feb 15 instead of Feb 10)"
+   ],
+   "where": [
+    {
+     "name": "Descubrimiento",
+     "size": "~9d",
+     "rung": "similar",
+     "source": "median of 2 finished stages like «Descubrimiento» · Portal Acme 9 · Sitio Initech 8",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Diseño",
+     "size": "~11d",
+     "rung": "similar",
+     "source": "median of 3 finished stages like «Diseño» · Portal Acme 11 · App móvil 10 · Sitio Initech 13",
+     "basis": [
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Integración con SAP",
+     "size": "~13d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «Integración con ERP» · Sitio Initech 13",
+     "basis": [
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "QA",
+     "size": "~5d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «QA» · Sitio Initech 5",
+     "basis": [
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Capacitación",
+     "size": "~10d",
+     "rung": "board",
+     "source": "board median: 9 finished stages on Desarrollo (2–19 wd)",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Desarrollo",
+       "Desarrollo",
+       19,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Lanzamiento",
+       "Desarrollo",
+       2,
+       "desarrollo"
+      ]
+     ]
+    }
+   ],
+   "readback": "QA · ~5d · solo · Mon Feb 15 → Fri Feb 19 · waits 3 wd: App móvil · QA is solo too",
+   "problems": []
+  },
+  "sizekey": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación 5\nLanzamiento 2",
+   "lines": 9,
+   "cursor_line": 8,
+   "header_left": "◆ PLAN · Portal Globex · 3 tasks, no stages",
+   "header_right": "plan finish Tue Mar 2 · 50 wd · 4 of 7 sizes ~",
+   "project_row": {
+    "chip": "50wd",
+    "start": "2026-12-18",
+    "finish": "2027-03-02",
+    "end_chip": "Mar 2"
+   },
+   "rows": [
+    {
+     "line": 1,
+     "name": "Descubrimiento",
+     "chip": "~9d",
+     "start": "2026-12-18",
+     "end": "2026-12-31",
+     "end_chip": "Dec 31",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 2,
+     "name": "Diseño",
+     "chip": "~11d",
+     "start": "2027-01-04",
+     "end": "2027-01-18",
+     "end_chip": "Jan 18",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [
+      "Mockups",
+      "Revisión con Globex"
+     ],
+     "task_lines": [
+      3,
+      4
+     ]
+    },
+    {
+     "line": 5,
+     "name": "Desarrollo",
+     "chip": "15d",
+     "start": "2027-01-19",
+     "end": "2027-02-09",
+     "end_chip": "Feb 9",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 6,
+     "name": "Integración con SAP",
+     "chip": "~13d",
+     "start": "2027-01-19",
+     "end": "2027-02-05",
+     "end_chip": "Feb 5",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 7,
+     "name": "QA",
+     "chip": "~5d !",
+     "start": "2027-02-15",
+     "end": "2027-02-19",
+     "end_chip": "Feb 19",
+     "estimated": true,
+     "rung": "similar",
+     "wait": 3,
+     "behind": "App móvil · QA",
+     "would_start": "2027-02-10",
+     "bar_fill": "╍",
+     "solo": true,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 8,
+     "name": "Capacitación",
+     "chip": "5d",
+     "start": "2027-02-22",
+     "end": "2027-02-26",
+     "end_chip": "Feb 26",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 9,
+     "name": "Lanzamiento",
+     "chip": "2d",
+     "start": "2027-03-01",
+     "end": "2027-03-02",
+     "end_chip": "Mar 2",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "━",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    }
+   ],
+   "deadline": null,
+   "deadline_line": null,
+   "deadline_chip": null,
+   "fits": null,
+   "short": 0,
+   "latest_start": null,
+   "plan_rule": "PLAN · 7 stages · 2 tasks",
+   "verdict": [
+    "start Fri Dec 18 → plan finish Tue Mar 2",
+    "50 working days · no deadline (type «by feb 26»)"
+   ],
+   "waits": [
+    "┄ QA waits 3 wd: App móvil · QA is solo too (Feb 15 instead of Feb 10)"
+   ],
+   "where": [
+    {
+     "name": "Descubrimiento",
+     "size": "~9d",
+     "rung": "similar",
+     "source": "median of 2 finished stages like «Descubrimiento» · Portal Acme 9 · Sitio Initech 8",
+     "basis": [
+      [
+       "Portal Acme",
+       "Descubrimiento",
+       "Desarrollo",
+       9,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Descubrimiento",
+       "Desarrollo",
+       8,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Diseño",
+     "size": "~11d",
+     "rung": "similar",
+     "source": "median of 3 finished stages like «Diseño» · Portal Acme 11 · App móvil 10 · Sitio Initech 13",
+     "basis": [
+      [
+       "Portal Acme",
+       "Diseño",
+       "Desarrollo",
+       11,
+       "desarrollo"
+      ],
+      [
+       "App móvil",
+       "Diseño",
+       "Desarrollo",
+       10,
+       "desarrollo"
+      ],
+      [
+       "Sitio Initech",
+       "Diseño",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "Integración con SAP",
+     "size": "~13d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «Integración con ERP» · Sitio Initech 13",
+     "basis": [
+      [
+       "Sitio Initech",
+       "Integración con ERP",
+       "Desarrollo",
+       13,
+       "desarrollo"
+      ]
+     ]
+    },
+    {
+     "name": "QA",
+     "size": "~5d",
+     "rung": "similar",
+     "source": "median of 1 finished stage like «QA» · Sitio Initech 5",
+     "basis": [
+      [
+       "Sitio Initech",
+       "QA",
+       "Desarrollo",
+       5,
+       "desarrollo"
+      ]
+     ]
+    }
+   ],
+   "readback": "Capacitación · 5d typed · Mon Feb 22 → Fri Feb 26",
+   "problems": []
+  },
+  "default": {
+   "text": "Cotizar mudanza\nEmpacar archivo\n! Mudanza\nInstalar red y equipos",
+   "lines": 4,
+   "cursor_line": 1,
+   "header_left": "◆ PLAN · Mudanza de oficina · 2 tasks, no stages",
+   "header_right": "plan finish Wed Jan 6 · 12 wd · 4 of 4 sizes ~",
+   "project_row": {
+    "chip": "12wd",
+    "start": "2026-12-18",
+    "finish": "2027-01-06",
+    "end_chip": "Jan 6"
+   },
+   "rows": [
+    {
+     "line": 1,
+     "name": "Cotizar mudanza",
+     "chip": "~3d",
+     "start": "2026-12-18",
+     "end": "2026-12-22",
+     "end_chip": "Dec 22",
+     "estimated": true,
+     "rung": "default",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 2,
+     "name": "Empacar archivo",
+     "chip": "~3d",
+     "start": "2026-12-23",
+     "end": "2026-12-28",
+     "end_chip": "Dec 28",
+     "estimated": true,
+     "rung": "default",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 3,
+     "name": "Mudanza",
+     "chip": "~3d !",
+     "start": "2026-12-29",
+     "end": "2026-12-31",
+     "end_chip": "Dec 31",
+     "estimated": true,
+     "rung": "default",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": true,
+     "tasks": [],
+     "task_lines": []
+    },
+    {
+     "line": 4,
+     "name": "Instalar red y equipos",
+     "chip": "~3d",
+     "start": "2027-01-04",
+     "end": "2027-01-06",
+     "end_chip": "Jan 6",
+     "estimated": true,
+     "rung": "default",
+     "wait": 0,
+     "behind": "",
+     "would_start": null,
+     "bar_fill": "╍",
+     "solo": false,
+     "tasks": [],
+     "task_lines": []
+    }
+   ],
+   "deadline": null,
+   "deadline_line": null,
+   "deadline_chip": null,
+   "fits": null,
+   "short": 0,
+   "latest_start": null,
+   "plan_rule": "PLAN · 4 stages · 0 tasks",
+   "verdict": [
+    "start Fri Dec 18 → plan finish Wed Jan 6",
+    "12 working days · no deadline (type «by feb 26»)"
+   ],
+   "waits": [],
+   "where": [
+    {
+     "name": "Cotizar mudanza",
+     "size": "~3d",
+     "rung": "default",
+     "source": "default: no finished stage to learn from",
+     "basis": []
+    },
+    {
+     "name": "Empacar archivo",
+     "size": "~3d",
+     "rung": "default",
+     "source": "default: no finished stage to learn from",
+     "basis": []
+    },
+    {
+     "name": "Mudanza",
+     "size": "~3d",
+     "rung": "default",
+     "source": "default: no finished stage to learn from",
+     "basis": []
+    },
+    {
+     "name": "Instalar red y equipos",
+     "size": "~3d",
+     "rung": "default",
+     "source": "default: no finished stage to learn from",
+     "basis": []
+    }
+   ],
+   "readback": "Cotizar mudanza · ~3d · Fri Dec 18 → Tue Dec 22 · default: no finished stage to learn from",
+   "problems": []
+  },
+  "no_clear": {
+   "text": "! QA 2\nby 2027-01-15",
+   "lines": 2,
+   "cursor_line": 1,
+   "header_left": "◆ PLAN · Portal Globex · 3 tasks, no stages",
+   "header_right": "▲ 248 wd past the deadline",
+   "project_row": {
+    "chip": "2wd",
+    "start": "2028-01-03",
+    "finish": "2028-01-04",
+    "end_chip": "Jan 4"
+   },
+   "rows": [
+    {
+     "line": 1,
+     "name": "QA",
+     "chip": "2d !",
+     "start": "2028-01-03",
+     "end": "2028-01-04",
+     "end_chip": "Jan 4",
+     "estimated": false,
+     "rung": "typed",
+     "wait": 265,
+     "behind": "Eterno · QA",
+     "would_start": "2026-12-18",
+     "bar_fill": "━",
+     "solo": true,
+     "tasks": [],
+     "task_lines": []
+    }
+   ],
+   "deadline": "2027-01-15",
+   "deadline_line": 2,
+   "deadline_chip": "Jan 15",
+   "fits": false,
+   "short": 248,
+   "latest_start": null,
+   "plan_rule": "PLAN · 1 stage · 0 tasks",
+   "verdict": [
+    "deadline Fri Jan 15 · ▲ 248 wd short",
+    "no start day clears the solo slots · from today it ends Tue Jan 4"
+   ],
+   "waits": [
+    "┄ QA waits 265 wd: Eterno · QA is solo too (Jan 3 instead of Dec 18)"
+   ],
+   "where": [],
+   "readback": "QA · 2d typed · solo · Mon Jan 3 → Tue Jan 4 · waits 265 wd: Eterno · QA is solo too",
+   "problems": []
+  },
+  "problem": {
+   "text": "Diseño\nby banana",
+   "line": 2,
+   "message": "Not a date: deadline \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD",
+   "row": "? Not a date: deadline \"banana\" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD"
+  },
+  "live": [
+   {
+    "typed": "Q",
+    "last_name": "Q",
+    "chip": "~10d",
+    "rung": "board"
+   },
+   {
+    "typed": "QA",
+    "last_name": "QA",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA ",
+    "last_name": "QA",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA f",
+    "last_name": "QA f",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA fi",
+    "last_name": "QA fi",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA fin",
+    "last_name": "QA fin",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA fina",
+    "last_name": "QA fina",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA final",
+    "last_name": "QA final",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA final ",
+    "last_name": "QA final",
+    "chip": "~5d",
+    "rung": "similar"
+   },
+   {
+    "typed": "QA final 4",
+    "last_name": "QA final",
+    "chip": "4d",
+    "rung": "typed"
+   }
+  ],
+  "burst": {
+   "keys": "QA final 4",
+   "pause_ms": 0,
+   "recomputes": 1,
+   "final_chip": "4d",
+   "idle_ms": 120
+  }
+ },
+ "keys_on_line": {
+  "alt5_on_capacitacion": {
+   "before": "Capacitación",
+   "key": "alt+5",
+   "after": "Capacitación 5",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Capacitación",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Capacitación",
+    "size": 5,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt3_replaces_3w": {
+   "before": "Desarrollo 3w",
+   "key": "alt+3",
+   "after": "Desarrollo 3",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Desarrollo",
+    "size": 15,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Desarrollo",
+    "size": 3,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt3_replaces_upper_W": {
+   "before": "QA 2W",
+   "key": "alt+3",
+   "after": "QA 3",
+   "unchanged": false,
+   "reads_before": {
+    "name": "QA",
+    "size": 10,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "QA",
+    "size": 3,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt5_on_tilde": {
+   "before": "Fase 2 ~",
+   "key": "alt+5",
+   "after": "Fase 2 5",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Fase 2",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Fase 2",
+    "size": 5,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt2_fixes_a_problem": {
+   "before": "QA 0",
+   "key": "alt+2",
+   "after": "QA 2",
+   "unchanged": false,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A size takes 1 to 260 working days; to keep a number in the name, end the line with ~ or a size."
+   },
+   "reads_after": {
+    "name": "QA",
+    "size": 2,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt0_drops_size": {
+   "before": "Lanzamiento 2",
+   "key": "alt+0",
+   "after": "Lanzamiento",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Lanzamiento",
+    "size": 2,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Lanzamiento",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt0_no_size": {
+   "before": "Diseño",
+   "key": "alt+0",
+   "after": "Diseño",
+   "unchanged": true,
+   "reads_before": {
+    "name": "Diseño",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Diseño",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt0_keeps_number_in_name": {
+   "before": "Fase 2 5d",
+   "key": "alt+0",
+   "after": "Fase 2 ~",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Fase 2",
+    "size": 5,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Fase 2",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt0_on_tilde": {
+   "before": "Fase 2 ~",
+   "key": "alt+0",
+   "after": "Fase 2 ~",
+   "unchanged": true,
+   "reads_before": {
+    "name": "Fase 2",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Fase 2",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alts_adds_solo": {
+   "before": "Capacitación",
+   "key": "alt+s",
+   "after": "! Capacitación",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Capacitación",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Capacitación",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alts_drops_solo": {
+   "before": "! QA",
+   "key": "alt+s",
+   "after": "QA",
+   "unchanged": false,
+   "reads_before": {
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "QA",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alts_drops_solo_unspaced": {
+   "before": "!QA",
+   "key": "alt+s",
+   "after": "QA",
+   "unchanged": false,
+   "reads_before": {
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "QA",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alts_drops_solo_run": {
+   "before": "!! QA",
+   "key": "alt+s",
+   "after": "QA",
+   "unchanged": false,
+   "reads_before": {
+    "name": "QA",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "QA",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alts_drops_solo_keeps_bar": {
+   "before": "!| QA",
+   "key": "alt+s",
+   "after": "| QA",
+   "unchanged": false,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "\"|\" runs alongside the stage above, and there is none."
+   },
+   "reads_after": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "\"|\" runs alongside the stage above, and there is none."
+   }
+  },
+  "alts_keeps_alongside": {
+   "before": "| Integración con SAP",
+   "key": "alt+s",
+   "after": "| ! Integración con SAP",
+   "unchanged": false,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "\"|\" runs alongside the stage above, and there is none."
+   },
+   "reads_after": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "\"|\" runs alongside the stage above, and there is none."
+   }
+  },
+  "alts_keeps_indent": {
+   "before": "  Diseño",
+   "key": "alt+s",
+   "after": "  ! Diseño",
+   "unchanged": false,
+   "reads_before": {
+    "name": "Diseño",
+    "size": null,
+    "solo": false,
+    "alongside": false,
+    "problem": null
+   },
+   "reads_after": {
+    "name": "Diseño",
+    "size": null,
+    "solo": true,
+    "alongside": false,
+    "problem": null
+   }
+  },
+  "alt5_on_task": {
+   "before": "  - Mockups",
+   "key": "alt+5",
+   "after": "  - Mockups",
+   "unchanged": true,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A task needs a stage above it."
+   },
+   "reads_after": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A task needs a stage above it."
+   }
+  },
+  "alt5_on_deadline": {
+   "before": "by mar 26",
+   "key": "alt+5",
+   "after": "by mar 26",
+   "unchanged": true,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": null
+   },
+   "reads_after": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": null
+   }
+  },
+  "alt5_on_blank": {
+   "before": "",
+   "key": "alt+5",
+   "after": "",
+   "unchanged": true,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": null
+   },
+   "reads_after": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": null
+   }
+  },
+  "alts_on_task": {
+   "before": "  - Mockups",
+   "key": "alt+s",
+   "after": "  - Mockups",
+   "unchanged": true,
+   "reads_before": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A task needs a stage above it."
+   },
+   "reads_after": {
+    "name": null,
+    "size": null,
+    "solo": null,
+    "alongside": null,
+    "problem": "A task needs a stage above it."
+   }
+  }
+ },
+ "keys_on_line_rule": {
+  "alt+1…6": "plan.with_size(line, n)",
+  "alt+0": "plan.with_size(line, None)",
+  "alt+s": "plan.with_solo(line, True), else plan.with_solo(line, False) when the first leaves the line as it is",
+  "cursor": "the end of the rewritten line"
+ },
+ "axis": {
+  "196x62": {
+   "start": "2026-12-17",
+   "k": 1,
+   "w": 142,
+   "today_cell": 1,
+   "rows": {
+    "Descubrimiento": {
+     "first_cell": 1,
+     "last_cell": 14,
+     "glyphs_shipped": "┣━━━━━━━━━━━━┫"
+    },
+    "Diseño": {
+     "first_cell": 18,
+     "last_cell": 32,
+     "glyphs_shipped": "┣━━━━━━━━━━━━━┫"
+    },
+    "Desarrollo": {
+     "first_cell": 33,
+     "last_cell": 54,
+     "glyphs_shipped": "┣━━━━━━━━━━━━━━━━━━━━┫"
+    },
+    "Integración con SAP": {
+     "first_cell": 33,
+     "last_cell": 50,
+     "glyphs_shipped": "┣━━━━━━━━━━━━━━━━┫"
+    },
+    "QA": {
+     "first_cell": 60,
+     "last_cell": 64,
+     "glyphs_shipped": "┣━━━┫"
+    },
+    "Capacitación": {
+     "first_cell": 67,
+     "last_cell": 78,
+     "glyphs_shipped": "┣━━━━━━━━━━┫"
+    },
+    "Lanzamiento": {
+     "first_cell": 81,
+     "last_cell": 82,
+     "glyphs_shipped": "┣┫"
+    }
+   },
+   "deadline": {
+    "start": "2026-12-17",
+    "k": 1,
+    "w": 142,
+    "today_cell": 1
+   },
+   "empty": {
+    "start": "2026-12-17",
+    "k": 0.5,
+    "w": 142
+   }
+  },
+  "194x29": {
+   "start": "2026-12-17",
+   "k": 1,
+   "w": 140,
+   "today_cell": 1,
+   "rows": {
+    "Descubrimiento": {
+     "first_cell": 1,
+     "last_cell": 14,
+     "glyphs_shipped": "┣━━━━━━━━━━━━┫"
+    },
+    "Diseño": {
+     "first_cell": 18,
+     "last_cell": 32,
+     "glyphs_shipped": "┣━━━━━━━━━━━━━┫"
+    },
+    "Desarrollo": {
+     "first_cell": 33,
+     "last_cell": 54,
+     "glyphs_shipped": "┣━━━━━━━━━━━━━━━━━━━━┫"
+    },
+    "Integración con SAP": {
+     "first_cell": 33,
+     "last_cell": 50,
+     "glyphs_shipped": "┣━━━━━━━━━━━━━━━━┫"
+    },
+    "QA": {
+     "first_cell": 60,
+     "last_cell": 64,
+     "glyphs_shipped": "┣━━━┫"
+    },
+    "Capacitación": {
+     "first_cell": 67,
+     "last_cell": 78,
+     "glyphs_shipped": "┣━━━━━━━━━━┫"
+    },
+    "Lanzamiento": {
+     "first_cell": 81,
+     "last_cell": 82,
+     "glyphs_shipped": "┣┫"
+    }
+   },
+   "deadline": {
+    "start": "2026-12-17",
+    "k": 1,
+    "w": 140,
+    "today_cell": 1
+   },
+   "empty": {
+    "start": "2026-12-17",
+    "k": 0.5,
+    "w": 140
+   }
+  },
+  "80x24": {
+   "start": "2026-12-17",
+   "k": 3,
+   "w": 40,
+   "today_cell": 0,
+   "rows": {
+    "Descubrimiento": {
+     "first_cell": 0,
+     "last_cell": 4,
+     "glyphs_shipped": "┣━━━┫"
+    },
+    "Diseño": {
+     "first_cell": 6,
+     "last_cell": 10,
+     "glyphs_shipped": "┣━━━┫"
+    },
+    "Desarrollo": {
+     "first_cell": 11,
+     "last_cell": 18,
+     "glyphs_shipped": "┣━━━━━━┫"
+    },
+    "Integración con SAP": {
+     "first_cell": 11,
+     "last_cell": 16,
+     "glyphs_shipped": "┣━━━━┫"
+    },
+    "QA": {
+     "first_cell": 20,
+     "last_cell": 21,
+     "glyphs_shipped": "┣┫"
+    },
+    "Capacitación": {
+     "first_cell": 22,
+     "last_cell": 26,
+     "glyphs_shipped": "┣━━━┫"
+    },
+    "Lanzamiento": {
+     "first_cell": 27,
+     "last_cell": 27,
+     "glyphs_shipped": "┫"
+    }
+   },
+   "deadline": {
+    "start": "2026-12-17",
+    "k": 3,
+    "w": 40,
+    "today_cell": 0
+   },
+   "empty": {
+    "start": "2026-12-17",
+    "k": 2,
+    "w": 40
+   }
+  }
+ },
+ "ruler_label": "today Fri Dec 18",
+ "copy": {
+  "title": "◆ PLAN · <project> · <N> task(s), no stages",
+  "legend_left": "STEPS · one per line",
+  "legend_full": "┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot  ▼ deadline",
+  "legend_short": "┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+  "hint": "← type the project's stages, one per line — no dates, no sizes needed",
+  "task_chip": "task",
+  "deadline_chip": "deadline",
+  "problem_row": "? <message>",
+  "readback_none": "a stage per line · - task · ! solo · | alongside · 3d / 2w size · ~ size from history · by <day> deadline",
+  "readback_task": "a task of <stage> · due <Ddd Mon D> with the stage",
+  "readback_problem": "line <n> is not read: <message>",
+  "no_clear": "no start day clears the solo slots",
+  "preview_failed": "plan preview failed: <reason>",
+  "overflow": "… <N> more rows: a taller window shows every source; the cursor line's is above",
+  "unreadable_one": "1 board could not be read: its finished stages are not counted",
+  "unreadable_many": "<n> boards could not be read: their finished stages are not counted",
+  "rule_plan": "PLAN · <S> stage(s) · <T> task(s)",
+  "rule_where": "WHERE EACH ~ COMES FROM · real working days of finished stages",
+  "rule_board": "THE BOARD IN THOSE WEEKS · <board>'s other projects",
+  "rule_how": "HOW TO WRITE IT",
+  "cues": [
+   [
+    "Diseño",
+    "a stage; with no size it takes one from finished stages (~)"
+   ],
+   [
+    "Desarrollo 3w",
+    "a size: 3 or 3d working days, 2w weeks"
+   ],
+   [
+    "Phase 2 ~",
+    "a name that ends in a number: ~ takes the size from history"
+   ],
+   [
+    "  - Mockups",
+    "a task inside the stage above"
+   ],
+   [
+    "! QA",
+    "solo: never overlaps another solo stage, here or in another project"
+   ],
+   [
+    "| Integración",
+    "runs alongside the stage above"
+   ],
+   [
+    "by mar 26",
+    "a deadline: the plan is laid back from it"
+   ]
+  ],
+  "refuse_not_kanban": "The Plan opens from the kanban: press 4, select a card of the project, then p.",
+  "refuse_no_project": "Select a card of a project, or focus a project with F, then p.",
+  "refuse_has_stages": "<project> already has stages: the Plan opens on a project without stages.",
+  "refuse_lens_plan": "Plan works on one board — esc leaves the lens first.",
+  "text_cap": "The Plan takes at most 20,000 characters — the edit was not made.",
+  "notice_title": "Plan"
+ },
+ "cue_readings": {
+  "Diseño": {
+   "name": "Diseño",
+   "size": null,
+   "solo": false,
+   "alongside": false,
+   "problem": null
+  },
+  "Desarrollo 3w": {
+   "name": "Desarrollo",
+   "size": 15,
+   "solo": false,
+   "alongside": false,
+   "problem": null
+  },
+  "Phase 2 ~": {
+   "name": "Phase 2",
+   "size": null,
+   "solo": false,
+   "alongside": false,
+   "problem": null
+  },
+  "  - Mockups": {
+   "name": null,
+   "size": null,
+   "solo": null,
+   "alongside": null,
+   "problem": "A task needs a stage above it."
+  },
+  "! QA": {
+   "name": "QA",
+   "size": null,
+   "solo": true,
+   "alongside": false,
+   "problem": null
+  },
+  "| Integración": {
+   "name": null,
+   "size": null,
+   "solo": null,
+   "alongside": null,
+   "problem": "\"|\" runs alongside the stage above, and there is none."
+  },
+  "by mar 26": {
+   "name": null,
+   "size": null,
+   "solo": null,
+   "alongside": null,
+   "problem": null
+  }
+ },
+ "copy_examples": {
+  "refuse_has_stages": "Portal Acme already has stages: the Plan opens on a project without stages.",
+  "text_cap": "The Plan takes at most 20,000 characters — the edit was not made.",
+  "unreadable_two": "2 boards could not be read: their finished stages are not counted",
+  "preview_failed_zero": "plan preview failed: ZeroDivisionError: division by zero",
+  "preview_failed_bare": "plan preview failed: _Boom",
+  "preview_failed_rule": "<reason> = the exception's class name, then `: ` and its text when the text is not empty; painted literally, cut with … to the row"
+ },
+ "views_hints": {
+  "before": "  (no projects — press 'p' to add one)",
+  "after": "  (no projects — press 'Q' to add one)",
+  "sites_before": 2,
+  "functions": [
+   "views.render_swimlanes",
+   "views._kanban_matrix"
+  ]
+ },
+ "key_line": {
+  "pairs": [
+   [
+    "ctrl+s",
+    "Keep"
+   ],
+   [
+    "esc",
+    "Close · the draft waits"
+   ],
+   [
+    "alt+1…6",
+    "Size"
+   ],
+   [
+    "alt+0",
+    "Size from history ~"
+   ],
+   [
+    "alt+s",
+    "Solo"
+   ],
+   [
+    "↵",
+    "New line"
+   ]
+  ],
+  "dropped": [
+   "alt+7",
+   "alt+8",
+   "alt+9"
+  ],
+  "dropped_why": "on Windows Terminal (legacy ESC <digit>) Textual 8.2.8 reads them as ¶ • ª; the shipped unshadowing covers ESC 0..6 only",
+  "196x62": "ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0 Size from history ~   alt+s Solo   ↵ New line",
+  "194x29": "ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0 Size from history ~   alt+s Solo   ↵ New line",
+  "80x24": "ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵",
+  "60x16": "ctrl+s Keep   esc   alt+1…6   alt+0   alt+s   ↵",
+  "40x12": "ctrl+s   esc   alt+1…6   alt+0   alt+s"
+ },
+ "seat": {
+  "p": {
+   "keys": "p",
+   "show": "p",
+   "action": "plan",
+   "label": "Plan",
+   "bar": false,
+   "views": null
+  },
+  "shipped_p": {
+   "action": "add_project",
+   "label": "New proj"
+  }
+ },
+ "help_global": {
+  "shipped": [
+   "o URL",
+   "i Images",
+   "p New proj",
+   "P Projects",
+   "f Phases",
+   "c Clocks",
+   "R Present",
+   "A All boards",
+   "N Added list",
+   "n Capture",
+   "@ People directory",
+   "% Milestone classes",
+   "I Templates",
+   "S Standup",
+   "y Notices"
+  ],
+  "after_p2": [
+   "o URL",
+   "i Images",
+   "p Plan",
+   "P Projects",
+   "f Phases",
+   "c Clocks",
+   "R Present",
+   "A All boards",
+   "N Added list",
+   "n Capture",
+   "@ People directory",
+   "% Milestone classes",
+   "I Templates",
+   "S Standup",
+   "y Notices"
+  ],
+  "rows": {
+   "36": {
+    "shipped": 9,
+    "after_p2": 9
+   },
+   "40": {
+    "shipped": 7,
+    "after_p2": 7
+   },
+   "56": {
+    "shipped": 5,
+    "after_p2": 5
+   },
+   "60": {
+    "shipped": 4,
+    "after_p2": 4
+   },
+   "76": {
+    "shipped": 3,
+    "after_p2": 3
+   },
+   "96": {
+    "shipped": 3,
+    "after_p2": 3
+   },
+   "116": {
+    "shipped": 2,
+    "after_p2": 2
+   },
+   "156": {
+    "shipped": 2,
+    "after_p2": 2
+   },
+   "192": {
+    "shipped": 2,
+    "after_p2": 1
+   }
+  },
+  "after_p2_76": [
+   "Global  o URL  i Images  p Plan  P Projects  f Phases  c Clocks  R Present",
+   "        A All boards  N Added list  n Capture  @ People directory",
+   "        % Milestone classes  I Templates  S Standup  y Notices"
+  ]
+ },
+ "glyphs": {
+  "◆": {
+   "codepoint": "U+25C6",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "┣": {
+   "codepoint": "U+2523",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "━": {
+   "codepoint": "U+2501",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "┫": {
+   "codepoint": "U+252B",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "╍": {
+   "codepoint": "U+254D",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "┄": {
+   "codepoint": "U+2504",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "▼": {
+   "codepoint": "U+25BC",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "┊": {
+   "codepoint": "U+250A",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "●": {
+   "codepoint": "U+25CF",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "─": {
+   "codepoint": "U+2500",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "┤": {
+   "codepoint": "U+2524",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "╶": {
+   "codepoint": "U+2576",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "╴": {
+   "codepoint": "U+2574",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "▾": {
+   "codepoint": "U+25BE",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "▸": {
+   "codepoint": "U+25B8",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "!": {
+   "codepoint": "U+0021",
+   "cell_len": 1,
+   "east_asian_width": "Na"
+  },
+  "~": {
+   "codepoint": "U+007E",
+   "cell_len": 1,
+   "east_asian_width": "Na"
+  },
+  "←": {
+   "codepoint": "U+2190",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "→": {
+   "codepoint": "U+2192",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "«": {
+   "codepoint": "U+00AB",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "»": {
+   "codepoint": "U+00BB",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "…": {
+   "codepoint": "U+2026",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "┃": {
+   "codepoint": "U+2503",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "╎": {
+   "codepoint": "U+254E",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "┆": {
+   "codepoint": "U+2506",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "·": {
+   "codepoint": "U+00B7",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "◂": {
+   "codepoint": "U+25C2",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "▲": {
+   "codepoint": "U+25B2",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "–": {
+   "codepoint": "U+2013",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "│": {
+   "codepoint": "U+2502",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  },
+  "↵": {
+   "codepoint": "U+21B5",
+   "cell_len": 1,
+   "east_asian_width": "N"
+  },
+  "—": {
+   "codepoint": "U+2014",
+   "cell_len": 1,
+   "east_asian_width": "A"
+  }
+ },
+ "glyphs_wide_probe": {
+  "日": 2,
+  "🚀": 2,
+  "é": 1,
+  "é": 1
+ },
+ "plain_line": {
+  "stored": "Acme\nX\tY",
+  "painted": "Acme X Y",
+  "slot_label": "Acme X Y · QA",
+  "cells": 8
+ },
+ "tones": {
+  "title": {
+   "key": "bright",
+   "hex": "#e6edf7",
+   "bold": true
+  },
+  "typed_bar": {
+   "key": "<project hue>",
+   "hex": null,
+   "bold": false
+  },
+  "estimated_bar": {
+   "key": "<project hue>",
+   "hex": null,
+   "bold": false
+  },
+  "wait_run": {
+   "key": "soon",
+   "hex": "#fbbf24",
+   "bold": false
+  },
+  "solo_mark": {
+   "key": "hd",
+   "hex": "#c9d4e0",
+   "bold": true
+  },
+  "task_run": {
+   "key": "dim",
+   "hex": "#5b6675",
+   "bold": false
+  },
+  "deadline_fits": {
+   "key": "bright",
+   "hex": "#e6edf7",
+   "bold": true
+  },
+  "deadline_short": {
+   "key": "over",
+   "hex": "#f43f5e",
+   "bold": true
+  },
+  "problem_row": {
+   "key": "over",
+   "hex": "#f43f5e",
+   "bold": false
+  },
+  "chip_typed": {
+   "key": "bright",
+   "hex": "#e6edf7",
+   "bold": true
+  },
+  "chip_tilde": {
+   "key": "mut",
+   "hex": "#8b98a5",
+   "bold": false
+  },
+  "chip_estimated_days": {
+   "key": "hd",
+   "hex": "#c9d4e0",
+   "bold": false
+  },
+  "end_chip": {
+   "key": "mut",
+   "hex": "#8b98a5",
+   "bold": false
+  },
+  "project_end_chip": {
+   "key": "bright",
+   "hex": "#e6edf7",
+   "bold": false
+  },
+  "hint": {
+   "key": "mut",
+   "hex": "#8b98a5",
+   "bold": false
+  },
+  "readback_marker": {
+   "key": "accent",
+   "hex": "#2dd4bf",
+   "bold": false
+  },
+  "ruler_today_label": {
+   "key": "accent",
+   "hex": "#2dd4bf",
+   "bold": false
+  },
+  "verdict_fits": {
+   "key": "done",
+   "hex": "#3f9c6d",
+   "bold": false
+  },
+  "verdict_short": {
+   "key": "over",
+   "hex": "#f43f5e",
+   "bold": false
+  },
+  "verdict_plain": {
+   "key": "bright",
+   "hex": "#e6edf7",
+   "bold": false
+  },
+  "source": {
+   "key": "mut",
+   "hex": "#8b98a5",
+   "bold": false
+  },
+  "header_short": {
+   "key": "over",
+   "hex": "#f43f5e",
+   "bold": true
+  }
+ },
+ "accent_roles": [
+  "the ruler's today label and today marks (shipped ruler)",
+  "the field's today rule (shipped ground)",
+  "the read-back row's ▸ (the cursor line's echo)",
+  "the focused field's cursor (Textual TextArea)"
+ ],
+ "cursor_line_bg": "#161b22",
+ "key_delivery": {
+  "p": {
+   "legacy": [
+    "p",
+    [
+     "p"
+    ]
+   ],
+   "kitty": [
+    "p",
+    [
+     "p"
+    ]
+   ]
+  },
+  "ctrl+s": {
+   "legacy": [
+    "\\x13",
+    [
+     "ctrl+s"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[115;5u",
+    [
+     "ctrl+s"
+    ]
+   ]
+  },
+  "escape": {
+   "legacy": [
+    "\\x1b",
+    [
+     "escape"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[27u",
+    [
+     "escape"
+    ]
+   ]
+  },
+  "alt+0": {
+   "legacy": [
+    "\\x1b0",
+    [
+     "alt+0"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[48;3u",
+    [
+     "alt+0"
+    ]
+   ]
+  },
+  "alt+1": {
+   "legacy": [
+    "\\x1b1",
+    [
+     "alt+1"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[49;3u",
+    [
+     "alt+1"
+    ]
+   ]
+  },
+  "alt+2": {
+   "legacy": [
+    "\\x1b2",
+    [
+     "alt+2"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[50;3u",
+    [
+     "alt+2"
+    ]
+   ]
+  },
+  "alt+3": {
+   "legacy": [
+    "\\x1b3",
+    [
+     "alt+3"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[51;3u",
+    [
+     "alt+3"
+    ]
+   ]
+  },
+  "alt+4": {
+   "legacy": [
+    "\\x1b4",
+    [
+     "alt+4"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[52;3u",
+    [
+     "alt+4"
+    ]
+   ]
+  },
+  "alt+5": {
+   "legacy": [
+    "\\x1b5",
+    [
+     "alt+5"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[53;3u",
+    [
+     "alt+5"
+    ]
+   ]
+  },
+  "alt+6": {
+   "legacy": [
+    "\\x1b6",
+    [
+     "alt+6"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[54;3u",
+    [
+     "alt+6"
+    ]
+   ]
+  },
+  "alt+7": {
+   "legacy": [
+    "\\x1b7",
+    [
+     "pilcrow_sign"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[55;3u",
+    [
+     "alt+7"
+    ]
+   ]
+  },
+  "alt+8": {
+   "legacy": [
+    "\\x1b8",
+    [
+     "bullet"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[56;3u",
+    [
+     "alt+8"
+    ]
+   ]
+  },
+  "alt+9": {
+   "legacy": [
+    "\\x1b9",
+    [
+     "ª"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[57;3u",
+    [
+     "alt+9"
+    ]
+   ]
+  },
+  "alt+s": {
+   "legacy": [
+    "\\x1bs",
+    [
+     "alt+s"
+    ]
+   ],
+   "kitty": [
+    "\\x1b[115;3u",
+    [
+     "alt+s"
+    ]
+   ]
+  },
+  "enter": {
+   "legacy": [
+    "\\r",
+    [
+     "enter"
+    ]
+   ],
+   "kitty": [
+    "\\r",
+    [
+     "enter"
+    ]
+   ]
+  },
+  "tilde": {
+   "legacy": [
+    "~",
+    [
+     "tilde"
+    ]
+   ],
+   "kitty": [
+    "~",
+    [
+     "tilde"
+    ]
+   ]
+  }
+ },
+ "key_delivery_tables": {
+  "textual_8_2_8_esc_digit_table": {
+   "\\x1b0": "º",
+   "\\x1b1": "¡",
+   "\\x1b2": "™",
+   "\\x1b3": "£",
+   "\\x1b4": "¢",
+   "\\x1b5": "∞",
+   "\\x1b6": "§",
+   "\\x1b7": "¶",
+   "\\x1b8": "•",
+   "\\x1b9": "ª"
+  },
+  "after_shipped_unshadow": {
+   "\\x1b0": null,
+   "\\x1b1": null,
+   "\\x1b2": null,
+   "\\x1b3": null,
+   "\\x1b4": null,
+   "\\x1b5": null,
+   "\\x1b6": null,
+   "\\x1b7": "¶",
+   "\\x1b8": "•",
+   "\\x1b9": "ª"
+  },
+  "windows_terminal_kitty_flags": "none (incC evidence wt-kitty-query.log, WT 1.24.12741): the legacy form is what Windows Terminal sends",
+  "tilde_dead_key": "not checked: on some Spanish layouts `~` is an AltGr dead key; the owner's Windows Terminal pass and E5's kitty capture confirm it"
+ },
+ "paste": {
+  "mixed": {
+   "raw": "Dise\u0007ño\r\nQA\u001b[31m 3\rFin",
+   "clean": "Diseño\nQA[31m 3\nFin"
+  },
+  "only_controls": {
+   "raw": "\u0000\u0001",
+   "clean": ""
+  },
+  "tab_kept": {
+   "raw": "\tDiseño 3",
+   "clean": "\tDiseño 3"
+  }
+ },
+ "draft_cursor": {
+  "text": "scenarios.typed.text",
+  "row": 8,
+  "column": 13
+ },
+ "draft_key": {
+  "shape": "(str(app.board.path), project_id)",
+  "value": {
+   "text": "<the field's text>",
+   "project": "<the project's name>"
+  },
+  "example": [
+   "/tmp/incP2-home-fc5cqyom/desarrollo/board.json",
+   "p-globex"
+  ]
+ },
+ "scroll": {
+  "text": "Etapa 1 1\nEtapa 2 1\nEtapa 3 1\nEtapa 4 1\nEtapa 5 1\nEtapa 6 1\nEtapa 7 1\nEtapa 8 1\nEtapa 9 1\nEtapa 10 1\nEtapa 11 1\nEtapa 12 1\nEtapa 13 1\nEtapa 14 1\nEtapa 15 1\nEtapa 16 1\nEtapa 17 1\nEtapa 18 1\nEtapa 19 1\nEtapa 20 1\nEtapa 21 1\nEtapa 22 1\nEtapa 23 1\nEtapa 24 1\nEtapa 25 1\nEtapa 26 1\nEtapa 27 1\nEtapa 28 1\nEtapa 29 1\nEtapa 30 1\nEtapa 31 1\nEtapa 32 1\nEtapa 33 1\nEtapa 34 1\nEtapa 35 1\nEtapa 36 1\nEtapa 37 1\nEtapa 38 1\nEtapa 39 1\nEtapa 40 1",
+  "lines": 40,
+  "size": "194x29",
+  "field_rows": 19,
+  "cursor_line": 40,
+  "end_chips": {
+   "1": "Dec 18",
+   "2": "Dec 21",
+   "3": "Dec 22",
+   "4": "Dec 23",
+   "5": "Dec 24",
+   "6": "Dec 28",
+   "7": "Dec 29",
+   "8": "Dec 30",
+   "9": "Dec 31",
+   "10": "Jan 4",
+   "11": "Jan 5",
+   "12": "Jan 6",
+   "13": "Jan 7",
+   "14": "Jan 8",
+   "15": "Jan 11",
+   "16": "Jan 12",
+   "17": "Jan 13",
+   "18": "Jan 14",
+   "19": "Jan 15",
+   "20": "Jan 18",
+   "21": "Jan 19",
+   "22": "Jan 20",
+   "23": "Jan 21",
+   "24": "Jan 22",
+   "25": "Jan 25",
+   "26": "Jan 26",
+   "27": "Jan 27",
+   "28": "Jan 28",
+   "29": "Jan 29",
+   "30": "Feb 2",
+   "31": "Feb 3",
+   "32": "Feb 4"
+  }
+ },
+ "date_change": {
+  "today": "2026-12-19",
+  "first_start": "2026-12-21",
+  "ruler_label": "today Sat Dec 19",
+  "header_right": "plan finish Tue Mar 9 · 54 wd · 5 of 7 sizes ~"
+ },
+ "quiet_calendar": {
+  "stored_settings": {
+   "calendar": {
+    "countries": [
+     "US"
+    ],
+    "add": [],
+    "drop": []
+   }
+  },
+  "probe": "2027-02-01",
+  "holiday_without_settings": true,
+  "holiday_with_settings": false
+ },
+ "perf": {
+  "tasks": 500,
+  "projects": 40,
+  "staged_projects": 20,
+  "stages_each": 4,
+  "other_boards": 2,
+  "other_board_tasks": 200,
+  "index_finished": 5000,
+  "index_shape": "P1's performance.keystroke history (incP1 examples)",
+  "plan_text": "32 stage lines `<word> <k> ~`, every other one solo, then `by +52w` (P1's performance.keystroke text)",
+  "size": "196x62",
+  "runs": 5,
+  "rule": "the second fastest of 5 previews",
+  "threshold_s": 0.1,
+  "span": "from the idle timer's call to the end of the repaint (the reading and every row's Text built and set); Textual's compositor is not counted",
+  "platforms": [
+   "Linux",
+   "windows-latest (CI)"
+  ],
+  "burst_keys": 20,
+  "burst_recomputes": 1,
+  "idle_ms": 120
+ }
+}

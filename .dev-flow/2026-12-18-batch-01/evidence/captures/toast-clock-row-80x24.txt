@@ -1,0 +1,24 @@
+ Desarrollo  KANBAN · grouped · focus: Portal Acme                      4 tasks
+BACKLOG                            2│DOING                           2/3│✓0
+────────────────────────────────────┼───────────────────────────────────┼───────
+▐ Portal Acme  4 open · ends Jan 8 · no due ────────────────────────────┼───────
+▊ == Pruebas de carga               │▊ == Pasarela de pagos             │
+▊                                   │▊ +3d                              │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│
+▊ == Manual de usuario              │▊ == Login con SSO                 │
+▊ +21d                              │▊ +5d                              │
+
+
+
+
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 ▌ ! Plan: Portal Acme already has stages: the Plan op…  · y
+                                                                      ▲1 · 2  y
+ ?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  #  ⇥  H +2

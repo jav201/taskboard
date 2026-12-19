@@ -1,0 +1,18 @@
+row0: b1 gantt p-portal ('entry', 'p-portal', 'e1') open True cursor 0
+row1: b3 gantt o-acme ('entry', 'o-acme', 'o-e2') open True cursor 1
+row2 (globex): b3 None open True ['«Contrato sin firmar» is not drawn in the gantt', 'The columns view was retired — kanban does the same job better. The views are now 1 lanes · 2 agenda · 3 gantt · 4 kanban.']
+calidad row: board b3 notices 5
+legal row: board b3 notices 5 4
+after 3: gantt True
+E strip:
+  strip WhenStrip(id='when-strip') 140 True
+  after esc: None True
+  after esc2: False False
+80: tray Region(x=0, y=0, width=80, height=21) viewport display False
+['│ NOTICES                                                 ↑↓ ↵ go · y esc close', '│ ── WITHOUT FOLLOW-UP 3 ──────────────────────────────────────────────────────', '│ ▲ El proveedor no entrega la API de pagos                           3d silent', '│   @maria · Integración · Portal Acme · Desarrollo', '│   last note Mon Dec 14 · follow-up was due Tue Dec 15']
+80 E: False WhenStrip(id='when-strip') Region(x=0, y=18, width=80, height=3) Static(id='when-echo')
+80 enter: False gantt ('entry', 'p-portal', 'e1') Region(x=0, y=0, width=80, height=21)
+80 legal (row 6?): 5 False []
+resized 196: Region(x=0, y=0, width=0, height=0) Region(x=0, y=0, width=196, height=59) False
+resized 100: Region(x=0, y=0, width=0, height=0) True
+click: 5 b1 False

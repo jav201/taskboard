@@ -1,0 +1,1904 @@
+{
+ "today": "2026-12-18",
+ "today_weekday": "Friday",
+ "now": "2026-12-18T12:34:56",
+ "constants": {
+  "notices_max": 1000,
+  "notice_text_max": 1000,
+  "toast_seconds": 6,
+  "toast_min": 60,
+  "panel_width": 56,
+  "panel_side_min": 120,
+  "panel_gutter": 3,
+  "wrap_lines": 4,
+  "toast_bg": "#1b2431",
+  "cursor_bg": "#1b2431",
+  "glyphs": {
+   "information": {
+    "glyph": "•",
+    "tone": "mut",
+    "hex": "#8b98a5"
+   },
+   "warning": {
+    "glyph": "!",
+    "tone": "amber",
+    "hex": "#fbbf24"
+   },
+   "error": {
+    "glyph": "✗",
+    "tone": "over",
+    "hex": "#f43f5e"
+   },
+   "outcome": {
+    "glyph": "✓",
+    "tone": "done",
+    "hex": "#3f9c6d"
+   }
+  },
+  "start_glyph": {
+   "glyph": "▲",
+   "tone": "over",
+   "hex": "#f43f5e"
+  },
+  "accent": "#2dd4bf"
+ },
+ "clock": {
+  "plain": " 12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34 ",
+  "cells_with_padding": 72,
+  "lead_cells": 10,
+  "date_word": "Fri 18 Dec 2026",
+  "longest_cities": [
+   "Bandar Seri Begawan",
+   "Fernando de Noronha"
+  ],
+  "longest_plain": " 12:34:56 · Fri 18 Dec 2026 · W51 · Bandar Seri Begawan 02:34 · Fernando de Noronha 16:34 ",
+  "longest_cells_with_padding": 91
+ },
+ "toast_room": {
+  "196": 123,
+  "194": 121,
+  "120": 60,
+  "118": 60,
+  "80": 60,
+  "60": 49,
+  "40": 29,
+  "30": 19,
+  "24": 13
+ },
+ "toast_room_longest_cities": {
+  "196": 104,
+  "194": 102,
+  "120": 60,
+  "118": 60,
+  "80": 60
+ },
+ "toast_start_column": {
+  "196": 73,
+  "194": 73,
+  "120": 60,
+  "118": 58,
+  "80": 20
+ },
+ "toast_seat": {
+  "196x62": {
+   "clock_row": 59,
+   "last_row": 61
+  },
+  "194x29": {
+   "clock_row": 26,
+   "last_row": 28
+  },
+  "120x30": {
+   "clock_row": 27,
+   "last_row": 29
+  },
+  "118x30": {
+   "clock_row": 27,
+   "last_row": 29
+  },
+  "80x24": {
+   "clock_row": 21,
+   "last_row": 23
+  }
+ },
+ "toasts": {
+  "links_warning": {
+   "severity": "warning",
+   "source": "Links",
+   "message": "Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it",
+   "markup": false,
+   "kept_text": "Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it",
+   "body": "Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it",
+   "rows": {
+    "196": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it  · y ",
+    "194": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it  · y ",
+    "120": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y ",
+    "118": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y ",
+    "80": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it ",
+    "194": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it ",
+    "120": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still b… ",
+    "118": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still b… ",
+    "80": "▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still b… "
+   },
+   "painted_clock_row": {
+    "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                            ▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it  · y ",
+    "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                          ▌ ! Links: Pasarela de pagos is due Mon Dec 21 and still blocked: Login con SSO waits on it  · y ",
+    "120": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y ",
+    "118": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · N▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y ",
+    "80": "  12:34:56 · Fri 18 ▌ ! Links: Pasarela de pagos is due Mon Dec 21 and st…  · y "
+   }
+  },
+  "report_three_lines": {
+   "severity": "information",
+   "source": "Report",
+   "message": "Report written: desarrollo-2026-12-18.html\n/home/<you>/boards/reports\no opens it (10 s)",
+   "markup": false,
+   "kept_text": "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)",
+   "body": "Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)",
+   "rows": {
+    "196": "▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)  · y ",
+    "194": "▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)  · y ",
+    "120": "▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y ",
+    "118": "▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y ",
+    "80": "▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s) ",
+    "194": "▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s) ",
+    "120": "▌ • Report: Report written: desarrollo-2026-12-18.html · /… ",
+    "118": "▌ • Report: Report written: desarrollo-2026-12-18.html · /… ",
+    "80": "▌ • Report: Report written: desarrollo-2026-12-18.html · /… "
+   },
+   "painted_clock_row": {
+    "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                ▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)  · y ",
+    "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34              ▌ • Report: Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)  · y ",
+    "120": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y ",
+    "118": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · N▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y ",
+    "80": "  12:34:56 · Fri 18 ▌ • Report: Report written: desarrollo-2026-12-18.htm…  · y "
+   }
+  },
+  "error_no_title": {
+   "severity": "error",
+   "source": "",
+   "message": "Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'",
+   "markup": false,
+   "kept_text": "Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'",
+   "body": "Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'",
+   "rows": {
+    "196": "▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'  · y ",
+    "194": "▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'  · y ",
+    "120": "▌ ✗ Could not save the board: [Errno 13] Permission d…  · y ",
+    "118": "▌ ✗ Could not save the board: [Errno 13] Permission d…  · y ",
+    "80": "▌ ✗ Could not save the board: [Errno 13] Permission d…  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json' ",
+    "194": "▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json' ",
+    "120": "▌ ✗ Could not save the board: [Errno 13] Permission denied… ",
+    "118": "▌ ✗ Could not save the board: [Errno 13] Permission denied… ",
+    "80": "▌ ✗ Could not save the board: [Errno 13] Permission denied… "
+   },
+   "painted_clock_row": {
+    "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                       ▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'  · y ",
+    "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                     ▌ ✗ Could not save the board: [Errno 13] Permission denied: '/home/<you>/boards/desarrollo.json'  · y ",
+    "120": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New▌ ✗ Could not save the board: [Errno 13] Permission d…  · y ",
+    "118": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · N▌ ✗ Could not save the board: [Errno 13] Permission d…  · y ",
+    "80": "  12:34:56 · Fri 18 ▌ ✗ Could not save the board: [Errno 13] Permission d…  · y "
+   }
+  },
+  "short_info": {
+   "severity": "information",
+   "source": "Week",
+   "message": "A week shift needs a task with dates.",
+   "markup": false,
+   "kept_text": "A week shift needs a task with dates.",
+   "body": "Week: A week shift needs a task with dates.",
+   "rows": {
+    "196": "▌ • Week: A week shift needs a task with dates.  · y ",
+    "194": "▌ • Week: A week shift needs a task with dates.  · y ",
+    "120": "▌ • Week: A week shift needs a task with dates.  · y ",
+    "118": "▌ • Week: A week shift needs a task with dates.  · y ",
+    "80": "▌ • Week: A week shift needs a task with dates.  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ • Week: A week shift needs a task with dates. ",
+    "194": "▌ • Week: A week shift needs a task with dates. ",
+    "120": "▌ • Week: A week shift needs a task with dates. ",
+    "118": "▌ • Week: A week shift needs a task with dates. ",
+    "80": "▌ • Week: A week shift needs a task with dates. "
+   },
+   "painted_clock_row": {
+    "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                        ▌ • Week: A week shift needs a task with dates.  · y ",
+    "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                      ▌ • Week: A week shift needs a task with dates.  · y ",
+    "120": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 1▌ • Week: A week shift needs a task with dates.  · y ",
+    "118": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York▌ • Week: A week shift needs a task with dates.  · y ",
+    "80": "  12:34:56 · Fri 18 Dec 202▌ • Week: A week shift needs a task with dates.  · y "
+   }
+  },
+  "markup_on_literal": {
+   "severity": "warning",
+   "source": "",
+   "message": "Focus a text field to paste into.",
+   "markup": true,
+   "kept_text": "Focus a text field to paste into.",
+   "body": "Focus a text field to paste into.",
+   "rows": {
+    "196": "▌ ! Focus a text field to paste into.  · y ",
+    "194": "▌ ! Focus a text field to paste into.  · y ",
+    "120": "▌ ! Focus a text field to paste into.  · y ",
+    "118": "▌ ! Focus a text field to paste into.  · y ",
+    "80": "▌ ! Focus a text field to paste into.  · y "
+   },
+   "rows_off_main": {
+    "196": "▌ ! Focus a text field to paste into. ",
+    "194": "▌ ! Focus a text field to paste into. ",
+    "120": "▌ ! Focus a text field to paste into. ",
+    "118": "▌ ! Focus a text field to paste into. ",
+    "80": "▌ ! Focus a text field to paste into. "
+   },
+   "painted_clock_row": {
+    "196": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                                  ▌ ! Focus a text field to paste into.  · y ",
+    "194": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                                                                                ▌ ! Focus a text field to paste into.  · y ",
+    "120": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34      ▌ ! Focus a text field to paste into.  · y ",
+    "118": "  12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34    ▌ ! Focus a text field to paste into.  · y ",
+    "80": "  12:34:56 · Fri 18 Dec 2026 · W51 · ▌ ! Focus a text field to paste into.  · y "
+   }
+  }
+ },
+ "toast_tiny": {
+  "30": "▌ ! Links: x…  · y ",
+  "24": "▌ ! Li…  · y "
+ },
+ "start_toast": {
+  "1": {
+   "body": "1 roadblock without follow-up",
+   "suffix": "  · y lists it ",
+   "rows": {
+    "196": "▌ ▲ 1 roadblock without follow-up  · y lists it ",
+    "194": "▌ ▲ 1 roadblock without follow-up  · y lists it ",
+    "120": "▌ ▲ 1 roadblock without follow-up  · y lists it ",
+    "118": "▌ ▲ 1 roadblock without follow-up  · y lists it ",
+    "80": "▌ ▲ 1 roadblock without follow-up  · y lists it "
+   },
+   "rows_off_main": {
+    "196": "▌ ▲ 1 roadblock without follow-up ",
+    "194": "▌ ▲ 1 roadblock without follow-up ",
+    "120": "▌ ▲ 1 roadblock without follow-up ",
+    "118": "▌ ▲ 1 roadblock without follow-up ",
+    "80": "▌ ▲ 1 roadblock without follow-up "
+   }
+  },
+  "2": {
+   "body": "2 roadblocks without follow-up",
+   "suffix": "  · y lists them ",
+   "rows": {
+    "196": "▌ ▲ 2 roadblocks without follow-up  · y lists them ",
+    "194": "▌ ▲ 2 roadblocks without follow-up  · y lists them ",
+    "120": "▌ ▲ 2 roadblocks without follow-up  · y lists them ",
+    "118": "▌ ▲ 2 roadblocks without follow-up  · y lists them ",
+    "80": "▌ ▲ 2 roadblocks without follow-up  · y lists them "
+   },
+   "rows_off_main": {
+    "196": "▌ ▲ 2 roadblocks without follow-up ",
+    "194": "▌ ▲ 2 roadblocks without follow-up ",
+    "120": "▌ ▲ 2 roadblocks without follow-up ",
+    "118": "▌ ▲ 2 roadblocks without follow-up ",
+    "80": "▌ ▲ 2 roadblocks without follow-up "
+   }
+  },
+  "12": {
+   "body": "12 roadblocks without follow-up",
+   "suffix": "  · y lists them ",
+   "rows": {
+    "196": "▌ ▲ 12 roadblocks without follow-up  · y lists them ",
+    "194": "▌ ▲ 12 roadblocks without follow-up  · y lists them ",
+    "120": "▌ ▲ 12 roadblocks without follow-up  · y lists them ",
+    "118": "▌ ▲ 12 roadblocks without follow-up  · y lists them ",
+    "80": "▌ ▲ 12 roadblocks without follow-up  · y lists them "
+   },
+   "rows_off_main": {
+    "196": "▌ ▲ 12 roadblocks without follow-up ",
+    "194": "▌ ▲ 12 roadblocks without follow-up ",
+    "120": "▌ ▲ 12 roadblocks without follow-up ",
+    "118": "▌ ▲ 12 roadblocks without follow-up ",
+    "80": "▌ ▲ 12 roadblocks without follow-up "
+   }
+  }
+ },
+ "start_toast_fixture": {
+  "silent_count": 3,
+  "row_196": "▌ ▲ 3 roadblocks without follow-up  · y lists them ",
+  "row_196_off_main": "▌ ▲ 3 roadblocks without follow-up "
+ },
+ "hostile": {
+  "markup_off": {
+   "message": "[b]bold[/b] [LINK=http://e]x [@click=app.quit]q[/] :smile: back\\slash \\",
+   "markup": false,
+   "kept_text": "[b]bold[/b] [LINK=http://e]x [@click=app.quit]q[/] :smile: back\\slash \\",
+   "kept_cells": 71,
+   "toast": {
+    "196": "▌ ! Links: [b]bold[/b] [LINK=http://e]x [@click=app.quit]q[/] :smile: back\\slash \\  · y ",
+    "194": "▌ ! Links: [b]bold[/b] [LINK=http://e]x [@click=app.quit]q[/] :smile: back\\slash \\  · y ",
+    "120": "▌ ! Links: [b]bold[/b] [LINK=http://e]x [@click=app.q…  · y ",
+    "118": "▌ ! Links: [b]bold[/b] [LINK=http://e]x [@click=app.q…  · y ",
+    "80": "▌ ! Links: [b]bold[/b] [LINK=http://e]x [@click=app.q…  · y "
+   },
+   "parsed": false
+  },
+  "controls": {
+   "message": "a\u001b[31mred\u0007\tb\r\nc\u0000d",
+   "markup": false,
+   "kept_text": "a[31mred b · cd",
+   "kept_cells": 15,
+   "toast": {
+    "196": "▌ ! Links: a[31mred b · cd  · y ",
+    "194": "▌ ! Links: a[31mred b · cd  · y ",
+    "120": "▌ ! Links: a[31mred b · cd  · y ",
+    "118": "▌ ! Links: a[31mred b · cd  · y ",
+    "80": "▌ ! Links: a[31mred b · cd  · y "
+   },
+   "parsed": false
+  },
+  "crlf_lines": {
+   "message": "first line\r\n\r\n  second\tline  \nthird",
+   "markup": false,
+   "kept_text": "first line · second line · third",
+   "kept_cells": 32,
+   "toast": {
+    "196": "▌ ! Links: first line · second line · third  · y ",
+    "194": "▌ ! Links: first line · second line · third  · y ",
+    "120": "▌ ! Links: first line · second line · third  · y ",
+    "118": "▌ ! Links: first line · second line · third  · y ",
+    "80": "▌ ! Links: first line · second line · third  · y "
+   },
+   "parsed": false
+  },
+  "wide": {
+   "message": "日本語のタスク 🚀 emoji ✓ done",
+   "markup": false,
+   "kept_text": "日本語のタスク 🚀 emoji ✓ done",
+   "kept_cells": 30,
+   "toast": {
+    "196": "▌ ! Links: 日本語のタスク 🚀 emoji ✓ done  · y ",
+    "194": "▌ ! Links: 日本語のタスク 🚀 emoji ✓ done  · y ",
+    "120": "▌ ! Links: 日本語のタスク 🚀 emoji ✓ done  · y ",
+    "118": "▌ ! Links: 日本語のタスク 🚀 emoji ✓ done  · y ",
+    "80": "▌ ! Links: 日本語のタスク 🚀 emoji ✓ done  · y "
+   },
+   "parsed": false
+  },
+  "long": {
+   "message": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "markup": false,
+   "kept_text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+   "kept_cells": 1000,
+   "toast": {
+    "196": "▌ ! Links: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…  · y ",
+    "194": "▌ ! Links: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…  · y ",
+    "120": "▌ ! Links: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…  · y ",
+    "118": "▌ ! Links: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…  · y ",
+    "80": "▌ ! Links: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…  · y "
+   },
+   "parsed": false
+  },
+  "markup_on_ok": {
+   "message": "[b]ok[/b] done",
+   "markup": true,
+   "kept_text": "ok done",
+   "kept_cells": 7,
+   "toast": {
+    "196": "▌ ! Links: ok done  · y ",
+    "194": "▌ ! Links: ok done  · y ",
+    "120": "▌ ! Links: ok done  · y ",
+    "118": "▌ ! Links: ok done  · y ",
+    "80": "▌ ! Links: ok done  · y "
+   },
+   "parsed": true
+  },
+  "markup_on_bad": {
+   "message": "a [/] b [LINK=http://e]x",
+   "markup": true,
+   "kept_text": "a [/] b [LINK=http://e]x",
+   "kept_cells": 24,
+   "toast": {
+    "196": "▌ ! Links: a [/] b [LINK=http://e]x  · y ",
+    "194": "▌ ! Links: a [/] b [LINK=http://e]x  · y ",
+    "120": "▌ ! Links: a [/] b [LINK=http://e]x  · y ",
+    "118": "▌ ! Links: a [/] b [LINK=http://e]x  · y ",
+    "80": "▌ ! Links: a [/] b [LINK=http://e]x  · y "
+   },
+   "parsed": false
+  },
+  "empty": {
+   "message": "",
+   "markup": false,
+   "kept_text": "",
+   "kept_cells": 0,
+   "toast": {
+    "196": "▌ ! Links  · y ",
+    "194": "▌ ! Links  · y ",
+    "120": "▌ ! Links  · y ",
+    "118": "▌ ! Links  · y ",
+    "80": "▌ ! Links  · y "
+   },
+   "parsed": false
+  },
+  "only_controls": {
+   "message": "\u001b\u0007\r\n\t",
+   "markup": false,
+   "kept_text": "",
+   "kept_cells": 0,
+   "toast": {
+    "196": "▌ ! Links  · y ",
+    "194": "▌ ! Links  · y ",
+    "120": "▌ ! Links  · y ",
+    "118": "▌ ! Links  · y ",
+    "80": "▌ ! Links  · y "
+   },
+   "parsed": false
+  },
+  "title_hostile": {
+   "title": "# [b]tag\n\u001b",
+   "source": "# [b]tag",
+   "toast_196": "▌ ! # [b]tag: Lens notice  · y "
+  },
+  "long_title": {
+   "title_cells": 5000,
+   "source_cells": 1000,
+   "source_tail": "t…"
+  },
+  "wide_cut_by_room": {
+   "11": {
+    "row": "▌ ! …  · y ",
+    "cells": 11
+   },
+   "12": {
+    "row": "▌ !  …  · y ",
+    "cells": 12
+   },
+   "13": {
+    "row": "▌ ! 日…  · y ",
+    "cells": 13
+   },
+   "14": {
+    "row": "▌ ! 日 …  · y ",
+    "cells": 14
+   },
+   "15": {
+    "row": "▌ ! 日本…  · y ",
+    "cells": 15
+   },
+   "16": {
+    "row": "▌ ! 日本 …  · y ",
+    "cells": 16
+   }
+  }
+ },
+ "one_line": {
+  "report": "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)",
+  "crlf": "first line · second line · third"
+ },
+ "glyph_widths": {
+  "▌": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "•": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "!": {
+   "cells": 1,
+   "east_asian_width": "Na"
+  },
+  "✗": {
+   "cells": 1,
+   "east_asian_width": "N"
+  },
+  "✓": {
+   "cells": 1,
+   "east_asian_width": "N"
+  },
+  "▲": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "◇": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "↑": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "↓": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "↵": {
+   "cells": 1,
+   "east_asian_width": "N"
+  },
+  "…": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "·": {
+   "cells": 1,
+   "east_asian_width": "A"
+  },
+  "─": {
+   "cells": 1,
+   "east_asian_width": "A"
+  }
+ },
+ "counter": {
+  "196": {
+   "content_width": 194,
+   "forms": {
+    "n1_m7": "▲ 1 without follow-up · 7 new  y notices",
+    "n2_m7": "▲ 2 without follow-up · 7 new  y notices",
+    "n2_m0": "▲ 2 without follow-up  y notices",
+    "n0_m7": "7 new  y notices",
+    "n0_m0_rows": "y notices",
+    "n0_m0_empty": "",
+    "n12_m105": "▲ 12 without follow-up · 105 new  y notices"
+   }
+  },
+  "194": {
+   "content_width": 192,
+   "forms": {
+    "n1_m7": "▲ 1 without follow-up · 7 new  y notices",
+    "n2_m7": "▲ 2 without follow-up · 7 new  y notices",
+    "n2_m0": "▲ 2 without follow-up  y notices",
+    "n0_m7": "7 new  y notices",
+    "n0_m0_rows": "y notices",
+    "n0_m0_empty": "",
+    "n12_m105": "▲ 12 without follow-up · 105 new  y notices"
+   }
+  },
+  "120": {
+   "content_width": 118,
+   "forms": {
+    "n1_m7": "▲ 1 · 7 new  y notices",
+    "n2_m7": "▲ 2 · 7 new  y notices",
+    "n2_m0": "▲ 2  y notices",
+    "n0_m7": "7 new  y notices",
+    "n0_m0_rows": "y notices",
+    "n0_m0_empty": "",
+    "n12_m105": "▲ 12 · 105 new  y notices"
+   }
+  },
+  "118": {
+   "content_width": 116,
+   "forms": {
+    "n1_m7": "▲ 1 · 7 new  y notices",
+    "n2_m7": "▲ 2 · 7 new  y notices",
+    "n2_m0": "▲ 2  y notices",
+    "n0_m7": "7 new  y notices",
+    "n0_m0_rows": "y notices",
+    "n0_m0_empty": "",
+    "n12_m105": "▲ 12 · 105 new  y notices"
+   }
+  },
+  "80": {
+   "content_width": 78,
+   "forms": {
+    "n1_m7": "▲1 · 7  y",
+    "n2_m7": "▲2 · 7  y",
+    "n2_m0": "▲2  y",
+    "n0_m7": "7  y",
+    "n0_m0_rows": "y",
+    "n0_m0_empty": "",
+    "n12_m105": "▲12 · 105  y"
+   }
+  }
+ },
+ "counter_fixture": {
+  "196": {
+   "session": "▲ 3 without follow-up · 7 new  y notices",
+   "after_y": "▲ 3 without follow-up  y notices",
+   "under_modal_one_more": "▲ 3 without follow-up · 8 new  y notices",
+   "after_followup_on_e1": "▲ 2 without follow-up · 7 new  y notices",
+   "start_empty_tray": "▲ 3 without follow-up  y notices",
+   "only_bad_boards": "y notices",
+   "off_main": "▲ 3 without follow-up · 7 new",
+   "off_main_one_more": "▲ 3 without follow-up · 8 new",
+   "day_change_2026_12_19": "▲ 4 without follow-up · 7 new  y notices"
+  },
+  "194": {
+   "session": "▲ 3 without follow-up · 7 new  y notices",
+   "after_y": "▲ 3 without follow-up  y notices",
+   "under_modal_one_more": "▲ 3 without follow-up · 8 new  y notices",
+   "after_followup_on_e1": "▲ 2 without follow-up · 7 new  y notices",
+   "start_empty_tray": "▲ 3 without follow-up  y notices",
+   "only_bad_boards": "y notices",
+   "off_main": "▲ 3 without follow-up · 7 new",
+   "off_main_one_more": "▲ 3 without follow-up · 8 new",
+   "day_change_2026_12_19": "▲ 4 without follow-up · 7 new  y notices"
+  },
+  "120": {
+   "session": "▲ 3 · 7 new  y notices",
+   "after_y": "▲ 3  y notices",
+   "under_modal_one_more": "▲ 3 · 8 new  y notices",
+   "after_followup_on_e1": "▲ 2 · 7 new  y notices",
+   "start_empty_tray": "▲ 3  y notices",
+   "only_bad_boards": "y notices",
+   "off_main": "▲ 3 · 7 new",
+   "off_main_one_more": "▲ 3 · 8 new",
+   "day_change_2026_12_19": "▲ 4 · 7 new  y notices"
+  },
+  "118": {
+   "session": "▲ 3 · 7 new  y notices",
+   "after_y": "▲ 3  y notices",
+   "under_modal_one_more": "▲ 3 · 8 new  y notices",
+   "after_followup_on_e1": "▲ 2 · 7 new  y notices",
+   "start_empty_tray": "▲ 3  y notices",
+   "only_bad_boards": "y notices",
+   "off_main": "▲ 3 · 7 new",
+   "off_main_one_more": "▲ 3 · 8 new",
+   "day_change_2026_12_19": "▲ 4 · 7 new  y notices"
+  },
+  "80": {
+   "session": "▲3 · 7  y",
+   "after_y": "▲3  y",
+   "under_modal_one_more": "▲3 · 8  y",
+   "after_followup_on_e1": "▲2 · 7  y",
+   "start_empty_tray": "▲3  y",
+   "only_bad_boards": "y",
+   "off_main": "▲3 · 7",
+   "off_main_one_more": "▲3 · 8",
+   "day_change_2026_12_19": "▲4 · 7  y"
+  }
+ },
+ "status_line": {
+  "196": {
+   "counter": "▲ 3 without follow-up · 7 new  y notices",
+   "outcome_room": 152,
+   "line": "Pruebas de carga moved to Integración · u undo                                                                                                            ▲ 3 without follow-up · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 154,
+   "counter_span": {
+    "x": 154,
+    "width": 42
+   },
+   "ladder_room": 143,
+   "shipped_ladder_room": 185,
+   "outcome_room_long": 152,
+   "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de usuario follows · u undo                                                 ▲ 3 without follow-up · 7 new  y notices",
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                                                                                                    ",
+   "no_counter_ladder_room": 185
+  },
+  "194": {
+   "counter": "▲ 3 without follow-up · 7 new  y notices",
+   "outcome_room": 150,
+   "line": "Pruebas de carga moved to Integración · u undo                                                                                                          ▲ 3 without follow-up · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 152,
+   "counter_span": {
+    "x": 152,
+    "width": 42
+   },
+   "ladder_room": 141,
+   "shipped_ladder_room": 183,
+   "outcome_room_long": 150,
+   "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de usuario follows · u undo                                               ▲ 3 without follow-up · 7 new  y notices",
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                                                                                                  ",
+   "no_counter_ladder_room": 183
+  },
+  "120": {
+   "counter": "▲ 3 · 7 new  y notices",
+   "outcome_room": 94,
+   "line": "Pruebas de carga moved to Integración · u undo                                                  ▲ 3 · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 96,
+   "counter_span": {
+    "x": 96,
+    "width": 24
+   },
+   "ladder_room": 85,
+   "shipped_ladder_room": 109,
+   "outcome_room_long": 94,
+   "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de usu… · u undo  ▲ 3 · 7 new  y notices",
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                        ",
+   "no_counter_ladder_room": 109
+  },
+  "118": {
+   "counter": "▲ 3 · 7 new  y notices",
+   "outcome_room": 92,
+   "line": "Pruebas de carga moved to Integración · u undo                                                ▲ 3 · 7 new  y notices",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 94,
+   "counter_span": {
+    "x": 94,
+    "width": 24
+   },
+   "ladder_room": 83,
+   "shipped_ladder_room": 107,
+   "outcome_room_long": 92,
+   "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 → Wed Jan 13 · Manual de u… · u undo  ▲ 3 · 7 new  y notices",
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                                                      ",
+   "no_counter_ladder_room": 107
+  },
+  "80": {
+   "counter": "▲3 · 7  y",
+   "outcome_room": 67,
+   "line": "Pruebas de carga moved to Integración · u undo                       ▲3 · 7  y",
+   "statusline_render": "Pruebas de carga moved to Integración · u undo",
+   "statusline_width": 69,
+   "counter_span": {
+    "x": 69,
+    "width": 11
+   },
+   "ladder_room": 58,
+   "shipped_ladder_room": 69,
+   "outcome_room_long": 67,
+   "line_long": "Pruebas de carga moved to Integración · ends Mon Jan 11 →… · u undo  ▲3 · 7  y",
+   "no_counter_line": "Pruebas de carga moved to Integración · u undo                                ",
+   "no_counter_ladder_room": 69
+  }
+ },
+ "live": {
+  "lanes": [
+   {
+    "name": "Desarrollo",
+    "state": ""
+   },
+   {
+    "name": "Comercial",
+    "state": ""
+   },
+   {
+    "name": "Operación",
+    "state": ""
+   },
+   {
+    "name": "Calidad",
+    "state": "file unreadable"
+   },
+   {
+    "name": "Legal",
+    "state": "file missing"
+   }
+  ],
+  "silent": [
+   {
+    "board": "Desarrollo",
+    "project_id": "p-portal",
+    "project": "Portal Acme",
+    "entry_id": "e1",
+    "text": "El proveedor no entrega la API de pagos",
+    "owner": "@maria",
+    "stage": "Integración",
+    "last_note": "2026-12-14",
+    "next": "2026-12-15",
+    "silent_days": 3
+   },
+   {
+    "board": "Operación",
+    "project_id": "o-acme",
+    "project": "Soporte Acme",
+    "entry_id": "o-e2",
+    "text": "Falta acceso VPN a la red de Acme",
+    "owner": "no owner",
+    "stage": "Atención",
+    "last_note": "2026-12-08",
+    "next": "2026-12-14",
+    "silent_days": 4
+   },
+   {
+    "board": "Operación",
+    "project_id": "p-globex",
+    "project": "Portal Globex",
+    "entry_id": "g-e1",
+    "text": "Contrato sin firmar",
+    "owner": "@maria",
+    "stage": "no stage",
+    "last_note": "2026-12-11",
+    "next": "2026-12-16",
+    "silent_days": 2
+   }
+  ],
+  "due_today": [
+   {
+    "board": "Desarrollo",
+    "project_id": "p-portal",
+    "project": "Portal Acme",
+    "entry_id": "e3",
+    "text": "Ambiente de QA caído",
+    "owner": "@luis",
+    "stage": "Integración",
+    "last_note": "2026-12-16",
+    "next": "2026-12-18",
+    "silent_days": null
+   }
+  ],
+  "bad": [
+   {
+    "board": "Calidad",
+    "state": "file unreadable"
+   },
+   {
+    "board": "Legal",
+    "state": "file missing"
+   }
+  ],
+  "silent_count": 3,
+  "files_unchanged": true,
+  "after_followup_on_e1": {
+   "portal_silent": [],
+   "silent_count": 2
+  },
+  "day_change_2026_12_19": {
+   "silent": [
+    "e1",
+    "e3",
+    "o-e2",
+    "g-e1"
+   ],
+   "due_today": []
+  }
+ },
+ "session": {
+  "recorded_oldest_first": [
+   {
+    "at": "09:12",
+    "severity": "information",
+    "source": "Ready",
+    "text": "Pruebas de carga can start: nothing it waits on is open",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   },
+   {
+    "at": "09:40",
+    "severity": "warning",
+    "source": "Links",
+    "text": "Login con SSO starts Dec 16, before Pasarela de pagos ends Dec 21 — it waits on it",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   },
+   {
+    "at": "10:05",
+    "severity": "outcome",
+    "source": "",
+    "text": "Manual de usuario due Wed Jan 6",
+    "board": "Desarrollo",
+    "target": {
+     "board": "<boards>/desarrollo.json",
+     "project": null,
+     "kind": "task",
+     "id": "t-manual"
+    },
+    "undo": true,
+    "seen": true
+   },
+   {
+    "at": "10:22",
+    "severity": "warning",
+    "source": "Boards",
+    "text": "Comercial is already open in another window since 09:58. Both save the same file.",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   },
+   {
+    "at": "10:48",
+    "severity": "information",
+    "source": "Report",
+    "text": "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   },
+   {
+    "at": "11:15",
+    "severity": "outcome",
+    "source": "",
+    "text": "Pruebas de carga moved to Integración",
+    "board": "Desarrollo",
+    "target": {
+     "board": "<boards>/desarrollo.json",
+     "project": null,
+     "kind": "task",
+     "id": "t-carga"
+    },
+    "undo": true,
+    "seen": true
+   },
+   {
+    "at": "12:02",
+    "severity": "information",
+    "source": "Archive",
+    "text": "4 finished task(s) archived. Press 'v' to see them.",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   },
+   {
+    "at": "12:20",
+    "severity": "warning",
+    "source": "Capture",
+    "text": "inbox.json changed in another window: its notes were merged into the pad.",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   },
+   {
+    "at": "12:31",
+    "severity": "error",
+    "source": "Boards",
+    "text": "Legal: its file is missing (/home/<you>/boards/legal.json). Nothing was opened.",
+    "board": "Desarrollo",
+    "target": null,
+    "undo": false,
+    "seen": false
+   }
+  ],
+  "new_count": 7,
+  "outcomes_seen_at_record": [
+   "Manual de usuario due Wed Jan 6",
+   "Pruebas de carga moved to Integración"
+  ],
+  "undo_row_index_newest_first": 3
+ },
+ "panel_geometry": {
+  "196x62": {
+   "side": true,
+   "panel_width": 56,
+   "panel_x": 140,
+   "content_width": 53,
+   "height": 59,
+   "board_view_width": 140
+  },
+  "194x29": {
+   "side": true,
+   "panel_width": 56,
+   "panel_x": 138,
+   "content_width": 53,
+   "height": 26,
+   "board_view_width": 138
+  },
+  "120x30": {
+   "side": true,
+   "panel_width": 56,
+   "panel_x": 64,
+   "content_width": 53,
+   "height": 27,
+   "board_view_width": 64
+  },
+  "118x30": {
+   "side": false,
+   "panel_width": 118,
+   "panel_x": 0,
+   "content_width": 115,
+   "height": 27,
+   "board_view_width": 0
+  },
+  "80x24": {
+   "side": false,
+   "panel_width": 80,
+   "panel_x": 0,
+   "content_width": 77,
+   "height": 21,
+   "board_view_width": 0
+  },
+  "119x30": {
+   "side": false,
+   "panel_width": 119,
+   "panel_x": 0,
+   "content_width": 116,
+   "height": 27,
+   "board_view_width": 0
+  },
+  "100x30": {
+   "side": false,
+   "panel_width": 100,
+   "panel_x": 0,
+   "content_width": 97,
+   "height": 27,
+   "board_view_width": 0
+  }
+ },
+ "panel": {
+  "196x62": {
+   "content_width": 53,
+   "rows": [
+    [
+     "silent",
+     "El proveedor no entrega la API de pagos"
+    ],
+    [
+     "silent",
+     "Falta acceso VPN a la red de Acme"
+    ],
+    [
+     "silent",
+     "Contrato sin firmar"
+    ],
+    [
+     "bad",
+     "Calidad: file unreadable"
+    ],
+    [
+     "bad",
+     "Legal: file missing"
+    ],
+    [
+     "due",
+     "Ambiente de QA caído"
+    ],
+    [
+     "notice",
+     "Legal: its file is missing (/home/<you>/boards/legal.json). Nothing was opened."
+    ],
+    [
+     "notice",
+     "inbox.json changed in another window: its notes were merged into the pad."
+    ],
+    [
+     "notice",
+     "4 finished task(s) archived. Press 'v' to see them."
+    ],
+    [
+     "notice",
+     "Pruebas de carga moved to Integración"
+    ],
+    [
+     "notice",
+     "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)"
+    ],
+    [
+     "notice",
+     "Comercial is already open in another window since 09:58. Both save the same file."
+    ],
+    [
+     "notice",
+     "Manual de usuario due Wed Jan 6"
+    ],
+    [
+     "notice",
+     "Login con SSO starts Dec 16, before Pasarela de pagos ends Dec 21 — it waits on it"
+    ],
+    [
+     "notice",
+     "Pruebas de carga can start: nothing it waits on is open"
+    ]
+   ],
+   "lines_cursor_0": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "visible_cursor_0": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "report_row": 10,
+   "lines_cursor_report": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written:                      ",
+    "        desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10  ",
+    "        s)                                           ",
+    "        Desarrollo                                   ",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "visible_cursor_report": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written:                      ",
+    "        desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10  ",
+    "        s)                                           ",
+    "        Desarrollo                                   ",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "last_row": 14,
+   "visible_cursor_last": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing it",
+    "        waits on is open                             ",
+    "        Desarrollo                                   "
+   ]
+  },
+  "194x29": {
+   "content_width": 53,
+   "rows": [
+    [
+     "silent",
+     "El proveedor no entrega la API de pagos"
+    ],
+    [
+     "silent",
+     "Falta acceso VPN a la red de Acme"
+    ],
+    [
+     "silent",
+     "Contrato sin firmar"
+    ],
+    [
+     "bad",
+     "Calidad: file unreadable"
+    ],
+    [
+     "bad",
+     "Legal: file missing"
+    ],
+    [
+     "due",
+     "Ambiente de QA caído"
+    ],
+    [
+     "notice",
+     "Legal: its file is missing (/home/<you>/boards/legal.json). Nothing was opened."
+    ],
+    [
+     "notice",
+     "inbox.json changed in another window: its notes were merged into the pad."
+    ],
+    [
+     "notice",
+     "4 finished task(s) archived. Press 'v' to see them."
+    ],
+    [
+     "notice",
+     "Pruebas de carga moved to Integración"
+    ],
+    [
+     "notice",
+     "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)"
+    ],
+    [
+     "notice",
+     "Comercial is already open in another window since 09:58. Both save the same file."
+    ],
+    [
+     "notice",
+     "Manual de usuario due Wed Jan 6"
+    ],
+    [
+     "notice",
+     "Login con SSO starts Dec 16, before Pasarela de pagos ends Dec 21 — it waits on it"
+    ],
+    [
+     "notice",
+     "Pruebas de carga can start: nothing it waits on is open"
+    ]
+   ],
+   "lines_cursor_0": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "visible_cursor_0": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "report_row": 10,
+   "lines_cursor_report": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written:                      ",
+    "        desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10  ",
+    "        s)                                           ",
+    "        Desarrollo                                   ",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "visible_cursor_report": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written:                      ",
+    "        desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10  ",
+    "        s)                                           ",
+    "        Desarrollo                                   ",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…"
+   ],
+   "last_row": 14,
+   "visible_cursor_last": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing it",
+    "        waits on is open                             ",
+    "        Desarrollo                                   "
+   ]
+  },
+  "120x30": {
+   "content_width": 53,
+   "rows": [
+    [
+     "silent",
+     "El proveedor no entrega la API de pagos"
+    ],
+    [
+     "silent",
+     "Falta acceso VPN a la red de Acme"
+    ],
+    [
+     "silent",
+     "Contrato sin firmar"
+    ],
+    [
+     "bad",
+     "Calidad: file unreadable"
+    ],
+    [
+     "bad",
+     "Legal: file missing"
+    ],
+    [
+     "due",
+     "Ambiente de QA caído"
+    ],
+    [
+     "notice",
+     "Legal: its file is missing (/home/<you>/boards/legal.json). Nothing was opened."
+    ],
+    [
+     "notice",
+     "inbox.json changed in another window: its notes were merged into the pad."
+    ],
+    [
+     "notice",
+     "4 finished task(s) archived. Press 'v' to see them."
+    ],
+    [
+     "notice",
+     "Pruebas de carga moved to Integración"
+    ],
+    [
+     "notice",
+     "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)"
+    ],
+    [
+     "notice",
+     "Comercial is already open in another window since 09:58. Both save the same file."
+    ],
+    [
+     "notice",
+     "Manual de usuario due Wed Jan 6"
+    ],
+    [
+     "notice",
+     "Login con SSO starts Dec 16, before Pasarela de pagos ends Dec 21 — it waits on it"
+    ],
+    [
+     "notice",
+     "Pruebas de carga can start: nothing it waits on is open"
+    ]
+   ],
+   "lines_cursor_0": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "visible_cursor_0": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "report_row": 10,
+   "lines_cursor_report": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written:                      ",
+    "        desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10  ",
+    "        s)                                           ",
+    "        Desarrollo                                   ",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "visible_cursor_report": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written:                      ",
+    "        desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10  ",
+    "        s)                                           ",
+    "        Desarrollo                                   ",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing i…"
+   ],
+   "last_row": 14,
+   "visible_cursor_last": [
+    "NOTICES                         ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos   3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo    ",
+    "▲ Falta acceso VPN a la red de Acme         4d silent",
+    "  no owner · Atención · Soporte Acme · Operación     ",
+    "▲ Contrato sin firmar                       2d silent",
+    "  @maria · no stage · Portal Globex · Operación      ",
+    "Calidad: file unreadable                             ",
+    "Legal: file missing                                  ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+    "◇ Ambiente de QA caído                follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo     ",
+    "── THIS SESSION 9 · newest first ────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<y…",
+    "12:20 ! Capture  inbox.json changed in another windo…",
+    "12:02 • Archive  4 finished task(s) archived. Press …",
+    "11:15 ✓ Pruebas de carga moved to Integraci… · u undo",
+    "10:48 • Report  Report written: desarrollo-2026-12-1…",
+    "10:22 ! Boards  Comercial is already open in another…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6              ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before P…",
+    "09:12 • Ready  Pruebas de carga can start: nothing it",
+    "        waits on is open                             ",
+    "        Desarrollo                                   "
+   ]
+  },
+  "80x24": {
+   "content_width": 77,
+   "rows": [
+    [
+     "silent",
+     "El proveedor no entrega la API de pagos"
+    ],
+    [
+     "silent",
+     "Falta acceso VPN a la red de Acme"
+    ],
+    [
+     "silent",
+     "Contrato sin firmar"
+    ],
+    [
+     "bad",
+     "Calidad: file unreadable"
+    ],
+    [
+     "bad",
+     "Legal: file missing"
+    ],
+    [
+     "due",
+     "Ambiente de QA caído"
+    ],
+    [
+     "notice",
+     "Legal: its file is missing (/home/<you>/boards/legal.json). Nothing was opened."
+    ],
+    [
+     "notice",
+     "inbox.json changed in another window: its notes were merged into the pad."
+    ],
+    [
+     "notice",
+     "4 finished task(s) archived. Press 'v' to see them."
+    ],
+    [
+     "notice",
+     "Pruebas de carga moved to Integración"
+    ],
+    [
+     "notice",
+     "Report written: desarrollo-2026-12-18.html · /home/<you>/boards/reports · o opens it (10 s)"
+    ],
+    [
+     "notice",
+     "Comercial is already open in another window since 09:58. Both save the same file."
+    ],
+    [
+     "notice",
+     "Manual de usuario due Wed Jan 6"
+    ],
+    [
+     "notice",
+     "Login con SSO starts Dec 16, before Pasarela de pagos ends Dec 21 — it waits on it"
+    ],
+    [
+     "notice",
+     "Pruebas de carga can start: nothing it waits on is open"
+    ]
+   ],
+   "lines_cursor_0": [
+    "NOTICES                                                 ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos                           3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo                            ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15                        ",
+    "▲ Falta acceso VPN a la red de Acme                                 4d silent",
+    "  no owner · Atención · Soporte Acme · Operación                             ",
+    "▲ Contrato sin firmar                                               2d silent",
+    "  @maria · no stage · Portal Globex · Operación                              ",
+    "Calidad: file unreadable                                                     ",
+    "Legal: file missing                                                          ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────────────────────────────",
+    "◇ Ambiente de QA caído                                        follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo                             ",
+    "── THIS SESSION 9 · newest first ────────────────────────────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<you>/boards/legal.json). …",
+    "12:20 ! Capture  inbox.json changed in another window: its notes were merged…",
+    "12:02 • Archive  4 finished task(s) archived. Press 'v' to see them.         ",
+    "11:15 ✓ Pruebas de carga moved to Integración · u undo                       ",
+    "10:48 • Report  Report written: desarrollo-2026-12-18.html · /home/<you>/boa…",
+    "10:22 ! Boards  Comercial is already open in another window since 09:58. Bot…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6                                      ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before Pasarela de pagos ends De…",
+    "09:12 • Ready  Pruebas de carga can start: nothing it waits on is open       "
+   ],
+   "visible_cursor_0": [
+    "NOTICES                                                 ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos                           3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo                            ",
+    "  last note Mon Dec 14 · follow-up was due Tue Dec 15                        ",
+    "▲ Falta acceso VPN a la red de Acme                                 4d silent",
+    "  no owner · Atención · Soporte Acme · Operación                             ",
+    "▲ Contrato sin firmar                                               2d silent",
+    "  @maria · no stage · Portal Globex · Operación                              ",
+    "Calidad: file unreadable                                                     ",
+    "Legal: file missing                                                          ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────────────────────────────",
+    "◇ Ambiente de QA caído                                        follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo                             ",
+    "── THIS SESSION 9 · newest first ────────────────────────────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<you>/boards/legal.json). …",
+    "12:20 ! Capture  inbox.json changed in another window: its notes were merged…",
+    "12:02 • Archive  4 finished task(s) archived. Press 'v' to see them.         ",
+    "11:15 ✓ Pruebas de carga moved to Integración · u undo                       ",
+    "10:48 • Report  Report written: desarrollo-2026-12-18.html · /home/<you>/boa…",
+    "10:22 ! Boards  Comercial is already open in another window since 09:58. Bot…"
+   ],
+   "report_row": 10,
+   "lines_cursor_report": [
+    "NOTICES                                                 ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos                           3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo                            ",
+    "▲ Falta acceso VPN a la red de Acme                                 4d silent",
+    "  no owner · Atención · Soporte Acme · Operación                             ",
+    "▲ Contrato sin firmar                                               2d silent",
+    "  @maria · no stage · Portal Globex · Operación                              ",
+    "Calidad: file unreadable                                                     ",
+    "Legal: file missing                                                          ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────────────────────────────",
+    "◇ Ambiente de QA caído                                        follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo                             ",
+    "── THIS SESSION 9 · newest first ────────────────────────────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<you>/boards/legal.json). …",
+    "12:20 ! Capture  inbox.json changed in another window: its notes were merged…",
+    "12:02 • Archive  4 finished task(s) archived. Press 'v' to see them.         ",
+    "11:15 ✓ Pruebas de carga moved to Integración · u undo                       ",
+    "10:48 • Report  Report written: desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10 s)                       ",
+    "        Desarrollo                                                           ",
+    "10:22 ! Boards  Comercial is already open in another window since 09:58. Bot…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6                                      ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before Pasarela de pagos ends De…",
+    "09:12 • Ready  Pruebas de carga can start: nothing it waits on is open       "
+   ],
+   "visible_cursor_report": [
+    "NOTICES                                                 ↑↓ ↵ go · y esc close",
+    "── WITHOUT FOLLOW-UP 3 ──────────────────────────────────────────────────────",
+    "▲ El proveedor no entrega la API de pagos                           3d silent",
+    "  @maria · Integración · Portal Acme · Desarrollo                            ",
+    "▲ Falta acceso VPN a la red de Acme                                 4d silent",
+    "  no owner · Atención · Soporte Acme · Operación                             ",
+    "▲ Contrato sin firmar                                               2d silent",
+    "  @maria · no stage · Portal Globex · Operación                              ",
+    "Calidad: file unreadable                                                     ",
+    "Legal: file missing                                                          ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────────────────────────────",
+    "◇ Ambiente de QA caído                                        follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo                             ",
+    "── THIS SESSION 9 · newest first ────────────────────────────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<you>/boards/legal.json). …",
+    "12:20 ! Capture  inbox.json changed in another window: its notes were merged…",
+    "12:02 • Archive  4 finished task(s) archived. Press 'v' to see them.         ",
+    "11:15 ✓ Pruebas de carga moved to Integración · u undo                       ",
+    "10:48 • Report  Report written: desarrollo-2026-12-18.html ·                 ",
+    "        /home/<you>/boards/reports · o opens it (10 s)                       ",
+    "        Desarrollo                                                           "
+   ],
+   "last_row": 14,
+   "visible_cursor_last": [
+    "NOTICES                                                 ↑↓ ↵ go · y esc close",
+    "▲ Falta acceso VPN a la red de Acme                                 4d silent",
+    "  no owner · Atención · Soporte Acme · Operación                             ",
+    "▲ Contrato sin firmar                                               2d silent",
+    "  @maria · no stage · Portal Globex · Operación                              ",
+    "Calidad: file unreadable                                                     ",
+    "Legal: file missing                                                          ",
+    "── FOLLOW-UP DUE TODAY 1 ────────────────────────────────────────────────────",
+    "◇ Ambiente de QA caído                                        follow-up today",
+    "  @luis · Integración · Portal Acme · Desarrollo                             ",
+    "── THIS SESSION 9 · newest first ────────────────────────────────────────────",
+    "12:31 ✗ Boards  Legal: its file is missing (/home/<you>/boards/legal.json). …",
+    "12:20 ! Capture  inbox.json changed in another window: its notes were merged…",
+    "12:02 • Archive  4 finished task(s) archived. Press 'v' to see them.         ",
+    "11:15 ✓ Pruebas de carga moved to Integración · u undo                       ",
+    "10:48 • Report  Report written: desarrollo-2026-12-18.html · /home/<you>/boa…",
+    "10:22 ! Boards  Comercial is already open in another window since 09:58. Bot…",
+    "10:05 ✓ Manual de usuario due Wed Jan 6                                      ",
+    "09:40 ! Links  Login con SSO starts Dec 16, before Pasarela de pagos ends De…",
+    "09:12 • Ready  Pruebas de carga can start: nothing it waits on is open       ",
+    "        Desarrollo                                                           "
+   ]
+  }
+ },
+ "panel_empty": {
+  "53": [
+   "NOTICES                         ↑↓ ↵ go · y esc close",
+   "  no notices this session                            "
+  ]
+ },
+ "panel_other_day_row": [
+  "Dec 17 12:31 ✗ Boards  Legal: its file is missing (/…"
+ ],
+ "panel_long_cursor_row": [
+  "12:40 ! Links                                        ",
+  "        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "        xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+  "        Desarrollo                                   "
+ ],
+ "panel_hostile_roadblock": [
+  "▲ [b]API[31m caída zzzzzzzzzzzzzzzzzzzzzz… 12d silent",
+  "  no owner · no stage · [LINK=x]P · Ops B            ",
+  "  last note Tue Dec 1 · follow-up was due Sun Dec 6  "
+ ],
+ "jump": {
+  "portal_e1": {
+   "board": "Desarrollo",
+   "view": "gantt",
+   "focused_project_id": "p-portal",
+   "stage_sel": [
+    "entry",
+    "p-portal",
+    "e1"
+   ]
+  },
+  "support_o_e2": {
+   "board": "Operación",
+   "view": "gantt",
+   "focused_project_id": "o-acme",
+   "stage_sel": [
+    "entry",
+    "o-acme",
+    "o-e2"
+   ]
+  },
+  "globex_g_e1_not_drawn": {
+   "board": "Operación",
+   "message": "«Contrato sin firmar» is not drawn in the gantt"
+  },
+  "refusals": {
+   "missing": "Legal: its file is missing (<boards>/legal.json). Nothing was opened.",
+   "unreadable_template": "<name>: its file cannot be read (<path>). Nothing was opened.",
+   "unregistered": "Archivo is no longer a listed board. Nothing was opened.",
+   "unlisted_template": "<name> is not open and not a listed board. Nothing was opened.",
+   "gone_roadblock": "No longer on Desarrollo: «El proveedor no entrega la API de pagos»",
+   "gone_notice": "No longer on Desarrollo: Pruebas de carga moved to Integración",
+   "gone_notice_long": "No longer on Desarrollo: Pruebas de carga moved to Integración ·…",
+   "title": "Notices",
+   "severity": "warning"
+  }
+ },
+ "keys": {
+  "y_free_in_keymap": true,
+  "keymap_len_before": 73,
+  "keymap_len_after": 74,
+  "new_row": {
+   "keys": "y",
+   "show": "y",
+   "action": "tray",
+   "label": "Notices",
+   "group": "misc",
+   "bar": false
+  },
+  "modal_y_bindings": [
+   "modals.ConfirmModal: y → press_button('yes')",
+   "modals.MoveConfirm: y → yes"
+  ],
+  "delivery_probe": "evidence/e1-key-y-probe.txt",
+  "readme_row": "| `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this session's notices, newest first; `↑` `↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |",
+  "readme_h_row_fix": {
+   "from": "and `o` opens it while the toast is up (10 s)",
+   "to": "and `o` opens it for 10 s"
+  }
+ },
+ "notify_census": {
+  "total": 191,
+  "per_file": {
+   "app.py": 154,
+   "modals.py": 37
+  },
+  "passing_target": 0
+ }
+}

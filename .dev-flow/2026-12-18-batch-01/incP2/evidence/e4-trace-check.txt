@@ -1,0 +1,3 @@
+$ .venv/bin/python ~/.claude/skills/dev-flow/trace_check.py --req .dev-flow/2026-12-18-batch-01/incP2/01-requirements.md --tests tests --ids 'HLR-584*' 'HLR-5852' 'LLR-584*' 'LLR-5852.*' 'LLR-5624.5' 'LLR-5722.2'   # cwd: /home/javierg/github/taskboard-wt/p2-test
+trace_check: 66 active requirements match --ids, checks run: CASE, TEST, 0 gap(s)
+exit 0

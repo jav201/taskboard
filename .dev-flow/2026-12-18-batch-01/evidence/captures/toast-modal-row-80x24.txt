@@ -1,0 +1,24 @@
+
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │
+  │  Help · kanban                                                           │
+  │                                                                          │
+  │  Usage                                           Legend                  │
+  │                                                                          │
+  │  what it is for                                  ▐  project band, by…    │
+  │    • run the work: move tasks between phases,    ▊  a task card, in…     │
+  │    • group by project, priority or horizon.      ==  normal priority,…   │
+  │  first thing to do                               Example                 │
+  │    • j/k down and up · ↵ opens the card.                                 │
+  │    • then: s sort · g group · z collapse.        ▊ !! sync daemon ↗ ·3   │
+  │    • more phases than fit — the window follows   !! high (== normal, +   │
+  │    • the selection (j/k into a later column) ·                           │
+  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │
+  │          c Clocks  R Present  A All boards  N Added list  n Capture      │
+  │          @ People directory  % Milestone classes  I Templates            │
+  │          S Standup  y Notices                                            │
+  │  m full map · ? palette · esc/q closes                                   │
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+                    ▌ ! Capture: inbox.json changed in another window: its not…

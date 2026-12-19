@@ -211,7 +211,7 @@ async def test_both_editors_say_the_key_exists(tmp_path):
     from taskboard.modals import ProjectModal
     app = app_on(tmp_path)
     async with app.run_test(size=(120, 40)) as pilot:
-        for key, screen_type in (("a", TaskModal), ("p", ProjectModal)):
+        for key, screen_type in (("a", TaskModal), ("Q", ProjectModal)):  # R-E4-B8-4: New project moved to `Q` (R-E3-B8-1); `p` is the Plan
             await pilot.press(key)
             await pilot.pause()
             if key == "a":                        # the add strip opens first

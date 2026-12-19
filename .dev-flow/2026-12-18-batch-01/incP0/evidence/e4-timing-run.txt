@@ -1,0 +1,4 @@
+width 53 cursor 0: 24 ms per repaint, 1006 lines
+width 53 cursor 500: 24 ms per repaint, 1006 lines
+width 77 cursor 0: 24 ms per repaint, 1006 lines
+width 77 cursor 500: 24 ms per repaint, 1006 lines

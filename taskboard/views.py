@@ -2013,7 +2013,7 @@ def render_swimlanes(board, show_archived, selected_id, today=None,
     lines = [_head(board, c("◆ TASKBOARD", "bright", bold=True), right, w)]
 
     if not lanes:
-        lines.append(line(c(fit("  (no projects — press 'p' to add one)", inner), "dim")))
+        lines.append(line(c(fit("  (no projects — press 'Q' to add one)", inner), "dim")))
         lines.append(line(_pad(_scale_row(geo, inner), inner)))
         lines.append(bottom(None, w))
         return to_text(lines, height, w, pinned=1)
@@ -3353,6 +3353,45 @@ def _gantt_field(cells: list[tuple[str, str]], ax: GanttAxis,
     return "".join(out)
 
 
+def gantt_field_text(cells: list[tuple[str, str]], ax: GanttAxis,
+                     guides: frozenset[int], weekends: frozenset[int] = frozenset()) -> Text:
+    """`_gantt_field`'s ground as a Rich `Text` for a Textual screen (batch 8, LLR-5842.1,
+    LLR-5846.3): the same cells, glyph for glyph and tone for tone, built from pieces with
+    no markup parser (the cells hold app glyphs only). One tone more: `bold:<key>` paints
+    the glyph bold in `HEX[<key>]` (the Plan's solo `!` and deadline marks); runs of one
+    style are merged into one piece."""
+    pieces: list[tuple[str, str]] = []
+    for x, (glyph, tone) in enumerate(cells):
+        if glyph == "":                     # a consumed cell of a label run
+            continue
+        shade = x in weekends
+        if tone.startswith("run:"):
+            style, shade = HEX[tone[4:]], False
+        elif tone == "gap":
+            glyph, style = " ", HEX["dim"]
+        elif tone.startswith("rev:"):
+            style = f"bold reverse {HEX[tone[4:]]}"
+        elif glyph != " ":
+            if tone == "crit":
+                style = f"bold {HEX['bright']}"
+            elif tone.startswith("bold:"):
+                style = f"bold {HEX[tone[5:]]}"
+            else:
+                style = HEX[tone]
+        elif x == ax.tc:
+            glyph, style = RULE, HEX["accent"]
+        else:
+            glyph = FIELD_WEEK if x in guides else LATTICE
+            style = HEX["ash" if x < ax.tc else "dim"]
+        if shade:
+            style += f" on {WEEKEND_BG}"
+        if pieces and pieces[-1][1] == style:
+            pieces[-1] = (pieces[-1][0] + glyph, style)
+        else:
+            pieces.append((glyph, style))
+    return Text.assemble(*pieces, no_wrap=True, end="")
+
+
 # --------------------------------------------------------------------------- #
 # the ruler (AX-2): months and day numbers on top, answering for the selection
 # --------------------------------------------------------------------------- #
@@ -3558,6 +3597,17 @@ def gantt_month_row(ax: GanttAxis, today: date,
                 glyph[rs + j] = (ch, key, True, False)
     out = [" " if g is None else _ruler_cell(*g) for g in glyph]
     return out
+
+
+def gantt_ruler_texts(ax: GanttAxis, today: date,
+                      marks: dict[int, tuple[str, str]]) -> tuple[Text, Text]:
+    """The shipped month row and day row (`gantt_month_row`, `gantt_day_row` with the weekend
+    shade) as Rich `Text`, for a Textual screen (batch 8, LLR-5841.5). The cells are app
+    glyphs and month names only, so the parser reads app literals."""
+    month = "".join(gantt_month_row(ax, today, marks))
+    day = "".join(gantt_day_row(ax, today, None)[0])
+    return (Text.from_markup(month, emoji=False, end=""),
+            Text.from_markup(day, emoji=False, end=""))
 
 
 def _gantt_tick_label(selected: Task | None, echo, meta: dict, label_w: int) -> str:
@@ -4242,18 +4292,19 @@ def _stage_chip(stage, state: str, chip_w: int) -> str:
 
 
 def _stage_cells(ax: GanttAxis, stage, tone: str, today: date | None = None,
-                 state: str | None = None) -> list[tuple[str, str]]:
-    """A stage on the axis (LLR-5722.2/.3): `┣` at its start, `━` through its
-    plan end, `┫` there, in `tone`; past the plan end through its closed day
-    the overrun `┅` and a closing `┫` in `soon`; `◂`/`▸` at a window edge; the
-    today column left blank inside the span. No bar without both dates."""
+                 state: str | None = None, fill: str = "━") -> list[tuple[str, str]]:
+    """A stage on the axis (LLR-5722.2/.3): `┣` at its start, `fill` (`━`; the
+    Plan's `╍` for an estimated size, LLR-5842.1) through its plan end, `┫`
+    there, in `tone`; past the plan end through its closed day the overrun `┅`
+    and a closing `┫` in `soon`; `◂`/`▸` at a window edge; the today column
+    left blank inside the span. No bar without both dates."""
     cells = [(" ", "dim")] * ax.w
     s, e = parse_iso(stage.start), parse_iso(stage.end)
     if s is None or e is None:
         return cells
     a, b = ax.cell(s), ax.end_cell(e)
     for x in range(max(0, a), min(ax.w, b + 1)):
-        cells[x] = ("━", tone)
+        cells[x] = (fill, tone)
     if 0 <= a < ax.w:
         cells[a] = ("┣", tone)
     if 0 <= b < ax.w:
@@ -4273,6 +4324,16 @@ def _stage_cells(ax: GanttAxis, stage, tone: str, today: date | None = None,
     if a < ax.tc <= b and 0 <= ax.tc < ax.w:
         cells[ax.tc] = (" ", "dim")            # the today rule crosses the stage
     return cells
+
+
+def stage_cells(ax: GanttAxis, start: date, end: date, tone: str, today: date,
+                fill: str = "━", closed: date | None = None) -> list[tuple[str, str]]:
+    """The one bar drawing for two dates (batch 8, LLR-5842.1, LLR-5844.4/.5): a `Stage`
+    stub over `_stage_cells`, so the Plan's bars are the stage gantt's own. `closed` is
+    the optional day the overrun `┅` reaches (an active stage past its plan end)."""
+    stub = models.Stage(id="plan", name="", start=start.isoformat(), end=end.isoformat(),
+                        closed=closed.isoformat() if closed is not None else None)
+    return _stage_cells(ax, stub, tone, today, None, fill)
 
 
 def _stage_proj(board, sc: StageScoped, today: date) -> _StageProj:
@@ -7500,7 +7561,7 @@ def _kanban_matrix(board, show_archived, selected_id, today, w, height, line_map
     if inbox:
         rows.append(("Inbox", "dim", None, inbox))
     if not rows:
-        lines.append(line(c(fit("  (no projects — press 'p' to add one)", inner), "dim")))
+        lines.append(line(c(fit("  (no projects — press 'Q' to add one)", inner), "dim")))
 
     for name, color, pid, items in rows:
         buckets = phase_buckets(board, items)

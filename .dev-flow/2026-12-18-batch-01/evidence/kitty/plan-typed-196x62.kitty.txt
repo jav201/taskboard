@@ -1,0 +1,62 @@
+ Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages                                                                                             plan finish Tue Mar 9 · 55 wd · 5 of 7 sizes ~ 
+ STEPS · one per line                                                                                               ┣━┫ typed size  ┣╍┫ ~ from finished stages  ┄ waits for a solo slot  ▼ deadline 
+                            today Fri Dec 18   18 December   ┃January 2027                  ┃February                   ┃March                         ┃April                        ┃May           
+                                               ╎  21     28     4      11     18     25     1      8      15     22     1      8      15     22     29     5      12     19     26     3            
+ ▾ Portal Globex                         55wd ·●────────────────────────────────────────────────────────────────────────────────┤·····┆······┆······┆······┆······┆······┆······┆······┆····   Mar 9
+ Descubrimiento                           ~9d ·┣╍╍╍╍╍╍╍╍╍╍╍╍┫···┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Dec 31
+ Diseño                                  ~11d ·╎··┆······┆······┣╍╍╍╍╍╍╍╍╍╍╍╍╍┫······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Jan 18
+   - Mockups                             task ·╎··┆······┆······╶─────────────╴······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····        
+   - Revisión con Globex                 task ·╎··┆······┆······╶─────────────╴······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····        
+ Desarrollo 3w                            15d ·╎··┆······┆······┆······┆······┆┣━━━━━━━━━━━━━━━━━━━━┫·····┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····   Feb 9
+ | Integración con SAP                   ~13d ·╎··┆······┆······┆······┆······┆┣╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍╍┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····   Feb 5
+ ! QA                                   ~5d ! ·╎··┆······┆······┆······┆······┆······┆······┆······┆·┄┄┄┄┄┣╍╍╍┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Feb 19
+ Capacitación                            ~10d ·╎··┆······┆······┆······┆······┆······┆······┆······┆······┆······┣╍╍╍╍╍╍╍╍╍╍┫··┆······┆······┆······┆······┆······┆······┆······┆······┆····   Mar 5
+ Lanzamiento 2                             2d ·╎··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┣┫·····┆······┆······┆······┆······┆······┆······┆······┆····   Mar 9
+                                                                                                                                                                                                    
+ ▸ Lanzamiento · 2d typed · Mon Mar 8 → Tue Mar 9                                                                                                                                                   
+ ! App móvil · QA                             ·╎··┆······┆······┆······┆······┆······┆······┆······┣━━━┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Feb 12
+                                                                                                                                                                                                    
+── PLAN · 7 stages · 2 tasks ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  start Fri Dec 18 → plan finish Tue Mar 9                                                                                                                                                          
+  55 working days · no deadline (type «by feb 26»)                                                                                                                                                  
+  ┄ QA waits 3 wd: App móvil · QA is solo too (Feb 15 instead of Feb 10)                                                                                                                            
+── WHERE EACH ~ COMES FROM · real working days of finished stages ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Descubrimiento         ~9d    median of 2 finished stages like «Descubrimiento» · Portal Acme 9 · Sitio Initech 8                                                                                 
+  Diseño                 ~11d   median of 3 finished stages like «Diseño» · Portal Acme 11 · App móvil 10 · Sitio Initech 13                                                                        
+  Integración con SAP    ~13d   median of 1 finished stage like «Integración con ERP» · Sitio Initech 13                                                                                            
+  QA                     ~5d    median of 1 finished stage like «QA» · Sitio Initech 5                                                                                                              
+  Capacitación           ~10d   board median: 9 finished stages on Desarrollo (2–19 wd)                                                                                                             
+── THE BOARD IN THOSE WEEKS · Desarrollo's other projects ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ ▾ Portal Acme                                ◂╎━━━━┫····┣━━━━━━━━━━━━━━━━━┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Jan 15
+ ▾ App móvil                                  ◂╎━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫··!━━━┫··┣━━━━━━━━━━┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Feb 26
+── HOW TO WRITE IT ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Diseño              a stage; with no size it takes one from finished stages (~)                                                                                                                   
+  Desarrollo 3w       a size: 3 or 3d working days, 2w weeks                                                                                                                                        
+  Phase 2 ~           a name that ends in a number: ~ takes the size from history                                                                                                                   
+    - Mockups         a task inside the stage above                                                                                                                                                 
+  ! QA                solo: never overlaps another solo stage, here or in another project                                                                                                           
+  | Integración       runs alongside the stage above                                                                                                                                                
+  by mar 26           a deadline: the plan is laid back from it                                                                                                                                     
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+  14:06:18 · Fri 18 Dec 2026 · W51 · Mexico City 14:06 · New York 15:06                                                                                                                             
+                                                                                                                                                                      ▲ 1 without follow-up · 1 new 
+ ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0 Size from history ~   alt+s Solo   ↵ New line

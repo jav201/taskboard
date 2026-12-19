@@ -1,0 +1,24 @@
+ Desarrollo  ◆ GANTT (focused: Portal Globex)                  nothing past due
+◆ dates · Portal G…  Dec 18                          ┃January 2027
+ selected: no dates      ╎     21            28            4
+▾ Portal Globex      ····╎·····┆·············┆·············┆············· no due
+  Accesos a SAP      ····╎·····┆·············┆·············┆············· no due
+  Kickoff con Glob…  ····╎·····┆·············┆·············┆············· no due
+  Contrato firmado   ····╎·····┆·············┆·············┆············· no due
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+ Plan undone — 7 stages and 2 tasks removed from Portal Globex        ▲1 · 1  y
+ ?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  H +2

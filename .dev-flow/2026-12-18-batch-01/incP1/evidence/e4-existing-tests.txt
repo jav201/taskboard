@@ -1,0 +1,15 @@
+                if (isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+                        and n.value not in STORED and n.value not in CITY_TO_ZONE
+                        and n.value not in RESERVED_STEMS and not stop_words(n.value)
+                        and n.value not in kind_words
+                        and WORD_ONLY.search(n.value)):
+                    offenders.append((path.name, n.lineno, n.value[:50]))
+>       assert not offenders, offenders[:5]
+E       AssertionError: [('plan.py', 44, 'sin')]
+E       assert not [('plan.py', 44, 'sin')]
+
+tests/test_english.py:157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_english.py::test_TC_206_no_literal_in_the_source_carries_the_old_copy
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 178 passed in 235.04s (0:03:55)

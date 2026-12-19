@@ -1,0 +1,14 @@
+screen PlanView
+waiting ['Portal Globex']
+top ConfirmModal A plan draft waits for Portal Globex — quit anyway? []
+stack ['Screen', 'PlanView', 'ConfirmModal'] []
+top PlanView
+view gantt p-globex ['Screen']
+Portal Globex: 7 stages and 2 tasks planned · plan finish Fri Mar 26 · due set to Mar 26 · u undo
+7 2027-03-26 5 2027-03-26
+waiting []
+exit after keep [1]
+0 None 3 waiting ['Portal Globex']
+Plan undone — 7 stages and 2 tasks removed from Portal Globex
+file stages [4, 4, 6, 0]
+['Nothing kept — line 2: Not a date: deadline "banana" — use fri, +3d, +2w, jan 11, eom or YYYY-MM-DD']

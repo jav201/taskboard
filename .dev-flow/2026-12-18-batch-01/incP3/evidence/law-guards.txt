@@ -1,0 +1,25 @@
+        assert "tarea" in kind_words and "revisa la tarea" not in kind_words   # guard: exact only
+        offenders = []
+        for path in sorted(Path(pkg.__file__).parent.glob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            docs = {id(n.body[0].value) for n in ast.walk(tree)
+                    if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module))
+                    and n.body and isinstance(n.body[0], ast.Expr)
+                    and isinstance(n.body[0].value, ast.Constant)}
+            for n in ast.walk(tree):
+                if (isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+                        and n.value not in STORED and n.value not in CITY_TO_ZONE
+                        and n.value not in RESERVED_STEMS and not stop_words(n.value)
+                        and n.value not in kind_words
+                        and WORD_ONLY.search(n.value)):
+                    offenders.append((path.name, n.lineno, n.value[:50]))
+>       assert not offenders, offenders[:5]
+E       AssertionError: [('plan_view.py', 68, 'Fase 2 ~')]
+E       assert not [('plan_view.py', 68, 'Fase 2 ~')]
+
+tests/test_english.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_markup_census.py::test_TC_401_no_textual_sink_takes_a_markup_str
+FAILED tests/test_keymap.py::test_the_readme_keybinding_table_matches_the_seat
+FAILED tests/test_english.py::test_TC_206_no_literal_in_the_source_carries_the_old_copy
+3 failed, 80 passed in 123.53s (0:02:03)

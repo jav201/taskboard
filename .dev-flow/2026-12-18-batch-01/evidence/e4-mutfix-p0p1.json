@@ -1,0 +1,109 @@
+[
+ {
+  "req": "LLR-5826.1",
+  "nc": "use the deadline as it is",
+  "group": "P1",
+  "note": "",
+  "anchor": "plan.py:482",
+  "tests": "test_plan_schedule.py -k 'TC_6748'",
+  "result": "KILLED",
+  "detail": "test_tc_6748_the_search_window_counts_back_from_the_limit",
+  "seconds": 0.8
+ },
+ {
+  "req": "LLR-5803.7",
+  "nc": "mount the toast docked in the default layer",
+  "group": "P0",
+  "note": "",
+  "anchor": "tray.py:429",
+  "tests": "test_tray_app.py -k 'TC_6619'",
+  "result": "KILLED",
+  "detail": "test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[modal-80x24]",
+  "seconds": 3.1
+ },
+ {
+  "req": "LLR-5803.1d",
+  "nc": "keep the toast across a resize",
+  "group": "P0",
+  "note": "",
+  "anchor": "tray.py:470",
+  "tests": "test_tray_app.py -k 'TC_6613'",
+  "result": "KILLED",
+  "detail": "test_TC_6613_LLR_5803_1_any_resize_ends_the_row[wider]",
+  "seconds": 14.5
+ },
+ {
+  "req": "LLR-5806.2",
+  "nc": "list a roadblock due tomorrow",
+  "group": "P0",
+  "note": "",
+  "anchor": "tray.py:169",
+  "tests": "test_tray_model.py test_tray_app.py -k 'TC_6635'",
+  "result": "KILLED",
+  "detail": "test_TC_6635_LLR_5806_2_only_today_is_due",
+  "seconds": 1.2
+ },
+ {
+  "req": "LLR-5807.1",
+  "nc": "show the start toast under the home",
+  "group": "P0",
+  "result": "ANCHOR-MISSING",
+  "detail": "anchor matches 0x: '        if not any(isinstance(sc, BoardsHome) for sc in self.screen_st'",
+  "seconds": 0
+ },
+ {
+  "req": "LLR-5804.3c",
+  "nc": "give the counter its own row",
+  "group": "P0",
+  "note": "",
+  "anchor": "ribbon.py:224",
+  "tests": "test_tray_app.py -k 'TC_6625 or TC_6627'",
+  "result": "KILLED",
+  "detail": "test_TC_6627_LLR_5804_3_each_row_its_own[196x62]",
+  "seconds": 9.8
+ },
+ {
+  "req": "LLR-5806.4b",
+  "nc": "read only at start (no read after a board switch)",
+  "group": "P0",
+  "note": "",
+  "anchor": "app.py:3905",
+  "tests": "test_tray_app.py -k 'TC_6637'",
+  "result": "KILLED",
+  "detail": "test_TC_6637_LLR_5806_4_switch_rereads",
+  "seconds": 5.8
+ },
+ {
+  "req": "LLR-5808.3",
+  "nc": "bind y with priority",
+  "group": "P0",
+  "note": "",
+  "anchor": "keymap.py:218",
+  "tests": "test_tray_keys.py -k 'TC_6645 or TC_6647'",
+  "result": "SURVIVED",
+  "detail": "5 passed, 13 deselected in 7.43s",
+  "seconds": 8.0
+ },
+ {
+  "req": "LLR-5813.2a",
+  "nc": "look the board up by name",
+  "group": "P0",
+  "note": "",
+  "anchor": "app.py:3768",
+  "tests": "test_tray_app.py -k 'TC_6671'",
+  "result": "KILLED",
+  "detail": "test_TC_6671_LLR_5813_2_board_found_by_path_not_name[renamed]",
+  "seconds": 6.9
+ },
+ {
+  "req": "LLR-5804.3a",
+  "nc": "paint the counter inside #statusline (TC-6625) — approximated: #statusline paints the counter text after the outcome",
+  "group": "P0",
+  "note": "first pass n/a (structural); approximated",
+  "anchor": "ribbon.py:132",
+  "tests": "test_tray_app.py -k 'TC_6625'",
+  "result": "KILLED",
+  "detail": "test_TC_6625_LLR_5804_3_status_line[196]",
+  "seconds": 1.9
+ }
+]

@@ -1,0 +1,7 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python .dev-flow/2026-12-18-batch-01/incP1/examples/compute_examples.py | tail -2
+reference timings (not stored, best of 3): read_plan 100k lines 0.176 s; schedule perf case 0.023 s (11 layouts); schedule_fit 0.020 s (2 layouts); schedule_late 0.050 s (2 layouts); keystroke (size_of x32 + schedule) 0.031 s (11 layouts); finished 5,024 stages 0.281 s; bisection check 402 cases, 0 differ
+wrote /home/javierg/github/taskboard-wt/b8/.dev-flow/2026-12-18-batch-01/incP1/examples/examples.json
+0dcd36106b314f067c99c03d7aac63b61d1b67939bad6f9afdf77c27270d111c  .dev-flow/2026-12-18-batch-01/incP1/examples/examples.json
+$ (second run)
+wrote /home/javierg/github/taskboard-wt/b8/.dev-flow/2026-12-18-batch-01/incP1/examples/examples.json
+0dcd36106b314f067c99c03d7aac63b61d1b67939bad6f9afdf77c27270d111c  .dev-flow/2026-12-18-batch-01/incP1/examples/examples.json

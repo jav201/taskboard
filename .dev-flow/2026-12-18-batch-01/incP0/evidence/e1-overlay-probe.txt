@@ -1,0 +1,9 @@
+$ HOME=$(mktemp -d) /home/javierg/github/taskboard/.venv/bin/python -I e1_overlay_probe.py
+80 main row21: ' 12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12▌ ! Links: hello [b]world  · y'
+80 body region: Region(x=0, y=0, width=80, height=21)
+80 modal row21: ' 12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12▌ ! Links: ▌ ! Task: a refusal'
+80 full rows 20-23: ["'                              '", "'         ▌ • Boards: from full'", "'                              '", "'                              '"]
+120 main row21: ' 12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                    ▌ ! Links: hello [b]world  · y'
+120 body region: Region(x=0, y=0, width=120, height=21)
+120 modal row21: ' 12:34:56 · Fri 18 Dec 2026 · W51 · Mexico City 12:34 · New York 13:34                    ▌ ! Links: ▌ ! Task: a refusal'
+120 full rows 20-23: ["'                              '", "'         ▌ • Boards: from full'", "'                              '", "'                              '"]
