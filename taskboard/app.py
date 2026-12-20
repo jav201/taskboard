@@ -3664,15 +3664,26 @@ class TaskboardApp(App):
         """One toast row across the whole stack (E3-P0-2): every other screen's row ends,
         then the screen on top shows `row_for(room, main)` on its toast seat — its clock
         row when it holds a `Ribbon`, else its last row (R-E3-B8-4). The `y` hint is for
-        the main screen only (E3-P0-11). Before any screen exists, nothing."""
+        the main screen only (E3-P0-11). Before any screen exists, nothing.
+
+        A row that ends under the top screen leaves that screen's layout at once, not on the
+        screen's own update timer (on Windows a timer sleeps in a thread pool and can run
+        late), so the top's next paint clears its cells; the new row waits for that paint:
+        no frame holds both (CI windows-latest 2026-12-19, AT-5803)."""
         try:
             stack = self.screen_stack
             if not stack:
                 return
             top = stack[-1]
+            ended = False
             for screen in stack[:-1]:
-                for line in screen.query(NoticeLine):
+                lines = list(screen.query(NoticeLine))
+                shown = any(line.display for line in lines)
+                for line in lines:
                     line.expire()
+                if shown:
+                    screen._refresh_layout()    # its update timer's pass (Textual 8.2.8, pinned)
+                    ended = True
             width = top.size.width or self.size.width
             if not width:
                 return
@@ -3684,7 +3695,7 @@ class TaskboardApp(App):
             else:
                 line = NoticeLine()
                 top.mount(line)
-            line.show_row(row, clock_seat, top)
+            line.show_row(row, clock_seat, top, after_paint=ended)
         except Exception as exc:       # a toast row never breaks the call that raised it
             self.log.error(f"toast row failed: {exc!r}")
 

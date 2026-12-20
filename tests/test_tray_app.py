@@ -39,8 +39,8 @@ from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, 
                           region_cells, region_rows, replay_session, _REPO, rows, screen_name,
                           seen_rows, SESSION, set_today, settle, single_app, SIZE_IDS, SIZES,
                           snapshot, start, status_content, statusline_text, target_tuple,
-                          TOAST_SECONDS, ToastClock, toolkit_notes, tray_of, write_board,
-                          write_fixture, write_registry)
+                          Terminal, TOAST_SECONDS, toast_rows, ToastClock, toolkit_notes,
+                          tray_of, write_board, write_fixture, write_registry)
 from tray_fixture import ex as _p0_ex
 
 
@@ -999,6 +999,47 @@ async def test_TC_6617_LLR_5803_5_one_row_across_the_stack(tmp_path, frozen):
         last = ex("toast_seat", "196x62", "last_row")
         assert _a1_ends(seen[last], ex("toasts", "links_warning", "rows_off_main", 196))
         assert seen[62 - 3] == ref[62 - 3]
+
+
+@pytest.mark.parametrize("main_timer", ["on_time", "late"])
+@pytest.mark.parametrize("size", SIZES, ids=SIZE_IDS)
+async def test_TC_6617_LLR_5803_5_one_row_in_every_frame(tmp_path, frozen, size, main_timer,
+                                                         monkeypatch):
+    """TC-6617 (LLR-5803.5, E3-P0-2; CI windows-latest 2026-12-19, AT-5803 [194x29]): a
+    notice on the main screen, `ProjectModal` pushed over it, a notice raised on the modal →
+    no frame the app writes from then on holds two toast rows, and the last one holds the
+    modal's row, on its last row, alone (5/5 sizes × 2). Where the modal's box leaves the main
+    clock row in sight (194, 196) the main row shows under the tint before the notice. `late`:
+    the main screen's own update timer does not run after the notice — on Windows a timer
+    sleeps in a thread pool, and the toolkit's 5 s toast timers can hold every thread, so it
+    can run late — so the main row must leave on the notice's own pass. NC: drop
+    the row on the main screen's own timer → `late`: the main row stays beside the modal's;
+    `on_time`: the modal's row is written before the main row's cells are: RED both."""
+    w, h = size
+    app, _built = fixture_app(tmp_path)
+    clock = ToastClock(app)
+    term = Terminal(app, size)
+    async with app.run_test(size=size, notifications=True) as pilot:
+        await _a1_boot(pilot, clock)
+        _a1_say(app, "short_info")
+        await settle(pilot)
+        await _a1_push(app, pilot, "modal")
+        before = toast_rows(term.frames[-1])
+        assert before == toast_rows(seen_rows(app)), (before, seen_rows(app))
+        if w > 120:
+            assert before == [h - 3], before
+        if main_timer == "late":
+            monkeypatch.setattr(app.screen_stack[0]._update_timer, "resume", lambda: None)
+        n = len(term.frames)
+        _a1_say(app.screen, "links_warning")
+        await settle(pilot)
+        after = [toast_rows(frame) for frame in term.frames[n:]]
+        assert after, "nothing was written after the modal's notice"
+        assert all(len(r) <= 1 for r in after), after
+        assert after[-1] == [h - 1], after
+        assert _a1_ends(term.frames[-1][h - 1],
+                        ex("toasts", "links_warning", "rows_off_main", w)), term.frames[-1][h - 1]
+        assert toast_rows(seen_rows(app)) == [h - 1]
 
 
 def _a1_toast_cells(app, w: int, h: int, row_text: str) -> list[tuple]:
@@ -2581,6 +2622,43 @@ def _a3_board_width(app) -> int:
     return app.screen_stack[0].query_one("#board").region.width
 
 
+async def _a3_layout_settled(pilot) -> None:
+    """Wait, bounded, until the layout has settled, and fail loudly if it never does
+    (CI windows-latest 2026-12-18; the pattern of `when_strip_fixture.hold_no_selection`).
+
+    Below 120 columns the panel covers the board, which renders at 0×0 behind it (24
+    lines): when `↵` closes the panel, `#viewport` lays out once with its scrollbar
+    (`#board` W-1 wide) before `BoardView.on_resize` re-renders it for its height and
+    the next pass gives it back the column. `pilot.pause()` forces one layout pass; on
+    Linux the screen's 60 fps timer usually adds another inside the pilot's 20 ms idle
+    probe, on windows-latest's 15.6 ms clock it can miss it — a fixed count of pauses
+    read the board one pass early (79 at 80x24). Settled: no `refresh_view` call and the same
+    `#board` region over three pauses in a row."""
+    app = pilot.app
+    calls = []
+    real = app.refresh_view
+
+    def counted():
+        calls.append(1)
+        real()
+
+    app.refresh_view = counted
+    try:
+        quiet, last = 0, None
+        for _ in range(50):
+            seen = len(calls)
+            await pilot.pause()
+            region = app.screen_stack[0].query_one("#board").region
+            quiet = quiet + 1 if len(calls) == seen and region == last else 0
+            last = region
+            if quiet >= 3:
+                return
+        raise AssertionError(f"the layout never settled: #board {last}, "
+                             f"{len(calls)} refreshes in 50 pauses")
+    finally:
+        del app.refresh_view
+
+
 async def _a3_open(pilot) -> None:
     await press(pilot, "y")
     assert _a3_is_open(pilot.app), "y did not open the panel"
@@ -3215,6 +3293,7 @@ async def test_TC_6676_LLR_5811_7_enter_closes_after_the_jump(tmp_path, frozen, 
         await press(pilot, "enter")
         assert not _a3_is_open(app)
         _a3_at(app, ex("jump", "portal_e1"))
+        await _a3_layout_settled(pilot)
         assert _a3_board_width(app) == size[0]
 
 
