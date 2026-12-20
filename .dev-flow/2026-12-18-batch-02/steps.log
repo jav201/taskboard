@@ -30,3 +30,4 @@ E5 fixes | Claude subagent (Opus) | 7/7 test first; GREEN groups (history 222, e
 batch end: records | Claude subagent (Opus) | 04-validation x6; E2 0 drift (I7/I8 applied); canon +365 / 29 amended; trace --canon 0 gaps
 batch end: captures | Claude subagent (Opus) | 57 terminal captures (20 scenes) + 4 Firefox H shots; kitty 824/824 rows, 25,319 glyphs in the same column; controls fail as expected
 batch end: corrective | Claude subagent (Opus) | R-BE-B9-1..3 GREEN (fixture fresh(), TC-6214, TC-6601 re-baselines; no product defect); R-BE-B9-4 blocked: one test setup line needs the owner's OK; R-E2X-B9-8 graph fixes; LLR-5921.3 case rows
+batch end: R-BE-B9-4 | conductor, owner OK | one setup line in TC-615; GREEN

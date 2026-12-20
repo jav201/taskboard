@@ -164,6 +164,9 @@ def test_TC_615_none_chosen_marks_without_backup_and_counts_the_ineligible(tmp_p
     backup for nothing; a done task flagged."""
     b = _offer_board(tmp_path)
     b.task_by_id("to3").phase = "Done"
+    # setup, not an action under test: the board is rebuilt in this state so the action
+    # log (batch 2026-12-18-batch-02, R1) does not record the setup move (R-BE-B9-4)
+    b = kg_board.fresh(b)
     res = run_milestone_offer(b, ["to3", "nope"], KT)
     assert (res.changes, res.ineligible, res.backup, res.log) == ([], 2, None, None)
     assert _beside(b.path) == set()

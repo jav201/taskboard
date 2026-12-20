@@ -203,3 +203,7 @@ The RED and GREEN transcripts are in `/tmp/be9fix/keep/` (`red-*.txt`, `green/*.
   `tests/test_tray_model.py`.
 - **Records:** `incR1/02-test-cases-R1.md`, and the seven graphs above.
 - **Product:** none.
+
+## R-BE-B9-4 (applied with the owner's OK, 2026-12-19)
+
+The setup line `b = kg_board.fresh(b)` follows line 166 of `tests/test_milestone_offer.py` (TC-615 none_chosen). The assertion is unchanged, and the test is GREEN.
