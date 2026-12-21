@@ -478,3 +478,95 @@ def test_tc_7257_forty_years_of_entries_within_200_ms(load):
     assert all(isinstance(m, date) and m.weekday() == 0 for m in mondays)
     assert all((b - a).days == 7 for a, b in zip(mondays, mondays[1:]))
     assert all(w.week == w.monday.strftime("%G-W%V") for w in weeks)
+
+
+# =========================================================================== #
+# fast-path equivalence regressions (R-CI-B9-2)
+# =========================================================================== #
+def test_tc_7255_workdays_fast_path_custom_calendar_and_subclass_fallback():
+    """TC-7255 (LLR-5942.3, R-CI-B9-2): `_Workdays` matches `dates.workdays_between` for a
+    custom weekend + holidays at/outside reach edges (fast path) and for a `dates.Calendar`
+    subclass overriding `is_workday` (fallback path)."""
+    Workdays = need("taskboard.postmortem", "_Workdays")
+    lo, hi = TODAY - timedelta(days=REACH), TODAY + timedelta(days=REACH)
+    custom = dates.Calendar(
+        weekend=frozenset({4, 5}),
+        holidays=frozenset({lo, hi, TODAY, TODAY + timedelta(days=3),
+                            lo - ONE, hi + ONE}),
+    )
+    wd = Workdays(custom, TODAY)
+    rnd = random.Random(7255)
+    pairs = [(lo, hi), (lo, lo), (hi, hi), (TODAY, TODAY + timedelta(days=10))]
+    for _ in range(200):
+        a = lo + timedelta(days=rnd.randrange(0, 2 * REACH + 1))
+        b = min(hi, a + timedelta(days=rnd.randrange(0, 400)))
+        pairs.append((a, b))
+    for a, b in pairs:
+        assert wd.between(a, b) == dates.workdays_between(a, b, custom), (a, b)
+        assert wd.through(a, b) == dates.workdays_between(a - ONE, b, custom), (a, b)
+        assert wd.signed(b, a) == -dates.workdays_between(a, b, custom), (a, b)
+
+    class _No13th(dates.Calendar):
+        def is_workday(self, d: date) -> bool:
+            return d.day != 13 and super().is_workday(d)
+
+    sub = _No13th()
+    wd_sub = Workdays(sub, TODAY)
+    for a, b in ((date(2026, 12, 1), date(2026, 12, 20)),
+                 (date(2026, 11, 10), date(2026, 12, 15))):
+        assert wd_sub.between(a, b) == dates.workdays_between(a, b, sub)
+        assert wd_sub.through(a, b) == dates.workdays_between(a - ONE, b, sub)
+
+
+def test_tc_7256_read_records_slow_path_matches_canonical_fast_path(fx):
+    """TC-7256 (LLR-5942.4, R-CI-B9-2): records with non-19-char ISO timestamps (space
+    separator, fractional seconds) trigger `_read_records_slow` and produce the exact same
+    compilation as canonical 19-char timestamps."""
+    altered = []
+    for idx, rec in enumerate(fx.records):
+        copy = dict(rec)
+        if idx % 7 == 0:
+            copy["at"] = copy["at"].replace("T", " ")
+        elif idx % 7 == 1:
+            copy["at"] = copy["at"] + ".250000"
+        altered.append(copy)
+    cp = compile_postmortem()
+    for key in ("acme", "app", "initech", "hostil"):
+        got = plain(cp(fx.board, altered, PID[key], CAL, TODAY))
+        assert got == ex(key), key
+
+
+def test_tc_7246_reentering_last_phase_does_not_double_count_lead(tmp_path):
+    """TC-7246 (LLR-5939.4, R-CI-B9-2): a task that enters the last phase, leaves it, and
+    re-enters it counts one lead time (first middle -> first last), both plain and with undo."""
+    p = models.Project("Reenter", "sky", id="p-re")
+    t1 = models.Task("Plain", "p-re", "Done", id="t1")
+    t2 = models.Task("Undone", "p-re", "Done", id="t2")
+    board = models.Board([p], [t1, t2], tmp_path / "re.json",
+                         phases=["Backlog", "Doing", "Done"])
+    recs = [
+        {"kind": "phase", "task": "t1", "project": "p-re", "from": "Backlog", "to": "Doing",
+         "at": "2026-12-01T09:00:00"},
+        {"kind": "phase", "task": "t1", "project": "p-re", "from": "Doing", "to": "Done",
+         "at": "2026-12-03T09:00:00"},
+        {"kind": "phase", "task": "t1", "project": "p-re", "from": "Done", "to": "Doing",
+         "at": "2026-12-04T09:00:00"},
+        {"kind": "phase", "task": "t1", "project": "p-re", "from": "Doing", "to": "Done",
+         "at": "2026-12-08T09:00:00"},
+        {"kind": "phase", "task": "t2", "project": "p-re", "from": "Backlog", "to": "Doing",
+         "at": "2026-12-01T09:00:00"},
+        {"kind": "phase", "task": "t2", "project": "p-re", "from": "Doing", "to": "Done",
+         "at": "2026-12-03T09:00:00"},
+        {"kind": "phase", "task": "t2", "project": "p-re", "from": "Done", "to": "Doing",
+         "at": "2026-12-04T09:00:00", "undo": True},
+        {"kind": "phase", "task": "t2", "project": "p-re", "from": "Doing", "to": "Done",
+         "at": "2026-12-08T09:00:00"},
+        {"kind": "phase", "task": "t2", "project": "p-re", "from": "Done", "to": "Doing",
+         "at": "2026-12-09T09:00:00"},
+        {"kind": "phase", "task": "t2", "project": "p-re", "from": "Doing", "to": "Done",
+         "at": "2026-12-10T09:00:00"},
+    ]
+    pm = compile_postmortem()(board, recs, "p-re", CAL, TODAY)
+    # t1: Dec 1 -> Dec 3 = 2 wd; t2: undone first Done, so Dec 1 -> Dec 8 = 5 wd (not second Done)
+    assert pm.phases.lead.count == 2
+    assert pm.phases.lead.max == dates.workdays_between(date(2026, 12, 1), date(2026, 12, 8), CAL)

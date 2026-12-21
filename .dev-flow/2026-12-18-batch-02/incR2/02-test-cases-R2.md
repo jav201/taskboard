@@ -159,3 +159,9 @@ one of them through the reader), and `records` is never `None`.
 | E5-B9-11/1 | — (inspection: `stage_section` reads every parameter, aliases no name; `slip_section` has no always-true `fields[...] is not None`) | P::test_tc_e5_b9_11_no_unused_parameter_alias_or_dead_test | inspection |
 
 No requirement changes: the simplicity pass changes no behaviour, and the R2 suite stays green.
+
+## CI fix pass (`evidence/ci-b9-fixes.md`, R-CI-B9-2)
+
+| LLR-5942.3/3 | custom weekend + reach-edge holidays + Calendar subclass | B::test_tc_7255_workdays_fast_path_custom_calendar_and_subclass_fallback | partial |
+| LLR-5942.4/2 | `acme`, `app`, `initech`, `hostil` with non-19-char ISO timestamps | B::test_tc_7256_read_records_slow_path_matches_canonical_fast_path | full |
+| LLR-5939.4/2 | task re-entering last phase, plain and with undo | B::test_tc_7246_reentering_last_phase_does_not_double_count_lead | full |

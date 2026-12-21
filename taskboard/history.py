@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -61,6 +62,47 @@ KIND_KEYS = {
 KINDS = {k: keys + ("at",) for k, keys in KIND_KEYS.items()}
 
 _BAD_ID = re.compile("[\x00-\x1f\x7f-\x9f]")
+_LOCK_TIMEOUT = 5.0
+_LOCK_OFFSET = 0x4000_0000  # 1 GiB: past 64 MiB READ_MAX, below 2 GiB long (never blocks readers)
+_LOCKER = None       # test seam for simulating Windows msvcrt.locking on POSIX (R-CI-B9-1)
+
+
+def _lock_win(f, locker=None) -> bool:
+    """Serialize cross-process appends on Windows (`os.name == 'nt'`), where UCRT
+    emulates `a+b` with non-atomic `SetFilePointer(END) + WriteFile` (TC-7136,
+    CI run 50834369625, R-CI-B9-1). Locks 1 byte at `_LOCK_OFFSET` on the
+    already-open file handle so no extra file or open is made, concurrent
+    readers on bytes 0..EOF never collide with Windows mandatory locks, and the
+    OS releases on process exit."""
+    if locker is None:
+        if os.name != "nt":
+            return False
+        import msvcrt
+        locker = msvcrt
+    fd = f.fileno()
+    deadline = time.monotonic() + _LOCK_TIMEOUT
+    delay = 0.0005
+    while True:
+        f.seek(_LOCK_OFFSET, os.SEEK_SET)
+        try:
+            locker.locking(fd, locker.LK_NBLCK, 1)
+            return True
+        except OSError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(delay)
+            delay = min(delay * 2, 0.02)
+
+
+def _unlock_win(f, locker=None) -> None:
+    if locker is None:
+        import msvcrt
+        locker = msvcrt
+    try:
+        f.seek(_LOCK_OFFSET, os.SEEK_SET)
+        locker.locking(f.fileno(), locker.LK_UNLCK, 1)
+    except OSError:
+        pass
 
 
 def history_path(board_path: str | Path) -> Path:
@@ -357,19 +399,27 @@ def append_records(board_path, records, undo: bool = False) -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         key = str(path)
         with open(path, "a+b") as f:
-            f.seek(0, os.SEEK_END)
-            size = f.tell()
-            lead = b""
-            if size:
-                f.seek(-1, os.SEEK_END)
-                if f.read(1) != b"\n":
-                    lead = b"\n"
-            if size + len(lead) + len(data) > CAP_BYTES or (
-                    key in STOPPED and size >= STOPPED[key]):
-                STOPPED[key] = min(size, STOPPED.get(key, size))
-                note_failure(FULL_MESSAGE)
-                return 0
-            f.write(lead + data)
+            locked = _lock_win(f, _LOCKER)
+            try:
+                f.seek(0, os.SEEK_END)
+                size = f.tell()
+                lead = b""
+                if size:
+                    f.seek(-1, os.SEEK_END)
+                    if f.read(1) != b"\n":
+                        lead = b"\n"
+                if size + len(lead) + len(data) > CAP_BYTES or (
+                        key in STOPPED and size >= STOPPED[key]):
+                    STOPPED[key] = min(size, STOPPED.get(key, size))
+                    note_failure(FULL_MESSAGE)
+                    return 0
+                f.seek(0, os.SEEK_END)
+                f.write(lead + data)
+                if locked:
+                    f.flush()
+            finally:
+                if locked:
+                    _unlock_win(f, _LOCKER)
         STOPPED.pop(key, None)
     except Exception as exc:
         note_failure(_failure(exc))
@@ -391,22 +441,68 @@ def append(board_path, record: dict, at: datetime | None = None) -> dict | None:
 
 
 # ---- the reader --------------------------------------------------------------------
-def _norm_kind(obj):
+def _day_ok(v, parse_iso, cache: dict) -> bool:
+    if v is None:
+        return True
+    if not isinstance(v, str):
+        return False
+    hit = cache.get(v)
+    if hit is None:
+        d = parse_iso(v)
+        hit = d is not None and d.isoformat() == v
+        cache[v] = hit
+    return hit
+
+
+def _stage_dict_ok(v, parse_iso, stage_states, day_cache: dict) -> bool:
+    return (isinstance(v, dict)
+            and isinstance(v.get("name"), str) and len(v.get("name")) <= TEXT_MAX
+            and _day_ok(v.get("start"), parse_iso, day_cache)
+            and _day_ok(v.get("end"), parse_iso, day_cache)
+            and v.get("state") in stage_states
+            and isinstance(v.get("solo"), bool))
+
+
+def _norm_kind(obj, _parse_iso=None, _proj_statuses=None, _stage_states=None,
+               _entry_kinds=None, _day_cache=None, _at_cache=None):
     """The every-kind validation: the normalised record, or None (skipped)."""
-    from . import entries, models
+    if _parse_iso is None:
+        from . import entries, models
+        _parse_iso = models.parse_iso
+        _proj_statuses = models.PROJECT_STATUSES
+        _stage_states = models.STAGE_STATES
+        _entry_kinds = entries.ENTRY_KINDS
+        _day_cache = {}
     at = obj.get("at")
-    try:
-        when = datetime.fromisoformat(at) if isinstance(at, str) else None
-    except ValueError:
-        when = None
-    if when is None or when.tzinfo is not None:
+    if not isinstance(at, str):
         return None
-    if "kind" not in obj:
-        if not (isinstance(obj.get("task"), str) and isinstance(obj.get("to"), str)
-                and (obj.get("from") is None or isinstance(obj.get("from"), str))):
+    if _at_cache is not None:
+        ok_at = _at_cache.get(at)
+        if ok_at is None:
+            try:
+                when = datetime.fromisoformat(at)
+                ok_at = when.tzinfo is None
+            except ValueError:
+                ok_at = False
+            _at_cache[at] = ok_at
+        if not ok_at:
             return None
-        return {"kind": "phase", "task": obj["task"], "project": None,
-                "from": obj.get("from"), "to": obj["to"], "at": at}
+    else:
+        try:
+            when = datetime.fromisoformat(at)
+        except ValueError:
+            return None
+        if when.tzinfo is not None:
+            return None
+    if "kind" not in obj:
+        task = obj.get("task")
+        to = obj.get("to")
+        frm = obj.get("from")
+        if not (isinstance(task, str) and isinstance(to, str)
+                and (frm is None or isinstance(frm, str))):
+            return None
+        return {"kind": "phase", "task": task, "project": None,
+                "from": frm, "to": to, "at": at}
     kind = obj.get("kind")
     if not isinstance(kind, str) or kind not in KIND_KEYS:
         return None
@@ -414,60 +510,69 @@ def _norm_kind(obj):
     if undo is not None and undo is not True:
         return None
 
-    def ident(k, opt=False):
-        v = obj.get(k)
-        return (v is None and opt and k in obj) or _recordable(v)
-
-    def dayv(v):
-        return v is None or (isinstance(v, str) and _day(v) == v)
-
-    def txt(v):
-        return isinstance(v, str) and len(v) <= TEXT_MAX
-
-    def stage_dict(v):
-        return (isinstance(v, dict) and txt(v.get("name")) and dayv(v.get("start"))
-                and dayv(v.get("end")) and v.get("state") in models.STAGE_STATES
-                and isinstance(v.get("solo"), bool))
-
     f, t_ = obj.get("from"), obj.get("to")
     if kind in ("phase", "date", "blocked", "project", "stage", "deleted"):
-        ok = ident("task") and ident("project", opt=True)
+        proj = obj.get("project")
+        ok = (_recordable(obj.get("task"))
+              and ((proj is None and "project" in obj) or _recordable(proj)))
+        if not ok:
+            return None
         if kind == "phase":                    # only an undo writes a `phase` kind line
-            ok = ok and (f is None or isinstance(f, str)) and isinstance(t_, str) \
-                and undo is True
+            ok = (f is None or isinstance(f, str)) and isinstance(t_, str) and undo is True
         elif kind == "date":
-            ok = ok and obj.get("field") in ("start", "due") and dayv(f) and dayv(t_)
+            ok = (obj.get("field") in ("start", "due")
+                  and _day_ok(f, _parse_iso, _day_cache)
+                  and _day_ok(t_, _parse_iso, _day_cache))
         elif kind == "blocked":
-            ok = ok and isinstance(f, bool) and isinstance(t_, bool)
+            ok = isinstance(f, bool) and isinstance(t_, bool)
         elif kind in ("project", "stage"):
-            ok = ok and (f is None or _recordable(f)) and (t_ is None or _recordable(t_))
+            ok = (f is None or _recordable(f)) and (t_ is None or _recordable(t_))
         else:
-            ok = ok and (f is None or isinstance(f, str)) \
-                and (t_ is None or isinstance(t_, str)) and (f is None) != (t_ is None)
+            ok = ((f is None or isinstance(f, str))
+                  and (t_ is None or isinstance(t_, str)) and (f is None) != (t_ is None))
     elif kind == "board":
-        ok = (("task" not in obj) or ident("task")) and ident("project", opt=True) \
-            and txt(f) and txt(t_)
+        proj = obj.get("project")
+        ok = ((("task" not in obj) or _recordable(obj.get("task")))
+              and ((proj is None and "project" in obj) or _recordable(proj))
+              and isinstance(f, str) and len(f) <= TEXT_MAX
+              and isinstance(t_, str) and len(t_) <= TEXT_MAX)
     elif kind == "project_date":
-        ok = ident("project") and obj.get("field") in ("start", "due") and dayv(f) and dayv(t_)
+        ok = (_recordable(obj.get("project")) and obj.get("field") in ("start", "due")
+              and _day_ok(f, _parse_iso, _day_cache)
+              and _day_ok(t_, _parse_iso, _day_cache))
     elif kind == "status":
-        ok = ident("project") and f in models.PROJECT_STATUSES \
-            and t_ in models.PROJECT_STATUSES
+        ok = (_recordable(obj.get("project")) and f in _proj_statuses
+              and t_ in _proj_statuses)
     elif kind in ("stage_added", "stage_removed"):
-        ok = ident("project") and ident("stage") and (
-            (f is None and stage_dict(t_)) if kind == "stage_added"
-            else (stage_dict(f) and t_ is None))
+        ok = (_recordable(obj.get("project")) and _recordable(obj.get("stage"))
+              and ((f is None and _stage_dict_ok(t_, _parse_iso, _stage_states, _day_cache))
+                   if kind == "stage_added"
+                   else (_stage_dict_ok(f, _parse_iso, _stage_states, _day_cache) and t_ is None)))
     elif kind == "stage_changed":
         fld = obj.get("field")
-        check = {"name": txt, "start": dayv, "end": dayv,
-                 "state": lambda v: v in models.STAGE_STATES,
-                 "solo": lambda v: isinstance(v, bool)}.get(fld)
-        ok = ident("project") and ident("stage") and check is not None \
-            and check(f) and check(t_)
+        ok = _recordable(obj.get("project")) and _recordable(obj.get("stage"))
+        if ok:
+            if fld == "name":
+                ok = (isinstance(f, str) and len(f) <= TEXT_MAX
+                      and isinstance(t_, str) and len(t_) <= TEXT_MAX)
+            elif fld in ("start", "end"):
+                ok = (_day_ok(f, _parse_iso, _day_cache)
+                      and _day_ok(t_, _parse_iso, _day_cache))
+            elif fld == "state":
+                ok = f in _stage_states and t_ in _stage_states
+            elif fld == "solo":
+                ok = isinstance(f, bool) and isinstance(t_, bool)
+            else:
+                ok = False
     else:
-        ok = ident("project") and ident("stage", opt=True) and ident("entry") \
-            and ident("parent", opt=True) and (
-                (f is None and t_ in entries.ENTRY_KINDS) if kind == "entry_added"
-                else (f in entries.ENTRY_KINDS and t_ is None))
+        st_id = obj.get("stage")
+        par = obj.get("parent")
+        ok = (_recordable(obj.get("project"))
+              and ((st_id is None and "stage" in obj) or _recordable(st_id))
+              and _recordable(obj.get("entry"))
+              and ((par is None and "parent" in obj) or _recordable(par))
+              and ((f is None and t_ in _entry_kinds) if kind == "entry_added"
+                   else (f in _entry_kinds and t_ is None)))
     if not ok:
         return None
     out = {k: obj.get(k) for k in KIND_KEYS[kind]}
@@ -497,6 +602,15 @@ def _read_file(path, every_kind: bool):
     rest = len(data) > READ_MAX
     if rest:                                  # whole lines only; the rest is one skipped line
         data = data[:data.rfind(b"\n", 0, READ_MAX) + 1]
+    loads = json.loads
+    if every_kind:
+        from . import entries, models
+        parse_iso = models.parse_iso
+        proj_statuses = models.PROJECT_STATUSES
+        stage_states = models.STAGE_STATES
+        entry_kinds = entries.ENTRY_KINDS
+        day_cache: dict = {}
+        at_cache: dict = {}
     for raw in data.split(b"\n"):
         raw = raw.strip()
         if not raw:
@@ -512,7 +626,7 @@ def _read_file(path, every_kind: bool):
         if not every_kind and s.startswith(KIND_PREFIX):
             continue
         try:
-            obj = json.loads(s)
+            obj = loads(s)
         except (ValueError, RecursionError):
             skipped += 1
             continue
@@ -520,7 +634,8 @@ def _read_file(path, every_kind: bool):
             skipped += 1
             continue
         if every_kind:
-            n = _norm_kind(obj)
+            n = _norm_kind(obj, parse_iso, proj_statuses, stage_states, entry_kinds,
+                           day_cache, at_cache)
             if n is None:
                 skipped += 1
             else:

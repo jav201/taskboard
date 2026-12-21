@@ -138,6 +138,10 @@ async def _close(pilot) -> None:
 
 async def _focus(pilot, app, field_id: str) -> None:
     app.screen.query_one(f"#{field_id}", Input).focus()
+    # Two pauses (R-CI-B9-5, CI run 50834369625 on windows-latest): the first delivers
+    # DescendantFocus -> show_echo() -> Static.update(); the second paints under Windows'
+    # 15.6 ms clock tick so render_strips reads the painted echo instead of the prior key line.
+    await pilot.pause()
     await pilot.pause()
 
 

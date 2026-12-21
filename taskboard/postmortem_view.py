@@ -334,21 +334,69 @@ class Ctx(NamedTuple):
     ground: tuple = ()      # (guides, weekends) of `ax`, worked out once per paint (LLR-5983.2)
 
 
+def _fit_text(text: Text, width: int) -> Text:
+    """`text` padded or cropped to `width` cells without copying when it already fits."""
+    w = max(0, width)
+    if text.cell_len == w:
+        return text
+    return _pad(text, w)
+
+
+def _join_rows(rows: list[Text]) -> Text:
+    """Join painted rows with newlines as one Rich Text (single pass; markup-inert for the
+    markup census)."""
+    out = Text(no_wrap=True, end="")
+    if rows:
+        out.append_text(Text("\n", no_wrap=True, end="").join(rows))
+    return out
+
+
+def _stage_ids_by_project(board) -> dict:
+    """Valid stage id set per project id, built once per paint/tally (first project wins, as
+    `Board.project_by_id`, R-CI-B9-3)."""
+    return {p.id: {s.id for s in models.project_stages(p)}
+            for p in reversed(getattr(board, "projects", None) or ())}
+
+
+def _task_stage_fast(tasks: dict, valid_by_proj: dict, task_id: str) -> str | None:
+    """Same contract as `task_stage(board, task_id, tasks)` without re-normalising the project's
+    stages on every task lookup."""
+    t = tasks.get(task_id)
+    if t is None or isinstance(t, models._STAGE_REJECTED):
+        return None
+    if hasattr(t, "stage"):
+        raw = getattr(t, "stage")
+    else:
+        extra = getattr(t, "extra", None)
+        raw = extra.get("stage") if isinstance(extra, dict) else None
+    sid = models.normalise_stage_id(raw)
+    if sid is None:
+        return None
+    pid = getattr(t, "project_id", None)
+    if pid is not None:
+        valid = valid_by_proj.get(pid)
+        if valid is not None and sid not in valid:
+            return None
+    return sid
+
+
 def row(c: Cols, label: Text, chip: Text, field: Text, end: Text, right: Text, bw: int) -> Text:
     """label, space, chip, space, field, space, (end, space), (right), padded or cut to `bw`."""
     out = Text(no_wrap=True, end="")
-    out.append_text(_pad(label, c.label))
+    out.append_text(_fit_text(label, c.label))
     out.append(" ")
-    out.append_text(_pad(chip, c.chip))
+    out.append_text(_fit_text(chip, c.chip))
     out.append(" ")
     out.append_text(field)
     out.append(" ")
     if c.end:
-        out.append_text(_pad(end, c.end))
+        out.append_text(_fit_text(end, c.end))
         out.append(" ")
     if c.right:
         out.append_text(_cut(right, c.right))
-    return _pad(out, bw)
+    if out.cell_len != bw:
+        out.truncate(max(0, bw), overflow="crop", pad=True)
+    return out
 
 
 def _blank(bw: int) -> Text:
@@ -529,15 +577,17 @@ def per_stage(pm, board) -> tuple[dict, dict, dict]:
     task's stage today; added tasks by the task's stage today."""
     rb_by, slip_by, add_by = {}, {}, {}
     tasks = task_index(board)
+    valid_by_proj = _stage_ids_by_project(board)
     for r in pm.roadblocks.rows:
         rb_by[r.stage_id] = rb_by.get(r.stage_id, 0) + 1
     for r in pm.slips.rows:
         sid = (r.ref_id if r.scope == "stage"
-               else task_stage(board, r.ref_id, tasks) if r.scope == "task" else None)
+               else _task_stage_fast(tasks, valid_by_proj, r.ref_id)
+               if r.scope == "task" else None)
         if sid is not None:
             slip_by[sid] = slip_by.get(sid, 0) + r.slips
     for a in pm.unforeseen.rows:
-        sid = task_stage(board, a.task_id, tasks)
+        sid = _task_stage_fast(tasks, valid_by_proj, a.task_id)
         if sid is not None:
             add_by[sid] = add_by.get(sid, 0) + 1
     return rb_by, slip_by, add_by
@@ -713,11 +763,12 @@ def added_rows(x: Ctx) -> list[Text]:
         return out
     names = stage_names(x.board, pm.project_id)
     tasks = task_index(x.board)
+    valid_by_proj = _stage_ids_by_project(x.board)
     for a in u.rows[:ROW_CAP]:
         cells = _empty(ax)
         _put(cells, ax, ax.cell(a.added), "+", "bold:bright")
         title = a.title if a.title is not None else COPY["deleted"]
-        right = _lit(names.get(task_stage(x.board, a.task_id, tasks), "—"), 40) + (
+        right = _lit(names.get(_task_stage_fast(tasks, valid_by_proj, a.task_id), "—"), 40) + (
             f" · {COPY['moved_in']}" if a.source == "moved" else "")
         out.append(row(c, _t((" + ", _st("bright", True)), (_lit(title, c.label - 3), HEX["hd"])),
                        Text(), _field(cells, x), _fitted(mon_d(a.added), c.end, HEX["mut"],
@@ -1075,6 +1126,8 @@ class PostmortemView(Screen[None]):
         self.section = 0
         self.today = date.today()
         self._shown: dict = {}
+        self._painted_key: tuple | None = None
+        self._painted_pm = None
 
     def compose(self) -> ComposeResult:
         yield Static(id="pm-head", markup=False)
@@ -1138,9 +1191,14 @@ class PostmortemView(Screen[None]):
         if pm is None:
             return
         w, _h = self._dims()
-        bw = max(1, w - SCROLLBAR)
         board = self._board()
         today = self.today
+        key = (w, today, self.reader_skipped, self.unreadable, getattr(board, "writes", 0))
+        if self._painted_pm is pm and self._painted_key == key:
+            return
+        self._painted_pm = pm
+        self._painted_key = key
+        bw = max(1, w - SCROLLBAR)
         cols, ax, cut = cols_for(bw, pm, today)
         hue = views._stage_hue(board.project_by_id(pm.project_id))
         chip = views.board_chip_text(getattr(board, "label", None))
@@ -1148,12 +1206,14 @@ class PostmortemView(Screen[None]):
                                        self.unreadable)
         head = head_text(pm, chip, w, today, hue)
         ruler = ruler_texts(ax, pm, cols, w, today, cut)
-        stack = _t(*[p for i, r in enumerate(rows) for p in (("\n",) if i else ()) + (r,)])
+        stack = _join_rows(rows)
         self.query_one("#pm-body", Static).styles.width = bw
         self._set("#pm-head", head)
         self._set("#pm-legend", legend_text(pm, w, hue))
         self._set("#pm-ruler", _t(ruler[0], "\n", ruler[1]))
-        self._set("#pm-body", stack)
+        if stack != self._shown.get("#pm-body"):
+            self.query_one("#pm-body", Static).update(stack)
+            self._shown["#pm-body"] = stack
         self._set("#pm-keys", _t(key_line(KEY_PAIRS, max(0, w - 2))))
 
     def _scroller(self):

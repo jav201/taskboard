@@ -505,7 +505,12 @@ async def test_AT_601_a_task_becomes_a_milestone_saved_undoable_said_and_pushed(
         await pilot.pause()
         await pilot.press("plus")
         await pilot.pause()
-        nxt = (date.fromisoformat(due) + timedelta(days=1)).isoformat()
+        # `+` moves by 1 working day on the task's calendar (R-CI-B9-4; CI run 50834369625:
+        # on Monday Dec 21, `due` fell on Friday Dec 25 so `+` skipped the weekend to Dec 28)
+        from taskboard.dates import add_workdays
+        from taskboard.models import task_calendar
+        nxt = add_workdays(date.fromisoformat(due), 1,
+                           task_calendar(app.board, app.board.task_by_id("ta4"))).isoformat()
         rec = _saved(path, "ta4")
         assert (rec["start_date"], rec["due_date"], rec["milestone"]) == (nxt, nxt, True)
         await pilot.press("u")

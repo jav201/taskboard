@@ -183,6 +183,7 @@ Shipped rows amended in E4 (requirement changes, not test failures to hide):
 | LLR-5918.1/1 | `routes.week_shift` | H::test_tc_7136_one_open_one_write_week_shift | full |
 | LLR-5918.1/2 | `routes.plan_keep_undo` | H::test_tc_7136_one_open_one_write_keep_undo | full |
 | LLR-5918.1/3 | `writer.two_processes` | H::test_tc_7136_two_processes_append_to_one_file (2 × 500 one-record appends in two subprocesses, then the every-kind read: 1,000 records, 0 skipped; windows-latest and Linux; if Windows loses lines, the measured rate goes to the owner with R-E1-R1-9) | full |
+| LLR-5918.1/4 | `writer.two_processes` (R-CI-B9-1, CI run 50834369625) | H::test_tc_7136_windows_lock_protocol_retries_flushes_and_unlocks (`_LOCKER` seam: retry, `_LOCK_OFFSET`, flush before unlock, cap refusal unlock, timeout failure) | partial |
 | LLR-5918.2/1 | — | H::test_tc_7137_at_most_one_byte_read | full |
 | LLR-5918.2/2 | — | H::test_tc_7137_read_never_called_while_writing | full |
 | LLR-5918.3/1 | `writer.newline_guard` | H::test_tc_7138_the_newline_guard | full |
@@ -269,3 +270,6 @@ E5 fix pass (`00-e5-rulings.md`, E5-B9-1): +4 rows — LLR-5911.7/4–/6 and LLR
 Batch end (the canon fold, R-E4-B9-12): +4 rows — LLR-5914.2/2, LLR-5915.2/2, LLR-5920.5/4 and
 LLR-5922.2/2 above, the E4 mutfix tests (`evidence/e4-mutfix-b9.md`; 5920.5 and 5920.5#b share
 one test); 201 rows in all.
+
+CI fix pass (`evidence/ci-b9-fixes.md`, R-CI-B9-1): +1 row — LLR-5918.1/4 above; 202 rows in
+all.
