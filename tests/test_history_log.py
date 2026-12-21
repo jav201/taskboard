@@ -22,6 +22,7 @@ from __future__ import annotations
 import ast
 import inspect
 import json
+import os
 import subprocess
 import sys
 import time
@@ -425,6 +426,78 @@ def test_tc_7136_two_processes_append_to_one_file(tmp_path):
     assert (len(recs), skipped) == (tp["records"], tp["skipped"])
     tasks = sorted(r["task"] for r in recs)
     assert len(set(tasks)) == tp["records"]
+
+
+def test_tc_7136_windows_lock_protocol_retries_flushes_and_unlocks(tmp_path, monkeypatch):
+    """TC-7136 (LLR-5918.1, R-CI-B9-1, CI run 50834369625): on Windows, `append_records`
+    serializes concurrent appends by locking 1 byte at `_LOCK_OFFSET` on the already-open
+    handle (`LK_NBLCK` with bounded retry), flushing to disk before unlocking, and always
+    releasing (`LK_UNLCK`) in `finally` (including cap refusals); lock exhaustion fails loud
+    via `note_failure` and returns 0 without raising. Runs on Linux and Windows through
+    `history._LOCKER`."""
+    from taskboard import history
+    events: list[tuple] = []
+    size_at_unlock: list[int] = []
+    fail_first = [2]
+
+    class _FakeMsvcrt:
+        LK_NBLCK = 2
+        LK_UNLCK = 0
+
+        @staticmethod
+        def locking(fd, mode, nbytes):
+            pos = os.lseek(fd, 0, os.SEEK_CUR)
+            events.append((mode, pos, nbytes))
+            if mode == _FakeMsvcrt.LK_UNLCK:
+                size_at_unlock.append(os.fstat(fd).st_size)
+            if mode == _FakeMsvcrt.LK_NBLCK and fail_first[0] > 0:
+                fail_first[0] -= 1
+                raise PermissionError("busy")
+
+    p = board_of(tmp_path, "winlock")
+    monkeypatch.setattr(history, "_LOCKER", _FakeMsvcrt)
+    monkeypatch.setattr(history.time, "sleep", lambda _s: None)
+    rec = {"kind": "blocked", "task": "t-w1", "project": "p-acme",
+           "from": False, "to": True, "at": EX["now"]}
+    assert history.append_records(p, [rec]) == 1
+    assert history.HISTORY_ERROR is None
+    off = history._LOCK_OFFSET
+    # Two retries + one acquire + one unlock, all at _LOCK_OFFSET (1 byte)
+    assert events == [(2, off, 1), (2, off, 1), (2, off, 1), (0, off, 1)]
+    # Bytes were flushed before unlock, and seeking to _LOCK_OFFSET never extended the file
+    raw = fx.hist_bytes(p)
+    assert size_at_unlock == [len(raw)] and fx.hist_path(p).stat().st_size == len(raw)
+    recs, skipped = reader()(p, every_kind=True)
+    assert (len(recs), skipped) == (1, 0) and recs[0]["task"] == "t-w1"
+
+    # Cap refusal still releases the lock in finally
+    events.clear()
+    history.STOPPED[str(fx.hist_path(p))] = 0
+    assert history.append_records(p, [rec]) == 0
+    assert events == [(2, off, 1), (0, off, 1)]
+    history.STOPPED.clear()
+
+    # Exhausted lock timeout: notes failure, returns 0, never raises, writes nothing
+    class _AlwaysBusy:
+        LK_NBLCK = 2
+        LK_UNLCK = 0
+
+        @staticmethod
+        def locking(fd, mode, nbytes):
+            raise PermissionError("locked forever")
+
+    t_calls = [0.0]
+
+    def _tick():
+        t_calls[0] += 3.0
+        return t_calls[0]
+
+    monkeypatch.setattr(history, "_LOCKER", _AlwaysBusy)
+    monkeypatch.setattr(history.time, "monotonic", _tick)
+    before = fx.hist_bytes(p)
+    assert history.append_records(p, [rec]) == 0
+    assert history.HISTORY_ERROR and "PermissionError" in history.HISTORY_ERROR
+    assert fx.hist_bytes(p) == before
 
 
 def test_tc_7137_at_most_one_byte_read(tmp_path, frozen, io_spy):
@@ -1244,15 +1317,16 @@ def test_tc_7158_a_zone_aware_time(tmp_path):
 # =========================================================================== #
 # HLR-5924 — nothing leaves the machine (the module's imports)
 # =========================================================================== #
-ALLOWED = {"json", "os", "re", "datetime", "pathlib", "__future__", "taskboard.models",
-           "taskboard.entries"}
+ALLOWED = {"json", "os", "re", "datetime", "pathlib", "__future__", "msvcrt", "time",
+           "taskboard.models", "taskboard.entries"}
 
 
 def test_tc_7161_history_imports_no_network_module():
-    """TC-7161 (LLR-5924.1): the import table of `taskboard/history.py` (AST, every
-    `import`/`from … import`, relative ones resolved in `taskboard`) is a subset of {`json`,
-    `os`, `re`, `datetime`, `pathlib`, `__future__`, `taskboard.models`,
-    `taskboard.entries`}. NC `import urllib.request`: RED."""
+    """TC-7161 (LLR-5924.1, amended R-CI-B9-1 for Windows cross-process append locking): the
+    import table of `taskboard/history.py` (AST, every `import`/`from … import`, relative ones
+    resolved in `taskboard`) is a subset of {`json`, `os`, `re`, `datetime`, `pathlib`,
+    `__future__`, `msvcrt`, `time`, `taskboard.models`, `taskboard.entries`}. NC `import
+    urllib.request`: RED."""
     append_records()
     src = Path(__file__).resolve().parents[1] / "taskboard" / "history.py"
     tree = ast.parse(src.read_text(encoding="utf-8"))

@@ -33,3 +33,4 @@ batch end: corrective | Claude subagent (Opus) | R-BE-B9-1..3 GREEN (fixture fre
 batch end: R-BE-B9-4 | conductor, owner OK | one setup line in TC-615; GREEN
 batch end: review page | Antigravity (Gemini) | 05-batch-end.md filled, trace --base a58a7f5 --fixes --canon 0 gaps, evidence/build_review.py + review.html built (63 figures, 61 captures, JSON download button)
 batch end: owner verdict | (owner) | R0a-R3b approved; R-E1-B9-9/A-R0a-4/A-R3b-4 keep as built (note: English only); B9-2 undecided; 2 visual nits to next batch; push and merge to main approved; next: B8/B9 backlog
+CI fixes (run 50834369625) | Antigravity (Gemini) | branch fix/b9-ci: R-CI-B9-1..5 (Windows append locking in history.py, postmortem/view perf in postmortem.py+postmortem_view.py, AT-601/AT-5542 test fixes); evidence/ci-b9-fixes.md

@@ -874,8 +874,10 @@ E3 corrections applied: `e3-corrections.md` (rulings R-E3-B9-6..9 of `00-e3-ruli
   socket, HTTP, process or subprocess import, writing no file but the history file beside its
   board.
   - Threshold: the import table of `taskboard/history.py` (AST) ⊆ {`json`, `os`, `re`,
-    `datetime`, `pathlib`, `__future__`, `taskboard.models`, `taskboard.entries`}; a run of every
-    route writes only `history.jsonl` and the board files under `tmp_path`; 2/2.
+    `datetime`, `pathlib`, `__future__`, `msvcrt`, `time`, `taskboard.models`,
+    `taskboard.entries`} (`msvcrt`, `time` added for Windows cross-process append locking,
+    R-CI-B9-1, CI run 50834369625); a run of every route writes only `history.jsonl` and the
+    board files under `tmp_path`; 2/2.
   - *NC:* `import urllib.request`: RED. (TC-7161)
 - **LLR-5924.2 — Ubiquitous.** The system shall write no task title, notes, URL, image name,
   entry text, owner or stakeholder into a record.

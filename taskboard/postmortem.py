@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import bisect
 import dataclasses
+import itertools
 from datetime import date, datetime, timedelta
+from operator import itemgetter
 
 from . import dates, entries, models, plan
 
@@ -50,12 +52,25 @@ class _Workdays:
         lo = max(date.min.toordinal(), today.toordinal() - REACH)
         hi = min(date.max.toordinal(), today.toordinal() + REACH)
         self.lo = lo
-        cum, c = [0], 0
-        for o in range(lo, hi + 1):
-            if cal.is_workday(date.fromordinal(o)):
-                c += 1
-            cum.append(c)
-        self.cum = cum
+        if type(cal) is dates.Calendar:
+            weekend = cal.weekend
+            wk = [0 if w in weekend else 1 for w in range(7)]
+            shift = (lo - 1) % 7
+            pat = wk[shift:] + wk[:shift]
+            n = hi - lo + 1
+            flags = (pat * (n // 7 + 1))[:n]
+            for h in cal.holidays:
+                ho = h.toordinal()
+                if lo <= ho <= hi:
+                    flags[ho - lo] = 0
+            self.cum = [0, *itertools.accumulate(flags)]
+        else:
+            cum, c = [0], 0
+            for o in range(lo, hi + 1):
+                if cal.is_workday(date.fromordinal(o)):
+                    c += 1
+                cum.append(c)
+            self.cum = cum
 
     def between(self, a, b):
         """Working days strictly after a and not after b; 0 when b is not after a."""
@@ -124,65 +139,199 @@ def r1_era(r):
     return r["kind"] != PHASE or r.get("undo") is True
 
 
-def read_records(records, pid, task_project, today):
-    """One pass over the reader's records, in file order: (own, births, skipped, since).
-    `own` maps each kind to the project's records as (moment, file index, kind, record), sorted
-    by moment then file index; `births` the day of the first birth (a `phase` record with `from`
-    null) in file order of each of the project's tasks (LLR-4304.2); `since` the first day on the
-    whole board of an R1-era record (`log`) and of a phase move (`phase`). A task record with
-    `project` null belongs to the project its task was in at that moment (R-E3-B9-10)."""
+def _read_records_slow(records, pid, task_project, today):
+    """Fallback path when any record's `at` is not fixed-width 19-char `YYYY-MM-DDTHH:MM:SS`."""
     lo = max(1, today.toordinal() - REACH)
     hi = min(date.max.toordinal(), today.toordinal() + REACH)
     fromiso = datetime.fromisoformat
-    own, births, skipped, first = {k: [] for k in KINDS}, {}, 0, {}
+    own = {k: [] for k in KINDS}
+    births, skipped = {}, 0
+    first_log = first_phase = None
     moves, pending = {}, []
+    tp_get = task_project.get
     for i, r in enumerate(records):
         m = fromiso(r["at"])
         o = m.toordinal()
         if o < lo or o > hi:
-            skipped += 1                       # a moment out of reach: never counted
+            skipped += 1
             continue
+        d = m.date()
         kind = r["kind"]
-        if r1_era(r):
-            f = first.get(LOG)
-            if f is None or m < f:
-                first[LOG] = m
+        if kind != PHASE or r.get("undo") is True:
+            if first_log is None or m < first_log:
+                first_log = m
         if kind == PHASE:
-            f = first.get(PHASE)
-            if f is None or m < f:
-                first[PHASE] = m
-            t = r["task"]
-            if r["from"] is None and t not in births and task_project.get(t) == pid:
-                births[t] = m.date()           # the first in file order (LLR-4304.2)
+            if first_phase is None or m < first_phase:
+                first_phase = m
+            if r["from"] is None:
+                t = r["task"]
+                if t not in births and tp_get(t) == pid:
+                    births[t] = d
+            p = r["project"]
+            if p is None:
+                pending.append((m, i, d, o, kind, r))
+            elif p == pid:
+                own[PHASE].append((m, i, d, o, r))
+            continue
+        if kind == DATE:
+            p = r["project"]
+            if p is None:
+                pending.append((m, i, d, o, kind, r))
+            elif p == pid:
+                own[DATE].append((m, i, d, o, r))
+            continue
         if kind not in KINDS_SET:
-            continue                           # a kind R2 does not read: not used, not skipped
+            continue
         if kind == REASSIGN:
             moves.setdefault(r["task"], []).append((m, i, r["from"], r["to"]))
             if r["to"] == pid:
-                own[kind].append((m, i, kind, r))
+                own[REASSIGN].append((m, i, d, o, r))
             continue
-        if kind in (PHASE, DATE):
-            p = r["project"]
-            if p is None:
-                pending.append((m, i, kind, r))
-                continue
-            else:
-                here = p == pid
-        else:
-            here = r["project"] == pid
-        if here:
-            own[kind].append((m, i, kind, r))
+        if r["project"] == pid:
+            own[kind].append((m, i, d, o, r))
     if pending:
         timeline = {}
         for t, mv in moves.items():
-            mv.sort(key=lambda x: (x[0], x[1]))
+            mv.sort(key=itemgetter(0, 1))
             timeline[t] = ([x[0] for x in mv], mv)
-        for (m, i, kind, r) in pending:
+        for (m, i, d, o, kind, r) in pending:
             if project_on(r["task"], m, timeline, task_project) == pid:
-                own[kind].append((m, i, kind, r))
-    for rows in own.values():
-        rows.sort(key=_order)
-    return own, births, skipped, {k: v.date() for k, v in first.items()}
+                own[kind].append((m, i, d, o, r))
+    for kind, rows in own.items():
+        if kind not in (PHASE, DATE) and len(rows) > 1:
+            rows.sort()
+    since = {}
+    if first_log is not None:
+        since[LOG] = first_log.date()
+    if first_phase is not None:
+        since[PHASE] = first_phase.date()
+    return own, births, skipped, since
+
+
+def read_records(records, pid, task_project, today):
+    """One pass over the reader's records, in file order: (own, births, skipped, since).
+    `own` maps each kind to the project's records as (sort_key, file index, day, ordinal, record),
+    sorted by moment then file index; `births` the day of the first birth (a `phase` record with
+    `from` null) in file order of each of the project's tasks (LLR-4304.2); `since` the first day
+    on the whole board of an R1-era record (`log`) and of a phase move (`phase`). A task record
+    with `project` null belongs to the project its task was in at that moment (R-E3-B9-10).
+
+    Fast path: when every `at` is canonical 19-char `YYYY-MM-DDTHH:MM:SS` (all R1/legacy writes),
+    lexicographic string order equals `datetime` order and only distinct date prefixes are parsed;
+    any other valid ISO form falls back to `_read_records_slow` (R-CI-B9-2)."""
+    lo = max(1, today.toordinal() - REACH)
+    hi = min(date.max.toordinal(), today.toordinal() + REACH)
+    date_fromiso = date.fromisoformat
+    own = {k: [] for k in KINDS}
+    own_phase, own_date, own_reassign = own[PHASE], own[DATE], own[REASSIGN]
+    births, skipped = {}, 0
+    first_log_s = first_phase_s = None
+    first_log_d = first_phase_d = None
+    moves, pending = {}, []
+    day_cache: dict = {}
+    day_get = day_cache.get
+    tp_get = task_project.get
+    phase_k, date_k, reassign_k = PHASE, DATE, REASSIGN
+    kinds_set = KINDS_SET
+    for i, r in enumerate(records):
+        at_s = r["at"]
+        if len(at_s) != 19 or at_s[10] != "T":
+            return _read_records_slow(records, pid, task_project, today)
+        ds = at_s[:10]
+        cached = day_get(ds)
+        if cached is None:
+            try:
+                d = date_fromiso(ds)
+            except ValueError:
+                return _read_records_slow(records, pid, task_project, today)
+            o = d.toordinal()
+            cached = (d, o)
+            day_cache[ds] = cached
+        else:
+            d, o = cached
+        if o < lo or o > hi:
+            skipped += 1                       # a moment out of reach: never counted
+            continue
+        kind = r["kind"]
+        if kind != phase_k or ("undo" in r and r["undo"] is True):
+            if first_log_s is None or at_s < first_log_s:
+                first_log_s, first_log_d = at_s, d
+        if kind == phase_k:
+            if first_phase_s is None or at_s < first_phase_s:
+                first_phase_s, first_phase_d = at_s, d
+            if r["from"] is None:
+                t = r["task"]
+                if t not in births and tp_get(t) == pid:
+                    births[t] = d              # the first in file order (LLR-4304.2)
+            p = r["project"]
+            if p is None:
+                pending.append((at_s, i, d, o, kind, r))
+            elif p == pid:
+                own_phase.append((at_s, i, d, o, r))
+            continue
+        if kind == date_k:
+            p = r["project"]
+            if p is None:
+                pending.append((at_s, i, d, o, kind, r))
+            elif p == pid:
+                own_date.append((at_s, i, d, o, r))
+            continue
+        if kind not in kinds_set:
+            continue                           # a kind R2 does not read: not used, not skipped
+        if kind == reassign_k:
+            t = r["task"]
+            mv = moves.get(t)
+            if mv is None:
+                moves[t] = [(at_s, i, r["from"], r["to"])]
+            else:
+                mv.append((at_s, i, r["from"], r["to"]))
+            if r["to"] == pid:
+                own_reassign.append((at_s, i, d, o, r))
+            continue
+        if r["project"] == pid:
+            own[kind].append((at_s, i, d, o, r))
+    if pending:
+        if moves:
+            single = {}
+            multi = {}
+            for t, mv in moves.items():
+                if len(mv) == 1:
+                    single[t] = (mv[0][0], mv[0][2], mv[0][3])
+                else:
+                    mv.sort(key=itemgetter(0, 1))
+                    multi[t] = ([x[0] for x in mv], mv)
+            single_get = single.get
+            multi_get = multi.get
+            for (at_s, i, d, o, kind, r) in pending:
+                t = r["task"]
+                sm = single_get(t)
+                if sm is not None:
+                    here = (sm[2] if at_s >= sm[0] else sm[1]) == pid
+                elif multi:
+                    got = multi_get(t)
+                    if got is None:
+                        here = tp_get(t) == pid
+                    else:
+                        stamps, mv = got
+                        k = bisect.bisect_right(stamps, at_s)
+                        here = (mv[k - 1][3] if k else mv[0][2]) == pid
+                else:
+                    here = tp_get(t) == pid
+                if here:
+                    own[kind].append((at_s, i, d, o, r))
+        else:
+            for (at_s, i, d, o, kind, r) in pending:
+                if tp_get(r["task"]) == pid:
+                    own[kind].append((at_s, i, d, o, r))
+    for kind, rows in own.items():
+        if kind not in (phase_k, date_k) and len(rows) > 1:
+            rows.sort()                        # PHASE/DATE sort per item inside their sections
+    since = {}
+    if first_log_d is not None:
+        since[LOG] = first_log_d
+    if first_phase_d is not None:
+        since[PHASE] = first_phase_d
+    return own, births, skipped, since
 
 
 def project_on(task, m, timeline, task_project):
@@ -389,12 +538,12 @@ def end_day(project, own, stages, es, days, today):
     closed = getattr(project, "status", None) in CLOSED_STATUSES
     if not closed:
         return closed, today, "today"
-    marks = [m.date() for (m, _i, _k, r) in own[STATUS] if r["to"] in CLOSED_STATUSES]
+    marks = [d for (_m, _i, d, _o, r) in own[STATUS] if r["to"] in CLOSED_STATUSES]
     if marks:
         return True, min(marks[-1], today), "closed"
     acts = [d for s in stages if (d := days(s.closed))]
     acts += [d for e in es if (d := days(e.at))]
-    acts += [rows[-1][0].date() for rows in own.values() if rows]
+    acts += [max(row[2] for row in rows) for rows in own.values() if rows]
     if acts:
         return True, min(max(acts), today), "last activity"
     return True, today, "today"
@@ -438,10 +587,10 @@ def why_not(stage):
 def stage_section(stages, own, cal, wd, days, end, since, start):
     first = {}
     changes = []
-    for (m, i, k, r) in own[STAGE_ADDED]:
+    for (m, i, _d, _o, r) in own[STAGE_ADDED]:
         for fld in (START, END):                  # a new stage: its days are the `to` values
             changes.append((m, i, r["stage"], fld, (r["to"].get(fld),)))
-    for (m, i, k, r) in own[STAGE]:
+    for (m, i, _d, _o, r) in own[STAGE]:
         if r["field"] in (START, END):
             changes.append((m, i, r["stage"], r["field"],
                             (r["from"], r["to"])))
@@ -556,9 +705,9 @@ def entry_weeks(es, days):
 # --- unforeseen tasks (HLR-5937) ----------------------------------------------------------------
 def unforeseen_section(board, pid, births, own, start, today):
     moved = {}
-    for (m, _i, _k, r) in own[REASSIGN]:
+    for (_m, _i, d, _o, r) in own[REASSIGN]:
         if r.get("undo") is not True:
-            moved[r["task"]] = m.date()               # the latest wins: `own` is in order
+            moved[r["task"]] = d                      # the latest wins: `own` is in order
     rows, unknown, total, foreseen = [], 0, 0, 0
     for pos, t in enumerate(getattr(board, "tasks", None) or ()):
         if getattr(t, "project_id", None) != pid or not isinstance(t.id, str):
@@ -596,26 +745,81 @@ def slip_section(project, stages, board, own, wd, days, since, start):
     reverses, with its slip; a slip is a change, not an undo, from a stored day to a stored day
     at least one working day later. Start changes are never slips (R-E3-B9-14)."""
     items = {}
+    undo_keys: set = set()
     fields = {DATE: DUE, STAGE: END, PROJECT_DATE: DUE}
-    seen = []
     for kind, scope in ((PROJECT_DATE, "project"), (STAGE, "stage"), (DATE, "task")):
-        for (m, i, _k, r) in own[kind]:
-            if r["field"] != fields[kind]:
+        want_field = fields[kind]
+        for (m, i, _d, _o, r) in own[kind]:
+            if r["field"] != want_field:
                 continue
             ref = (project.id if scope == "project" else
                    models.normalise_stage_id(r["stage"]) if scope == "stage" else r["task"])
             if ref is None:
                 continue
             key = (scope, ref)
-            if key not in items:
-                items[key] = []
-                seen.append((m, i, key))
-            items[key].append((m, i, r))
+            bucket = items.get(key)
+            if bucket is None:
+                items[key] = [(m, i, r)]
+            else:
+                bucket.append((m, i, r))
+            if "undo" in r and r["undo"] is True:
+                undo_keys.add(key)
     out = []
+    seen = []
+    ord_cache: dict = {}
+    ord_get = ord_cache.get
+    missing = object()
+    cum, off = wd.cum, 1 - wd.lo
     for key, rs in items.items():
+        if len(rs) > 1:
+            rs.sort(key=itemgetter(0, 1))
+        seen.append((rs[0][0], rs[0][1], key))
+        if key not in undo_keys:
+            slips_n = 0
+            slips_d = 0
+            values = []
+            first_seen = True
+            for (_m, _i, r) in rs:
+                rf, rt = r["from"], r["to"]
+                pf = ord_get(rf, missing)
+                if pf is missing:
+                    f = days(rf)
+                    pf = (f, f.toordinal()) if f is not None else None
+                    ord_cache[rf] = pf
+                pt = ord_get(rt, missing)
+                if pt is missing:
+                    t = days(rt)
+                    pt = (t, t.toordinal()) if t is not None else None
+                    ord_cache[rt] = pt
+                if first_seen:
+                    first_seen = False
+                    if pf is not None:
+                        values.append(pf[0])
+                if pt is not None:
+                    values.append(pt[0])
+                if pf is not None and pt is not None and pt[1] > pf[1]:
+                    k = cum[pt[1] + off] - cum[pf[1] + off]
+                    if k > 0:
+                        slips_n += 1
+                        slips_d += k
+            if slips_n:
+                out.append((key, slips_n, slips_d, tuple(values)))
+            continue
         changes = []                              # [from, to, slip days or None, alive]
-        for (_m, _i, r) in rs:                    # `own` is in the order of the moments
-            f, t = days(r["from"]), days(r["to"])
+        for (_m, _i, r) in rs:                    # sorted by moment then file index
+            rf, rt = r["from"], r["to"]
+            pf = ord_get(rf, missing)
+            if pf is missing:
+                f = days(rf)
+                pf = (f, f.toordinal()) if f is not None else None
+                ord_cache[rf] = pf
+            pt = ord_get(rt, missing)
+            if pt is missing:
+                t = days(rt)
+                pt = (t, t.toordinal()) if t is not None else None
+                ord_cache[rt] = pt
+            f = pf[0] if pf is not None else None
+            t = pt[0] if pt is not None else None
             if r.get("undo") is True:
                 for c in reversed(changes):
                     if c[3] and c[0] == t and c[1] == f:
@@ -623,13 +827,13 @@ def slip_section(project, stages, board, own, wd, days, since, start):
                         break
                 continue
             n = None
-            if f is not None and t is not None and t > f:
-                k = wd.between(min(f, t), max(f, t))
+            if pf is not None and pt is not None and pt[1] > pf[1]:
+                k = cum[pt[1] + off] - cum[pf[1] + off]
                 if k > 0:
                     n = k
             changes.append([f, t, n, True])
         alive = [c for c in changes if c[3]]
-        slips = [c[2] for c in changes if c[3] and c[2] is not None]
+        slips = [c[2] for c in alive if c[2] is not None]
         if not slips:
             continue
         values = ([alive[0][0]] if alive and alive[0][0] is not None else []) \
@@ -638,7 +842,8 @@ def slip_section(project, stages, board, own, wd, days, since, start):
     tasks = [t for t in (getattr(board, "tasks", None) or ()) if isinstance(t.id, str)]
     by_task = {t.id: (n, t) for n, t in enumerate(tasks)}
     by_stage = {s.id: (n, s) for n, s in enumerate(stages)}
-    first = {key: n for n, (_m, _i, key) in enumerate(sorted(seen, key=lambda x: (x[0], x[1])))}
+    seen.sort(key=itemgetter(0, 1))
+    first = {key: n for n, (_m, _i, key) in enumerate(seen)}
     rows = []
     for (scope, ref), n, d, values in out:
         if scope == "project":
@@ -652,7 +857,7 @@ def slip_section(project, stages, board, own, wd, days, since, start):
         rows.append(((-d, -n)
                      + (SCOPES.index(scope), pos, first[(scope, ref)]),
                      SlipRow(scope, ref, title, n, d, values, current)))
-    rows.sort(key=lambda x: x[0])
+    rows.sort(key=itemgetter(0))
     rows = tuple(r for _k, r in rows)
     return Slips(rows, sum(r.slips for r in rows), sum(r.days for r in rows), since.get(LOG),
                  notes_for(DATE, since, start))
@@ -668,15 +873,16 @@ def p90(xs):
 
 def phase_section(board, own, wd, since, start):
     seqs = {}
-    for (m, _i, _k, r) in own[PHASE]:
-        seq = seqs.setdefault(r["task"], [])
-        if r.get("undo") is True:
-            for mv in reversed(seq):              # the move it reverses is cancelled (E3-R2-5)
-                if mv[3] and mv[1] == r["to"] and mv[2] == r["from"]:
-                    mv[3] = False
-                    break
-            continue
-        seq.append([m.date(), r["from"], r["to"], True])
+    undo_tasks: set = set()
+    for (m, i, _d, o, r) in own[PHASE]:
+        tid = r["task"]
+        seq = seqs.get(tid)
+        if seq is None:
+            seqs[tid] = [(m, i, o, r)]
+        else:
+            seq.append((m, i, o, r))
+        if "undo" in r and r["undo"] is True:
+            undo_tasks.add(tid)
     phases = list(dict.fromkeys(p for p in (getattr(board, "phases", None) or ())
                                 if isinstance(p, str)))
     closed = {p: [] for p in phases}
@@ -684,24 +890,59 @@ def phase_section(board, own, wd, since, start):
     middle = set(phases[1:-1])
     last = phases[-1] if phases else None
     left_out, leads = 0, []
-    for seq in seqs.values():
-        moves = [(d, to) for d, _f, to, alive in seq if alive]
-        for j, (d, ph) in enumerate(moves):
-            if ph not in closed:
-                left_out += 1
-                continue
-            if j + 1 < len(moves):
-                nxt = moves[j + 1][0]
-                closed[ph].append(wd.between(d, nxt))
-            else:
-                open_n[ph] += 1
-        began = None
-        for d, ph in moves:
-            if began is None and ph in middle:
-                began = d
-            elif began is not None and ph == last:
-                leads.append(wd.between(began, d))
-                break
+    cum, off = wd.cum, 1 - wd.lo
+    closed_get = closed.get
+    for tid, seq in seqs.items():
+        if len(seq) > 1:
+            seq.sort(key=itemgetter(0, 1))
+        if tid in undo_tasks:
+            stack = []
+            for (_m, _i, o, r) in seq:
+                if r.get("undo") is True:
+                    rt, rf = r["to"], r["from"]
+                    for mv in reversed(stack):    # the move it reverses is cancelled (E3-R2-5)
+                        if mv[3] and mv[1] == rt and mv[2] == rf:
+                            mv[3] = False
+                            break
+                    continue
+                stack.append([o, r["from"], r["to"], True])
+            moves = [(d, to) for d, _f, to, alive in stack if alive]
+            n_moves = len(moves)
+            began = None
+            for j, (d, ph) in enumerate(moves):
+                cl = closed_get(ph)
+                if cl is None:
+                    left_out += 1
+                elif j + 1 < n_moves:
+                    nxt = moves[j + 1][0]
+                    cl.append(cum[nxt + off] - cum[d + off] if nxt > d else 0)
+                else:
+                    open_n[ph] += 1
+                if began is None:
+                    if ph in middle:
+                        began = d
+                elif began >= 0 and ph == last:
+                    leads.append(cum[d + off] - cum[began + off] if d > began else 0)
+                    began = -1
+        else:
+            n_moves = len(seq)
+            began = None
+            for j, (_m, _i, d, r) in enumerate(seq):
+                ph = r["to"]
+                cl = closed_get(ph)
+                if cl is None:
+                    left_out += 1
+                elif j + 1 < n_moves:
+                    nxt = seq[j + 1][2]
+                    cl.append(cum[nxt + off] - cum[d + off] if nxt > d else 0)
+                else:
+                    open_n[ph] += 1
+                if began is None:
+                    if ph in middle:
+                        began = d
+                elif began >= 0 and ph == last:
+                    leads.append(cum[d + off] - cum[began + off] if d > began else 0)
+                    began = -1
     rows = []
     for p in phases:
         c = sorted(closed[p])
