@@ -1,0 +1,100 @@
+# incR2 tester: the tests against an ORACLE, and every negative control against the tests (2026-12-19T18:32:54Z)
+#
+# Not product code and not the implementer's: the oracle is the examples' own reference engine,
+# incR2/examples/compute_examples.py lines 68-885 (constants, _Workdays/_Days, the sections,
+# compile_postmortem), pasted as a throwaway taskboard/postmortem.py into a COPY of this worktree
+# under /tmp/r2-oracle-8I28/tree (outside every worktree), plus a throwaway plan.stage_days extracted from
+# finished_stages (the engine's actual days read through it). Each negative control is the
+# engine's own M flag (35), or, for an NC with no flag, a one-place text edit of the oracle (26).
+# The copy's tests are this worktree's final tests/postmortem_fixture.py, tests/test_postmortem.py,
+# tests/test_postmortem_bounds.py (cmp below).
+cmp tests/postmortem_fixture.py: identical
+cmp tests/test_postmortem.py: identical
+cmp tests/test_postmortem_bounds.py: identical
+
+## GREEN on the oracle
+taskboard.__file__ = /tmp/r2-oracle-8I28/tree/taskboard/__init__.py
+........................................................................ [ 69%]
+...............................                                          [100%]
+TIMING AT-5942 load (2,000 tasks, 50,000 records): best of 5 runs (after 1 warm-up) 129.6 ms, bound 200 ms; runs [129.6, 135.2, 136.9, 138.9, 137.3] ms; Linux x86_64, Python 3.14.10
+TIMING AT-5942 wide (1,000 entries over 40 years): best of 5 runs (after 1 warm-up) 42.6 ms, bound 200 ms; runs [43.3, 43.3, 43.2, 42.6, 42.7] ms; Linux x86_64, Python 3.14.10
+TIMING TC-7256 load (2,000 tasks, 50,000 records): best of 5 runs (after 1 warm-up) 136.7 ms, bound 200 ms; runs [148.7, 141.9, 137.6, 140.4, 136.7] ms; Linux x86_64, Python 3.14.10
+TIMING TC-7257 wide (1,000 entries over 40 years): best of 5 runs (after 1 warm-up) 42.2 ms, bound 200 ms; runs [43.1, 46.4, 42.6, 43.0, 42.2] ms; Linux x86_64, Python 3.14.10
+PASSED tests/test_postmortem.py::test_tc_7216_null_and_far_values_are_passed_over
+103 passed in 5.89s
+
+## the reference engine's 35 negative-control flags (MUTANT <flag> :: result :: tests RED)
+MUTANT actual_to_end :: 44 failed, 59 passed in 4.05s :: at_5930 at_5931 at_5932 at_5933 at_5941 at_5942 tc_7200 tc_7205 tc_7206 tc_7208 tc_7211 tc_7213 tc_7215 tc_7216 tc_7217 tc_7218 tc_7219 tc_7220 tc_7221 tc_7222 tc_7223 tc_7228 tc_7229 tc_7235 tc_7238 tc_7242 tc_7246 tc_7247 tc_7248 tc_7249 tc_7250 tc_7251 tc_7252 tc_7253 tc_7254 tc_7255 tc_7260 tc_7262 tc_7263 tc_7264 tc_7265 tc_7266 
+MUTANT any_move :: 13 failed, 90 passed in 4.40s :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7241 tc_7253 tc_7256 tc_7258 tc_7259 tc_7260 
+MUTANT by_current_project :: 13 failed, 90 passed in 4.32s :: at_5930 at_5931 at_5939 at_5942 tc_7200 tc_7208 tc_7209 tc_7244 tc_7245 tc_7253 tc_7256 tc_7261 tc_7266 
+MUTANT calendar_days :: 42 failed, 61 passed in 4.10s :: at_5930 at_5931 at_5932 at_5934 at_5935 at_5938 at_5939 at_5942 tc_7200 tc_7206 tc_7208 tc_7209 tc_7210 tc_7225 tc_7226 tc_7227 tc_7230 tc_7240 tc_7241 tc_7243 tc_7244 tc_7245 tc_7249 tc_7253 tc_7255 tc_7256 tc_7258 tc_7259 tc_7260 tc_7261 tc_7262 tc_7264 tc_7266 tc_7267 
+MUTANT chain_keeps_undone :: 10 failed, 93 passed in 4.49s :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7253 tc_7258 tc_7265 
+MUTANT end_today :: 24 failed, 79 passed in 4.41s :: at_5930 at_5931 at_5934 at_5935 at_5942 tc_7200 tc_7202 tc_7203 tc_7206 tc_7208 tc_7210 tc_7225 tc_7226 tc_7227 tc_7230 tc_7239 tc_7249 tc_7253 tc_7255 tc_7256 tc_7259 tc_7260 tc_7263 tc_7264 
+MUTANT file_order :: 14 failed, 89 passed in 4.24s :: at_5930 at_5931 at_5939 at_5941 at_5942 tc_7200 tc_7208 tc_7209 tc_7244 tc_7245 tc_7246 tc_7251 tc_7253 tc_7266 
+MUTANT float_median :: 13 failed, 90 passed in 4.49s :: at_5930 at_5931 at_5939 at_5942 tc_7200 tc_7208 tc_7209 tc_7244 tc_7245 tc_7253 tc_7261 tc_7266 
+MUTANT last_set :: 15 failed, 88 passed in 4.57s :: at_5930 at_5931 at_5932 at_5942 tc_7200 tc_7206 tc_7208 tc_7216 tc_7218 tc_7219 tc_7253 tc_7255 tc_7259 tc_7260 tc_7262 
+MUTANT lead_from_birth :: 10 failed, 93 passed in 4.46s :: at_5930 at_5931 at_5939 at_5942 tc_7200 tc_7208 tc_7253 tc_7259 tc_7260 tc_7267 
+MUTANT lead_inclusive :: 18 failed, 85 passed in 4.43s :: at_5930 at_5931 at_5939 at_5941 at_5942 tc_7200 tc_7208 tc_7209 tc_7244 tc_7245 tc_7246 tc_7251 tc_7253 tc_7256 tc_7261 tc_7266 
+MUTANT moment_no_reach :: 39 failed, 64 passed in 4.14s :: at_5930 at_5931 at_5933 at_5939 at_5941 at_5942 tc_7200 tc_7205 tc_7206 tc_7208 tc_7211 tc_7213 tc_7215 tc_7216 tc_7218 tc_7220 tc_7221 tc_7222 tc_7223 tc_7228 tc_7229 tc_7235 tc_7238 tc_7242 tc_7246 tc_7247 tc_7248 tc_7250 tc_7251 tc_7252 tc_7253 tc_7254 tc_7260 tc_7262 tc_7263 tc_7264 tc_7265 tc_7266 
+MUTANT no_reach :: 36 failed, 67 passed in 4.12s :: at_5931 at_5933 at_5941 at_5942 tc_7200 tc_7205 tc_7206 tc_7211 tc_7213 tc_7215 tc_7216 tc_7218 tc_7220 tc_7221 tc_7222 tc_7223 tc_7228 tc_7229 tc_7235 tc_7238 tc_7242 tc_7246 tc_7247 tc_7248 tc_7250 tc_7251 tc_7252 tc_7253 tc_7254 tc_7260 tc_7262 tc_7263 tc_7264 tc_7265 tc_7266 
+MUTANT on_start_day :: 15 failed, 88 passed in 4.58s :: at_5930 at_5931 at_5937 at_5942 tc_7200 tc_7208 tc_7209 tc_7210 tc_7236 tc_7237 tc_7249 tc_7253 tc_7259 tc_7260 
+MUTANT open_inclusive :: 18 failed, 85 passed in 4.48s :: at_5930 at_5931 at_5934 at_5935 at_5942 tc_7200 tc_7206 tc_7208 tc_7225 tc_7226 tc_7230 tc_7249 tc_7253 tc_7255 tc_7259 tc_7260 
+MUTANT owner_alpha :: 13 failed, 90 passed in 4.52s :: at_5930 at_5931 at_5935 at_5942 tc_7200 tc_7208 tc_7230 tc_7231 tc_7232 tc_7249 tc_7253 tc_7255 tc_7256 
+MUTANT p90_floor_index :: 13 failed, 90 passed in 4.62s :: at_5930 at_5931 at_5939 at_5942 tc_7200 tc_7208 tc_7209 tc_7244 tc_7245 tc_7253 tc_7261 tc_7266 tc_7267 
+MUTANT phase_undo_ignored :: 14 failed, 89 passed in 4.74s :: at_5930 at_5931 at_5939 at_5941 at_5942 tc_7200 tc_7208 tc_7209 tc_7244 tc_7245 tc_7246 tc_7251 tc_7253 tc_7266 
+MUTANT planned_exclusive :: 15 failed, 88 passed in 4.58s :: at_5930 at_5931 at_5932 at_5941 at_5942 tc_7200 tc_7208 tc_7217 tc_7218 tc_7219 tc_7249 tc_7251 tc_7253 tc_7255 
+MUTANT reassign_by_from :: 11 failed, 92 passed in 4.55s :: at_5930 at_5931 at_5937 at_5942 tc_7200 tc_7208 tc_7210 tc_7236 tc_7237 tc_7253 tc_7256 
+MUTANT resolved_ignored_when_early :: 8 failed, 95 passed in 4.64s :: at_5941 at_5942 tc_7200 tc_7228 tc_7251 tc_7253 tc_7256 tc_7260 
+MUTANT shift_through :: 14 failed, 89 passed in 4.48s :: at_5930 at_5931 at_5932 at_5941 at_5942 tc_7200 tc_7208 tc_7217 tc_7249 tc_7251 tc_7253 tc_7255 tc_7262 
+MUTANT silent_day_before :: 21 failed, 82 passed in 4.49s :: at_5930 at_5931 at_5934 at_5935 at_5942 tc_7200 tc_7206 tc_7208 tc_7226 tc_7227 tc_7230 tc_7249 tc_7253 tc_7255 tc_7259 tc_7260 tc_7264 tc_7269 
+MUTANT silent_last_only :: 15 failed, 88 passed in 4.49s :: at_5930 at_5931 at_5934 at_5935 at_5942 tc_7200 tc_7208 tc_7227 tc_7230 tc_7249 tc_7253 tc_7255 tc_7259 tc_7260 tc_7264 
+MUTANT since_any_kind :: 15 failed, 88 passed in 4.55s :: at_5930 at_5931 at_5932 at_5938 at_5940 at_5941 at_5942 tc_7200 tc_7208 tc_7247 tc_7248 tc_7251 tc_7253 tc_7255 tc_7268 
+MUTANT slips_first :: 10 failed, 93 passed in 4.53s :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7241 tc_7253 tc_7258 
+MUTANT so_far_today :: 2 failed, 101 passed in 5.79s :: tc_7200 tc_7263 
+MUTANT sparse_weeks :: 14 failed, 89 passed in 4.39s :: at_5930 at_5931 at_5936 at_5941 at_5942 tc_7200 tc_7208 tc_7229 tc_7233 tc_7234 tc_7249 tc_7251 tc_7253 tc_7257 
+MUTANT start_date_first :: 5 failed, 98 passed in 4.51s :: at_5942 tc_7200 tc_7206 tc_7259 tc_7260 
+MUTANT start_slips :: 14 failed, 89 passed in 4.50s :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7210 tc_7240 tc_7241 tc_7253 tc_7258 tc_7259 tc_7260 tc_7265 
+MUTANT sunday_weeks :: 14 failed, 89 passed in 4.45s :: at_5930 at_5931 at_5936 at_5941 at_5942 tc_7200 tc_7208 tc_7229 tc_7233 tc_7234 tc_7249 tc_7251 tc_7253 tc_7257 
+MUTANT undo_ignored :: 13 failed, 90 passed in 4.49s :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7241 tc_7253 tc_7258 tc_7259 tc_7260 tc_7265 
+MUTANT unknown_kind_skipped :: 12 failed, 91 passed in 4.18s :: at_5930 at_5931 at_5941 at_5942 tc_7200 tc_7208 tc_7211 tc_7213 tc_7251 tc_7252 tc_7253 tc_7256 
+MUTANT why_long_first :: 8 failed, 95 passed in 4.66s :: at_5933 at_5941 at_5942 tc_7200 tc_7220 tc_7221 tc_7251 tc_7253 
+MUTANT zero_slips :: 13 failed, 90 passed in 4.57s :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7241 tc_7253 tc_7256 tc_7258 tc_7259 tc_7260 
+
+## the 26 NCs with no flag, as one-place edits (ADHOC <name> (<LLR>, NC names TC-n) :: result :: named TC RED :: tests RED)
+ADHOC archived_closed (LLR-5930.2, NC names TC-7201) :: 1 failed, 102 passed in 5.73s :: named TC RED=True :: tc_7201
+ADHOC ignore_status (LLR-5930.3, NC names TC-7202) :: 8 failed, 95 passed in 4.45s :: named TC RED=True :: at_5930 at_5931 at_5942 tc_7200 tc_7202 tc_7208 tc_7210 tc_7253
+ADHOC last_stage_closed_only (LLR-5930.4, NC names TC-7203) :: 6 failed, 97 passed in 4.52s :: named TC RED=True :: at_5930 at_5942 tc_7200 tc_7203 tc_7256 tc_7260
+ADHOC no_end_day (LLR-5930.5, NC names TC-7204) :: 2 failed, 101 passed in 5.46s :: named TC RED=True :: tc_7204 tc_7252
+ADHOC no_guard_board (LLR-5930.8, NC names TC-7207) :: 3 failed, 100 passed in 5.35s :: named TC RED=True :: at_5941 tc_7207 tc_7252
+ADHOC skip_legacy (LLR-5931.2, NC names TC-7209) :: 29 failed, 74 passed in 3.83s :: named TC RED=True :: at_5930 at_5931 at_5937 at_5939 at_5941 at_5942 tc_7200 tc_7203 tc_7208 tc_7209 tc_7237 tc_7238 tc_7244 tc_7245 tc_7246 tc_7247 tc_7248 tc_7251 tc_7253 tc_7256 tc_7259 tc_7260 tc_7261 tc_7266 tc_7267
+ADHOC stored_plan_empty (LLR-5932.3, NC names TC-7217) :: 13 failed, 90 passed in 4.43s :: named TC RED=True :: at_5932 at_5941 at_5942 tc_7200 tc_7206 tc_7217 tc_7219 tc_7249 tc_7251 tc_7253 tc_7260 tc_7262
+ADHOC planned_minus_actual (LLR-5932.5, NC names TC-7219) :: 14 failed, 89 passed in 4.41s :: named TC RED=True :: at_5930 at_5931 at_5932 at_5941 at_5942 tc_7200 tc_7208 tc_7217 tc_7219 tc_7249 tc_7251 tc_7253 tc_7255
+ADHOC next_as_resolution (LLR-5934.1, NC names TC-7224) :: 27 failed, 76 passed in 4.31s :: named TC RED=True :: at_5930 at_5931 at_5934 at_5935 at_5941 at_5942 tc_7200 tc_7206 tc_7208 tc_7224 tc_7225 tc_7226 tc_7227 tc_7228 tc_7230 tc_7249 tc_7251 tc_7253 tc_7255 tc_7256 tc_7259 tc_7260 tc_7264 tc_7269
+ADHOC drop_no_owner (LLR-5935.1, NC names TC-7230) :: 14 failed, 89 passed in 4.46s :: named TC RED=True :: at_5930 at_5931 at_5935 at_5942 tc_7200 tc_7208 tc_7230 tc_7231 tc_7232 tc_7249 tc_7253 tc_7255 tc_7256
+ADHOC at_none (LLR-5935.3, NC names TC-7232) :: 14 failed, 89 passed in 4.42s :: named TC RED=True :: at_5930 at_5931 at_5935 at_5942 tc_7200 tc_7208 tc_7230 tc_7231 tc_7232 tc_7249 tc_7253 tc_7255 tc_7256
+ADHOC totals_stored (LLR-5936.3, NC names TC-7235) :: 7 failed, 96 passed in 4.43s :: named TC RED=True :: at_5941 at_5942 tc_7200 tc_7229 tc_7235 tc_7251 tc_7253
+ADHOC created_first (LLR-5937.1, NC names TC-7236) :: 11 failed, 92 passed in 4.51s :: named TC RED=True :: at_5930 at_5931 at_5937 at_5942 tc_7200 tc_7208 tc_7210 tc_7236 tc_7237 tc_7253 tc_7256
+ADHOC offset_read (LLR-5937.3, NC names TC-7238) :: 7 failed, 96 passed in 4.53s :: named TC RED=True :: at_5941 at_5942 tc_7200 tc_7238 tc_7251 tc_7253 tc_7260
+ADHOC no_start_foreseen (LLR-5937.4, NC names TC-7239) :: 2 failed, 101 passed in 5.71s :: named TC RED=True :: tc_7206 tc_7239
+ADHOC drop_unknown_items (LLR-5938.4, NC names TC-7243) :: 13 failed, 90 passed in 4.41s :: named TC RED=True :: at_5930 at_5931 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7241 tc_7243 tc_7253 tc_7258 tc_7259 tc_7260
+ADHOC phase_off_board_row (LLR-5939.3, NC names TC-7246) :: 7 failed, 96 passed in 4.47s :: named TC RED=True :: at_5941 at_5942 tc_7200 tc_7246 tc_7251 tc_7253 tc_7266
+ADHOC no_gap_note (LLR-5940.2, NC names TC-7248) :: 11 failed, 92 passed in 4.45s :: named TC RED=True :: at_5932 at_5940 at_5941 at_5942 tc_7200 tc_7247 tc_7248 tc_7251 tc_7253 tc_7268
+ADHOC no_empty_note (LLR-5940.3, NC names TC-7249) :: 2 failed, 101 passed in 5.73s :: named TC RED=True :: at_5940 tc_7249
+ADHOC escape_markup (LLR-5941.1, NC names TC-7250) :: 11 failed, 92 passed in 4.51s :: named TC RED=True :: at_5933 at_5941 at_5942 tc_7200 tc_7215 tc_7220 tc_7221 tc_7222 tc_7250 tc_7251 tc_7253
+ADHOC undo_by_key (LLR-5941.3, NC names TC-7252) :: 95 failed, 8 passed in 2.25s :: named TC RED=True :: at_5930 at_5931 at_5932 at_5933 at_5934 at_5935 at_5936 at_5937 at_5938 at_5939 at_5940 at_5941 at_5942 tc_7200 tc_7201 tc_7202 tc_7203 tc_7205 tc_7206 tc_7208 tc_7209 tc_7210 tc_7211 tc_7213 tc_7215 tc_7216 tc_7217 tc_7218 tc_7219 tc_7220 tc_7221 tc_7222 tc_7223 tc_7224 tc_7225 tc_7226 tc_7227 tc_7228 tc_7229 tc_7230 tc_7231 tc_7232 tc_7233 tc_7234 tc_7235 tc_7236 tc_7237 tc_7238 tc_7239 tc_7240 tc_7241 tc_7242 tc_7243 tc_7244 tc_7245 tc_7246 tc_7247 tc_7248 tc_7250 tc_7251 tc_7252 tc_7253 tc_7254 tc_7255 tc_7256 tc_7257 tc_7258 tc_7259 tc_7260 tc_7261 tc_7262 tc_7263 tc_7264 tc_7265 tc_7266 tc_7267 tc_7268 tc_7269
+ADHOC today_read (LLR-5942.1, NC names TC-7253) :: 14 failed, 89 passed in 4.49s :: named TC RED=True :: at_5930 at_5934 at_5941 at_5942 tc_7200 tc_7201 tc_7205 tc_7206 tc_7226 tc_7251 tc_7253 tc_7264
+ADHOC sort_in_place (LLR-5942.2, NC names TC-7254) :: 1 failed, 102 passed in 6.19s :: named TC RED=True :: tc_7254
+ADHOC index_off_by_one (LLR-5942.3, NC names TC-7255) :: 17 failed, 86 passed in 4.37s :: named TC RED=True :: at_5930 at_5931 at_5932 at_5938 at_5942 tc_7200 tc_7208 tc_7240 tc_7241 tc_7253 tc_7255 tc_7256 tc_7258 tc_7259 tc_7260 tc_7262
+ADHOC day_by_day_count (LLR-5942.4, NC names TC-7256) :: 2 failed, 101 passed in 6.72s :: named TC RED=True :: at_5942 tc_7256
+ADHOC weeks_day_by_day (LLR-5942.5, NC names TC-7257) :: 103 passed in 5.83s :: named TC RED=False :: 
+
+## the one survivor: weeks_day_by_day (LLR-5942.5's NC «step weeks day by day through the span → over 0.2 s»)
+# Equivalent in output, and cheap: TC-7257 under that edit printed
+#   TIMING TC-7257 wide (1,000 entries over 40 years): best of 5 runs (after 1 warm-up) 43.6 ms, bound 200 ms
+# (the oracle: 42.4 ms). The NC as written cannot fail the bound: about 14,600 day steps cost ~1 ms.
+# A real cost mutant, scanning every entry for each of the 1,999 weeks, IS killed by TC-7257 and AT-5942:
+#   TIMING TC-7257 wide (1,000 entries over 40 years): best of 5 runs (after 1 warm-up) 713.1 ms, bound 200 ms
+#   FAILED tests/test_postmortem_bounds.py::test_at_5942_pure_and_bounded
+#   FAILED tests/test_postmortem_bounds.py::test_tc_7257_forty_years_of_entries_within_200_ms
+#   2 failed, 101 passed
+# Result: 35/35 flags killed, 25/26 edits killed, each by the TC its NC names; 1 NC is not a valid control (finding).

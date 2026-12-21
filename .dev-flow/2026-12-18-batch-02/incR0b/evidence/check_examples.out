@@ -1,0 +1,143 @@
+HELD     bar_units.mid
+HELD     bar_units.mid.form_off
+HELD     bar_units.last_cell
+HELD     bar_units.last_cell.form_off
+HELD     bar_units.first_cell
+HELD     bar_units.first_cell.form_off
+HELD     bar_units.two_cells
+HELD     bar_units.two_cells.form_off
+HELD     bar_units.overrun_far
+HELD     bar_units.overrun_far.form_off
+HELD     bar_units.overrun_far.tones
+HELD     bar_units.overrun_next
+HELD     bar_units.overrun_next.form_off
+HELD     bar_units.overrun_same
+HELD     bar_units.overrun_same.form_off
+HELD     bar_units.today_in_cell
+HELD     bar_units.today_in_cell.form_off
+HELD     bar_units.today_next_cell
+HELD     bar_units.one_cell_field
+HELD     bar_units.sweep
+HELD     board_rows.one_cell_then_next(form=False==shipped)
+HELD     board_rows.last_cell_after_stage(form=False==shipped)
+HELD     board_rows.two_one_cell_stages(form=False==shipped)
+HELD     plan_widths(60)
+HELD     plan_widths(79)
+HELD     plan_widths(80)
+HELD     plan_widths(99)
+HELD     plan_widths(100)
+HELD     plan_widths(149)
+HELD     plan_widths(150)
+HELD     plan_widths(194)
+HELD     plan_widths(196)
+HELD     plan.typed.lanzamiento
+HELD     plan.typed.frame_after: rows differing from oracle (the clock row 0 aside)
+HELD     plan.deadline.row
+HELD     plan.deadline.lanzamiento
+HELD     plan.deadline.frame_after: rows differing from oracle (the clock row 0 aside)
+HELD     plan.task.stage
+HELD     plan.task.task
+HELD     plan.task.frame_after: rows differing from oracle (the clock row 0 aside)
+HELD     wd.mon_to_fri
+HELD     wd.fri_to_sat
+HELD     wd.thu_to_fri
+HELD     wd.board_holiday
+HELD     wd.default_mx_us
+HELD     wd.bad_setting
+HELD     wd.far_past value
+MEASURE wd.far_past silent_wd(0001-01-02): best-of-3 0.0136 ms; over 2000 runs min 0.0115 ms median 0.0118 ms p99 0.0210 ms max 0.0917 ms (budget 1 ms)
+HELD     wd.far_past under 1 ms (best of 3)
+HELD     tray.r0b_wd
+HELD     tray.g1_count
+HELD     tray.panel_r0b
+HELD     tray.other_board
+HELD     tray.saturday.in_g1/wd
+HELD     tray.saturday.row
+MEASURE tray.live_groups over 5 boards (3 G1 rows): 0.171 ms per call
+HELD     stage.frame 80x21 equals oracle frames_after
+HELD     stage.frame 120x27 equals oracle frames_after
+HELD     stage.frame 196x59 equals oracle frames_after
+HELD     stage.log_block_after
+HELD     stage.deck_after
+HELD     stage.narrow_cell.5
+HELD     stage.narrow_cell.12
+HELD     stage.narrow_cell.99
+HELD     stage.narrow_cell.123
+HELD     help.kanban@80x24.stacked
+HELD     help.kanban@80x24.legend no cut where whole
+HELD     help.kanban@80x24.order Legend/Example above Usage above Keys
+HELD     help.kanban@80x24.meaning rows
+
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │
+  │  Help · kanban                                                           │
+  │                                                                          │
+  │  Legend                                                                  │
+  │                                                                          │
+  │  ▐  project band, by colour                                           ▆  │
+  │  ▊  a task card, in its project's colour                                 │
+  │  ==  normal priority, open                                               │
+  │  Example                                                                 │
+  │                                                                          │
+  │  ▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d                                        │
+  │  !! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wait on it ·      │
+  │  waits on 1 · due in 4d                                                  │
+  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │
+  │          c Clocks  R Present  A All boards  N Added list  n Capture      │
+  │          @ People directory  % Milestone classes  I Templates            │
+  │          S Standup  y Notices                                            │
+  │  m full map · ? palette · esc/q closes                                   │
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+
+HELD     help.gantt@80x24.stacked
+HELD     help.gantt@80x24.legend no cut where whole
+HELD     help.gantt@80x24.order Legend/Example above Usage above Keys
+HELD     help.gantt@80x24.meaning rows
+
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │
+  │  Help · gantt                                                            │
+  │                                                                          │
+  │  Legend                                                                  │
+  │                                                                          │
+  │  ────  the span: ash is elapsed, colour is what remains                  │
+  │  ╎  today                                                             ▄  │
+  │  ·┆·  calendar guide: Mondays, or the 1st                                │
+  │  ┃  the ruler: a month starts here                                       │
+  │  ▸  a folded project: its open count, no rows                            │
+  │  Example                                                                 │
+  │                                                                          │
+  │  ▸ Ops     4 open  ◂───╎──●────◆··                                       │
+  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │
+  │          c Clocks  R Present  A All boards  N Added list  n Capture      │
+  │          @ People directory  % Milestone classes  I Templates            │
+  │          S Standup  y Notices                                            │
+  │  m full map · ? palette · esc/q closes                                   │
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+
+HELD     help.swimlanes@80x24.stacked
+HELD     help.swimlanes@80x24.legend no cut where whole
+HELD     help.swimlanes@80x24.order Legend/Example above Usage above Keys
+HELD     help.swimlanes@80x24.meaning rows
+HELD     help.chainmap@80x24.stacked
+HELD     help.chainmap@80x24.legend no cut where whole
+HELD     help.chainmap@80x24.order Legend/Example above Usage above Keys
+HELD     help.chainmap@80x24.meaning rows
+HELD     help.kanban@196x62.stacked
+HELD     help.kanban@196x62.legend no cut where whole
+HELD     help.kanban@196x62.meaning rows
+HELD     help.gantt@196x62.stacked
+HELD     help.gantt@196x62.legend no cut where whole
+HELD     help.gantt@196x62.meaning rows
+HELD     help.kanban@194x29.stacked
+HELD     help.kanban@194x29.legend no cut where whole
+HELD     help.kanban@194x29.meaning rows
+HELD     help.gantt@118x30.stacked
+HELD     help.gantt@118x30.legend no cut where whole
+HELD     help.gantt@118x30.meaning rows
+
+SUMMARY: 91 held, 0 did not hold []

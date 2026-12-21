@@ -1,0 +1,32 @@
+HELD    project: tags subset of constant_tags
+HELD    project: no on*/href/src attr
+HELD    project: no comment
+HELD    project: field project_name present as text
+FAILED  project: field stage_name present as text :: 
+HELD    project: field roadblock_text present as text
+HELD    project: field owner_handle present as text
+HELD    project: field added_task_title present as text
+HELD    project: field slipped_task_title present as text
+HELD    project: escaped form project_name in source
+FAILED  project: escaped form stage_name in source :: 
+HELD    project: escaped form roadblock_text in source
+HELD    project: escaped form owner_handle in source
+HELD    project: escaped form added_task_title in source
+HELD    project: escaped form slipped_task_title in source
+HELD    project: data element has no raw < > &
+HELD    project: shell holds no project name
+HELD    roadblock table rows == 1000 (+head)
+HELD    project chart roadblock rows capped 50
+HELD    all: tags subset of constant_tags
+HELD    all: no on*/href/src attr
+HELD    all: no comment
+HELD    all: field project_name present as text
+HELD    all: field board_name present as text
+HELD    all: escaped form project_name in source
+HELD    all: escaped form board_name in source
+HELD    all: data element has no raw < > &
+HELD    all: shell holds no project name
+HELD    deck bytes equal with/without part
+HELD    hostile project extract 0.05s <= 1s (R2 compile alone 0.02s)
+HELD    23 closed rows: on 0.07s off 0.00s -> 0.003s per closed project <= 0.25
+ALL False

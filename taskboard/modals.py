@@ -56,7 +56,7 @@ from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar, DateWordError, _MONT
                     read_date_word, refusal_notice)
 from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
-from .keymap import KEY_STYLE, PRESENT_KEYS, key_line, palette_commands
+from .keymap import KEY_STYLE, PRESENT_KEYS, key_line
 from .lens import LensBoard, TagRow
 from .views import (HEX, HOLLOW, PEN_CODES, Span, board_chip_text, board_hex, clip, colour_spans, fit,
                     gantt_group_key, gantt_link_frame, gantt_link_order, highlight_segments,
@@ -1996,6 +1996,7 @@ class ProjectPicker(ModalScreen[None]):
         ("x", "archive", "Archive"),
         ("d", "delete", "Delete"),
         ("m", "move_board", "Move to board"),
+        ("r", "postmortem", "Postmortem"),
         Binding("j", "move(1)", show=False),
         Binding("k", "move(-1)", show=False),
     ]
@@ -2006,8 +2007,10 @@ class ProjectPicker(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="picker-box", classes="modal"):
-            yield Label("[b]Projects[/b]  —  e edit · x archive · d delete · m move to board · "
-                        "esc close",
+            # two rows (batch 9, R3a, LLR-5971.4): one row no longer holds `r postmortem` and
+            # `esc close` inside the box; one label, so no margin falls between its two rows
+            yield Label("[b]Projects[/b]  —  e edit · x archive · d delete\n"
+                        "m move to board · [b]r postmortem[/b] · esc close",
                         classes="modal-title")
             yield OptionList(id="proj-list")
 
@@ -2023,6 +2026,9 @@ class ProjectPicker(ModalScreen[None]):
             line.append("  ·  ")
             line.append("archived", "dim")
         line.append(f"  ·  {n} task{'s' if n != 1 else ''}")
+        if p.status == "completed" and project_stages(p):
+            line.append("  ·  ")                # `r` refuses a project with no stage (E3-R3-13)
+            line.append("✓ r", HEX["done"])
         return line
 
     def _reload(self, keep: str | None = None) -> None:
@@ -2060,6 +2066,14 @@ class ProjectPicker(ModalScreen[None]):
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         self.action_edit()   # Enter / click on a row opens the editor
+
+    def action_postmortem(self) -> None:
+        """`r`: the postmortem of the highlighted project over this list, which stays under it
+        (LLR-5971.1..3)."""
+        proj = self._current()
+        if proj is None:
+            return
+        self.app.open_postmortem(proj.id, from_list=True)
 
     def action_edit(self) -> None:
         proj = self._current()
@@ -4003,6 +4017,9 @@ class _HelpLine(Label):
         return Text.assemble(self._prefix, clipped)
 
 
+HELP_CLASS_SUFFIX = " · a milestone class"     # the Legend line with stored text (views.py)
+
+
 class HelpModal(ModalScreen[None]):
     """`?` — the per-view help family: what the view is for, how to read it,
     and what keys work inside it.
@@ -4034,6 +4051,9 @@ class HelpModal(ModalScreen[None]):
     #help-left { width: 48; height: auto; }
     #help-right { width: 1fr; height: auto; }
     #help-cols { height: auto; }
+    #help-cols.stacked { layout: vertical; }
+    #help-cols.stacked #help-left, #help-cols.stacked #help-right { width: 100%; }
+    #help-meaning { width: 1fr; height: auto; }
     #help-keys-title { margin: 1 0 0 0; }
     #help-foot { dock: bottom; height: auto; }
     #help-global, #help-hint { width: 100%; }
@@ -4070,25 +4090,36 @@ class HelpModal(ModalScreen[None]):
                                  gantt_focus=self._gantt_focus,
                                  gantt_previous=self._gantt_previous, **self._kanban)
         example, example_meaning = help_example(self._mode)
+        lines = [_HelpLine(Text.assemble(Text.from_markup(swatch), "  "), meaning)
+                 for swatch, meaning in entries]
+        ex = Label(Text.from_markup(example)) if example else None
+        # the widest line the right column must hold: every Legend line but a milestone
+        # class's (its stored text clips by LLR-1104.1) and the Example line (LLR-5909.1)
+        self._need = max([ln._prefix.cell_len + cell_len(ln._tail) for ln in lines
+                          if not ln._tail.endswith(HELP_CLASS_SUFFIX)]
+                         + [ex.content.cell_len if ex is not None else 0])
+        stacked = self._is_stacked(min(110, self.app.size.width * 95 // 100) - 7)
         with VerticalScroll(id="help-modal-box"):
             yield Label(Text(f"Help · {self._mode}", style="bold"), classes="modal-title")
-            with Horizontal(id="help-cols"):
-                with VerticalScroll(id="help-left"):
-                    yield Label("[b]Usage[/b]", classes="modal-title")
-                    for heading, bullets in help_usage(self._mode):
-                        yield Label(Text(heading, style="underline"))
-                        for bullet in bullets:
-                            yield _HelpLine(Text("  • "), bullet)
-                with VerticalScroll(id="help-right"):
-                    if entries:
-                        yield Label("[b]Legend[/b]", classes="modal-title")
-                        for swatch, meaning in entries:
-                            yield _HelpLine(Text.assemble(Text.from_markup(swatch), "  "),
-                                            meaning)
-                    if example:
-                        yield Label("[b]Example[/b]", classes="modal-title")
-                        yield Label(Text.from_markup(example))
-                        yield Label(Text(example_meaning, style="dim"))
+            with Horizontal(id="help-cols", classes="stacked" if stacked else ""):
+                left = VerticalScroll(id="help-left")
+                right = VerticalScroll(id="help-right")
+                for box in ((right, left) if stacked else (left, right)):
+                    with box:
+                        if box is left:
+                            yield Label("[b]Usage[/b]", classes="modal-title")
+                            for heading, bullets in help_usage(self._mode):
+                                yield Label(Text(heading, style="underline"))
+                                for bullet in bullets:
+                                    yield _HelpLine(Text("  • "), bullet)
+                            continue
+                        if entries:
+                            yield Label("[b]Legend[/b]", classes="modal-title")
+                            yield from lines
+                        if ex is not None:
+                            yield Label("[b]Example[/b]", classes="modal-title")
+                            yield ex
+                            yield Label(Text(example_meaning, style="dim"), id="help-meaning")
             yield Label("[b]Keys[/b] [dim]· this view[/dim]", classes="modal-title",
                         id="help-keys-title")
             # composed at the box's ESTIMATED width so the first layout already
@@ -4114,10 +4145,24 @@ class HelpModal(ModalScreen[None]):
         width = self.query_one("#help-modal-box").scrollable_content_region.width
         if width <= 0:
             return
+        cols = self.query_one("#help-cols")
+        stacked = self._is_stacked(width)
+        if stacked != cols.has_class("stacked"):
+            cols.set_class(stacked, "stacked")
+            left, right = self.query_one("#help-left"), self.query_one("#help-right")
+            if stacked:
+                cols.move_child(right, before=left)
+            else:
+                cols.move_child(left, before=right)
         band, glob = self._key_texts(width)
         self.query_one("#help-keys", Label).update(Text(band))
         self.query_one("#help-global", Label).update(
             Text.assemble((glob[:len(GLOBAL_LEAD)], "bold"), glob[len(GLOBAL_LEAD):]))
+
+    def _is_stacked(self, width: int) -> bool:
+        """Legend and Example above the Usage while the right column (the content width
+        less the Usage's 48) cannot hold its widest fixed line (LLR-5909.1)."""
+        return width - 48 < self._need
 
     def _key_texts(self, width: int) -> tuple[str, str]:
         """The band (column-major `bar_keys`) and the pinned global line
@@ -4128,8 +4173,7 @@ class HelpModal(ModalScreen[None]):
         return "\n".join(band), "\n".join(glob)
 
     def action_palette(self) -> None:
-        self.app.push_screen(CommandPalette(palette_commands(self._mode)),
-                             self.app._on_palette_run)
+        self.app.action_command_palette()
 
     def action_map(self) -> None:
         from .app import HelpScreen
@@ -4183,95 +4227,6 @@ class StandupModal(ModalScreen[None]):
                 yield Label(Text.assemble("  ", (f"{closed}/{len(items)} closed this week",
                                                  "dim")))
             yield Label("[dim]S or esc closes[/dim]", classes="modal-title")
-
-    def action_close(self) -> None:
-        self.dismiss(None)
-
-
-class CommandPalette(ModalScreen[None]):
-    """`?` — search every command by name or key and run it without memorising.
-
-    The list is derived from `KEYMAP`, so a command that is added to the seat
-    appears here automatically and a removed one disappears."""
-
-    BINDINGS = [("escape", "close", "Close"), ("question_mark", "close", "Close"),
-                ("q", "close", "Close"), ("down", "cursor_down", ""),
-                ("up", "cursor_up", ""), ("enter", "run", "")]
-
-    DEFAULT_CSS = """
-    CommandPalette { align: center middle; }
-    #palette-box {
-        width: 80; max-width: 95%;
-        height: auto; max-height: 80%;
-        padding: 1 2;
-        background: #0d1219;
-        border: round #334154;
-    }
-    #palette-input { border: tall #1b2431; background: #0b111a; }
-    #palette-input:focus { border: tall #2dd4bf; }
-    #palette-list { height: auto; max-height: 20; border: none; background: #0d1219; }
-    #palette-list > .option-list--option-highlighted {
-        background: #1b2431; color: #e6edf3;
-    }
-    """
-
-    def __init__(self, commands: list[tuple[str, str, str]]) -> None:
-        super().__init__()
-        self._all = commands
-        self._filtered = list(commands)
-
-    def compose(self) -> ComposeResult:
-        with VerticalScroll(id="palette-box"):
-            yield Input(placeholder="type a command...", id="palette-input")
-            yield OptionList(*self._option_lines(self._filtered), id="palette-list")
-            yield Label("[dim]esc/?/q close · ↓↑ select · ↵ run[/dim]",
-                        classes="modal-title")
-
-    def on_mount(self) -> None:
-        self.query_one("#palette-input", Input).focus()
-
-    def _option_lines(self, commands: list[tuple[str, str, str]]) -> list[Text]:
-        return [Text(f"{show}  {label}") for show, label, _action in commands]
-
-    def _refresh_list(self) -> None:
-        lst = self.query_one("#palette-list", OptionList)
-        lst.clear_options()
-        lines = self._option_lines(self._filtered)
-        if lines:
-            lst.add_options(lines)
-        else:
-            lst.add_options(["[dim]no matches[/dim]"])
-
-    def on_input_changed(self, event: Input.Changed) -> None:
-        text = event.value.lower()
-        self._filtered = [c for c in self._all
-                          if text in c[1].lower() or text in c[0].lower()]
-        self._refresh_list()
-
-    def on_input_submitted(self, event: Input.Submitted) -> None:
-        """Enter while typing runs the highlighted command without leaving the
-        keyboard."""
-        if event.input.id == "palette-input":
-            self.action_run()
-
-    def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
-        """Enter/click on the list runs the selected command."""
-        self.action_run()
-
-    def action_cursor_down(self) -> None:
-        self.query_one("#palette-list", OptionList).action_cursor_down()
-
-    def action_cursor_up(self) -> None:
-        self.query_one("#palette-list", OptionList).action_cursor_up()
-
-    def action_run(self) -> None:
-        if not self._filtered:
-            return
-        lst = self.query_one("#palette-list", OptionList)
-        idx = lst.highlighted if lst.highlighted is not None else 0
-        if 0 <= idx < len(self._filtered):
-            _show, _label, action = self._filtered[idx]
-            self.dismiss(action)
 
     def action_close(self) -> None:
         self.dismiss(None)

@@ -8,6 +8,7 @@ import os
 import stat
 import time
 import webbrowser
+from functools import partial
 from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,8 +21,10 @@ from textual import events
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.color import Color
+from textual.command import DiscoveryHit, Hit, Hits, Provider
 from textual.containers import Grid, Horizontal, Vertical, VerticalScroll
 from textual.keys import format_key
+from textual.markup import escape as escape_markup
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
@@ -50,7 +53,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar, task_stage)
-from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, CommandPalette, ConfirmModal,
+from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
@@ -60,9 +63,14 @@ from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkM
                      _byte_offsets, ink_highlights)
 from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
                    sources, tag_notices, tag_rows)
-from .keymap import KEYMAP, KEY_STYLE, KeyBar, app_bindings, key_line, palette_commands, present_bindings
+from .keymap import (KEYMAP, KEY_STYLE, KeyBar, app_bindings, clean_query, help_line, key_line,
+                     palette_rows, palette_tier, present_bindings, refuse_screen, refuse_view,
+                     title_tier)
+from .keymap import _fold as fold_query
 from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
                         NOTICE_TITLE as PLAN_TITLE, _plural)
+from .postmortem_view import (COPY as PM_COPY, NOTICE_TITLE as PM_TITLE, PostmortemView,
+                              compile_for, palette_own)
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
 from .tray import (PANEL_SIDE_MIN, LiveGroups, Notice, NoticeLine, Target, Tray,
@@ -754,7 +762,7 @@ class PresentScreen(ModalScreen[None]):
             key = project_name = None
         today = date.today()
         d = report_html.extract(boards, self.app.people.people, self.app.marks.marks,
-                                today, project=key)
+                                today, project=key, postmortem=False)   # the deck: no part
         if self._entries:
             # the scope's entries under the keys `extract` gives the projects
             # (`<board key>:<project id>`): the projects of the same proxy lanes,
@@ -2975,8 +2983,64 @@ class ReviewList(ModalScreen[None]):
         self.dismiss(None)
 
 
+# Textual's own commands the palette does not re-list (E3-R0-12): `Quit` is the seat's `q`;
+# `Maximize`/`Minimize` would act on a screen whose `esc` closes it instead.
+PALETTE_DROPPED = ("Quit", "Maximize", "Minimize")
+# the seat actions the shipped `check_action` lets act while another screen is on the stack
+PALETTE_SCREEN_KEYS = ("quit", "agenda_all", "people_directory", "marks_manager", "added_list",
+                       "capture")
+# screens whose letters are typed text: over them the palette runs `q` alone (R-E3-B9-2)
+PALETTE_TEXT_SCREENS = (CaptureView, PlanView)
+PALETTE_TITLE = "Palette"
+
+
+class SeatCommands(Provider):
+    """The `ctrl+p` palette's one provider (HLR-5901, HLR-5902): every seat row, generated
+    from `KEYMAP`, then Textual's own commands but `Quit`, `Maximize` and `Minimize`."""
+
+    def _seat(self):
+        """(display text, plain text, help, command) of every seat row for this screen."""
+        app = self.app
+        home = isinstance(self.screen, BoardsHome)
+        for key in palette_rows(app.view_mode, home=home):
+            text = f"{key.show}  {key.label}"
+            help_ = help_line(key)
+            yield (key, Text(text), text, escape_markup(help_) if help_ else None,
+                   partial(app.palette_run, key.action))
+
+    def _textual(self):
+        """(title, help, callback) of Textual's listed commands, sorted by title."""
+        found = [c for c in self.app.get_system_commands(self.screen)
+                 if c.title not in PALETTE_DROPPED]
+        return sorted(found, key=lambda c: c.title)
+
+    async def discover(self) -> Hits:
+        for _key, shown, text, help_, command in self._seat():
+            yield DiscoveryHit(shown, command, text=text, help=help_)
+        for c in self._textual():
+            yield DiscoveryHit(Text(c.title), c.callback, text=c.title, help=c.help)
+
+    async def search(self, query: str) -> Hits:
+        cleaned = clean_query(query)
+        folded = fold_query(cleaned)
+        if not folded:
+            async for hit in self.discover():
+                yield Hit(1, hit.display, hit.command, text=hit.text, help=hit.help)
+            return
+        for key, shown, text, help_, command in self._seat():
+            tier = palette_tier(key, cleaned, folded)
+            if tier:
+                yield Hit(tier, shown, command, text=text, help=help_)
+        for c in self._textual():
+            tier = title_tier("", c.title, (), cleaned, folded)
+            if tier:
+                yield Hit(tier, Text(c.title), c.callback, text=c.title, help=c.help)
+
+
 class TaskboardApp(App):
     """Frameless kanban desktop widget."""
+
+    COMMANDS = {SeatCommands}
 
     CSS_PATH = "taskboard.tcss"
     CSS = """
@@ -3068,6 +3132,8 @@ class TaskboardApp(App):
         self._tick_n = 0                 # tick counter; gates the % 30 presence renewal
         self._last_render_date = date.today()   # the date of the last board render (R-E5-2)
         self._last_history_error: str | None = None  # suppress duplicate warnings
+        # failures counted before this app started are never shown (LLR-5923.2)
+        self._history_failures = history.FAILURES
         self.team_sync_interval = team_sync_interval
         self.team_state: TeamState | None = None
         self.team_filter: str = "equipo"   # session-level classification filter
@@ -3156,6 +3222,12 @@ class TaskboardApp(App):
             # manager, the picker, a modal or any pushed screen.
             return (len(self.screen_stack) == 1
                     and self.view_mode in ("kanban", "gantt"))
+        if action in SEAT_ACTIONS and any(isinstance(sc, PostmortemView)
+                                          for sc in self.screen_stack):
+            # the postmortem holds the whole seat (R-E3-B9-20): no seat action but `quit` and
+            # `command_palette` acts over it, `A` `@` `%` `N` `n` included; its own keys are
+            # screen bindings, not seat actions
+            return action in ("quit", "command_palette")
         if action in ("agenda_all", "people_directory", "marks_manager", "added_list",
                       "capture"):
             # the main screen and the home (batch 2026-10-20-batch-03, 2026-10-21-batch-01,
@@ -3172,7 +3244,7 @@ class TaskboardApp(App):
             # the main screen acts behind it (architect A-9); Textual's own
             # actions (focus_next for tab in a modal) are not the seat's. The
             # capture view holds the seat too (Inc K, LLR-4401.12).
-            return action == "quit"
+            return action in ("quit", "command_palette")
         if (action in ("cursor", "hmove", "toggle_presentation", "boards",
                        "chain_toggle", "task_move_board")
                 and len(self.screen_stack) > 1):
@@ -4295,7 +4367,7 @@ class TaskboardApp(App):
             # Recorded here too, so a screen with no board cannot make every tick retry.
             self._last_render_date = date.today()
             for screen in self.screen_stack:        # an open Plan reads again (LLR-5842.10)
-                if isinstance(screen, PlanView):
+                if isinstance(screen, (PlanView, PostmortemView)):
                     screen.on_date_change(date.today())
             if self._followup_noticed:
                 self._tray_read(full=True)      # the live groups move with the date
@@ -4370,16 +4442,42 @@ class TaskboardApp(App):
                                    kanban_group=self.kanban_group,
                                    kanban_focus=self.focused_project_id))
 
-    async def _on_palette_run(self, action: str | None) -> None:
-        """Execute the action selected from the palette, if any.
-
-        The palette opens over the `?` help modal; choosing a command closes
-        that help first so the command's screen opens over the main screen
-        (LLR-5627.4: `# Tags` and `% Milestone classes` reachable by `;`)."""
-        if not action:
-            return
-        while isinstance(self.screen, HelpModal):
+    async def palette_run(self, action: str) -> None:
+        """Run the palette's chosen seat row where its key would act, else refuse it with
+        one notice and run nothing (HLR-5903). The help screens the palette opened over
+        close first; over the capture pad and the Plan, where letters are typed text, `q`
+        alone runs (R-E3-B9-2)."""
+        while isinstance(self.screen, (HelpModal, HelpScreen)):
             self.pop_screen()
+        key = next((k for k in KEYMAP if k.action == action), None)
+        if key is None:
+            await self.run_action(action)
+            return
+        name = action.split("(")[0]
+        if len(self.screen_stack) == 1:
+            if key.views is not None and self.view_mode not in key.views:
+                self.notify(refuse_view(key), title=PALETTE_TITLE, severity="warning",
+                            markup=False)
+                return
+        elif any(isinstance(sc, PostmortemView) for sc in self.screen_stack):
+            # over the postmortem `q` alone runs; the rows whose key it binds itself name its
+            # own key, every other row is refused as over any other screen (R-E3-B9-20)
+            if name != "quit" or not self.check_action(name, ()):
+                self.notify(palette_own(name) or refuse_screen(key), title=PALETTE_TITLE,
+                            severity="warning", markup=False)
+                return
+        elif name == "postmortem" and isinstance(self.screen, ProjectPicker):
+            self.screen.action_postmortem()        # the list's own `r` (LLR-5972.3)
+            return
+        elif any(isinstance(sc, PALETTE_TEXT_SCREENS) for sc in self.screen_stack):
+            if name != "quit" or not self.check_action(name, ()):
+                self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
+                            markup=False)
+                return
+        elif name not in PALETTE_SCREEN_KEYS or not self.check_action(name, ()):
+            self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
+                        markup=False)
+            return
         await self.run_action(action)
 
     def action_layer_toggle(self) -> None:
@@ -4440,7 +4538,8 @@ class TaskboardApp(App):
         kinds, scope = res
         today = date.today()
         d = report_html.extract(boards, self.people.people, self.marks.marks, today,
-                                project=key if scope == "project" else None)
+                                project=key if scope == "project" else None,
+                                postmortem="workspace" in kinds)
         first = self._write_report(
             lambda: report_html.write_reports(d, kinds, folder, today), folder, skipped)
         self._report_offer = (first, self._report_clock() + 10) if first is not None else None
@@ -4450,10 +4549,11 @@ class TaskboardApp(App):
         and the presentation's `x`: one write, one toast naming the file(s),
         the folder and the `o` offer; the first path, or None when the write
         raised OSError (a part may be written: no offer — the caller clears
-        the shared slot). It stores no offer itself (F-12)."""
+        the shared slot) or UnicodeError (a lone surrogate in a board string:
+        nothing written, E5-B9-10). It stores no offer itself (F-12)."""
         try:
             paths = write()
-        except OSError as e:
+        except (OSError, UnicodeError) as e:
             self.notify(f"Report not (fully) written: {e}", title="Report",
                         severity="error", timeout=10, markup=False)
             return None
@@ -4881,11 +4981,17 @@ class TaskboardApp(App):
         # no non-empty column that direction -> no-op
 
     def _warn_history_error(self) -> None:
-        """Surface a history-append failure once per distinct message.
+        """Surface a history refusal or failure once per distinct message.
 
-        The global is left in place so the failure is discoverable; the app
-        only nags the operator when the message changes."""
-        err = history.HISTORY_ERROR
+        Gated by the failure count (`history.FAILURES`), not by `HISTORY_ERROR`, so a
+        later success never hides a failure (E3-R1-3); shows `history.LAST_FAILURE`,
+        and only when it differs from the last text this app showed. A failure
+        counted before the app started is never shown."""
+        count = history.FAILURES
+        if count == self._history_failures:
+            return
+        self._history_failures = count
+        err = history.LAST_FAILURE
         if err and err != self._last_history_error:
             self.notify(err, title="Transition log", severity="warning", markup=False)
             self._last_history_error = err
@@ -5841,6 +5947,7 @@ class TaskboardApp(App):
                 created_task = task
                 idx = board.tasks.index(created_task)
                 try:
+                    board.log_next(undo=True)
                     board.delete_task(tid)
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -5888,6 +5995,7 @@ class TaskboardApp(App):
                 else:
                     del project.extra["entries"]
                 try:
+                    board.log_next(undo=True)
                     if task is not None:
                         board.delete_task(tid)          # its own save, the one save
                     else:
@@ -5915,6 +6023,7 @@ class TaskboardApp(App):
                             prior.append((t, f, list(cur) if isinstance(cur, list) else cur))
                             setattr(t, f, v)
                 try:
+                    board.log_next(undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -5938,6 +6047,7 @@ class TaskboardApp(App):
                             prior.append((t, f, list(cur) if f == "depends_on" else cur))
                             setattr(t, f, list(v) if f == "depends_on" else v)
                 try:
+                    board.log_next(undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -5964,6 +6074,7 @@ class TaskboardApp(App):
                         current[tid] = (t.start_date, t.due_date)
                 restore(board, snap)
                 try:
+                    board.log_next(undo=True)
                     if len(cas["tasks"]) > 1:
                         board.save_atomic()
                     else:
@@ -5980,10 +6091,12 @@ class TaskboardApp(App):
                 n = len(entry["templates"])
                 before_tasks = list(board.tasks)
                 before_selected = self.selected_task_id
+                removed = [t for t in board.tasks if t.id in entry["templates"]]
                 board.tasks = [t for t in board.tasks
                                if t.id not in entry["templates"]]
                 self.selected_task_id = None
                 try:
+                    board.log_next([history.deleted(t) for t in removed], undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -6017,6 +6130,7 @@ class TaskboardApp(App):
                 if give_back:
                     project.due_date = info.get("due_before")
                 try:
+                    board.log_next([history.deleted(t) for t in gone_tasks], undo=True)
                     board.save()
                 except (OSError, PermissionError) as exc:
                     def rollback():
@@ -6058,6 +6172,7 @@ class TaskboardApp(App):
                                 if id(p) not in placed)
                 board.projects[:] = restored
                 try:
+                    board.log_next(undo=True)
                     board.save_atomic()
                 except OSError as exc:
                     board.projects[:] = before
@@ -6079,12 +6194,15 @@ class TaskboardApp(App):
                 idx = min(entry["index"], len(board.tasks))
                 board.tasks.insert(idx, gone)   # SAME object, SAME id
                 task = gone
+                back = [history.deleted(gone, back=True)]
             else:
+                back = []
                 for f, v in entry["fields"].items():
                     cur = getattr(task, f)
                     prior_fields.append((task, f, list(cur) if f == "depends_on" else cur))
                     setattr(task, f, v)
             try:
+                board.log_next(back, undo=True)
                 board.save()
             except (OSError, PermissionError) as exc:
                 def rollback():
@@ -6122,6 +6240,7 @@ class TaskboardApp(App):
             self.focused_project_id = None
 
     def refresh_view(self) -> None:
+        self._warn_history_error()    # every screen's board writes are said at the repaint
         self._validate_focus()
         # the stage gantt (incG3, E3-G3-5): its selection lives only while the
         # stage mode holds; outside it `stage_sel` is None and the row map empty
@@ -7561,6 +7680,69 @@ class TaskboardApp(App):
         key = board_key(self.board.path)          # the drafts' board: its registry key
         draft = self.plan_drafts.get((key, project.id), {}).get("text", "")
         self.push_screen(PlanView(project.id, key, draft))
+
+    def action_postmortem(self) -> None:
+        """`r`: the postmortem (batch 2026-12-18-batch-02, HLR-5970) — a full screen with the
+        closing numbers of the focused project, else of the selected card's, from the kanban or
+        the gantt."""
+        if self._board_wide_refusal("Postmortem"):
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PM_TITLE, severity="warning", markup=False)
+
+        if self.view_mode not in ("kanban", "gantt"):
+            return refuse(PM_COPY["refuse_view"])
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return refuse(PM_COPY["refuse_no_project"])
+        self.open_postmortem(project.id)
+
+    def open_postmortem(self, project_id: str, from_list: bool = False) -> None:
+        """Read the history once, compile once, push the postmortem over the current screen
+        (LLR-5970.6, .7); a project with no stage, a compilation that raises or gives nothing
+        opens nothing and says why."""
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PM_TITLE, severity="warning", markup=False)
+
+        board = self._real_board()
+        project = board.project_by_id(project_id)
+        if project is not None and not models.project_stages(project):
+            key = "refuse_no_stages_list" if from_list else "refuse_no_stages"
+            return refuse(PM_COPY[key].format(name=_plain_line(project.name)))
+        try:
+            pm, skipped, unreadable = compile_for(board, board.path, project_id, date.today())
+        except Exception as exc:
+            return refuse(PM_COPY["refuse_failed"].format(reason=type(exc).__name__))
+        if pm is None:
+            return refuse(PM_COPY["refuse_failed"].format(reason=PM_COPY["no_compilation"]))
+        view = PostmortemView(project_id, board.path, pm, skipped)
+        view.unreadable = unreadable
+        self.push_screen(view)
+
+    def postmortem_report(self, project_id: str) -> Path | None:
+        """`H` on the postmortem: the open board's workspace report for this project, written
+        into the board's `reports/` folder through the shared write toast; the `o` offer lasts
+        10 s (LLR-5982.5, .7)."""
+        board = self._real_board()
+        entry = self.registry.get(self.board_id) if self.board_id is not None else None
+        if entry is not None:
+            lane = (entry.id, entry.name, entry.color, board)
+        else:
+            label = board.label or ("this board", "pink")
+            lane = (None, label[0], label[1], board)
+        today = date.today()
+        key = f"{lane[0] if lane[0] is not None else '#0'}:{project_id}"
+        d = report_html.extract([lane], self.people.people, self.marks.marks, today, project=key)
+        folder = Path(board.path).parent / "reports"
+        first = self._write_report(
+            lambda: report_html.write_reports(d, ("workspace",), folder, today), folder)
+        self._report_offer = (first, self._report_clock() + 10) if first is not None else None
+        return first
 
     def _on_project_added(self, data: dict | None) -> None:
         if not data:

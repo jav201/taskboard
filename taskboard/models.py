@@ -1433,7 +1433,8 @@ class Board:
     """Owns projects + tasks and the JSON file behind them."""
 
     def __init__(self, projects: list[Project], tasks: list[Task], path: Path,
-                 settings: dict | None = None, phases: list[str] | None = None):
+                 settings: dict | None = None, phases: list[str] | None = None,
+                 *, _baseline: bool = True):
         self.projects = projects
         self.tasks = tasks
         self.path = path
@@ -1458,6 +1459,14 @@ class Board:
         # as held in memory recounts only when it moved (batch 2026-12-18-batch-01,
         # E5-B8-1, LLR-5806.5). Never written to the file.
         self.writes = 0
+        # the action log (batch 2026-12-18-batch-02, R1): this board object's tracked
+        # state as of its build, load or last successful write, and what its next write
+        # also carries (`log_next`). Never written to the file. `load` takes it once,
+        # after the phase spelling (`_baseline=False`), so a failing snapshot is counted
+        # once per load (LLR-5917.3, R-E4-B9-2).
+        self._logged = self._take_baseline() if _baseline else {"tasks": {}, "projects": {}}
+        self._log_queue: list = []
+        self._log_undo = False
 
     @property
     def load_report(self) -> dict:
@@ -1530,9 +1539,10 @@ class Board:
         if not (isinstance(phases, list) and phases
                 and all(isinstance(p, str) and p for p in phases)):
             phases = None
-        board = cls(projects, tasks, path, settings, phases)
+        board = cls(projects, tasks, path, settings, phases, _baseline=False)
         for t in board.tasks:                # snap to the board's spelling;
             t.phase = board.canonical_phase(t.phase)   # unknown -> first
+        board._logged = board._take_baseline()   # the spelling is never read as a move
         board._load_report = {"file_unreadable": False, "backup": None,
                               "projects_rescued": p_rescued, "tasks_rescued": t_rescued}
         return board
@@ -1592,14 +1602,58 @@ class Board:
 
     def save(self) -> None:
         self.writes += 1
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(self._serialized(), encoding="utf-8")
+        wrote = False
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.write_text(self._serialized(), encoding="utf-8")
+            wrote = True
+        finally:
+            self._log_write(wrote)
 
     def save_atomic(self) -> None:
         """Save so the file on disk holds either the old bytes or the new ones,
         never a truncated half (`write_atomic`)."""
         self.writes += 1
-        write_atomic(self.path, self._serialized())
+        wrote = False
+        try:
+            write_atomic(self.path, self._serialized())
+            wrote = True
+        finally:
+            self._log_write(wrote)
+
+    def _take_baseline(self) -> dict:
+        """The board's tracked state, never raising: a failure is noted and the
+        baseline is empty, so a board always loads and writes (E3-R1-6)."""
+        try:
+            return history.snapshot(self)
+        except Exception as exc:
+            history.note_failure(f"{type(exc).__name__}: {exc}")
+            return {"tasks": {}, "projects": {}}
+
+    def log_next(self, records=(), undo: bool = False) -> None:
+        """What the next board write also carries: `records` before its differences,
+        and `undo` marking that write an undo (sticky until the write). Cleared by
+        the write whether it succeeds or raises; call it only right before a write."""
+        self._log_queue.extend(records)
+        if undo:
+            self._log_undo = True
+
+    def _log_write(self, wrote: bool) -> None:
+        """The one recording seat (R-E1-R1-1): after a board write returned, append
+        the queued records and the differences between the baseline and the board
+        now, then take that state as the baseline. A write that raised records
+        nothing and keeps the baseline. Never raises: the board write wins."""
+        queue, undo = self._log_queue, self._log_undo
+        self._log_queue, self._log_undo = [], False
+        if not wrote:
+            return
+        try:
+            now = self._take_baseline()
+            before, self._logged = self._logged, now
+            history.append_records(self.path, list(queue) + history.changes(before, now),
+                                   undo)
+        except Exception as exc:
+            history.note_failure(f"{type(exc).__name__}: {exc}")
 
     # ---- ribbon clock settings --------------------------------------------
     def get_clocks(self) -> tuple[str, str]:
@@ -1814,10 +1868,8 @@ class Board:
         phase = self.canonical_phase(phase)
         if phase == task.phase:
             return False
-        old_phase = task.phase
         task.phase = phase
         task.phase_changed = (today or date.today()).isoformat()
-        history.append(self.path, {"task": task.id, "from": old_phase, "to": phase})
         return True
 
     def add_task(self, task: Task) -> None:
@@ -1828,7 +1880,9 @@ class Board:
         if task.created is None:
             task.created = stamp(now)
         self.tasks.append(task)
-        history.append(self.path, {"task": task.id, "from": None, "to": task.phase}, at=now)
+        # the birth is written by the board write below, never before it (HLR-5912)
+        self.log_next([{"task": task.id, "from": None, "to": task.phase,
+                        "at": task.created if isinstance(task.created, str) else stamp(now)}])
         self.save()
 
     def add_project(self, project: Project) -> None:
@@ -1836,6 +1890,9 @@ class Board:
         self.save()
 
     def delete_task(self, tid: str) -> None:
+        first = next((t for t in self.tasks if t.id == tid), None)
+        if first is not None:
+            self.log_next([history.deleted(first)])
         self.tasks = [t for t in self.tasks if t.id != tid]
         self.save()
 
@@ -1869,9 +1926,12 @@ class Board:
         if any(p.strip().lower() == new.lower() and p != old for p in self.phases):
             return False
         self.phases[self.phases.index(old)] = new
+        moved = {}
         for t in self.tasks:
             if t.phase == old:
                 t.phase = new
+                moved[t.id] = new
+        history.rephase(self._logged, moved)
         limits = self.settings.get("wip_limits")
         if isinstance(limits, dict) and old in limits:
             limits[new] = limits.pop(old)
@@ -1888,9 +1948,12 @@ class Board:
         if target is None:
             target = self.phases[i - 1] if i > 0 else self.phases[1]
         self.phases.remove(name)
+        moved = {}
         for t in self.tasks:
             if t.phase == name:
                 t.phase = target
+                moved[t.id] = target
+        history.rephase(self._logged, moved)
         return True
 
     def move_phase(self, name: str, delta: int) -> bool:

@@ -1,0 +1,2002 @@
+{
+ "today": "2026-12-18",
+ "today_weekday": "Friday",
+ "textual": "8.2.8",
+ "plan_80x24": {
+  "widths_shipped": [
+   24,
+   7,
+   6,
+   40
+  ],
+  "widths_r0b": [
+   24,
+   8,
+   6,
+   39
+  ],
+  "widths_tiers": {
+   "60": {
+    "shipped": [
+     24,
+     7,
+     6,
+     20
+    ],
+    "r0b": [
+     24,
+     8,
+     6,
+     19
+    ]
+   },
+   "79": {
+    "shipped": [
+     24,
+     7,
+     6,
+     39
+    ],
+    "r0b": [
+     24,
+     8,
+     6,
+     38
+    ]
+   },
+   "80": {
+    "shipped": [
+     24,
+     7,
+     6,
+     40
+    ],
+    "r0b": [
+     24,
+     8,
+     6,
+     39
+    ]
+   },
+   "99": {
+    "shipped": [
+     24,
+     7,
+     6,
+     59
+    ],
+    "r0b": [
+     24,
+     8,
+     6,
+     58
+    ]
+   },
+   "100": {
+    "shipped": [
+     30,
+     9,
+     7,
+     51
+    ],
+    "r0b": [
+     30,
+     9,
+     7,
+     51
+    ]
+   },
+   "149": {
+    "shipped": [
+     30,
+     9,
+     7,
+     100
+    ],
+    "r0b": [
+     30,
+     9,
+     7,
+     100
+    ]
+   },
+   "150": {
+    "shipped": [
+     34,
+     10,
+     7,
+     96
+    ],
+    "r0b": [
+     34,
+     10,
+     7,
+     96
+    ]
+   },
+   "194": {
+    "shipped": [
+     34,
+     10,
+     7,
+     140
+    ],
+    "r0b": [
+     34,
+     10,
+     7,
+     140
+    ]
+   },
+   "196": {
+    "shipped": [
+     34,
+     10,
+     7,
+     142
+    ],
+    "r0b": [
+     34,
+     10,
+     7,
+     142
+    ]
+   }
+  },
+  "typed": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2",
+   "frame_before": [
+    " Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages",
+    " STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+    "               today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr",
+    "                                 ╎    1   15    1    15  1    15    1  15",
+    " ▾ Portal Globex            55wd ●──────────────────────────┤·······┆····  Mar 9",
+    " Descubrimiento              ~9d ┣╍╍╍┫┆·········┆········┆··········┆···· Dec 31",
+    " Diseño                     ~11d ╎····┆┣╍╍╍┫····┆········┆··········┆···· Jan 18",
+    "   - Mockups                task ╎····┆╶───╴····┆········┆··········┆····",
+    "   - Revisión con Globex    task ╎····┆╶───╴····┆········┆··········┆····",
+    " Desarrollo 3w               15d ╎····┆·····┣━━━━━━┫·····┆··········┆····  Feb 9",
+    " | Integración con SAP      ~13d ╎····┆·····┣╍╍╍╍┫·······┆··········┆····  Feb 5",
+    " ! QA                      ~5d ! ╎····┆·········┆··┄┄┣┫··┆··········┆···· Feb 19",
+    " Capacitación               ~10d ╎····┆·········┆······┣╍╍╍┫········┆····  Mar 5",
+    " Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9",
+    "",
+    " ▸ Lanzamiento · 2d typed · Mon Mar 8 → Tue Mar 9",
+    " ! App móvil · QA                ╎····┆·········┆·┣━┫····┆··········┆···· Feb 12",
+    "",
+    "── PLAN · 7 stages · 2 tasks ───────────────────────────────────────────────────",
+    "  start Fri Dec 18 → plan finish Tue Mar 9",
+    "  … 19 more rows: a taller window shows every source; the cursor line's is above",
+    "  10:20:30 · Fri 18 Dec 2026 · W51 · Mexico City 04:20 · New York 05:20",
+    "",
+    " ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵"
+   ],
+   "frame_after": [
+    " Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages",
+    " STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+    "                today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr",
+    "                                  ╎    1   15    1    15  1    15    1",
+    " ▾ Portal Globex             55wd ●──────────────────────────┤·······┆···  Mar 9",
+    " Descubrimiento               ~9d ┣╍╍╍┫┆·········┆········┆··········┆··· Dec 31",
+    " Diseño                      ~11d ╎····┆┣╍╍╍┫····┆········┆··········┆··· Jan 18",
+    "   - Mockups                 task ╎····┆╶───╴····┆········┆··········┆···",
+    "   - Revisión con Globex     task ╎····┆╶───╴····┆········┆··········┆···",
+    " Desarrollo 3w                15d ╎····┆·····┣━━━━━━┫·····┆··········┆···  Feb 9",
+    " | Integración con SAP       ~13d ╎····┆·····┣╍╍╍╍┫·······┆··········┆···  Feb 5",
+    " ! QA                       ~5d ! ╎····┆·········┆··┄┄┣┫··┆··········┆··· Feb 19",
+    " Capacitación                ~10d ╎····┆·········┆······┣╍╍╍┫········┆···  Mar 5",
+    " Lanzamiento 2                 2d ╎····┆·········┆········┆··┣┫······┆···  Mar 9",
+    "",
+    " ▸ Lanzamiento · 2d typed · Mon Mar 8 → Tue Mar 9",
+    " ! App móvil · QA                 ╎····┆·········┆·┣━┫····┆··········┆··· Feb 12",
+    "",
+    "── PLAN · 7 stages · 2 tasks ───────────────────────────────────────────────────",
+    "  start Fri Dec 18 → plan finish Tue Mar 9",
+    "  … 19 more rows: a taller window shows every source; the cursor line's is above",
+    "  10:20:30 · Fri 18 Dec 2026 · W51 · Mexico City 04:20 · New York 05:20",
+    "",
+    " ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵"
+   ],
+   "lanzamiento_before": " Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9",
+   "lanzamiento_after": " Lanzamiento 2                 2d ╎····┆·········┆········┆··┣┫······┆···  Mar 9"
+  },
+  "deadline": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\nby mar 26",
+   "frame_before": [
+    " Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages",
+    " STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+    "               today Fri Dec 18  18   ┃January   ┃February┃March  ▼ ┃Apr",
+    "                                 ╎    1   15    1    15  1    15    1  15",
+    " ▾ Portal Globex            52wd ╎····┆··●────────────────────────┤·┆···· Mar 26",
+    " Descubrimiento              ~9d ╎····┆··┣╍╍╍┫··┆········┆········┊·┆···· Jan 22",
+    " Diseño                     ~11d ╎····┆·······┣╍╍╍╍┫·····┆········┊·┆····  Feb 9",
+    "   - Mockups                task ╎····┆·······╶────╴·····┆········┊·┆····",
+    "   - Revisión con Globex    task ╎····┆·······╶────╴·····┆········┊·┆····",
+    " Desarrollo 3w               15d ╎····┆·········┆··┣━━━━━━┫·······┊·┆····  Mar 2",
+    " | Integración con SAP      ~13d ╎····┆·········┆··┣╍╍╍╍┫┆········┊·┆···· Feb 26",
+    " ! QA                      ~5d ! ╎····┆·········┆········┆┣╍┫·····┊·┆····  Mar 9",
+    " Capacitación               ~10d ╎····┆·········┆········┆··┣╍╍╍╍┫┊·┆···· Mar 24",
+    " Lanzamiento 2                2d ╎····┆·········┆········┆·······┣┫·┆···· Mar 26",
+    " by mar 26               deadli… ╎····┆·········┆········┆········▼·┆···· Mar 26",
+    "",
+    " ▸ deadline Fri Mar 26 · fits · laid back from it: start by Tue Jan 12 (15 wd …",
+    " ! App móvil · QA                ╎····┆·········┆·┣━┫····┆··········┆···· Feb 12",
+    "",
+    "── PLAN · 7 stages · 2 tasks ───────────────────────────────────────────────────",
+    "  … 19 more rows: a taller window shows every source; the cursor line's is above",
+    "  10:20:30 · Fri 18 Dec 2026 · W51 · Mexico City 04:20 · New York 05:20",
+    "",
+    " ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵"
+   ],
+   "frame_after": [
+    " Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages",
+    " STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+    "                today Fri Dec 18  18   ┃January   ┃February┃March  ▼ ┃Apr",
+    "                                  ╎    1   15    1    15  1    15    1",
+    " ▾ Portal Globex             52wd ╎····┆··●────────────────────────┤·┆··· Mar 26",
+    " Descubrimiento               ~9d ╎····┆··┣╍╍╍┫··┆········┆········┊·┆··· Jan 22",
+    " Diseño                      ~11d ╎····┆·······┣╍╍╍╍┫·····┆········┊·┆···  Feb 9",
+    "   - Mockups                 task ╎····┆·······╶────╴·····┆········┊·┆···",
+    "   - Revisión con Globex     task ╎····┆·······╶────╴·····┆········┊·┆···",
+    " Desarrollo 3w                15d ╎····┆·········┆··┣━━━━━━┫·······┊·┆···  Mar 2",
+    " | Integración con SAP       ~13d ╎····┆·········┆··┣╍╍╍╍┫┆········┊·┆··· Feb 26",
+    " ! QA                       ~5d ! ╎····┆·········┆········┆┣╍┫·····┊·┆···  Mar 9",
+    " Capacitación                ~10d ╎····┆·········┆········┆··┣╍╍╍╍┫┊·┆··· Mar 24",
+    " Lanzamiento 2                 2d ╎····┆·········┆········┆·······┣┫·┆··· Mar 26",
+    " by mar 26               deadline ╎····┆·········┆········┆········▼·┆··· Mar 26",
+    "",
+    " ▸ deadline Fri Mar 26 · fits · laid back from it: start by Tue Jan 12 (15 wd …",
+    " ! App móvil · QA                 ╎····┆·········┆·┣━┫····┆··········┆··· Feb 12",
+    "",
+    "── PLAN · 7 stages · 2 tasks ───────────────────────────────────────────────────",
+    "  … 19 more rows: a taller window shows every source; the cursor line's is above",
+    "  10:20:30 · Fri 18 Dec 2026 · W51 · Mexico City 04:20 · New York 05:20",
+    "",
+    " ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵"
+   ],
+   "deadline_row_before": " by mar 26               deadli… ╎····┆·········┆········┆········▼·┆···· Mar 26",
+   "deadline_row_after": " by mar 26               deadline ╎····┆·········┆········┆········▼·┆··· Mar 26",
+   "lanzamiento_before": " Lanzamiento 2                2d ╎····┆·········┆········┆·······┣┫·┆···· Mar 26",
+   "lanzamiento_after": " Lanzamiento 2                 2d ╎····┆·········┆········┆·······┣┫·┆··· Mar 26"
+  },
+  "task": {
+   "text": "Descubrimiento\nDiseño\n  - Mockups\n  - Revisión con Globex\nDesarrollo 3w\n| Integración con SAP\n! QA\nCapacitación\nLanzamiento 2\n  - Aviso",
+   "frame_before": [
+    " Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages",
+    " STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+    "               today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr",
+    "                                 ╎    1   15    1    15  1    15    1  15",
+    " ▾ Portal Globex            55wd ●──────────────────────────┤·······┆····  Mar 9",
+    " Descubrimiento              ~9d ┣╍╍╍┫┆·········┆········┆··········┆···· Dec 31",
+    " Diseño                     ~11d ╎····┆┣╍╍╍┫····┆········┆··········┆···· Jan 18",
+    "   - Mockups                task ╎····┆╶───╴····┆········┆··········┆····",
+    "   - Revisión con Globex    task ╎····┆╶───╴····┆········┆··········┆····",
+    " Desarrollo 3w               15d ╎····┆·····┣━━━━━━┫·····┆··········┆····  Feb 9",
+    " | Integración con SAP      ~13d ╎····┆·····┣╍╍╍╍┫·······┆··········┆····  Feb 5",
+    " ! QA                      ~5d ! ╎····┆·········┆··┄┄┣┫··┆··········┆···· Feb 19",
+    " Capacitación               ~10d ╎····┆·········┆······┣╍╍╍┫········┆····  Mar 5",
+    " Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9",
+    "   - Aviso                  task ╎····┆·········┆········┆··╴·······┆····",
+    "",
+    " ▸ a task of Lanzamiento · due Tue Mar 9 with the stage",
+    " ! App móvil · QA                ╎····┆·········┆·┣━┫····┆··········┆···· Feb 12",
+    "",
+    "── PLAN · 7 stages · 3 tasks ───────────────────────────────────────────────────",
+    "  … 20 more rows: a taller window shows every source; the cursor line's is above",
+    "  10:20:30 · Fri 18 Dec 2026 · W51 · Mexico City 04:20 · New York 05:20",
+    "",
+    " ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵"
+   ],
+   "frame_after": [
+    " Desarrollo  ◆ PLAN · Portal Globex · 3 tasks, no stages",
+    " STEPS · one per line                              ┣━┫ typed  ┣╍┫ ~  ┄ waits  ▼",
+    "                today Fri Dec 18  18   ┃January   ┃February┃March    ┃Apr",
+    "                                  ╎    1   15    1    15  1    15    1",
+    " ▾ Portal Globex             55wd ●──────────────────────────┤·······┆···  Mar 9",
+    " Descubrimiento               ~9d ┣╍╍╍┫┆·········┆········┆··········┆··· Dec 31",
+    " Diseño                      ~11d ╎····┆┣╍╍╍┫····┆········┆··········┆··· Jan 18",
+    "   - Mockups                 task ╎····┆╶───╴····┆········┆··········┆···",
+    "   - Revisión con Globex     task ╎····┆╶───╴····┆········┆··········┆···",
+    " Desarrollo 3w                15d ╎····┆·····┣━━━━━━┫·····┆··········┆···  Feb 9",
+    " | Integración con SAP       ~13d ╎····┆·····┣╍╍╍╍┫·······┆··········┆···  Feb 5",
+    " ! QA                       ~5d ! ╎····┆·········┆··┄┄┣┫··┆··········┆··· Feb 19",
+    " Capacitación                ~10d ╎····┆·········┆······┣╍╍╍┫········┆···  Mar 5",
+    " Lanzamiento 2                 2d ╎····┆·········┆········┆··┣┫······┆···  Mar 9",
+    "   - Aviso                   task ╎····┆·········┆········┆··╶╴······┆···",
+    "",
+    " ▸ a task of Lanzamiento · due Tue Mar 9 with the stage",
+    " ! App móvil · QA                 ╎····┆·········┆·┣━┫····┆··········┆··· Feb 12",
+    "",
+    "── PLAN · 7 stages · 3 tasks ───────────────────────────────────────────────────",
+    "  … 20 more rows: a taller window shows every source; the cursor line's is above",
+    "  10:20:30 · Fri 18 Dec 2026 · W51 · Mexico City 04:20 · New York 05:20",
+    "",
+    " ctrl+s Keep   esc Close · the draft waits   alt+1…6 Size   alt+0   alt+s   ↵"
+   ],
+   "stage_before": " Lanzamiento 2                2d ╎····┆·········┆········┆··┫·······┆····  Mar 9",
+   "stage_after": " Lanzamiento 2                 2d ╎····┆·········┆········┆··┣┫······┆···  Mar 9",
+   "task_before": "   - Aviso                  task ╎····┆·········┆········┆··╴·······┆····",
+   "task_after": "   - Aviso                   task ╎····┆·········┆········┆··╶╴······┆···"
+  },
+  "chip_before": "deadli…",
+  "chip_after": "deadline",
+  "chip_words": {
+   "task": "task",
+   "deadline": "deadline",
+   "widest_size": "~260d !"
+  }
+ },
+ "bar_units": {
+  "axis": {
+   "w": 20,
+   "k": 3,
+   "start": "2026-12-18",
+   "tc": 0
+  },
+  "today_next_cell": {
+   "tc": 10,
+   "a": 9,
+   "k": 3,
+   "shipped": ".........┫..........",
+   "r0b": ".........┣┫........."
+  },
+  "mid": {
+   "start": "2027-01-11",
+   "end": "2027-01-12",
+   "closed": null,
+   "a": 8,
+   "b": 8,
+   "shipped": "........┫...........",
+   "r0b": "........┣┫..........",
+   "r0b_form_off": "........┫...........",
+   "r0b_tones": [
+    "violet",
+    "violet"
+   ]
+  },
+  "last_cell": {
+   "start": "2027-02-13",
+   "end": "2027-02-14",
+   "closed": null,
+   "a": 19,
+   "b": 19,
+   "shipped": "...................┫",
+   "r0b": "..................┣┫",
+   "r0b_form_off": "...................┫",
+   "r0b_tones": [
+    "violet",
+    "violet"
+   ]
+  },
+  "first_cell": {
+   "start": "2026-12-18",
+   "end": "2026-12-19",
+   "closed": null,
+   "a": 0,
+   "b": 0,
+   "shipped": "┫...................",
+   "r0b": "┣┫..................",
+   "r0b_form_off": "┫...................",
+   "r0b_tones": [
+    "violet",
+    "violet"
+   ]
+  },
+  "two_cells": {
+   "start": "2027-01-11",
+   "end": "2027-01-14",
+   "closed": null,
+   "a": 8,
+   "b": 9,
+   "shipped": "........┣┫..........",
+   "r0b": "........┣┫..........",
+   "r0b_form_off": "........┣┫..........",
+   "r0b_tones": [
+    "violet",
+    "violet"
+   ]
+  },
+  "overrun_far": {
+   "start": "2027-01-11",
+   "end": "2027-01-12",
+   "closed": "2027-01-23",
+   "a": 8,
+   "b": 8,
+   "shipped": "........┫┅┅┅┫.......",
+   "r0b": "........┣┫┅┅┫.......",
+   "r0b_form_off": "........┫┅┅┅┫.......",
+   "r0b_tones": [
+    "violet",
+    "violet",
+    "soon",
+    "soon",
+    "soon"
+   ]
+  },
+  "overrun_next": {
+   "start": "2027-01-11",
+   "end": "2027-01-12",
+   "closed": "2027-01-14",
+   "a": 8,
+   "b": 8,
+   "shipped": "........┫┫..........",
+   "r0b": "........┣┫..........",
+   "r0b_form_off": "........┫┫..........",
+   "r0b_tones": [
+    "violet",
+    "soon"
+   ]
+  },
+  "overrun_same": {
+   "start": "2027-01-11",
+   "end": "2027-01-12",
+   "closed": "2027-01-13",
+   "a": 8,
+   "b": 8,
+   "shipped": "........┫...........",
+   "r0b": "........┣┫..........",
+   "r0b_form_off": "........┫...........",
+   "r0b_tones": [
+    "violet",
+    "soon"
+   ]
+  },
+  "today_in_cell": {
+   "start": "2026-12-18",
+   "end": "2026-12-19",
+   "closed": null,
+   "a": 0,
+   "b": 0,
+   "shipped": "┫...................",
+   "r0b": "┣┫..................",
+   "r0b_form_off": "┫...................",
+   "r0b_tones": [
+    "violet",
+    "violet"
+   ]
+  },
+  "sweep": {
+   "cases": 4000,
+   "one_cell_forms": 109,
+   "same_as_shipped": 3891,
+   "differ": 0,
+   "seed": 5907,
+   "form_off_equals_shipped": 109
+  },
+  "one_cell_field": {
+   "w": 1,
+   "shipped": "┫",
+   "r0b": "┫"
+  },
+  "task_units": {
+   "mid": {
+    "shipped": "........╴...........",
+    "r0b": "........╶╴..........",
+    "stage_r0b": "........┣┫.........."
+   },
+   "last_cell": {
+    "shipped": "...................╴",
+    "r0b": "..................╶╴",
+    "stage_r0b": "..................┣┫"
+   },
+   "first_cell": {
+    "shipped": "╴...................",
+    "r0b": "╶╴..................",
+    "stage_r0b": "┣┫.................."
+   },
+   "two_cells": {
+    "shipped": "........╶╴..........",
+    "r0b": "........╶╴..........",
+    "stage_r0b": "........┣┫.........."
+   }
+  }
+ },
+ "board_rows": {
+  "one_cell_then_next": {
+   "shipped": "...┣━━┫┫┣━━┫........",
+   "e1_form_everywhere": "...┣━━┫┣┣━━┫........",
+   "r0b": "...┣━━┫┫┣━━┫........"
+  },
+  "last_cell_after_stage": {
+   "shipped": "..............┣━━━┫┫",
+   "e1_form_everywhere": "..............┣━━━┣┫",
+   "r0b": "..............┣━━━┫┫"
+  },
+  "two_one_cell_stages": {
+   "shipped": "........┫┫..........",
+   "e1_form_everywhere": "........┣┣┫.........",
+   "r0b": "........┫┫.........."
+  }
+ },
+ "help": {
+  "kanban@80x24": {
+   "view": "kanban",
+   "size": [
+    80,
+    24
+   ],
+   "inner": 69,
+   "left": 48,
+   "right": 21,
+   "widest_legend": 39,
+   "widest_fixed_legend": 39,
+   "legend": [
+    {
+     "full": "▐  project band, by colour",
+     "cells": 26,
+     "fixed": true,
+     "painted": "▐  project band, by…"
+    },
+    {
+     "full": "▊  a task card, in its project's colour",
+     "cells": 39,
+     "fixed": true,
+     "painted": "▊  a task card, in…"
+    },
+    {
+     "full": "==  normal priority, open",
+     "cells": 25,
+     "fixed": true,
+     "painted": "==  normal priority,…"
+    }
+   ],
+   "legend_cut": [
+    "▐  project band, by…",
+    "▊  a task card, in…",
+    "==  normal priority,…"
+   ],
+   "example": "▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d",
+   "example_cells": 32,
+   "meaning": "!! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wait on it · waits on 1 · due in 4d",
+   "meaning_cells": 89,
+   "pinned_foot_rows": [
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "frame": [
+    "",
+    "  ╭──────────────────────────────────────────────────────────────────────────╮",
+    "  │                                                                          │",
+    "  │  Help · kanban                                                           │",
+    "  │                                                                          │",
+    "  │  Usage                                           Legend                  │",
+    "  │                                                                          │",
+    "  │  what it is for                                  ▐  project band, by…    │",
+    "  │    • run the work: move tasks between phases,    ▊  a task card, in…     │",
+    "  │    • group by project, priority or horizon.      ==  normal priority,…   │",
+    "  │  first thing to do                               Example                 │",
+    "  │    • j/k down and up · ↵ opens the card.                                 │",
+    "  │    • then: s sort · g group · z collapse.        ▊ !! sync daemon ↗ ·3   │",
+    "  │    • more phases than fit — the window follows   !! high (== normal, +   │",
+    "  │    • the selection (j/k into a later column) ·                           │",
+    "  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │",
+    "  │          c Clocks  R Present  A All boards  N Added list  n Capture      │",
+    "  │          @ People directory  % Milestone classes  I Templates            │",
+    "  │          S Standup  y Notices                                            │",
+    "  │  m full map · ? palette · esc/q closes                                   │",
+    "  │                                                                          │",
+    "  ╰──────────────────────────────────────────────────────────────────────────╯",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": true,
+    "width": 69,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "▐  project band, by colour",
+     "▊  a task card, in its project's colour",
+     "==  normal priority, open"
+    ],
+    "meaning_rows": [
+     "!! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wait on it ·",
+     "waits on 1 · due in 4d"
+    ],
+    "order": [
+     "Legend",
+     "Example",
+     "Usage",
+     "Keys"
+    ]
+   }
+  },
+  "gantt@80x24": {
+   "view": "gantt",
+   "size": [
+    80,
+    24
+   ],
+   "inner": 69,
+   "left": 48,
+   "right": 21,
+   "widest_legend": 54,
+   "widest_fixed_legend": 54,
+   "legend": [
+    {
+     "full": "────  the span: ash is elapsed, colour is what remains",
+     "cells": 54,
+     "fixed": true,
+     "painted": "────  the span: ash…"
+    },
+    {
+     "full": "╎  today",
+     "cells": 8,
+     "fixed": true,
+     "painted": "╎  today"
+    },
+    {
+     "full": "·┆·  calendar guide: Mondays, or the 1st",
+     "cells": 40,
+     "fixed": true,
+     "painted": "·┆·  calendar guide:…"
+    },
+    {
+     "full": "┃  the ruler: a month starts here",
+     "cells": 33,
+     "fixed": true,
+     "painted": "┃  the ruler: a…"
+    },
+    {
+     "full": "▸  a folded project: its open count, no rows",
+     "cells": 44,
+     "fixed": true,
+     "painted": "▸  a folded project:…"
+    }
+   ],
+   "legend_cut": [
+    "────  the span: ash…",
+    "·┆·  calendar guide:…",
+    "┃  the ruler: a…",
+    "▸  a folded project:…"
+   ],
+   "example": "▸ Ops     4 open  ◂───╎──●────◆··",
+   "example_cells": 33,
+   "meaning": "folded: its row says how much is still open; ▾ opens it",
+   "meaning_cells": 55,
+   "pinned_foot_rows": [
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "frame": [
+    "",
+    "  ╭──────────────────────────────────────────────────────────────────────────╮",
+    "  │                                                                          │",
+    "  │  Help · gantt                                                            │",
+    "  │                                                                          │",
+    "  │  Usage                                           Legend                  │",
+    "  │                                                                          │",
+    "  │  what it is for                                  ────  the span: ash…    │",
+    "  │    • the whole board, fitted to the open work.   ╎  today                │",
+    "  │    • ▾ open · ▸ folded when it does not fit.     ·┆·  calendar guide:…   │",
+    "  │  first thing to do                               ┃  the ruler: a…        │",
+    "  │    • read the ruler on top: months and days;     ▸  a folded project:…   │",
+    "  │    • ⟦━⟧ marks the task's exact dates.           Example                 │",
+    "  │  the marks                                                               │",
+    "  │    • ─ span · ● progress · ◆ due                 ▸ Ops     4 open  ◂──   │",
+    "  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │",
+    "  │          c Clocks  R Present  A All boards  N Added list  n Capture      │",
+    "  │          @ People directory  % Milestone classes  I Templates            │",
+    "  │          S Standup  y Notices                                            │",
+    "  │  m full map · ? palette · esc/q closes                                   │",
+    "  │                                                                          │",
+    "  ╰──────────────────────────────────────────────────────────────────────────╯",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": true,
+    "width": 69,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "────  the span: ash is elapsed, colour is what remains",
+     "╎  today",
+     "·┆·  calendar guide: Mondays, or the 1st",
+     "┃  the ruler: a month starts here",
+     "▸  a folded project: its open count, no rows"
+    ],
+    "meaning_rows": [
+     "folded: its row says how much is still open; ▾ opens it"
+    ],
+    "order": [
+     "Legend",
+     "Example",
+     "Usage",
+     "Keys"
+    ]
+   }
+  },
+  "swimlanes@80x24": {
+   "view": "swimlanes",
+   "size": [
+    80,
+    24
+   ],
+   "inner": 69,
+   "left": 48,
+   "right": 21,
+   "widest_legend": 52,
+   "widest_fixed_legend": 52,
+   "legend": [
+    {
+     "full": "▌  the project under most pressure",
+     "cells": 34,
+     "fixed": true,
+     "painted": "▌  the project under…"
+    },
+    {
+     "full": "▎  spine: the project, by colour",
+     "cells": 32,
+     "fixed": true,
+     "painted": "▎  spine: the…"
+    },
+    {
+     "full": "▏  a project with nothing open, at rest",
+     "cells": 39,
+     "fixed": true,
+     "painted": "▏  a project with…"
+    },
+    {
+     "full": "··╎  field: ash spent · dim still to spend · ╎ today",
+     "cells": 52,
+     "fixed": true,
+     "painted": "··╎  field: ash…"
+    },
+    {
+     "full": "⣀  task in phase 1: the dot climbs as it advances",
+     "cells": 49,
+     "fixed": true,
+     "painted": "⣀  task in phase 1:…"
+    },
+    {
+     "full": "·····—  no date to count down to",
+     "cells": 32,
+     "fixed": true,
+     "painted": "·····—  no date to…"
+    }
+   ],
+   "legend_cut": [
+    "▌  the project under…",
+    "▎  spine: the…",
+    "▏  a project with…",
+    "··╎  field: ash…",
+    "⣀  task in phase 1:…",
+    "·····—  no date to…"
+   ],
+   "example": "▎ platform ████▒░◆ 12d",
+   "example_cells": 22,
+   "meaning": "the curve is the load; the air before ◆ is what does not fit",
+   "meaning_cells": 60,
+   "pinned_foot_rows": [
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "frame": [
+    "",
+    "  ╭──────────────────────────────────────────────────────────────────────────╮",
+    "  │                                                                          │",
+    "  │  Help · swimlanes                                                        │",
+    "  │                                                                          │",
+    "  │  Usage                                           Legend                  │",
+    "  │                                                                          │",
+    "  │  what it is for                                  ▌  the project under…   │",
+    "  │    • see the board at a glance: the project under▎  spine: the…          │",
+    "  │    • most pressure first, its load field drawn.  ▏  a project with…      │",
+    "  │  first thing to do                               ··╎  field: ash…        │",
+    "  │    • read the leader's field — the curve ends    ⣀  task in phase 1:… ▇  │",
+    "  │    • at ◆ (its due date). then: tab layout.      ·····—  no date to…     │",
+    "  │  the marks                                       Example                 │",
+    "  │    • ◆ = the project's due date on the curve                             │",
+    "  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │",
+    "  │          c Clocks  R Present  A All boards  N Added list  n Capture      │",
+    "  │          @ People directory  % Milestone classes  I Templates            │",
+    "  │          S Standup  y Notices                                            │",
+    "  │  m full map · ? palette · esc/q closes                                   │",
+    "  │                                                                          │",
+    "  ╰──────────────────────────────────────────────────────────────────────────╯",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": true,
+    "width": 69,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "▌  the project under most pressure",
+     "▎  spine: the project, by colour",
+     "▏  a project with nothing open, at rest",
+     "··╎  field: ash spent · dim still to spend · ╎ today",
+     "⣀  task in phase 1: the dot climbs as it advances",
+     "·····—  no date to count down to"
+    ],
+    "meaning_rows": [
+     "the curve is the load; the air before ◆ is what does not fit"
+    ],
+    "order": [
+     "Legend",
+     "Example",
+     "Usage",
+     "Keys"
+    ]
+   }
+  },
+  "chainmap@80x24": {
+   "view": "chainmap",
+   "size": [
+    80,
+    24
+   ],
+   "inner": 69,
+   "left": 48,
+   "right": 21,
+   "widest_legend": 20,
+   "widest_fixed_legend": 20,
+   "legend": [
+    {
+     "full": "✓  done",
+     "cells": 7,
+     "fixed": true,
+     "painted": "✓  done"
+    },
+    {
+     "full": "▷  ready",
+     "cells": 8,
+     "fixed": true,
+     "painted": "▷  ready"
+    },
+    {
+     "full": "◂N  waits on N open",
+     "cells": 19,
+     "fixed": true,
+     "painted": "◂N  waits on N open"
+    },
+    {
+     "full": "━  critical chain",
+     "cells": 17,
+     "fixed": true,
+     "painted": "━  critical chain"
+    },
+    {
+     "full": "─  starts before due",
+     "cells": 20,
+     "fixed": true,
+     "painted": "─  starts before due"
+    },
+    {
+     "full": "─  satisfied",
+     "cells": 12,
+     "fixed": true,
+     "painted": "─  satisfied"
+    },
+    {
+     "full": "▲  late",
+     "cells": 7,
+     "fixed": true,
+     "painted": "▲  late"
+    }
+   ],
+   "legend_cut": [],
+   "example": "┃Audit dependencies ━━▸┃Add push notifications",
+   "example_cells": 46,
+   "meaning": "the heavy chain is the critical path; each tile's mark says its state",
+   "meaning_cells": 69,
+   "pinned_foot_rows": [
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "frame": [
+    "",
+    "  ╭──────────────────────────────────────────────────────────────────────────╮",
+    "  │                                                                          │",
+    "  │  Help · chainmap                                                         │",
+    "  │                                                                          │",
+    "  │  Usage                                           Legend                  │",
+    "  │                                                                          │",
+    "  │  what it is for                                  ✓  done                 │",
+    "  │    • the dependency web: who waits on whom, per  ▷  ready                │",
+    "  │    • project, with ready/waits/late marks.       ◂N  waits on N open     │",
+    "  │  first thing to do                               ━  critical chain    ▄  │",
+    "  │    • 6 opens it; arrows walk the chains; ↵ opens ─  starts before due    │",
+    "  │    • x unlinks · , saves the chain as a template.─  satisfied            │",
+    "  │  the marks                                       ▲  late                 │",
+    "  │    • ✓ done · ▷ ready · ○ chain head · ◂N waits  Example                 │",
+    "  │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases       │",
+    "  │          c Clocks  R Present  A All boards  N Added list  n Capture      │",
+    "  │          @ People directory  % Milestone classes  I Templates            │",
+    "  │          S Standup  y Notices                                            │",
+    "  │  m full map · ? palette · esc/q closes                                   │",
+    "  │                                                                          │",
+    "  ╰──────────────────────────────────────────────────────────────────────────╯",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": true,
+    "width": 69,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "✓  done",
+     "▷  ready",
+     "◂N  waits on N open",
+     "━  critical chain",
+     "─  starts before due",
+     "─  satisfied",
+     "▲  late"
+    ],
+    "meaning_rows": [
+     "the heavy chain is the critical path; each tile's mark says its state"
+    ],
+    "order": [
+     "Legend",
+     "Example",
+     "Usage",
+     "Keys"
+    ]
+   }
+  },
+  "kanban@196x62": {
+   "view": "kanban",
+   "size": [
+    196,
+    62
+   ],
+   "inner": 104,
+   "left": 48,
+   "right": 56,
+   "widest_legend": 39,
+   "widest_fixed_legend": 39,
+   "legend": [
+    {
+     "full": "▐  project band, by colour",
+     "cells": 26,
+     "fixed": true,
+     "painted": "▐  project band, by colour"
+    },
+    {
+     "full": "▊  a task card, in its project's colour",
+     "cells": 39,
+     "fixed": true,
+     "painted": "▊  a task card, in its project's colour"
+    },
+    {
+     "full": "==  normal priority, open",
+     "cells": 25,
+     "fixed": true,
+     "painted": "==  normal priority, open"
+    }
+   ],
+   "legend_cut": [],
+   "example": "▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d",
+   "example_cells": 32,
+   "meaning": "!! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wait on it · waits on 1 · due in 4d",
+   "meaning_cells": 89,
+   "pinned_foot_rows": [
+    52,
+    53,
+    54,
+    55
+   ],
+   "frame": [
+    "",
+    "",
+    "",
+    "",
+    "                                           ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮",
+    "                                           │                                                                                                            │",
+    "                                           │  Help · kanban                                                                                             │",
+    "                                           │                                                                                                            │",
+    "                                           │  Usage                                           Legend                                                    │",
+    "                                           │                                                                                                            │",
+    "                                           │  what it is for                                  ▐  project band, by colour                                │",
+    "                                           │    • run the work: move tasks between phases,    ▊  a task card, in its project's colour                   │",
+    "                                           │    • group by project, priority or horizon.      ==  normal priority, open                                 │",
+    "                                           │  first thing to do                               Example                                                   │",
+    "                                           │    • j/k down and up · ↵ opens the card.                                                                   │",
+    "                                           │    • then: s sort · g group · z collapse.        ▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d                          │",
+    "                                           │    • more phases than fit — the window follows   !! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wa  │",
+    "                                           │    • the selection (j/k into a later column) ·                                                             │",
+    "                                           │    • ◂ ▸ mark the hidden sides                                                                             │",
+    "                                           │  the card's numbers                                                                                        │",
+    "                                           │    • ·Nd = days IN the phase (ageing)                                                                      │",
+    "                                           │    • +Nd = days UNTIL the deadline (countdown)                                                             │",
+    "                                           │    • +/- move a date · m: the move again,                                                                  │",
+    "                                           │    • next mode (stay / push / together)                                                                    │",
+    "                                           │    • ◂N = waits on N open tasks · L links                                                                  │",
+    "                                           │    • ▸N = N open tasks wait on this one                                                                    │",
+    "                                           │  the board                                                                                                 │",
+    "                                           │    • !! high · == normal · ++ low (open only)                                                              │",
+    "                                           │    • open highs ride one band on top of the                                                                │",
+    "                                           │    • grouped board; +N more ↓ when it is full                                                              │",
+    "                                           │    • ▐ band rule: a project once, across columns                                                           │",
+    "                                           │    • ◆ on a band rule: a milestone, never a card                                                           │",
+    "                                           │    • ┈ splits cards · ✓ the done rail (✓N narrow)                                                          │",
+    "                                           │    • ▲ above · ▼ below: bands folded off screen                                                            │",
+    "                                           │    • I inserts · New template... authors                                                                   │",
+    "                                           │    • notes stay JSON-only at this version                                                                  │",
+    "                                           │    • a class's shape + colour names it —                                                                   │",
+    "                                           │    • ◆ = no class · # manage the classes,                                                                  │",
+    "                                           │    • /#cls filters to one class                                                                            │",
+    "                                           │  Keys · this view                                                                                          │",
+    "                                           │                                                                                                            │",
+    "                                           │  ?   Map           8   Standup       X   Purge done    +   Due+          esc Focus off                     │",
+    "                                           │  ;   More          9   People        v   Archived      -   Due-          /   Search                        │",
+    "                                           │  q   Quit          0   Setup         u   Undo          w   Week later    #   Tags                          │",
+    "                                           │  B   Boards        ↵   Details       t   Pin task      W   Week earlier  ⇥   Layout                        │",
+    "                                           │  1   Lanes         a   Add           T   Pin proj      m   Chain         H   Report                        │",
+    "                                           │  2   Agenda        E   Entry         O   Move board    s   Sort          ↓   Down                          │",
+    "                                           │  3   Gantt         e   Edit          M   Milestone     g   Group         ↑   Up                            │",
+    "                                           │  4   Kanban        del Del           [   Phase−        z   Collapse      ←   Left                          │",
+    "                                           │  5   Focus         d   Due           ]   Phase+        K   Proj↑         →   Right                         │",
+    "                                           │  6   Chains        L   Link          !   Prio          J   Proj↓                                           │",
+    "                                           │  7   Flow          x   Archive       b   Blocked       F   Focus                                           │",
+    "                                           │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards      │",
+    "                                           │          N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup          │",
+    "                                           │          y Notices                                                                                         │",
+    "                                           │  m full map · ? palette · esc/q closes                                                                     │",
+    "                                           │                                                                                                            │",
+    "                                           ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": false,
+    "width": 56,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "▐  project band, by colour",
+     "▊  a task card, in its project's colour",
+     "==  normal priority, open"
+    ],
+    "meaning_rows": [
+     "!! high (== normal, ++ low) · ↗ url · 3d in phase · 2",
+     "wait on it · waits on 1 · due in 4d"
+    ],
+    "order": [
+     "Usage | Legend, Example",
+     "Keys"
+    ]
+   }
+  },
+  "gantt@196x62": {
+   "view": "gantt",
+   "size": [
+    196,
+    62
+   ],
+   "inner": 104,
+   "left": 48,
+   "right": 56,
+   "widest_legend": 54,
+   "widest_fixed_legend": 54,
+   "legend": [
+    {
+     "full": "────  the span: ash is elapsed, colour is what remains",
+     "cells": 54,
+     "fixed": true,
+     "painted": "────  the span: ash is elapsed, colour is what remains"
+    },
+    {
+     "full": "╎  today",
+     "cells": 8,
+     "fixed": true,
+     "painted": "╎  today"
+    },
+    {
+     "full": "·┆·  calendar guide: Mondays, or the 1st",
+     "cells": 40,
+     "fixed": true,
+     "painted": "·┆·  calendar guide: Mondays, or the 1st"
+    },
+    {
+     "full": "┃  the ruler: a month starts here",
+     "cells": 33,
+     "fixed": true,
+     "painted": "┃  the ruler: a month starts here"
+    },
+    {
+     "full": "▸  a folded project: its open count, no rows",
+     "cells": 44,
+     "fixed": true,
+     "painted": "▸  a folded project: its open count, no rows"
+    }
+   ],
+   "legend_cut": [],
+   "example": "▸ Ops     4 open  ◂───╎──●────◆··",
+   "example_cells": 33,
+   "meaning": "folded: its row says how much is still open; ▾ opens it",
+   "meaning_cells": 55,
+   "pinned_foot_rows": [
+    44,
+    45,
+    46,
+    47
+   ],
+   "frame": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "                                           ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮",
+    "                                           │                                                                                                            │",
+    "                                           │  Help · gantt                                                                                              │",
+    "                                           │                                                                                                            │",
+    "                                           │  Usage                                           Legend                                                    │",
+    "                                           │                                                                                                            │",
+    "                                           │  what it is for                                  ────  the span: ash is elapsed, colour is what remains    │",
+    "                                           │    • the whole board, fitted to the open work.   ╎  today                                                  │",
+    "                                           │    • ▾ open · ▸ folded when it does not fit.     ·┆·  calendar guide: Mondays, or the 1st                  │",
+    "                                           │  first thing to do                               ┃  the ruler: a month starts here                         │",
+    "                                           │    • read the ruler on top: months and days;     ▸  a folded project: its open count, no rows              │",
+    "                                           │    • ⟦━⟧ marks the task's exact dates.           Example                                                   │",
+    "                                           │  the marks                                                                                                 │",
+    "                                           │    • ─ span · ● progress · ◆ due                 ▸ Ops     4 open  ◂───╎──●────◆··                         │",
+    "                                           │    • ╌ task, tip ○◔◑◕ = phase · ━ critical chain folded: its row says how much is still open; ▾ opens it   │",
+    "                                           │    • ↳ waits on another · ✓n done · ▲n late                                                                │",
+    "                                           │    • ◆ title = a milestone · ◆✓ reached · M                                                                │",
+    "                                           │    • a class's shape + colour names it —                                                                   │",
+    "                                           │    • ◆ = no class · # manage the classes,                                                                  │",
+    "                                           │    • /#cls filters to one class                                                                            │",
+    "                                           │  Keys · this view                                                                                          │",
+    "                                           │                                                                                                            │",
+    "                                           │  ?   Map           7   Flow          L   Link          ]   Phase+        C   Chain                         │",
+    "                                           │  ;   More          8   Standup       x   Archive       <   Stage−        F   Focus                         │",
+    "                                           │  q   Quit          9   People        X   Purge done    >   Stage+        esc Focus off                     │",
+    "                                           │  B   Boards        0   Setup         v   Archived      !   Prio          /   Search                        │",
+    "                                           │  1   Lanes         ↵   Details       u   Undo          b   Blocked       #   Tags                          │",
+    "                                           │  2   Agenda        a   Add           t   Pin task      +   Due+          H   Report                        │",
+    "                                           │  3   Gantt         E   Entry         T   Pin proj      -   Due-          ↓   Down                          │",
+    "                                           │  4   Kanban        e   Edit          O   Move board    w   Week later    ↑   Up                            │",
+    "                                           │  5   Focus         del Del           M   Milestone     W   Week earlier  ←   Left                          │",
+    "                                           │  6   Chains        d   Due           [   Phase−        m   Chain         →   Right                         │",
+    "                                           │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards      │",
+    "                                           │          N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup          │",
+    "                                           │          y Notices                                                                                         │",
+    "                                           │  m full map · ? palette · esc/q closes                                                                     │",
+    "                                           │                                                                                                            │",
+    "                                           ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": false,
+    "width": 56,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "────  the span: ash is elapsed, colour is what remains",
+     "╎  today",
+     "·┆·  calendar guide: Mondays, or the 1st",
+     "┃  the ruler: a month starts here",
+     "▸  a folded project: its open count, no rows"
+    ],
+    "meaning_rows": [
+     "folded: its row says how much is still open; ▾ opens it"
+    ],
+    "order": [
+     "Usage | Legend, Example",
+     "Keys"
+    ]
+   }
+  },
+  "kanban@194x29": {
+   "view": "kanban",
+   "size": [
+    194,
+    29
+   ],
+   "inner": 103,
+   "left": 48,
+   "right": 55,
+   "widest_legend": 39,
+   "widest_fixed_legend": 39,
+   "legend": [
+    {
+     "full": "▐  project band, by colour",
+     "cells": 26,
+     "fixed": true,
+     "painted": "▐  project band, by colour"
+    },
+    {
+     "full": "▊  a task card, in its project's colour",
+     "cells": 39,
+     "fixed": true,
+     "painted": "▊  a task card, in its project's colour"
+    },
+    {
+     "full": "==  normal priority, open",
+     "cells": 25,
+     "fixed": true,
+     "painted": "==  normal priority, open"
+    }
+   ],
+   "legend_cut": [],
+   "example": "▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d",
+   "example_cells": 32,
+   "meaning": "!! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wait on it · waits on 1 · due in 4d",
+   "meaning_cells": 89,
+   "pinned_foot_rows": [
+    21,
+    22,
+    23,
+    24
+   ],
+   "frame": [
+    "",
+    "                                          ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮",
+    "                                          │                                                                                                            │",
+    "                                          │  Help · kanban                                                                                             │",
+    "                                          │                                                                                                            │",
+    "                                          │  Usage                                           Legend                                                    │",
+    "                                          │                                                                                                            │",
+    "                                          │  what it is for                                  ▐  project band, by colour                                │",
+    "                                          │    • run the work: move tasks between phases,    ▊  a task card, in its project's colour                   │",
+    "                                          │    • group by project, priority or horizon.      ==  normal priority, open                                 │",
+    "                                          │  first thing to do                               Example                                                   │",
+    "                                          │    • j/k down and up · ↵ opens the card.                                                                   │",
+    "                                          │    • then: s sort · g group · z collapse.        ▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d                       ▂  │",
+    "                                          │    • more phases than fit — the window follows   !! high (== normal, ++ low) · ↗ url · 3d in phase · 2 w   │",
+    "                                          │    • the selection (j/k into a later column) ·                                                             │",
+    "                                          │    • ◂ ▸ mark the hidden sides                                                                             │",
+    "                                          │  the card's numbers                                                                                        │",
+    "                                          │    • ·Nd = days IN the phase (ageing)                                                                      │",
+    "                                          │    • +Nd = days UNTIL the deadline (countdown)                                                             │",
+    "                                          │    • +/- move a date · m: the move again,                                                                  │",
+    "                                          │    • next mode (stay / push / together)                                                                    │",
+    "                                          │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards      │",
+    "                                          │          N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup          │",
+    "                                          │          y Notices                                                                                         │",
+    "                                          │  m full map · ? palette · esc/q closes                                                                     │",
+    "                                          │                                                                                                            │",
+    "                                          ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": false,
+    "width": 55,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "▐  project band, by colour",
+     "▊  a task card, in its project's colour",
+     "==  normal priority, open"
+    ],
+    "meaning_rows": [
+     "!! high (== normal, ++ low) · ↗ url · 3d in phase · 2",
+     "wait on it · waits on 1 · due in 4d"
+    ],
+    "order": [
+     "Usage | Legend, Example",
+     "Keys"
+    ]
+   }
+  },
+  "gantt@118x30": {
+   "view": "gantt",
+   "size": [
+    118,
+    30
+   ],
+   "inner": 103,
+   "left": 48,
+   "right": 55,
+   "widest_legend": 54,
+   "widest_fixed_legend": 54,
+   "legend": [
+    {
+     "full": "────  the span: ash is elapsed, colour is what remains",
+     "cells": 54,
+     "fixed": true,
+     "painted": "────  the span: ash is elapsed, colour is what remains"
+    },
+    {
+     "full": "╎  today",
+     "cells": 8,
+     "fixed": true,
+     "painted": "╎  today"
+    },
+    {
+     "full": "·┆·  calendar guide: Mondays, or the 1st",
+     "cells": 40,
+     "fixed": true,
+     "painted": "·┆·  calendar guide: Mondays, or the 1st"
+    },
+    {
+     "full": "┃  the ruler: a month starts here",
+     "cells": 33,
+     "fixed": true,
+     "painted": "┃  the ruler: a month starts here"
+    },
+    {
+     "full": "▸  a folded project: its open count, no rows",
+     "cells": 44,
+     "fixed": true,
+     "painted": "▸  a folded project: its open count, no rows"
+    }
+   ],
+   "legend_cut": [],
+   "example": "▸ Ops     4 open  ◂───╎──●────◆··",
+   "example_cells": 33,
+   "meaning": "folded: its row says how much is still open; ▾ opens it",
+   "meaning_cells": 55,
+   "pinned_foot_rows": [
+    22,
+    23,
+    24,
+    25
+   ],
+   "frame": [
+    "",
+    "    ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────╮",
+    "    │                                                                                                            │",
+    "    │  Help · gantt                                                                                              │",
+    "    │                                                                                                            │",
+    "    │  Usage                                           Legend                                                    │",
+    "    │                                                                                                            │",
+    "    │  what it is for                                  ────  the span: ash is elapsed, colour is what remains    │",
+    "    │    • the whole board, fitted to the open work.   ╎  today                                                  │",
+    "    │    • ▾ open · ▸ folded when it does not fit.     ·┆·  calendar guide: Mondays, or the 1st                  │",
+    "    │  first thing to do                               ┃  the ruler: a month starts here                         │",
+    "    │    • read the ruler on top: months and days;     ▸  a folded project: its open count, no rows              │",
+    "    │    • ⟦━⟧ marks the task's exact dates.           Example                                                   │",
+    "    │  the marks                                                                                                 │",
+    "    │    • ─ span · ● progress · ◆ due                 ▸ Ops     4 open  ◂───╎──●────◆··                         │",
+    "    │    • ╌ task, tip ○◔◑◕ = phase · ━ critical chain folded: its row says how much is still open; ▾ opens it   │",
+    "    │    • ↳ waits on another · ✓n done · ▲n late                                                                │",
+    "    │    • ◆ title = a milestone · ◆✓ reached · M                                                                │",
+    "    │    • a class's shape + colour names it —                                                                ▃  │",
+    "    │    • ◆ = no class · # manage the classes,                                                                  │",
+    "    │    • /#cls filters to one class                                                                            │",
+    "    │  Keys · this view                                                                                          │",
+    "    │  Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards      │",
+    "    │          N Added list  n Capture  @ People directory  % Milestone classes  I Templates  S Standup          │",
+    "    │          y Notices                                                                                         │",
+    "    │  m full map · ? palette · esc/q closes                                                                     │",
+    "    │                                                                                                            │",
+    "    ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯",
+    "",
+    ""
+   ],
+   "r0b": {
+    "stacked": false,
+    "width": 55,
+    "legend_whole": true,
+    "example_whole": true,
+    "legend": [
+     "────  the span: ash is elapsed, colour is what remains",
+     "╎  today",
+     "·┆·  calendar guide: Mondays, or the 1st",
+     "┃  the ruler: a month starts here",
+     "▸  a folded project: its open count, no rows"
+    ],
+    "meaning_rows": [
+     "folded: its row says how much is still open; ▾ opens it"
+    ],
+    "order": [
+     "Usage | Legend, Example",
+     "Keys"
+    ]
+   }
+  }
+ },
+ "help_class_case": {
+  "frame": "gantt@118x30",
+  "right": 55,
+  "widest_fixed_legend": 54,
+  "example_cells": 33,
+  "class_line": "◆  xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx · a milestone class",
+  "class_cells": 70,
+  "stacked_fixed_rule": false,
+  "stacked_every_line_rule": true
+ },
+ "help_examples_all": {
+  "swimlanes": {
+   "example_cells": 22,
+   "meaning_cells": 60
+  },
+  "agenda": {
+   "example_cells": 18,
+   "meaning_cells": 56
+  },
+  "gantt": {
+   "example_cells": 33,
+   "meaning_cells": 55
+  },
+  "kanban": {
+   "example_cells": 32,
+   "meaning_cells": 89
+  },
+  "focus": {
+   "example_cells": 22,
+   "meaning_cells": 50
+  },
+  "chainmap": {
+   "example_cells": 46,
+   "meaning_cells": 69
+  },
+  "flow": {
+   "example_cells": 14,
+   "meaning_cells": 59
+  },
+  "standup": {
+   "example_cells": 44,
+   "meaning_cells": 55
+  },
+  "people": {
+   "example_cells": 37,
+   "meaning_cells": 52
+  },
+  "setup": {
+   "example_cells": 46,
+   "meaning_cells": 37
+  }
+ },
+ "help_examples_widest": 46,
+ "wd": {
+  "mon_to_fri": {
+   "next": "2026-12-07",
+   "today": "2026-12-18",
+   "today_weekday": "Friday",
+   "calendar_days": 11,
+   "r0b_wd": 9,
+   "per_day_reference": 9
+  },
+  "fri_to_sat": {
+   "next": "2026-12-11",
+   "today": "2026-12-12",
+   "today_weekday": "Saturday",
+   "calendar_days": 1,
+   "r0b_wd": 0,
+   "per_day_reference": 0
+  },
+  "thu_to_fri": {
+   "next": "2026-12-17",
+   "today": "2026-12-18",
+   "today_weekday": "Friday",
+   "calendar_days": 1,
+   "r0b_wd": 1,
+   "per_day_reference": 1
+  },
+  "board_holiday": {
+   "next": "2026-12-07",
+   "today": "2026-12-18",
+   "today_weekday": "Friday",
+   "calendar_days": 11,
+   "r0b_wd": 8,
+   "per_day_reference": 8,
+   "holiday_added": "2026-12-16"
+  },
+  "default_mx_us": {
+   "next": "2026-11-13",
+   "today": "2026-11-20",
+   "today_weekday": "Friday",
+   "calendar_days": 7,
+   "r0b_wd": 4,
+   "per_day_reference": 4
+  },
+  "bad_setting": {
+   "next": "2026-11-13",
+   "today": "2026-11-20",
+   "today_weekday": "Friday",
+   "calendar_days": 7,
+   "r0b_wd": 4,
+   "per_day_reference": 4
+  },
+  "bad_setting_equals_default": true,
+  "far_past": {
+   "next": "0001-01-02",
+   "r0b_wd": 528517,
+   "per_day_reference": 528517,
+   "arithmetic_best_of_3_s": 1.4e-05,
+   "per_day_walk_s": 0.4747,
+   "calendar_days": 739966
+  }
+ },
+ "tray": {
+  "rows": [
+   {
+    "board": "Desarrollo",
+    "text": "El proveedor no entrega la API de pagos",
+    "next": "2026-12-15",
+    "calendar_days": 3
+   },
+   {
+    "board": "Operación",
+    "text": "Falta acceso VPN a la red de Acme",
+    "next": "2026-12-14",
+    "calendar_days": 4
+   },
+   {
+    "board": "Operación",
+    "text": "Contrato sin firmar",
+    "next": "2026-12-16",
+    "calendar_days": 2
+   }
+  ],
+  "r0b_wd": [
+   3,
+   4,
+   2
+  ],
+  "panel_shipped": [
+   "NOTICES                         ↑↓ ↵ go · y esc close",
+   "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+   "▲ El proveedor no entrega la API de pagos   3d silent",
+   "  @maria · Integración · Portal Acme · Desarrollo    ",
+   "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+   "▲ Falta acceso VPN a la red de Acme         4d silent",
+   "  no owner · Atención · Soporte Acme · Operación     ",
+   "▲ Contrato sin firmar                       2d silent",
+   "  @maria · no stage · Portal Globex · Operación      ",
+   "Calidad: file unreadable                             ",
+   "Legal: file missing                                  ",
+   "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+   "◇ Ambiente de QA caído                follow-up today",
+   "  @luis · Integración · Portal Acme · Desarrollo     "
+  ],
+  "panel_r0b": [
+   "NOTICES                         ↑↓ ↵ go · y esc close",
+   "── WITHOUT FOLLOW-UP 3 ──────────────────────────────",
+   "▲ El proveedor no entrega la API de pagos  3wd silent",
+   "  @maria · Integración · Portal Acme · Desarrollo    ",
+   "  last note Mon Dec 14 · follow-up was due Tue Dec 15",
+   "▲ Falta acceso VPN a la red de Acme        4wd silent",
+   "  no owner · Atención · Soporte Acme · Operación     ",
+   "▲ Contrato sin firmar                      2wd silent",
+   "  @maria · no stage · Portal Globex · Operación      ",
+   "Calidad: file unreadable                             ",
+   "Legal: file missing                                  ",
+   "── FOLLOW-UP DUE TODAY 1 ────────────────────────────",
+   "◇ Ambiente de QA caído                follow-up today",
+   "  @luis · Integración · Portal Acme · Desarrollo     "
+  ],
+  "g1_count_shipped": 3,
+  "g1_count_r0b": 3,
+  "g2_count": 1,
+  "bad": [
+   [
+    "Calidad",
+    "file unreadable"
+   ],
+   [
+    "Legal",
+    "file missing"
+   ]
+  ],
+  "other_board": {
+   "board": "Operación",
+   "holiday_added": "2026-12-15",
+   "open_board": "Desarrollo",
+   "r0b_wd": {
+    "El proveedor no entrega la API de pagos": 3,
+    "Falta acceso VPN a la red de Acme": 3,
+    "Contrato sin firmar": 2
+   },
+   "on_open_board_calendar": {
+    "El proveedor no entrega la API de pagos": 3,
+    "Falta acceso VPN a la red de Acme": 4,
+    "Contrato sin firmar": 2
+   },
+   "before": {
+    "El proveedor no entrega la API de pagos": 3,
+    "Falta acceso VPN a la red de Acme": 4,
+    "Contrato sin firmar": 2
+   }
+  },
+  "saturday": {
+   "today": "2026-12-12",
+   "next": "2026-12-11",
+   "in_g1": true,
+   "calendar_days": 1,
+   "r0b_wd": 0,
+   "row": "▲ Firma pendiente                          0wd silent"
+  }
+ },
+ "stage": {
+  "today": "2026-12-21",
+  "today_weekday": "Monday",
+  "board": "Desarrollo",
+  "project": "Portal Acme",
+  "roadblock": "El proveedor no entrega la API de pagos",
+  "next": "2026-12-15",
+  "calendar_days": 6,
+  "r0b_wd": 4,
+  "silent_rows_before": {
+   "80x21": [
+    " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 6d"
+   ],
+   "120x27": [
+    "    ▲ El proveedor no entreg…  ····┆······┆······┆·▲•━━━•◇┄┄┄┄┄╎······┆······┆······┆······┆······┆······┆······      6d",
+    " ▲ El proveedor no entrega l…  Integración · Porta…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 6d  was Dec 15"
+   ],
+   "196x59": [
+    "    ▲ El proveedor no entreg…  ········┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄┄┄┄┄┄┄┄┄╎·············┆·············┆·············┆·············┆·············┆·············┆········      6d",
+    " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 12d      NO FOLLOW-UP · 6d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge López …",
+    "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
+   ]
+  },
+  "silent_rows_after": {
+   "80x21": [],
+   "120x27": [
+    "    ▲ El proveedor no entreg…  ····┆······┆······┆·▲•━━━•◇┄┄┄┄┄╎······┆······┆······┆······┆······┆······┆······     4wd",
+    " ▲ El proveedor no entrega l…  Integración · Porta…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 4wd  was Dec 15"
+   ],
+   "196x59": [
+    "    ▲ El proveedor no entreg…  ········┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄┄┄┄┄┄┄┄┄╎·············┆·············┆·············┆·············┆·············┆·············┆········     4wd",
+    " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 12d      NO FOLLOW-UP · 4wd  was Dec 15  last Dec 14: Sin respuesta; escalado a Jorge López …",
+    "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────"
+   ]
+  },
+  "no_follow_up_before": {
+   "80x21": [
+    " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 6d",
+    " ▲ Ambiente de QA caído    @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 3d"
+   ],
+   "120x27": [
+    " ▲ El proveedor no entrega l…  Integración · Porta…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 6d  was Dec 15",
+    " ▲ Ambiente de QA caído        Integración · Porta…  @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 3d  was Dec 18"
+   ],
+   "196x59": [
+    " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 12d      NO FOLLOW-UP · 6d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge López …",
+    " ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 6d      NO FOLLOW-UP · 3d  was Dec 18   last Dec 16: Luis reinstala el servidor de QA"
+   ]
+  },
+  "no_follow_up_after": {
+   "80x21": [
+    " ▲ El proveedor no ent…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 4wd",
+    " ▲ Ambiente de QA caído  @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 1wd"
+   ],
+   "120x27": [
+    " ▲ El proveedor no entrega l…  Integración · Porta…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 4wd  was Dec 15",
+    " ▲ Ambiente de QA caído        Integración · Porta…  @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 1wd  was Dec 18"
+   ],
+   "196x59": [
+    " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 12d      NO FOLLOW-UP · 4wd  was Dec 15  last Dec 14: Sin respuesta; escalado a Jorge López …",
+    " ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 6d      NO FOLLOW-UP · 1wd  was Dec 18  last Dec 16: Luis reinstala el servidor de QA"
+   ]
+  },
+  "thread_before": {
+   "80x21": [],
+   "120x27": [],
+   "196x59": [
+    "   Tue Dec 15  ◇ follow-up was due · nothing written since · 6 days"
+   ]
+  },
+  "thread_after": {
+   "80x21": [],
+   "120x27": [],
+   "196x59": [
+    "   Tue Dec 15  ◇ follow-up was due · nothing written since · 4wd"
+   ]
+  },
+  "log_block_before": {
+   "80": "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO …",
+   "196": "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 6d                                                                                                       "
+  },
+  "log_block_after": {
+   "80": "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO …",
+   "196": "  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 4wd                                                                                                      "
+  },
+  "deck_before": "Dec 9 · ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 6d",
+  "deck_after": "Dec 9 · ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 4wd",
+  "frames_before": {
+   "80x21": [
+    "◆ GANTT · STAGES     ▲1 blocked stage · 2 open roadblocks · 2 without follow-up ",
+    "   today Mon Dec 21  Nov   ┃December 21    ┃Jan  ◆        ┃February     ┃       ",
+    "                       ┆   1  ┆   15 ╎  ┆ 1 ┆  ┆ 15   ┆   1  ┆   15 ┆   1       ",
+    "▾ Portal Acme ▲1     ◂─────────────●─╎───────────◆·┆··┆···┆··┆···┆··┆···┆ Jan 15",
+    "  ✓ Descubrimien… 2▸ ◂━━━┫┆···┆··┆···╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      ✓",
+    "  ✓ Diseño 2▸        ··┆··┣━━━━━┫┆···╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      ✓",
+    "  ▲ Integración 3▸   ··┆··┆···┣━━━━━━╎┫·┆···┆··┆···┆··┆···┆··┆···┆··┆···┆ Dec 23",
+    "  ○ Lanzamiento 3▸   ··┆··┆···┆··┆···╎··┣━━━━━━━━┫·┆··┆···┆··┆···┆··┆···┆ Jan 15",
+    "▾ App móvil          ··┆··┆──────────●───────────────◆┆···┆··┆···┆··┆···┆ Jan 22",
+    "  ● MVP 2▸           ··┆··┆┣━━━━━━━━━╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆ Dec 22",
+    "  ○ Publicación 2▸   ··┆··┆···┆··┆···╎··┆···┣━━━━━━━━┫┆···┆··┆···┆··┆···┆ Jan 22",
+    "── LOG · the entries on the same days ──────────────────────────────────────────",
+    " Portal Acme         ··●··┆△•─✓·●┆+··╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      7",
+    "    ▲ El proveedor…  ··┆··┆···┆▲━•◇┄┄╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆     6d",
+    "    ▲ Ambiente de …  ··┆··┆···┆··┆▲◇┄╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆     3d",
+    " App móvil           ··┆··┆·●─•✓·┆●··╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      3",
+    "── OPEN ROADBLOCKS 2 · 2 without follow-up ─────────────────────────────────────",
+    " ▲ El proveedor no entre…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 6d ",
+    " ▲ Ambiente de QA caído    @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 3d ",
+    " AHEAD   Tue Dec 22 ┫ MVP ends  Wed Dec 23 ┫ Integración ends · blocked         ",
+    "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock…"
+   ],
+   "120x27": [
+    "◆ GANTT · STAGES                                             ▲1 blocked stage · 2 open roadblocks · 2 without follow-up ",
+    "             today Mon Dec 21  November    ┃December           21         ┃January 2027 ◆                ┃Feb           ",
+    "                                   23     30     7      14     21     28     4      11     18     25     1              ",
+    "▾ Portal Acme ▲1               ◂────────────────────────────●──╎────────────────────────◆··┆······┆······┆······  Jan 15",
+    "  ✓ Descubrimiento 2▸          ◂━━━━━━━┫··┆······┆······┆······╎······┆······┆······┆······┆······┆······┆······       ✓",
+    "  ✓ Diseño 2▸                  ····┆······┣━━━━━━━━━━┫··┆······╎······┆······┆······┆······┆······┆······┆······       ✓",
+    "  ▲ Integración                ····┆······┆······┣━━━━━━━━━━━━━╎━┫····┆······┆······┆······┆······┆······┆······  Dec 23",
+    "    ▲Pasarela de pagos         ····┆······┆······╌╌╌╌╌╌╌╌╌╌╌╌╌╌◑······┆······┆······┆······┆······┆······┆······   today",
+    "     Login con SSO             ····┆······┆······┆······┆·▬╌╌╌╌╌◑·····┆······┆······┆······┆······┆······┆······  Dec 22",
+    "     Pruebas de carga          ····┆······┆······┆······┆···▬╌╌╌╌◔····┆······┆······┆······┆······┆······┆······  Dec 23",
+    "  ○ Lanzamiento 3▸             ····┆······┆······┆······┆······╎······┣━━━━━━━━━━━━━━━━━┫··┆······┆······┆······  Jan 15",
+    "▾ App móvil                    ····┆······┆────────────────────●───────────────────────────────◆··┆······┆······  Jan 22",
+    "  ● MVP 2▸                     ····┆······┆┣━━━━━━━━━━━━━━━━━━━╎┫·····┆······┆······┆······┆······┆······┆······  Dec 22",
+    "  ○ Publicación 2▸             ····┆······┆······┆······┆······╎······┆······┣━━━━━━━━━━━━━━━━━┫··┆······┆······  Jan 22",
+    "                                                                                                                        ",
+    "── LOG · the entries on the same days ──────────────────────────────────────────────────────────────────────────────────",
+    " Portal Acme                   ····┆●·····┆·△─•───✓··●··┆·+····╎······┆······┆······┆······┆······┆······┆······       7",
+    "    ▲ El proveedor no entreg…  ····┆······┆······┆·▲•━━━•◇┄┄┄┄┄╎······┆······┆······┆······┆······┆······┆······      6d",
+    "    ▲ Ambiente de QA caído     ····┆······┆······┆······┆▲•━◇┄┄╎······┆······┆······┆······┆······┆······┆······      3d",
+    " App móvil                     ····┆······┆··●△──•──✓···┆●·····╎······┆······┆······┆······┆······┆······┆······       3",
+    "                                                                                                                        ",
+    "── OPEN ROADBLOCKS 2 · 2 without follow-up ────────────────────────── owner · open since · next follow-up · last note ──",
+    " ▲ El proveedor no entrega l…  Integración · Porta…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 6d  was Dec 15   ",
+    " ▲ Ambiente de QA caído        Integración · Porta…  @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 3d  was Dec 18   ",
+    " AHEAD   Tue Dec 22 ┫ MVP ends  Wed Dec 23 ┫ Integración ends · blocked  Mon Dec 28 ┣ Lanzamiento starts                ",
+    "                                                                                                                        ",
+    "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no fo…"
+   ],
+   "196x59": [
+    "◆ GANTT · STAGES                                                                                                                         ▲1 blocked stage · 2 open roadblocks · 2 without follow-up ",
+    "             today Mon Dec 21  November 2026           ┃December                               21                    ┃January 2027               ◆                                 ┃February        ",
+    "                                       23            30            7             14            21            28            4             11            18            25            1                ",
+    "▾ Portal Acme ▲1               ◂────────────────────────────────────────────────────────●──────╎─────────────────────────────────────────────────◆·····┆·············┆·············┆········  Jan 15",
+    "  ✓ Descubrimiento             ◂━━━━━━━━━━━━━━━━┫····┆·············┆·············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Entrevistas con usuarios  ◂╌╌◕····┆·············┆·············┆·············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Mapa de procesos          ··╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◕····┆·············┆·············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "  ✓ Diseño                     ········┆·············┣━━━━━━━━━━━━━━━━━━━━━━┫····┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Mockups                   ········┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◕············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Revisión con Acme         ········┆·············┆·············┆·╌╌╌╌╌╌╌◕····┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "  ▲ Integración                ········┆·············┆·············┣━━━━━━━━━━━━━━━━━━━━━━━━━━━╎━━━━┫········┆·············┆·············┆·············┆·············┆·············┆········  Dec 23",
+    "    ▲Pasarela de pagos         ········┆·············┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◑············┆·············┆·············┆·············┆·············┆·············┆········   today",
+    "     Login con SSO             ········┆·············┆·············┆·············┆···▬╌╌╌╌╌╌╌╌╌╌╌╌◑··········┆·············┆·············┆·············┆·············┆·············┆········  Dec 22",
+    "     Pruebas de carga          ········┆·············┆·············┆·············┆·······▬╌╌╌╌╌╌╌╌╌╌◔········┆·············┆·············┆·············┆·············┆·············┆········  Dec 23",
+    "  ○ Lanzamiento                ········┆·············┆·············┆·············┆·············╎·············┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆·············┆········  Jan 15",
+    "     Manual de usuario         ········┆·············┆·············┆·············┆·············╎·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌○········┆·············┆·············┆·············┆········   Jan 6",
+    "     Capacitación a Acme       ········┆·············┆·············┆·············┆·············╎·············┆·············╌╌╌╌╌╌╌╌╌○····┆·············┆·············┆·············┆········   Jan 8",
+    "     ◆ Go-live                 ········┆·············┆·············┆·············┆·············╎·············┆·············┆·············┆·······◆ Jan 15············┆·············┆········  Jan 15",
+    "▾ App móvil                    ········┆·············┆·───────────────────────────────────────●╎───────────────────────────────────────────────────────────────◆·····┆·············┆········  Jan 22",
+    "  ● MVP                        ········┆·············┆·┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╎━━┫··········┆·············┆·············┆·············┆·············┆·············┆········  Dec 22",
+    "     Pantalla de inicio        ········┆·············┆·╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◕········┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Notificaciones push       ········┆·············┆·············┆·····▬╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◑··········┆·············┆·············┆·············┆·············┆·············┆········  Dec 22",
+    "  ○ Publicación                ········┆·············┆·············┆·············┆·············╎·············┆·············┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆········  Jan 22",
+    "     Publicar en tiendas       ········┆·············┆·············┆·············┆·············╎·············┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌○····┆·············┆·············┆········  Jan 15",
+    "     Beta con 20 usuarios      ········┆·············┆·············┆·············┆·············╎·············┆·············┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌○····┆·············┆········  Jan 22",
+    "                                                                                                                                                                                                    ",
+    "── LOG · the entries on the same days ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+    " Portal Acme                   ········┆·●···········┆···△───•───────✓─····●·····┆···+·········╎·············┆·············┆·············┆·············┆·············┆·············┆········       7",
+    "    ▲ El proveedor no entreg…  ········┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄┄┄┄┄┄┄┄┄╎·············┆·············┆·············┆·············┆·············┆·············┆········      6d",
+    "    ▲ Ambiente de QA caído     ········┆·············┆·············┆·············┆·▲━•━━━◇┄┄┄┄┄╎·············┆·············┆·············┆·············┆·············┆·············┆········      3d",
+    " App móvil                     ········┆·············┆·····●·△─────•─────✓─······┆·●···········╎·············┆·············┆·············┆·············┆·············┆·············┆········       3",
+    "                                                                                                                                                                                                    ",
+    "── OPEN ROADBLOCKS 2 · 2 without follow-up ────────────────────────────────────────────────────────────────────────────────────────────────────── owner · open since · next follow-up · last note ──",
+    " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 12d      NO FOLLOW-UP · 6d  was Dec 15   last Dec 14: Sin respuesta; escalado a Jorge López …",
+    " ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 6d      NO FOLLOW-UP · 3d  was Dec 18   last Dec 16: Luis reinstala el servidor de QA       ",
+    " AHEAD   Tue Dec 22 ┫ MVP ends  Wed Dec 23 ┫ Integración ends · blocked  Mon Dec 28 ┣ Lanzamiento starts  Mon Jan 4 ┣ Publicación starts  Fri Jan 15 ◆ Go-live · Portal Acme                        ",
+    "                                                                                                                                                                                                    ",
+    "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+    "   Wed Dec 9   ▲ opened · owner @maria                                                                                                                                                              ",
+    "   Thu Dec 10  • María escribió al proveedor; promete el viernes                                                                                                                                    ",
+    "   Mon Dec 14  • Sin respuesta; escalado a Jorge López                                                                                                                                              ",
+    "   Tue Dec 15  ◇ follow-up was due · nothing written since · 6 days                                                                                                                                 ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry                                        "
+   ]
+  },
+  "frames_after": {
+   "80x21": [
+    "◆ GANTT · STAGES     ▲1 blocked stage · 2 open roadblocks · 2 without follow-up ",
+    "   today Mon Dec 21  Nov   ┃December 21    ┃Jan  ◆        ┃February     ┃       ",
+    "                       ┆   1  ┆   15 ╎  ┆ 1 ┆  ┆ 15   ┆   1  ┆   15 ┆   1       ",
+    "▾ Portal Acme ▲1     ◂─────────────●─╎───────────◆·┆··┆···┆··┆···┆··┆···┆ Jan 15",
+    "  ✓ Descubrimien… 2▸ ◂━━━┫┆···┆··┆···╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      ✓",
+    "  ✓ Diseño 2▸        ··┆··┣━━━━━┫┆···╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      ✓",
+    "  ▲ Integración 3▸   ··┆··┆···┣━━━━━━╎┫·┆···┆··┆···┆··┆···┆··┆···┆··┆···┆ Dec 23",
+    "  ○ Lanzamiento 3▸   ··┆··┆···┆··┆···╎··┣━━━━━━━━┫·┆··┆···┆··┆···┆··┆···┆ Jan 15",
+    "▾ App móvil          ··┆··┆──────────●───────────────◆┆···┆··┆···┆··┆···┆ Jan 22",
+    "  ● MVP 2▸           ··┆··┆┣━━━━━━━━━╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆ Dec 22",
+    "  ○ Publicación 2▸   ··┆··┆···┆··┆···╎··┆···┣━━━━━━━━┫┆···┆··┆···┆··┆···┆ Jan 22",
+    "── LOG · the entries on the same days ──────────────────────────────────────────",
+    " Portal Acme         ··●··┆△•─✓·●┆+··╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      7",
+    "    ▲ El proveedor…  ··┆··┆···┆▲━•◇┄┄╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆    4wd",
+    "    ▲ Ambiente de …  ··┆··┆···┆··┆▲◇┄╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆    1wd",
+    " App móvil           ··┆··┆·●─•✓·┆●··╎··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆      3",
+    "── OPEN ROADBLOCKS 2 · 2 without follow-up ─────────────────────────────────────",
+    " ▲ El proveedor no ent…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 4wd  ",
+    " ▲ Ambiente de QA caído  @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 1wd  ",
+    " AHEAD   Tue Dec 22 ┫ MVP ends  Wed Dec 23 ┫ Integración ends · blocked         ",
+    "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock…"
+   ],
+   "120x27": [
+    "◆ GANTT · STAGES                                             ▲1 blocked stage · 2 open roadblocks · 2 without follow-up ",
+    "             today Mon Dec 21  November    ┃December           21         ┃January 2027 ◆                ┃Feb           ",
+    "                                   23     30     7      14     21     28     4      11     18     25     1              ",
+    "▾ Portal Acme ▲1               ◂────────────────────────────●──╎────────────────────────◆··┆······┆······┆······  Jan 15",
+    "  ✓ Descubrimiento 2▸          ◂━━━━━━━┫··┆······┆······┆······╎······┆······┆······┆······┆······┆······┆······       ✓",
+    "  ✓ Diseño 2▸                  ····┆······┣━━━━━━━━━━┫··┆······╎······┆······┆······┆······┆······┆······┆······       ✓",
+    "  ▲ Integración                ····┆······┆······┣━━━━━━━━━━━━━╎━┫····┆······┆······┆······┆······┆······┆······  Dec 23",
+    "    ▲Pasarela de pagos         ····┆······┆······╌╌╌╌╌╌╌╌╌╌╌╌╌╌◑······┆······┆······┆······┆······┆······┆······   today",
+    "     Login con SSO             ····┆······┆······┆······┆·▬╌╌╌╌╌◑·····┆······┆······┆······┆······┆······┆······  Dec 22",
+    "     Pruebas de carga          ····┆······┆······┆······┆···▬╌╌╌╌◔····┆······┆······┆······┆······┆······┆······  Dec 23",
+    "  ○ Lanzamiento 3▸             ····┆······┆······┆······┆······╎······┣━━━━━━━━━━━━━━━━━┫··┆······┆······┆······  Jan 15",
+    "▾ App móvil                    ····┆······┆────────────────────●───────────────────────────────◆··┆······┆······  Jan 22",
+    "  ● MVP 2▸                     ····┆······┆┣━━━━━━━━━━━━━━━━━━━╎┫·····┆······┆······┆······┆······┆······┆······  Dec 22",
+    "  ○ Publicación 2▸             ····┆······┆······┆······┆······╎······┆······┣━━━━━━━━━━━━━━━━━┫··┆······┆······  Jan 22",
+    "                                                                                                                        ",
+    "── LOG · the entries on the same days ──────────────────────────────────────────────────────────────────────────────────",
+    " Portal Acme                   ····┆●·····┆·△─•───✓··●··┆·+····╎······┆······┆······┆······┆······┆······┆······       7",
+    "    ▲ El proveedor no entreg…  ····┆······┆······┆·▲•━━━•◇┄┄┄┄┄╎······┆······┆······┆······┆······┆······┆······     4wd",
+    "    ▲ Ambiente de QA caído     ····┆······┆······┆······┆▲•━◇┄┄╎······┆······┆······┆······┆······┆······┆······     1wd",
+    " App móvil                     ····┆······┆··●△──•──✓···┆●·····╎······┆······┆······┆······┆······┆······┆······       3",
+    "                                                                                                                        ",
+    "── OPEN ROADBLOCKS 2 · 2 without follow-up ────────────────────────── owner · open since · next follow-up · last note ──",
+    " ▲ El proveedor no entrega l…  Integración · Porta…  @maria    since Wed Dec 9 · 12d    NO FOLLOW-UP · 4wd  was Dec 15  ",
+    " ▲ Ambiente de QA caído        Integración · Porta…  @luis     since Tue Dec 15 · 6d    NO FOLLOW-UP · 1wd  was Dec 18  ",
+    " AHEAD   Tue Dec 22 ┫ MVP ends  Wed Dec 23 ┫ Integración ends · blocked  Mon Dec 28 ┣ Lanzamiento starts                ",
+    "                                                                                                                        ",
+    "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no fo…"
+   ],
+   "196x59": [
+    "◆ GANTT · STAGES                                                                                                                         ▲1 blocked stage · 2 open roadblocks · 2 without follow-up ",
+    "             today Mon Dec 21  November 2026           ┃December                               21                    ┃January 2027               ◆                                 ┃February        ",
+    "                                       23            30            7             14            21            28            4             11            18            25            1                ",
+    "▾ Portal Acme ▲1               ◂────────────────────────────────────────────────────────●──────╎─────────────────────────────────────────────────◆·····┆·············┆·············┆········  Jan 15",
+    "  ✓ Descubrimiento             ◂━━━━━━━━━━━━━━━━┫····┆·············┆·············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Entrevistas con usuarios  ◂╌╌◕····┆·············┆·············┆·············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Mapa de procesos          ··╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◕····┆·············┆·············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "  ✓ Diseño                     ········┆·············┣━━━━━━━━━━━━━━━━━━━━━━┫····┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Mockups                   ········┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◕············┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Revisión con Acme         ········┆·············┆·············┆·╌╌╌╌╌╌╌◕····┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "  ▲ Integración                ········┆·············┆·············┣━━━━━━━━━━━━━━━━━━━━━━━━━━━╎━━━━┫········┆·············┆·············┆·············┆·············┆·············┆········  Dec 23",
+    "    ▲Pasarela de pagos         ········┆·············┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◑············┆·············┆·············┆·············┆·············┆·············┆········   today",
+    "     Login con SSO             ········┆·············┆·············┆·············┆···▬╌╌╌╌╌╌╌╌╌╌╌╌◑··········┆·············┆·············┆·············┆·············┆·············┆········  Dec 22",
+    "     Pruebas de carga          ········┆·············┆·············┆·············┆·······▬╌╌╌╌╌╌╌╌╌╌◔········┆·············┆·············┆·············┆·············┆·············┆········  Dec 23",
+    "  ○ Lanzamiento                ········┆·············┆·············┆·············┆·············╎·············┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆·············┆········  Jan 15",
+    "     Manual de usuario         ········┆·············┆·············┆·············┆·············╎·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌○········┆·············┆·············┆·············┆········   Jan 6",
+    "     Capacitación a Acme       ········┆·············┆·············┆·············┆·············╎·············┆·············╌╌╌╌╌╌╌╌╌○····┆·············┆·············┆·············┆········   Jan 8",
+    "     ◆ Go-live                 ········┆·············┆·············┆·············┆·············╎·············┆·············┆·············┆·······◆ Jan 15············┆·············┆········  Jan 15",
+    "▾ App móvil                    ········┆·············┆·───────────────────────────────────────●╎───────────────────────────────────────────────────────────────◆·····┆·············┆········  Jan 22",
+    "  ● MVP                        ········┆·············┆·┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╎━━┫··········┆·············┆·············┆·············┆·············┆·············┆········  Dec 22",
+    "     Pantalla de inicio        ········┆·············┆·╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◕········┆·············╎·············┆·············┆·············┆·············┆·············┆·············┆········       ✓",
+    "     Notificaciones push       ········┆·············┆·············┆·····▬╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◑··········┆·············┆·············┆·············┆·············┆·············┆········  Dec 22",
+    "  ○ Publicación                ········┆·············┆·············┆·············┆·············╎·············┆·············┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┫····┆·············┆········  Jan 22",
+    "     Publicar en tiendas       ········┆·············┆·············┆·············┆·············╎·············┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌○····┆·············┆·············┆········  Jan 15",
+    "     Beta con 20 usuarios      ········┆·············┆·············┆·············┆·············╎·············┆·············┆·············╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌○····┆·············┆········  Jan 22",
+    "                                                                                                                                                                                                    ",
+    "── LOG · the entries on the same days ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+    " Portal Acme                   ········┆·●···········┆···△───•───────✓─····●·····┆···+·········╎·············┆·············┆·············┆·············┆·············┆·············┆········       7",
+    "    ▲ El proveedor no entreg…  ········┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄┄┄┄┄┄┄┄┄╎·············┆·············┆·············┆·············┆·············┆·············┆········     4wd",
+    "    ▲ Ambiente de QA caído     ········┆·············┆·············┆·············┆·▲━•━━━◇┄┄┄┄┄╎·············┆·············┆·············┆·············┆·············┆·············┆········     1wd",
+    " App móvil                     ········┆·············┆·····●·△─────•─────✓─······┆·●···········╎·············┆·············┆·············┆·············┆·············┆·············┆········       3",
+    "                                                                                                                                                                                                    ",
+    "── OPEN ROADBLOCKS 2 · 2 without follow-up ────────────────────────────────────────────────────────────────────────────────────────────────────── owner · open since · next follow-up · last note ──",
+    " ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 12d      NO FOLLOW-UP · 4wd  was Dec 15  last Dec 14: Sin respuesta; escalado a Jorge López …",
+    " ▲ Ambiente de QA caído                      Integración · Portal Acme     @luis     since Tue Dec 15 · 6d      NO FOLLOW-UP · 1wd  was Dec 18  last Dec 16: Luis reinstala el servidor de QA       ",
+    " AHEAD   Tue Dec 22 ┫ MVP ends  Wed Dec 23 ┫ Integración ends · blocked  Mon Dec 28 ┣ Lanzamiento starts  Mon Jan 4 ┣ Publicación starts  Fri Jan 15 ◆ Go-live · Portal Acme                        ",
+    "                                                                                                                                                                                                    ",
+    "── THREAD · «El proveedor no entrega la API de pagos» · Integración · Portal Acme ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+    "   Wed Dec 9   ▲ opened · owner @maria                                                                                                                                                              ",
+    "   Thu Dec 10  • María escribió al proveedor; promete el viernes                                                                                                                                    ",
+    "   Mon Dec 14  • Sin respuesta; escalado a Jorge López                                                                                                                                              ",
+    "   Tue Dec 15  ◇ follow-up was due · nothing written since · 4wd                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "                                                                                                                                                                                                    ",
+    "┣━┫ stage  ● on track  ▲ blocked  ✓ done  ○ upcoming   LOG: ● note  ▲ roadblock  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry                                        "
+   ]
+  },
+  "order": [
+   "e4",
+   "e6"
+  ],
+  "silent_order": [
+   "e4",
+   "e6"
+  ],
+  "silent_wd_in_order": [
+   4,
+   1
+  ],
+  "order_wd_non_increasing": true,
+  "narrow_cell": {
+   "5": {
+    "word": " NO FOLLOW-UP · 5wd ",
+    "cells": 20,
+    "shipped_cell_19": " NO FOLLOW-UP · 5d ",
+    "wd_in_19": " NO FOLLOW-UP · 5w…",
+    "r0b_cell_21": " NO FOLLOW-UP · 5wd  "
+   },
+   "12": {
+    "word": " NO FOLLOW-UP · 12wd ",
+    "cells": 21,
+    "shipped_cell_19": " NO FOLLOW-UP · 12…",
+    "wd_in_19": " NO FOLLOW-UP · 12…",
+    "r0b_cell_21": " NO FOLLOW-UP · 12wd "
+   },
+   "99": {
+    "word": " NO FOLLOW-UP · 99wd ",
+    "cells": 21,
+    "shipped_cell_19": " NO FOLLOW-UP · 99…",
+    "wd_in_19": " NO FOLLOW-UP · 99…",
+    "r0b_cell_21": " NO FOLLOW-UP · 99wd "
+   },
+   "123": {
+    "word": " NO FOLLOW-UP · 123wd ",
+    "cells": 22,
+    "shipped_cell_19": " NO FOLLOW-UP · 12…",
+    "wd_in_19": " NO FOLLOW-UP · 12…",
+    "r0b_cell_21": " NO FOLLOW-UP · 123w…"
+   }
+  },
+  "narrow_title_cells": {
+   "owner_8": {
+    "shipped": 22,
+    "r0b": 20
+   },
+   "owner_15": {
+    "shipped": 15,
+    "r0b": 13
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+..FFF.......................................                             [100%]
+=================================== FAILURES ===================================
+E   assert [24, 8, 39, 6] == [24, 7, 40, 6]
+      
+      At index 1 diff: 8 != 7
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_units.py:57: assert [24, 8, 39, 6] == [24, 7, 40, 6]
+E   assert [24, 8, 19, 6] == [24, 7, 20, 6]
+      
+      At index 1 diff: 8 != 7
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_units.py:57: assert [24, 8, 19, 6] == [24, 7, 20, 6]
+E   assert [24, 8, 10, 6] == [24, 7, 10, 6]
+      
+      At index 1 diff: 8 != 7
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_plan_view_units.py:57: assert [24, 8, 10, 6] == [24, 7, 10, 6]
+=========================== short test summary info ============================
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[80x24]
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[60x16]
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[40x12]
+3 failed, 41 passed in 9.81s

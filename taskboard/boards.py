@@ -29,6 +29,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from . import history
 from .models import (PROJECT_COLORS, Board, clean_strings, default_board_path,
                      project_color_on_load, strip_controls, write_atomic)
 
@@ -857,7 +858,12 @@ def move_project(src: Board, dst: Board, project_id: str, plan: MovePlan, day: s
                 except (ValueError, RecursionError):
                     rec = None
                 task = rec.get("task") if isinstance(rec, dict) else None
-                (moved if isinstance(task, str) and task in ids else keep).append(line)
+                # a moved task's line, or any kind line of the moved project, a deleted
+                # task's included (E3-R1-7)
+                mine = ((isinstance(task, str) and task in ids)
+                        or (isinstance(rec, dict) and isinstance(rec.get("kind"), str)
+                            and rec.get("project") == project_id))
+                (moved if mine else keep).append(line)
             if moved:
                 target_hist = dst.path.parent / "history.jsonl"
                 # F6: never glue the first moved line onto a hand-edited last one
@@ -868,6 +874,10 @@ def move_project(src: Board, dst: Board, project_id: str, plan: MovePlan, day: s
                     fh.writelines(x + "\n" for x in moved)
                 write_atomic(hist, "".join(x + "\n" for x in keep))
                 steps.append("moved the history lines")
+        # the target's log says where the project came from; a refusal or failure is
+        # noted by the writer and adds no step (HLR-5915)
+        history.append_records(dst.path, [{"kind": "board", "project": project_id,
+                                           "from": names[0], "to": names[1]}])
         entry = {"date": day, "project": proj.name, "from": names[0], "to": names[1],
                  "tasks": len(moving), "links_kept": plan.kept,
                  "links_dropped": [{"task": a.title, "waits_on": b.title}
@@ -1040,6 +1050,9 @@ def move_task(src: Board, dst: Board, task_id: str, target_pid: str | None,
                     fh.writelines(x + "\n" for x in moved)
                 write_atomic(hist, "".join(x + "\n" for x in keep))
                 steps.append("moved the history lines")
+        history.append_records(dst.path, [{"kind": "board", "task": task_id,
+                                           "project": target_pid, "from": names[0],
+                                           "to": names[1]}])
         entry = {"date": day, "task": task.title, "from": names[0], "to": names[1],
                  "project": (new_dst.project_by_id(target_pid).name
                              if target_pid else None),

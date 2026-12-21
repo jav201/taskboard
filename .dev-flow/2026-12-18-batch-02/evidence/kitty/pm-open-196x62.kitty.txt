@@ -1,0 +1,62 @@
+ Desarrollo  ◆ POSTMORTEM · Sitio Initech · OPEN — numbers to Fri Dec 18 · 1 task · 2 stages                                                                    plan 29 wd to Dec 11 · 34 wd so far 
+ PLAN VS ACTUAL · plan = the plan as kept                                                                                        ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end 
+                      today Fri Dec 18  November 2026                 ┃December ▽      18                                                                                                           
+                                         2      9      16     23     30     7      14  ╎  21                                                                                                        
+ ▾ Sitio Initech                34/29wd ·●───────────────────────────────────────┄┄┄┄┄┄▶··┆······    open plan end Dec 11 · 34 wd so far                                                            
+  Descubrimiento              10→10wd = ·┣━━━━━━━━━━┫··┆······┆······┆······┆······┆···╎··┆······  Nov 13                                                                                           
+  Diseño                     19→24wd +5 ·┆······┆······╶┣━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅▶··┆······  so far still open · started 1 wd late · ▲ 1 · 1 slip                                             
+                                                                                                                                                                                                    
+── ROADBLOCKS · 1 · 6 wd open · 4 wd without follow-up · 1 still open ──────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved  
+ ▲ Esperando el logo final          6wd ·┆······┆······┆······┆······┆······┆··▲────┄┄┄▶··┆······    open no owner · Diseño · 4 wd silent                                                           
+                                                                                                                                                                                                    
+── BY OWNER · who held them, and how long nobody followed up ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+   no owner                     1 block ━━━━┄┄┄┄┄┄┄┄                                                      6 wd open · 4 wd without follow-up · 1 open                                               
+                                                                                                                                                                                                    
+── ENTRIES BY KIND · 1 in 1 week · one column per week, height = entries that week (tallest 1) ──────────────────────────────────────────────────────────────────────────────────────────────────── 
+   roadblocks                         1 ·┆······┆······┆······┆······┆······█████··┆···╎··┆······         1 roadblocks · busiest week Dec 7                                                         
+   notes                              0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 notes                                                                                   
+   tasks                              0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 tasks                                                                                   
+   follow-ups                         0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 follow-ups                                                                              
+   resolved                           0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 resolved                                                                                
+                                                                                                                                                                                                    
+── ADDED AFTER THE START · 1 of 1 tasks (100%) · after Mon Nov 2 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ + Wireframes                           ·┆+·····┆······┆······┆······┆······┆······┆···╎··┆······   Nov 3 —                                                                                         
+                                                                                                                                                                                                    
+── DATE SLIPS · 2 dates moved later, 2 items ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date  
+   Wireframes                     +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆···╎··┆······  Dec 11 task due · 1× · Nov 27 → Dec 11                                                           
+   Diseño                          +8wd ·┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆····  Dec 23 stage end · 1× · Dec 11 → Dec 23                                                          
+                                                                                                                                                                                                    
+── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ─────────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90  
+   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤                             1 task · p90 9 · max 9 · 1 still in it · made by the plan, they wait for their stage      
+   Doing                              —                                                                   0 tasks · p90 — · max — · 1 still in it                                                   
+                                                                                                                                                                                                    
+   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX)                                 
+   ◌ 2 history records out of the calendar's reach                                                                                                                                                  
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+                                                                                                                                                                                                    
+  16:09:35 · Fri 18 Dec 2026 · W51 · Mexico City 16:09 · New York 17:09                                                                                                                             
+                                                                                                                                                                              ▲ 2 without follow-up 
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ? Keys

@@ -1,0 +1,18 @@
+agenda r ['Screen'] [('Opens from the kanban or the gantt: focus a project with F, then r.', 'Postmortem', 'warning', False)]
+noproj ['Screen'] [('Select a card of a project, or focus a project with F, then r.', 'Postmortem', 'warning', False)]
+stageless ['Screen'] [('Campaña Globex has no stages: the postmortem compares stages planned against actual — p plans them.', 'Postmortem', 'warning', False)]
+['Screen', 'ProjectPicker']
+list r ['Screen', 'ProjectPicker'] []
+after esc ['Screen']
+palette kanban ['Screen', 'PostmortemView']
+after held keys ['Screen', 'PostmortemView']
+palette over pm ['Screen', 'PostmortemView']
+   ("On the postmortem, H writes this project's report.", 'Palette', 'warning', False)
+   ('On the postmortem, o opens the report H wrote (10 s).', 'Palette', 'warning', False)
+   ('On the postmortem, ? lists these keys.', 'Palette', 'warning', False)
+   ('All boards works on the board — esc leaves this screen first.', 'Palette', 'warning', False)
+   ('Postmortem works on the board — esc leaves this screen first.', 'Palette', 'warning', False)
+head before ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11 · 12 tasks
+◆ POSTMORTEM · Sitio Initech · OPEN — numbers to Fri Dec 18 · 1 task ·
+after tick ◆ POSTMORTEM · Sitio Initech · OPEN — numbers to Sat Dec 19 · 1 task · reads 1
+o no offer ok

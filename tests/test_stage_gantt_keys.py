@@ -26,11 +26,27 @@ import re
 import pytest
 
 from stage_gantt_fixture import (HEXES, PEOPLE, SIZES, BOARDS, as_key, block_at, boot,  # noqa: F401
-                                 build, cols, ex, fg, fixture_projects, focus, frame, frozen,
+                                 build, cols, fg, fixture_projects, focus, frame, frozen,
                                  gantt_rows, lines, make_app, need, no_clipboard,
                                  no_stage_projects, open_scope, pick_tag, press, rows_map,
                                  rule_at, search, section, shot, state, status_plain, stripped,
                                  settle, style_at, to_gantt, toasts, walk_to)
+from stage_gantt_fixture import ex as _g3_ex
+
+
+def ex(*path):
+    """One committed incG3 expected value (`stage_gantt_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5723.3, LLR-5724.2/.4, LLR-5726.2 amended): a silent
+    roadblock's LOG lane chip `<W>wd`, its OPEN ROADBLOCKS cell ` NO FOLLOW-UP · <W>wd `
+    (21 cells below 100 columns, the title giving the 2) and its THREAD line `· <W>wd` —
+    `<W>` its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_stage`); every other value as committed."""
+    import stage_gantt_fixture as sg
+    from r0b_fixture import rebase_stage, settings_calendar
+    titles = [e["text"] for ps in sg.PROJECTS.values() for p in ps for e in p["entries"]]
+    return rebase_stage(_g3_ex(*path), path, sg.TODAY, settings_calendar(sg._settings()),
+                        titles)
+
 
 H = ex("literal", "hostile")
 
@@ -464,8 +480,11 @@ def test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings():
     assert seat["entry_strip"].show == "E" and seat["view('gantt')"].show == "3"
     # re-baselined (R-E4-B8-8 / E3-P0-6, batch 2026-12-18-batch-01): incP0's `y` Notices
     # row (LLR-5808.4) is the one row added after incG3; the `<`/`>` rows are unchanged;
-    # re-baselined (R-E4-B8-22): incP3's `Q` New project row (LLR-5851.2) is one more
-    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1
+    # re-baselined (R-E4-B8-22): incP3's `Q` New project row (LLR-5851.2) is one more;
+    # re-baselined (incR0a, E3-R0-11, LLR-5905.1): the `^p Palette` seat row is one more;
+    # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a,
+    # LLR-5972.1): the `r Postmortem` seat row is one more
+    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1 + 1 + 1
     assert [k.keys for k in KEYMAP].count("y") == 1
     assert [k.keys for k in KEYMAP].count("Q") == 1
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
@@ -479,7 +498,9 @@ def test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback():
     `> Stage+` in the gantt."""
     from textual._xterm_parser import XTermParser
     from textual.keys import _character_to_key
-    from taskboard.keymap import KEYMAP, palette_commands
+    # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+    from taskboard.keymap import KEYMAP, palette_rows
     seat = {k.action: [x.strip() for x in k.keys.split(",")] for k in KEYMAP}
     for ch, action in (("#", "tag_lens"), ("F", "focus_cycle"), ("E", "entry_strip"),
                        ("3", "view('gantt')"), ("<", "stage_move(-1)"),
@@ -489,7 +510,7 @@ def test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback():
     for ch, action in (("<", "stage_move(-1)"), (">", "stage_move(1)"), ("#", "tag_lens")):
         got = [getattr(m, "key", None) for m in XTermParser().feed(ch)]
         assert got and got[0] in seat[action], (ch, got)
-    listed = {f"{show} {label}" for show, label, _a in palette_commands("gantt")}
+    listed = {f"{k.show} {k.label}" for k in palette_rows("gantt")}
     for want in ("# Tags", "F Focus", "E Entry", "< Stage−", "> Stage+"):
         assert want in listed, want
 

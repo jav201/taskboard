@@ -1,0 +1,29 @@
+ Desarrollo  KANBAN · grouped                                                                                                     8 tasks │ NOTICES                         ↑↓ ↵ go · y esc close
+BACKLOG                                                      6│DOING                                                  2/3│✓ DONE 0        │ ── WITHOUT FOLLOW-UP 1 ──────────────────────────────
+──────────────────────────────────────────────────────────────┼──────────────────────────────────────────────────────────┼────────────────│ ▲ El proveedor no entrega la API de pagos  2wd silent
+▐ Portal Acme  4 open · ends Jan 8 · no due ──────────────────┼──────────────────────────────────────────────────────────┼────────────────│   @maria · Integración · Portal Acme · Desarrollo
+▊ == Pruebas de carga                                         │▊ == Pasarela de pagos                                    │                │   last note Wed Dec 9 · follow-up was due Wed Dec 16
+▊                                                             │▊ +3d                                                     │                │ ── FOLLOW-UP DUE TODAY 1 ────────────────────────────
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                │ ◇ Ambiente de QA caído                follow-up today
+▊ == Manual de usuario                                        │▊ == Login con SSO                                        │                │   @luis · Integración · Portal Acme · Desarrollo
+▊ +21d                                                        │▊ +5d                                                     │                │ ── THIS SESSION 1 · newest first ────────────────────
+▐ App móvil  1 open ──────────────────────────────────────────┼──────────────────────────────────────────────────────────┼────────────────│ 09:05 • Archived old work  2 task(s) finished more t…
+▊ == Build 1.2                                                │                                                          │                │
+▊                                                             │                                                          │                │
+▐ Portal Globex  3 open ──────────────────────────────────────┼──────────────────────────────────────────────────────────┼────────────────│
+▊ == Accesos a SAP                                            │                                                          │                │
+▊                                                             │                                                          │                │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                                                          │                │
+▊ == Kickoff con Globex                                       │                                                          │                │
+▊                                                             │                                                          │                │
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈│                                                          │                │
+▊ == Contrato firmado                                         │                                                          │                │
+▊                                                             │                                                          │                │
+                                                                                                                                          │
+                                                                                                                                          │
+                                                                                                                                          │
+                                                                                                                                          │
+                                                                                                                                          │
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+                                                                                                                                                                 ▲ 1 without follow-up  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del  d  L  O  #  ⇥  H  ↓  ↑

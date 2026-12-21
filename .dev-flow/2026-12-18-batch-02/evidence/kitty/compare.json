@@ -1,0 +1,793 @@
+{
+ "font_size": "7",
+ "glyph_tally": {
+  "┆": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 3144,
+   "same_column": 3144
+  },
+  "┊": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 0,
+   "same_column": 0
+  },
+  "╎": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 48,
+   "same_column": 48
+  },
+  "┃": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 88,
+   "same_column": 88
+  },
+  "┣": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 46,
+   "same_column": 46
+  },
+  "┫": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 47,
+   "same_column": 47
+  },
+  "▲": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 225,
+   "same_column": 225
+  },
+  "▼": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 14,
+   "same_column": 14
+  },
+  "~": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 6,
+   "same_column": 6
+  },
+  "↵": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 11,
+   "same_column": 11
+  },
+  "·": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 13009,
+   "same_column": 13009
+  },
+  "╍": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 14,
+   "same_column": 14
+  },
+  "━": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 842,
+   "same_column": 842
+  },
+  "┄": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 314,
+   "same_column": 314
+  },
+  "●": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 18,
+   "same_column": 18
+  },
+  "▸": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 8,
+   "same_column": 8
+  },
+  "◂": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 35,
+   "same_column": 35
+  },
+  "◇": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 47,
+   "same_column": 47
+  },
+  "◆": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 65,
+   "same_column": 65
+  },
+  "✓": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 139,
+   "same_column": 139
+  },
+  "!": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 9,
+   "same_column": 9
+  },
+  "│": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 149,
+   "same_column": 149
+  },
+  "─": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 5862,
+   "same_column": 5862
+  },
+  "╌": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 663,
+   "same_column": 663
+  },
+  "┅": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 76,
+   "same_column": 76
+  },
+  "┤": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 16,
+   "same_column": 16
+  },
+  "╶": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 17,
+   "same_column": 17
+  },
+  "╴": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 9,
+   "same_column": 9
+  },
+  "▶": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 10,
+   "same_column": 10
+  },
+  "▽": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 16,
+   "same_column": 16
+  },
+  "+": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 102,
+   "same_column": 102
+  },
+  "•": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 62,
+   "same_column": 62
+  },
+  "█": {
+   "app_width": 1,
+   "kitty_width": 1,
+   "occurrences": 208,
+   "same_column": 208
+  }
+ },
+ "kitty": "kitty 0.51.1 created by Kovid Goyal",
+ "results": [
+  {
+   "scene": "palette-nuevo-proyecto",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "esc, q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 523,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "palette-avisos",
+   "size": "194x29",
+   "kitty_grid": "194x29",
+   "closed_by": "esc, q",
+   "rows": 29,
+   "rows_equal": 29,
+   "rows_equal_unmasked": 28,
+   "differing": [],
+   "watched_glyphs": 517,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 28,
+   "kitty_rows_written": 29
+  },
+  {
+   "scene": "palette-postmortem",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "esc, q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 519,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "palette-postmortem",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "esc, q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 134,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "palette-refusal",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 503,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "palette-refusal",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 249,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "help-legend",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q, q",
+   "rows": 22,
+   "rows_equal": 22,
+   "rows_equal_unmasked": 22,
+   "differing": [],
+   "watched_glyphs": 204,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 21,
+   "kitty_rows_written": 22
+  },
+  {
+   "scene": "plan-one-cell",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "esc, q, y (quit question)",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 564,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "tray-wd-silent",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 22,
+   "differing": [],
+   "watched_glyphs": 197,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "stage-gantt-wd",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 2795,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "stage-gantt-wd",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 705,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "pm-top",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 4041,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "pm-top",
+   "size": "194x29",
+   "kitty_grid": "194x29",
+   "closed_by": "q",
+   "rows": 29,
+   "rows_equal": 29,
+   "rows_equal_unmasked": 28,
+   "differing": [],
+   "watched_glyphs": 1719,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 28,
+   "kitty_rows_written": 29
+  },
+  {
+   "scene": "pm-top",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 630,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "pm-roadblocks",
+   "size": "194x29",
+   "kitty_grid": "194x29",
+   "closed_by": "q",
+   "rows": 29,
+   "rows_equal": 29,
+   "rows_equal_unmasked": 28,
+   "differing": [],
+   "watched_glyphs": 1637,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 28,
+   "kitty_rows_written": 29
+  },
+  {
+   "scene": "pm-slips",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 707,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "pm-lead-times",
+   "size": "194x29",
+   "kitty_grid": "194x29",
+   "closed_by": "q",
+   "rows": 29,
+   "rows_equal": 29,
+   "rows_equal_unmasked": 28,
+   "differing": [],
+   "watched_glyphs": 1591,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 28,
+   "kitty_rows_written": 29
+  },
+  {
+   "scene": "pm-open",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 1433,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "pm-open",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 339,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "pm-row-cap",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q",
+   "rows": 62,
+   "rows_equal": 62,
+   "rows_equal_unmasked": 61,
+   "differing": [],
+   "watched_glyphs": 5604,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 61,
+   "kitty_rows_written": 62
+  },
+  {
+   "scene": "pm-row-cap",
+   "size": "80x24",
+   "kitty_grid": "80x24",
+   "closed_by": "q",
+   "rows": 24,
+   "rows_equal": 24,
+   "rows_equal_unmasked": 23,
+   "differing": [],
+   "watched_glyphs": 550,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 23,
+   "kitty_rows_written": 24
+  },
+  {
+   "scene": "pm-keys",
+   "size": "196x62",
+   "kitty_grid": "196x62",
+   "closed_by": "q, q",
+   "rows": 36,
+   "rows_equal": 36,
+   "rows_equal_unmasked": 36,
+   "differing": [],
+   "watched_glyphs": 158,
+   "moved_in_equal_rows": [],
+   "kitty_rows_full_width": 35,
+   "kitty_rows_written": 36
+  }
+ ],
+ "widths": {
+  "«": {
+   "app": 1,
+   "kitty": 1
+  },
+  "·": {
+   "app": 1,
+   "kitty": 1
+  },
+  "»": {
+   "app": 1,
+   "kitty": 1
+  },
+  "Ó": {
+   "app": 1,
+   "kitty": 1
+  },
+  "×": {
+   "app": 1,
+   "kitty": 1
+  },
+  "á": {
+   "app": 1,
+   "kitty": 1
+  },
+  "í": {
+   "app": 1,
+   "kitty": 1
+  },
+  "ñ": {
+   "app": 1,
+   "kitty": 1
+  },
+  "ó": {
+   "app": 1,
+   "kitty": 1
+  },
+  "—": {
+   "app": 1,
+   "kitty": 1
+  },
+  "•": {
+   "app": 1,
+   "kitty": 1
+  },
+  "…": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↑": {
+   "app": 1,
+   "kitty": 1
+  },
+  "→": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↓": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↗": {
+   "app": 1,
+   "kitty": 1
+  },
+  "↵": {
+   "app": 1,
+   "kitty": 1
+  },
+  "⇥": {
+   "app": 1,
+   "kitty": 1
+  },
+  "⇧": {
+   "app": 1,
+   "kitty": 1
+  },
+  "─": {
+   "app": 1,
+   "kitty": 1
+  },
+  "━": {
+   "app": 1,
+   "kitty": 1
+  },
+  "│": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┃": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┄": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┅": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┆": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┣": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┤": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┫": {
+   "app": 1,
+   "kitty": 1
+  },
+  "┼": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╌": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╍": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╎": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╭": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╮": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╯": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╰": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╴": {
+   "app": 1,
+   "kitty": 1
+  },
+  "╶": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▁": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▂": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▅": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▆": {
+   "app": 1,
+   "kitty": 1
+  },
+  "█": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▊": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▌": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▐": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▔": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▬": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▲": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▶": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▸": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▼": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▽": {
+   "app": 1,
+   "kitty": 1
+  },
+  "▾": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◂": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◆": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◇": {
+   "app": 1,
+   "kitty": 1
+  },
+  "○": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◌": {
+   "app": 1,
+   "kitty": 1
+  },
+  "●": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◐": {
+   "app": 1,
+   "kitty": 1
+  },
+  "◔": {
+   "app": 1,
+   "kitty": 1
+  },
+  "✓": {
+   "app": 1,
+   "kitty": 1
+  },
+  "🔎": {
+   "app": 2,
+   "kitty": 2
+  }
+ },
+ "width_mismatches": {},
+ "controls": {
+  "cross_scene": {
+   "headless": "pm-open-196x62",
+   "kitty": "pm-top-196x62",
+   "rows_differing": 54
+  },
+  "simulated_wide_bar_start": {
+   "scene": "pm-top-196x62",
+   "rows_with_moved_glyphs": 6
+  },
+  "cross_scene_palette": {
+   "headless": "palette-avisos-80x24",
+   "kitty": "palette-postmortem-80x24",
+   "rows_differing": 4
+  }
+ }
+}

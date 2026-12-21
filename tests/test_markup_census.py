@@ -577,7 +577,12 @@ def test_TC_404_the_census_population_is_not_empty():
     sources = _sources()
     sites = census(sources)
     kinds = {s["sink"] for s in sites if s["kind"] == "sink"}
-    assert {"Label", "Static", "Option", "Select", "Button", "Checkbox", "OptionList",
+    # Law-guard change R-E4-B9-6 (00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `OptionList` leaves the required sink kinds — the retired `modals.CommandPalette` was its
+    # last content-carrying user (the remaining `OptionList(id=...)` carry no text). The
+    # census still scans it (`_widget_sinks`), so an `OptionList` that comes back with
+    # content is a sink again.
+    assert {"Label", "Static", "Option", "Select", "Button", "Checkbox",
             "notify", "update", "add_option", "add_options"} <= kinds, kinds
     assert len([s for s in sites if s["kind"] == "sink"]) >= 140
     for m in METHOD_SINKS:

@@ -1,0 +1,29 @@
+ Desarrollo  AGENDA                                                                                                                                                       ▲ 19 overdue · 0 today
+                                                                                                                                              -14d        today                       +29d
+▊ Levantamiento de procesos                                                                                                        Migraci… ✓ ◂─────────────┃                                done
+▊ Catálogo de cuentas                                                                                                              Migraci… ✓ ◂─────────────┃                                done
+▊ Configurar Compras                                                                                                               Migraci… ✓ ◂─────────────┃                                done
+▊ Configurar Ventas                                                                                                                Migraci… ✓ ◂─────────────┃                                done
+▊ Limpieza de datos maestros                                                                                                       Migraci… ✓ ◂─────────────┃                                done
+▊ Carga de saldos iniciales                                                                                                        Migraci… ✓ ◂─────────────┃                                done
+▊ Pruebas integrales                                                                                                               Migraci… ✓ ◂─────────────┃                                done
+▊ Capacitación a usuarios                                                                                                          Migraci… ✓ ◂─────────────┃                                done
+▊ Arranque en producción                                                                                                           Migraci… ✓ ◂─────────────┃                                done
+▊ Inventario de contenidos                                                                                                         Portal … ✓ ◂─────────────┃                                done
+▊ Mapa del sitio                                                                                                                   Portal … ✓ ◂─────────────┃                                done
+▊ Maquetar home                                                                                                                    Portal … ✓ ◂─────────────┃                                done
+▊ Ajustar contraste del botón                                                                                                      Portal … ✓ ◂─────────────┃                                done
+▊ Integrar pasarela de pagos                                                                                                       Portal … ✓ ◂─────────────┃                                done
+▊ API de pagos                                                                                                                     Portal … ✓ ◂─────────────┃                                done
+▊ Migrar cuentas heredadas                                                                                                         Portal … ✓ ◂─────────────┃                                done
+▊ Pruebas de carga                                                                                                                 Portal … ✓ ◂─────────────┃                                done
+▊ Checklist de lanzamiento                                                                                                         Portal … ✓      ●────────┃                                done
+▊ Wireframes                                                                                                                       Sitio I… ◐        ●──────┃                                 -7d
+ no date ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+▊ Corregir textos legales                                                                                                          Portal … ✓               ┃                                done
+▊ Bitácora heredada                                                                                                                Portal … ✓               ┃                                done▅
+▊ Nota sin fecha                                                                                                                   Portal … ○               ┃                                   —
+▊ Flujo de registro                                                                                                                App móv… ✓               ┃                                done
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05                                   ▌ ! Palette: Postmortem works in Gantt, Kanban or the P list — press 3 or 4 first.  · y
+                                                                                                                                                         ▲ 2 without follow-up · 1 new  y notices
+ ? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d Due  L  O  H  ↓  ↑

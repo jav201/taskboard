@@ -1,0 +1,110 @@
+[
+ {
+  "req": "LLR-5909.5",
+  "nc": "an Example line does not count in the need",
+  "group": "R0b",
+  "note": "",
+  "key": "R0b:LLR-5909.5",
+  "anchor": "modals.py:4086",
+  "tests": "test_r0_80x24_app.py -k 'tc_7042'",
+  "result": "SURVIVED",
+  "detail": "1 passed, 19 deselected in 0.59s",
+  "seconds": 1.0
+ },
+ {
+  "req": "LLR-5915.2",
+  "nc": "project = the source project (a task move)",
+  "group": "R1",
+  "note": "",
+  "key": "R1:LLR-5915.2",
+  "anchor": "boards.py:1054",
+  "tests": "test_history_moves.py -k 'tc_7125'",
+  "result": "KILLED",
+  "detail": "test_tc_7125_task_move_between_two_projects",
+  "seconds": 0.9
+ },
+ {
+  "req": "LLR-5914.2",
+  "nc": "entries compared by count, not id",
+  "group": "R1",
+  "note": "",
+  "key": "R1:LLR-5914.2",
+  "anchor": "history.py:266",
+  "tests": "test_history_app.py test_history_models.py -k 'tc_7123'",
+  "result": "KILLED",
+  "detail": "test_tc_7123_one_entry_leaves_one_arrives",
+  "seconds": 2.2
+ },
+ {
+  "req": "LLR-5902.6",
+  "nc": "match the spaces as text (query not trimmed, matched as one substring)",
+  "group": "R0a",
+  "note": "",
+  "key": "R0a:LLR-5902.6#q3",
+  "anchor": "keymap.py:380, keymap.py:402",
+  "tests": "test_palette_seat_app.py test_palette_seat_units.py -k 'tc_7011'",
+  "result": "KILLED",
+  "detail": "test_tc_7011_spaces_search_direct",
+  "seconds": 2.5
+ },
+ {
+  "req": "LLR-5920.5",
+  "nc": "RecursionError not caught on a deep line",
+  "group": "R1",
+  "note": "",
+  "key": "R1:LLR-5920.5",
+  "anchor": "history.py:508",
+  "tests": "test_history_log.py -k 'tc_7149'",
+  "result": "KILLED",
+  "detail": "test_tc_7149_too_deep_under_the_line_bound",
+  "seconds": 1.1
+ },
+ {
+  "req": "LLR-5920.5",
+  "nc": "RecursionError raised (neither the line's nor the reader's guard)",
+  "group": "R1",
+  "note": "",
+  "key": "R1:LLR-5920.5#b",
+  "anchor": "history.py:508, history.py:554",
+  "tests": "test_history_log.py -k 'tc_7149'",
+  "result": "KILLED",
+  "detail": "test_tc_7149_too_deep_under_the_line_bound",
+  "seconds": 1.1
+ },
+ {
+  "req": "LLR-5922.2",
+  "nc": "return unknown kinds",
+  "group": "R1",
+  "note": "",
+  "key": "R1:LLR-5922.2",
+  "anchor": "history.py:403",
+  "tests": "test_history_log.py -k 'tc_7156'",
+  "result": "KILLED",
+  "detail": "test_tc_7156_unknown_kind_whose_fields_pass",
+  "seconds": 1.1
+ },
+ {
+  "req": "LLR-5960.8",
+  "nc": "key the held stamp by the roadblocks alone, not board.writes",
+  "group": "R0b",
+  "note": "",
+  "key": "R0b:LLR-5960.8",
+  "anchor": "app.py:1105",
+  "tests": "test_roadblock_workdays.py -k 'tc_7067'",
+  "result": "KILLED",
+  "detail": "test_tc_7067_recount_with_the_panel_open",
+  "seconds": 4.1
+ },
+ {
+  "req": "LLR-5909.5",
+  "nc": "an Example line does not count in the need",
+  "group": "R0b",
+  "note": "",
+  "key": "R0b:LLR-5909.5#sel7038",
+  "anchor": "modals.py:4086",
+  "tests": "test_r0_80x24_app.py -k 'tc_7038'",
+  "result": "KILLED",
+  "detail": "test_tc_7038_stacked_when_narrow[80x24]",
+  "seconds": 3.7
+ }
+]

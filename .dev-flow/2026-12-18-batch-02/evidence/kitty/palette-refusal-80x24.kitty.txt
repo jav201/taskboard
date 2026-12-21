@@ -1,0 +1,24 @@
+ Desarrollo  AGENDA                                     ▲ 19 overdue · 0 today  
+                                      -11d     today                +22d        
+▊ Levantamiento de proces… Migraci… ✓ ◂──────────┃                         done 
+▊ Catálogo de cuentas      Migraci… ✓ ◂──────────┃                         done 
+▊ Configurar Compras       Migraci… ✓ ◂──────────┃                         done 
+▊ Configurar Ventas        Migraci… ✓ ◂──────────┃                         done 
+▊ Limpieza de datos maest… Migraci… ✓ ◂──────────┃                         done 
+▊ Carga de saldos inicial… Migraci… ✓ ◂──────────┃                         done 
+▊ Pruebas integrales       Migraci… ✓ ◂──────────┃                         done 
+▊ Capacitación a usuarios  Migraci… ✓ ◂──────────┃                         done 
+▊ Arranque en producción   Migraci… ✓ ◂──────────┃                         done 
+▊ Inventario de contenidos Portal … ✓ ◂──────────┃                         done 
+▊ Mapa del sitio           Portal … ✓ ◂──────────┃                         done 
+▊ Maquetar home            Portal … ✓ ◂──────────┃                         done 
+▊ Ajustar contraste del b… Portal … ✓ ◂──────────┃                         done 
+▊ Integrar pasarela de pa… Portal … ✓ ◂──────────┃                         done▆
+▊ API de pagos             Portal … ✓ ◂──────────┃                         done 
+▊ Migrar cuentas heredadas Portal … ✓ ◂──────────┃                         done 
+▊ Pruebas de carga         Portal … ✓ ◂──────────┃                         done 
+▊ Checklist de lanzamiento Portal … ✓   ●────────┃                         done 
+▊ Wireframes               Sitio I… ◐     ●──────┃                          -7d 
+  16:07:04 · Fri 18 ▌ ! Palette: Postmortem works in Gantt, Kanban or the…  · y 
+                                                                      ▲2 · 1  y 
+ ?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  H  ↓  ↑

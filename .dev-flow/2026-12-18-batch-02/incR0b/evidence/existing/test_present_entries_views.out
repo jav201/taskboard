@@ -1,0 +1,91 @@
+FFFFFF..FF..FFF..FFF...........F......                                   [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                      ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:85: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                      ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:85: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                    ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:85: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                    ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:85: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:85: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:85: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+      
+      At index 2 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2wd                                                               ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d                                                                '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:107: AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+E   AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+      
+      At index 2 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2wd                                                             ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · Portal Acme · @maria · NO FOLLOW-UP · 2d                                                              '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:107: AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+E   AssertionError: assert ['  Dec 10  •...gración', ...] == ['  Dec 10  •...gración', ...]
+      
+      At index 9 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:135: AssertionError: assert ['  Dec 10  •...gración', ...] == ['  Dec 10  •...gración', ...]
+E   ValueError: list.index(x): x not in list
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:183: ValueError: list.index(x): x not in list
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:205: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                      ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                       '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:262: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                                                                                                    ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                                                                                                     '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:262: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:262: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E   AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+      
+      At index 5 diff: '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2wd                        ' != '  Dec 9  ▲ El proveedor no entrega la API de pagos · Integración · @maria · NO FOLLOW-UP · 2d                         '
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_present_entries_views.py:396: AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+=========================== short test summary info ============================
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-split]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-split]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-split]
+FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[196]
+FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[194]
+FAILED tests/test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails
+FAILED tests/test_present_entries_views.py::test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole
+FAILED tests/test_present_entries_views.py::test_TC_6440_LLR_5735_4_order_and_scope
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[196]
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[194]
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[118]
+FAILED tests/test_present_entries_views.py::test_AT_5735_AT_5736_the_frames_through_the_pilot
+15 failed, 23 passed in 3.44s

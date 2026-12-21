@@ -283,6 +283,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `;` | More | Toggle the key bar's layer |
 | `q` | Quit | Quit |
 | `B` | Boards | The home of your boards: one card per board; `Enter` opens one (see [Boards](#boards)) |
+| `ctrl+p` | Palette | Find any command by its key, its name or a Spanish word and run it; in a view where it does not work it says where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |
 | `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this session's notices, newest first; `↑` `↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |
 | `1`–`9`, `0` | Views | Switch view; see the **Ten Views** table above |
 | `↑` `↓` / `k` `j` | Move | Move the selection in the order the view draws |
@@ -310,7 +311,8 @@ between the short and the full layer. Every key below is also in the command pal
 | `O` | Move board | The selected task moves to another board: pick the board, then the project there (Inbox is a choice), then confirm with `y`. Its notes, images, dates, milestone and mark go with it; links between it and this board's tasks are dropped and listed, both board files are backed up first (`*.pre-move-DATE`), and `u` cannot undo it — the backups are the way back, as with a project move |
 | `o` / `i` | Links / Images | Open the task's http(s) links / view its images |
 | `p` | Plan | On a project without stages, in the kanban: type its stages one per line; each line's bar is drawn beside it. `ctrl+s` keeps them (one `u` undoes); with `by <day>` the project's due date is set when it has none. `esc` closes and the draft waits for the session; `q` asks first while a draft waits |
-| `Q` / `P` | Projects | Add a project / manage projects |
+| `r` | Postmortem | In the kanban or the gantt, with a project focused (`F`) or one of its cards selected, or on a row of `P`'s list: the project's closing numbers on the stage gantt's day axis — plan against actual per stage, roadblocks and who held them, entries per week, tasks added after the start, date slips, phase lead times. An open project shows its numbers to today. `tab` / `⇧tab` jump between sections, `H` writes the project's report with this section, `o` opens it, `?` lists the keys, `esc` closes |
+| `Q` / `P` | New project / Projects | Add a project / manage projects |
 | `f` | Phases | Add, rename, reorder or delete the board's phases |
 | `s` `g` `z` | Kanban | Sort, group, collapse the last phase |
 | `K,shift+up` / `J,shift+down` | Kanban | Move the selected card's project one place up or down in the board's project order (project grouping, or matrix in any grouping); the kanban and gantt keep this order, the presentation's ranked projects keep their rank and unranked projects follow the board order (`K`/`J` in the presentation) |

@@ -1,0 +1,790 @@
+# RED on base for the re-baselined batch-7/8 tests (each names R-OWN-9-2 / R-E3-B9-3 or LLR-5908.1 / R-E3-B9-4 in a comment); every FAILED node below was GREEN on base before its re-baseline
+$ cd /home/javierg/github/taskboard-wt/r0b-test   # the worktree: taskboard/ is the base b59f502, tests/ hold R0b's tests
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r0b-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q -rA tests/test_plan_view_units.py tests/test_plan_view_app.py
+E               assert [24, 7, 6, 40] == [24, 8, 6, 39]
+E               assert [24, 7, 6, 20] == [24, 8, 6, 19]
+E       assert [24, 7, 10, 6] == [24, 8, 10, 6]
+E           AssertionError: assert '    1   15  ...  15    1  15' == '╎    1   15 ...   15    1   '
+E               AssertionError: ('Descubrimiento', '    ~9d ')
+E               assert ('~9d' == '~9d'
+E           AssertionError: assert '    1   15  ...  15    1  15' == '╎    1   15 ...   15    1   '
+E           AssertionError: ([20, 20, 20, 20, 20], 19)
+E           assert ([20, 20, 20, 20, 20] and {20} == {19}
+E                   AssertionError: 80x24
+E                   assert '    1   15  ...  15    1  15' == '╎    1   15 ...   15    1   '
+PASSED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[196x62]
+PASSED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[194x29]
+PASSED tests/test_plan_view_units.py::test_tc_6811_the_glyph_table
+PASSED tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[stage-196x62]
+PASSED tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[stage-80x24]
+PASSED tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[shipped-196x62]
+PASSED tests/test_plan_view_units.py::test_tc_6820_shared_drawing_keeps_the_gantts[shipped-80x24]
+PASSED tests/test_plan_view_units.py::test_tc_6820_the_guard_sees_a_fill_change
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[p-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[p-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[tilde-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[tilde-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[ctrl+s-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[ctrl+s-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[escape-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[escape-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+0-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+0-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+1-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+1-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+2-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+2-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+3-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+3-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+4-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+4-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+5-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+5-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+6-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+6-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+s-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[alt+s-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[enter-legacy]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[enter-kitty]
+PASSED tests/test_plan_view_units.py::test_tc_6839_each_key_reaches_the_app[no-alt7-9]
+PASSED tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[seat]
+PASSED tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[help-76]
+PASSED tests/test_plan_view_units.py::test_tc_6867_the_seat_p_row_and_the_help[rows-per-width]
+PASSED tests/test_plan_view_units.py::test_tc_6868_no_hint_names_p
+PASSED tests/test_plan_view_units.py::test_tc_6871_read_board_quiet_keeps_the_settings
+PASSED tests/test_plan_view_units.py::test_tc_e5_b8_6_no_unread_name_in_the_plan_view
+PASSED tests/test_plan_view_app.py::test_tc_6800_p_opens_the_plan_for_the_planned_project[selected-card]
+PASSED tests/test_plan_view_app.py::test_tc_6800_p_opens_the_plan_for_the_planned_project[focused-F]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[1]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[2]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[3]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[5]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[6]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[7]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[8]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[9]
+PASSED tests/test_plan_view_app.py::test_tc_6801_p_outside_the_kanban_refuses[0]
+PASSED tests/test_plan_view_app.py::test_tc_6802_p_with_no_project_refuses[nothing-selected]
+PASSED tests/test_plan_view_app.py::test_tc_6802_p_with_no_project_refuses[inbox-card]
+PASSED tests/test_plan_view_app.py::test_tc_6803_p_on_a_staged_project_refuses
+PASSED tests/test_plan_view_app.py::test_tc_6804_p_in_a_lens_refuses[open-board-row]
+PASSED tests/test_plan_view_app.py::test_tc_6804_p_in_a_lens_refuses[other-board-row]
+PASSED tests/test_plan_view_app.py::test_tc_6868_the_empty_board_hint_names_q[swimlanes]
+PASSED tests/test_plan_view_app.py::test_tc_6868_the_empty_board_hint_names_q[matrix]
+PASSED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[0-196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[0-194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[0-80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[9-196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[9-194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[9-80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[40-196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[40-194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6807_the_field_height[40-80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6808_bars_follow_the_scroll[cursor-40]
+PASSED tests/test_plan_view_app.py::test_tc_6808_bars_follow_the_scroll[cursor-1]
+PASSED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[empty]
+PASSED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[deadline-mark]
+PASSED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[deadline-axis]
+PASSED tests/test_plan_view_app.py::test_tc_6810_the_bottom_rows_and_the_clock[same-text]
+PASSED tests/test_plan_view_app.py::test_tc_6810_the_bottom_rows_and_the_clock[ticks-through-the-shared-clock]
+PASSED tests/test_plan_view_app.py::test_tc_6810_the_bottom_rows_and_the_clock[status-row]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[typed-196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[typed-194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[typed-80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[deadline-196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[deadline-194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[deadline-80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[late-196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[late-194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6811_every_own_glyph_is_one_cell[late-80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6869_under_80x24[40x12]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Descubrimiento]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Dise\xf1o]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Desarrollo]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Integraci\xf3n con SAP]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[QA]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Capacitaci\xf3n]
+PASSED tests/test_plan_view_app.py::test_tc_6812_stage_line_bar_and_chips[Lanzamiento]
+PASSED tests/test_plan_view_app.py::test_tc_6813_solo_chip_and_wait_run[QA-waits]
+PASSED tests/test_plan_view_app.py::test_tc_6813_solo_chip_and_wait_run[Mudanza-no-wait]
+PASSED tests/test_plan_view_app.py::test_tc_6814_task_line_run[line-3]
+PASSED tests/test_plan_view_app.py::test_tc_6814_task_line_run[line-4]
+PASSED tests/test_plan_view_app.py::test_tc_6815_deadline_line_and_guide[deadline-row]
+PASSED tests/test_plan_view_app.py::test_tc_6815_deadline_line_and_guide[guide-on-other-rows]
+PASSED tests/test_plan_view_app.py::test_tc_6816_problem_line[by-banana]
+PASSED tests/test_plan_view_app.py::test_tc_6816_problem_line[long-cut]
+PASSED tests/test_plan_view_app.py::test_tc_6817_project_row[typed]
+PASSED tests/test_plan_view_app.py::test_tc_6817_project_row[empty]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[1]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[2]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[3]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[4]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[5]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[6]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[7]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[8]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[9]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[10]
+PASSED tests/test_plan_view_app.py::test_tc_6818_the_preview_after_each_idle[burst-one-preview]
+PASSED tests/test_plan_view_app.py::test_tc_6819_the_preview_cost[linux]
+PASSED tests/test_plan_view_app.py::test_tc_6872_the_date_change_re_reads
+PASSED tests/test_plan_view_app.py::test_tc_6821_header_left[typed]
+PASSED tests/test_plan_view_app.py::test_tc_6821_header_left[default]
+PASSED tests/test_plan_view_app.py::test_tc_6821_header_left[one-task]
+PASSED tests/test_plan_view_app.py::test_tc_6822_header_right[no-deadline]
+PASSED tests/test_plan_view_app.py::test_tc_6822_header_right[fits]
+PASSED tests/test_plan_view_app.py::test_tc_6822_header_right[short]
+PASSED tests/test_plan_view_app.py::test_tc_6822_header_right[sizekey]
+PASSED tests/test_plan_view_app.py::test_tc_6822_header_right[empty]
+PASSED tests/test_plan_view_app.py::test_tc_6822_header_right[80x24-drop]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[estimated]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[waits]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[typed]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[deadline]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[default]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[task]
+PASSED tests/test_plan_view_app.py::test_tc_6823_readback_by_line_kind[plain]
+PASSED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[no-deadline]
+PASSED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[fits]
+PASSED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[short]
+PASSED tests/test_plan_view_app.py::test_tc_6824_plan_verdict[no-clear]
+PASSED tests/test_plan_view_app.py::test_tc_6825_wait_rows[one]
+PASSED tests/test_plan_view_app.py::test_tc_6825_wait_rows[none]
+PASSED tests/test_plan_view_app.py::test_tc_6825_wait_rows[behind-a-long-slot]
+PASSED tests/test_plan_view_app.py::test_tc_6825_the_wait_names_row_behind_among_two_slots
+PASSED tests/test_plan_view_app.py::test_tc_6870_a_failed_preview_loses_nothing[raises]
+PASSED tests/test_plan_view_app.py::test_tc_6870_a_failed_preview_loses_nothing[no-text]
+PASSED tests/test_plan_view_app.py::test_tc_6870_a_failed_preview_loses_nothing[recovers]
+PASSED tests/test_plan_view_app.py::test_tc_6826_where_rows[typed]
+PASSED tests/test_plan_view_app.py::test_tc_6826_where_rows[default]
+PASSED tests/test_plan_view_app.py::test_tc_6826_where_rows[sizekey]
+PASSED tests/test_plan_view_app.py::test_tc_6826_where_rows[80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6827_no_file_read_or_written_while_open[open-reads-once]
+PASSED tests/test_plan_view_app.py::test_tc_6827_no_file_read_or_written_while_open[typing-reads-0-writes-0]
+PASSED tests/test_plan_view_app.py::test_tc_6828_unreadable_boards[one]
+PASSED tests/test_plan_view_app.py::test_tc_6828_unreadable_boards[two]
+PASSED tests/test_plan_view_app.py::test_tc_6828_unreadable_boards[fifo]
+PASSED tests/test_plan_view_app.py::test_tc_6829_solo_slot_rows[Desarrollo]
+PASSED tests/test_plan_view_app.py::test_tc_6829_solo_slot_rows[Operaci\xf3n]
+PASSED tests/test_plan_view_app.py::test_tc_6829_solo_slot_rows[overdue-active]
+PASSED tests/test_plan_view_app.py::test_tc_6830_board_rows[rows]
+PASSED tests/test_plan_view_app.py::test_tc_6830_board_rows[rule]
+PASSED tests/test_plan_view_app.py::test_a5_the_board_row_reaches_today_like_its_slot
+PASSED tests/test_plan_view_app.py::test_tc_6831_foot_order_and_overflow[196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6831_foot_order_and_overflow[194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6831_foot_order_and_overflow[80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6832_the_empty_plan[196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6832_the_empty_plan[194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6832_the_empty_plan[cues-read-as-written]
+PASSED tests/test_plan_view_app.py::test_tc_6871_the_index_per_board[quads]
+PASSED tests/test_plan_view_app.py::test_tc_6871_the_index_per_board[board-key]
+PASSED tests/test_plan_view_app.py::test_tc_6871_each_board_on_its_own_calendar
+PASSED tests/test_plan_view_app.py::test_tc_6833_the_key_line[196x62]
+PASSED tests/test_plan_view_app.py::test_tc_6833_the_key_line[194x29]
+PASSED tests/test_plan_view_app.py::test_tc_6833_the_key_line[80x24]
+PASSED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt5]
+PASSED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt3-replaces]
+PASSED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt3-upper-W]
+PASSED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[alt5-on-tilde]
+PASSED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[fixes-a-problem]
+PASSED tests/test_plan_view_app.py::test_tc_6834_alt_digit_sizes_the_line[reading-typed]
+PASSED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[drops]
+PASSED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[none]
+PASSED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[number-in-name]
+PASSED tests/test_plan_view_app.py::test_tc_6835_alt0_gives_the_size_back[tilde-unchanged]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[adds]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops-unspaced]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops-run]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[drops-keeps-bar]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[alongside]
+PASSED tests/test_plan_view_app.py::test_tc_6836_alt_s_toggles_solo[indent]
+PASSED tests/test_plan_view_app.py::test_tc_e5_b8_3_alt_s_keeps_the_stage_kind[by]
+PASSED tests/test_plan_view_app.py::test_tc_e5_b8_3_alt_s_keeps_the_stage_kind[dash]
+PASSED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[task]
+PASSED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[deadline]
+PASSED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[blank]
+PASSED tests/test_plan_view_app.py::test_tc_6837_alt_keys_leave_other_lines[alt-s-task]
+PASSED tests/test_plan_view_app.py::test_tc_6838_the_seat_is_held[letters]
+PASSED tests/test_plan_view_app.py::test_tc_6838_the_seat_is_held[tab]
+PASSED tests/test_plan_view_app.py::test_tc_6840_the_text_cap[at-cap]
+PASSED tests/test_plan_view_app.py::test_tc_6840_the_text_cap[past-cap-typed]
+PASSED tests/test_plan_view_app.py::test_tc_6840_the_text_cap[paste-past-cap]
+PASSED tests/test_plan_view_app.py::test_tc_6841_paste_is_cleaned[mixed]
+PASSED tests/test_plan_view_app.py::test_tc_6841_paste_is_cleaned[only-controls]
+PASSED tests/test_plan_view_app.py::test_tc_6841_paste_is_cleaned[tab]
+PASSED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[markup]
+PASSED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[wide]
+PASSED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[census]
+PASSED tests/test_plan_view_app.py::test_tc_6842_text_is_painted_literally[newline-and-tab]
+PASSED tests/test_plan_view_app.py::test_tc_6843_dates_at_the_calendar_ends[max]
+PASSED tests/test_plan_view_app.py::test_tc_6843_dates_at_the_calendar_ends[min]
+PASSED tests/test_plan_view_app.py::test_tc_6843_a_solo_slot_at_the_calendar_ends[max]
+PASSED tests/test_plan_view_app.py::test_tc_6843_a_solo_slot_at_the_calendar_ends[min]
+PASSED tests/test_plan_view_app.py::test_tc_6844_the_draft_is_held[each-key-before-the-idle]
+PASSED tests/test_plan_view_app.py::test_tc_6844_the_draft_is_held[a-failed-preview]
+PASSED tests/test_plan_view_app.py::test_tc_6844_the_draft_is_held[esc-then-p]
+PASSED tests/test_plan_view_app.py::test_tc_6845_p_restores_the_draft[same-project]
+PASSED tests/test_plan_view_app.py::test_tc_6845_p_restores_the_draft[other-project]
+PASSED tests/test_plan_view_app.py::test_tc_e5_b8_4_the_draft_by_the_board_key[relative]
+PASSED tests/test_plan_view_app.py::test_tc_6846_drafts_per_board_never_written[per-board]
+PASSED tests/test_plan_view_app.py::test_tc_6846_drafts_per_board_never_written[never-written]
+PASSED tests/test_plan_view_app.py::test_tc_6846_drafts_per_board_never_written[project-name]
+PASSED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[typed]
+PASSED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[deadline]
+PASSED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[late]
+PASSED tests/test_plan_view_app.py::test_tc_6864_accent_only_on_focus_roles[empty]
+PASSED tests/test_plan_view_app.py::test_tc_6865_each_mark_in_its_tone[typed]
+PASSED tests/test_plan_view_app.py::test_tc_6865_each_mark_in_its_tone[late]
+PASSED tests/test_plan_view_app.py::test_at_5840_p_opens_the_plan_and_refuses
+PASSED tests/test_plan_view_app.py::test_at_5842_the_bars_live
+PASSED tests/test_plan_view_app.py::test_at_5843_the_words
+PASSED tests/test_plan_view_app.py::test_at_5844_the_foot
+PASSED tests/test_plan_view_app.py::test_at_5845_the_keys_as_the_terminals_send_them
+PASSED tests/test_plan_view_app.py::test_at_5846_hostile_text
+PASSED tests/test_plan_view_app.py::test_at_5847_the_draft_waits
+PASSED tests/test_plan_view_app.py::test_at_5852_the_colour_census
+SKIPPED [1] tests/test_plan_view_app.py:790: LLR-5842.8's windows-latest arm is measured on Windows (A2)
+SKIPPED [1] tests/test_plan_view_app.py:2011: a case-changed path names another file on POSIX (runs on windows-latest)
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[80x24]
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[60x16]
+FAILED tests/test_plan_view_units.py::test_tc_6806_plan_widths_tiers[40x12]
+FAILED tests/test_plan_view_app.py::test_tc_6805_rows_in_order_each_exactly_the_width[80x24]
+FAILED tests/test_plan_view_app.py::test_tc_6806_columns_by_width_tier[80x24]
+FAILED tests/test_plan_view_app.py::test_tc_6809_the_axis_and_the_ruler[80x24]
+FAILED tests/test_plan_view_app.py::test_tc_6869_under_80x24[60x16] - Asserti...
+FAILED tests/test_plan_view_app.py::test_at_5841_the_frame_at_three_sizes - A...
+8 failed, 238 passed, 2 skipped in 278.73s (0:04:38)
+
+$ cd /home/javierg/github/taskboard-wt/r0b-test   # the worktree: taskboard/ is the base b59f502, tests/ hold R0b's tests
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r0b-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q -rA tests/test_tray_model.py tests/test_tray_keys.py tests/test_tray_app.py
+E       AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+E           AssertionError: 196x62
+E           assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E       AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E       AssertionError: assert ['▲ [b]API[31... Sun Dec 6  '] == ['▲ [b]API[31... Sun Dec 6  ']
+E           AssertionError: ('196x62', ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ─────────────────────────...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acces
+E           assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: ('80x24', ['NOTICES                                                 ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──...Dec 15                        ', '▲ Falta acceso VPN a la red de Acme  
+E           assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ ... '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acce
+E           assert False
+E           AssertionError: assert ['▲ El provee...   2d silent'] == ['▲ El provee...  2wd silent']
+E           AssertionError: assert ['▲ El provee...   2d silent'] == ['▲ El provee...  2wd silent']
+E           AssertionError: assert False
+E           AssertionError: assert ['▲ El provee...   2d silent'] == ['▲ El provee...  2wd silent']
+E       AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VP
+E       assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E           AssertionError: assert ['▲ El provee... silent', ...] == ['▲ El provee... silent', ...]
+E               AssertionError: assert ['▲ El provee...e Tue Dec 15'] == ['▲ El provee...e Tue Dec 15']
+E       AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'▲ Falta acceso VPN a la red de Acme        4wd silent', '  no owner · Aten
+E       assert ['NOTICES    ...ón     ', ...] == ['NOTICES    ...ón     ', ...]
+E       ValueError: substring not found
+E       AssertionError: (['NOTICES                                                 ↑↓ ↵ go · y esc close', '▲ Falta acceso VPN a la red de Acm...                              ', 'Calidad: file unreadable                 
+E       assert ['NOTICES    ...       ', ...] == ['NOTICES    ...       ', ...]
+E       AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VP
+E       assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E       AssertionError: (['NOTICES                                                 ↑↓ ↵ go · y esc close', '▲ Falta acceso VPN a la red de Acm...                              ', 'Calidad: file unreadable                 
+E       assert ['NOTICES    ...       ', ...] == ['NOTICES    ...       ', ...]
+E       AssertionError: (['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲...'▲ Falta acceso VPN a la red de Acme        4wd silent', '  no owner · Aten
+E       assert ['NOTICES    ...ón     ', ...] == ['NOTICES    ...ón     ', ...]
+PASSED tests/test_tray_model.py::test_TC_6601_LLR_5801_1_call_sites_unchanged
+PASSED tests/test_tray_model.py::test_TC_6605_LLR_5801_5_cap_drops_the_oldest
+PASSED tests/test_tray_model.py::test_TC_6607_LLR_5802_1_markup_off_kept_literally
+PASSED tests/test_tray_model.py::test_TC_6608_LLR_5802_2_markup_on_literal
+PASSED tests/test_tray_model.py::test_TC_6610_LLR_5802_4_one_line_form[controls]
+PASSED tests/test_tray_model.py::test_TC_6610_LLR_5802_4_one_line_form[lines]
+PASSED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_wide_glyph_never_split
+PASSED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_glyph_widths
+PASSED tests/test_tray_model.py::test_TC_6614_LLR_5803_2_toast_row_text
+PASSED tests/test_tray_model.py::test_TC_6615_LLR_5803_3_toast_room
+PASSED tests/test_tray_model.py::test_TC_6616_LLR_5803_4_fixed_parts_whole
+PASSED tests/test_tray_model.py::test_TC_6616_LLR_5803_4_tiny_rooms
+PASSED tests/test_tray_model.py::test_TC_6623_LLR_5804_1_counter_forms
+PASSED tests/test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n2_m0]
+PASSED tests/test_tray_model.py::test_TC_6624_LLR_5804_2_parts_dropped[n0_m7]
+PASSED tests/test_tray_model.py::test_TC_6675_LLR_5804_6_ladder_room
+PASSED tests/test_tray_model.py::test_TC_6633_LLR_5806_1_g1_rows
+PASSED tests/test_tray_model.py::test_TC_6635_LLR_5806_2_only_today_is_due
+PASSED tests/test_tray_model.py::test_TC_6636_LLR_5806_3_fifo_never_opened
+PASSED tests/test_tray_model.py::test_TC_6656_LLR_5810_4_earlier_day
+PASSED tests/test_tray_model.py::test_TC_6657_LLR_5810_5_four_lines_at_most
+PASSED tests/test_tray_model.py::test_TC_E5_B8_5_LLR_5810_8_panel_lines_at_any_width
+PASSED tests/test_tray_model.py::test_TC_E5_B8_6_no_unread_name_in_the_tray
+PASSED tests/test_tray_keys.py::test_AT_5808_y_opens_and_closes
+PASSED tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_closes[y]
+PASSED tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_closes[esc]
+PASSED tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_esc_keeps_focus
+PASSED tests/test_tray_keys.py::test_TC_6647_LLR_5808_3_move_confirm_keeps_y
+PASSED tests/test_tray_keys.py::test_TC_6647_LLR_5808_3_confirm_modal_keeps_y
+PASSED tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[form]
+PASSED tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[strip]
+PASSED tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_pushed_screens_keep_y
+PASSED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_keymap_row
+PASSED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_key_bar_unchanged
+PASSED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y[80x24]
+PASSED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y[196x62]
+PASSED tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_readme_row
+PASSED tests/test_tray_keys.py::test_TC_6648_LLR_5808_5_y_delivery
+PASSED tests/test_tray_keys.py::test_TC_6648_LLR_5808_5_shift_y_not_bound
+PASSED tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[main]
+PASSED tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[modal]
+PASSED tests/test_tray_app.py::test_TC_6601_LLR_5801_1_notify_is_recorded[home]
+PASSED tests/test_tray_app.py::test_TC_6602_LLR_5801_2_outcomes_recorded[stage_move]
+PASSED tests/test_tray_app.py::test_TC_6602_LLR_5801_2_outcomes_recorded[phase_move]
+PASSED tests/test_tray_app.py::test_TC_6602_LLR_5801_2_outcomes_recorded[undo]
+PASSED tests/test_tray_app.py::test_TC_6603_LLR_5801_3_outcome_target[task]
+PASSED tests/test_tray_app.py::test_TC_6603_LLR_5801_3_outcome_target[entry]
+PASSED tests/test_tray_app.py::test_TC_6603_LLR_5801_3_outcome_target[lens]
+PASSED tests/test_tray_app.py::test_TC_6604_LLR_5801_4_toolkit_list_unchanged
+PASSED tests/test_tray_app.py::test_TC_6604_LLR_5801_4_toast_widget_still_renders
+PASSED tests/test_tray_app.py::test_TC_6605_cap_through_notify
+PASSED tests/test_tray_app.py::test_TC_6606_LLR_5801_6_no_file_written
+PASSED tests/test_tray_app.py::test_TC_6606_LLR_5801_6_a_new_run_starts_empty
+PASSED tests/test_tray_app.py::test_AT_5801_every_notice_is_kept
+PASSED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[196]
+PASSED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[194]
+PASSED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[120]
+PASSED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[118]
+PASSED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_markup_off_painted[80]
+PASSED tests/test_tray_app.py::test_TC_6607_LLR_5802_1_hostile_title
+PASSED tests/test_tray_app.py::test_TC_6608_LLR_5802_2_markup_on_plain
+PASSED tests/test_tray_app.py::test_TC_6609_LLR_5802_3_bad_markup_kept_raw
+PASSED tests/test_tray_app.py::test_TC_6610_LLR_5802_4_only_controls
+PASSED tests/test_tray_app.py::test_TC_6610_LLR_5802_4_no_control_byte_kept
+PASSED tests/test_tray_app.py::test_TC_6611_LLR_5802_5_long_text_cut
+PASSED tests/test_tray_app.py::test_TC_6611_LLR_5802_5_long_title_cut
+PASSED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[196x62]
+PASSED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[194x29]
+PASSED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[120x30]
+PASSED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[118x30]
+PASSED tests/test_tray_app.py::test_AT_5802_hostile_text_paints_literally[80x24]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[196x62]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[194x29]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[120x30]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[118x30]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_toast_on_the_clock_row[80x24]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_short_toast[196]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_short_toast[80]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-80x24]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[modal-196x62]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[home-80x24]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[home-196x62]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[task_form-80x24]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_on_the_screen_on_top[task_form-196x62]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_six_seconds
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_outcome_no_toast
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_plan_seat_standin
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_resize_ends_the_row
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_any_resize_ends_the_row[wider]
+PASSED tests/test_tray_app.py::test_TC_6613_LLR_5803_1_any_resize_ends_the_row[shorter]
+PASSED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_empty_text_row
+PASSED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[modal]
+PASSED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[home]
+PASSED tests/test_tray_app.py::test_TC_6614_LLR_5803_2_no_y_hint_off_main[start]
+PASSED tests/test_tray_app.py::test_TC_6615_LLR_5803_3_long_cities
+PASSED tests/test_tray_app.py::test_TC_6615_LLR_5803_3_time_never_covered
+PASSED tests/test_tray_app.py::test_TC_6616_LLR_5803_4_body_cut[120]
+PASSED tests/test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[4s]
+PASSED tests/test_tray_app.py::test_TC_6617_LLR_5803_5_replaced[restart]
+PASSED tests/test_tray_app.py::test_TC_6617_LLR_5803_5_one_row_across_the_stack
+PASSED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[warning]
+PASSED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[error]
+PASSED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[information]
+PASSED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_tones[start]
+PASSED tests/test_tray_app.py::test_TC_6618_LLR_5803_6_no_accent
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves[196x62]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves[80x24]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[modal-80x24]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[modal-196x62]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[home-80x24]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[home-196x62]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[task_form-80x24]
+PASSED tests/test_tray_app.py::test_TC_6619_LLR_5803_7_nothing_else_moves_off_main[task_form-196x62]
+PASSED tests/test_tray_app.py::test_TC_6620_LLR_5803_8_before_any_screen
+PASSED tests/test_tray_app.py::test_TC_6621_LLR_5803_9_no_toast_box[main]
+PASSED tests/test_tray_app.py::test_TC_6622_LLR_5803_9_no_toast_box[modal]
+PASSED tests/test_tray_app.py::test_TC_6622_LLR_5803_9_no_toast_box[home]
+PASSED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[196x62]
+PASSED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[194x29]
+PASSED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[120x30]
+PASSED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[118x30]
+PASSED tests/test_tray_app.py::test_AT_5803_one_line_on_the_clock_row[80x24]
+PASSED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[196]
+PASSED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[194]
+PASSED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[120]
+PASSED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[118]
+PASSED tests/test_tray_app.py::test_TC_6623_LLR_5804_1_painted_counter[80]
+PASSED tests/test_tray_app.py::test_TC_6624_LLR_5804_2_empty_and_bare
+PASSED tests/test_tray_app.py::test_TC_6624_LLR_5804_2_no_y_part_off_main
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[196]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[194]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[120]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[118]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_status_line[80]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_long_outcome[120]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_long_outcome[80]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_no_counter
+PASSED tests/test_tray_app.py::test_TC_6627_LLR_5804_3_no_new_row[196x62]
+PASSED tests/test_tray_app.py::test_TC_6627_LLR_5804_3_no_new_row[80x24]
+PASSED tests/test_tray_app.py::test_TC_6627_LLR_5804_3_each_row_its_own[196x62]
+PASSED tests/test_tray_app.py::test_TC_6627_LLR_5804_3_each_row_its_own[80x24]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[196]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[194]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[120]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[118]
+PASSED tests/test_tray_app.py::test_TC_6625_LLR_5804_3_statusline_keeps_its_text[80]
+PASSED tests/test_tray_app.py::test_TC_6626_LLR_5804_4_counter_tones
+PASSED tests/test_tray_app.py::test_TC_6628_LLR_5804_5_repainted_under_a_modal
+PASSED tests/test_tray_app.py::test_TC_6628_LLR_5804_5_plan_seat_standin[mount]
+PASSED tests/test_tray_app.py::test_TC_6628_LLR_5804_5_plan_seat_standin[notice]
+PASSED tests/test_tray_app.py::test_TC_6675_LLR_5804_6_cascade_fits_beside_the_counter[118]
+PASSED tests/test_tray_app.py::test_TC_6675_LLR_5804_6_cascade_fits_beside_the_counter[80]
+PASSED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[196x62]
+PASSED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[194x29]
+PASSED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[120x30]
+PASSED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[118x30]
+PASSED tests/test_tray_app.py::test_AT_5804_the_counter_on_the_status_line[80x24]
+PASSED tests/test_tray_app.py::test_AT_5805_new_until_the_panel_opens
+PASSED tests/test_tray_app.py::test_TC_6629_LLR_5805_1_new_count
+PASSED tests/test_tray_app.py::test_TC_6629_LLR_5805_1_modal_notice_is_new
+PASSED tests/test_tray_app.py::test_TC_6630_LLR_5805_2_outcomes_are_seen
+PASSED tests/test_tray_app.py::test_TC_6631_LLR_5805_3_open_marks_seen[open]
+PASSED tests/test_tray_app.py::test_TC_6631_LLR_5805_3_open_marks_seen[closed]
+PASSED tests/test_tray_app.py::test_TC_6631_LLR_5805_3_open_marks_seen[80]
+PASSED tests/test_tray_app.py::test_TC_6632_LLR_5805_4_seen_while_open
+PASSED tests/test_tray_app.py::test_TC_6635_LLR_5806_2_g2_rows
+PASSED tests/test_tray_app.py::test_TC_6635_LLR_5806_2_day_change
+PASSED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[start]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[y]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[switch]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_reads_write_nothing[day]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_second_y_rereads
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_switch_rereads
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[start]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[y]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[switch]
+PASSED tests/test_tray_app.py::test_TC_6637_LLR_5806_4_each_board_read_once[day]
+PASSED tests/test_tray_app.py::test_TC_6638_LLR_5806_5_open_board_recount
+PASSED tests/test_tray_app.py::test_TC_6638_LLR_5806_5_others_not_reread
+PASSED tests/test_tray_app.py::test_TC_E5_B8_1_LLR_5806_5_no_recount_without_a_change
+PASSED tests/test_tray_app.py::test_AT_5807_start_toast_through_the_home
+PASSED tests/test_tray_app.py::test_TC_6639_LLR_5807_1_start_toast[fixture]
+PASSED tests/test_tray_app.py::test_TC_6639_LLR_5807_1_start_toast[one]
+PASSED tests/test_tray_app.py::test_TC_6639_LLR_5807_1_start_toast[80]
+PASSED tests/test_tray_app.py::test_TC_6640_LLR_5807_2_start_records_nothing
+PASSED tests/test_tray_app.py::test_TC_6641_LLR_5807_2_no_start_box
+PASSED tests/test_tray_app.py::test_TC_6642_LLR_5807_3_bad_boards_alone[toast]
+PASSED tests/test_tray_app.py::test_TC_6642_LLR_5807_3_bad_boards_alone[counter]
+PASSED tests/test_tray_app.py::test_AT_5809_the_panel_places_itself
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[196x62]
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[194x29]
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_side_panel[120x30]
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_board_live_and_narrow
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[kanban]
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[gantt]
+PASSED tests/test_tray_app.py::test_TC_6649_LLR_5809_1_legend_reads_the_board_width[lanes]
+PASSED tests/test_tray_app.py::test_TC_6650_LLR_5809_1_statusbar_free
+PASSED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[119x30]
+PASSED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[118x30]
+PASSED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_full_width[80x24]
+PASSED tests/test_tray_app.py::test_TC_6651_LLR_5809_2_close_restores
+PASSED tests/test_tray_app.py::test_TC_6652_LLR_5809_3_resize_across_120[narrow]
+PASSED tests/test_tray_app.py::test_TC_6652_LLR_5809_3_resize_across_120[wide]
+PASSED tests/test_tray_app.py::test_TC_6653_LLR_5810_1_title_row_painted[80x24]
+PASSED tests/test_tray_app.py::test_TC_6654_LLR_5810_2_empty_panel
+PASSED tests/test_tray_app.py::test_TC_6656_LLR_5810_4_notice_rows
+PASSED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_undo_on_the_current_outcome
+PASSED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_older_outcome_plain
+PASSED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_after_undo
+PASSED tests/test_tray_app.py::test_TC_6658_LLR_5810_6_after_board_switch
+PASSED tests/test_tray_app.py::test_TC_6660_LLR_5811_1_cursor_clamped[down]
+PASSED tests/test_tray_app.py::test_TC_6660_LLR_5811_1_cursor_clamped[up]
+PASSED tests/test_tray_app.py::test_TC_6660_LLR_5811_1_cursor_clamped[jk]
+PASSED tests/test_tray_app.py::test_TC_6662_LLR_5811_1_board_selection_kept
+PASSED tests/test_tray_app.py::test_TC_6664_LLR_5811_4_cursor_identity[new_notice]
+PASSED tests/test_tray_app.py::test_TC_6664_LLR_5811_4_cursor_identity[row_gone]
+PASSED tests/test_tray_app.py::test_TC_6665_LLR_5811_5_click_jumps
+PASSED tests/test_tray_app.py::test_TC_6665_LLR_5811_5_click_on_chrome
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[3]
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[4]
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[]]
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[F]
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[a]
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_other_keys_act[e]
+PASSED tests/test_tray_app.py::test_TC_6666_LLR_5811_6_strip_beside_the_side_panel
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[E-80x24]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[E-118x30]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-80x24]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_board_key_closes_first[a-118x30]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_enter_closes_after_the_jump[80x24]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_enter_closes_after_the_jump[118x30]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_refusal_keeps_it_open[80x24]
+PASSED tests/test_tray_app.py::test_TC_6676_LLR_5811_7_refusal_keeps_it_open[118x30]
+PASSED tests/test_tray_app.py::test_AT_5812_enter_goes_there
+PASSED tests/test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[same_board]
+PASSED tests/test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[other_board]
+PASSED tests/test_tray_app.py::test_TC_6667_LLR_5812_1_entry_jump[lens]
+PASSED tests/test_tray_app.py::test_TC_6668_LLR_5812_1_panel_stays_open
+PASSED tests/test_tray_app.py::test_TC_6669_LLR_5812_2_task_jump
+PASSED tests/test_tray_app.py::test_TC_6669_LLR_5812_2_archived_task
+PASSED tests/test_tray_app.py::test_AT_5813_refusals_never_crash
+PASSED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[missing]
+PASSED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[unreadable]
+PASSED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_board_refused[unreadable_patched]
+PASSED tests/test_tray_app.py::test_TC_6670_LLR_5813_1_nothing_written
+PASSED tests/test_tray_app.py::test_TC_6671_LLR_5813_2_unregistered_board
+PASSED tests/test_tray_app.py::test_TC_6671_LLR_5813_2_unlisted_open_board
+PASSED tests/test_tray_app.py::test_TC_6671_LLR_5813_2_board_found_by_path_not_name[renamed]
+PASSED tests/test_tray_app.py::test_TC_6671_LLR_5813_2_board_found_by_path_not_name[name_taken]
+PASSED tests/test_tray_app.py::test_TC_E5_B8_4_LLR_5813_2_jump_by_the_board_key[relative]
+PASSED tests/test_tray_app.py::test_TC_6672_LLR_5813_3_gone[roadblock]
+PASSED tests/test_tray_app.py::test_TC_6672_LLR_5813_3_gone[task]
+PASSED tests/test_tray_app.py::test_TC_6672_LLR_5813_3_gone[long_label]
+PASSED tests/test_tray_app.py::test_TC_6673_LLR_5813_4_not_drawn
+PASSED tests/test_tray_app.py::test_TC_6674_LLR_5813_5_no_target[bad_row]
+PASSED tests/test_tray_app.py::test_TC_6674_LLR_5813_5_no_target[notice]
+SKIPPED [1] tests/test_tray_app.py:3564: Windows paths compare without regard to case; POSIX compares by case, as its file system does (runs on windows-latest)
+SKIPPED [1] tests/test_tray_app.py:3599: a case-changed path names another file on POSIX (runs on windows-latest)
+FAILED tests/test_tray_model.py::test_TC_6612_LLR_5802_6_hostile_roadblock_rows
+FAILED tests/test_tray_model.py::test_TC_6653_LLR_5810_1_title_row[53] - Asse...
+FAILED tests/test_tray_model.py::test_TC_6654_LLR_5810_2_empty_group_left_out
+FAILED tests/test_tray_model.py::test_TC_6655_LLR_5810_3_hostile_roadblock_row
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[196x62] - Ass...
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[80x24] - Asse...
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[196x62]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[194x29]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[120x30]
+FAILED tests/test_tray_app.py::test_TC_6612_LLR_5802_6_panel_lines_fit[80x24]
+FAILED tests/test_tray_app.py::test_AT_5806_live_groups_across_boards - Asser...
+FAILED tests/test_tray_app.py::test_TC_6633_LLR_5806_1_lens_and_archived - As...
+FAILED tests/test_tray_app.py::test_TC_6634_LLR_5806_1_canon_order - Assertio...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_bad_boards_named - Ass...
+FAILED tests/test_tray_app.py::test_TC_6636_LLR_5806_3_locked_board_patched_stat
+FAILED tests/test_tray_app.py::test_AT_5810_painted_panel - AssertionError: (...
+FAILED tests/test_tray_app.py::test_TC_6654_LLR_5810_2_groups_in_order - Asse...
+FAILED tests/test_tray_app.py::test_TC_6655_LLR_5810_3_roadblock_rows - Asser...
+FAILED tests/test_tray_app.py::test_TC_6657_LLR_5810_5_expanded[roadblock] - ...
+FAILED tests/test_tray_app.py::test_TC_6657_LLR_5810_5_expanded[report] - Ass...
+FAILED tests/test_tray_app.py::test_TC_6659_LLR_5810_7_panel_tones - ValueErr...
+FAILED tests/test_tray_app.py::test_AT_5811_moving_in_the_panel - AssertionEr...
+FAILED tests/test_tray_app.py::test_TC_6661_LLR_5811_2_reopen_at_top - Assert...
+FAILED tests/test_tray_app.py::test_TC_6663_LLR_5811_3_scroll[80x24] - Assert...
+FAILED tests/test_tray_app.py::test_TC_6663_LLR_5811_3_scroll[194x29] - Asser...
+25 failed, 257 passed, 2 skipped in 303.67s (0:05:03)
+
+$ cd /home/javierg/github/taskboard-wt/r0b-test   # the worktree: taskboard/ is the base b59f502, tests/ hold R0b's tests
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r0b-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q -rA tests/test_stage_gantt_frame.py tests/test_stage_gantt_lower.py tests/test_stage_gantt_keys.py
+E           AssertionError: ('project', '196x62')
+E           assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+E       assert None is not None
+E       assert None is not None
+E           AssertionError: ('project', '196x62')
+E           assert None is not None
+E       AssertionError: assert None is not None
+E       assert None is not None
+E           AssertionError: ('196x62', ['    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·...e ─────────────────────────────────────────────────────────────────────
+E           assert None is not None
+E           AssertionError: 118x30
+E           assert None is not None
+E           AssertionError: 118x30
+E           assert None is not None
+E           AssertionError: 196x62
+E           assert None is not None
+E       AssertionError: assert ['── THREAD ·...dez@acme.com'] == ['── THREAD ·...dez@acme.com']
+E       AssertionError: assert ['   Wed Dec ...nce · 2 days'] == ['   Wed Dec ... since · 2wd']
+E       AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+E               AssertionError: ('project', '194x29')
+E               assert None is not None
+E           AssertionError: assert ['── THREAD ·...z@pagosya.mx'] == ['── THREAD ·...z@pagosya.mx']
+E       AssertionError: assert [' Portal Acm...···┆       3'] == [' Portal Acm...···┆       3']
+E       AssertionError: assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+PASSED tests/test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_head_title_right_and_lens_chip
+PASSED tests/test_stage_gantt_frame.py::test_TC_6381_LLR_5721_1_a_part_whose_count_is_0_is_left_out
+PASSED tests/test_stage_gantt_frame.py::test_TC_6382_LLR_5721_2_axis_fitted_to_stages_entries_goals_and_today
+PASSED tests/test_stage_gantt_frame.py::test_TC_6383_LLR_5721_3_project_stage_and_task_rows
+PASSED tests/test_stage_gantt_frame.py::test_TC_6384_LLR_5721_4_no_stage_board_is_the_shipped_gantt_byte_for_byte
+PASSED tests/test_stage_gantt_frame.py::test_TC_6415_LLR_5721_4_fallback_guards_focus_and_next_refresh
+PASSED tests/test_stage_gantt_frame.py::test_TC_6480_LLR_5721_5_ruler_and_goal_marks
+PASSED tests/test_stage_gantt_frame.py::test_AT_5721_HLR_5721_the_stage_gantt_and_the_shipped_fallback
+PASSED tests/test_stage_gantt_frame.py::test_TC_6385_LLR_5722_1_stage_glyph_chip_and_name_tones
+PASSED tests/test_stage_gantt_frame.py::test_TC_6386_LLR_5722_2_stage_bar_cells_tones_clip_and_today
+PASSED tests/test_stage_gantt_frame.py::test_TC_6387_LLR_5722_3_overrun_run_and_close_in_soon
+PASSED tests/test_stage_gantt_frame.py::test_TC_6416_LLR_5722_3_no_overrun_when_closed_on_or_before_plan
+PASSED tests/test_stage_gantt_frame.py::test_AT_5722_HLR_5722_stage_colour_and_overrun
+PASSED tests/test_stage_gantt_frame.py::test_TC_6391_LLR_5723_4_entries_outside_the_window
+PASSED tests/test_stage_gantt_frame.py::test_TC_6407_LLR_5728_1_fold_levels_chosen_in_order
+PASSED tests/test_stage_gantt_frame.py::test_TC_6408_LLR_5728_2_section_order_gaps_and_pinned_legend
+PASSED tests/test_stage_gantt_frame.py::test_TC_6418_LLR_5728_3_every_line_exactly_the_width
+PASSED tests/test_stage_gantt_frame.py::test_TC_6410_LLR_5728_4_folds_rows_and_heights_for_five_scopes
+PASSED tests/test_stage_gantt_frame.py::test_TC_6488_LLR_5728_5_fold_marks
+PASSED tests/test_stage_gantt_frame.py::test_AT_5728_HLR_5728_folds_and_frame_at_four_sizes
+PASSED tests/test_stage_gantt_frame.py::test_HLR_107_LLR_102_4_a_selected_task_leaves_the_ruler_unechoed
+PASSED tests/test_stage_gantt_frame.py::test_HLR_209_LLR_209_1_weekend_ground_is_saturday_and_sunday_only
+PASSED tests/test_stage_gantt_frame.py::test_LLR_5016_3_the_help_legend_stays_the_shipped_gantt_legend
+PASSED tests/test_stage_gantt_lower.py::test_TC_6392_LLR_5724_1_rule_order_and_none_open
+PASSED tests/test_stage_gantt_lower.py::test_TC_6396_LLR_5725_1_ahead_events_and_order
+PASSED tests/test_stage_gantt_lower.py::test_TC_6397_LLR_5725_2_ahead_fit_and_empty
+PASSED tests/test_stage_gantt_lower.py::test_AT_5725_HLR_5725_the_ahead_line
+PASSED tests/test_stage_gantt_lower.py::test_TC_6483_LLR_5726_5_thread_keeps_the_8_latest_follow_ups
+PASSED tests/test_stage_gantt_lower.py::test_TC_6401_LLR_5727_1_scope_from_the_view_state
+PASSED tests/test_stage_gantt_lower.py::test_TC_6403_LLR_5727_3_finished_project_in_a_multi_project_scope
+PASSED tests/test_stage_gantt_lower.py::test_TC_6404_LLR_5727_4_retro_head_rule_and_facts
+PASSED tests/test_stage_gantt_lower.py::test_TC_6405_LLR_5727_5_retro_rows_and_the_log_read_back
+PASSED tests/test_stage_gantt_lower.py::test_TC_6487_LLR_5727_10_retro_caps
+PASSED tests/test_stage_gantt_lower.py::test_AT_5727_HLR_5727_scope_and_finished_project
+PASSED tests/test_stage_gantt_keys.py::test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode
+PASSED tests/test_stage_gantt_keys.py::test_TC_6492_LLR_5721_7_no_stage_group_and_its_move
+PASSED tests/test_stage_gantt_keys.py::test_TC_6493_LLR_5721_7_no_group_without_unstaged_tasks_or_stages
+PASSED tests/test_stage_gantt_keys.py::test_TC_6402_LLR_5727_2_F_cycles_the_staged_projects_then_off
+PASSED tests/test_stage_gantt_keys.py::test_TC_6484_LLR_5727_7_number_sign_opens_the_tag_picker
+PASSED tests/test_stage_gantt_keys.py::test_TC_6485_LLR_5727_8_esc_clears_search_then_focus_then_the_lens
+PASSED tests/test_stage_gantt_keys.py::test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection
+PASSED tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse
+PASSED tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock
+PASSED tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_lens_ids_and_lens_hooks
+PASSED tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_addendum_E3_G3_14_scroll_and_heal_repaint
+PASSED tests/test_stage_gantt_keys.py::test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings
+PASSED tests/test_stage_gantt_keys.py::test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback
+PASSED tests/test_stage_gantt_keys.py::test_TC_6413_LLR_5729_3_every_surface_paints_names_literally
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[start-0001-01-01]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[start-9999-12-31]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[end-0001-01-01]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[end-9999-12-31]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[closed-0001-01-01]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[closed-9999-12-31]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[at-0001-01-01]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[at-9999-12-31]
+PASSED tests/test_stage_gantt_keys.py::test_TC_6420_LLR_5729_5_stage_moves_and_refusals
+PASSED tests/test_stage_gantt_keys.py::test_TC_6489_LLR_5729_6_save_failure_rolls_the_move_back
+PASSED tests/test_stage_gantt_keys.py::test_TC_6490_LLR_5729_7_refused_off_the_stage_mode
+PASSED tests/test_stage_gantt_keys.py::test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage
+PASSED tests/test_stage_gantt_keys.py::test_TC_6494_LLR_5729_10_lens_enter_selects_the_task_on_its_board
+PASSED tests/test_stage_gantt_keys.py::test_TC_6494_LLR_5729_10_agenda_and_list_enter_select_a_drawn_task
+PASSED tests/test_stage_gantt_keys.py::test_TC_6494_LLR_5729_10_undo_and_jump_to_reselect_the_task
+PASSED tests/test_stage_gantt_keys.py::test_AT_5729_HLR_5729_selection_keys_and_markup_safety
+PASSED tests/test_stage_gantt_keys.py::test_HLR_5624_5_LLR_5624_5_lens_refusals_on_every_stage_gantt_row
+FAILED tests/test_stage_gantt_frame.py::test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes
+FAILED tests/test_stage_gantt_frame.py::test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones
+FAILED tests/test_stage_gantt_frame.py::test_TC_6390_LLR_5723_3_open_roadblock_lanes
+FAILED tests/test_stage_gantt_frame.py::test_AT_5723_HLR_5723_the_log_band - ...
+FAILED tests/test_stage_gantt_frame.py::test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls
+FAILED tests/test_stage_gantt_lower.py::test_TC_6393_LLR_5724_2_wide_rows_follow_up_cell_and_last_note
+FAILED tests/test_stage_gantt_lower.py::test_TC_6394_LLR_5724_3_ownerless_roadblock_sin_responsable
+FAILED tests/test_stage_gantt_lower.py::test_TC_6395_LLR_5724_4_narrow_column_sets
+FAILED tests/test_stage_gantt_lower.py::test_TC_6417_LLR_5724_4_narrow_rows_padded_and_ownerless_80
+FAILED tests/test_stage_gantt_lower.py::test_AT_5724_HLR_5724_open_roadblocks
+FAILED tests/test_stage_gantt_lower.py::test_TC_6398_LLR_5726_1_thread_pick_and_header
+FAILED tests/test_stage_gantt_lower.py::test_TC_6399_LLR_5726_2_thread_fact_lines
+FAILED tests/test_stage_gantt_lower.py::test_TC_6400_LLR_5726_3_stakeholder_lines
+FAILED tests/test_stage_gantt_lower.py::test_TC_6482_LLR_5726_4_no_thread_below_45_rows
+FAILED tests/test_stage_gantt_lower.py::test_AT_5726_HLR_5726_the_thread - As...
+FAILED tests/test_stage_gantt_lower.py::test_TC_6406_LLR_5727_6_search_filters_only_task_rows
+FAILED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values
+17 failed, 65 passed in 230.23s (0:03:50)
+
+$ cd /home/javierg/github/taskboard-wt/r0b-test   # the worktree: taskboard/ is the base b59f502, tests/ hold R0b's tests
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r0b-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q -rA tests/test_present_entries_views.py tests/test_present_entries_keys.py tests/test_present_entries_deck.py
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+E       AssertionError: assert ['── LOG · th...            '] == ['── LOG · th...            ']
+E       AssertionError: assert ['  Dec 10  •...gración', ...] == ['  Dec 10  •...gración', ...]
+E       ValueError: list.index(x): x not in list
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E           AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E           AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E           AssertionError: assert ['── LOG · th...       ', ...] == ['── LOG · th...       ', ...]
+E       AssertionError: assert {'p-portal': ...ración', ...]} == {'p-portal': ...ración', ...]}
+E       assert ['Dec 9 · ▲ [...LLOW-UP · 2d'] == ['Dec 9 · ▲ [...LOW-UP · 2wd']
+E       assert '<h3>Entries</h3><ul><li class="entry">Nov 16 · ● Kickoff con Acme; alcance firmado · Descubrimiento</li><li class="en...ervidor de QA · Integración</li><li class="entry">Dec 16 · + Acme pide SSO: se agreg
+E           AssertionError: assert ['Nov 16 · ● ...LLOW-UP · 2d'] == ['Nov 16 · ● ...LOW-UP · 2wd']
+E       assert '<li class="entry">Dec 9 · ▲ [b]Fix[/b] [@click=app.quit]now[/] &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &quot;q&quot; · Integración · @ma&lt;script&gt;ria · NO FOLLOW-UP · 2wd</li>' in '<!d
+PASSED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[80-gantt]
+PASSED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[80-split]
+PASSED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[118]
+PASSED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[80]
+PASSED tests/test_present_entries_views.py::test_TC_6441_TC_6451_LLR_5735_5_LLR_5738_4_wide_rows_cut_on_a_glyph_boundary[80]
+PASSED tests/test_present_entries_views.py::test_TC_6441_TC_6451_LLR_5735_5_LLR_5738_4_wide_rows_cut_on_a_glyph_boundary[118]
+PASSED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[80]
+PASSED tests/test_present_entries_views.py::test_LLR_5735_2_view_3_at_a_small_height_keeps_a_whole_frame[10-80]
+PASSED tests/test_present_entries_views.py::test_LLR_5735_2_view_3_at_a_small_height_keeps_a_whole_frame[8-118]
+PASSED tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[80-11-1]
+PASSED tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[80-10-0]
+PASSED tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[80-9-None]
+PASSED tests/test_present_entries_views.py::test_TC_6438_LLR_5735_2_E3_G4_9_the_block_shortens_first_then_is_not_drawn[118-8-None]
+PASSED tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[118-29]
+PASSED tests/test_present_entries_views.py::test_TC_6442_LLR_5736_1_hidden_entries_draw_the_shipped_frame[80-23]
+PASSED tests/test_present_entries_views.py::test_TC_6443_LLR_5736_2_entries_are_no_cursor_stops
+PASSED tests/test_present_entries_views.py::test_TC_6443_AT_5736_the_toggle_keeps_the_cursor_and_the_board
+PASSED tests/test_present_entries_views.py::test_TC_6449_LLR_5738_2_markup_in_board_text_is_painted_literally
+PASSED tests/test_present_entries_views.py::test_TC_6462_LLR_5738_2_backslashes_paint_exactly_at_every_width
+PASSED tests/test_present_entries_views.py::test_TC_6450_LLR_5738_3_controls_flattened_in_a_row
+PASSED tests/test_present_entries_views.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_project_name_flat_in_the_view_3_suffix
+PASSED tests/test_present_entries_views.py::test_LLR_4502_1_the_LOG_block_holds_no_entry_of_a_hidden_task
+PASSED tests/test_present_entries_views.py::test_TC_6452_LLR_5738_5_hostile_entries_draw_only_the_valid_ones_clipped
+PASSED tests/test_present_entries_keys.py::test_TC_6436_LLR_5734_5_one_priority_row_binds_e_and_E
+PASSED tests/test_present_entries_keys.py::test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added
+PASSED tests/test_present_entries_keys.py::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view[gantt]
+PASSED tests/test_present_entries_keys.py::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view[split]
+PASSED tests/test_present_entries_keys.py::test_TC_6434_LLR_5734_3_the_keys_window_lists_the_row_live_in_every_view[all]
+PASSED tests/test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key[gantt]
+PASSED tests/test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key[split]
+PASSED tests/test_present_entries_keys.py::test_TC_6435_LLR_5734_4_the_hint_rows_name_the_entries_key[all]
+PASSED tests/test_present_entries_keys.py::test_TC_6432_LLR_5734_1_e_resets_the_split_scroll
+PASSED tests/test_present_entries_keys.py::test_AT_5734_the_keys_window_and_the_hints_through_the_pilot
+PASSED tests/test_present_entries_keys.py::test_TC_6454_LLR_5739_2_the_parser_keeps_e_and_E_as_printable_letters
+PASSED tests/test_present_entries_keys.py::test_TC_6459_AT_5739_LLR_5739_2_parsed_letters_toggle_in_the_app
+PASSED tests/test_present_entries_deck.py::test_TC_6450_LLR_5738_3_a_control_row_in_the_deck_is_one_line
+PASSED tests/test_present_entries_deck.py::test_LLR_5737_3_the_H_deck_dict_carries_no_entries
+PASSED tests/test_present_entries_deck.py::test_TC_6445_AT_5737_LLR_5737_2_x_with_entries_hidden
+PASSED tests/test_present_entries_deck.py::test_TC_6447_AT_5737_LLR_5737_4_empty_slides_and_the_write_error
+PASSED tests/test_present_entries_deck.py::test_LLR_4502_1_x_holds_no_entry_of_a_hidden_task
+PASSED tests/test_present_entries_deck.py::test_TC_6450_LLR_5738_3_a_CR_LF_TAB_name_reaches_the_deck_flat
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[196-split]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[194-split]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-gantt]
+FAILED tests/test_present_entries_views.py::test_TC_6437_TC_6456_LLR_5735_1_the_log_block_under_the_separator[118-split]
+FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[196]
+FAILED tests/test_present_entries_views.py::test_TC_6438_TC_6457_LLR_5735_2_view_3_block_inside_the_timeline[194]
+FAILED tests/test_present_entries_views.py::test_TC_6439_TC_6463_LLR_5735_3_glyphs_and_tails
+FAILED tests/test_present_entries_views.py::test_TC_6439_LLR_5735_3_the_no_follow_up_token_is_reverse_over_only_when_whole
+FAILED tests/test_present_entries_views.py::test_TC_6440_LLR_5735_4_order_and_scope
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[196]
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[194]
+FAILED tests/test_present_entries_views.py::test_TC_6461_LLR_5735_6_every_block_line_is_exactly_the_width[118]
+FAILED tests/test_present_entries_views.py::test_AT_5735_AT_5736_the_frames_through_the_pilot
+FAILED tests/test_present_entries_keys.py::test_TC_6432_AT_5734_LLR_5734_1_e_and_E_toggle_without_a_write
+FAILED tests/test_present_entries_keys.py::test_TC_6433_LLR_5734_2_the_state_lives_for_one_presentation
+FAILED tests/test_present_entries_deck.py::test_TC_6444_TC_6447_LLR_5737_1_4_the_section_from_the_rows
+FAILED tests/test_present_entries_deck.py::test_TC_6448_TC_6458_LLR_5738_1_a_hostile_row_is_escaped
+FAILED tests/test_present_entries_deck.py::test_TC_6444_AT_5737_LLR_5737_1_x_with_entries_shown
+FAILED tests/test_present_entries_deck.py::test_TC_6446_TC_6457_AT_5737_LLR_5737_3_only_the_decks_scope
+FAILED tests/test_present_entries_deck.py::test_TC_6448_AT_5738_the_hostile_deck_holds_no_raw_markup
+22 failed, 41 passed in 11.45s
+

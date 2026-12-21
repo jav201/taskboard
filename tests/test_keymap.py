@@ -26,7 +26,11 @@ from taskboard.keymap import (KEYMAP, SEP, VIEWS, app_bindings, bar_keys,
 # Read straight off the seat. Not through any function this file is testing.
 RAW_ACTIONS = [k.action for k in KEYMAP]
 RAW_SHOWN = [k.show for k in KEYMAP]
-RAW_UNIVERSAL = [k.show for k in KEYMAP if k.universal]
+# Law-guard change R-E4-B9-5 (00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a, LLR-5905.1):
+# `^p` is universal but off the bar (`bar=False`), so the bar's universals exclude `bar=False`
+# rows; read by `test_the_universal_keys_are_first_and_last_to_go` and
+# `test_at_a_normal_width_nothing_is_dropped_at_all` only.
+RAW_UNIVERSAL = [k.show for k in KEYMAP if k.universal and k.bar]
 
 
 def action_name(action: str) -> str:
@@ -83,9 +87,11 @@ def test_global_commands_are_palette_only_not_in_the_bar():
 
 
 def test_the_palette_includes_palette_only_globals():
-    from taskboard.keymap import palette_commands
+    # re-baselined (incR0a, A-R0a-5; LLR-5901.1): `palette_commands` became `palette_rows`,
+    # every seat row but `^p` in every view (live first)
+    from taskboard.keymap import palette_rows
     for view in VIEWS:
-        palette = {action_name(a) for _s, _l, a in palette_commands(view)}
+        palette = {action_name(k.action) for k in palette_rows(view)}
         for action in GLOBAL_ACTIONS:
             assert action in palette, f"{action} missing from {view} palette"
 

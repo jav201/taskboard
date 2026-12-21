@@ -47,6 +47,8 @@ class Key(NamedTuple):
     primary: bool = False           # shown in the compact primary layer
     group: str = "misc"             # category used by the more-layer grouping
     bar: bool = True                # shown in the docked key bar (False = palette-only)
+    words: tuple[str, ...] = ()     # extra search words (English or Spanish): matched, never painted
+    also: str = ""                  # a place besides the views where the row works (LLR-5972.1)
 
 
 # THE SEAT. Nothing else in the app may declare a key.
@@ -60,28 +62,33 @@ KEYMAP: tuple[Key, ...] = (
     # `B` — the home of boards (batch 2026-10-20-batch-01, HLR-2204); lowercase `b`
     # is Blocked
     Key("B", "B", "boards", "Boards", universal=True, primary=True, group="system"),
+    # `ctrl+p` — the one palette (batch 2026-12-18-batch-02, incR0a, HLR-5905): declared here so
+    # Textual adds no binding of its own; off the bar, first on the `?` Global line
+    Key("ctrl+p", "^p", "command_palette", "Palette", universal=True, priority=True,
+        group="system", bar=False),
 
     # -- views ----------------------------------------------------------------
-    Key("1", "1", "view('swimlanes')", "Lanes", primary=True, group="views"),
+    Key("1", "1", "view('swimlanes')", "Lanes", primary=True, group="views", words=("carriles",)),
     Key("2", "2", "view('agenda')", "Agenda", primary=True, group="views"),
-    Key("3", "3", "view('gantt')", "Gantt", primary=True, group="views"),
-    Key("4", "4", "view('kanban')", "Kanban", primary=True, group="views"),
-    Key("5", "5", "view('focus')", "Focus", primary=True, group="views"),
-    Key("6", "6", "view('chainmap')", "Chains", primary=True, group="views"),
-    Key("7", "7", "view('flow')", "Flow", primary=True, group="views"),
-    Key("8", "8", "view('standup')", "Standup", primary=True, group="views"),
-    Key("9", "9", "view('people')", "People", primary=True, group="views"),
-    Key("0", "0", "view('setup')", "Setup", primary=True, group="views"),
+    Key("3", "3", "view('gantt')", "Gantt", primary=True, group="views", words=("cronograma",)),
+    Key("4", "4", "view('kanban')", "Kanban", primary=True, group="views", words=("tarjetas",)),
+    Key("5", "5", "view('focus')", "Focus", primary=True, group="views", words=("enfoque",)),
+    Key("6", "6", "view('chainmap')", "Chains", primary=True, group="views", words=("cadenas",)),
+    Key("7", "7", "view('flow')", "Flow", primary=True, group="views", words=("flujo",)),
+    Key("8", "8", "view('standup')", "Standup", primary=True, group="views", words=("reunión",)),
+    Key("9", "9", "view('people')", "People", primary=True, group="views", words=("personas",)),
+    Key("0", "0", "view('setup')", "Setup", primary=True, group="views",
+        words=("configuración", "ajustes")),
 
     # -- task -----------------------------------------------------------------
-    Key("enter", "↵", "details", "Details", primary=True, group="task"),
+    Key("enter", "↵", "details", "Details", primary=True, group="task", words=("enter",)),
     Key("a", "a", "add_task", "Add", primary=True, group="task"),
     # `E` — the entry log's one line (batch 2026-12-17-batch-03 incG2,
     # LLR-5713.1): the `entry` kind of the one strip, live in every view;
     # lowercase `e` stays Edit.
     Key("E", "E", "entry_strip", "Entry", primary=True, group="task"),
     Key("e", "e", "edit", "Edit", primary=True, group="task"),
-    Key("delete", "del", "delete", "Del", primary=True, group="task"),
+    Key("delete", "del", "delete", "Del", primary=True, group="task", words=("delete",)),
     # `d` — the one-line when strip for the selected task (incS1, HLR-5651):
     # the due field by default, `start <date word>` for the start field.
     Key("d", "d", "due", "Due", primary=True, group="task",
@@ -160,7 +167,8 @@ KEYMAP: tuple[Key, ...] = (
     # it — and is a guarded no-op with no focus active, so it never eats
     # another screen's escape (§6.5 AMD-03).
     Key("F", "F", "focus_cycle", "Focus", views=("kanban", "gantt"), group="kanban"),
-    Key("escape", "esc", "focus_exit", "Focus off", views=("kanban", "gantt", "setup"), group="kanban"),
+    Key("escape", "esc", "focus_exit", "Focus off", views=("kanban", "gantt", "setup"), group="kanban",
+        words=("escape",)),
     Key("/", "/", "search", "Search", views=("kanban", "gantt"), group="kanban"),
     # `#` — the tag picker of every board (I-T3-2, LLR-5627.1): kanban/gantt,
     # on the bar; `%` below opens/closes the milestone classes everywhere.
@@ -170,7 +178,8 @@ KEYMAP: tuple[Key, ...] = (
     # all three — the action itself (toggle_presentation) decides which view
     # state to cycle.
     Key("tab", "⇥", "toggle_presentation", "Layout", priority=True,
-        views=("kanban", "focus", "swimlanes"), primary=True, group="nav"),
+        views=("kanban", "focus", "swimlanes"), primary=True, group="nav",
+        words=("tab",)),
 
     # -- misc -----------------------------------------------------------------
     # Global commands: always bound, reachable from `?`/palette, but not drawn
@@ -178,7 +187,14 @@ KEYMAP: tuple[Key, ...] = (
     Key("o", "o", "open_url", "URL", group="misc", bar=False),
     Key("i", "i", "open_images", "Images", group="misc", bar=False),
     Key("p", "p", "plan", "Plan", group="misc", bar=False),
-    Key("Q", "Q", "add_project", "New proj", group="misc", bar=False),
+    # `r` — the postmortem (batch 2026-12-18-batch-02, R3a, LLR-5972.1): palette-only, live in
+    # the kanban and the gantt, and on `P`'s list (`also`)
+    Key("r", "r", "postmortem", "Postmortem", group="misc", bar=False,
+        views=("kanban", "gantt"), also="the P list",
+        words=("retro", "metrics", "retrospectiva", "cierre", "métricas",
+               "lecciones aprendidas")),
+    Key("Q", "Q", "add_project", "New project", group="misc", bar=False,
+        words=("nuevo proyecto",)),
     Key("P", "P", "manage_projects", "Projects", group="misc", bar=False),
     Key("f", "f", "manage_phases", "Phases", group="misc", bar=False),
     Key("c", "c", "clocks", "Clocks", group="misc", bar=False),
@@ -216,7 +232,8 @@ KEYMAP: tuple[Key, ...] = (
     Key("S", "S", "standup", "Standup", group="misc", bar=False),
     # `y` opens the notice panel (batch 2026-12-18-batch-01, incP0, HLR-5808): main
     # screen only, palette-only and listed in `?` like `S`, never on the key bar.
-    Key("y", "y", "tray", "Notices", group="misc", bar=False),
+    Key("y", "y", "tray", "Notices", group="misc", bar=False,
+        words=("tray", "avisos", "bandeja")),
 
     # -- navigation -----------------------------------------------------------
     # Declared LAST on purpose, and drawn FIRST in the more layer: `universal`
@@ -228,8 +245,10 @@ KEYMAP: tuple[Key, ...] = (
 
     # -- setup-only -----------------------------------------------------------
     # tab/enter/a/x reuse their board bindings and dispatch on view_mode.
-    Key("space", "␣", "setup_toggle", "Toggle", views=("setup",), group="setup"),
-    Key("ctrl+s", "^s", "setup_save", "Save", views=("setup",), group="setup"),
+    Key("space", "␣", "setup_toggle", "Toggle", views=("setup",), group="setup",
+        words=("space",)),
+    Key("ctrl+s", "^s", "setup_save", "Save", views=("setup",), group="setup",
+        words=("ctrl+s",)),
 )
 
 
@@ -341,13 +360,96 @@ def global_keys(view: str) -> list[Key]:
     return [k for k in _live_keys(view) if not k.bar]
 
 
-def palette_commands(view: str) -> list[tuple[str, str, str]]:
-    """All commands reachable from `view` as (show, label, action).
+def palette_rows(view: str, home: bool = False) -> list[Key]:
+    """The `ctrl+p` palette's seat rows (HLR-5901): every seat row but the palette's own
+    and, over the boards home, `B Boards`. The rows live in `view` come first — universal
+    ones first, then seat order — then the others in seat order. Generated from `KEYMAP`,
+    so a key added to the seat is listed, found and refused with no further code."""
+    rows = [k for k in KEYMAP if k.action != "command_palette"
+            and not (home and k.action == "boards")]
 
-    The palette lists every live key, including palette-only globals, and runs
-    the action string when one is selected. Universal commands sort first so
-    the most reliable doors out (quit, palette itself) are always at the top."""
-    return [(k.show, k.label, k.action) for k in _layer_keys(view, "more")]
+    def live(k: Key) -> bool:
+        return k.views is None or view in k.views
+
+    return sorted(rows, key=lambda k: (not live(k), not (k.universal and live(k))))
+
+
+def _fold(text: str) -> str:
+    """The query's and the rows' one fold: accents dropped (`models._fold`), then casefold."""
+    from .models import _fold as drop_accents
+    return drop_accents(text).casefold()
+
+
+def clean_query(query: str) -> str:
+    """The query cleaned: control characters removed, outer whitespace trimmed, inner runs
+    of whitespace one space (LLR-5902.4, LLR-5902.6)."""
+    from .models import strip_controls
+    return " ".join(strip_controls(query).split())
+
+
+def palette_tier(key: Key, cleaned: str, folded: str) -> int:
+    """How well `key` matches a query the caller cleaned and folded ONCE (LLR-5902.2, .8):
+    3 the cleaned query is the key (case kept) or the folded name; 2 the folded name, one
+    of its words, an extra word or one of its words starts with the folded query; 1 every
+    word of the folded query is held by the key, the name or an extra word (any order);
+    0 no match."""
+    return title_tier(key.show, key.label, key.words, cleaned, folded)
+
+
+def title_tier(show: str, label: str, words: tuple[str, ...], cleaned: str, folded: str) -> int:
+    """`palette_tier` for any row: a seat row's parts, or a Textual command's title alone."""
+    name = _fold(label)
+    extra = [_fold(w) for w in words]
+    if (show and cleaned == show) or folded == name:
+        return 3
+    starts = name.split() + extra + [p for w in extra for p in w.split()]
+    if name.startswith(folded) or any(w.startswith(folded) for w in starts):
+        return 2
+    fields = [_fold(show), name, *extra]
+    if all(any(part in fld for fld in fields) for part in folded.split()):
+        return 1
+    return 0
+
+
+def _view_names() -> list[tuple[str, str, str]]:
+    """(view mode, key, name) of the ten views, in the view keys' order 1..9, 0."""
+    out = []
+    for k in KEYMAP:
+        if k.action.startswith("view('"):
+            out.append((k.action[6:-2], k.show, k.label))
+    return out
+
+
+def _join_or(items: list[str]) -> str:
+    """`A`; `A or B`; `A, B or C`."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " or " + items[-1]
+
+
+def works_in(key: Key) -> tuple[str, str]:
+    """(the views, their keys) a view-scoped row works in, each joined in the view keys'
+    order (LLR-5903.7); ("", "") for a row live everywhere."""
+    seen = [v for v in _view_names() if v[0] in (key.views or ())]
+    if not seen:
+        return "", ""
+    names = [n for _m, _k, n in seen] + ([key.also] if key.also else [])
+    return _join_or(names), _join_or([k for _m, k, _n in seen])
+
+
+def help_line(key: Key) -> str:
+    """The palette's help line for a view-scoped row; "" for any other (LLR-5901.3)."""
+    views, _keys = works_in(key)
+    return f"works in {views}" if views else ""
+
+
+def refuse_view(key: Key) -> str:
+    """The notice for a row chosen where it is not live (LLR-5903.2)."""
+    views, keys = works_in(key)
+    return f"{key.label} works in {views} \u2014 press {keys} first."
+
+
+def refuse_screen(key: Key) -> str:
+    """The notice for a row chosen over another screen (LLR-5903.3)."""
+    return f"{key.label} works on the board \u2014 esc leaves this screen first."
 
 
 SEP = "  "

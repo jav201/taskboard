@@ -1,0 +1,359 @@
+# E4 integration R3 — GREEN transcripts (pass 2, the final tree), 2026-12-19T14:49:06-06:00
+# worktree /home/javierg/github/taskboard-wt/r3-integ (integ/r3 at fde9c8e + the integration's uncommitted changes)
+# 90 files in 16 processes, each its own HOME=$(mktemp -d); files:
+#   tests/test_added_list.py
+#   tests/test_all_agenda.py
+#   tests/test_app.py
+#   tests/test_boards_backlog_round.py
+#   tests/test_boards_concurrency.py
+#   tests/test_boards_home.py
+#   tests/test_boards_move.py
+#   tests/test_cascade_app.py
+#   tests/test_cleanup.py
+#   tests/test_colour_budget_app.py
+#   tests/test_colour_notes.py
+#   tests/test_colour_palette.py
+#   tests/test_date_words_dialogs.py
+#   tests/test_english.py
+#   tests/test_entries_app.py
+#   tests/test_flow_view.py
+#   tests/test_gantt_board.py
+#   tests/test_gantt_polish.py
+#   tests/test_help_clip.py
+#   tests/test_help_keys.py
+#   tests/test_history_app_project.py
+#   tests/test_history_app.py
+#   tests/test_hotfix_2026_11_05.py
+#   tests/test_hygiene.py
+#   tests/test_kanban_readable.py
+#   tests/test_keymap.py
+#   tests/test_legend.py
+#   tests/test_lens_app.py
+#   tests/test_lens_drawn_app.py
+#   tests/test_lens_drawn.py
+#   tests/test_lens.py
+#   tests/test_links.py
+#   tests/test_marks_manager.py
+#   tests/test_markup_census.py
+#   tests/test_markup_sites.py
+#   tests/test_milestones.py
+#   tests/test_modal_keys.py
+#   tests/test_palette_ration.py
+#   tests/test_palette_seat_app.py
+#   tests/test_palette_seat_units.py
+#   tests/test_people_look.py
+#   tests/test_people_view.py
+#   tests/test_perf_floor.py
+#   tests/test_plan_keep_app.py
+#   tests/test_plan_keep_units.py
+#   tests/test_plan_view_app.py
+#   tests/test_plan_view_units.py
+#   tests/test_postmortem_report_page.py
+#   tests/test_postmortem_report.py
+#   tests/test_postmortem_view_app.py
+#   tests/test_postmortem_view_units.py
+#   tests/test_present_all.py
+#   tests/test_present_backlog_round.py
+#   tests/test_present_entries_deck.py
+#   tests/test_present_entries_keys.py
+#   tests/test_present_hide.py
+#   tests/test_present_html_at.py
+#   tests/test_present_html_export.py
+#   tests/test_present_milestone_row_at.py
+#   tests/test_present_milestone_row.py
+#   tests/test_present_narrow.py
+#   tests/test_present_polish.py
+#   tests/test_present.py
+#   tests/test_present_views_app.py
+#   tests/test_prism_laws.py
+#   tests/test_project_finish.py
+#   tests/test_project_order_app.py
+#   tests/test_project_order.py
+#   tests/test_project_tags_app.py
+#   tests/test_project_tags.py
+#   tests/test_quick_add.py
+#   tests/test_r0_80x24_app.py
+#   tests/test_readme.py
+#   tests/test_report_cli.py
+#   tests/test_report_deck.py
+#   tests/test_report_export_app.py
+#   tests/test_report_html.py
+#   tests/test_report.py
+#   tests/test_report_workspace.py
+#   tests/test_roadblock_workdays.py
+#   tests/test_setup_help.py
+#   tests/test_stage_editor_app.py
+#   tests/test_stage_gantt_keys.py
+#   tests/test_stage_save_app.py
+#   tests/test_stage_solo.py
+#   tests/test_team_country_app.py
+#   tests/test_team_country.py
+#   tests/test_tray_app.py
+#   tests/test_tray_keys.py
+#   tests/test_view_survival.py
+# totals: 3,566 passed, 2 failed (pre-existing on main 6c7221d: AT-4656, TC-2409), 60 skipped
+
+################ pass2-g00.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.SzqSNF9WgS cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_app.py
+...............................................................s.......s [ 42%]
+........................................................................ [ 84%]
+..........................                                               [100%]
+168 passed, 2 skipped in 51.15s
+exit 0
+
+################ pass2-g01.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.Q5g9lKPzPq cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_tray_app.py tests/test_present_hide.py tests/test_hygiene.py
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 85%]
+..............s.s.....................                                   [100%]
+252 passed, 2 skipped in 308.02s (0:05:08)
+exit 0
+
+################ pass2-g02.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.vHaxcP3eKE cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_plan_view_app.py tests/test_colour_budget_app.py tests/test_hotfix_2026_11_05.py tests/test_palette_ration.py tests/test_all_agenda.py
+........................................................................ [ 27%]
+............s........................................................... [ 54%]
+.........................................s.............................. [ 81%]
+........................s.......................                         [100%]
+261 passed, 3 skipped in 293.56s (0:04:53)
+exit 0
+
+################ pass2-g03.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.qn9N1naNcv cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_postmortem_view_app.py tests/test_roadblock_workdays.py tests/test_postmortem_report_page.py tests/test_present_entries_keys.py tests/test_team_country_app.py
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 58%]
+........................................................................ [ 77%]
+.TIMING TC-7464 postmortem open (big board): best of 5 runs (after 1 warm-up) 655.4 ms, bound 1000 ms; runs [692.1, 659.4, 660.0, 657.6, 655.4] ms; Linux x86_64, Python 3.14.10
+.TIMING TC-7465 postmortem repaint to 80x24 (big board): best of 5 runs (after 1 warm-up) 44.5 ms, bound 150 ms; runs [45.5, 45.2, 44.5, 45.2, 44.5] ms; Linux x86_64, Python 3.14.10
+TIMING TC-7465 postmortem repaint to 196x62 (big board): best of 5 runs (after 1 warm-up) 63.8 ms, bound 150 ms; runs [64.6, 63.8, 64.1, 63.8, 64.3] ms; Linux x86_64, Python 3.14.10
+.......................................ssssssssssssssssssss..s........ [ 97%]
+..........                                                               [100%]
+349 passed, 21 skipped in 443.05s (0:07:23)
+exit 0
+
+################ pass2-g04.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.AvGaauNQWS cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_lens_app.py tests/test_markup_census.py tests/test_palette_seat_units.py tests/test_present_polish.py tests/test_setup_help.py
+........................................................................ [ 62%]
+...........................................                              [100%]
+115 passed in 165.67s (0:02:45)
+exit 0
+
+################ pass2-g05.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.sjm4m682d3 cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_quick_add.py tests/test_legend.py tests/test_marks_manager.py tests/test_cleanup.py tests/test_people_look.py
+........................................................................ [ 57%]
+......................................................                   [100%]
+126 passed in 186.61s (0:03:06)
+exit 0
+
+################ pass2-g06.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.jVDzNSZXIl cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_added_list.py tests/test_colour_notes.py tests/test_lens.py tests/test_tray_keys.py tests/test_people_view.py tests/test_report.py
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+....................................................................     [100%]
+212 passed in 58.71s
+exit 0
+
+################ pass2-g07.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.1Vle9oEWCX cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_entries_app.py tests/test_postmortem_report.py tests/test_present_milestone_row.py tests/test_postmortem_view_units.py tests/test_plan_view_units.py tests/test_present_milestone_row_at.py
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+............................F                                            [100%]
+=================================== FAILURES ===================================
+___________________ test_AT_4656_the_x_deck_is_the_base_deck ___________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-3503/test_AT_4656_the_x_deck_is_the0/.taskboard')
+
+    async def test_AT_4656_the_x_deck_is_the_base_deck(home):
+        """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
+        the base oracle captured on 8ca174c through the same keys on the same fixture;
+        3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
+        (`test_present_milestone_row.py`), 3/3 RED."""
+        gold = mp.golden()["deck_app"]
+        async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
+            for v in (1, 2, 3):
+                await keys(pilot, str(v), "x")
+                name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
+                        f"present-pilot-rollout-{TODAY.isoformat()}.html")
+                path = home / "reports" / name
+>               assert mp.sha(path.read_bytes()) == gold[str(v)], v
+E               AssertionError: 1
+E               assert '16fc6e72ed37...332d0402aec76' == '0b941cb480b2...a83b5634f7cd6'
+E                 
+E                 - 0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6
+E                 + 16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76
+
+tests/test_present_milestone_row_at.py:291: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+1 failed, 316 passed in 118.75s (0:01:58)
+exit 1
+
+################ pass2-g08.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.JAWT40VvrW cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_kanban_readable.py tests/test_lens_drawn_app.py tests/test_perf_floor.py tests/test_boards_home.py tests/test_present_entries_deck.py tests/test_present_html_at.py tests/test_plan_keep_units.py
+........................................................................ [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 77%]
+.............................................................            [100%]
+277 passed in 93.98s (0:01:33)
+exit 0
+
+################ pass2-g09.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.UbVyqbdwHr cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_markup_sites.py tests/test_plan_keep_app.py tests/test_links.py tests/test_report_export_app.py tests/test_r0_80x24_app.py tests/test_present_views_app.py
+........................................................................ [ 56%]
+.................ss....................................                  [100%]
+125 passed, 2 skipped in 287.71s (0:04:47)
+exit 0
+
+################ pass2-g10.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.1SPHSuEEPC cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_project_order_app.py tests/test_history_app.py tests/test_gantt_polish.py tests/test_keymap.py tests/test_boards_backlog_round.py tests/test_present_narrow.py
+........................................................................ [ 39%]
+........................................................................ [ 78%]
+....................F..................                                  [100%]
+=================================== FAILURES ===================================
+___________________________ test_TC_2409_the_markers ___________________________
+
+home = PosixPath('/tmp/pytest-of-javierg/pytest-3498/test_TC_2409_the_markers0/.taskboard')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3a3da3e4a0>
+
+    def test_TC_2409_the_markers(home, monkeypatch):
+        """TC-2409: two announces are two files; another window's fresh marker counts,
+        one 121 s old (or 121 s in the future) is removed, 119 s counts; a marker of the
+        wrong shape counts with no time; a directory and a foreign name are left alone;
+        `withdraw` removes only its own; a failed create or write leaves nothing; two
+        spellings of one file share one pattern."""
+        p = home / "b" / "board.json"
+        a, b = boards.announce(p, NOW), boards.announce(p, NOW)
+        assert a and b and a != b and a.parent == home / "open"
+        assert json.loads(a.read_text(encoding="utf-8"))["since"] == "2026-10-20T09:30"
+        assert boards.open_elsewhere(p, a) == [NOW]
+        rel = Path(os.path.relpath(p, Path.cwd())) if p.drive == Path.cwd().drive else p
+>       assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+E       assert [] == [datetime.dat...0, 20, 9, 30)]
+E         
+E         Right contains one more item: datetime.datetime(2026, 10, 20, 9, 30)
+E         Use -v to get more diff
+
+tests/test_boards_backlog_round.py:179: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+1 failed, 182 passed in 156.57s (0:02:36)
+exit 1
+
+################ pass2-g11.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.3o8g96bJyX cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_project_finish.py tests/test_present_all.py tests/test_colour_palette.py tests/test_report_cli.py tests/test_report_deck.py tests/test_date_words_dialogs.py tests/test_present.py
+........................................................................ [ 28%]
+........................................................................ [ 57%]
+...................................................................s.... [ 86%]
+..................ssss............                                       [100%]
+245 passed, 5 skipped in 124.25s (0:02:04)
+exit 0
+
+################ pass2-g12.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.S4y4vr9UAA cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_project_tags_app.py tests/test_gantt_board.py tests/test_present_html_export.py tests/test_milestones.py tests/test_english.py tests/test_stage_solo.py tests/test_view_survival.py
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+....................................................................     [100%]
+356 passed in 174.11s (0:02:54)
+exit 0
+
+################ pass2-g13.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.V8KOvzMzqc cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_report_workspace.py tests/test_palette_seat_app.py tests/test_cascade_app.py tests/test_boards_move.py tests/test_project_tags.py tests/test_readme.py tests/test_flow_view.py
+sssssssssssss.sssssssssss............................................... [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 69%]
+........................................................................ [ 92%]
+........................                                                 [100%]
+288 passed, 24 skipped in 353.05s (0:05:53)
+exit 0
+
+################ pass2-g14.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.vo1m4cDMMC cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_stage_editor_app.py tests/test_lens_drawn.py tests/test_stage_save_app.py tests/test_modal_keys.py tests/test_report_html.py tests/test_project_order.py tests/test_help_clip.py
+........................................................................ [ 52%]
+.................................................s..............         [100%]
+135 passed, 1 skipped in 164.42s (0:02:44)
+exit 0
+
+################ pass2-g15.txt
+# 2026-12-19T14:40:29-06:00 HOME=/tmp/tmp.NMt8HahIrT cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider tests/test_stage_gantt_keys.py tests/test_history_app_project.py tests/test_team_country.py tests/test_boards_concurrency.py tests/test_prism_laws.py tests/test_present_backlog_round.py tests/test_help_keys.py
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+...............                                                          [100%]
+159 passed in 235.90s (0:03:55)
+exit 0
+
+################ skip reasons of R3's own files (21 = R3b's browser nodes, Playwright not installed here; CI runs them, R-E4-B9-14)
+# 2026-12-19T14:48:31-06:00 HOME=/tmp/tmp.p7AEqrJUlW cwd=/home/javierg/github/taskboard-wt/r3-integ
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3-integ/taskboard/__init__.py
+$ python -m pytest -q -p no:cacheprovider -rs tests/test_postmortem_report_page.py tests/test_postmortem_report.py tests/test_postmortem_view_units.py
+ssssssssssssssssssss..s................................................. [ 57%]
+.....................................................                    [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_postmortem_report_page.py:109: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:132: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:147: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:161: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:175: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:185: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:199: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:211: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:221: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:293: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:298: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:305: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:313: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:321: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:327: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:333: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:340: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:349: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:363: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:377: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:434: could not import 'playwright.sync_api': No module named 'playwright'
+104 passed, 21 skipped in 21.65s
+exit 0
+
+################ trace_check
+$ cd /home/javierg/github/taskboard-wt/r3-integ
+$ python /home/javierg/.claude/skills/dev-flow/trace_check.py --req ".dev-flow/2026-12-18-batch-02/incR3a/01-requirements.md" ".dev-flow/2026-12-18-batch-02/incR3b/01-requirements.md" --base d6d9681 --src taskboard
+EVID   no 04-validation.md beside .dev-flow/2026-12-18-batch-02/incR3a/01-requirements.md
+EVID   no 04-validation.md beside .dev-flow/2026-12-18-batch-02/incR3b/01-requirements.md
+trace_check: 2 US, 112 active requirements (0 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, 2 gap(s)
+exit 1

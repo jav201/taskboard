@@ -1,0 +1,22 @@
+                                                                                
+  ╭──────────────────────────────────────────────────────────────────────────╮  
+  │                                                                          │  
+  │  Help · kanban                                                           │  
+  │                                                                          │  
+  │  Legend                                                                  │  
+  │                                                                          │  
+  │  ▐  project band, by colour                                           ▆  │  
+  │  ▊  a task card, in its project's colour                                 │  
+  │  ==  normal priority, open                                               │  
+  │  Example                                                                 │  
+  │                                                                          │  
+  │  ▊ !! sync daemon ↗ ·3d ▸2 ◂1 +4d                                        │  
+  │  !! high (== normal, ++ low) · ↗ url · 3d in phase · 2 wait on it ·      │  
+  │  waits on 1 · due in 4d                                                  │  
+  │  Global  ^p Palette  o URL  i Images  p Plan  r Postmortem               │  
+  │          Q New project  P Projects  f Phases  c Clocks  R Present        │  
+  │          A All boards  N Added list  n Capture  @ People directory       │  
+  │          % Milestone classes  I Templates  S Standup  y Notices          │  
+  │  m full map · ? palette · esc/q closes                                   │  
+  │                                                                          │  
+  ╰──────────────────────────────────────────────────────────────────────────╯

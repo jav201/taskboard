@@ -25,8 +25,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from tray_fixture import (EX, FX, LAYOUT, PROJECTS, SCRIPT, SESSION, TODAY, WIDTHS, ex,
+from tray_fixture import (EX, FX, LAYOUT, PROJECTS, SCRIPT, SESSION, TODAY, WIDTHS,
                           field, need, write_board, write_fixture)
+from tray_fixture import ex as _p0_ex
+
+
+def ex(*path):
+    """One committed incP0 expected value (`tray_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5810.3/.7 amended): a G1 roadblock row ends `<W>wd silent`,
+    its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_tray`); every other value as committed."""
+    import tray_fixture
+    from r0b_fixture import rebase_tray, settings_calendar
+    return rebase_tray(_p0_ex(*path), tray_fixture.TODAY,
+                       settings_calendar(tray_fixture.settings()))
 
 TRAY = "taskboard.tray"
 DEV = LAYOUT[0][0]                   # the open board's registry name (Desarrollo)
@@ -160,7 +172,7 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
     census = ex("notify_census")
     assert "notify" in TaskboardApp.__dict__, "TaskboardApp does not override notify"
     root = Path(__file__).resolve().parents[1] / "taskboard"
-    shipped, target_kw = {}, 0
+    shipped, target_kw, postmortem = {}, 0, 0
     for f in census["per_file"]:
         tree = ast.parse((root / f).read_text(encoding="utf-8"))
         n = 0
@@ -180,11 +192,23 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
             if isinstance(title, ast.Name) and title.id == "PLAN_TITLE":
                 continue        # incP2/incP3's own `Plan` notices: new sites, not shipped ones
                                 # (E4-P23-8, the P2/P3 integration; LLR-5801.1 counts shipped)
+            if isinstance(title, ast.Name) and title.id == "PALETTE_TITLE":
+                continue        # incR0a's own palette refusals (LLR-5903.2/.3): new sites, not
+                                # shipped ones (integrator ruling R-E4-B9-I4, batch
+                                # 2026-12-18-batch-02, as E4-P23-8 ruled for `Plan`)
+            if isinstance(title, ast.Name) and title.id == "PM_TITLE":
+                postmortem += 1     # incR3a's own `Postmortem` refusals (LLR-5970.2-.4, .7,
+                continue            # LLR-5971.2): new sites, not shipped ones (R-BE-B9-3, the
+                                    # batch-end pass, as R-E4-B9-I4 ruled for `Palette`; the
+                                    # R3 integration's row 5 re-baselined only AT-5801)
             n += 1
         shipped[f] = n
     assert target_kw == census["passing_target"]
     assert shipped["modals.py"] == census["per_file"]["modals.py"]
     assert shipped["app.py"] == census["per_file"]["app.py"] - 1, shipped
+    # set apart, never loosened (R-BE-B9-3): exactly the two `refuse` helpers in app.py,
+    # `action_postmortem`'s and `open_postmortem`'s, as AT-5801's real count holds them
+    assert postmortem == 2, postmortem
     assert sum(census["per_file"].values()) == census["total"]
 
 
@@ -640,8 +664,9 @@ def test_TC_6654_LLR_5810_2_empty_group_left_out(tmp_path):
 
 def test_TC_6655_LLR_5810_3_hostile_roadblock_row(tmp_path):
     """TC-6655 (LLR-5810.3/2, partial pure): a G1 roadblock row is `▲ <text>` with
-    `<N>d silent` at its right end, then `  <owner text> · <stage> · <project> · <board>`
-    (`no owner`, `no stage` when unset), expanded under the cursor with `last note … ·
+    `<N>wd silent` at its right end (re-baselined for incR0b: R-OWN-9-2 / R-E3-B9-3,
+    LLR-5810.3 amended — working days on the board's calendar), then
+    `  <owner text> · <stage> · <project> · <board>` (`no owner`, `no stage` when unset), expanded under the cursor with `last note … ·
     follow-up was due …`: the hostile roadblock reads `panel_hostile_roadblock`. NC: print
     `@None` for no owner → the second line differs: RED."""
     live = need(TRAY, "live_groups")(_m_hostile_board(tmp_path), TODAY)

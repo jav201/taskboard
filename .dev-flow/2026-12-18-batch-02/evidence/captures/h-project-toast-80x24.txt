@@ -1,0 +1,24 @@
+ Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11      51→68wd +17
+ PLAN VS ACTUAL · plan = the plan as kept              ╌ plan  ━ actual  ┅ past
+      today Fri Dec 18  September    ┃October       ┃Nov    ▽      ┃Dec ▼18
+                        ┆   15 ┆    1 ┆    15    ┆  1   ┆  15  ┆   1  ┆  15
+ ▾ Portal Acme  51→68wd ●────────────────────────────────────┄┄┄┄┄┄┄┄┄┄┄┤┆·
+  Descubrimien…      +2 ┣━━━━━━┅┫··┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·
+  Diseño             +3 ┆···┆··╶┣━━━━━━━┫·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·
+  Desarrollo         +7 ┆···┆··┆···┆··╶╌╌╌┣━━━━━━━━━━━━━━━━┅┅┅┅┅┫·┆···┆··┆·
+  QA                 +5 ┆···┆··┆···┆··┆···┆··┆···┆··┆···╶╌╴┆···┣━━┅┅┫·┆··┆·
+  Lanzamiento        +2 ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··╶╴··┆··┆···┣┫·┆·    ▅
+
+── ROADBLOCKS · 4 · 26 wd open · 14 wd without follow-up · 1 still open ───────
+ ▲ El proveedo…     9wd ┆···┆··┆···┆··┆···▲─┄┄•┄┄✓··┆···┆··┆···┆··┆···┆··┆·
+ ▲ Falta aprob…     7wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲•──┄✓·┆··┆·
+ ▲ Servidor de…     6wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··▲┄┄┄✓··┆·
+ ▲ Licencia de…     4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲┄▶┆·
+
+── BY OWNER · who held them, and how long nobody followed up ──────────────────
+   @maria             2 ━━━━━━━━━━━━┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+   @jorge             1 ━━━━━━━━━━┄┄┄┄
+   no owner           1 ━━┄┄┄┄┄┄┄┄┄┄
+  09:05:00 · Fri 18 ▌ • Report: Report written: workspace-desarrollo-portal-ac…
+                                                                         ▲2 · 1
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ?

@@ -1,0 +1,55 @@
+============================= test session starts ==============================
+collecting ... collected 18 items
+
+tests/test_tray_keys.py::test_AT_5808_y_opens_and_closes PASSED          [  5%]
+tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[196x62] FAILED  [ 11%]
+tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[80x24] FAILED   [ 16%]
+tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_closes[y] PASSED        [ 22%]
+tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_closes[esc] PASSED      [ 27%]
+tests/test_tray_keys.py::test_TC_6644_LLR_5808_2_esc_keeps_focus PASSED  [ 33%]
+tests/test_tray_keys.py::test_TC_6647_LLR_5808_3_move_confirm_keeps_y PASSED [ 38%]
+tests/test_tray_keys.py::test_TC_6647_LLR_5808_3_confirm_modal_keeps_y PASSED [ 44%]
+tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[form] PASSED    [ 50%]
+tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_typed_y[strip] PASSED   [ 55%]
+tests/test_tray_keys.py::test_TC_6645_LLR_5808_3_pushed_screens_keep_y PASSED [ 61%]
+tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_keymap_row PASSED       [ 66%]
+tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_key_bar_unchanged PASSED [ 72%]
+tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y[80x24] PASSED [ 77%]
+tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_help_lists_y[196x62] PASSED [ 83%]
+tests/test_tray_keys.py::test_TC_6646_LLR_5808_4_readme_row PASSED       [ 88%]
+tests/test_tray_keys.py::test_TC_6648_LLR_5808_5_y_delivery PASSED       [ 94%]
+tests/test_tray_keys.py::test_TC_6648_LLR_5808_5_shift_y_not_bound PASSED [100%]
+
+=================================== FAILURES ===================================
+___________________ test_TC_6643_LLR_5808_1_y_opens[196x62] ____________________
+tests/test_tray_keys.py:147: in test_TC_6643_LLR_5808_1_y_opens
+    assert got[:len(want)] == want, (key, got[:len(want)])
+E   AssertionError: ('196x62', ['NOTICES                         ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────', '▲ El proveedor no entrega la API de pagos  3wd silent', '  @maria · Integración · Portal Acme · Desarrollo    ', '  last note Mon Dec 14 · follow-up was due Tue Dec 15', '▲ Falta acceso VPN a la red de Acme        4wd silent', ...])
+E   assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E     
+E     At index 2 diff: '▲ El proveedor no entrega la API de pagos  3wd silent' != '▲ El proveedor no entrega la API de pagos   3d silent'
+E     
+E     Full diff:
+E       [
+E           'NOTICES                         ↑↓ ↵ go · y esc close',
+E           '── WITHOUT FOLLOW-UP 3 ──────────────────────────────',...
+E     
+E     ...Full output truncated (32 lines hidden), use '-vv' to show
+____________________ test_TC_6643_LLR_5808_1_y_opens[80x24] ____________________
+tests/test_tray_keys.py:147: in test_TC_6643_LLR_5808_1_y_opens
+    assert got[:len(want)] == want, (key, got[:len(want)])
+E   AssertionError: ('80x24', ['NOTICES                                                 ↑↓ ↵ go · y esc close', '── WITHOUT FOLLOW-UP 3 ──────────────────────────────────────────────────────', '▲ El proveedor no entrega la API de pagos                          3wd silent', '  @maria · Integración · Portal Acme · Desarrollo                            ', '  last note Mon Dec 14 · follow-up was due Tue Dec 15                        ', '▲ Falta acceso VPN a la red de Acme                                4wd silent', ...])
+E   assert ['NOTICES    ... silent', ...] == ['NOTICES    ... silent', ...]
+E     
+E     At index 2 diff: '▲ El proveedor no entrega la API de pagos                          3wd silent' != '▲ El proveedor no entrega la API de pagos                           3d silent'
+E     
+E     Full diff:
+E       [
+E           'NOTICES                                                 ↑↓ ↵ go · y esc '
+E           'close',...
+E     
+E     ...Full output truncated (50 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[196x62] - Ass...
+FAILED tests/test_tray_keys.py::test_TC_6643_LLR_5808_1_y_opens[80x24] - Asse...
+======================== 2 failed, 16 passed in 16.52s =========================

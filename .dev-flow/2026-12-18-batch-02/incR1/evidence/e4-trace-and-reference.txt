@@ -1,0 +1,14 @@
+# E4 tester, incR1 — trace_check and the reference-shim check (2026-12-18)
+
+$ python /home/javierg/.claude/skills/dev-flow/trace_check.py --req .dev-flow/2026-12-18-batch-02/incR1/01-requirements.md --tests tests --ids "HLR-591*" "HLR-592*" "LLR-591*" "LLR-592*"
+trace_check: 85 active requirements match --ids, checks run: CASE, TEST, 0 gap(s)
+exit=0
+
+Case-table names: 190 A/H/M/B rows, 0 missing (the other 3 rows are shipped tests that stay green).
+
+Reference check (NOT the product): a scratch copy of the base tree in /tmp/r1-shim with history.py/models.py/boards.py/app.py patched per graph-R1 from compute_examples.py's mirrored rules, only to check the tests' own logic:
+- tests/test_history_log.py: 64 passed, 1 failed (TC-7161/1 caught the shim's own 'import types', outside LLR-5924.1's allow-list)
+- tests/test_history_models.py: 28 passed; tests/test_history_moves.py: 7 passed
+- tests/test_history_app.py + test_history_app_project.py + tests/test_history.py: 121 passed (72 + 43 + 6)
+- re-baselines (TC-2206 x2, TC-6375 both arms, TC-6849 both arms): 6 passed; TC-4303/TC-4305: 3 passed
+- law guards on this worktree (markup_census, markup_sites, keymap, readme, colour_budget_app, hygiene, english): 83 passed

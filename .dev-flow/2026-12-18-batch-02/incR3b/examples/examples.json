@@ -1,0 +1,867 @@
+{
+ "today": "2026-12-18",
+ "provenance": {
+  "r3a_script": "incR3a/examples/compute_examples.py (in memory)",
+  "engine": "taskboard.postmortem",
+  "standin": []
+ },
+ "copy": {
+  "report_h2_closed": "Postmortem · {name} · {status} {day}, {year}",
+  "report_h2_closed_last": "Postmortem · {name} · {status} — last activity {day}, {year}",
+  "report_h2_closed_unknown": "Postmortem · {name} · {status} — closing day unknown",
+  "report_h2_open": "Postmortem · {name} · open — numbers to {day}",
+  "report_sub": "Plan = {plan}. Working days on the board's calendar ({codes}). Every number comes from the board and its history.",
+  "closed_h2": "Closed projects",
+  "closed_head": [
+   "project",
+   "board",
+   "closed",
+   "plan → actual",
+   "Δ wd",
+   "roadblocks",
+   "wd without follow-up",
+   "dates moved later"
+  ],
+  "closed_cell_last": "last activity {day}",
+  "closed_cell_unknown": "unknown",
+  "stage_head": [
+   "stage",
+   "plan",
+   "actual",
+   "plan wd",
+   "actual wd",
+   "Δ",
+   "start",
+   "roadblocks",
+   "slips",
+   "added"
+  ],
+  "rb_head": [
+   "roadblock",
+   "stage",
+   "owner",
+   "opened",
+   "resolved",
+   "wd open",
+   "without follow-up",
+   "follow-ups"
+  ],
+  "slip_head": [
+   "item",
+   "what",
+   "dates",
+   "slips",
+   "+wd"
+  ],
+  "added_head": [
+   "task",
+   "stage",
+   "added",
+   "how"
+  ],
+  "tiles": [
+   "past the plan · {p} → {a}",
+   "roadblocks · {open} wd open",
+   "without follow-up",
+   "dates moved later",
+   "tasks added after the start",
+   "median lead time"
+  ],
+  "tile_not_started": [
+   "not started",
+   "plan {p} wd"
+  ],
+  "chart_cap": 50
+ },
+ "imported_copy": {
+  "refuse_failed": "The postmortem could not be compiled: {reason}",
+  "no_compilation": "no compilation",
+  "deleted": "(deleted task)",
+  "removed_stage": "(removed stage)",
+  "unknown": "—",
+  "not_started": "not started",
+  "no_owner_label": "no owner",
+  "moved_in": "moved in"
+ },
+ "imported_constants": {
+  "scope_words": {
+   "task": "task due",
+   "stage": "stage end",
+   "project": "project due"
+  },
+  "kind_label": {
+   "roadblock": "roadblocks",
+   "followup": "follow-ups",
+   "resolved": "resolved",
+   "task": "tasks",
+   "note": "notes"
+  },
+  "row_cap": 50
+ },
+ "copy_examples": {
+  "refuse_failed_value": "The postmortem could not be compiled: ValueError"
+ },
+ "html": {
+  "p-acme": {
+   "h2": "Postmortem · Portal Acme · completed Fri Dec 11, 2026",
+   "h2_escaped": "Postmortem · Portal Acme · completed Fri Dec 11, 2026",
+   "sub": "Plan = the plan as kept. Working days on the board's calendar (MX). Every number comes from the board and its history.",
+   "tiles": [
+    [
+     "+17 wd",
+     "past the plan · 51 → 68"
+    ],
+    [
+     "4",
+     "roadblocks · 26 wd open"
+    ],
+    [
+     "14 wd",
+     "without follow-up"
+    ],
+    [
+     "14",
+     "dates moved later"
+    ],
+    [
+     "4/12",
+     "tasks added after the start"
+    ],
+    [
+     "8 wd",
+     "median lead time"
+    ]
+   ],
+   "stage_rows": [
+    [
+     "Descubrimiento",
+     "Sep 7 – Sep 18",
+     "Sep 7 – Sep 22",
+     9,
+     11,
+     "+2",
+     "on time",
+     0,
+     1,
+     0
+    ],
+    [
+     "Diseño",
+     "Sep 21 – Oct 2",
+     "Sep 23 – Oct 9",
+     10,
+     13,
+     "+3",
+     "2 wd late",
+     0,
+     1,
+     0
+    ],
+    [
+     "Desarrollo",
+     "Oct 5 – Nov 6",
+     "Oct 12 – Nov 25",
+     25,
+     32,
+     "+7",
+     "5 wd late",
+     1,
+     2,
+     0
+    ],
+    [
+     "QA",
+     "Nov 9 – Nov 13",
+     "Nov 23 – Dec 4",
+     5,
+     10,
+     "+5",
+     "9 wd late",
+     2,
+     1,
+     0
+    ],
+    [
+     "Lanzamiento",
+     "Nov 16 – Nov 18",
+     "Dec 7 – Dec 10",
+     2,
+     4,
+     "+2",
+     "15 wd late",
+     1,
+     1,
+     0
+    ]
+   ],
+   "rb_rows": [
+    [
+     "El proveedor no entrega la API",
+     "Desarrollo",
+     "@maria",
+     "Oct 13",
+     "Oct 26",
+     9,
+     5,
+     1
+    ],
+    [
+     "Falta aprobación legal",
+     "QA",
+     "@jorge",
+     "Nov 24",
+     "Dec 3",
+     7,
+     2,
+     1
+    ],
+    [
+     "Servidor de pruebas caído",
+     "QA",
+     "no owner",
+     "Nov 30",
+     "Dec 8",
+     6,
+     5,
+     0
+    ],
+    [
+     "Licencia de fuentes pendiente",
+     "Lanzamiento",
+     "@maria",
+     "Dec 7",
+     "open",
+     4,
+     2,
+     0
+    ]
+   ],
+   "slip_rows": [
+    [
+     "Lanzamiento",
+     "stage end",
+     "Nov 18 → Dec 9",
+     1,
+     "+15"
+    ],
+    [
+     "QA",
+     "stage end",
+     "Nov 13 → Dec 4",
+     1,
+     "+14"
+    ],
+    [
+     "Maquetar home",
+     "task due",
+     "Oct 2 → Oct 9 → Oct 16",
+     2,
+     "+10"
+    ],
+    [
+     "Desarrollo",
+     "stage end",
+     "Nov 6 → Nov 13 → Nov 20",
+     2,
+     "+9"
+    ],
+    [
+     "API de pagos",
+     "task due",
+     "Nov 6 → Nov 20",
+     1,
+     "+9"
+    ],
+    [
+     "Pruebas de carga",
+     "task due",
+     "Nov 13 → Nov 27 → Nov 25",
+     1,
+     "+9"
+    ],
+    [
+     "Portal Acme",
+     "project due",
+     "Nov 18 → Nov 25 → Nov 30",
+     2,
+     "+8"
+    ],
+    [
+     "Diseño",
+     "stage end",
+     "Oct 2 → Oct 9",
+     1,
+     "+5"
+    ],
+    [
+     "(deleted task)",
+     "task due",
+     "Nov 27 → Dec 4",
+     1,
+     "+5"
+    ],
+    [
+     "Migrar cuentas heredadas",
+     "task due",
+     "Nov 13 → Nov 14 → Nov 20",
+     1,
+     "+4"
+    ],
+    [
+     "Descubrimiento",
+     "stage end",
+     "Sep 18 → Sep 21",
+     1,
+     "+1"
+    ]
+   ],
+   "added_rows": [
+    [
+     "Integrar pasarela de pagos",
+     "—",
+     "Oct 14",
+     "moved"
+    ],
+    [
+     "Ajustar contraste del botón",
+     "—",
+     "Oct 20",
+     "created"
+    ],
+    [
+     "Migrar cuentas heredadas",
+     "—",
+     "Nov 3",
+     "created"
+    ],
+    [
+     "Corregir textos legales",
+     "—",
+     "Nov 24",
+     "created"
+    ]
+   ],
+   "chart": {
+    "span": [
+     "2026-09-06",
+     "2026-12-13"
+    ],
+    "clipped": [],
+    "stage_rows": 5,
+    "roadblock_rows": 4,
+    "size_end": {
+     "s1": "2026-09-18",
+     "s2": "2026-10-06",
+     "s3": "2026-11-13",
+     "s4": "2026-11-27",
+     "s5": "2026-12-08"
+    }
+   },
+   "notes": [
+    "1 task has no known added day"
+   ]
+  },
+  "p-initech": {
+   "h2": "Postmortem · Sitio Initech · open — numbers to Fri Dec 18",
+   "h2_escaped": "Postmortem · Sitio Initech · open — numbers to Fri Dec 18",
+   "sub": "Plan = the plan as kept. Working days on the board's calendar (MX). Every number comes from the board and its history.",
+   "tiles": [
+    [
+     "+5 wd",
+     "past the plan · 29 → 34"
+    ],
+    [
+     "1",
+     "roadblocks · 6 wd open"
+    ],
+    [
+     "4 wd",
+     "without follow-up"
+    ],
+    [
+     "2",
+     "dates moved later"
+    ],
+    [
+     "1/1",
+     "tasks added after the start"
+    ],
+    [
+     "—",
+     "median lead time"
+    ]
+   ],
+   "stage_rows": [
+    [
+     "Descubrimiento",
+     "Nov 2 – Nov 13",
+     "Nov 2 – Nov 13",
+     10,
+     10,
+     "=",
+     "on time",
+     0,
+     0,
+     0
+    ],
+    [
+     "Diseño",
+     "Nov 16 – Dec 11",
+     "Nov 17 – open",
+     19,
+     "—",
+     "—",
+     "1 wd late",
+     1,
+     1,
+     0
+    ]
+   ],
+   "rb_rows": [
+    [
+     "Esperando el logo final",
+     "Diseño",
+     "no owner",
+     "Dec 10",
+     "open",
+     6,
+     4,
+     0
+    ]
+   ],
+   "slip_rows": [
+    [
+     "Wireframes",
+     "task due",
+     "Nov 27 → Dec 11",
+     1,
+     "+10"
+    ],
+    [
+     "Diseño",
+     "stage end",
+     "Dec 11 → Dec 23",
+     1,
+     "+8"
+    ]
+   ],
+   "added_rows": [
+    [
+     "Wireframes",
+     "—",
+     "Nov 3",
+     "created"
+    ]
+   ],
+   "chart": {
+    "span": [
+     "2026-11-01",
+     "2026-12-25"
+    ],
+    "clipped": [],
+    "stage_rows": 2,
+    "roadblock_rows": 1,
+    "size_end": {
+     "i1": "2026-11-13",
+     "i2": "2026-12-11"
+    }
+   },
+   "notes": []
+  },
+  "p-app": {
+   "h2": "Postmortem · App móvil · completed — last activity Mon Sep 7, 2026",
+   "h2_escaped": "Postmortem · App móvil · completed — last activity Mon Sep 7, 2026",
+   "sub": "Plan = the stages' dates as they are now (no plan was kept). Working days on the board's calendar (MX). Every number comes from the board and its history.",
+   "tiles": [
+    [
+     "+1 wd",
+     "past the plan · 70 → 71"
+    ],
+    [
+     "1",
+     "roadblocks · 7 wd open"
+    ],
+    [
+     "5 wd",
+     "without follow-up"
+    ],
+    [
+     "0",
+     "dates moved later"
+    ],
+    [
+     "1/4",
+     "tasks added after the start"
+    ],
+    [
+     "15 wd",
+     "median lead time"
+    ]
+   ],
+   "stage_rows": [
+    [
+     "Descubrimiento",
+     "Jun 1 – Jun 12",
+     "Jun 1 – Jun 12",
+     10,
+     10,
+     "=",
+     "on time",
+     0,
+     0,
+     0
+    ],
+    [
+     "Diseño",
+     "Jun 15 – Jun 26",
+     "Jun 15 – Jun 29",
+     10,
+     11,
+     "+1",
+     "on time",
+     0,
+     0,
+     0
+    ],
+    [
+     "Desarrollo",
+     "Jun 29 – Aug 14",
+     "Jun 29 – Aug 21",
+     35,
+     40,
+     "+5",
+     "on time",
+     1,
+     0,
+     0
+    ],
+    [
+     "QA",
+     "Aug 24 – Sep 4",
+     "Aug 24 – Sep 4",
+     10,
+     10,
+     "=",
+     "on time",
+     0,
+     0,
+     0
+    ]
+   ],
+   "rb_rows": [
+    [
+     "Certificado de la tienda vencido",
+     "Desarrollo",
+     "@ana",
+     "Jul 6",
+     "Jul 15",
+     7,
+     5,
+     0
+    ]
+   ],
+   "slip_rows": [],
+   "added_rows": [
+    [
+     "Notificaciones push",
+     "—",
+     "Jul 20",
+     "created"
+    ]
+   ],
+   "chart": {
+    "span": [
+     "2026-05-31",
+     "2026-09-09"
+    ],
+    "clipped": [],
+    "stage_rows": 4,
+    "roadblock_rows": 1,
+    "size_end": {
+     "m1": "2026-06-12",
+     "m2": "2026-06-26",
+     "m3": "2026-08-14",
+     "m4": "2026-09-04"
+    }
+   },
+   "notes": [
+    "no data before 2026-09-01",
+    "no data before 2026-09-01"
+   ]
+  }
+ },
+ "closed_projects": [
+  {
+   "project": "dev:p-acme",
+   "name": "Portal Acme",
+   "board": "Desarrollo",
+   "closed": "2026-12-11",
+   "end_basis": "closed",
+   "closed_text": "Dec 11",
+   "plan_actual": "51 → 68",
+   "delta": "+17",
+   "roadblocks": "4 · 26 wd open",
+   "silent": 14,
+   "slips": 14,
+   "stages": 5
+  },
+  {
+   "project": "dev:p-globex",
+   "name": "Campaña Globex",
+   "board": "Desarrollo",
+   "closed": "2026-11-27",
+   "end_basis": "closed",
+   "closed_text": "Nov 27",
+   "plan_actual": "10 → 19",
+   "delta": "+9",
+   "roadblocks": "0 · 0 wd open",
+   "silent": 0,
+   "slips": 1,
+   "stages": 1
+  },
+  {
+   "project": "dev:p-app",
+   "name": "App móvil",
+   "board": "Desarrollo",
+   "closed": "2026-09-07",
+   "end_basis": "last activity",
+   "closed_text": "last activity Sep 7",
+   "plan_actual": "70 → 71",
+   "delta": "+1",
+   "roadblocks": "1 · 7 wd open",
+   "silent": 5,
+   "slips": 0,
+   "stages": 4
+  }
+ ],
+ "download": {
+  "project_report_acme": {
+   "no_filter": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": true,
+     "active_kinds": [],
+     "project_kept": true,
+     "keeps_every_task": true
+    },
+    "postmortem": "project"
+   },
+   "status_done_only": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": true,
+     "active_kinds": [
+      "status"
+     ],
+     "project_kept": true,
+     "keeps_every_task": false
+    },
+    "postmortem": null
+   },
+   "search_api": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": true,
+     "active_kinds": [
+      "search"
+     ],
+     "project_kept": true,
+     "keeps_every_task": false
+    },
+    "postmortem": null
+   },
+   "search_keeps_all": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": true,
+     "active_kinds": [
+      "search"
+     ],
+     "project_kept": true,
+     "keeps_every_task": true
+    },
+    "postmortem": null
+   },
+   "notes_off": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": false,
+     "active_kinds": [],
+     "project_kept": true,
+     "keeps_every_task": true
+    },
+    "postmortem": null
+   },
+   "postmortem_off": {
+    "flags": {
+     "postmortem_on": false,
+     "notes_on": true,
+     "active_kinds": [],
+     "project_kept": true,
+     "keeps_every_task": true
+    },
+    "postmortem": null
+   },
+   "an_archived_task_default_view": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": true,
+     "active_kinds": [],
+     "project_kept": true,
+     "keeps_every_task": false
+    },
+    "postmortem": null
+   },
+   "project_filtered_out": {
+    "flags": {
+     "postmortem_on": true,
+     "notes_on": true,
+     "active_kinds": [
+      "projects"
+     ],
+     "project_kept": false,
+     "keeps_every_task": false
+    },
+    "postmortem": null
+   }
+  },
+  "all_report_closed_rows": {
+   "no_filter": [
+    "dev:p-acme",
+    "dev:p-globex",
+    "dev:p-app"
+   ],
+   "project_filter_acme": [
+    "dev:p-acme"
+   ],
+   "status_done_only": [
+    "dev:p-acme",
+    "dev:p-globex",
+    "dev:p-app"
+   ],
+   "project_filter_initech": []
+  },
+  "all_report_closed_rows_none_kept": null,
+  "every_closed_key": [
+   "dev:p-acme",
+   "dev:p-globex",
+   "dev:p-app"
+  ],
+  "globex_tasks": 0
+ },
+ "hostile": {
+  "payloads": [
+   "<img src=x onerror=window.__x=5>",
+   "</script><script>window.__x=6</script>",
+   "\" onmouseover=\"window.__x=7",
+   "<!--",
+   "&amp;"
+  ],
+  "fields": {
+   "project_name": "<img src=x onerror=window.__x=5> [b]Hostil[/b] \u001b[31mProyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo :smile: [@click=quit]x",
+   "stage_name": "\" onmouseover=\"window.__x=7[i]Etapa[/i] 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "roadblock_text": "<!-- Bloqueo 1 [red]rojo[/red] \u0007yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "owner_handle": "&amp;<b>",
+   "added_task_title": "<img src=x onerror=window.__x=5> añadida",
+   "slipped_task_title": "</script><script>window.__x=6</script> corrida",
+   "board_name": "</script><script>window.__x=6</script> tablero"
+  },
+  "escaped": {
+   "project_name": "&lt;img src=x onerror=window.__x=5&gt; [b]Hostil[/b] [31mProyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo Proyecto muy largo :smile: [@click=quit]x",
+   "stage_name": "&quot; onmouseover=&quot;window.__x=7[i]Etapa[/i] 0 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "roadblock_text": "&lt;!-- Bloqueo 1 [red]rojo[/red] yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+   "owner_handle": "&amp;amp;&lt;b&gt;",
+   "added_task_title": "&lt;img src=x onerror=window.__x=5&gt; añadida",
+   "slipped_task_title": "&lt;/script&gt;&lt;script&gt;window.__x=6&lt;/script&gt; corrida",
+   "board_name": "&lt;/script&gt;&lt;script&gt;window.__x=6&lt;/script&gt; tablero"
+  },
+  "reference_parse": {
+   "tags": [
+    "table",
+    "tbody",
+    "td",
+    "tr"
+   ],
+   "attrs": [],
+   "every_field_as_text": true
+  },
+  "constant_tags": [
+   "circle",
+   "div",
+   "g",
+   "h2",
+   "h3",
+   "line",
+   "p",
+   "path",
+   "rect",
+   "span",
+   "svg",
+   "table",
+   "tbody",
+   "td",
+   "text",
+   "th",
+   "thead",
+   "title",
+   "tr"
+  ],
+  "window_x": "undefined",
+  "dialogs": 0,
+  "added_title_in_compilation": true,
+  "slipped_title_in_compilation": true,
+  "roadblocks": 1000,
+  "chart_roadblock_rows": 50
+ },
+ "variants": {
+  "stageless_completed_rows": [
+   "dev:p-acme",
+   "dev:p-globex",
+   "dev:p-app"
+  ],
+  "unstarted_initech_tiles": [
+   [
+    "not started",
+    "plan 29 wd"
+   ],
+   [
+    "1",
+    "roadblocks · 6 wd open"
+   ],
+   [
+    "4 wd",
+    "without follow-up"
+   ],
+   [
+    "2",
+    "dates moved later"
+   ],
+   [
+    "0/1",
+    "tasks added after the start"
+   ],
+   [
+    "—",
+    "median lead time"
+   ]
+  ],
+  "unstarted_holds_none": false,
+  "basis_today_h2": "Postmortem · Campaña Globex · cancelled — closing day unknown",
+  "basis_today_closed_cell": "unknown"
+ },
+ "top_keys_added": [
+  "postmortem"
+ ],
+ "tc_7460": {
+  "file": "workspace-desarrollo-portal-acme-2026-12-18.html",
+  "project_key": "dev:p-acme",
+  "part_kind": "project",
+  "html_starts": "<h2>"
+ },
+ "perf": {
+  "h_project_seconds": 1.0,
+  "h_closed_seconds_per_project": 0.25,
+  "windows_total_ceiling_seconds": 2.0,
+  "convention": "tests/plan_fixture.py timed + assert_within (warm-up, best of 5, GC paused, a printed TIMING line)"
+ }
+}

@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 import pytest
 
+import palette_fixture as r0a
 import plan_keep_fixture as fx
 from plan_keep_fixture import (DEADLINE_TEXT, DEFAULT_TEXT, PID, PROJECT, SIZE, TYPED_TEXT, ex,
                                ex2, frozen, no_clipboard, notices, writes)  # noqa: F401
@@ -34,6 +36,31 @@ def _plan_view():
 
 async def _start(tmp_path, **kwargs):
     return fx.make_app(tmp_path / "boards", **kwargs)
+
+
+def _help_entries() -> list[str]:
+    """P3's pinned entries (`fx.help_entries()`), re-baselined (R-E4-B9-8, 00-e3-rulings.md,
+    batch 2026-12-18-batch-02 incR0a; LLR-5905.2, LLR-1603.2 and HLR-5851 amended): the
+    universal `^p Palette` leads the line and `Q` reads `New project` — R0a's two changes put
+    on P3's entries, which then equal `global.gantt.r0a`."""
+    ctrl_p = r0a.ex("seat_r0a", "ctrl_p_row")
+    q = r0a.ex("seat_r0a", "q_label")
+    out = [f"{ctrl_p['show']} {ctrl_p['label']}"] + [
+        e.replace(f"Q {q['before']}", f"Q {q['after']}") for e in fx.help_entries()]
+    # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a,
+    # LLR-5972.5): R3a's `r Postmortem` follows `p Plan` on the gantt's Global line
+    p, r = r0a.ex("seat_shipped", "p_row"), r0a.R3A_SEAT["row"]
+    out.insert(out.index(f"{p['show']} {p['label']}") + 1, f"{r['show']} {r['label']}")
+    assert out == r0a.ex("global", "gantt", "r0a"), out
+    return out
+
+
+def _seat_q() -> dict:
+    """P3's `seat.Q`, re-baselined (R-E4-B9-8, batch 2026-12-18-batch-02 incR0a; HLR-5851,
+    LLR-5851.2 amended): `Q` is named `seat_r0a.q_label.after` (`New project`)."""
+    row = ex("seat", "Q")
+    assert row["label"] == r0a.ex("seat_r0a", "q_label", "before")
+    return {**row, "label": r0a.ex("seat_r0a", "q_label", "after")}
 
 
 # =========================================================================== #
@@ -101,9 +128,11 @@ async def test_tc_6848_one_stamp(tmp_path, frozen, monkeypatch):
 
 @pytest.mark.parametrize("arm", ["one-save-atomic-no-history", "other-boards-untouched"])
 async def test_tc_6849_one_atomic_write(tmp_path, frozen, writes, arm):
-    """TC-6849 (LLR-5848.3): a spy on `Board.save`, `Board.save_atomic`, `write_atomic` and
-    `history.append` during the keep → 1 `save_atomic` of the open board, 0 of the others;
-    every other board's file (and the registry) keeps its bytes and mtime.
+    """TC-6849 (LLR-5848.3 as amended by incR1 F-2): a spy on `Board.save`,
+    `Board.save_atomic`, `write_atomic`, `history.append` and `history.append_records` during
+    the keep → 1 `save_atomic` of the open board and 1 `history.append_records` of its
+    records (LLR-5913.1, LLR-5918.1), 0 of the others; every other board's file (and the
+    registry) keeps its bytes and mtime.
     NC `board.add_task` per task: `save` twice more and `history.append` twice: RED."""
     fx.need_app("keep_plan")
     app, built = await _start(tmp_path)
@@ -120,6 +149,11 @@ async def test_tc_6849_one_atomic_write(tmp_path, frozen, writes, arm):
         assert not isinstance(app.screen, _plan_view()), "the keep was not accepted"
         if arm == "one-save-atomic-no-history":
             assert writes.calls == [("save_atomic", str(app.board.path))], writes.calls
+            # Re-baselined by incR1 (batch 2026-12-18-batch-02) F-2 / LLR-5913.1, LLR-5918.1,
+            # ruling R-E1-R1-1 (accepted by 00-e1-rulings.md): the keep's one write appends its
+            # records to the open board's history once (was: no history write).
+            assert len(writes.appends) == 1, writes.appends
+            assert Path(writes.appends[0][1]).parent == Path(app.board.path).parent
         else:
             assert fx.snapshot(others) == snap
 
@@ -633,7 +667,7 @@ async def test_tc_6861_the_help_pinned_line_is_visible(tmp_path, frozen, size):
         pinned = app.screen.query_one("#help-global", Label)
         text = pinned.render()
         rows = (text.plain if hasattr(text, "plain") else str(text)).split("\n")
-        want = global_lines(fx.help_entries(), width)
+        want = global_lines(_help_entries(), width)      # re-baselined: R-E4-B9-8
         assert [r.rstrip() for r in rows] == [r.rstrip() for r in want], (width, rows)
         r = pinned.region
         assert r.height == len(want) and r.y >= 0 and r.y + r.height <= h, (r, len(want))
@@ -847,7 +881,7 @@ async def test_at_5851_q_is_new_project(tmp_path, frozen, notices):
     from textual.widgets import Label
     from taskboard import keymap
     from taskboard.modals import ProjectModal, global_lines
-    seat = ex("seat", "Q")
+    seat = _seat_q()                                      # re-baselined: R-E4-B9-8
     rows = [k for k in keymap.KEYMAP if k.keys == "Q"]
     assert [(k.keys, k.show, k.action, k.label, k.bar, k.views) for k in rows] == \
         [tuple(seat[f] for f in ("keys", "show", "action", "label", "bar", "views"))]
@@ -867,7 +901,7 @@ async def test_at_5851_q_is_new_project(tmp_path, frozen, notices):
         pinned = app.screen.query_one("#help-global", Label).render()
         pinned = (pinned.plain if hasattr(pinned, "plain") else str(pinned)).split("\n")
         assert [r.rstrip() for r in pinned] == \
-            [r.rstrip() for r in global_lines(fx.help_entries(), width)]
+            [r.rstrip() for r in global_lines(_help_entries(), width)]   # R-E4-B9-8
         await fx.press(pilot, "escape")
         await fx.pick_tag(pilot, "acme")
         since = len(notices)

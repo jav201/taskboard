@@ -1,0 +1,2445 @@
+{
+ "today": "2026-12-18",
+ "today_weekday": "Friday",
+ "provenance": {
+  "engine": "incR2/examples/compute_examples.py (mirror, in memory)",
+  "r2_script": ".dev-flow/2026-12-18-batch-02/incR2/examples/compute_examples.py",
+  "fixture": "R2's: BOARD «Desarrollo», RECORDS, CAL (MX holidays)",
+  "standin": []
+ },
+ "constants": {
+  "pinned_rows": 4,
+  "bottom_rows": 3,
+  "scrollbar": 1,
+  "row_cap": 50,
+  "head_name": 40,
+  "sections": [
+   "stages",
+   "roadblocks",
+   "owners",
+   "entries",
+   "added",
+   "slips",
+   "phases"
+  ],
+  "titles": {
+   "roadblocks": "ROADBLOCKS",
+   "owners": "BY OWNER",
+   "entries": "ENTRIES BY KIND",
+   "added": "ADDED AFTER THE START",
+   "slips": "DATE SLIPS",
+   "phases": "PHASE LEAD TIMES"
+  },
+  "kind_label": {
+   "roadblock": "roadblocks",
+   "followup": "follow-ups",
+   "resolved": "resolved",
+   "task": "tasks",
+   "note": "notes"
+  },
+  "scope_words": {
+   "task": "task due",
+   "stage": "stage end",
+   "project": "project due"
+  },
+  "eighths": " ▁▂▃▄▅▆▇█",
+  "key_pairs": [
+   [
+    "esc",
+    "Close"
+   ],
+   [
+    "tab / ⇧tab",
+    "Next / previous section"
+   ],
+   [
+    "↑↓ pgup pgdn",
+    "Scroll"
+   ],
+   [
+    "H",
+    "Report with this section"
+   ],
+   [
+    "o",
+    "Open it (10 s)"
+   ]
+  ],
+  "gantt_scales": [
+   0.5,
+   1,
+   2,
+   3,
+   7
+  ],
+  "stages_max": 32,
+  "entries_max": 1000
+ },
+ "copy": {
+  "title": "Postmortem",
+  "refuse_view": "Opens from the kanban or the gantt: focus a project with F, then r.",
+  "refuse_no_project": "Select a card of a project, or focus a project with F, then r.",
+  "refuse_no_stages": "{name} has no stages: the postmortem compares stages planned against actual — p plans them.",
+  "refuse_failed": "The postmortem could not be compiled: {reason}",
+  "no_compilation": "no compilation",
+  "lens": "Postmortem works on one board — esc leaves the lens first.",
+  "head_core": "◆ POSTMORTEM · {name}",
+  "head_closed": " · {status} {day}",
+  "head_open": " · OPEN — numbers to {day}",
+  "head_extra": " · {tasks} · {stages}",
+  "right_closed": "plan {p} wd → actual {a} wd · {d:+d} wd ({pct:+d}%)",
+  "right_closed_short": "{p}→{a}wd {d:+d}",
+  "right_open": "plan {p} wd to {end} · {a} wd so far",
+  "right_open_short": "{a} of {p} wd",
+  "legend_lead": " PLAN VS ACTUAL · plan = ",
+  "plan_kept": "the plan as kept",
+  "plan_stored": "the stages' dates as they are now (no plan was kept)",
+  "plan_mixed": "the plan as kept · {n} of {m} stages as they are now",
+  "legend_key_full": "╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed",
+  "legend_key_short": "╌ plan  ━ actual  ┅ past",
+  "rb_tail": " · {n} · {open} wd open · {silent} wd without follow-up",
+  "rb_still": " · {k} still open",
+  "rb_key": "▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved",
+  "rb_empty": "   no roadblock was logged",
+  "owners_tail": " · who held them, and how long nobody followed up",
+  "entries_tail": " · {n} in {w} · one column per week, height = entries that week (tallest {t})",
+  "added_tail": " · {n} of {total} tasks ({pct}%) · after {day}",
+  "added_empty": "   no task was added after the start",
+  "slips_tail": " · {s} dates moved later, {i} items",
+  "slips_project": " · the project's due {n}× (+{d} wd)",
+  "slips_nodata": " · no data",
+  "slips_key": "◇ first kept  ◆ each later date",
+  "phases_tail": " · working days each task sat in a phase (median, and the slowest 10%)",
+  "phases_key": "━ median  ╌┤ p90",
+  "lead_label": "lead time  {a} → {z}",
+  "first_phase_note": "made by the plan, they wait for their stage",
+  "note_row": "   ◌ {note}",
+  "more": "   … {n} more {what} — H writes them all",
+  "deleted": "(deleted task)",
+  "moved_in": "moved in",
+  "foot": "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar ({codes})",
+  "foot_skipped": " · {n} history lines skipped",
+  "no_owner_label": "no owner",
+  "picker_title_1": "Projects  —  e edit · x archive · d delete",
+  "picker_title_2": "m move to board · r postmortem · esc close",
+  "picker_chip": "  ·  ✓ r",
+  "report_h2_closed": "Postmortem · {name} · {status} {day}, {year}",
+  "report_h2_open": "Postmortem · {name} · open — numbers to {day}",
+  "report_sub": "Plan = {plan}. Working days on the board's calendar ({codes}). Every number comes from the board and its history.",
+  "closed_h2": "Closed projects",
+  "closed_head": [
+   "project",
+   "board",
+   "closed",
+   "plan → actual",
+   "Δ wd",
+   "roadblocks",
+   "wd without follow-up",
+   "dates moved later"
+  ],
+  "stage_head": [
+   "stage",
+   "plan",
+   "actual",
+   "plan wd",
+   "actual wd",
+   "Δ",
+   "start",
+   "roadblocks",
+   "slips",
+   "added"
+  ],
+  "rb_head": [
+   "roadblock",
+   "stage",
+   "owner",
+   "opened",
+   "resolved",
+   "wd open",
+   "without follow-up",
+   "follow-ups"
+  ],
+  "slip_head": [
+   "item",
+   "what",
+   "dates",
+   "slips",
+   "+wd"
+  ],
+  "added_head": [
+   "task",
+   "stage",
+   "added",
+   "how"
+  ],
+  "tiles": [
+   "past the plan · {p} → {a}",
+   "roadblocks · {open} wd open",
+   "without follow-up",
+   "dates moved later",
+   "tasks added after the start",
+   "median lead time"
+  ]
+ },
+ "copy_examples": {
+  "refuse_no_stages_globex": "Portal Globex has no stages: the postmortem compares stages planned against actual — p plans them.",
+  "refuse_failed_value": "The postmortem could not be compiled: ValueError",
+  "refuse_failed_none": "The postmortem could not be compiled: no compilation",
+  "more_roadblocks_950": "   … 950 more roadblocks — H writes them all"
+ },
+ "board_chip": " Desarrollo  ",
+ "frames": {
+  "p-acme": {
+   "196x62": {
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 101,
+     "end": 7,
+     "right": 45,
+     "gutters": 4
+    },
+    "body_width": 195,
+    "body_rows": 55,
+    "axis": {
+     "lo": "2026-09-06",
+     "hi": "2026-12-13",
+     "start": "2026-09-06",
+     "k": 1,
+     "w": 101,
+     "today_cell": 103
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11 · 12 tasks · 5 stages                                                                      plan 51 wd → actual 68 wd · +17 wd (+33%) ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept                                                                              ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+    "ruler": [
+     "                      today Fri Dec 18  September 2026           ┃October                       ┃November        ▽            ┃December ▼                                                           ",
+     "                                         7      14     21     28     5      12     19     26     2      9      16     23     30     7      14                                                       "
+    ],
+    "body": [
+     " ▾ Portal Acme                  51→68wd ·●────────────────────────────────────────────────────────────────────────┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┤··┆·  Dec 11 plan end Nov 18 · closed +17 wd              ",
+     "  Descubrimiento              9→11wd +2 ·┣━━━━━━━━━━━┅┅┅┫·····┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 22 1 slip                                       ",
+     "  Diseño                     10→13wd +3 ·┆······┆······╶╌┣━━━━━━━━━━━━━┅┅┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 started 2 wd late · 1 slip                   ",
+     "  Desarrollo                 25→32wd +7 ·┆······┆······┆······┆······╶╌╌╌╌╌╌┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅┅┅┅┅┅┫····┆······┆······┆·  Nov 25 started 5 wd late · ▲ 1 · 1 slip             ",
+     "  QA                          5→10wd +5 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······╶╌╌╌╴··┆······┣━━━━┅┅┅┅┅┅┫··┆······┆·   Dec 4 started 9 wd late · ▲ 2 · 1 slip             ",
+     "  Lanzamiento                  2→4wd +2 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······╶╌╴····┆······┆······┣━┅┫···┆·  Dec 10 started 15 wd late · ▲ 1 · 1 slip            ",
+     "                                                                                                                                                                                                   ",
+     "── ROADBLOCKS · 4 · 26 wd open · 14 wd without follow-up · 1 still open ────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved ",
+     " ▲ El proveedor no entreg…          9wd ·┆······┆······┆······┆······┆······┆▲──┄┄┄┄•──┄┄┄✓······┆······┆······┆······┆······┆······┆······┆·  Oct 26 @maria · Desarrollo · 5 wd silent            ",
+     " ▲ Falta aprobación legal           7wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆▲─•─────┄✓···┆······┆·   Dec 3 @jorge · QA · 2 wd silent                    ",
+     " ▲ Servidor de pruebas ca…          6wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▲─┄┄┄┄┄┄✓·····┆·   Dec 8 no owner · QA · 5 wd silent                  ",
+     " ▲ Licencia de fuentes pe…          4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▲──┄▶··┆·    open @maria · Lanzamiento · 2 wd silent           ",
+     "                                                                                                                                                                                                   ",
+     "── BY OWNER · who held them, and how long nobody followed up ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   @maria                      2 blocks ━━━━━━━━━━━━┄┄┄┄┄┄┄┄┄┄┄┄┄┄                                                                                    13 wd open · 7 wd without follow-up · 1 open ",
+     "   @jorge                       1 block ━━━━━━━━━━┄┄┄┄                                                                                                7 wd open · 2 wd without follow-up           ",
+     "   no owner                     1 block ━━┄┄┄┄┄┄┄┄┄┄                                                                                                  6 wd open · 5 wd without follow-up           ",
+     "                                                                                                                                                                                                   ",
+     "── ENTRIES BY KIND · 15 in 14 weeks · one column per week, height = entries that week (tallest 1) ─────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   roadblocks                         4 ·┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······█████··█████··█████··┆·         4 roadblocks · busiest week Oct 12           ",
+     "   notes                              4 ·█████··┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······█████··┆······█████··┆·         4 notes · busiest week Sep 7                 ",
+     "   tasks                              2 ·█████··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······█████··┆······┆······┆·         2 tasks · busiest week Sep 7                 ",
+     "   follow-ups                         2 ·┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······█████··┆······┆······┆·         2 follow-ups · busiest week Oct 19           ",
+     "   resolved                           3 ·┆······┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······█████··█████··┆·         3 resolved · busiest week Oct 26             ",
+     "                                                                                                                                                                                                   ",
+     "── ADDED AFTER THE START · 4 of 12 tasks (33%) · after Mon Sep 7 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   ◌ 1 task has no known added day                                                                                                                                                                 ",
+     " + Integrar pasarela de p…              ·┆······┆······┆······┆······┆······┆·+····┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 14 — · moved in                                 ",
+     " + Ajustar contraste del …              ·┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆······┆······┆······┆······┆······┆·  Oct 20 —                                            ",
+     " + Migrar cuentas heredad…              ·┆······┆······┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆······┆······┆······┆·   Nov 3 —                                            ",
+     " + Corregir textos legales              ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆·  Nov 24 —                                            ",
+     "                                                                                                                                                                                                   ",
+     "── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ──────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date ",
+     "   Lanzamiento                    +15wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆····┆·   Dec 9 stage end · 1× · Nov 18 → Dec 9              ",
+     "   QA                             +14wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆·   Dec 4 stage end · 1× · Nov 13 → Dec 4              ",
+     "   Maquetar home                  +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 16 task due · 2× · Oct 2 → Oct 9 → Oct 16       ",
+     "   Desarrollo                      +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 stage end · 2× · Nov 6 → Nov 13 → Nov 20     ",
+     "   API de pagos                    +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 6 → Nov 20               ",
+     "   Pruebas de carga                +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆·◆··┆······┆······┆·  Nov 25 task due · 1× · Nov 13 → Nov 27 → Nov 25     ",
+     "   Portal Acme                     +8wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌◆╌╌╌╌◆······┆······┆·  Nov 30 project due · 2× · Nov 18 → Nov 25 → Nov 30  ",
+     "   Diseño                          +5wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 stage end · 1× · Oct 2 → Oct 9               ",
+     "   (deleted task)                  +5wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆·   Dec 4 task due · 1× · Nov 27 → Dec 4               ",
+     "   Migrar cuentas heredad…         +4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇◆╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 13 → Nov 14 → Nov 20     ",
+     "   Descubrimiento                  +1wd ·┆······┆···◇╌╌◆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 21 stage end · 1× · Sep 18 → Sep 21             ",
+     "                                                                                                                                                                                                   ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ─────────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90 ",
+     "   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         10 tasks · p90 54 · max 63 · made by the pla…",
+     "   Doing                            7wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                                 10 tasks · p90 11 · max 22                   ",
+     "   Revisión                         4wd ━━━━━━━━━━━━━━━━╌╌╌╌┤                                                                                         5 tasks · p90 5 · max 5                      ",
+     "   Done                               —                                                                                                               0 tasks · p90 — · max — · 11 still in it     ",
+     "   lead time  Doing → Done          8wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                 10 tasks · p90 15 · max 27                   ",
+     "                                                                                                                                                                                                   ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 2 history lines skipped      "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 13,
+     "entries": 18,
+     "added": 25,
+     "slips": 32,
+     "phases": 45
+    },
+    "rows_total": 53,
+    "max_scroll": 0,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H Report with this section   o Open it (10 s)"
+   },
+   "194x29": {
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 101,
+     "end": 7,
+     "right": 43,
+     "gutters": 4
+    },
+    "body_width": 193,
+    "body_rows": 22,
+    "axis": {
+     "lo": "2026-09-06",
+     "hi": "2026-12-13",
+     "start": "2026-09-06",
+     "k": 1,
+     "w": 101,
+     "today_cell": 103
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11 · 12 tasks · 5 stages                                                                    plan 51 wd → actual 68 wd · +17 wd (+33%) ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept                                                                            ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+    "ruler": [
+     "                      today Fri Dec 18  September 2026           ┃October                       ┃November        ▽            ┃December ▼                                                         ",
+     "                                         7      14     21     28     5      12     19     26     2      9      16     23     30     7      14                                                     "
+    ],
+    "body": [
+     " ▾ Portal Acme                  51→68wd ·●────────────────────────────────────────────────────────────────────────┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┤··┆·  Dec 11 plan end Nov 18 · closed +17 wd            ",
+     "  Descubrimiento              9→11wd +2 ·┣━━━━━━━━━━━┅┅┅┫·····┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 22 1 slip                                     ",
+     "  Diseño                     10→13wd +3 ·┆······┆······╶╌┣━━━━━━━━━━━━━┅┅┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 started 2 wd late · 1 slip                 ",
+     "  Desarrollo                 25→32wd +7 ·┆······┆······┆······┆······╶╌╌╌╌╌╌┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅┅┅┅┅┅┫····┆······┆······┆·  Nov 25 started 5 wd late · ▲ 1 · 1 slip           ",
+     "  QA                          5→10wd +5 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······╶╌╌╌╴··┆······┣━━━━┅┅┅┅┅┅┫··┆······┆·   Dec 4 started 9 wd late · ▲ 2 · 1 slip           ",
+     "  Lanzamiento                  2→4wd +2 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······╶╌╴····┆······┆······┣━┅┫···┆·  Dec 10 started 15 wd late · ▲ 1 · 1 slip          ",
+     "                                                                                                                                                                                                 ",
+     "── ROADBLOCKS · 4 · 26 wd open · 14 wd without follow-up · 1 still open ──────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved ",
+     " ▲ El proveedor no entreg…          9wd ·┆······┆······┆······┆······┆······┆▲──┄┄┄┄•──┄┄┄✓······┆······┆······┆······┆······┆······┆······┆·  Oct 26 @maria · Desarrollo · 5 wd silent          ",
+     " ▲ Falta aprobación legal           7wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆▲─•─────┄✓···┆······┆·   Dec 3 @jorge · QA · 2 wd silent                  ",
+     " ▲ Servidor de pruebas ca…          6wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▲─┄┄┄┄┄┄✓·····┆·   Dec 8 no owner · QA · 5 wd silent                ",
+     " ▲ Licencia de fuentes pe…          4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▲──┄▶··┆·    open @maria · Lanzamiento · 2 wd silent         ",
+     "                                                                                                                                                                                                 ",
+     "── BY OWNER · who held them, and how long nobody followed up ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   @maria                      2 blocks ━━━━━━━━━━━━┄┄┄┄┄┄┄┄┄┄┄┄┄┄                                                                                    13 wd open · 7 wd without follow-up · 1 op…",
+     "   @jorge                       1 block ━━━━━━━━━━┄┄┄┄                                                                                                7 wd open · 2 wd without follow-up         ",
+     "   no owner                     1 block ━━┄┄┄┄┄┄┄┄┄┄                                                                                                  6 wd open · 5 wd without follow-up         ",
+     "                                                                                                                                                                                                 ",
+     "── ENTRIES BY KIND · 15 in 14 weeks · one column per week, height = entries that week (tallest 1) ───────────────────────────────────────────────────────────────────────────────────────────────",
+     "   roadblocks                         4 ·┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······█████··█████··█████··┆·         4 roadblocks · busiest week Oct 12         ",
+     "   notes                              4 ·█████··┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······█████··┆······█████··┆·         4 notes · busiest week Sep 7               ",
+     "   tasks                              2 ·█████··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······█████··┆······┆······┆·         2 tasks · busiest week Sep 7               ",
+     "   follow-ups                         2 ·┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······█████··┆······┆······┆·         2 follow-ups · busiest week Oct 19         ",
+     "   resolved                           3 ·┆······┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······█████··█████··┆·         3 resolved · busiest week Oct 26           ",
+     "                                                                                                                                                                                                 ",
+     "── ADDED AFTER THE START · 4 of 12 tasks (33%) · after Mon Sep 7 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   ◌ 1 task has no known added day                                                                                                                                                               ",
+     " + Integrar pasarela de p…              ·┆······┆······┆······┆······┆······┆·+····┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 14 — · moved in                               ",
+     " + Ajustar contraste del …              ·┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆······┆······┆······┆······┆······┆·  Oct 20 —                                          ",
+     " + Migrar cuentas heredad…              ·┆······┆······┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆······┆······┆······┆·   Nov 3 —                                          ",
+     " + Corregir textos legales              ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆+·····┆······┆······┆·  Nov 24 —                                          ",
+     "                                                                                                                                                                                                 ",
+     "── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date ",
+     "   Lanzamiento                    +15wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆····┆·   Dec 9 stage end · 1× · Nov 18 → Dec 9            ",
+     "   QA                             +14wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆·   Dec 4 stage end · 1× · Nov 13 → Dec 4            ",
+     "   Maquetar home                  +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆·  Oct 16 task due · 2× · Oct 2 → Oct 9 → Oct 16     ",
+     "   Desarrollo                      +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 stage end · 2× · Nov 6 → Nov 13 → Nov 20   ",
+     "   API de pagos                    +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 6 → Nov 20             ",
+     "   Pruebas de carga                +9wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆·◆··┆······┆······┆·  Nov 25 task due · 1× · Nov 13 → Nov 27 → Nov 25   ",
+     "   Portal Acme                     +8wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·◇╌╌╌╌╌╌◆╌╌╌╌◆······┆······┆·  Nov 30 project due · 2× · Nov 18 → Nov 25 → Nov 30",
+     "   Diseño                          +5wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·   Oct 9 stage end · 1× · Oct 2 → Oct 9             ",
+     "   (deleted task)                  +5wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌◆··┆······┆·   Dec 4 task due · 1× · Nov 27 → Dec 4             ",
+     "   Migrar cuentas heredad…         +4wd ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆···◇◆╌╌╌╌╌◆··┆······┆······┆······┆·  Nov 20 task due · 1× · Nov 13 → Nov 14 → Nov 20   ",
+     "   Descubrimiento                  +1wd ·┆······┆···◇╌╌◆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆·  Sep 21 stage end · 1× · Sep 18 → Sep 21           ",
+     "                                                                                                                                                                                                 ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ───────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90 ",
+     "   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         10 tasks · p90 54 · max 63 · made by the p…",
+     "   Doing                            7wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                                 10 tasks · p90 11 · max 22                 ",
+     "   Revisión                         4wd ━━━━━━━━━━━━━━━━╌╌╌╌┤                                                                                         5 tasks · p90 5 · max 5                    ",
+     "   Done                               —                                                                                                               0 tasks · p90 — · max — · 11 still in it   ",
+     "   lead time  Doing → Done          8wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                 10 tasks · p90 15 · max 27                 ",
+     "                                                                                                                                                                                                 ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 2 history lines skipped    "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 13,
+     "entries": 18,
+     "added": 25,
+     "slips": 32,
+     "phases": 45
+    },
+    "rows_total": 53,
+    "max_scroll": 31,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H Report with this section   o Open it (10 s)"
+   },
+   "80x24": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 51,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 79,
+    "body_rows": 17,
+    "axis": {
+     "lo": "2026-09-06",
+     "hi": "2026-12-13",
+     "start": "2026-09-06",
+     "k": 2,
+     "w": 51,
+     "today_cell": 51
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11      51→68wd +17 ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept              ╌ plan  ━ actual  ┅ past ",
+    "ruler": [
+     "      today Fri Dec 18  September    ┃October       ┃Nov    ▽      ┃Dec ▼18     ",
+     "                        ┆   15 ┆    1 ┆    15    ┆  1   ┆  15  ┆   1  ┆  15     "
+    ],
+    "body": [
+     " ▾ Portal Acme  51→68wd ●────────────────────────────────────┄┄┄┄┄┄┄┄┄┄┄┤┆·    ",
+     "  Descubrimien…      +2 ┣━━━━━━┅┫··┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     "  Diseño             +3 ┆···┆··╶┣━━━━━━━┫·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     "  Desarrollo         +7 ┆···┆··┆···┆··╶╌╌╌┣━━━━━━━━━━━━━━━━┅┅┅┅┅┫·┆···┆··┆·    ",
+     "  QA                 +5 ┆···┆··┆···┆··┆···┆··┆···┆··┆···╶╌╴┆···┣━━┅┅┫·┆··┆·    ",
+     "  Lanzamiento        +2 ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··╶╴··┆··┆···┣┫·┆·    ",
+     "                                                                               ",
+     "── ROADBLOCKS · 4 · 26 wd open · 14 wd without follow-up · 1 still open ───────",
+     " ▲ El proveedo…     9wd ┆···┆··┆···┆··┆···▲─┄┄•┄┄✓··┆···┆··┆···┆··┆···┆··┆·    ",
+     " ▲ Falta aprob…     7wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲•──┄✓·┆··┆·    ",
+     " ▲ Servidor de…     6wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··▲┄┄┄✓··┆·    ",
+     " ▲ Licencia de…     4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···▲┄▶┆·    ",
+     "                                                                               ",
+     "── BY OWNER · who held them, and how long nobody followed up ──────────────────",
+     "   @maria             2 ━━━━━━━━━━━━┄┄┄┄┄┄┄┄┄┄┄┄┄┄                             ",
+     "   @jorge             1 ━━━━━━━━━━┄┄┄┄                                         ",
+     "   no owner           1 ━━┄┄┄┄┄┄┄┄┄┄                                           ",
+     "                                                                               ",
+     "── ENTRIES BY KIND · 15 in 14 weeks · one column per week, height = entries t… ",
+     "   roadblocks         4 ┆···┆··┆···┆··┆···███┆···┆··┆···┆··┆···██████·███┆·    ",
+     "   notes              4 ███·┆··┆···┆··┆···┆··┆···███┆···┆··┆···███┆···███┆·    ",
+     "   tasks              2 ███·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···███┆···┆··┆·    ",
+     "   follow-ups         2 ┆···┆··┆···┆··┆···┆··███·┆··┆···┆··┆···███┆···┆··┆·    ",
+     "   resolved           3 ┆···┆··┆···┆··┆···┆··┆···███┆···┆··┆···┆··███·███┆·    ",
+     "                                                                               ",
+     "── ADDED AFTER THE START · 4 of 12 tasks (33%) · after Mon Sep 7 ──────────────",
+     "   ◌ 1 task has no known added day                                             ",
+     " + Integrar pa…         ┆···┆··┆···┆··┆···┆+·┆···┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     " + Ajustar con…         ┆···┆··┆···┆··┆···┆··┆+··┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     " + Migrar cuen…         ┆···┆··┆···┆··┆···┆··┆···┆··┆+··┆··┆···┆··┆···┆··┆·    ",
+     " + Corregir te…         ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···+··┆···┆··┆·    ",
+     "                                                                               ",
+     "── DATE SLIPS · 14 dates moved later, 11 items · the project's due 2× (+8 wd) ─",
+     "   Lanzamiento    +15wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆◇╌╌╌╌╌╌╌╌╌╌◆·┆·    ",
+     "   QA             +14wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌╌╌╌╌╌╌╌◆·┆··┆·    ",
+     "   Maquetar ho…   +10wd ┆···┆··┆···┆·◇╌╌◆╌╌╌◆┆···┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     "   Desarrollo      +9wd ┆···┆··┆···┆··┆···┆··┆···┆··┆·◇╌╌╌◆╌╌◆·┆··┆···┆··┆·    ",
+     "   API de pagos    +9wd ┆···┆··┆···┆··┆···┆··┆···┆··┆·◇╌╌╌╌╌╌◆·┆··┆···┆··┆·    ",
+     "   Pruebas de …    +9wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌╌╌╌◆◆┆···┆··┆·    ",
+     "   Portal Acme     +8wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆◇╌╌╌◆╌◆···┆··┆·    ",
+     "   Diseño          +5wd ┆···┆··┆···┆·◇╌╌◆·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     "   (deleted ta…    +5wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌◆·┆··┆·    ",
+     "   Migrar cuen…    +4wd ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆·◇╌╌◆·┆··┆···┆··┆·    ",
+     "   Descubrimie…    +1wd ┆···┆·◇◆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆·    ",
+     "                                                                               ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the … ",
+     "   Backlog          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸    ",
+     "   Doing            7wd ━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌┤                     ",
+     "   Revisión         4wd ━━━━━━━━━━━━╌╌╌┤                                       ",
+     "   Done               —                                                        ",
+     "   lead time  …     8wd ━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤         ",
+     "                                                                               ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 13,
+     "entries": 18,
+     "added": 25,
+     "slips": 32,
+     "phases": 45
+    },
+    "rows_total": 53,
+    "max_scroll": 36,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H   o"
+   },
+   "60x16": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 34,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 59,
+    "body_rows": 9,
+    "axis": {
+     "lo": "2026-09-06",
+     "hi": "2026-12-13",
+     "start": "2026-09-06",
+     "k": 3,
+     "w": 34,
+     "today_cell": 34
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Portal Acme         51→68wd +17 ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept                   ",
+    "ruler": [
+     "      today Fri Dec 18  September┃October  ┃Nov ▽    ┃  ▼   ",
+     "                           15   1    15   1    15   1   15  "
+    ],
+    "body": [
+     " ▾ Portal Acme  51→68wd ●────────────────────────┄┄┄┄┄┄┄┤· ",
+     "  Descubrimien…      +2 ┣━━━━┫··┆·········┆·········┆····· ",
+     "  Diseño             +3 ·····┣━━━━━┫······┆·········┆····· ",
+     "  Desarrollo         +7 ········┆╶╌╌┣━━━━━━━━━━┅┅┅┫·┆····· ",
+     "  QA                 +5 ········┆·········┆··╶╴···┣━┅┫···· ",
+     "  Lanzamiento        +2 ········┆·········┆····╶╴···┆·┣┫·· ",
+     "                                                           ",
+     "── ROADBLOCKS · 4 · 26 wd open · 14 wd without follow-up … ",
+     " ▲ El proveedo…     9wd ········┆···▲┄•┄✓·┆·········┆····· ",
+     " ▲ Falta aprob…     7wd ········┆·········┆·······▲•─✓···· ",
+     " ▲ Servidor de…     6wd ········┆·········┆·········▲┄┄✓·· ",
+     " ▲ Licencia de…     4wd ········┆·········┆·········┆·▲┄▶· ",
+     "                                                           ",
+     "── BY OWNER · who held them, and how long nobody followed… ",
+     "   @maria             2 ━━━━━━━━━━━━┄┄┄┄┄┄┄┄┄┄┄┄┄┄         ",
+     "   @jorge             1 ━━━━━━━━━━┄┄┄┄                     ",
+     "   no owner           1 ━━┄┄┄┄┄┄┄┄┄┄                       ",
+     "                                                           ",
+     "── ENTRIES BY KIND · 15 in 14 weeks · one column per week… ",
+     "   roadblocks         4 ········┆···██····┆·······███████· ",
+     "   notes              4 ██······┆·······███·······██┆·███· ",
+     "   tasks              2 ██······┆·········┆·······██┆····· ",
+     "   follow-ups         2 ········┆·····██··┆·······██┆····· ",
+     "   resolved           3 ········┆·······███·········█████· ",
+     "                                                           ",
+     "── ADDED AFTER THE START · 4 of 12 tasks (33%) · after Mo… ",
+     "   ◌ 1 task has no known added day                         ",
+     " + Integrar pa…         ········┆···+·····┆·········┆····· ",
+     " + Ajustar con…         ········┆·····+···┆·········┆····· ",
+     " + Migrar cuen…         ········┆·········┆+········┆····· ",
+     " + Corregir te…         ········┆·········┆·······+·┆····· ",
+     "                                                           ",
+     "── DATE SLIPS · 14 dates moved later, 11 items · the proj… ",
+     "   Lanzamiento    +15wd ········┆·········┆·····◇╌╌╌╌╌╌◆·· ",
+     "   QA             +14wd ········┆·········┆···◇╌╌╌╌╌╌◆···· ",
+     "   Maquetar ho…   +10wd ········◇╌╌◆╌◆····┆·········┆····· ",
+     "   Desarrollo      +9wd ········┆·········┆·◇╌◆╌╌◆··┆····· ",
+     "   API de pagos    +9wd ········┆·········┆·◇╌╌╌╌◆··┆····· ",
+     "   Pruebas de …    +9wd ········┆·········┆···◇╌╌╌◆◆┆····· ",
+     "   Portal Acme     +8wd ········┆·········┆·····◇╌◆╌◆····· ",
+     "   Diseño          +5wd ········◇╌╌◆······┆·········┆····· ",
+     "   (deleted ta…    +5wd ········┆·········┆········◇╌◆···· ",
+     "   Migrar cuen…    +4wd ········┆·········┆···◇◆╌◆··┆····· ",
+     "   Descubrimie…    +1wd ····◇◆··┆·········┆·········┆····· ",
+     "                                                           ",
+     "── PHASE LEAD TIMES · working days each task sat in a pha… ",
+     "   Backlog          9wd ━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸ ",
+     "   Doing            7wd ━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌┤            ",
+     "   Revisión         4wd ━━━━━━━━╌╌┤                        ",
+     "   Done               —                                    ",
+     "   lead time  …     8wd ━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤    ",
+     "                                                           ",
+     "   numbers from the board (stages, entries, tasks) and its "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 13,
+     "entries": 18,
+     "added": 25,
+     "slips": 32,
+     "phases": 45
+    },
+    "rows_total": 53,
+    "max_scroll": 44,
+    "key_line": "esc Close   tab / ⇧tab   ↑↓ pgup pgdn   H   o"
+   },
+   "40x12": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 14,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 39,
+    "body_rows": 5,
+    "axis": {
+     "lo": "2026-09-06",
+     "hi": "2026-12-13",
+     "start": "2026-09-06",
+     "k": 7,
+     "w": 14,
+     "today_cell": 14
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Portal Acme ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kep",
+    "ruler": [
+     "      today Fri Dec 18  Sep ┃Oct┃ ▽  ▼  ",
+     "                           1    1   1   "
+    ],
+    "body": [
+     " ▾ Portal Acme  51→68wd ●──────────┄┄┤ ",
+     "  Descubrimien…      +2 ┣━┫┆····┆···┆· ",
+     "  Diseño             +3 ··┣━┫···┆···┆· ",
+     "  Desarrollo         +7 ···┆╶┣━━━━┅┫┆· ",
+     "  QA                 +5 ···┆····┆╴·┣┫· ",
+     "  Lanzamiento        +2 ···┆····┆·╴·┆┫ ",
+     "                                       ",
+     "── ROADBLOCKS · 4 · 26 wd open · 14 w… ",
+     " ▲ El proveedo…     9wd ···┆·▲•✓┆···┆· ",
+     " ▲ Falta aprob…     7wd ···┆····┆··▲✓· ",
+     " ▲ Servidor de…     6wd ···┆····┆···▲✓ ",
+     " ▲ Licencia de…     4wd ···┆····┆···┆▲ ",
+     "                                       ",
+     "── BY OWNER · who held them, and how … ",
+     "   @maria             2 ━━━━━━┄┄┄┄┄┄┄  ",
+     "   @jorge             1 ━━━━━┄┄        ",
+     "   no owner           1 ━┄┄┄┄┄         ",
+     "                                       ",
+     "── ENTRIES BY KIND · 15 in 14 weeks ·… ",
+     "   roadblocks         4 ···┆·█··┆··███ ",
+     "   notes              4 █··┆···█┆··█┆█ ",
+     "   tasks              2 █··┆····┆··█┆· ",
+     "   follow-ups         2 ···┆··█·┆··█┆· ",
+     "   resolved           3 ···┆···█┆···██ ",
+     "                                       ",
+     "── ADDED AFTER THE START · 4 of 12 ta… ",
+     "   ◌ 1 task has no known added day     ",
+     " + Integrar pa…         ···┆·+··┆···┆· ",
+     " + Ajustar con…         ···┆··+·┆···┆· ",
+     " + Migrar cuen…         ···┆····+···┆· ",
+     " + Corregir te…         ···┆····┆··+┆· ",
+     "                                       ",
+     "── DATE SLIPS · 14 dates moved later,… ",
+     "   Lanzamiento    +15wd ···┆····┆·◇╌╌◆ ",
+     "   QA             +14wd ···┆····┆◇╌╌◆· ",
+     "   Maquetar ho…   +10wd ···◇◆◆··┆···┆· ",
+     "   Desarrollo      +9wd ···┆····◇◆◆·┆· ",
+     "   API de pagos    +9wd ···┆····◇╌◆·┆· ",
+     "   Pruebas de …    +9wd ···┆····┆◇╌◆┆· ",
+     "   Portal Acme     +8wd ···┆····┆·◇◆◆· ",
+     "   Diseño          +5wd ···◇◆···┆···┆· ",
+     "   (deleted ta…    +5wd ···┆····┆··◇◆· ",
+     "   Migrar cuen…    +4wd ···┆····┆◇◆·┆· ",
+     "   Descubrimie…    +1wd ·◇◆┆····┆···┆· ",
+     "                                       ",
+     "── PHASE LEAD TIMES · working days ea… ",
+     "   Backlog          9wd ━━━━━━━━━╌╌╌╌▸ ",
+     "   Doing            7wd ━━━━━━━╌╌╌╌┤   ",
+     "   Revisión         4wd ━━━━╌┤         ",
+     "   Done               —                ",
+     "   lead time  …     8wd ━━━━━━━━╌╌╌╌╌▸ ",
+     "                                       ",
+     "   numbers from the board (stages, entr"
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 13,
+     "entries": 18,
+     "added": 25,
+     "slips": 32,
+     "phases": 45
+    },
+    "rows_total": 53,
+    "max_scroll": 48,
+    "key_line": "esc   tab / ⇧tab   ↑↓ pgup pgdn   H"
+   },
+   "status": "completed",
+   "closed": true,
+   "end": "2026-12-11",
+   "end_basis": "closed"
+  },
+  "p-initech": {
+   "196x62": {
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 57,
+     "end": 7,
+     "right": 89,
+     "gutters": 4
+    },
+    "body_width": 195,
+    "body_rows": 55,
+    "axis": {
+     "lo": "2026-11-01",
+     "hi": "2026-12-25",
+     "start": "2026-11-01",
+     "k": 1,
+     "w": 57,
+     "today_cell": 47
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Sitio Initech · OPEN — numbers to Fri Dec 18 · 1 task · 2 stages                                                                    plan 29 wd to Dec 11 · 34 wd so far ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept                                                                              ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+    "ruler": [
+     "                      today Fri Dec 18  November 2026                 ┃December ▽      18                                                                                                           ",
+     "                                         2      9      16     23     30     7      14  ╎  21                                                                                                        "
+    ],
+    "body": [
+     " ▾ Sitio Initech                34/29wd ·●───────────────────────────────────────┄┄┄┄┄┄▶··┆······    open plan end Dec 11 · 34 wd so far                                                           ",
+     "  Descubrimiento              10→10wd = ·┣━━━━━━━━━━┫··┆······┆······┆······┆······┆···╎··┆······  Nov 13                                                                                          ",
+     "  Diseño                     19→24wd +5 ·┆······┆······╶┣━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅▶··┆······  so far still open · started 1 wd late · ▲ 1 · 1 slip                                            ",
+     "                                                                                                                                                                                                   ",
+     "── ROADBLOCKS · 1 · 6 wd open · 4 wd without follow-up · 1 still open ──────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved ",
+     " ▲ Esperando el logo final          6wd ·┆······┆······┆······┆······┆······┆··▲────┄┄┄▶··┆······    open no owner · Diseño · 4 wd silent                                                          ",
+     "                                                                                                                                                                                                   ",
+     "── BY OWNER · who held them, and how long nobody followed up ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   no owner                     1 block ━━━━┄┄┄┄┄┄┄┄                                                      6 wd open · 4 wd without follow-up · 1 open                                              ",
+     "                                                                                                                                                                                                   ",
+     "── ENTRIES BY KIND · 1 in 1 week · one column per week, height = entries that week (tallest 1) ────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   roadblocks                         1 ·┆······┆······┆······┆······┆······█████··┆···╎··┆······         1 roadblocks · busiest week Dec 7                                                        ",
+     "   notes                              0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 notes                                                                                  ",
+     "   tasks                              0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 tasks                                                                                  ",
+     "   follow-ups                         0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 follow-ups                                                                             ",
+     "   resolved                           0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 resolved                                                                               ",
+     "                                                                                                                                                                                                   ",
+     "── ADDED AFTER THE START · 1 of 1 tasks (100%) · after Mon Nov 2 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     " + Wireframes                           ·┆+·····┆······┆······┆······┆······┆······┆···╎··┆······   Nov 3 —                                                                                        ",
+     "                                                                                                                                                                                                   ",
+     "── DATE SLIPS · 2 dates moved later, 2 items ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date ",
+     "   Wireframes                     +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆···╎··┆······  Dec 11 task due · 1× · Nov 27 → Dec 11                                                          ",
+     "   Diseño                          +8wd ·┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆····  Dec 23 stage end · 1× · Dec 11 → Dec 23                                                         ",
+     "                                                                                                                                                                                                   ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ─────────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90 ",
+     "   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤                             1 task · p90 9 · max 9 · 1 still in it · made by the plan, they wait for their stage     ",
+     "   Doing                              —                                                                   0 tasks · p90 — · max — · 1 still in it                                                  ",
+     "                                                                                                                                                                                                   ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 2 history lines skipped      "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 4,
+     "owners": 7,
+     "entries": 10,
+     "added": 17,
+     "slips": 20,
+     "phases": 24
+    },
+    "rows_total": 29,
+    "max_scroll": 0,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H Report with this section   o Open it (10 s)"
+   },
+   "194x29": {
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 57,
+     "end": 7,
+     "right": 87,
+     "gutters": 4
+    },
+    "body_width": 193,
+    "body_rows": 22,
+    "axis": {
+     "lo": "2026-11-01",
+     "hi": "2026-12-25",
+     "start": "2026-11-01",
+     "k": 1,
+     "w": 57,
+     "today_cell": 47
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Sitio Initech · OPEN — numbers to Fri Dec 18 · 1 task · 2 stages                                                                  plan 29 wd to Dec 11 · 34 wd so far ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept                                                                            ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+    "ruler": [
+     "                      today Fri Dec 18  November 2026                 ┃December ▽      18                                                                                                         ",
+     "                                         2      9      16     23     30     7      14  ╎  21                                                                                                      "
+    ],
+    "body": [
+     " ▾ Sitio Initech                34/29wd ·●───────────────────────────────────────┄┄┄┄┄┄▶··┆······    open plan end Dec 11 · 34 wd so far                                                         ",
+     "  Descubrimiento              10→10wd = ·┣━━━━━━━━━━┫··┆······┆······┆······┆······┆···╎··┆······  Nov 13                                                                                        ",
+     "  Diseño                     19→24wd +5 ·┆······┆······╶┣━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅▶··┆······  so far still open · started 1 wd late · ▲ 1 · 1 slip                                          ",
+     "                                                                                                                                                                                                 ",
+     "── ROADBLOCKS · 1 · 6 wd open · 4 wd without follow-up · 1 still open ────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved ",
+     " ▲ Esperando el logo final          6wd ·┆······┆······┆······┆······┆······┆··▲────┄┄┄▶··┆······    open no owner · Diseño · 4 wd silent                                                        ",
+     "                                                                                                                                                                                                 ",
+     "── BY OWNER · who held them, and how long nobody followed up ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   no owner                     1 block ━━━━┄┄┄┄┄┄┄┄                                                      6 wd open · 4 wd without follow-up · 1 open                                            ",
+     "                                                                                                                                                                                                 ",
+     "── ENTRIES BY KIND · 1 in 1 week · one column per week, height = entries that week (tallest 1) ──────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   roadblocks                         1 ·┆······┆······┆······┆······┆······█████··┆···╎··┆······         1 roadblocks · busiest week Dec 7                                                      ",
+     "   notes                              0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 notes                                                                                ",
+     "   tasks                              0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 tasks                                                                                ",
+     "   follow-ups                         0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 follow-ups                                                                           ",
+     "   resolved                           0 ·┆······┆······┆······┆······┆······┆······┆···╎··┆······         0 resolved                                                                             ",
+     "                                                                                                                                                                                                 ",
+     "── ADDED AFTER THE START · 1 of 1 tasks (100%) · after Mon Nov 2 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     " + Wireframes                           ·┆+·····┆······┆······┆······┆······┆······┆···╎··┆······   Nov 3 —                                                                                      ",
+     "                                                                                                                                                                                                 ",
+     "── DATE SLIPS · 2 dates moved later, 2 items ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date ",
+     "   Wireframes                     +10wd ·┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌╌╌◆··┆···╎··┆······  Dec 11 task due · 1× · Nov 27 → Dec 11                                                        ",
+     "   Diseño                          +8wd ·┆······┆······┆······┆······┆······┆···◇╌╌╌╌╌╌╌╌╌╌╌◆····  Dec 23 stage end · 1× · Dec 11 → Dec 23                                                       ",
+     "                                                                                                                                                                                                 ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ───────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90 ",
+     "   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┤                             1 task · p90 9 · max 9 · 1 still in it · made by the plan, they wait for their stage   ",
+     "   Doing                              —                                                                   0 tasks · p90 — · max — · 1 still in it                                                ",
+     "                                                                                                                                                                                                 ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 2 history lines skipped    "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 4,
+     "owners": 7,
+     "entries": 10,
+     "added": 17,
+     "slips": 20,
+     "phases": 24
+    },
+    "rows_total": 29,
+    "max_scroll": 7,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H Report with this section   o Open it (10 s)"
+   },
+   "80x24": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 29,
+     "end": 0,
+     "right": 25,
+     "gutters": 3
+    },
+    "body_width": 79,
+    "body_rows": 17,
+    "axis": {
+     "lo": "2026-11-01",
+     "hi": "2026-12-25",
+     "start": "2026-11-01",
+     "k": 2,
+     "w": 29,
+     "today_cell": 23
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Sitio Initech                           34 of 29 wd ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept              ╌ plan  ━ actual  ┅ past ",
+    "ruler": [
+     "      today Fri Dec 18  November 2026  ┃Dec ▽  18                               ",
+     "                        1   ┆  15  ┆   1  ┆   15 ┆  ┆                           "
+    ],
+    "body": [
+     " ▾ Sitio Inite… 34/29wd ●────────────────────┄┄▶·┆··┆ plan end Dec 11 · 34 wd …",
+     "  Descubrimien…       = ┣━━━━━┫┆···┆··┆···┆··┆·╎·┆··┆                          ",
+     "  Diseño             +5 ┆···┆··╶┣━━━━━━━━━━━━┅┅▶·┆··┆ still open · started 1 w…",
+     "                                                                               ",
+     "── ROADBLOCKS · 1 · 6 wd open · 4 wd without follow-up · 1 still open ─────────",
+     " ▲ Esperando e…     6wd ┆···┆··┆···┆··┆···┆▲──┄▶·┆··┆ no owner · Diseño · 4 wd…",
+     "                                                                               ",
+     "── BY OWNER · who held them, and how long nobody followed up ──────────────────",
+     "   no owner           1 ━━━━┄┄┄┄┄┄┄┄                  6 wd open · 4 wd without…",
+     "                                                                               ",
+     "── ENTRIES BY KIND · 1 in 1 week · one column per week, height = entries that… ",
+     "   roadblocks         1 ┆···┆··┆···┆··┆···███┆·╎·┆··┆ 1 roadblocks · busiest w…",
+     "   notes              0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 notes                  ",
+     "   tasks              0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 tasks                  ",
+     "   follow-ups         0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 follow-ups             ",
+     "   resolved           0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 resolved               ",
+     "                                                                               ",
+     "── ADDED AFTER THE START · 1 of 1 tasks (100%) · after Mon Nov 2 ──────────────",
+     " + Wireframes           ┆+··┆··┆···┆··┆···┆··┆·╎·┆··┆ —                        ",
+     "                                                                               ",
+     "── DATE SLIPS · 2 dates moved later, 2 items ──────────────────────────────────",
+     "   Wireframes     +10wd ┆···┆··┆···┆·◇╌╌╌╌╌╌◆┆·╎·┆··┆ task due · 1× · Nov 27 →…",
+     "   Diseño          +8wd ┆···┆··┆···┆··┆···┆·◇╌╌╌╌╌◆·┆ stage end · 1× · Dec 11 …",
+     "                                                                               ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the … ",
+     "   Backlog          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━▸ 1 task · p90 9 · max 9 ·…",
+     "   Doing              —                               0 tasks · p90 — · max — …",
+     "                                                                               ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 4,
+     "owners": 7,
+     "entries": 10,
+     "added": 17,
+     "slips": 20,
+     "phases": 24
+    },
+    "rows_total": 29,
+    "max_scroll": 12,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H   o"
+   },
+   "60x16": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 29,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 59,
+    "body_rows": 9,
+    "axis": {
+     "lo": "2026-11-01",
+     "hi": "2026-12-25",
+     "start": "2026-11-01",
+     "k": 2,
+     "w": 29,
+     "today_cell": 23
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Sitio Initech       34 of 29 wd ",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kept                   ",
+    "ruler": [
+     "      today Fri Dec 18  November 2026  ┃Dec ▽  18           ",
+     "                        1   ┆  15  ┆   1  ┆   15 ┆  ┆       "
+    ],
+    "body": [
+     " ▾ Sitio Inite… 34/29wd ●────────────────────┄┄▶·┆··┆      ",
+     "  Descubrimien…       = ┣━━━━━┫┆···┆··┆···┆··┆·╎·┆··┆      ",
+     "  Diseño             +5 ┆···┆··╶┣━━━━━━━━━━━━┅┅▶·┆··┆      ",
+     "                                                           ",
+     "── ROADBLOCKS · 1 · 6 wd open · 4 wd without follow-up · … ",
+     " ▲ Esperando e…     6wd ┆···┆··┆···┆··┆···┆▲──┄▶·┆··┆      ",
+     "                                                           ",
+     "── BY OWNER · who held them, and how long nobody followed… ",
+     "   no owner           1 ━━━━┄┄┄┄┄┄┄┄                       ",
+     "                                                           ",
+     "── ENTRIES BY KIND · 1 in 1 week · one column per week, h… ",
+     "   roadblocks         1 ┆···┆··┆···┆··┆···███┆·╎·┆··┆      ",
+     "   notes              0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆      ",
+     "   tasks              0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆      ",
+     "   follow-ups         0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆      ",
+     "   resolved           0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆      ",
+     "                                                           ",
+     "── ADDED AFTER THE START · 1 of 1 tasks (100%) · after Mo… ",
+     " + Wireframes           ┆+··┆··┆···┆··┆···┆··┆·╎·┆··┆      ",
+     "                                                           ",
+     "── DATE SLIPS · 2 dates moved later, 2 items ──────────────",
+     "   Wireframes     +10wd ┆···┆··┆···┆·◇╌╌╌╌╌╌◆┆·╎·┆··┆      ",
+     "   Diseño          +8wd ┆···┆··┆···┆··┆···┆·◇╌╌╌╌╌◆·┆      ",
+     "                                                           ",
+     "── PHASE LEAD TIMES · working days each task sat in a pha… ",
+     "   Backlog          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━▸      ",
+     "   Doing              —                                    ",
+     "                                                           ",
+     "   numbers from the board (stages, entries, tasks) and its "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 4,
+     "owners": 7,
+     "entries": 10,
+     "added": 17,
+     "slips": 20,
+     "phases": 24
+    },
+    "rows_total": 29,
+    "max_scroll": 20,
+    "key_line": "esc Close   tab / ⇧tab   ↑↓ pgup pgdn   H   o"
+   },
+   "40x12": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 9,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 39,
+    "body_rows": 5,
+    "axis": {
+     "lo": "2026-11-01",
+     "hi": "2026-12-25",
+     "start": "2026-10-26",
+     "k": 7,
+     "w": 9,
+     "today_cell": 7
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · Sitio Initec",
+    "legend": " PLAN VS ACTUAL · plan = the plan as kep",
+    "ruler": [
+     "      today Fri Dec 18   ┃Nov ▽18       ",
+     "                        1    1 ╎        "
+    ],
+    "body": [
+     " ▾ Sitio Inite… 34/29wd ┆●─────▶·      ",
+     "  Descubrimien…       = ┆┣┫··┆·╎·      ",
+     "  Diseño             +5 ┆··┣━━━▶·      ",
+     "                                       ",
+     "── ROADBLOCKS · 1 · 6 wd open · 4 wd … ",
+     " ▲ Esperando e…     6wd ┆····┆▲▶·      ",
+     "                                       ",
+     "── BY OWNER · who held them, and how … ",
+     "   no owner           1 ━━┄┄┄┄         ",
+     "                                       ",
+     "── ENTRIES BY KIND · 1 in 1 week · on… ",
+     "   roadblocks         1 ┆····┆█╎·      ",
+     "   notes              0 ┆····┆·╎·      ",
+     "   tasks              0 ┆····┆·╎·      ",
+     "   follow-ups         0 ┆····┆·╎·      ",
+     "   resolved           0 ┆····┆·╎·      ",
+     "                                       ",
+     "── ADDED AFTER THE START · 1 of 1 tas… ",
+     " + Wireframes           ┆+···┆·╎·      ",
+     "                                       ",
+     "── DATE SLIPS · 2 dates moved later, … ",
+     "   Wireframes     +10wd ┆···◇╌◆╎·      ",
+     "   Diseño          +8wd ┆····┆◇╌◆      ",
+     "                                       ",
+     "── PHASE LEAD TIMES · working days ea… ",
+     "   Backlog          9wd ━━━━━━━━▸      ",
+     "   Doing              —                ",
+     "                                       ",
+     "   numbers from the board (stages, entr"
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 4,
+     "owners": 7,
+     "entries": 10,
+     "added": 17,
+     "slips": 20,
+     "phases": 24
+    },
+    "rows_total": 29,
+    "max_scroll": 24,
+    "key_line": "esc   tab / ⇧tab   ↑↓ pgup pgdn   H"
+   },
+   "status": "on_track",
+   "closed": false,
+   "end": "2026-12-18",
+   "end_basis": "today"
+  },
+  "p-app": {
+   "196x62": {
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 104,
+     "end": 7,
+     "right": 42,
+     "gutters": 4
+    },
+    "body_width": 195,
+    "body_rows": 55,
+    "axis": {
+     "lo": "2026-05-31",
+     "hi": "2026-09-09",
+     "start": "2026-05-31",
+     "k": 1,
+     "w": 104,
+     "today_cell": 201
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · App móvil · completed Mon Sep 7 · 4 tasks · 4 stages                                                                            plan 70 wd → actual 71 wd · +1 wd (+1%) ",
+    "legend": " PLAN VS ACTUAL · plan = the stages' dates as they are now (no plan was kept)                                          ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+    "ruler": [
+     "                      today Fri Dec 18   ┃June                         ┃July                          ┃August                        ┃  ▽  ▼ Sep                                                    ",
+     "                                         1      8      15     22     29     6      13     20     27     3      10     17     24     31     7                                                        "
+    ],
+    "body": [
+     "   ◌ no data before 2026-09-01                                                                                                                                                                     ",
+     " ▾ App móvil                    70→71wd ·●───────────────────────────────────────────────────────────────────────────────────────────────┄┄┤····   Sep 7 plan end Sep 4 · closed +1 wd             ",
+     "  Descubrimiento              10→10wd = ·┣━━━━━━━━━━┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Jun 12                                           ",
+     "  Diseño                     10→11wd +1 ·┆······┆······┣━━━━━━━━━━━┅┅┫······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Jun 29                                           ",
+     "  Desarrollo                 35→40wd +5 ·┆······┆······┆······┆······┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅┫··┆······┆······┆····  Aug 21 ▲ 1                                       ",
+     "  QA                          10→10wd = ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┣━━━━━━━━━━┫··┆····   Sep 4                                           ",
+     "                                                                                                                                                                                                   ",
+     "── ROADBLOCKS · 1 · 7 wd open · 5 wd without follow-up ─────────────────────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved ",
+     " ▲ Certificado de la tien…          7wd ·┆······┆······┆······┆······┆······▲──┄┄┄┄┄┄✓····┆······┆······┆······┆······┆······┆······┆······┆····  Jul 15 @ana · Desarrollo · 5 wd silent           ",
+     "                                                                                                                                                                                                   ",
+     "── BY OWNER · who held them, and how long nobody followed up ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   @ana                         1 block ━━━━┄┄┄┄┄┄┄┄┄┄                                                                                                   7 wd open · 5 wd without follow-up        ",
+     "                                                                                                                                                                                                   ",
+     "── ENTRIES BY KIND · 3 in 7 weeks · one column per week, height = entries that week (tallest 1) ───────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   roadblocks                         1 ·┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······┆······┆······┆······┆····         1 roadblocks · busiest week Jul 6         ",
+     "   notes                              1 ·█████··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····         1 notes · busiest week Jun 1              ",
+     "   tasks                              0 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····         0 tasks                                   ",
+     "   follow-ups                         0 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····         0 follow-ups                              ",
+     "   resolved                           1 ·┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······┆······┆······┆····         1 resolved · busiest week Jul 13          ",
+     "                                                                                                                                                                                                   ",
+     "── ADDED AFTER THE START · 1 of 4 tasks (25%) · after Mon Jun 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     " + Notificaciones push                  ·┆······┆······┆······┆······┆······┆······┆······+······┆······┆······┆······┆······┆······┆······┆····  Jul 20 —                                         ",
+     "                                                                                                                                                                                                   ",
+     "── DATE SLIPS · no data ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date ",
+     "   ◌ no data before 2026-09-01                                                                                                                                                                     ",
+     "                                                                                                                                                                                                   ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ─────────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90 ",
+     "   Backlog                         20wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         4 tasks · p90 68 · max 68 · made by the p…",
+     "   Doing                           15wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                         4 tasks · p90 29 · max 29                 ",
+     "   Revisión                         5wd ━━━━━━━━━━━━━━━┤                                                                                                 1 task · p90 5 · max 5                    ",
+     "   Done                               —                                                                                                                  0 tasks · p90 — · max — · 4 still in it   ",
+     "   lead time  Doing → Done         15wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤          4 tasks · p90 34 · max 34                 ",
+     "                                                                                                                                                                                                   ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 2 history lines skipped      "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 10,
+     "entries": 13,
+     "added": 20,
+     "slips": 23,
+     "phases": 26
+    },
+    "rows_total": 34,
+    "max_scroll": 0,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H Report with this section   o Open it (10 s)"
+   },
+   "194x29": {
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 104,
+     "end": 7,
+     "right": 40,
+     "gutters": 4
+    },
+    "body_width": 193,
+    "body_rows": 22,
+    "axis": {
+     "lo": "2026-05-31",
+     "hi": "2026-09-09",
+     "start": "2026-05-31",
+     "k": 1,
+     "w": 104,
+     "today_cell": 201
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · App móvil · completed Mon Sep 7 · 4 tasks · 4 stages                                                                          plan 70 wd → actual 71 wd · +1 wd (+1%) ",
+    "legend": " PLAN VS ACTUAL · plan = the stages' dates as they are now (no plan was kept)                                        ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+    "ruler": [
+     "                      today Fri Dec 18   ┃June                         ┃July                          ┃August                        ┃  ▽  ▼ Sep                                                  ",
+     "                                         1      8      15     22     29     6      13     20     27     3      10     17     24     31     7                                                      "
+    ],
+    "body": [
+     "   ◌ no data before 2026-09-01                                                                                                                                                                   ",
+     " ▾ App móvil                    70→71wd ·●───────────────────────────────────────────────────────────────────────────────────────────────┄┄┤····   Sep 7 plan end Sep 4 · closed +1 wd           ",
+     "  Descubrimiento              10→10wd = ·┣━━━━━━━━━━┫··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Jun 12                                         ",
+     "  Diseño                     10→11wd +1 ·┆······┆······┣━━━━━━━━━━━┅┅┫······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····  Jun 29                                         ",
+     "  Desarrollo                 35→40wd +5 ·┆······┆······┆······┆······┣━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅┫··┆······┆······┆····  Aug 21 ▲ 1                                     ",
+     "  QA                          10→10wd = ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┣━━━━━━━━━━┫··┆····   Sep 4                                         ",
+     "                                                                                                                                                                                                 ",
+     "── ROADBLOCKS · 1 · 7 wd open · 5 wd without follow-up ───────────────────────────────────────────────────────────────── ▲ opened  • follow-up  ┄ no follow-up past the promised day  ✓ resolved ",
+     " ▲ Certificado de la tien…          7wd ·┆······┆······┆······┆······┆······▲──┄┄┄┄┄┄✓····┆······┆······┆······┆······┆······┆······┆······┆····  Jul 15 @ana · Desarrollo · 5 wd silent         ",
+     "                                                                                                                                                                                                 ",
+     "── BY OWNER · who held them, and how long nobody followed up ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   @ana                         1 block ━━━━┄┄┄┄┄┄┄┄┄┄                                                                                                   7 wd open · 5 wd without follow-up      ",
+     "                                                                                                                                                                                                 ",
+     "── ENTRIES BY KIND · 3 in 7 weeks · one column per week, height = entries that week (tallest 1) ─────────────────────────────────────────────────────────────────────────────────────────────────",
+     "   roadblocks                         1 ·┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······┆······┆······┆······┆····         1 roadblocks · busiest week Jul 6       ",
+     "   notes                              1 ·█████··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····         1 notes · busiest week Jun 1            ",
+     "   tasks                              0 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····         0 tasks                                 ",
+     "   follow-ups                         0 ·┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······┆····         0 follow-ups                            ",
+     "   resolved                           1 ·┆······┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······┆······┆······┆····         1 resolved · busiest week Jul 13        ",
+     "                                                                                                                                                                                                 ",
+     "── ADDED AFTER THE START · 1 of 4 tasks (25%) · after Mon Jun 1 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────",
+     " + Notificaciones push                  ·┆······┆······┆······┆······┆······┆······┆······+······┆······┆······┆······┆······┆······┆······┆····  Jul 20 —                                       ",
+     "                                                                                                                                                                                                 ",
+     "── DATE SLIPS · no data ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── ◇ first kept  ◆ each later date ",
+     "   ◌ no data before 2026-09-01                                                                                                                                                                   ",
+     "                                                                                                                                                                                                 ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ───────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90 ",
+     "   Backlog                         20wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         4 tasks · p90 68 · max 68 · made by the…",
+     "   Doing                           15wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                         4 tasks · p90 29 · max 29               ",
+     "   Revisión                         5wd ━━━━━━━━━━━━━━━┤                                                                                                 1 task · p90 5 · max 5                  ",
+     "   Done                               —                                                                                                                  0 tasks · p90 — · max — · 4 still in it ",
+     "   lead time  Doing → Done         15wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤          4 tasks · p90 34 · max 34               ",
+     "                                                                                                                                                                                                 ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 2 history lines skipped    "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 10,
+     "entries": 13,
+     "added": 20,
+     "slips": 23,
+     "phases": 26
+    },
+    "rows_total": 34,
+    "max_scroll": 12,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H Report with this section   o Open it (10 s)"
+   },
+   "80x24": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 53,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 79,
+    "body_rows": 17,
+    "axis": {
+     "lo": "2026-05-31",
+     "hi": "2026-09-09",
+     "start": "2026-05-31",
+     "k": 2,
+     "w": 53,
+     "today_cell": 100
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · App móvil · completed Mon Sep 7          70→71wd +1 ",
+    "legend": " PLAN VS ACTUAL · plan = the stages' dates as they are now (no plan was kept)   ",
+    "ruler": [
+     "      today Fri Dec 18   ┃June          ┃July          ┃August         ┃▽▼      ",
+     "                        1   ┆  15  ┆   1  ┆   15 ┆  ┆  1   ┆  15  ┆   1  ┆      "
+    ],
+    "body": [
+     "   ◌ no data before 2026-09-01                                                 ",
+     " ▾ App móvil    70→71wd ●────────────────────────────────────────────────┤···  ",
+     "  Descubrimien…       = ┣━━━━━┫┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "  Diseño             +1 ┆···┆··┣━━━━━━┫···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "  Desarrollo         +5 ┆···┆··┆···┆··┣━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┫┆···┆··┆···  ",
+     "  QA                  = ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┣━━━━━┫┆···  ",
+     "                                                                               ",
+     "── ROADBLOCKS · 1 · 7 wd open · 5 wd without follow-up ────────────────────────",
+     " ▲ Certificado…     7wd ┆···┆··┆···┆··┆···▲┄┄┄✓··┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "                                                                               ",
+     "── BY OWNER · who held them, and how long nobody followed up ──────────────────",
+     "   @ana               1 ━━━━┄┄┄┄┄┄┄┄┄┄                                         ",
+     "                                                                               ",
+     "── ENTRIES BY KIND · 3 in 7 weeks · one column per week, height = entries tha… ",
+     "   roadblocks         1 ┆···┆··┆···┆··┆···███┆···┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "   notes              1 ███·┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "   tasks              0 ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "   follow-ups         0 ┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "   resolved           1 ┆···┆··┆···┆··┆···┆··███·┆··┆···┆··┆···┆··┆···┆··┆···  ",
+     "                                                                               ",
+     "── ADDED AFTER THE START · 1 of 4 tasks (25%) · after Mon Jun 1 ───────────────",
+     " + Notificacio…         ┆···┆··┆···┆··┆···┆··┆···+··┆···┆··┆···┆··┆···┆··┆···  ",
+     "                                                                               ",
+     "── DATE SLIPS · no data ───────────────────────────────────────────────────────",
+     "   ◌ no data before 2026-09-01                                                 ",
+     "                                                                               ",
+     "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the … ",
+     "   Backlog         20wd ━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸  ",
+     "   Doing           15wd ━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                         ",
+     "   Revisión         5wd ━━━━━┤                                                 ",
+     "   Done               —                                                        ",
+     "   lead time  …    15wd ━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                    ",
+     "                                                                               ",
+     "   numbers from the board (stages, entries, tasks) and its history (plan kept, "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 10,
+     "entries": 13,
+     "added": 20,
+     "slips": 23,
+     "phases": 26
+    },
+    "rows_total": 34,
+    "max_scroll": 17,
+    "key_line": "esc Close   tab / ⇧tab Next / previous section   ↑↓ pgup pgdn Scroll   H   o"
+   },
+   "60x16": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 34,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 59,
+    "body_rows": 9,
+    "axis": {
+     "lo": "2026-05-31",
+     "hi": "2026-09-09",
+     "start": "2026-05-31",
+     "k": 3,
+     "w": 34,
+     "today_cell": 67
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · App móvil            70→71wd +1 ",
+    "legend": " PLAN VS ACTUAL · plan = the stages' dates as they are now (",
+    "ruler": [
+     "      today Fri Dec 18   ┃June     ┃July     ┃August   ┃▽▼  ",
+     "                        1    15   1    15   1    15    1    "
+    ],
+    "body": [
+     "   ◌ no data before 2026-09-01                             ",
+     " ▾ App móvil    70→71wd ●────────────────────────────────┤ ",
+     "  Descubrimien…       = ┣━━━┫·····┆·········┆··········┆·· ",
+     "  Diseño             +1 ┆····┣━━━┫┆·········┆··········┆·· ",
+     "  Desarrollo         +5 ┆········┣━━━━━━━━━━━━━━━━┅┫···┆·· ",
+     "  QA                  = ┆·········┆·········┆·······┣━━━┫· ",
+     "                                                           ",
+     "── ROADBLOCKS · 1 · 7 wd open · 5 wd without follow-up ────",
+     " ▲ Certificado…     7wd ┆·········┆·▲┄┄✓····┆··········┆·· ",
+     "                                                           ",
+     "── BY OWNER · who held them, and how long nobody followed… ",
+     "   @ana               1 ━━━━┄┄┄┄┄┄┄┄┄┄                     ",
+     "                                                           ",
+     "── ENTRIES BY KIND · 3 in 7 weeks · one column per week, … ",
+     "   roadblocks         1 ┆·········┆·██······┆··········┆·· ",
+     "   notes              1 ██········┆·········┆··········┆·· ",
+     "   tasks              0 ┆·········┆·········┆··········┆·· ",
+     "   follow-ups         0 ┆·········┆·········┆··········┆·· ",
+     "   resolved           1 ┆·········┆···██····┆··········┆·· ",
+     "                                                           ",
+     "── ADDED AFTER THE START · 1 of 4 tasks (25%) · after Mon… ",
+     " + Notificacio…         ┆·········┆·····+···┆··········┆·· ",
+     "                                                           ",
+     "── DATE SLIPS · no data ───────────────────────────────────",
+     "   ◌ no data before 2026-09-01                             ",
+     "                                                           ",
+     "── PHASE LEAD TIMES · working days each task sat in a pha… ",
+     "   Backlog         20wd ━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌▸ ",
+     "   Doing           15wd ━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤     ",
+     "   Revisión         5wd ━━━━━┤                             ",
+     "   Done               —                                    ",
+     "   lead time  …    15wd ━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸ ",
+     "                                                           ",
+     "   numbers from the board (stages, entries, tasks) and its "
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 10,
+     "entries": 13,
+     "added": 20,
+     "slips": 23,
+     "phases": 26
+    },
+    "rows_total": 34,
+    "max_scroll": 25,
+    "key_line": "esc Close   tab / ⇧tab   ↑↓ pgup pgdn   H   o"
+   },
+   "40x12": {
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 14,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "body_width": 39,
+    "body_rows": 5,
+    "axis": {
+     "lo": "2026-05-31",
+     "hi": "2026-09-09",
+     "start": "2026-05-31",
+     "k": 7,
+     "w": 14,
+     "today_cell": 28
+    },
+    "head": " Desarrollo  ◆ POSTMORTEM · App móvil   ",
+    "legend": " PLAN VS ACTUAL · plan = the stages' dat",
+    "ruler": [
+     "      today Fri Dec 18   ┃Jun┃Jul┃   ▽  ",
+     "                        1   1   1    1  "
+    ],
+    "body": [
+     "   ◌ no data before 2026-09-01         ",
+     " ▾ App móvil    70→71wd ●───────────── ",
+     "  Descubrimien…       = ┣┫··┆···┆····┆ ",
+     "  Diseño             +1 ┆·┣━┫···┆····┆ ",
+     "  Desarrollo         +5 ┆···┣━━━━━━┫·┆ ",
+     "  QA                  = ┆···┆···┆···┣┫ ",
+     "                                       ",
+     "── ROADBLOCKS · 1 · 7 wd open · 5 wd … ",
+     " ▲ Certificado…     7wd ┆···┆▲✓·┆····┆ ",
+     "                                       ",
+     "── BY OWNER · who held them, and how … ",
+     "   @ana               1 ━━━━┄┄┄┄┄┄┄┄┄┄ ",
+     "                                       ",
+     "── ENTRIES BY KIND · 3 in 7 weeks · o… ",
+     "   roadblocks         1 ┆···┆█··┆····┆ ",
+     "   notes              1 █···┆···┆····┆ ",
+     "   tasks              0 ┆···┆···┆····┆ ",
+     "   follow-ups         0 ┆···┆···┆····┆ ",
+     "   resolved           1 ┆···┆·█·┆····┆ ",
+     "                                       ",
+     "── ADDED AFTER THE START · 1 of 4 tas… ",
+     " + Notificacio…         ┆···┆··+┆····┆ ",
+     "                                       ",
+     "── DATE SLIPS · no data ───────────────",
+     "   ◌ no data before 2026-09-01         ",
+     "                                       ",
+     "── PHASE LEAD TIMES · working days ea… ",
+     "   Backlog         20wd ━━━━━━━━━━━━━▸ ",
+     "   Doing           15wd ━━━━━━━━━━━━━▸ ",
+     "   Revisión         5wd ━━━━━┤         ",
+     "   Done               —                ",
+     "   lead time  …    15wd ━━━━━━━━━━━━━▸ ",
+     "                                       ",
+     "   numbers from the board (stages, entr"
+    ],
+    "anchors": {
+     "stages": 0,
+     "roadblocks": 7,
+     "owners": 10,
+     "entries": 13,
+     "added": 20,
+     "slips": 23,
+     "phases": 26
+    },
+    "rows_total": 34,
+    "max_scroll": 29,
+    "key_line": "esc   tab / ⇧tab   ↑↓ pgup pgdn   H"
+   },
+   "status": "completed",
+   "closed": true,
+   "end": "2026-09-07",
+   "end_basis": "last activity"
+  }
+ },
+ "skipped_foot": "   numbers from the board (stages, entries, tasks) and its history (plan kept, date changes, stage states, phase moves) · working days on the board's calendar (MX) · 5 history lines skipped",
+ "refusals": {
+  "p-acme": {
+   "stages": 5,
+   "refuse": null
+  },
+  "p-initech": {
+   "stages": 2,
+   "refuse": null
+  },
+  "p-hostil": {
+   "stages": 7,
+   "refuse": null
+  },
+  "p-app": {
+   "stages": 4,
+   "refuse": null
+  },
+  "p-globex": {
+   "stages": 1,
+   "refuse": null
+  }
+ },
+ "seat": {
+  "row": {
+   "keys": "r",
+   "show": "r",
+   "action": "postmortem",
+   "label": "Postmortem",
+   "group": "misc",
+   "bar": false,
+   "views": [
+    "kanban",
+    "gantt"
+   ],
+   "words": [
+    "retro",
+    "metrics",
+    "retrospectiva",
+    "cierre",
+    "métricas",
+    "lecciones aprendidas"
+   ]
+  },
+  "after": "plan",
+  "index_in_seat": 55,
+  "free_before": true,
+  "clash": [],
+  "palette_display": "r  Postmortem",
+  "palette_help": "works in Gantt or Kanban",
+  "palette_refuse_view": "Postmortem works in Gantt or Kanban — press 3 or 4 first.",
+  "palette_refuse_screen": "Postmortem works on the board — esc leaves this screen first.",
+  "palette_kanban_position": 51,
+  "palette_tiers": {
+   "r": 3,
+   "post": 2,
+   "Postmortem": 3,
+   "retro": 2,
+   "metricas": 2,
+   "MÉTRICAS": 2,
+   "cierre": 2,
+   "lecciones": 2,
+   "retrospectiva": 2,
+   "plan": 0
+  },
+  "global_lines": {
+   "kanban": {
+    "103": {
+     "before_rows": 3,
+     "after_rows": 3,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  r Postmortem  Q New project  P Projects  f Phases",
+      "        c Clocks  R Present  A All boards  N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": true
+    },
+    "69": {
+     "before_rows": 4,
+     "after_rows": 4,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  r Postmortem",
+      "        Q New project  P Projects  f Phases  c Clocks  R Present",
+      "        A All boards  N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": true
+    }
+   },
+   "gantt": {
+    "103": {
+     "before_rows": 3,
+     "after_rows": 3,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  r Postmortem  Q New project  P Projects  f Phases",
+      "        c Clocks  R Present  A All boards  N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": true
+    },
+    "69": {
+     "before_rows": 4,
+     "after_rows": 4,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  r Postmortem",
+      "        Q New project  P Projects  f Phases  c Clocks  R Present",
+      "        A All boards  N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": true
+    }
+   },
+   "agenda": {
+    "103": {
+     "before_rows": 3,
+     "after_rows": 3,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  Q New project  P Projects  f Phases  c Clocks  R Present",
+      "        A All boards  N Added list  n Capture  @ People directory  % Milestone classes  I Templates",
+      "        S Standup  y Notices"
+     ],
+     "has_r": false
+    },
+    "69": {
+     "before_rows": 4,
+     "after_rows": 4,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  Q New project",
+      "        P Projects  f Phases  c Clocks  R Present  A All boards",
+      "        N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": false
+    }
+   },
+   "swimlanes": {
+    "103": {
+     "before_rows": 3,
+     "after_rows": 3,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  Q New project  P Projects  f Phases  c Clocks  R Present",
+      "        A All boards  N Added list  n Capture  @ People directory  % Milestone classes  I Templates",
+      "        S Standup  y Notices"
+     ],
+     "has_r": false
+    },
+    "69": {
+     "before_rows": 4,
+     "after_rows": 4,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  Q New project",
+      "        P Projects  f Phases  c Clocks  R Present  A All boards",
+      "        N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": false
+    }
+   },
+   "focus": {
+    "103": {
+     "before_rows": 3,
+     "after_rows": 3,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  Q New project  P Projects  f Phases  c Clocks  R Present",
+      "        A All boards  N Added list  n Capture  @ People directory  % Milestone classes  I Templates",
+      "        S Standup  y Notices"
+     ],
+     "has_r": false
+    },
+    "69": {
+     "before_rows": 4,
+     "after_rows": 4,
+     "after": [
+      "Global  ^p Palette  o URL  i Images  p Plan  Q New project",
+      "        P Projects  f Phases  c Clocks  R Present  A All boards",
+      "        N Added list  n Capture  @ People directory",
+      "        % Milestone classes  I Templates  S Standup  y Notices"
+     ],
+     "has_r": false
+    }
+   }
+  },
+  "readme_row": "| `r` | Postmortem | In the kanban or the gantt, with a project focused (`F`) or one of its cards selected, or on a row of `P`'s list: the project's closing numbers on the stage gantt's day axis — plan against actual per stage, roadblocks and who held them, entries per week, tasks added after the start, date slips, phase lead times. An open project shows its numbers to today. `tab` / `⇧tab` jump between sections, `H` writes the project's report with this section, `esc` closes |",
+  "readme_after": "| `p` | Plan |"
+ },
+ "picker": {
+  "lines": {
+   "p-acme": "Portal Acme  ·  completed  ·  12 tasks  ·  ✓ r",
+   "p-app": "App móvil  ·  completed  ·  4 tasks  ·  ✓ r",
+   "p-globex": "Campaña Globex  ·  cancelled  ·  0 tasks",
+   "p-initech": "Sitio Initech  ·  on_track  ·  1 task",
+   "p-hostil": "Hostil  ·  on_track  ·  3 tasks"
+  },
+  "title": [
+   "Projects  —  e edit · x archive · d delete",
+   "m move to board · r postmortem · esc close"
+  ],
+  "title_widths": [
+   42,
+   42
+  ]
+ },
+ "formats": {
+  "axis": {
+   "lo": "2026-09-13",
+   "hi": "2026-12-18",
+   "k": 1,
+   "w": 99,
+   "start": "2026-09-13",
+   "body_width": 195,
+   "cols": {
+    "label": 26,
+    "chip": 12,
+    "field": 99,
+    "end": 7,
+    "right": 47,
+    "gutters": 4
+   }
+  },
+  "roadblock": {
+   "opened": "2026-10-01",
+   "resolved": "2026-10-13",
+   "followups": [
+    "2026-10-02",
+    "2026-10-07"
+   ],
+   "silent": [
+    [
+     "2026-10-09",
+     "2026-10-12"
+    ]
+   ],
+   "cells": "                  ▲•────•─┄┄┄┄✓                                                                    ",
+   "field": "·┆······┆······┆··▲•────•─┄┄┄┄✓·····┆······┆······┆······┆······┆······┆······┆······┆······┆···╎··",
+   "cell_of": {
+    "opened": 18,
+    "resolved": 30,
+    "followups": [
+     19,
+     24
+    ],
+    "silent": [
+     [
+      26,
+      29
+     ]
+    ]
+   }
+  },
+  "slip": {
+   "values": [
+    "2026-11-18",
+    "2026-11-25",
+    "2026-12-01",
+    "2026-12-02"
+   ],
+   "cells": "                                                                  ◇╌╌╌╌╌╌◆╌╌╌╌╌◆◆                  ",
+   "cell_of": [
+    66,
+    73,
+    79,
+    80
+   ],
+   "right": "task due · 3× · Nov 18 → Nov 25 → Dec 1 → Dec 2"
+  },
+  "stage_past": {
+   "planned": [
+    "2026-09-28",
+    "2026-10-09"
+   ],
+   "planned_days": 10,
+   "actual": [
+    "2026-09-28",
+    "2026-10-14"
+   ],
+   "cells": "               ┣━━━━━━━━━━━┅┅┅┅┫                                                                   ",
+   "size_end": "2026-10-09"
+  },
+  "stage_active": {
+   "cells": "                                                         ┣━━━━━━━━━━━━━━━━━━━━━━━━━┅┅┅┅┅┅┅┅┅┅┅┅┅▶  ",
+   "end_glyph": "▶"
+  },
+  "start_shift_right": "started 8 wd late · ▲ 1 · 1 slip · +1 added",
+  "chips": {
+   "over": "  10→13wd +3",
+   "within": "     5→5wd =",
+   "under": "    9→7wd -2",
+   "narrow_over": "     +3",
+   "planned_only": "         5wd"
+  },
+  "phase_bars": {
+   "median2_p90_3_top10_w100": "━━━━━━━━╌╌╌╌┤",
+   "clipped_median20_p90_61_top10_w40": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━▸"
+  },
+  "owner_bars": {
+   "open14_silent3_per2_w40": "━━━━━━━━━━━━━━━━━━━━━━┄┄┄┄┄┄",
+   "over_field_open90_per1_w40": "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  }
+ },
+ "glyphs": {
+  "+": {
+   "cell_len": 1,
+   "east_asian_width": "Na",
+   "name": "PLUS SIGN"
+  },
+  "·": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "MIDDLE DOT"
+  },
+  "×": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "MULTIPLICATION SIGN"
+  },
+  "•": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BULLET"
+  },
+  "…": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "HORIZONTAL ELLIPSIS"
+  },
+  "↑": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "UPWARDS ARROW"
+  },
+  "→": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "RIGHTWARDS ARROW"
+  },
+  "↓": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "DOWNWARDS ARROW"
+  },
+  "⇧": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "UPWARDS WHITE ARROW"
+  },
+  "─": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS LIGHT HORIZONTAL"
+  },
+  "━": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS HEAVY HORIZONTAL"
+  },
+  "┃": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS HEAVY VERTICAL"
+  },
+  "┄": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS LIGHT TRIPLE DASH HORIZONTAL"
+  },
+  "┅": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS HEAVY TRIPLE DASH HORIZONTAL"
+  },
+  "┆": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS LIGHT TRIPLE DASH VERTICAL"
+  },
+  "┣": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS HEAVY VERTICAL AND RIGHT"
+  },
+  "┤": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS LIGHT VERTICAL AND LEFT"
+  },
+  "┫": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BOX DRAWINGS HEAVY VERTICAL AND LEFT"
+  },
+  "╌": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "BOX DRAWINGS LIGHT DOUBLE DASH HORIZONTAL"
+  },
+  "╎": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "BOX DRAWINGS LIGHT DOUBLE DASH VERTICAL"
+  },
+  "╴": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "BOX DRAWINGS LIGHT LEFT"
+  },
+  "╶": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "BOX DRAWINGS LIGHT RIGHT"
+  },
+  "▁": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER ONE EIGHTH BLOCK"
+  },
+  "▂": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER ONE QUARTER BLOCK"
+  },
+  "▃": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER THREE EIGHTHS BLOCK"
+  },
+  "▄": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER HALF BLOCK"
+  },
+  "▅": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER FIVE EIGHTHS BLOCK"
+  },
+  "▆": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER THREE QUARTERS BLOCK"
+  },
+  "▇": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "LOWER SEVEN EIGHTHS BLOCK"
+  },
+  "█": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "FULL BLOCK"
+  },
+  "▲": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BLACK UP-POINTING TRIANGLE"
+  },
+  "▶": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BLACK RIGHT-POINTING TRIANGLE"
+  },
+  "▸": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "BLACK RIGHT-POINTING SMALL TRIANGLE"
+  },
+  "▼": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BLACK DOWN-POINTING TRIANGLE"
+  },
+  "▽": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "WHITE DOWN-POINTING TRIANGLE"
+  },
+  "▾": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "BLACK DOWN-POINTING SMALL TRIANGLE"
+  },
+  "◆": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BLACK DIAMOND"
+  },
+  "◇": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "WHITE DIAMOND"
+  },
+  "◌": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "DOTTED CIRCLE"
+  },
+  "●": {
+   "cell_len": 1,
+   "east_asian_width": "A",
+   "name": "BLACK CIRCLE"
+  },
+  "✓": {
+   "cell_len": 1,
+   "east_asian_width": "N",
+   "name": "CHECK MARK"
+  }
+ },
+ "tones": {
+  "head_title": "bold bright",
+  "head_name": "bold <project hue>",
+  "head_closed": "mut",
+  "head_open": "bold soon",
+  "head_delta_over": "bold soon",
+  "head_delta_within": "bold done",
+  "legend_title": "bold bright",
+  "legend_plan_stored": "bold soon",
+  "ruler_today": "accent",
+  "rule_dash": "frame",
+  "rule_title": "bold bright",
+  "rule_tail": "mut",
+  "ghost": "mut",
+  "actual": "<project hue>",
+  "past": "soon",
+  "active_end": "bold <project hue>",
+  "rb_open": "over",
+  "rb_silent": "bold over",
+  "rb_follow": "ink",
+  "rb_opened": "bold over",
+  "rb_resolved": "bold done",
+  "rb_still": "bold over",
+  "owner_none": "bold soon",
+  "added_mark": "bold bright",
+  "slip_first": "mut",
+  "slip_walk": "soon",
+  "slip_last": "bold soon",
+  "phase_median": "hd",
+  "lead_median": "bold bright",
+  "phase_p90": "mut",
+  "note": "soon",
+  "more": "dim",
+  "picker_chip": "done",
+  "kinds": {
+   "roadblock": "over",
+   "followup": "soon",
+   "resolved": "done",
+   "task": "bright",
+   "note": "hd"
+  }
+ },
+ "accent_roles": [
+  "the ruler's `today <Ddd Mon D>` label",
+  "the field ground's today rule `╎` (shipped `gantt_field_text`)",
+  "the month row's today mark (shipped `gantt_ruler_texts`)"
+ ],
+ "html": {
+  "p-acme": {
+   "h2": "Postmortem · Portal Acme · completed Fri Dec 11, 2026",
+   "h2_escaped": "Postmortem · Portal Acme · completed Fri Dec 11, 2026",
+   "sub": "Plan = the plan as kept. Working days on the board's calendar (MX). Every number comes from the board and its history.",
+   "tiles": [
+    [
+     "+17 wd",
+     "past the plan · 51 → 68"
+    ],
+    [
+     "4",
+     "roadblocks · 26 wd open"
+    ],
+    [
+     "14 wd",
+     "without follow-up"
+    ],
+    [
+     "14",
+     "dates moved later"
+    ],
+    [
+     "4/12",
+     "tasks added after the start"
+    ],
+    [
+     "8 wd",
+     "median lead time"
+    ]
+   ],
+   "stage_rows": [
+    [
+     "Descubrimiento",
+     "Sep 7 – Sep 18",
+     "Sep 7 – Sep 22",
+     9,
+     11,
+     "+2",
+     "on time",
+     0,
+     1,
+     0
+    ],
+    [
+     "Diseño",
+     "Sep 21 – Oct 2",
+     "Sep 23 – Oct 9",
+     10,
+     13,
+     "+3",
+     "2 wd late",
+     0,
+     1,
+     0
+    ],
+    [
+     "Desarrollo",
+     "Oct 5 – Nov 6",
+     "Oct 12 – Nov 25",
+     25,
+     32,
+     "+7",
+     "5 wd late",
+     1,
+     1,
+     0
+    ],
+    [
+     "QA",
+     "Nov 9 – Nov 13",
+     "Nov 23 – Dec 4",
+     5,
+     10,
+     "+5",
+     "9 wd late",
+     2,
+     1,
+     0
+    ],
+    [
+     "Lanzamiento",
+     "Nov 16 – Nov 18",
+     "Dec 7 – Dec 10",
+     2,
+     4,
+     "+2",
+     "15 wd late",
+     1,
+     1,
+     0
+    ]
+   ],
+   "rb_rows": [
+    [
+     "El proveedor no entrega la API",
+     "Desarrollo",
+     "@maria",
+     "Oct 13",
+     "Oct 26",
+     9,
+     5,
+     1
+    ],
+    [
+     "Falta aprobación legal",
+     "QA",
+     "@jorge",
+     "Nov 24",
+     "Dec 3",
+     7,
+     2,
+     1
+    ],
+    [
+     "Servidor de pruebas caído",
+     "QA",
+     "no owner",
+     "Nov 30",
+     "Dec 8",
+     6,
+     5,
+     0
+    ],
+    [
+     "Licencia de fuentes pendiente",
+     "Lanzamiento",
+     "@maria",
+     "Dec 7",
+     "open",
+     4,
+     2,
+     0
+    ]
+   ],
+   "slip_rows": [
+    [
+     "Lanzamiento",
+     "stage end",
+     "Nov 18 → Dec 9",
+     1,
+     "+15"
+    ],
+    [
+     "QA",
+     "stage end",
+     "Nov 13 → Dec 4",
+     1,
+     "+14"
+    ],
+    [
+     "Maquetar home",
+     "task due",
+     "Oct 2 → Oct 9 → Oct 16",
+     2,
+     "+10"
+    ],
+    [
+     "Desarrollo",
+     "stage end",
+     "Nov 6 → Nov 13 → Nov 20",
+     2,
+     "+9"
+    ],
+    [
+     "API de pagos",
+     "task due",
+     "Nov 6 → Nov 20",
+     1,
+     "+9"
+    ],
+    [
+     "Pruebas de carga",
+     "task due",
+     "Nov 13 → Nov 27 → Nov 25",
+     1,
+     "+9"
+    ],
+    [
+     "Portal Acme",
+     "project due",
+     "Nov 18 → Nov 25 → Nov 30",
+     2,
+     "+8"
+    ],
+    [
+     "Diseño",
+     "stage end",
+     "Oct 2 → Oct 9",
+     1,
+     "+5"
+    ],
+    [
+     "(deleted task)",
+     "task due",
+     "Nov 27 → Dec 4",
+     1,
+     "+5"
+    ],
+    [
+     "Migrar cuentas heredadas",
+     "task due",
+     "Nov 13 → Nov 14 → Nov 20",
+     1,
+     "+4"
+    ],
+    [
+     "Descubrimiento",
+     "stage end",
+     "Sep 18 → Sep 21",
+     1,
+     "+1"
+    ]
+   ],
+   "added_rows": [
+    [
+     "Integrar pasarela de pagos",
+     "—",
+     "Oct 14",
+     "moved"
+    ],
+    [
+     "Ajustar contraste del botón",
+     "—",
+     "Oct 20",
+     "created"
+    ],
+    [
+     "Migrar cuentas heredadas",
+     "—",
+     "Nov 3",
+     "created"
+    ],
+    [
+     "Corregir textos legales",
+     "—",
+     "Nov 24",
+     "created"
+    ]
+   ],
+   "notes": [
+    "1 task has no known added day"
+   ]
+  },
+  "p-initech": {
+   "h2": "Postmortem · Sitio Initech · open — numbers to Fri Dec 18",
+   "h2_escaped": "Postmortem · Sitio Initech · open — numbers to Fri Dec 18",
+   "sub": "Plan = the plan as kept. Working days on the board's calendar (MX). Every number comes from the board and its history.",
+   "tiles": [
+    [
+     "+5 wd",
+     "past the plan · 29 → 34"
+    ],
+    [
+     "1",
+     "roadblocks · 6 wd open"
+    ],
+    [
+     "4 wd",
+     "without follow-up"
+    ],
+    [
+     "2",
+     "dates moved later"
+    ],
+    [
+     "1/1",
+     "tasks added after the start"
+    ],
+    [
+     "—",
+     "median lead time"
+    ]
+   ],
+   "stage_rows": [
+    [
+     "Descubrimiento",
+     "Nov 2 – Nov 13",
+     "Nov 2 – Nov 13",
+     10,
+     10,
+     "=",
+     "on time",
+     0,
+     0,
+     0
+    ],
+    [
+     "Diseño",
+     "Nov 16 – Dec 11",
+     "Nov 17 – open",
+     19,
+     "—",
+     "—",
+     "1 wd late",
+     1,
+     1,
+     0
+    ]
+   ],
+   "rb_rows": [
+    [
+     "Esperando el logo final",
+     "Diseño",
+     "no owner",
+     "Dec 10",
+     "open",
+     6,
+     4,
+     0
+    ]
+   ],
+   "slip_rows": [
+    [
+     "Wireframes",
+     "task due",
+     "Nov 27 → Dec 11",
+     1,
+     "+10"
+    ],
+    [
+     "Diseño",
+     "stage end",
+     "Dec 11 → Dec 23",
+     1,
+     "+8"
+    ]
+   ],
+   "added_rows": [
+    [
+     "Wireframes",
+     "—",
+     "Nov 3",
+     "created"
+    ]
+   ],
+   "notes": []
+  }
+ },
+ "closed_projects": [
+  {
+   "project": "dev:p-acme",
+   "name": "Portal Acme",
+   "board": "Desarrollo",
+   "closed": "2026-12-11",
+   "closed_text": "Dec 11",
+   "plan_actual": "51 → 68",
+   "delta": "+17",
+   "roadblocks": "4 · 26 wd open",
+   "silent": 14,
+   "slips": 14,
+   "stages": 5
+  },
+  {
+   "project": "dev:p-globex",
+   "name": "Campaña Globex",
+   "board": "Desarrollo",
+   "closed": "2026-11-27",
+   "closed_text": "Nov 27",
+   "plan_actual": "10 → 19",
+   "delta": "+9",
+   "roadblocks": "0 · 0 wd open",
+   "silent": 0,
+   "slips": 1,
+   "stages": 1
+  },
+  {
+   "project": "dev:p-app",
+   "name": "App móvil",
+   "board": "Desarrollo",
+   "closed": "2026-09-07",
+   "closed_text": "Sep 7",
+   "plan_actual": "70 → 71",
+   "delta": "+1",
+   "roadblocks": "1 · 7 wd open",
+   "silent": 5,
+   "slips": 0,
+   "stages": 4
+  }
+ ],
+ "hostile": {
+  "name_len": 326,
+  "name_plain": "[b]Hostil[/b] [31mProyecto muy largo Proyecto muy largo Proy",
+  "name_head_cut": "[b]Hostil[/b] [31mProyecto muy largo Pr…",
+  "roadblocks": 1000,
+  "owners": 61,
+  "stages": 32,
+  "tasks": 2000,
+  "frames": {
+   "196x62": {
+    "owner_rows": 52,
+    "owner_last": "   … 11 more owners — H writes them all",
+    "roadblock_rows": 52,
+    "first": " ▲ Bloqueo 0 [red]rojo[/r…        468wd ┆▲┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄▶·    open no owner · — · 466 wd silent",
+    "last": "   … 950 more roadblocks — H writes them all",
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 98,
+     "end": 7,
+     "right": 48,
+     "gutters": 4
+    },
+    "axis_k": 7,
+    "axis_w": 98,
+    "head": " Desarrollo  ◆ POSTMORTEM · [b]Hostil[/b] [31mProyecto muy largo Pr… · completed Sun Nov 8 · 2000 tasks · 32 stages                                       plan 469 wd → actual 469 wd · +0 wd (+0%)"
+   },
+   "194x29": {
+    "owner_rows": 52,
+    "owner_last": "   … 11 more owners — H writes them all",
+    "roadblock_rows": 52,
+    "first": " ▲ Bloqueo 0 [red]rojo[/r…        468wd ┆▲┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄▶·    open no owner · — · 466 wd silent",
+    "last": "   … 950 more roadblocks — H writes them all",
+    "cols": {
+     "label": 26,
+     "chip": 12,
+     "field": 98,
+     "end": 7,
+     "right": 46,
+     "gutters": 4
+    },
+    "axis_k": 7,
+    "axis_w": 98,
+    "head": " Desarrollo  ◆ POSTMORTEM · [b]Hostil[/b] [31mProyecto muy largo Pr… · completed Sun Nov 8 · 2000 tasks · 32 stages                                     plan 469 wd → actual 469 wd · +0 wd (+0%)"
+   },
+   "80x24": {
+    "owner_rows": 52,
+    "owner_last": "   … 11 more owners — H writes them all",
+    "roadblock_rows": 52,
+    "first": " ▲ Bloqueo 0 […   468wd ▲┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄",
+    "last": "   … 950 more roadblocks — H writes them all",
+    "cols": {
+     "label": 15,
+     "chip": 7,
+     "field": 54,
+     "end": 0,
+     "right": 0,
+     "gutters": 3
+    },
+    "axis_k": 7,
+    "axis_w": 54,
+    "head": " Desarrollo  ◆ POSTMORTEM · [b]Hostil[/b] [31mProyecto muy largo Pr…"
+   }
+  },
+  "markup_payloads": [
+   "[b]Hostil[/b]",
+   "[@click=quit]x",
+   ":smile:",
+   "\u001b[31m",
+   "\u0007"
+  ]
+ },
+ "perf": {
+  "open_seconds": 1.0,
+  "paint_seconds": 0.15,
+  "h_project_seconds": 1.0,
+  "h_closed_seconds_per_project": 0.25,
+  "convention": "tests/plan_fixture.py timed + assert_within (warm-up, best of 5, GC paused, a printed TIMING line), R-E4-B8-12 / E3-R2-11",
+  "r2_bound_50k_records": 0.2
+ },
+ "keys": {
+  "view": {
+   "escape": "close",
+   "tab": "section(1)",
+   "shift+tab": "section(-1)",
+   "down,j": "scroll(1)",
+   "up,k": "scroll(-1)",
+   "pagedown": "page(1)",
+   "pageup": "page(-1)",
+   "H": "report",
+   "o": "open_export"
+  },
+  "windows_first": "r, tab, shift+tab, pageup, pagedown, up, down, j, k, escape, H, o: every one is already bound and delivered elsewhere in the app (KEYMAP `H`, `j`/`k`, the arrows; PRESENT_KEYS tab / shift+tab / pgup / pgdn / o / escape); `r` is a plain letter with no shift on the US and the latam layouts"
+ },
+ "variants": {
+  "head_unknown_plan_196x62": " Desarrollo  ◆ POSTMORTEM · Portal Acme · completed Fri Dec 11 · 12 tasks · 5 stages                                                                                       plan — wd → actual 68 wd ",
+  "legend_mixed_196x62": " PLAN VS ACTUAL · plan = the plan as kept · 1 of 5 stages as they are now                                              ╌ plan  ┣━┫ actual, within its planned size  ┅ past it  ▽ plan end  ▼ closed ",
+  "stages_note_rows": [
+   "   ◌ no data before 2026-09-01",
+   " ▾ Portal Acme                  51→68wd ·●────────────────────────────────────────────────────────────────────────┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┤··┆·  Dec 11 plan end Nov 18 · closed +17 wd"
+  ],
+  "lead_count_0_rows": [
+   "── PHASE LEAD TIMES · working days each task sat in a phase (median, and the slowest 10%) ─────────────────────────────────────────────────────────────────────────────────────── ━ median  ╌┤ p90",
+   "   Backlog                          9wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌▸         10 tasks · p90 54 · max 63 · made by the pla…",
+   "   Doing                            7wd ━━━━━━━━━━━━━━━━━━━━━━━━━━━━╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┤                                                                 10 tasks · p90 11 · max 22",
+   "   Revisión                         4wd ━━━━━━━━━━━━━━━━╌╌╌╌┤                                                                                         5 tasks · p90 5 · max 5",
+   "   Done                               —                                                                                                               0 tasks · p90 — · max — · 11 still in it"
+  ],
+  "entries_two_heights": {
+   "week": "2026-10-12",
+   "rule": "── ENTRIES BY KIND · 16 in 14 weeks · one column per week, height = entries that week (tallest 2) ─────────────────────────────────────────────────────────────────────────────────────────────────",
+   "rows": [
+    "   roadblocks                         5 ·┆······┆······┆······┆······┆······█████··┆······┆······┆······┆······┆······▄▄▄▄▄··▄▄▄▄▄··▄▄▄▄▄··┆·         5 roadblocks · busiest week Oct 12",
+    "   notes                              4 ·▄▄▄▄▄··┆······┆······┆······┆······┆······┆······▄▄▄▄▄··┆······┆······┆······▄▄▄▄▄··┆······▄▄▄▄▄··┆·         4 notes · busiest week Sep 7",
+    "   tasks                              2 ·▄▄▄▄▄··┆······┆······┆······┆······┆······┆······┆······┆······┆······┆······▄▄▄▄▄··┆······┆······┆·         2 tasks · busiest week Sep 7",
+    "   follow-ups                         2 ·┆······┆······┆······┆······┆······┆······▄▄▄▄▄··┆······┆······┆······┆······▄▄▄▄▄··┆······┆······┆·         2 follow-ups · busiest week Oct 19",
+    "   resolved                           3 ·┆······┆······┆······┆······┆······┆······┆······▄▄▄▄▄··┆······┆······┆······┆······▄▄▄▄▄··▄▄▄▄▄··┆·         3 resolved · busiest week Oct 26"
+   ]
+  }
+ },
+ "standin": []
+}

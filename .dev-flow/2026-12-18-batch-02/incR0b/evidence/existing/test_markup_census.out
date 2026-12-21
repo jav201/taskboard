@@ -1,0 +1,13 @@
+.FF...                                                                   [100%]
+=================================== FAILURES ===================================
+E   AssertionError: exemptions not matching exactly one live site: [('modals.py', 'HelpModal.compose', 'from_markup', 'example')]
+    assert not [('modals.py', 'HelpModal.compose', 'from_markup', 'example')]
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_markup_census.py:434: AssertionError: exemptions not matching exactly one live site: [('modals.py', 'HelpModal.compose', 'from_markup', 'example')]
+E   AssertionError: markup parsers fed a non-literal:
+        modals.py:4082 HelpModal.compose from_markup(sw)
+    assert not [{'qual': 'HelpModal.compose', 'sink': 'from_markup', 'line': 4082, 'value': Name(id='sw', ctx=Load()), ...}]
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_markup_census.py:445: AssertionError: markup parsers fed a non-literal:
+=========================== short test summary info ============================
+FAILED tests/test_markup_census.py::test_TC_402_every_exemption_names_one_live_site
+FAILED tests/test_markup_census.py::test_TC_406_no_user_value_reaches_a_markup_parser
+2 failed, 4 passed in 9.33s

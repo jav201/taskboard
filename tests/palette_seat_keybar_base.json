@@ -1,0 +1,208 @@
+{
+ "base": "b59f502",
+ "widths": [
+  80,
+  118,
+  194,
+  196
+ ],
+ "views": [
+  "swimlanes",
+  "agenda",
+  "gantt",
+  "kanban",
+  "focus",
+  "chainmap",
+  "flow",
+  "standup",
+  "people",
+  "setup"
+ ],
+ "layers": [
+  "primary",
+  "more"
+ ],
+ "has_ctrl_p": false,
+ "bars": {
+  "swimlanes": {
+   "80": {
+    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  ⇥  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +19"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  ⇥  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +6"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  ⇥  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d Due  L  O  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  ⇥  H  ↓  ↑  ←  →"
+   }
+  },
+  "agenda": {
+   "80": {
+    "primary": "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +18"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +5"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d Due  L  O  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d Due  L  O  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  H  ↓  ↑  ←  →"
+   }
+  },
+  "gantt": {
+   "80": {
+    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  H +2",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +25"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w +12"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  C  #  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w  W  m  C  F  esc  /  #  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  C  #  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w  W  m  C  F  esc  /  #  H  ↓  ↑  ←  →"
+   }
+  },
+  "kanban": {
+   "80": {
+    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  #  ⇥  H +2",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +28"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  #  ⇥  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +15"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  #  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s  g  z  K  J  F  esc  /  #  ⇥  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  #  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  s  g  z  K  J  F  esc  /  #  ⇥  H  ↓  ↑  ←  →"
+   }
+  },
+  "focus": {
+   "80": {
+    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  ⇥  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +19"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  ⇥  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m +6"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  ⇥  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d Due  L  O  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  !  b  +  -  w  W  m  ⇥  H  ↓  ↑  ←  →"
+   }
+  },
+  "chainmap": {
+   "80": {
+    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +19"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  [  ]  !  b  +  -  w  W  m  C +6"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  C  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  [  ]  !  b  +  -  w  W  m  C  H  ,  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d Due  L  O  C  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  [  ]  !  b  +  -  w  W  m  C  H  ,  ↓  ↑  ←  →"
+   }
+  },
+  "flow": {
+   "80": {
+    "primary": "? Map  ; More  q Quit  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T +12"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   }
+  },
+  "standup": {
+   "80": {
+    "primary": "? Map  ; More  q Quit  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T +12"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   }
+  },
+  "people": {
+   "80": {
+    "primary": "? Map  ; More  q Quit  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T +12"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "? Map  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  H  ↓  ↑  ←  →"
+   }
+  },
+  "setup": {
+   "80": {
+    "primary": "? Map  ; More  q Quit  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T +15"
+   },
+   "118": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5  6  7  8  9  0  ↵  a  E  e  del  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  esc  H  ↓  ↑  ← +3"
+   },
+   "194": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8  9  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  esc  H  ↓  ↑  ←  →  ␣  ^s"
+   },
+   "196": {
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  H Report  ↓ Down  ↑ Up",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9  0  ↵  a  E  e  del  x  X  v  u  t  T  [  ]  !  b  +  -  m  esc  H  ↓  ↑  ←  →  ␣  ^s"
+   }
+  }
+ }
+}

@@ -1,0 +1,355 @@
+# RED on the base tree: worktree r0a-test at b59f502 (base b59f502), 2026-12-18T22:43:55-06:00
+$ HOME=$(mktemp -d) python -c "import taskboard; print(taskboard.__file__)"
+/home/javierg/github/taskboard-wt/r0a-test/taskboard/__init__.py
+$ HOME=$(mktemp -d) python -m pytest -p no:cacheprovider -q -rfE --tb=line tests/test_palette_seat_units.py tests/test_palette_seat_app.py
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                                                                            [100%]
+=============================================================================================== FAILURES ===============================================================================================
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.keymap.palette_rows does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.keymap.palette_rows does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: assert ['New proj'] == ['New project']
+      
+      At index 0 diff: 'New proj' != 'New project'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:194: AssertionError: assert ['New proj'] == ['New project']
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.app.SeatCommands does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.app.SeatCommands does not exist
+E   AssertionError: taskboard.keymap.palette_tier does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.keymap.palette_tier does not exist
+E   AssertionError: taskboard.keymap.works_in does not exist
+/home/javierg/github/taskboard-wt/r0a-test/tests/plan_view_fixture.py:67: AssertionError: taskboard.keymap.works_in does not exist
+E   AssertionError: assert not True
+     +  where True = hasattr(<module 'taskboard.modals' from '/home/javierg/github/taskboard-wt/r0a-test/taskboard/modals.py'>, 'CommandPalette')
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:301: AssertionError: assert not True
+E   assert 75 == 76
+     +  where 75 = len((Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group...w('agenda')", label='Agenda', universal=False, priority=False, views=None, primary=True, group='views', bar=True), ...))
+     +    where (Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group...w('agenda')", label='Agenda', universal=False, priority=False, views=None, primary=True, group='views', bar=True), ...) = keymap.KEYMAP
+     +  and   76 = ex('seat_r0a', 'rows')
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:316: assert 75 == 76
+E   AssertionError: no ^p seat row
+    assert False
+     +  where False = any(<generator object test_tc_7026_key_bar_unchanged.<locals>.<genexpr> at 0x7f8455170e10>)
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:331: AssertionError: no ^p seat row
+E   AssertionError: | `ctrl+p` | Palette | Find any command by its key, its name or a Spanish word and run it; in a view where it does not work it says where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |
+    assert 0 == 1
+     +  where 0 = <built-in method count of list object at 0x7f84550107c0>("| `ctrl+p` | Palette | Find any command by its key, its name or a Spanish word and run it; in a view where it does no...s where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |")
+     +    where <built-in method count of list object at 0x7f84550107c0> = ['## Keys', '', 'The key bar at the bottom shows the keys that work in the current view; `;` switches it', 'between the short and the full layer. Every key below is also in the command palette.', '', '| Key | Name | One line |', ...].count
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:356: AssertionError: | `ctrl+p` | Palette | Find any command by its key, its name or a Spanish word and run it; in a view where it does not work it says where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |
+E   AssertionError: no ctrl+p seat row
+    assert False
+     +  where False = any(<generator object test_tc_7027_readme_law.<locals>.<genexpr> at 0x7f8455038a90>)
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:365: AssertionError: no ctrl+p seat row
+E   AssertionError: ('ctrl+p', 'ctrl+p byte 0x10 (win32 uChar / xterm)')
+    assert ('ctrl+p' in {'?': Binding(key='?', action='legend', description='Map', show=True, key_display=None, priority=False, tooltip='', id...description='Boards', show=True, key_display=None, priority=False, tooltip='', id=None, system=False, group=None), ...})
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:392: AssertionError: ('ctrl+p', 'ctrl+p byte 0x10 (win32 uChar / xterm)')
+E   AssertionError: ('ctrl+p', 'kitty CSI 112;5 u')
+    assert ('ctrl+p' in {'?': Binding(key='?', action='legend', description='Map', show=True, key_display=None, priority=False, tooltip='', id...description='Boards', show=True, key_display=None, priority=False, tooltip='', id=None, system=False, group=None), ...})
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_units.py:392: AssertionError: ('ctrl+p', 'kitty CSI 112;5 u')
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: question_mark opened no palette: ['Screen', 'HelpModal', 'CommandPalette']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:285: AssertionError: question_mark opened no palette: ['Screen', 'HelpModal', 'CommandPalette']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: question_mark opened no palette: ['Screen', 'HelpModal', 'CommandPalette']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:285: AssertionError: question_mark opened no palette: ['Screen', 'HelpModal', 'CommandPalette']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: assert [] == [('ctrl+p', True)]
+      
+      Right contains one more item: ('ctrl+p', True)
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:813: AssertionError: assert [] == [('ctrl+p', True)]
+E   AssertionError: swimlanes
+    assert ['o URL', 'i ... Phases', ...] == ['^p Palette'...rojects', ...]
+      
+      At index 0 diff: 'o URL' != '^p Palette'
+      Right contains one more item: 'y Notices'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:841: AssertionError: swimlanes
+E   AssertionError: swimlanes
+    assert ['o URL', 'i ... Phases', ...] == ['^p Palette'...rojects', ...]
+      
+      At index 0 diff: 'o URL' != '^p Palette'
+      Right contains one more item: 'y Notices'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:841: AssertionError: swimlanes
+E   AssertionError: no ^p seat row
+    assert False
+     +  where False = any(<generator object test_tc_7025_keys_band_where_live.<locals>.<genexpr> at 0x7f8455870520>)
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:876: AssertionError: no ^p seat row
+E   AssertionError: ('swimlanes', 103)
+    assert ['Global  o U...   y Notices'] == ['Global  ^p ...p  y Notices']
+      
+      At index 0 diff: 'Global  o URL  i Images  p Plan  Q New proj  P Projects  f Phases  c Clocks  R Present  A All boards' != 'Global  ^p Palette  o URL  i Images  p Plan  Q New project  P Projects  f Phases  c Clocks  R Present'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:905: AssertionError: ('swimlanes', 103)
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+/home/javierg/github/taskboard-wt/r0a-test/tests/palette_fixture.py:288: AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+E   AssertionError: ['Screen', 'CommandPalette']
+    assert 1 == 0
+     +  where 1 = <function palettes at 0x7f84573e4ca0>(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+     +    where <function palettes at 0x7f84573e4ca0> = fx.palettes
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:973: AssertionError: ['Screen', 'CommandPalette']
+E   AssertionError: ['Screen', 'CommandPalette']
+    assert 1 == 0
+     +  where 1 = <function palettes at 0x7f84573e4ca0>(TaskboardApp(title='taskboard', classes={'-dark-mode'}, pseudo_classes={'dark', 'focus'}))
+     +    where <function palettes at 0x7f84573e4ca0> = fx.palettes
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:973: AssertionError: ['Screen', 'CommandPalette']
+E   AssertionError: assert 'Keys' == '?  Map'
+      
+      - ?  Map
+      + Keys
+/home/javierg/github/taskboard-wt/r0a-test/tests/test_palette_seat_app.py:1005: AssertionError: assert 'Keys' == '?  Map'
+======================================================================================= short test summary info ========================================================================================
+FAILED tests/test_palette_seat_units.py::test_tc_7002_row_text_is_plain - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7004_palette_rows_layer0 - AssertionError: taskboard.keymap.palette_rows does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7053_textual_rows_by_tier[theme] - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7053_textual_rows_by_tier[keys] - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7053_textual_rows_by_tier[quit] - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7055_help_line_escaped - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7006_owner_words_search - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7007_tiers[key-case] - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7007_tiers[order] - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7008_names_and_words[seat] - AssertionError: assert ['New proj'] == ['New project']
+FAILED tests/test_palette_seat_units.py::test_tc_7059_keys_named_as_words - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7009_controls[escape] - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7013_long_query_timed - AssertionError: taskboard.app.SeatCommands does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7056_accents_ignored_tier - AssertionError: taskboard.keymap.palette_tier does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7020_join - AssertionError: taskboard.keymap.works_in does not exist
+FAILED tests/test_palette_seat_units.py::test_tc_7022_one_palette_class - AssertionError: assert not True
+FAILED tests/test_palette_seat_units.py::test_tc_7023_ctrl_p_in_the_seat - assert 75 == 76
+FAILED tests/test_palette_seat_units.py::test_tc_7026_key_bar_unchanged - AssertionError: no ^p seat row
+FAILED tests/test_palette_seat_units.py::test_tc_7027_readme_row - AssertionError: | `ctrl+p` | Palette | Find any command by its key, its name or a Spanish word and run it; in a view where it does...
+FAILED tests/test_palette_seat_units.py::test_tc_7027_readme_law - AssertionError: no ctrl+p seat row
+FAILED tests/test_palette_seat_units.py::test_tc_7028_key_forms[windows] - AssertionError: ('ctrl+p', 'ctrl+p byte 0x10 (win32 uChar / xterm)')
+FAILED tests/test_palette_seat_units.py::test_tc_7028_key_forms[kitty] - AssertionError: ('ctrl+p', 'kitty CSI 112;5 u')
+FAILED tests/test_palette_seat_app.py::test_tc_7001_rows_in_every_context[views] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7001_rows_in_every_context[screens] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7002_row_text - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7003_help_lines[scoped] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7003_help_lines[none] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7004_discovery_order[views] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7004_discovery_order[plan] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[kanban] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[plan] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7005_textual_rows_after[no-second-quit] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7053_textual_rows_by_tier[after-seat] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7053_textual_rows_by_tier[no-maximize] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7054_no_boards_row_on_the_home - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7055_help_line_escaped_in_the_palette - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_at_5901_the_palette_lists_the_seat_everywhere - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7006_owner_words - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7007_tiers_in_the_palette - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7008_names_and_words[painted] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7008_names_and_words[spanish] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7009_controls[nul] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7010_markup_is_literal - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7011_spaces_list_every_row - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7012_no_match_runs_nothing - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7056_accents_ignored - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7057_words_in_any_order - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_at_5902_the_owners_words - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7014_live_rows_act_as_their_key[batch8] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7014_live_rows_act_as_their_key[scoped] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7015_refuse_where_not_live[views] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7015_refuse_where_not_live[nothing-runs] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7016_refuse_over_screens[home] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7016_refuse_over_screens[capture] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7016_refuse_over_screens[plan] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7016_refuse_over_screens[form] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7016_refuse_over_screens[held-and-modal] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[home] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[plan] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[capture] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[form] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7017_screen_keys_run[agenda] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7018_help_closes_first[help] - AssertionError: question_mark opened no palette: ['Screen', 'HelpModal', 'CommandPalette']
+FAILED tests/test_palette_seat_app.py::test_tc_7018_help_closes_first[map] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7019_refusal_notice - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7021_close_runs_nothing[kanban] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7021_close_runs_nothing[plan] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_at_5903_choosing - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7022_help_opens_the_same_palette - AssertionError: question_mark opened no palette: ['Screen', 'HelpModal', 'CommandPalette']
+FAILED tests/test_palette_seat_app.py::test_at_5904_one_palette - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7023_one_palette_binding - AssertionError: assert [] == [('ctrl+p', True)]
+FAILED tests/test_palette_seat_app.py::test_tc_7024_global_line[80x24] - AssertionError: swimlanes
+FAILED tests/test_palette_seat_app.py::test_tc_7024_global_line[118x30] - AssertionError: swimlanes
+FAILED tests/test_palette_seat_app.py::test_tc_7025_keys_band_where_live - AssertionError: no ^p seat row
+FAILED tests/test_palette_seat_app.py::test_at_5905_the_legends - AssertionError: ('swimlanes', 103)
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[swimlanes] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[agenda] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[gantt] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[kanban] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[focus] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[chainmap] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[flow] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[standup] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[people] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[setup] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[lens] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[home] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[capture] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[plan] - AssertionError: the palette lists no seat row: ['Keys', 'Maximize', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[help] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[form] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[all-agenda] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[directory] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[marks] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[added] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[present] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_ctrl_p_everywhere[picker] - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7029_no_second_palette - AssertionError: the palette lists no seat row: ['Keys', 'Quit', 'Screenshot', 'Theme']
+FAILED tests/test_palette_seat_app.py::test_tc_7030_strips_hold_ctrl_p[when] - AssertionError: ['Screen', 'CommandPalette']
+FAILED tests/test_palette_seat_app.py::test_tc_7030_strips_hold_ctrl_p[entry] - AssertionError: ['Screen', 'CommandPalette']
+FAILED tests/test_palette_seat_app.py::test_at_5906_ctrl_p_opens_once - AssertionError: assert 'Keys' == '?  Map'
+101 failed in 64.79s (0:01:04)

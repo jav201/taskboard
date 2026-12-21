@@ -1,19 +1,66 @@
-"""Append-only transition log sidecar for a board.
+"""Append-only action log sidecar for a board (batch 2026-12-18-batch-02, R1).
 
-Every phase movement is written to ``<board_dir>/history.jsonl`` as one JSON
-line.  The writer and reader both never raise: a failed append sets
-``HISTORY_ERROR`` and returns ``None``; a missing or malformed file reads as an
-empty history with a skip count.  This mirrors the desk journal discipline:
-silent loss is worse than a visible error, so the board mutation always wins.
+Every recorded change is written to ``<board_dir>/history.jsonl`` as one line of
+ASCII-only JSON: a phase move or a birth in today's legacy shape
+``{task, from, to, at}``, every other change as a *kind line*
+``{"kind": ..., ..., "at": ...}`` (fourteen kinds, ``KIND_KEYS``).
+
+The one recording seat is the board write (``models.Board.save`` and
+``save_atomic`` call ``Board._log_write``): ``snapshot`` takes the tracked state
+of a board, ``changes`` is the pure difference between two states and
+``append_records`` writes a write's records with one open and one write. The
+writer and both readers never raise: a refusal or a failure is passed through
+``note_failure`` (``HISTORY_ERROR``, ``LAST_FAILURE``, ``FAILURES``) and the
+board mutation always wins.
+
+Two views of the reader: ``read(path)`` gives today's phase records to the
+flow view and the added list, an unchanged file served from ``MEMO``;
+``read(path, every_kind=True)`` gives every valid record in the pinned shapes
+(R2's input). Nothing here touches the network or a process.
 """
 
 from __future__ import annotations
 
 import json
+import os
+import re
 from datetime import datetime
 from pathlib import Path
 
-HISTORY_ERROR: str | None = None
+HISTORY_ERROR: str | None = None     # None after a successful append (shipped meaning)
+LAST_FAILURE: str | None = None      # the latest refusal's or failure's text; never cleared
+FAILURES: int = 0                    # refusals and failures counted in this process
+STOPPED: dict[str, int] = {}         # history path -> its size at the cap refusal
+MEMO: dict[str, tuple] = {}          # history path -> (size, mtime_ns, records, skipped)
+
+ID_MAX = 64
+TEXT_MAX = 200
+CAP_BYTES = 32 * 1024 * 1024
+READ_MAX = 64 * 1024 * 1024
+LINE_MAX = 65_536
+KIND_PREFIX = '{"kind":'
+FULL_MESSAGE = ("history.jsonl is full (32 MiB): this change was not logged \u2014 rename "
+                "the file to start a new log. The board is saved.")
+STAGE_FIELDS = ("name", "start", "end", "state", "solo")
+KIND_KEYS = {
+    "phase": ("kind", "task", "project", "from", "to"),
+    "date": ("kind", "task", "project", "field", "from", "to"),
+    "blocked": ("kind", "task", "project", "from", "to"),
+    "project": ("kind", "task", "project", "from", "to"),
+    "stage": ("kind", "task", "project", "from", "to"),
+    "deleted": ("kind", "task", "project", "from", "to"),
+    "board": ("kind", "task", "project", "from", "to"),
+    "project_date": ("kind", "project", "field", "from", "to"),
+    "status": ("kind", "project", "from", "to"),
+    "stage_added": ("kind", "project", "stage", "from", "to"),
+    "stage_removed": ("kind", "project", "stage", "from", "to"),
+    "stage_changed": ("kind", "project", "stage", "field", "from", "to"),
+    "entry_added": ("kind", "project", "stage", "entry", "parent", "from", "to"),
+    "entry_removed": ("kind", "project", "stage", "entry", "parent", "from", "to"),
+}
+KINDS = {k: keys + ("at",) for k, keys in KIND_KEYS.items()}
+
+_BAD_ID = re.compile("[\x00-\x1f\x7f-\x9f]")
 
 
 def history_path(board_path: str | Path) -> Path:
@@ -21,67 +68,496 @@ def history_path(board_path: str | Path) -> Path:
     return Path(board_path).parent / "history.jsonl"
 
 
-def append(board_path, record: dict, at: datetime | None = None) -> dict | None:
-    """Append one transition record to the board's history file.
+def now() -> datetime:
+    """The log's one clock seam: read once per board write."""
+    return datetime.now()
 
-    ``record`` is extended with ``at`` (ISO-8601, second precision) when the
-    caller does not supply it.  ``Path.parent.mkdir`` is performed here so the
-    writer is self-contained.  On any OSError ``HISTORY_ERROR`` is set and
-    ``None`` is returned; the caller must NOT let that abort the board mutation.
-    """
-    global HISTORY_ERROR
-    at = at or datetime.now()
-    line_record = {**record, "at": at.isoformat(timespec="seconds")}
-    path = history_path(board_path)
+
+def note_failure(text: str) -> None:
+    """The one seat of every refusal and failure (counted, last text kept)."""
+    global HISTORY_ERROR, LAST_FAILURE, FAILURES
     try:
+        HISTORY_ERROR = text
+        LAST_FAILURE = text
+        FAILURES += 1
+    except Exception:       # pragma: no cover - never raises
+        pass
+
+
+def _failure(exc: BaseException) -> str:
+    return f"{type(exc).__name__}: {exc}"
+
+
+# ---- value rules -------------------------------------------------------------
+def _recordable(v) -> bool:
+    return isinstance(v, str) and 1 <= len(v) <= ID_MAX and not _BAD_ID.search(v)
+
+
+def _id_or_none(v):
+    return v if _recordable(v) else None
+
+
+def _day(v):
+    from . import models
+    d = models.parse_iso(v) if isinstance(v, str) else None
+    return d.isoformat() if d is not None else None
+
+
+def _text(v):
+    from . import models
+    return models.strip_controls(v)[:TEXT_MAX] if isinstance(v, str) else None
+
+
+# ---- the tracked state ---------------------------------------------------------
+def _stage_key(raw):
+    if not isinstance(raw, list):
+        return type(raw).__name__
+    return tuple((s.get("id"), s.get("name"), s.get("start"), s.get("end"), s.get("state"),
+                  s.get("closed"), s.get("solo")) if isinstance(s, dict) else None
+                 for s in raw)
+
+
+def _entry_key(raw):
+    if not isinstance(raw, list):
+        return type(raw).__name__
+    return tuple((item.get("id"), item.get("kind"), item.get("at"), item.get("stage"),
+                  item.get("parent")) if isinstance(item, dict) else None for item in raw)
+
+
+def snapshot(board) -> dict:
+    """The tracked state of ``board`` as raw keys, nothing normalised.
+
+    ``tasks``: per task holding a recordable id (its first holder) the tuple
+    (project, phase, start, due, blocked, stage) as stored. ``projects``: per
+    project holding a recordable id (its first holder) the stored stages and
+    entries as tuples and the raw (start, due, status). Never raises: any
+    exception is noted and the empty state returned."""
+    try:
+        tasks: dict = {}
+        projects: dict = {}
+        for t in board.tasks:
+            tid = t.id
+            if _recordable(tid) and tid not in tasks:     # an unhashable id never hashed
+                tasks[tid] = (t.project_id, t.phase, t.start_date, t.due_date,
+                              bool(t.blocked), t.stage)
+        for p in board.projects:
+            pid = p.id
+            if _recordable(pid) and pid not in projects:
+                extra = p.extra if isinstance(p.extra, dict) else {}
+                projects[pid] = (_stage_key(getattr(p, "stages", None)),
+                                 _entry_key(extra.get("entries")),
+                                 (p.start_date, p.due_date, p.status))
+        return {"tasks": tasks, "projects": projects}
+    except Exception as exc:
+        note_failure(_failure(exc))
+        return {"tasks": {}, "projects": {}}
+
+
+def _project_values(raw):
+    from . import models
+    start, due, status = raw
+    return {"start": _day(start), "due": _day(due),
+            "status": status if status in models.PROJECT_STATUSES else None}
+
+
+def _task_values(raw):
+    from . import models
+    project, phase, start, due, blocked, stage = raw
+    return {"phase": phase if isinstance(phase, str) else None, "start": _day(start),
+            "due": _day(due), "blocked": blocked, "project": _id_or_none(project),
+            "stage": models.normalise_stage_id(stage)}
+
+
+def _stages_of(key):
+    from . import models
+    if not isinstance(key, tuple):
+        return {}
+    raw = [dict(zip(("id", "name", "start", "end", "state", "closed", "solo"), k))
+           for k in key if k is not None]
+    out = {}
+    for st in models.normalise_stages(raw):
+        out[st["id"]] = {"name": _text(st["name"]), "start": st["start"], "end": st["end"],
+                         "state": st["state"], "solo": st.get("solo") is True}
+    return out
+
+
+class _Holder:
+    def __init__(self, entries):
+        self.extra = {"entries": entries}
+
+
+def _entries_of(key):
+    from . import entries
+    if not isinstance(key, tuple):
+        return {}
+    raw = [dict(zip(("id", "kind", "at", "stage", "parent"), k)) if k is not None else 0
+           for k in key]
+    out = {}
+    for e in entries.project_entries(_Holder(raw)):
+        if _recordable(e.id):
+            out[e.id] = {"kind": e.kind, "stage": _id_or_none(e.stage),
+                         "parent": _id_or_none(e.parent)}
+    return out
+
+
+def changes(before: dict, after: dict) -> list[dict]:
+    """The records between two states, pure, in the fixed order: per task in board
+    order its phase, start, due, blocked, project and stage; then per project in
+    board order its start and due (``project_date``), status, removed, added and
+    changed stages and added and removed entries. Only objects held in both states
+    are compared and values are read only where the raw keys differ."""
+    out: list[dict] = []
+    old_tasks = before["tasks"]
+    for tid, raw in after["tasks"].items():
+        old = old_tasks.get(tid)
+        if old is None or old == raw:
+            continue
+        was, now_ = _task_values(old), _task_values(raw)
+        pid = now_["project"]
+        if was["phase"] != now_["phase"] and isinstance(now_["phase"], str):
+            out.append({"kind": "phase", "task": tid, "project": pid,
+                        "from": was["phase"], "to": now_["phase"]})
+        for f in ("start", "due"):
+            if was[f] != now_[f]:
+                out.append({"kind": "date", "task": tid, "project": pid, "field": f,
+                            "from": was[f], "to": now_[f]})
+        if was["blocked"] != now_["blocked"]:
+            out.append({"kind": "blocked", "task": tid, "project": pid,
+                        "from": was["blocked"], "to": now_["blocked"]})
+        if was["project"] != now_["project"]:
+            out.append({"kind": "project", "task": tid, "project": pid,
+                        "from": was["project"], "to": now_["project"]})
+        if was["stage"] != now_["stage"]:
+            out.append({"kind": "stage", "task": tid, "project": pid,
+                        "from": was["stage"], "to": now_["stage"]})
+    old_projects = before["projects"]
+    for pid, (skey, ekey, fkey) in after["projects"].items():
+        old = old_projects.get(pid)
+        if old is None:
+            continue
+        if old[2] != fkey:
+            was_p, now_p = _project_values(old[2]), _project_values(fkey)
+            for f in ("start", "due"):
+                if was_p[f] != now_p[f]:
+                    out.append({"kind": "project_date", "project": pid, "field": f,
+                                "from": was_p[f], "to": now_p[f]})
+            if (was_p["status"] != now_p["status"] and was_p["status"] is not None
+                    and now_p["status"] is not None):
+                out.append({"kind": "status", "project": pid, "from": was_p["status"],
+                            "to": now_p["status"]})
+        if old[0] != skey:
+            was_s, now_s = _stages_of(old[0]), _stages_of(skey)
+            for sid, st in was_s.items():
+                if sid not in now_s:
+                    out.append({"kind": "stage_removed", "project": pid, "stage": sid,
+                                "from": dict(st), "to": None})
+            for sid, st in now_s.items():
+                if sid not in was_s:
+                    out.append({"kind": "stage_added", "project": pid, "stage": sid,
+                                "from": None, "to": dict(st)})
+            for sid, st in now_s.items():
+                o = was_s.get(sid)
+                if o is None:
+                    continue
+                for f in STAGE_FIELDS:
+                    if o[f] != st[f]:
+                        out.append({"kind": "stage_changed", "project": pid, "stage": sid,
+                                    "field": f, "from": o[f], "to": st[f]})
+        if old[1] != ekey:
+            was_e, now_e = _entries_of(old[1]), _entries_of(ekey)
+            for eid, e in now_e.items():
+                if eid not in was_e:
+                    out.append({"kind": "entry_added", "project": pid, "stage": e["stage"],
+                                "entry": eid, "parent": e["parent"], "from": None,
+                                "to": e["kind"]})
+            for eid, e in was_e.items():
+                if eid not in now_e:
+                    out.append({"kind": "entry_removed", "project": pid, "stage": e["stage"],
+                                "entry": eid, "parent": e["parent"], "from": e["kind"],
+                                "to": None})
+    return out
+
+
+def deleted(task, back: bool = False) -> dict:
+    """A ``deleted`` record: phase -> null, or with ``back`` (an undo putting it
+    back) null -> phase."""
+    rec = {"kind": "deleted", "task": task.id, "project": _id_or_none(task.project_id),
+           "from": task.phase, "to": None}
+    if back:
+        rec["from"], rec["to"] = None, task.phase
+    return rec
+
+
+def rephase(baseline: dict, moves: dict) -> None:
+    """Move the baseline with a phase rename or deletion, so the tasks it moves
+    are not read as phase moves. Never raises: a failure is noted and the
+    baseline emptied."""
+    try:
+        tasks = baseline["tasks"]
+        for tid, phase in moves.items():
+            held = tasks.get(tid)
+            if held is not None:
+                tasks[tid] = (held[0], phase) + tuple(held[2:])
+    except Exception as exc:
+        note_failure(_failure(exc))
+        try:
+            baseline["tasks"], baseline["projects"] = {}, {}
+        except Exception:
+            pass
+
+
+# ---- the writer ------------------------------------------------------------------
+def _finish(records, undo: bool, at: str) -> list[dict]:
+    """Each record as written: a phase change no undo made and a record with no
+    ``kind`` (a birth) in the legacy shape, every other one as a kind line with
+    exactly its table keys, ``undo`` before ``at``, ``at`` last. The id rules hold for every
+    record handed in (E5-B9-1): one whose task is not a recordable id is not written
+    (LLR-5911.7), and a project that is not one is written as null (LLR-5911.8)."""
+    out = []
+    for r in records:
+        if "task" in r and not _recordable(r["task"]):
+            continue
+        own = r.get("at")
+        if "kind" not in r:
+            out.append({"task": r["task"], "from": r["from"], "to": r["to"], "at": own or at})
+            continue
+        kind = r["kind"]
+        if kind == "phase" and not undo:
+            out.append({"task": r["task"], "from": r["from"], "to": r["to"], "at": at})
+            continue
+        rec = {k: r[k] for k in KIND_KEYS[kind] if k in r}
+        if "project" in rec:
+            rec["project"] = _id_or_none(rec["project"])
+        if kind == "board":
+            rec["from"], rec["to"] = _text(rec.get("from")), _text(rec.get("to"))
+        if undo:
+            rec["undo"] = True
+        rec["at"] = own or at
+        out.append(rec)
+    return out
+
+
+def append_records(board_path, records, undo: bool = False) -> int:
+    """Append all ``records`` of one board write with one open and one write.
+
+    Each line is ASCII-only JSON ending in LF. Refused (nothing written, the
+    failure noted, 0 returned) when it would pass 32 MiB or the log is stopped;
+    any exception is noted and 0 returned. Returns the count written."""
+    global HISTORY_ERROR
+    if not records:
+        return 0
+    try:
+        at = now().isoformat(timespec="seconds")
+        finished = _finish(records, undo, at)
+        if not finished:
+            return 0
+        data = "".join(json.dumps(r, ensure_ascii=True) + "\n"
+                       for r in finished).encode("ascii")
+        path = history_path(board_path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(line_record, ensure_ascii=False) + "\n")
-    except OSError as exc:
-        HISTORY_ERROR = f"{type(exc).__name__}: {exc}"
-        return None
+        key = str(path)
+        with open(path, "a+b") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            lead = b""
+            if size:
+                f.seek(-1, os.SEEK_END)
+                if f.read(1) != b"\n":
+                    lead = b"\n"
+            if size + len(lead) + len(data) > CAP_BYTES or (
+                    key in STOPPED and size >= STOPPED[key]):
+                STOPPED[key] = min(size, STOPPED.get(key, size))
+                note_failure(FULL_MESSAGE)
+                return 0
+            f.write(lead + data)
+        STOPPED.pop(key, None)
+    except Exception as exc:
+        note_failure(_failure(exc))
+        return 0
     HISTORY_ERROR = None
-    return line_record
+    return len(finished)
 
 
-def read(board_path) -> tuple[list[dict], int]:
-    """Read every valid transition record and count how many lines were skipped.
+def append(board_path, record: dict, at: datetime | None = None) -> dict | None:
+    """Append one record (today's signature and return value), a thin wrapper
+    over ``append_records``: the line record when written, None when refused or
+    failed. ``record`` is extended with ``at`` (ISO-8601, second precision)."""
+    try:
+        line_record = {**record, "at": (at or now()).isoformat(timespec="seconds")}
+    except Exception as exc:
+        note_failure(_failure(exc))
+        return None
+    return line_record if append_records(board_path, [line_record]) == 1 else None
 
-    A missing file is an empty history.  A line is skipped when it is blank,
-    invalid JSON, or valid JSON with the wrong shape: it must be a dict whose
-    ``task`` and ``to`` and ``at`` values are strings and whose ``from`` value
-    is either ``None`` or a string.
-    """
-    path = history_path(board_path)
-    if not path.exists():
-        return [], 0
-    records: list[dict] = []
+
+# ---- the reader --------------------------------------------------------------------
+def _norm_kind(obj):
+    """The every-kind validation: the normalised record, or None (skipped)."""
+    from . import entries, models
+    at = obj.get("at")
+    try:
+        when = datetime.fromisoformat(at) if isinstance(at, str) else None
+    except ValueError:
+        when = None
+    if when is None or when.tzinfo is not None:
+        return None
+    if "kind" not in obj:
+        if not (isinstance(obj.get("task"), str) and isinstance(obj.get("to"), str)
+                and (obj.get("from") is None or isinstance(obj.get("from"), str))):
+            return None
+        return {"kind": "phase", "task": obj["task"], "project": None,
+                "from": obj.get("from"), "to": obj["to"], "at": at}
+    kind = obj.get("kind")
+    if not isinstance(kind, str) or kind not in KIND_KEYS:
+        return None
+    undo = obj.get("undo")
+    if undo is not None and undo is not True:
+        return None
+
+    def ident(k, opt=False):
+        v = obj.get(k)
+        return (v is None and opt and k in obj) or _recordable(v)
+
+    def dayv(v):
+        return v is None or (isinstance(v, str) and _day(v) == v)
+
+    def txt(v):
+        return isinstance(v, str) and len(v) <= TEXT_MAX
+
+    def stage_dict(v):
+        return (isinstance(v, dict) and txt(v.get("name")) and dayv(v.get("start"))
+                and dayv(v.get("end")) and v.get("state") in models.STAGE_STATES
+                and isinstance(v.get("solo"), bool))
+
+    f, t_ = obj.get("from"), obj.get("to")
+    if kind in ("phase", "date", "blocked", "project", "stage", "deleted"):
+        ok = ident("task") and ident("project", opt=True)
+        if kind == "phase":                    # only an undo writes a `phase` kind line
+            ok = ok and (f is None or isinstance(f, str)) and isinstance(t_, str) \
+                and undo is True
+        elif kind == "date":
+            ok = ok and obj.get("field") in ("start", "due") and dayv(f) and dayv(t_)
+        elif kind == "blocked":
+            ok = ok and isinstance(f, bool) and isinstance(t_, bool)
+        elif kind in ("project", "stage"):
+            ok = ok and (f is None or _recordable(f)) and (t_ is None or _recordable(t_))
+        else:
+            ok = ok and (f is None or isinstance(f, str)) \
+                and (t_ is None or isinstance(t_, str)) and (f is None) != (t_ is None)
+    elif kind == "board":
+        ok = (("task" not in obj) or ident("task")) and ident("project", opt=True) \
+            and txt(f) and txt(t_)
+    elif kind == "project_date":
+        ok = ident("project") and obj.get("field") in ("start", "due") and dayv(f) and dayv(t_)
+    elif kind == "status":
+        ok = ident("project") and f in models.PROJECT_STATUSES \
+            and t_ in models.PROJECT_STATUSES
+    elif kind in ("stage_added", "stage_removed"):
+        ok = ident("project") and ident("stage") and (
+            (f is None and stage_dict(t_)) if kind == "stage_added"
+            else (stage_dict(f) and t_ is None))
+    elif kind == "stage_changed":
+        fld = obj.get("field")
+        check = {"name": txt, "start": dayv, "end": dayv,
+                 "state": lambda v: v in models.STAGE_STATES,
+                 "solo": lambda v: isinstance(v, bool)}.get(fld)
+        ok = ident("project") and ident("stage") and check is not None \
+            and check(f) and check(t_)
+    else:
+        ok = ident("project") and ident("stage", opt=True) and ident("entry") \
+            and ident("parent", opt=True) and (
+                (f is None and t_ in entries.ENTRY_KINDS) if kind == "entry_added"
+                else (f in entries.ENTRY_KINDS and t_ is None))
+    if not ok:
+        return None
+    out = {k: obj.get(k) for k in KIND_KEYS[kind]}
+    for k in ("from", "to"):                   # a stage value: a fresh dict of its five keys
+        if isinstance(out[k], dict):
+            out[k] = {sk: out[k][sk] for sk in STAGE_FIELDS}
+    if undo:
+        out["undo"] = True
+    out["at"] = at
+    return out
+
+
+def _legacy_ok(obj) -> bool:
+    return (isinstance(obj.get("task"), str)
+            and (obj.get("from") is None or isinstance(obj.get("from"), str))
+            and isinstance(obj.get("to"), str) and isinstance(obj.get("at"), str))
+
+
+def _read_file(path, every_kind: bool):
+    out: list[dict] = []
     skipped = 0
-    with open(path, "r", encoding="utf-8") as f:
-        for raw in f:
-            text = raw.strip()
-            if not text:
-                continue
-            try:
-                obj = json.loads(text)
-            except json.JSONDecodeError:
+    try:
+        with open(path, "rb") as f:
+            data = f.read(READ_MAX + 1)
+    except OSError:
+        return [], 1, False
+    rest = len(data) > READ_MAX
+    if rest:                                  # whole lines only; the rest is one skipped line
+        data = data[:data.rfind(b"\n", 0, READ_MAX) + 1]
+    for raw in data.split(b"\n"):
+        raw = raw.strip()
+        if not raw:
+            continue
+        if len(raw) > LINE_MAX:
+            skipped += 1
+            continue
+        try:
+            s = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            skipped += 1
+            continue
+        if not every_kind and s.startswith(KIND_PREFIX):
+            continue
+        try:
+            obj = json.loads(s)
+        except (ValueError, RecursionError):
+            skipped += 1
+            continue
+        if not isinstance(obj, dict):
+            skipped += 1
+            continue
+        if every_kind:
+            n = _norm_kind(obj)
+            if n is None:
                 skipped += 1
-                continue
-            if not isinstance(obj, dict):
-                skipped += 1
-                continue
-            if not isinstance(obj.get("task"), str):
-                skipped += 1
-                continue
-            from_value = obj.get("from")
-            if not (from_value is None or isinstance(from_value, str)):
-                skipped += 1
-                continue
-            if not isinstance(obj.get("to"), str):
-                skipped += 1
-                continue
-            if not isinstance(obj.get("at"), str):
-                skipped += 1
-                continue
-            records.append(obj)
-    return records, skipped
+            else:
+                out.append(n)
+        elif _legacy_ok(obj):
+            out.append(obj)
+        else:
+            skipped += 1
+    if rest:
+        skipped += 1
+    return out, skipped, True
+
+
+def read(board_path, every_kind: bool = False) -> tuple[list[dict], int]:
+    """Read the history and count the lines skipped. Never raises.
+
+    With no option: today's phase records (a line beginning ``{"kind":`` is
+    passed over uncounted), a file unchanged since the last such read served
+    from ``MEMO`` without opening it. With ``every_kind=True``: every valid
+    record as an every-kind record (legacy lines as ``phase`` records with
+    ``project`` null), a record breaking the table skipped and counted; always
+    read from the file. Reads at most the first 64 MiB."""
+    try:
+        path = history_path(board_path)
+        try:
+            st = os.stat(path)
+        except FileNotFoundError:
+            return [], 0
+        except OSError:
+            return [], 1
+        key = str(path)
+        hit = None if every_kind else MEMO.get(key)
+        if hit is not None and hit[:2] == (st.st_size, st.st_mtime_ns):
+            return list(hit[2]), hit[3]
+        out, skipped, ok = _read_file(path, every_kind)
+        if ok and not every_kind:
+            MEMO[key] = (st.st_size, st.st_mtime_ns, out, skipped)
+        return list(out), skipped
+    except Exception:
+        return [], 1

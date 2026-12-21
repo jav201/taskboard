@@ -1,0 +1,24 @@
+ Desarrollo  ◆ POSTMORTEM · Sitio Initech                           34 of 29 wd
+ PLAN VS ACTUAL · plan = the plan as kept              ╌ plan  ━ actual  ┅ past
+      today Fri Dec 18  November 2026  ┃Dec ▽  18
+                        1   ┆  15  ┆   1  ┆   15 ┆  ┆
+ ▾ Sitio Inite… 34/29wd ●────────────────────┄┄▶·┆··┆ plan end Dec 11 · 34 wd …
+  Descubrimien…       = ┣━━━━━┫┆···┆··┆···┆··┆·╎·┆··┆
+  Diseño             +5 ┆···┆··╶┣━━━━━━━━━━━━┅┅▶·┆··┆ still open · started 1 w…
+
+── ROADBLOCKS · 1 · 6 wd open · 4 wd without follow-up · 1 still open ─────────
+ ▲ Esperando e…     6wd ┆···┆··┆···┆··┆···┆▲──┄▶·┆··┆ no owner · Diseño · 4 wd…
+
+── BY OWNER · who held them, and how long nobody followed up ──────────────────
+   no owner           1 ━━━━┄┄┄┄┄┄┄┄                  6 wd open · 4 wd without…
+                                                                               ▂
+── ENTRIES BY KIND · 1 in 1 week · one column per week, height = entries that…
+   roadblocks         1 ┆···┆··┆···┆··┆···███┆·╎·┆··┆ 1 roadblocks · busiest w…
+   notes              0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 notes
+   tasks              0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 tasks
+   follow-ups         0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 follow-ups
+   resolved           0 ┆···┆··┆···┆··┆···┆··┆·╎·┆··┆ 0 resolved
+
+  09:05:00 · Fri 18 Dec 2026 · W51 · Mexico City 09:05 · New York 10:05
+                                                                             ▲2
+ esc Close   ⇥ ⇧⇥ Section   ↑↓ j k pgup pgdn Scroll   H Report   o Open   ?

@@ -1,0 +1,184 @@
+# RED on base 5af6595 (worktree r3b-test: tests only changed), 2026-12-19T13:31:19-06:00
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r3b-test/taskboard/__init__.py
+5af6595 dev-flow(batch-09 E3): R3 corrections applied and split (R3a view 85, R3b H section 27); R-E3-B9-22
+ M tests/test_lens_app.py
+ M tests/test_report_html.py
+?? .dev-flow/2026-12-18-batch-02/incR3b/evidence/
+?? tests/postmortem_report_fixture.py
+?? tests/test_postmortem_report.py
+?? tests/test_postmortem_report_page.py
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFsssssssssss [ 85%]
+sssssssssFFs                                                             [100%]
+=================================== FAILURES ===================================
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+----------------------------- Captured stdout call -----------------------------
+/tmp/pytest-of-javierg/pytest-3436/test_at_5984_extract_carries_t0/Año 2026 dev/reports/workspace-año-2026-dev-portal-acme-2026-12-18.html
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   ModuleNotFoundError: No module named 'taskboard.postmortem_view'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem_view'
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: taskboard.report_html.closed_row_html does not exist
+/home/javierg/github/taskboard-wt/r3b-test/tests/postmortem_report_fixture.py:75: AssertionError: taskboard.report_html.closed_row_html does not exist
+E   AssertionError: taskboard.report_html.section_html does not exist
+/home/javierg/github/taskboard-wt/r3b-test/tests/postmortem_report_fixture.py:75: AssertionError: taskboard.report_html.section_html does not exist
+E   AssertionError: report_html.extract takes no postmortem= keyword
+/home/javierg/github/taskboard-wt/r3b-test/tests/postmortem_report_fixture.py:128: AssertionError: report_html.extract takes no postmortem= keyword
+E   AssertionError: report_html.extract takes no postmortem= keyword
+/home/javierg/github/taskboard-wt/r3b-test/tests/postmortem_report_fixture.py:128: AssertionError: report_html.extract takes no postmortem= keyword
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: assert (1 == 1 and True is False)
+     +  where 1 = len([(([('dev', 'Desarrollo', 'sky', <taskboard.models.Board object at 0x7f120bcc2c90>)], {}, {}, datetime.date(2026, 12, 18)), {'project': None})])
+     +  and   True = <built-in method get of dict object at 0x7f120b5e1f80>('postmortem', True)
+     +    where <built-in method get of dict object at 0x7f120b5e1f80> = {'project': None}.get
+/home/javierg/github/taskboard-wt/r3b-test/tests/test_postmortem_report.py:394: AssertionError: assert (1 == 1 and True is False)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: assert (1 == 1 and True is False)
+     +  where 1 = len([(([('dev', 'Desarrollo', 'sky', <taskboard.models.Board object at 0x7f120b354b90>)], {}, {}, datetime.date(2026, 12, 18)), {'project': 'dev:p-acme'})])
+     +  and   True = <built-in method get of dict object at 0x7f120b020bc0>('postmortem', True)
+     +    where <built-in method get of dict object at 0x7f120b020bc0> = {'project': 'dev:p-acme'}.get
+/home/javierg/github/taskboard-wt/r3b-test/tests/test_postmortem_report.py:430: AssertionError: assert (1 == 1 and True is False)
+E   AssertionError: assert (1 == 1 and True is False)
+     +  where 1 = len([(([(None, 'Año 2026 dev', 'pink', <taskboard.models.Board object at 0x7f120b69ef90>)], {}, {}, datetime.date(2026, 12, 18)), {'project': None})])
+     +  and   True = <built-in method get of dict object at 0x7f120b304d40>('postmortem', True)
+     +    where <built-in method get of dict object at 0x7f120b304d40> = {'project': None}.get
+----------------------------- Captured stdout call -----------------------------
+/tmp/pytest-of-javierg/pytest-3436/test_tc_7493_call_site_cli_dec0/Año 2026 dev/reports/deck-2026-12-18.html
+/home/javierg/github/taskboard-wt/r3b-test/tests/test_postmortem_report.py:441: AssertionError: assert (1 == 1 and True is False)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+----------------------------- Captured stdout call -----------------------------
+/tmp/pytest-of-javierg/pytest-3436/test_tc_7493_call_site_cli_wor0/Año 2026 dev/reports/workspace-2026-12-18.html
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+E   AssertionError: the extraction holds no postmortem key (LLR-5984.1)
+=========================== short test summary info ============================
+FAILED tests/test_postmortem_report.py::test_at_5984_extract_carries_the_part
+FAILED tests/test_postmortem_report.py::test_tc_7469_key_always_present - Ass...
+FAILED tests/test_postmortem_report.py::test_tc_7470_project_part_acme - Asse...
+FAILED tests/test_postmortem_report.py::test_tc_7470_project_part_initech - A...
+FAILED tests/test_postmortem_report.py::test_tc_7460_h_on_the_postmortem_writes_the_section
+FAILED tests/test_postmortem_report.py::test_tc_7471_stageless_project_none
+FAILED tests/test_postmortem_report.py::test_tc_7471_inbox_none - AssertionEr...
+FAILED tests/test_postmortem_report.py::test_tc_7472_closed_rows_keys_and_order
+FAILED tests/test_postmortem_report.py::test_tc_7472_stageless_closed_project_has_no_row
+FAILED tests/test_postmortem_report.py::test_tc_7472_no_closed_project_none
+FAILED tests/test_postmortem_report.py::test_tc_7472_archived_closed_project_has_a_row
+FAILED tests/test_postmortem_report.py::test_tc_7473_one_read_per_board - Ass...
+FAILED tests/test_postmortem_report.py::test_tc_7473_today_passed - Assertion...
+FAILED tests/test_postmortem_report.py::test_tc_7473_no_write - AssertionErro...
+FAILED tests/test_postmortem_report.py::test_tc_7474_raising_compile_row - As...
+FAILED tests/test_postmortem_report.py::test_tc_7474_raising_row_builder - As...
+FAILED tests/test_postmortem_report.py::test_tc_7474_raising_section_builder
+FAILED tests/test_postmortem_report.py::test_tc_7493_no_part_no_read_all - As...
+FAILED tests/test_postmortem_report.py::test_tc_7493_no_part_no_read_project
+FAILED tests/test_postmortem_report.py::test_tc_7493_default_builds_the_part
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_h_deck_only - ...
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_h_workspace - ...
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_h_both - Asser...
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_present_x - As...
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_cli_deck - Ass...
+FAILED tests/test_postmortem_report.py::test_tc_7493_call_site_cli_workspace
+FAILED tests/test_postmortem_report.py::test_at_5985_the_section_html - Asser...
+FAILED tests/test_postmortem_report.py::test_tc_7475_heading_closed - Asserti...
+FAILED tests/test_postmortem_report.py::test_tc_7475_heading_open - Assertion...
+FAILED tests/test_postmortem_report.py::test_tc_7475_heading_last_activity - ...
+FAILED tests/test_postmortem_report.py::test_tc_7475_heading_closing_day_unknown
+FAILED tests/test_postmortem_report.py::test_tc_7476_tiles_acme - AssertionEr...
+FAILED tests/test_postmortem_report.py::test_tc_7476_tiles_initech - Assertio...
+FAILED tests/test_postmortem_report.py::test_tc_7476_tiles_app - AssertionErr...
+FAILED tests/test_postmortem_report.py::test_tc_7476_not_started_tile_holds_no_none
+FAILED tests/test_postmortem_report.py::test_tc_7477_chart_stage_rows - Asser...
+FAILED tests/test_postmortem_report.py::test_tc_7477_chart_roadblock_rows_and_size_end
+FAILED tests/test_postmortem_report.py::test_tc_7477_chart_cut_at_50 - Assert...
+FAILED tests/test_postmortem_report.py::test_tc_7478_table_stage_rows - Asser...
+FAILED tests/test_postmortem_report.py::test_tc_7478_table_rb_rows - Assertio...
+FAILED tests/test_postmortem_report.py::test_tc_7478_table_slip_rows - Assert...
+FAILED tests/test_postmortem_report.py::test_tc_7478_table_added_rows - Asser...
+FAILED tests/test_postmortem_report.py::test_tc_7478_tables_hold_every_row - ...
+FAILED tests/test_postmortem_report.py::test_tc_7479_missing_note_app - Asser...
+FAILED tests/test_postmortem_report.py::test_tc_7479_missing_note_acme - Asse...
+FAILED tests/test_postmortem_report.py::test_tc_7480_constant_tags - Assertio...
+FAILED tests/test_postmortem_report.py::test_tc_7480_no_event_attribute_no_comment
+FAILED tests/test_postmortem_report.py::test_tc_7480_no_link_or_resource - As...
+FAILED tests/test_postmortem_report.py::test_tc_7480_hostile_payloads_are_text
+FAILED tests/test_postmortem_report.py::test_tc_7480_data_element_is_script_safe
+FAILED tests/test_postmortem_report.py::test_at_5986_closed_rows - AssertionE...
+FAILED tests/test_postmortem_report.py::test_tc_7481_closed_row_0 - Assertion...
+FAILED tests/test_postmortem_report.py::test_tc_7481_closed_row_1 - Assertion...
+FAILED tests/test_postmortem_report.py::test_tc_7481_closed_row_2 - Assertion...
+FAILED tests/test_postmortem_report.py::test_tc_7481_closed_cell_unknown - As...
+FAILED tests/test_postmortem_report.py::test_tc_7482_order_newest_first - Ass...
+FAILED tests/test_postmortem_report.py::test_tc_7482_ties_in_board_order - As...
+FAILED tests/test_postmortem_report.py::test_tc_7487_deck_ignores_the_part - ...
+FAILED tests/test_postmortem_report.py::test_at_5988_the_cost_of_h - Assertio...
+FAILED tests/test_postmortem_report.py::test_tc_7488_project_extract_within_bound
+FAILED tests/test_postmortem_report.py::test_tc_7489_closed_extract_within_bound
+FAILED tests/test_postmortem_report_page.py::test_tc_7486_shell_holds_no_board_text_project
+FAILED tests/test_postmortem_report_page.py::test_tc_7486_shell_holds_no_board_text_all
+SKIPPED [1] tests/test_postmortem_report_page.py:109: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:132: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:147: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:161: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:175: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:185: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:199: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:211: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:221: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:293: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:298: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:305: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:313: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:321: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:327: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:333: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:340: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:349: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:363: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:377: could not import 'playwright.sync_api': No module named 'playwright'
+SKIPPED [1] tests/test_postmortem_report_page.py:434: could not import 'playwright.sync_api': No module named 'playwright'
+63 failed, 21 skipped in 4.42s

@@ -1242,9 +1242,10 @@ async def test_tc_6375_a_failed_save_on_commit_rolls_back(frozen, tmp_path, monk
     """TC-6375 (LLR-5719.4): with `Board.save`/`save_atomic` raising `PermissionError`, a
     note commit and a `t:` commit leave the in-memory entries/tasks and the undo stack as
     before Enter, the strip open and focused, one warning `Could not save the board: …`,
-    the file unchanged, and no raise; after the failed `t:` the history file holds exactly
-    one birth line for the task — 3/3. NC: the entry/task left in memory, or the undo
-    record pushed before the save."""
+    the file unchanged, and no raise; after the failed `t:` the history file holds no birth
+    line for the task (re-baselined by incR1 F-1 / LLR-5912.2: the birth is written only after
+    the board write succeeds) — 3/3. NC: the entry/task left in memory, or the undo record
+    pushed before the save."""
     from taskboard import history
     path = canonical(main_board(tmp_path / "board.json"))
     app = make_app(path)
@@ -1269,7 +1270,10 @@ async def test_tc_6375_a_failed_save_on_commit_rolls_back(frozen, tmp_path, monk
         if kind == "task":
             lines, _bad = history.read(path)
             births = [r for r in lines if r.get("from") is None and r.get("task") not in tasks]
-            assert len(births) == 1
+            # Re-baselined by incR1 (batch 2026-12-18-batch-02) F-1 / LLR-5912.2, ruling
+            # R-E1-R1-1/R-E1-R1-3 (accepted by 00-e1-rulings.md): the birth is queued and written
+            # after the board write, so a failed save leaves no birth line (was: exactly one).
+            assert births == []
 
 
 @pytest.mark.parametrize("kind", ["note", "task"])

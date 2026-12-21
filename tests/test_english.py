@@ -147,19 +147,37 @@ def test_TC_206_no_literal_in_the_source_carries_the_old_copy():
     assert not stop_words("abre la columna para ver que hay")    # guard: not a blind spot
     assert "tarea" in kind_words and "revisa la tarea" not in kind_words   # guard: exact only
     offenders = []
+    search_words = 0
     for path in sorted(Path(pkg.__file__).parent.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         docs = {id(n.body[0].value) for n in ast.walk(tree)
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Module))
                 and n.body and isinstance(n.body[0], ast.Expr)
                 and isinstance(n.body[0].value, ast.Constant)}
+        # Law-guard change R-E4-B9-4 (00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a): the
+        # `words=` field of the `Key` rows in `keymap.py` holds the palette's search words
+        # (`nuevo proyecto`, `tarjetas`, LLR-5902.3) — data matched, never painted, like
+        # `KIND_WORDS`. Exempt that field of those rows, and nothing else.
+        search = set()
+        if path.name == "keymap.py":
+            for call in ast.walk(tree):
+                if (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
+                        and call.func.id == "Key"):
+                    for kw in call.keywords:
+                        if kw.arg == "words":
+                            for c in ast.walk(kw.value):
+                                if isinstance(c, ast.Constant):
+                                    search.add(id(c))
+                                    search_words += 1
         for n in ast.walk(tree):
             if (isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docs
+                    and id(n) not in search
                     and n.value not in STORED and n.value not in CITY_TO_ZONE
                     and n.value not in RESERVED_STEMS and not stop_words(n.value)
                     and n.value not in kind_words
                     and WORD_ONLY.search(n.value)):
                 offenders.append((path.name, n.lineno, n.value[:50]))
+    assert search_words, "R-E4-B9-4: no `Key(words=...)` literal found — the exemption is stale"
     assert not offenders, offenders[:5]
 
 

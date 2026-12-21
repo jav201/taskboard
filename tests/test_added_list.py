@@ -882,10 +882,17 @@ def test_TC_4321_N_is_one_global_key_of_the_seat():
     # made `#` the bar-seated tag picker, so `#` is no global key (re-baseline 2026-12-17).
     # `Q` after `p`: batch 2026-12-18-batch-01 incP3 LLR-5851.2 (`p` is the Plan, incP2
     # LLR-5840.6), re-baselined (R-E4-B8-22)
+    # re-baselined (R-E4-B9-7/8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a): the
+    # Global line starts with the universal, off-bar `^p Palette` (LLR-5905.1, LLR-5905.2)
+    # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a,
+    # LLR-5972.5): `r Postmortem` is on the kanban's and the gantt's Global line, right after `p`
     assert [k.show for k in keymap.global_keys("gantt")] == [
-        "o", "i", "p", "Q", "P", "f", "c", "R", "A", "N", "n", "@", "%", "I", "S",  # n: Inc K
+        "^p", "o", "i", "p", "r", "Q", "P", "f", "c", "R", "A", "N", "n", "@", "%", "I", "S",
         "y"]   # `y` Notices: batch 2026-12-18-batch-01 incP0 LLR-5808.4 (E3-P0-19), re-baselined
-    assert keymap.palette_commands("swimlanes").count(("N", "Added list", "added_list")) == 1
+    # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+    # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+    assert [(k.show, k.label, k.action) for k in keymap.palette_rows("swimlanes")].count(
+        ("N", "Added list", "added_list")) == 1
 
 
 def test_TC_4343_the_readme_key_table_has_a_row_for_N():

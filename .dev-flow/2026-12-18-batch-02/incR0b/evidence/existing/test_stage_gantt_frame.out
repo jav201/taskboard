@@ -1,0 +1,28 @@
+.............FFF.F.....F....                                             [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ('project', '196x62')
+    assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+      
+      At index 3 diff: '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd' != '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d'
+      Use -v to get more diff
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_frame.py:399: AssertionError: ('project', '196x62')
+E   assert None is not None
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_frame.py:411: assert None is not None
+E   assert None is not None
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_frame.py:447: assert None is not None
+E   AssertionError: ('project', '196x62')
+    assert None is not None
+     +  where None = block_at([' Desarrollo  ◆ GANTT · STAGES (focused: Portal Acme)                                                                ...·····┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       ✓', ...], ['  Descubrimiento               ··●·············┆·●···········┆·············┆·············┆·····╎·······┆············...··········┆·▲━•━╎·◇·····┆·············┆·············┆·············┆·············┆·············┆·············┆    open'])
+     +    where ['  Descubrimiento               ··●·············┆·●···········┆·············┆·············┆·····╎·······┆············...··········┆·▲━•━╎·◇·····┆·············┆·············┆·············┆·············┆·············┆·············┆    open'] = ex('logs', 'project', '196x62', 'rows')
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_frame.py:516: AssertionError: ('project', '196x62')
+E   AssertionError: assert None is not None
+     +  where None = block_at([' every board  3 boards · 4 projects  ◆ GANTT · STAGES                          ', '   today Thu Dec 17  November┃Dec...···┆··┆···┆··┆···┆··┆· Dec 23', '  ○ Lanzamiento 3▸   ┆···┆··┆···┆··┆·╎·┆··┣━━━━━━━━┫·┆··┆···┆··┆···┆··┆· Jan 15', ...], [' ▲ Falta acceso VPN a l…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d', ' ▲ El proveedor no entr…  @maria  ...e Wed Dec 9 · 8d     NO FOLLOW-UP · 2d', ' ▲ Ambiente de QA caído   @luis     since Tue Dec 15 · 2d   next Fri Dec 18'])
+     +    where [' ▲ Falta acceso VPN a l…  @luis     since Fri Dec 11 · 6d    NO FOLLOW-UP · 3d', ' ▲ El proveedor no entr…  @maria  ...e Wed Dec 9 · 8d     NO FOLLOW-UP · 2d', ' ▲ Ambiente de QA caído   @luis     since Tue Dec 15 · 2d   next Fri Dec 18'] = ex('roadblocks', 'all', '80x24', 'rows')
+/home/javierg/github/taskboard-wt/r0b-impl/tests/test_stage_gantt_frame.py:672: AssertionError: assert None is not None
+=========================== short test summary info ============================
+FAILED tests/test_stage_gantt_frame.py::test_TC_6388_LLR_5723_1_log_rule_rows_and_lanes
+FAILED tests/test_stage_gantt_frame.py::test_TC_6389_LLR_5723_2_closed_entry_marks_and_tones
+FAILED tests/test_stage_gantt_frame.py::test_TC_6390_LLR_5723_3_open_roadblock_lanes
+FAILED tests/test_stage_gantt_frame.py::test_AT_5723_HLR_5723_the_log_band - ...
+FAILED tests/test_stage_gantt_frame.py::test_TC_6409_LLR_5728_6_overflow_keeps_every_row_and_scrolls
+5 failed, 23 passed in 76.07s (0:01:16)

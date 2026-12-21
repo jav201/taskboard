@@ -1,0 +1,62 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                              ╭──────────────────────────────────────────────────────────────────────╮
+                                                              │  POSTMORTEM KEYS                                                     │
+                                                              │    esc               closes the postmortem                           │
+                                                              │    ⇥ ⇧⇥              jumps to the next / previous section            │
+                                                              │    ↑↓ j k pgup pgdn  scrolls the body a row or a page (the mouse     │
+                                                              │  wheel too)                                                          │
+                                                              │    H                 writes this project's report                    │
+                                                              │    o                 opens the report H wrote (10 s)                 │
+                                                              │    ?                 lists these keys                                │
+                                                              │  ? / esc close                                                       │
+                                                              ╰──────────────────────────────────────────────────────────────────────╯
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

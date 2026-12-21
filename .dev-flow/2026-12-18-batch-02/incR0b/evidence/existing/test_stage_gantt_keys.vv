@@ -1,0 +1,53 @@
+============================= test session starts ==============================
+collecting ... collected 32 items
+
+tests/test_stage_gantt_keys.py::test_TC_6481_LLR_5721_6_shipped_keys_off_the_stage_mode PASSED [  3%]
+tests/test_stage_gantt_keys.py::test_TC_6492_LLR_5721_7_no_stage_group_and_its_move PASSED [  6%]
+tests/test_stage_gantt_keys.py::test_TC_6493_LLR_5721_7_no_group_without_unstaged_tasks_or_stages PASSED [  9%]
+tests/test_stage_gantt_keys.py::test_TC_6402_LLR_5727_2_F_cycles_the_staged_projects_then_off PASSED [ 12%]
+tests/test_stage_gantt_keys.py::test_TC_6484_LLR_5727_7_number_sign_opens_the_tag_picker PASSED [ 15%]
+tests/test_stage_gantt_keys.py::test_TC_6485_LLR_5727_8_esc_clears_search_then_focus_then_the_lens PASSED [ 18%]
+tests/test_stage_gantt_keys.py::test_TC_6486_LLR_5727_9_E_keeps_stage_sel_as_its_selection PASSED [ 21%]
+tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_row_map_walk_clamp_and_reverse PASSED [ 25%]
+tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_heal_after_a_fold_or_a_closed_roadblock PASSED [ 28%]
+tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_lens_ids_and_lens_hooks PASSED [ 31%]
+tests/test_stage_gantt_keys.py::test_TC_6411_LLR_5729_1_addendum_E3_G3_14_scroll_and_heal_repaint PASSED [ 34%]
+tests/test_stage_gantt_keys.py::test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings PASSED [ 37%]
+tests/test_stage_gantt_keys.py::test_TC_6419_LLR_5729_9_windows_delivery_and_palette_fallback PASSED [ 40%]
+tests/test_stage_gantt_keys.py::test_TC_6413_LLR_5729_3_every_surface_paints_names_literally PASSED [ 43%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values FAILED [ 46%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[start-0001-01-01] PASSED [ 50%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[start-9999-12-31] PASSED [ 53%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[end-0001-01-01] PASSED [ 56%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[end-9999-12-31] PASSED [ 59%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[closed-0001-01-01] PASSED [ 62%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[closed-9999-12-31] PASSED [ 65%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[at-0001-01-01] PASSED [ 68%]
+tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_a_date_at_the_edge_of_the_range_never_raises[at-9999-12-31] PASSED [ 71%]
+tests/test_stage_gantt_keys.py::test_TC_6420_LLR_5729_5_stage_moves_and_refusals PASSED [ 75%]
+tests/test_stage_gantt_keys.py::test_TC_6489_LLR_5729_6_save_failure_rolls_the_move_back PASSED [ 78%]
+tests/test_stage_gantt_keys.py::test_TC_6490_LLR_5729_7_refused_off_the_stage_mode PASSED [ 81%]
+tests/test_stage_gantt_keys.py::test_TC_6491_LLR_5729_8_undo_restores_the_previous_stage PASSED [ 84%]
+tests/test_stage_gantt_keys.py::test_TC_6494_LLR_5729_10_lens_enter_selects_the_task_on_its_board PASSED [ 87%]
+tests/test_stage_gantt_keys.py::test_TC_6494_LLR_5729_10_agenda_and_list_enter_select_a_drawn_task PASSED [ 90%]
+tests/test_stage_gantt_keys.py::test_TC_6494_LLR_5729_10_undo_and_jump_to_reselect_the_task PASSED [ 93%]
+tests/test_stage_gantt_keys.py::test_AT_5729_HLR_5729_selection_keys_and_markup_safety PASSED [ 96%]
+tests/test_stage_gantt_keys.py::test_HLR_5624_5_LLR_5624_5_lens_refusals_on_every_stage_gantt_row PASSED [100%]
+
+=================================== FAILURES ===================================
+____________ test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values ____________
+tests/test_stage_gantt_keys.py:630: in test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values
+    assert section(lines(txt), "LOG") == [x.rstrip() for x in ex("logs", "project", "196x62",
+E   AssertionError: assert ['  Descubrim...···┆    open'] == ['  Descubrim...···┆    open']
+E     
+E     At index 3 diff: '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆     2wd' != '    ▲ El proveedor no entreg…  ··┆·············┆·············┆·············┆···▲━•━━━━━━━•━◇┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆      2d'
+E     
+E     Full diff:
+E       [
+E           '  Descubrimiento               '
+E           '··●·············┆·●···········┆·············┆·············┆·····╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆       '...
+E     
+E     ...Full output truncated (18 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/test_stage_gantt_keys.py::test_TC_6414_LLR_5729_4_hostile_stage_and_entry_values
+=================== 1 failed, 31 passed in 114.67s (0:01:54) ===================

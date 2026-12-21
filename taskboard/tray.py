@@ -24,7 +24,7 @@ from textual.widgets import Static
 
 from . import entries, models
 from .models import strip_controls
-from .views import HEX, clip, vis
+from .views import HEX, clip, silent_wd, vis
 
 NOTICES_MAX = 1000            # notices kept; the oldest goes first
 NOTICE_TEXT_MAX = 1000        # cells kept of a notice's one-line text
@@ -80,6 +80,7 @@ class LiveRow:
     last_note: str
     next: str | None
     silent_days: int | None
+    silent_wd: int | None = None    # working days on the roadblock's own board (R-OWN-9-2)
 
     @property
     def target(self) -> Target:
@@ -161,6 +162,7 @@ def live_groups(lanes, today: date) -> LiveGroups:
         if state or board is None:
             bad.append(BadBoard(_flat(name), state or "file unreadable"))
             continue
+        cal = models.board_calendar(board)       # the lane's own board, once
         for p in board.projects:
             if p.archived:
                 continue
@@ -175,7 +177,9 @@ def live_groups(lanes, today: date) -> LiveGroups:
                               owner=f"@{owner}" if owner else "no owner",
                               stage=_flat(stage_names.get(rb.entry.stage, "no stage")),
                               last_note=rb.last_note, next=rb.next,
-                              silent_days=rb.silent_days)
+                              silent_days=rb.silent_days,
+                              silent_wd=(silent_wd(rb.next, today, cal)
+                                         if rb.silent_days is not None else None))
                 (silent if rb.silent_days is not None else due).append(row)
     return LiveGroups(tuple(silent), tuple(due), tuple(bad))
 
@@ -306,7 +310,7 @@ def _rule(pieces: list[tuple[str, str]], w: int) -> PanelLine:
 
 
 def _roadblock_lines(x: LiveRow, kind: str, w: int, on: bool) -> list[PanelLine]:
-    head, right = ("▲ ", f"{x.silent_days}d silent") if kind == "silent" else \
+    head, right = ("▲ ", f"{x.silent_wd}wd silent") if kind == "silent" else \
         ("◇ ", "follow-up today")
     tone = HEX["over"] if kind == "silent" else HEX["amber"]
     room = w - vis(head) - vis(right) - 1

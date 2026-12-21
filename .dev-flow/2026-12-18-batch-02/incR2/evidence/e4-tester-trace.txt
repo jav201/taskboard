@@ -1,0 +1,3 @@
+$ python trace_check.py --req .dev-flow/2026-12-18-batch-02/incR2/01-requirements.md --tests tests --ids 'HLR-593*' 'HLR-594*' 'LLR-593*' 'LLR-594*'
+trace_check: 79 active requirements match --ids, checks run: CASE, TEST, 0 gap(s)
+exit 0

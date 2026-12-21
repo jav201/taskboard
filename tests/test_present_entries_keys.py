@@ -26,6 +26,16 @@ from followup_present_fixture import (APP, CURSOR, EX, FRAME_H, PORTAL, SHIPPED,
 
 __all__ = ["frozen", "no_clipboard"]
 
+# re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3; LLR-5735.3 amended): a silent roadblock's
+# LOG block and `x` deck token reads `NO FOLLOW-UP · <W>wd`, `<W>` its days without
+# follow-up in working days on the fixture boards' own calendar
+# (`r0b_fixture.rebase_tokens`); every other committed value as it is
+from followup_present_fixture import settings as _fp_settings  # noqa: E402
+from r0b_fixture import rebase_tokens, settings_calendar, wd_of  # noqa: E402,F401
+
+_CAL = settings_calendar(_fp_settings())
+EX = rebase_tokens(EX, TODAY, _CAL)
+
 KEYS = EX["keys"]
 NEW = KEYS["new"]                                   # ["e", "E"]
 SHOW = " ".join(NEW)                                # the row's keys as `?` prints them
@@ -40,6 +50,13 @@ INCP0_KEYS = {"y"}
 # (E3-P0-6), so these are set apart as incP0's `y` is (E4-P23-7, the cause of R-E4-B8-22)
 INCP23_PAIRS = {("p", "plan"), ("Q", "add_project")}
 MOVED_PAIR = ("p", "add_project")
+# incR0a's own seat row (batch 2026-12-18-batch-02, LLR-5905.1): `ctrl+p` → `command_palette`;
+# LLR-5739.1 is scoped to its own tree (E3-P0-6), so it is set apart as incP0's `y` is
+# (integrator ruling R-E4-B9-I2 under R-E4-B9-8)
+INCR0A_KEYS = {"ctrl+p"}
+# incR3a's own seat row (batch 2026-12-18-batch-02, LLR-5972.1): `r` → `postmortem`; set apart
+# as incR0a's `ctrl+p` is (re-baselined by R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md)
+INCR3A_KEYS = {"r"}
 
 
 def _pairs(bindings) -> set[tuple[str, str]]:
@@ -98,16 +115,22 @@ def test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added():
              for k in keys.split(",")}
     assert bound == set(KEYS["bound_before"]) | set(NEW)
     app_now = {p for p in _pairs(TaskboardApp.BINDINGS)
-               if p[0] not in INCG3_KEYS | INCP0_KEYS
-               and p not in INCP23_PAIRS}   # re-baselined (E3-P0-6; E4-P23-7)
+               if p[0] not in INCG3_KEYS | INCP0_KEYS | INCR0A_KEYS | INCR3A_KEYS
+               and p not in INCP23_PAIRS}   # re-baselined (E3-P0-6; E4-P23-7; R-E4-B9-I2;
+    #                                         R-E1-B9-8 / R-E1-R3-6: incR3a's `r`)
     assert MOVED_PAIR in {tuple(p) for p in SHIPPED["app_pairs"]}
     assert app_now == {tuple(p) for p in SHIPPED["app_pairs"]} - {MOVED_PAIR}
     assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCP0_KEYS} == {("y", "tray")}
+    assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCR0A_KEYS} == \
+        {("ctrl+p", "command_palette")}                                  # R-E4-B9-I2
+    assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCR3A_KEYS} == \
+        {("r", "postmortem")}                                  # R-E1-B9-8 / R-E1-R3-6
     assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in {"p", "Q"}} == INCP23_PAIRS
     assert not any(a == ACTION for _k, a in _pairs(TaskboardApp.BINDINGS))
+    # re-baselined (E3-P0-6; E4-P23-7; R-E4-B9-I2)
     km = {(k.keys, k.action) for k in keymap.KEYMAP
-          if not set(k.keys.split(",")) & (INCG3_KEYS | INCP0_KEYS)
-          and (k.keys, k.action) not in INCP23_PAIRS}   # re-baselined (E3-P0-6; E4-P23-7)
+          if not set(k.keys.split(",")) & (INCG3_KEYS | INCP0_KEYS | INCR0A_KEYS | INCR3A_KEYS)
+          and (k.keys, k.action) not in INCP23_PAIRS}
     assert MOVED_PAIR in {tuple(p) for p in SHIPPED["keymap"]}
     assert km == {tuple(p) for p in SHIPPED["keymap"]} - {MOVED_PAIR}
     assert {(k.keys, k.action) for k in keymap.KEYMAP if k.keys in ("p", "Q")} == INCP23_PAIRS

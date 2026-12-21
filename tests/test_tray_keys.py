@@ -18,9 +18,21 @@ from pathlib import Path
 
 import pytest
 
-from tray_fixture import (EX, LAYOUT, PROJECTS, ex, fixture_app, frozen, no_clipboard,
+from tray_fixture import (EX, LAYOUT, PROJECTS, fixture_app, frozen, no_clipboard,
                           panel_open, panel_rows, press, replay_session, rows, screen_name,
                           settle, single_app, start, write_board, write_registry)
+from tray_fixture import ex as _p0_ex
+
+
+def ex(*path):
+    """One committed incP0 expected value (`tray_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5810.3/.7 amended): a G1 roadblock row ends `<W>wd silent`,
+    its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_tray`); every other value as committed."""
+    import tray_fixture
+    from r0b_fixture import rebase_tray, settings_calendar
+    return rebase_tray(_p0_ex(*path), tray_fixture.TODAY,
+                       settings_calendar(tray_fixture.settings()))
 
 __all__ = ["frozen", "no_clipboard"]          # the fixtures this module uses
 
@@ -115,8 +127,10 @@ async def test_AT_5808_y_opens_and_closes(tmp_path, frozen):
         await press(pilot, "escape")
         bar = Text.from_markup(keymap.render_key_bar(196, app.view_mode, "more")).plain
         assert NEW_ROW["label"] not in bar
+        # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+        # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
         assert (NEW_ROW["show"], NEW_ROW["label"], NEW_ROW["action"]) in \
-            keymap.palette_commands(app.view_mode)
+            [(r.show, r.label, r.action) for r in keymap.palette_rows(app.view_mode)]
     app = _k_two_folder_app(tmp_path / "move")
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await start(pilot)
@@ -300,7 +314,11 @@ def test_TC_6646_LLR_5808_4_keymap_row():
     assert order.index(NEW_ROW["keys"]) == order.index("S") + 1
     # re-baselined (R-E4-B8-22, batch 2026-12-18-batch-01): incP3's `Q` New project row
     # (LLR-5851.2) lands after P0: 74 → 75; `p` stays one row (the Plan, incP2 LLR-5840.6)
-    assert len(keymap.KEYMAP) == EX["keys"]["keymap_len_after"] + 1
+    # re-baselined (R-E4-B9-7/8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a): the
+    # `^p Palette` seat row (LLR-5905.1) lands after `B`: 75 → 76
+    # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a):
+    # the `r Postmortem` seat row (LLR-5972.1) lands after `p`: 76 → 77
+    assert len(keymap.KEYMAP) == EX["keys"]["keymap_len_after"] + 3
     assert [x.keys for x in keymap.KEYMAP].count("Q") == 1
     assert len(TaskboardApp.BINDINGS) == len(keymap.KEYMAP)
     binds = _k_tray_bindings(TaskboardApp)
@@ -308,7 +326,10 @@ def test_TC_6646_LLR_5808_4_keymap_row():
     views = [x.action[6:-2] for x in keymap.KEYMAP if x.action.startswith("view(")]
     for view in views:
         assert k in keymap.global_keys(view), view
-        assert (k.show, k.label, k.action) in keymap.palette_commands(view), view
+        # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+        # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+        assert (k.show, k.label, k.action) in \
+            [(r.show, r.label, r.action) for r in keymap.palette_rows(view)], view
 
 
 def test_TC_6646_LLR_5808_4_key_bar_unchanged(monkeypatch):

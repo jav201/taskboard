@@ -256,10 +256,14 @@ def notices(monkeypatch):
 
 class Writes:
     """Counts `Board.save`, `Board.save_atomic`, a `write_atomic` not made by `save_atomic`
-    and `history.append` while armed (LLR-5848.3's spy)."""
+    and `history.append` while armed (LLR-5848.3's spy). `appends` holds the calls of R1's
+    writer `history.append_records` (re-baselined by incR1 F-2 / LLR-5913.1, LLR-5918.1: the
+    keep also appends its records once); it is kept apart from `calls` so the other spies'
+    exact `calls` stay as they were."""
 
     def __init__(self):
         self.calls: list[tuple[str, str]] = []
+        self.appends: list[tuple[str, str]] = []
         self.armed = False
         self._depth = 0
 
@@ -268,6 +272,7 @@ class Writes:
 
     def reset(self):
         self.calls.clear()
+        self.appends.clear()
 
 
 @pytest.fixture
@@ -308,6 +313,16 @@ def writes(monkeypatch):
         if getattr(mod, "write_atomic", None) is real_write:
             monkeypatch.setattr(mod, "write_atomic", write_atomic)
     monkeypatch.setattr(history, "append", append)
+    # incR1 (batch 2026-12-18-batch-02) F-2 / LLR-5913.1, LLR-5918.1, ruling R-E1-R1-1
+    # (accepted by 00-e1-rulings.md): R1's writer is spied when it exists (absent on base).
+    real_records = getattr(history, "append_records", None)
+    if real_records is not None:
+        def append_records(path, *args, **kwargs):
+            if w.armed:
+                w.appends.append(("history.append_records", str(path)))
+            return real_records(path, *args, **kwargs)
+
+        monkeypatch.setattr(history, "append_records", append_records)
     return w
 
 
@@ -630,12 +645,26 @@ def keys_section(text: str) -> str:
     return text[start:] if end < 0 else text[start:end]
 
 
+def readme_rows() -> list[str]:
+    """`readme.rows`, re-baselined (integrator ruling R-E4-B9-I1 under R-E4-B9-7/8, batch
+    2026-12-18-batch-02 incR0a; HLR-5851 amended, «the README naming `Q` New project»): the
+    `Q` / `P` row's Name cell names `Q` by its seat label (`seat_r0a.q_label.after`) before
+    `Projects`; every other row as committed."""
+    import palette_fixture as r0a
+    old = "| `Q` / `P` | Projects |"
+    rows = ex("readme", "rows")
+    assert sum(r.startswith(old) for r in rows) == 1, rows
+    new = f"| `Q` / `P` | {r0a.ex('seat_r0a', 'q_label', 'after')} / Projects |"
+    return [r.replace(old, new, 1) for r in rows]
+
+
 def readme_rows_hold() -> None:
-    """The `## Keys` table holds `readme.rows` and not `row_replaced`; the Key Reference cell
-    and the Projects line say `Q`; none of the places that taught `p` still does."""
+    """The `## Keys` table holds `readme.rows` (as `readme_rows` re-baselines them) and not
+    `row_replaced`; the Key Reference cell and the Projects line say `Q`; none of the places
+    that taught `p` still does."""
     text = README.read_text(encoding="utf-8")
     keys = keys_section(text)
-    for row in ex("readme", "rows"):
+    for row in readme_rows():
         assert keys.count(row) == 1, row
     assert ex("readme", "row_replaced") not in text
     ref, prose = ex("readme", "key_reference_cell"), ex("readme", "projects_prose")

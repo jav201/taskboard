@@ -32,7 +32,7 @@ from pathlib import Path
 
 import pytest
 
-from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, EX, ex,
+from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, EX,
                           expected_clock_row, field, fixture_app, frozen, FX, LAYOUT,
                           make_app, need, no_clipboard, notices, NOW, painted, panel,
                           panel_open, panel_rows, PHASES, PORTAL_ID, press, PROJECTS,
@@ -41,6 +41,19 @@ from tray_fixture import (ACCENT, BOARD_IDS, CARGA_ID, clock_row, counter_text, 
                           snapshot, start, status_content, statusline_text, target_tuple,
                           Terminal, TOAST_SECONDS, toast_rows, ToastClock, toolkit_notes,
                           tray_of, write_board, write_fixture, write_registry)
+from tray_fixture import ex as _p0_ex
+
+
+def ex(*path):
+    """One committed incP0 expected value (`tray_fixture.ex`), re-baselined for incR0b
+    (R-OWN-9-2, R-E3-B9-3; LLR-5810.3/.7 amended): a G1 roadblock row ends `<W>wd silent`,
+    its days without follow-up in working days on the fixture boards' own calendar
+    (`r0b_fixture.rebase_tray`); every other value as committed."""
+    import tray_fixture
+    from r0b_fixture import rebase_tray, settings_calendar
+    return rebase_tray(_p0_ex(*path), tray_fixture.TODAY,
+                       settings_calendar(tray_fixture.settings()))
+
 
 __all__ = ["frozen", "no_clipboard"]          # the fixtures this module uses
 
@@ -403,7 +416,14 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
     # 153 + 37 call sites keep their calls, TC-6601); re-baselined again (E4-P23-8, R-E4-B8-6's
     # rule, the P2/P3 integration): incP2/incP3 add 3 `Plan`-titled warnings in app.py
     # (`action_plan`'s refusal, `keep_plan`'s two), each `markup=False`: 158; total 195
-    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3,
+    # re-baselined again (integrator ruling R-E4-B9-I4, batch 2026-12-18-batch-02 incR0a, the
+    # rule above): incR0a adds 3 `Palette`-titled refusals in app.py (LLR-5903.2/.3), each
+    # `markup=False`: 161; total 198
+    # re-baselined again (R-E4-B8-6's rule, the R3 integration, batch 2026-12-18-batch-02
+    # incR3a, LLR-5970.2-.5, LLR-5972.3, LLR-5982.8): incR3a adds 3 refusal sites in app.py —
+    # `action_postmortem`'s and `open_postmortem`'s `Postmortem`-titled warnings and
+    # `palette_run`'s over the postmortem (`Palette`), each `markup=False`: 164; total 201
+    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3 + 3 + 3,
             "modals.py": census["per_file"]["modals.py"]}
     assert (total, per_file, target_kw) == (sum(real.values()), real,
                                             census["passing_target"])
@@ -1864,8 +1884,14 @@ async def test_AT_5806_live_groups_across_boards(tmp_path, frozen):
     async with app.run_test(size=(196, 62), notifications=True) as pilot:
         await start(pilot)
         dev = built["paths"]["Desarrollo"].name
+        # re-baselined (integrator ruling R-E4-B9-I3, batch 2026-12-18-batch-02 incR1;
+        # LLR-5914.1, LLR-5918.1): the follow-up's write appends the open board's records to
+        # the `history.jsonl` beside its file; the fixture boards share that folder, so the
+        # log is set apart with the open board's own file
+        dev_log = str((built["paths"]["Desarrollo"].parent / "history.jsonl").relative_to(
+            tmp_path))                                  # `snapshot`'s own key form
         others = {k: v for k, v in snapshot(tmp_path).items()
-                  if k.startswith("boards") and not k.endswith(dev)}
+                  if k.startswith("boards") and not k.endswith(dev) and k != dev_log}
         await replay_session(app, pilot, frozen)
         await press(pilot, "y")
         painted = panel_rows(app)
@@ -1881,7 +1907,7 @@ async def test_AT_5806_live_groups_across_boards(tmp_path, frozen):
         assert EX["live"]["after_followup_on_e1"]["silent_count"] == \
             EX["live"]["silent_count"] - 1
         after = {k: v for k, v in snapshot(tmp_path).items()
-                 if k.startswith("boards") and not k.endswith(dev)}
+                 if k.startswith("boards") and not k.endswith(dev) and k != dev_log}
         assert EX["live"]["files_unchanged"] is True
         assert after == others
 
@@ -2785,7 +2811,8 @@ async def test_TC_6654_LLR_5810_2_empty_panel(tmp_path, frozen):
 
 
 async def test_TC_6655_LLR_5810_3_roadblock_rows(tmp_path, frozen):
-    """TC-6655 (LLR-5810.3): the G1 rows (`▲ <text>` … `<N>d silent`, owner text, stage,
+    """TC-6655 (LLR-5810.3): the G1 rows (`▲ <text>` … `<N>wd silent` — re-baselined for
+    incR0b, R-OWN-9-2 / R-E3-B9-3, LLR-5810.3 amended: working days — owner text, stage,
     project, board; the bad-board rows) and the G2 row (`◇ … follow-up today`) paint
     `panel.196x62.lines_cursor_0[2:11]` and `[12:14]`; no `@None`. NC: `@None` for no
     owner → the Soporte row differs: RED."""
@@ -2908,7 +2935,7 @@ async def test_TC_6658_LLR_5810_6_after_board_switch(tmp_path, frozen):
 
 async def test_TC_6659_LLR_5810_7_panel_tones(tmp_path, frozen):
     """TC-6659 (LLR-5810.7): at 196×62 the cursor row's cells sit on `cursor_bg`, no other
-    row's do; G1's rule, `▲` and `3d silent` are `over`; G2's rule, `◇` and
+    row's do; G1's rule, `▲` and `3wd silent` (re-baselined, R-OWN-9-2) are `over`; G2's rule, `◇` and
     `follow-up today` `amber`; the row text `ink`, its second line `mut`, the expansion
     `dim`; the title bold `bright`; no cell carries the accent; the empty panel's line is
     `dim`. NC: the cursor on the accent → an accent cell: RED."""
@@ -2936,7 +2963,13 @@ async def test_TC_6659_LLR_5810_7_panel_tones(tmp_path, frozen):
         assert not any(c[2] == bg for row in cells[g1 + 3:len(want)] for c in row)
         assert fg(cells[rules[0]], "WITHOUT FOLLOW-UP") == {HEX["over"]}
         assert fg(cells[g1], "▲") == {HEX["over"]}
-        assert fg(cells[g1], f"{rb['silent_days']}d silent") == {HEX["over"]}
+        # re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3; LLR-5810.7 amended): the whole
+        # `<W>wd silent` is `over`, `<W>` the working days on the board's calendar
+        from r0b_fixture import settings_calendar, wd_of
+        import tray_fixture
+        wd = wd_of(rb["silent_days"], tray_fixture.TODAY,
+                   settings_calendar(tray_fixture.settings()))
+        assert fg(cells[g1], f"{wd}wd silent") == {HEX["over"]}
         assert fg(cells[g1], rb["text"]) == {HEX["ink"]}
         assert fg(cells[g1 + 1], rb["owner"]) == {HEX["mut"]}
         assert fg(cells[g1 + 2], "last note") == {HEX["dim"]}

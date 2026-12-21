@@ -392,8 +392,18 @@ def test_TC_6017_lens_board_delegates_path_serialized_save_and_save_atomic(tmp_p
     assert next(t for t in data2["tasks"] if t["id"] == "t-sso")["phase"] == "Next"
     assert paths["com"].read_bytes() == com_before
     assert paths["ops"].read_bytes() == ops_before
-    assert sorted(p.name for p in paths["com"].parent.iterdir()) == com_folder
-    assert sorted(p.name for p in paths["ops"].parent.iterdir()) == ops_folder
+    # re-baselined (integrator ruling R-E4-B9-I3, batch 2026-12-18-batch-02 incR1; LLR-5911.1,
+    # LLR-5918.1): DEV's two writes append its phase records to the `history.jsonl` beside
+    # DEV's file; the three fixture boards share one folder, so that folder gains exactly
+    # that file, and it names DEV's task only — no other board's file changes
+    log = paths["dev"].parent / "history.jsonl"
+    assert paths["com"].parent == paths["dev"].parent == paths["ops"].parent
+    assert {json.loads(ln)["task"] for ln in log.read_text(encoding="utf-8").splitlines()} \
+        == {"t-sso"}
+    assert sorted(p.name for p in paths["com"].parent.iterdir()) == \
+        sorted(set(com_folder) | {log.name})
+    assert sorted(p.name for p in paths["ops"].parent.iterdir()) == \
+        sorted(set(ops_folder) | {log.name})
 
 
 # =========================================================================== #
@@ -467,7 +477,9 @@ def test_TC_6003_keymap_seats_palette_strings_and_bars():
     assert [k.action for k in seated] == ["tag_lens"]
 
     for view in ("kanban", "gantt"):
-        commands = keymap.palette_commands(view)
+        # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+        # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+        commands = [(k.show, k.label, k.action) for k in keymap.palette_rows(view)]
         assert any(f"{s} {l}" == pal["tag_lens"] and a == "tag_lens"
                    for s, l, a in commands), view
         assert any(f"{s} {l}" == pal["marks_manager"] and a == "marks_manager"
@@ -666,7 +678,9 @@ def test_TC_6006_layer0_palette_commands_list_both_for_kanban_and_gantt():
     from taskboard import keymap
     pal = EXAMPLES["palette"]
     for view in ("kanban", "gantt"):
-        cmds = keymap.palette_commands(view)
+        # re-baselined (R-E4-B9-8, 00-e3-rulings.md, batch 2026-12-18-batch-02 incR0a):
+        # `palette_commands` became `palette_rows` (LLR-5901.1); same assertion
+        cmds = [(k.show, k.label, k.action) for k in keymap.palette_rows(view)]
         assert ("#", "Tags", "tag_lens") in cmds, view
         assert ("%", "Milestone classes", "marks_manager") in cmds, view
     global_keys = {f"{k.show} {k.label}" for k in keymap.global_keys("gantt")}

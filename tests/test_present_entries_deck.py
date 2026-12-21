@@ -24,6 +24,16 @@ from followup_present_fixture import (APP, EX, FX, PORTAL, SMALL_P1, TODAY, dev_
 
 __all__ = ["frozen", "no_clipboard"]
 
+# re-baselined for incR0b (R-OWN-9-2, R-E3-B9-3; LLR-5735.3 amended): a silent roadblock's
+# LOG block and `x` deck token reads `NO FOLLOW-UP · <W>wd`, `<W>` its days without
+# follow-up in working days on the fixture boards' own calendar
+# (`r0b_fixture.rebase_tokens`); every other committed value as it is
+from followup_present_fixture import settings as _fp_settings  # noqa: E402
+from r0b_fixture import rebase_tokens, settings_calendar, wd_of  # noqa: E402,F401
+
+_CAL = settings_calendar(_fp_settings())
+EX = rebase_tokens(EX, TODAY, _CAL)
+
 DECK = EX["deck"]
 
 

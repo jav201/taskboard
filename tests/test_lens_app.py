@@ -22,6 +22,7 @@ from pathlib import Path
 
 from textual.widgets import Select
 
+import palette_fixture as r0a   # incR0a: the palette's gather wait
 from lens_fixture import (COM_DEPS, COM_SPEC, DEV_EXTRA_TASKS, DEV_SPEC,
                           EXAMPLES, OPS_SPEC, PHASES, app_custom, app_single,
                           app_three, app_unlisted, board_ids, build_three,
@@ -1256,7 +1257,10 @@ async def test_TC_6006_palette_opens_each_screen_and_help_lists_both(tmp_path):
     """TC-6006 (LLR-5627.4): choosing each palette command opens its screen;
     `?` global line holds `% Milestone classes` and the per-view Keys band in
     kanban and gantt holds `# Tags`."""
-    from taskboard.modals import CommandPalette, HelpModal
+    from textual.command import CommandPalette
+    from taskboard.modals import HelpModal
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`); a typed word is searched before `↵`
     pal = EXAMPLES["palette"]
     app, _built = app_three(tmp_path / "palette")
     async with app.run_test(size=(194, 30)) as pilot:
@@ -1273,7 +1277,9 @@ async def test_TC_6006_palette_opens_each_screen_and_help_lists_both(tmp_path):
         # palette -> `# Tags` opens TagPicker
         await _press(pilot, "question_mark")
         assert isinstance(app.screen, CommandPalette)
-        await _press(pilot, *"tags", "enter")
+        await _press(pilot, *"tags")
+        await r0a.settled(pilot)
+        await _press(pilot, "enter")
         assert type(app.screen).__name__ == "TagPicker"
         await _press(pilot, "escape")
         while type(app.screen).__name__ in ("HelpModal", "CommandPalette"):
@@ -1282,7 +1288,9 @@ async def test_TC_6006_palette_opens_each_screen_and_help_lists_both(tmp_path):
         await _press(pilot, "question_mark")
         await _press(pilot, "question_mark")
         assert isinstance(app.screen, CommandPalette)
-        await _press(pilot, *"classes", "enter")
+        await _press(pilot, *"classes")
+        await r0a.settled(pilot)
+        await _press(pilot, "enter")
         assert type(app.screen).__name__ == "MarksManager"
         await _press(pilot, "escape")
         while type(app.screen).__name__ in ("HelpModal", "CommandPalette"):
@@ -1502,10 +1510,11 @@ async def test_TC_6023_team_sync_and_report_use_the_real_open_board(tmp_path,
         seen = {}
         orig_extract = report_html.extract
 
-        def spy_extract(boards, people, marks, today, project=None):
+        # re-baselined by R-E3-B9-22 (A-R3b-1): `H`'s call may pass `postmortem=`; the spy takes it
+        def spy_extract(boards, people, marks, today, project=None, **kw):
             seen["boards"] = boards
             seen["project"] = project
-            return orig_extract(boards, people, marks, today, project=project)
+            return orig_extract(boards, people, marks, today, project=project, **kw)
 
         def spy_write_reports(data, kinds, folder, today):
             seen["folder"] = Path(folder)
@@ -1966,7 +1975,10 @@ async def test_AT_5627_the_keys(tmp_path):
     """AT-5627 (HLR-5627, LLR-5627.1-.4): the `#`/`%` seats, bars, guards,
     picker inert keys, palette screens and help lines."""
     from taskboard import keymap
-    from taskboard.modals import CommandPalette, HelpModal
+    from textual.command import CommandPalette
+    from taskboard.modals import HelpModal
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`); a typed word is searched before `↵`
     from taskboard.app import MarksManager
     pal = EXAMPLES["palette"]
     seats = {k.action: k for k in keymap.KEYMAP}
@@ -2006,13 +2018,17 @@ async def test_AT_5627_the_keys(tmp_path):
             _plain(app.screen.query_one("#help-keys")).split())
         await _press(pilot, "question_mark")
         assert isinstance(app.screen, CommandPalette)
-        await _press(pilot, *"tags", "enter")
+        await _press(pilot, *"tags")
+        await r0a.settled(pilot)
+        await _press(pilot, "enter")
         assert type(app.screen).__name__ == "TagPicker"
         await _press(pilot, "escape")
         while type(app.screen).__name__ in ("HelpModal", "CommandPalette"):
             await _press(pilot, "escape")
         await _press(pilot, "question_mark", "question_mark")
-        await _press(pilot, *"classes", "enter")
+        await _press(pilot, *"classes")
+        await r0a.settled(pilot)
+        await _press(pilot, "enter")
         assert type(app.screen).__name__ == "MarksManager"
         await _press(pilot, "escape")
 
@@ -2130,11 +2146,12 @@ async def test_AT_5628_freshness_and_switching(tmp_path, monkeypatch):
                               for b in synced)
         seen = {}
         orig_extract = report_html.extract
+        # re-baselined by R-E3-B9-22 (A-R3b-1): `H`'s call may pass `postmortem=`; the spy takes it
         monkeypatch.setattr(report_html, "extract",
-                            lambda boards, people, marks, today, project=None: (
+                            lambda boards, people, marks, today, project=None, **kw: (
                                 seen.__setitem__("boards", boards),
                                 orig_extract(boards, people, marks, today,
-                                             project=project))[1])
+                                             project=project, **kw))[1])
         monkeypatch.setattr(report_html, "write_reports",
                             lambda data, kinds, folder, today: (
                                 seen.__setitem__("folder", Path(folder)),

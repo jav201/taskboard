@@ -22,6 +22,7 @@ import pytest
 from rich.console import Console
 
 import lens_drawn_fixture as fx
+import palette_fixture as r0a   # incR0a: the palette's gather wait
 from lens_drawn_fixture import (EXAMPLES, LONG_BOARD, LONG_PROJECT, PHASES,
                                 ROOT, TODAY, app_custom, app_three,
                                 golden_sha256, one_project_spec)
@@ -770,7 +771,10 @@ async def test_AT_5639_key_delivery_and_marks_head(tmp_path):
     and runs action_present."""
     from textual import events
     from textual._xterm_parser import XTermParser
-    from taskboard.modals import HelpModal, CommandPalette
+    from textual.command import CommandPalette
+    from taskboard.modals import HelpModal
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`); a typed word is searched before `↵`
     keymap = _module("taskboard.keymap")
     keys = EXAMPLES["keys"]
     assert next(k.keys for k in keymap.KEYMAP if k.action == "present") == \
@@ -823,7 +827,9 @@ async def test_AT_5639_key_delivery_and_marks_head(tmp_path):
         assert "Present" in _plain(app.screen.query_one("#help-global"))
         await _press(pilot, "question_mark")
         assert isinstance(app.screen, CommandPalette)
-        await _press(pilot, *"present", "enter")
+        await _press(pilot, *"present")
+        await r0a.settled(pilot)
+        await _press(pilot, "enter")
         await _settle(pilot)
         assert type(app.screen).__name__ == "PresentScreen"
 
@@ -862,7 +868,10 @@ async def test_TC_6059_r_key_seat_windows_path_and_palette_fallback(tmp_path):
     and HelpModal -> palette lists Present and runs action_present (3/3)."""
     from textual import events
     from textual._xterm_parser import XTermParser
-    from taskboard.modals import HelpModal, CommandPalette
+    from textual.command import CommandPalette
+    from taskboard.modals import HelpModal
+    # re-baselined (incR0a, R-OWN-9-1 / R-E1-R0-2, A-R0a-5): `?` in the help opens the
+    # `ctrl+p` palette (Textual's `CommandPalette`); a typed word is searched before `↵`
     keymap = _module("taskboard.keymap")
     keys = EXAMPLES["keys"]
     seat = next(k for k in keymap.KEYMAP if k.action == "present")
@@ -884,7 +893,9 @@ async def test_TC_6059_r_key_seat_windows_path_and_palette_fallback(tmp_path):
         assert "Present" in _plain(app.screen.query_one("#help-global"))
         await _press(pilot, "question_mark")
         assert isinstance(app.screen, CommandPalette)
-        await _press(pilot, *"present", "enter")
+        await _press(pilot, *"present")
+        await r0a.settled(pilot)
+        await _press(pilot, "enter")
         await _settle(pilot)
         assert type(app.screen).__name__ == "PresentScreen"
 

@@ -1,0 +1,327 @@
+# incR2 tester RED on base c703663 (HEAD c703663), cwd /home/javierg/github/taskboard-wt/r2-test, 2026-12-19T18:32:38Z
+# git status (only the new test files and this evidence):
+?? .dev-flow/2026-12-18-batch-02/incR2/evidence/
+?? tests/postmortem_fixture.py
+?? tests/test_postmortem.py
+?? tests/test_postmortem_bounds.py
+taskboard.__file__ = /home/javierg/github/taskboard-wt/r2-test/taskboard/__init__.py
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 69%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                                          [100%]
+=================================== FAILURES ===================================
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   AssertionError: taskboard.plan.stage_days does not exist
+/home/javierg/github/taskboard-wt/r2-test/tests/postmortem_fixture.py:82: AssertionError: taskboard.plan.stage_days does not exist
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   AssertionError: taskboard.plan.stage_days does not exist
+/home/javierg/github/taskboard-wt/r2-test/tests/postmortem_fixture.py:82: AssertionError: taskboard.plan.stage_days does not exist
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   AssertionError: Traceback (most recent call last):
+        File "<string>", line 1, in <module>
+          import json, sys, taskboard, taskboard.postmortem
+      ModuleNotFoundError: No module named 'taskboard.postmortem'
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/home/javierg/github/taskboard/.venv/bin/python', '-c', "import json, sys, taskboard, taskboar...   import json, sys, taskboard, taskboard.postmortem\nModuleNotFoundError: No module named \'taskboard.postmortem\'\n').returncode
+/home/javierg/github/taskboard-wt/r2-test/tests/test_postmortem_bounds.py:377: AssertionError: Traceback (most recent call last):
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+E   ModuleNotFoundError: No module named 'taskboard.postmortem'
+<frozen importlib._bootstrap>:1335: ModuleNotFoundError: No module named 'taskboard.postmortem'
+=========================== short test summary info ============================
+FAILED tests/test_postmortem.py::test_at_5930_portal_acme_closed - ModuleNotF...
+FAILED tests/test_postmortem.py::test_at_5931_a_damaged_log - ModuleNotFoundE...
+FAILED tests/test_postmortem.py::test_at_5932_planned_against_actual - Module...
+FAILED tests/test_postmortem.py::test_at_5933_the_ladder_agrees - AssertionEr...
+FAILED tests/test_postmortem.py::test_at_5934_roadblocks - ModuleNotFoundErro...
+FAILED tests/test_postmortem.py::test_at_5935_roadblocks_by_owner - ModuleNot...
+FAILED tests/test_postmortem.py::test_at_5936_entries_per_week - ModuleNotFou...
+FAILED tests/test_postmortem.py::test_at_5937_the_unforeseen - ModuleNotFound...
+FAILED tests/test_postmortem.py::test_at_5938_slips - ModuleNotFoundError: No...
+FAILED tests/test_postmortem.py::test_at_5939_lead_times - ModuleNotFoundErro...
+FAILED tests/test_postmortem.py::test_at_5940_a_partial_history_says_so - Mod...
+FAILED tests/test_postmortem.py::test_tc_7200_each_project_compiles_to_its_example
+FAILED tests/test_postmortem.py::test_tc_7201_completed_and_cancelled_are_closed
+FAILED tests/test_postmortem.py::test_tc_7201_archived_or_on_track_is_not_closed
+FAILED tests/test_postmortem.py::test_tc_7202_the_status_record_gives_the_end_day
+FAILED tests/test_postmortem.py::test_tc_7203_no_status_record_ends_at_the_last_activity
+FAILED tests/test_postmortem.py::test_tc_7204_no_activity_ends_today - Module...
+FAILED tests/test_postmortem.py::test_tc_7205_an_open_project_ends_today - Mo...
+FAILED tests/test_postmortem.py::test_tc_7206_the_earliest_stage_start_is_the_start
+FAILED tests/test_postmortem.py::test_tc_7206_the_start_date_when_no_stage_starts
+FAILED tests/test_postmortem.py::test_tc_7206_no_start_or_after_the_end_is_none
+FAILED tests/test_postmortem.py::test_tc_7207_an_unknown_project_is_none - Mo...
+FAILED tests/test_postmortem.py::test_tc_7259_the_projects_plan_against_actual
+FAILED tests/test_postmortem.py::test_tc_7260_the_summary_row_totals_its_sections
+FAILED tests/test_postmortem.py::test_tc_7208_records_read_by_moment_not_file_order
+FAILED tests/test_postmortem.py::test_tc_7209_legacy_lines_are_phase_moves - ...
+FAILED tests/test_postmortem.py::test_tc_7209_a_legacy_birth_dates_a_task - M...
+FAILED tests/test_postmortem.py::test_tc_7209_an_undos_phase_record_is_read
+FAILED tests/test_postmortem.py::test_tc_7210_a_project_move_belongs_by_its_to
+FAILED tests/test_postmortem.py::test_tc_7210_date_records_belong_by_their_project
+FAILED tests/test_postmortem.py::test_tc_7210_a_status_record_belongs_by_its_project
+FAILED tests/test_postmortem.py::test_tc_7261_a_legacy_line_belongs_to_its_tasks_project_that_day
+FAILED tests/test_postmortem.py::test_tc_7261_with_no_project_move_the_current_project
+FAILED tests/test_postmortem.py::test_tc_7215_one_row_per_stage_in_stored_order
+FAILED tests/test_postmortem.py::test_tc_7216_the_plan_as_first_set - ModuleN...
+FAILED tests/test_postmortem.py::test_tc_7216_null_and_far_values_are_passed_over
+FAILED tests/test_postmortem.py::test_tc_7217_no_stage_record_takes_the_stored_plan
+FAILED tests/test_postmortem.py::test_tc_7217_no_history_takes_the_stored_plan
+FAILED tests/test_postmortem.py::test_tc_7218_planned_days_both_ends_counted
+FAILED tests/test_postmortem.py::test_tc_7218_no_planned_days_without_both_days
+FAILED tests/test_postmortem.py::test_tc_7219_delta_is_actual_minus_planned
+FAILED tests/test_postmortem.py::test_tc_7220_the_first_reason_that_applies
+FAILED tests/test_postmortem.py::test_tc_7262_the_start_shift - ModuleNotFoun...
+FAILED tests/test_postmortem.py::test_tc_7263_an_active_stages_days_so_far - ...
+FAILED tests/test_postmortem.py::test_tc_7221_every_ladder_stage_reads_the_same_days
+FAILED tests/test_postmortem.py::test_tc_7222_no_ladder_record_no_actual_days
+FAILED tests/test_postmortem.py::test_tc_7223_stage_days_equals_the_ladder_on_every_stage
+FAILED tests/test_postmortem.py::test_tc_7224_one_row_per_roadblock_with_its_resolution
+FAILED tests/test_postmortem.py::test_tc_7225_days_open_in_working_days - Mod...
+FAILED tests/test_postmortem.py::test_tc_7226_an_open_roadblock_counts_to_the_end_day
+FAILED tests/test_postmortem.py::test_tc_7227_days_without_follow_up_note_by_note
+FAILED tests/test_postmortem.py::test_tc_7227_days_without_follow_up_open_and_old
+FAILED tests/test_postmortem.py::test_tc_7264_follow_up_days_and_silent_spans
+FAILED tests/test_postmortem.py::test_tc_7230_owner_totals - ModuleNotFoundEr...
+FAILED tests/test_postmortem.py::test_tc_7231_the_busiest_owner_first - Modul...
+FAILED tests/test_postmortem.py::test_tc_7232_owner_labels - ModuleNotFoundEr...
+FAILED tests/test_postmortem.py::test_tc_7232_no_owner_equals_the_strips_label
+FAILED tests/test_postmortem.py::test_tc_7233_iso_weeks_monday_first - Module...
+FAILED tests/test_postmortem.py::test_tc_7234_every_week_first_to_last - Modu...
+FAILED tests/test_postmortem.py::test_tc_7235_totals_per_kind - ModuleNotFoun...
+FAILED tests/test_postmortem.py::test_tc_7236_the_added_day_and_its_source - ...
+FAILED tests/test_postmortem.py::test_tc_7236_with_no_records_the_created_stamp
+FAILED tests/test_postmortem.py::test_tc_7237_added_after_the_start_is_unforeseen
+FAILED tests/test_postmortem.py::test_tc_7238_one_unknown_added_day - ModuleN...
+FAILED tests/test_postmortem.py::test_tc_7239_no_start_lists_none - ModuleNot...
+FAILED tests/test_postmortem.py::test_tc_7240_slips_later_by_a_working_day - ...
+FAILED tests/test_postmortem.py::test_tc_7240_stage_end_and_open_project_slips
+FAILED tests/test_postmortem.py::test_tc_7241_rows_order_and_totals - ModuleN...
+FAILED tests/test_postmortem.py::test_tc_7242_set_or_cleared_is_not_a_slip - ...
+FAILED tests/test_postmortem.py::test_tc_7243_a_deleted_tasks_slip_has_no_title
+FAILED tests/test_postmortem.py::test_tc_7258_an_undone_slip_is_withdrawn - M...
+FAILED tests/test_postmortem.py::test_tc_7265_the_chain_of_values - ModuleNot...
+FAILED tests/test_postmortem.py::test_tc_7244_a_stay_runs_to_the_next_move - ...
+FAILED tests/test_postmortem.py::test_tc_7245_per_phase_count_median_p90_max_open
+FAILED tests/test_postmortem.py::test_tc_7266_an_undone_phase_move_is_cancelled
+FAILED tests/test_postmortem.py::test_tc_7267_the_lead_time - ModuleNotFoundE...
+FAILED tests/test_postmortem.py::test_tc_7247_since_is_the_first_r1_era_day
+FAILED tests/test_postmortem.py::test_tc_7248_no_data_before_the_log_began - ...
+FAILED tests/test_postmortem.py::test_tc_7268_the_notes_through_r1s_reader - ...
+FAILED tests/test_postmortem.py::test_tc_7249_an_empty_history_says_so - Modu...
+FAILED tests/test_postmortem_bounds.py::test_at_5941_hostile_input - ModuleNo...
+FAILED tests/test_postmortem_bounds.py::test_at_5942_pure_and_bounded - Modul...
+FAILED tests/test_postmortem_bounds.py::test_tc_7211_far_moments_are_skipped_and_counted
+FAILED tests/test_postmortem_bounds.py::test_tc_7213_unread_kinds_are_ignored_not_skipped
+FAILED tests/test_postmortem_bounds.py::test_tc_7262_the_signed_count - Modul...
+FAILED tests/test_postmortem_bounds.py::test_tc_7255_the_index_counts_as_workdays_between
+FAILED tests/test_postmortem_bounds.py::test_tc_7255_counts_through_the_public_call
+FAILED tests/test_postmortem_bounds.py::test_tc_7269_the_last_silence_equals_the_trays_count
+FAILED tests/test_postmortem_bounds.py::test_tc_7228_a_resolution_before_the_opening_counts_zero
+FAILED tests/test_postmortem_bounds.py::test_tc_7229_out_of_reach_entries_are_skipped
+FAILED tests/test_postmortem_bounds.py::test_tc_7238_offset_and_far_stamps_are_unknown
+FAILED tests/test_postmortem_bounds.py::test_tc_7242_null_or_far_days_are_not_slips
+FAILED tests/test_postmortem_bounds.py::test_tc_7246_a_phase_off_the_board_is_left_out
+FAILED tests/test_postmortem_bounds.py::test_tc_7248_no_data_before_the_first_phase_move
+FAILED tests/test_postmortem_bounds.py::test_tc_7250_texts_come_back_as_held
+FAILED tests/test_postmortem_bounds.py::test_tc_7250_a_control_byte_held_in_memory_comes_back
+FAILED tests/test_postmortem_bounds.py::test_tc_7251_far_stored_days_read_as_none
+FAILED tests/test_postmortem_bounds.py::test_tc_7252_any_board_and_any_line_never_raise
+FAILED tests/test_postmortem_bounds.py::test_tc_7253_no_file_no_clock - Modul...
+FAILED tests/test_postmortem_bounds.py::test_tc_7253_no_app_views_or_textual_imported
+FAILED tests/test_postmortem_bounds.py::test_tc_7254_inputs_unchanged - Modul...
+FAILED tests/test_postmortem_bounds.py::test_tc_7256_the_load_within_200_ms
+FAILED tests/test_postmortem_bounds.py::test_tc_7257_forty_years_of_entries_within_200_ms
+103 failed in 1.86s
