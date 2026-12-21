@@ -1,8 +1,7 @@
 # Batch end — 2026-12-18-batch-02 (variant A, batch 9: the action log and the project postmortem)
 
-**Status: built, reviewed, corrected, full battery run, and `main` (`a58a7f5`) merged in on
-`feat/ux-a-batch9-postmortem` (`d34ff3c`); the review page is built and the owner's decision is
-pending.**
+**Status: approved by the owner on 2026-12-21 (`evidence/owner-verdict.json`), pushed and merged
+to `main`.**
 - The branch was opened at `main` `6c7221d` (batch 8 merged). At the batch end, `main` `a58a7f5`
   (PR #14: Windows CI fixes after batch 8) was merged in (`d34ff3c`; conflict in
   `tests/test_tray_app.py` resolved with `main`'s import list and batch 9's `ex()`). The merged
@@ -14,7 +13,8 @@ pending.**
   by the conductor's rule in `00-e3-rulings.md`.
 - One full battery, one corrective pass, one `trace_check` and one review page (`review.html`)
   cover the batch.
-- **Not pushed.** Push and merge to `main` wait for the owner's verdict.
+- **Approved for push and merge to `main` (2026-12-21).** CI on `ubuntu-latest` and
+  `windows-latest` is compared against `main` `a58a7f5` after push.
 
 ## Increments
 
@@ -469,6 +469,21 @@ From the validations and the records:
 - **R-E4-B9-9's note** in `incR0/e1-notes.md`'s audit table was not written
   (`evidence/e4-integ-r0r1.md` § 3).
 
-## Owner decision
+## Owner decision (2026-12-21, `evidence/owner-verdict.json`, downloaded from `review.html`)
 
-TODO: from the review page's export (`~/Downloads/taskboard-verdict-2026-12-18-batch-9.json`).
+- **R0a, R0b, R1, R2, R3a, R3b:** all six approved (`Aprobado`).
+- **Question 1 (R-E1-B9-9, `ADDED AFTER THE START`):** «desde el inicio del proyecto (como quedó)».
+  Closed; no change to R2 or the section title.
+- **Question 2 (A-R0a-4, Spanish palette words):** «dejar la lista actual», with note verbatim:
+  «No, todo be estar en inglés». Closed; do not add further Spanish search words (and keep the
+  English-only note in mind for the next batch).
+- **Question 3 (B9-2, working days in open-age/strip/RETRO):** «sin decidir». Stays open in the
+  backlog for the next batch.
+- **Question 4 (A-R3b-4, `Download this view` on a non-excluding search):** «omitir al descargar
+  con búsqueda (como quedó)». Closed; keeps the conservative rule as built.
+- **Visual nits (`POSTMORTEM KEYS` wrapped line; `Transition log` full-log notice cut):**
+  «corregir en el próximo lote». Added to the next batch's backlog; batch 9 ships as built.
+- **Push and merge:** «push de la rama del lote 9 y merge a main». Approved.
+- **Windows Terminal manual test:** «aún no (al final, lotes 4–9)». Stays pending until the joint
+  pass over batches 4–9.
+- **Next work:** «backlog B8/B9 y respuestas abiertas».
