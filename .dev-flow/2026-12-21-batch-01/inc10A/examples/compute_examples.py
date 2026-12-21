@@ -33,7 +33,7 @@ RETIRED_SPANISH = [
     "carriles", "cronograma", "tarjetas", "enfoque", "cadenas", "flujo",
     "reunión", "reunion", "personas", "configuración", "configuracion",
     "ajustes", "retrospectiva", "cierre", "métricas", "metricas",
-    "lecciones aprendidas", "nuevo proyecto", "avisos", "bandeja",
+    "lecciones aprendidas", "nuevo proyecto", "proyecto nuevo", "avisos", "bandeja",
 ]
 
 README_CTRL_P_ROW = (

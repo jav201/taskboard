@@ -40,8 +40,8 @@ CAP_BYTES = 32 * 1024 * 1024
 READ_MAX = 64 * 1024 * 1024
 LINE_MAX = 65_536
 KIND_PREFIX = '{"kind":'
-FULL_MESSAGE = ("history.jsonl is full (32 MiB): this change was not logged \u2014 rename "
-                "the file to start a new log. The board is saved.")
+FULL_MESSAGE = ("history.jsonl full (32 MiB): not logged \u2014 rename to restart. "
+                "The board is saved.")
 STAGE_FIELDS = ("name", "start", "end", "state", "solo")
 KIND_KEYS = {
     "phase": ("kind", "task", "project", "from", "to"),

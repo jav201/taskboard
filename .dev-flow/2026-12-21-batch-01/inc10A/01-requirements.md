@@ -33,7 +33,7 @@ Base commit: `main` `488facf`. Examples: `inc10A/examples/examples.json` (genera
 - **HLR-6001 — Ubiquitous (US-6001).** The system shall keep the command palette's extra search
   words, the English source-code guard and the README's `ctrl+p` row strictly in English with
   zero Spanish search aliases.
-  - Threshold: 0 Spanish words on the seat, 0 hits for all 20 `palette.retired_spanish` queries,
+  - Threshold: 0 Spanish words on the seat, 0 hits for all 21 `palette.retired_spanish` queries,
     0 `Key(words=...)` exemptions in the English law guard, and 1 exact README row match; 3/3.
   - *NC:* retain `"avisos"` on `y`: TC-7501 and the English law guard fail RED. (AT-6001)
 - **HLR-6002 — Ubiquitous (US-6001).** The system shall render every line of the postmortem keys
@@ -82,14 +82,14 @@ Base commit: `main` `488facf`. Examples: `inc10A/examples/examples.json` (genera
   is searched in the command palette, the system shall return zero matching seat rows while
   continuing to return matching English rows for `tray`, `retro`, `metrics`, `new project`, and
   key names (`tab`, `enter`, `escape`, `delete`, `space`, `ctrl+s`).
-  - Threshold: 0 seat hits for each of the 20 queries in `palette.retired_spanish`; exact English
+  - Threshold: 0 seat hits for each of the 21 queries in `palette.retired_spanish`; exact English
     hits for `tray`, `retro`, `metrics`, `new project`, `tab`; 3/3.
   - *NC:* keep Spanish view words on `1`..`0`: `"tarjetas"` returns `4  Kanban`: RED. (TC-7502)
 - **LLR-6001.3 — Ubiquitous (HLR-6001).** The system shall enforce the English-only source-code
   law across `taskboard/keymap.py` without any exemption for `Key(words=...)` literals.
-  - Threshold: `test_TC_205` has no `Key(words=...)` exemption branch and passes with 0 offenders;
-    3/3.
-  - *NC:* add `"avisos"` to `Key.words` in `keymap.py`: `test_TC_205` fails RED. (TC-7503)
+  - Threshold: `test_TC_206_no_literal_in_the_source_carries_the_old_copy` has no
+    `Key(words=...)` exemption branch and passes with 0 offenders; 3/3.
+  - *NC:* add `"avisos"` to `Key.words` in `keymap.py`: `test_TC_206` fails RED. (TC-7503)
 - **LLR-6001.4 — Ubiquitous (HLR-6001).** The system shall list `palette.readme_ctrl_p_row` once
   in the `## Keys` table of `README.md`, after the `B` row, with no mention of Spanish words.
   - Threshold: exact line count == 1 after `| \`B\` |`, `"Spanish"` absent from the `ctrl+p` row;

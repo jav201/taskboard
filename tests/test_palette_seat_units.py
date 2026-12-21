@@ -21,8 +21,10 @@ fails RED on the base tree on its own.
 """
 from __future__ import annotations
 
+import json
 import sys
 import time
+from pathlib import Path
 
 import pytest
 
@@ -30,6 +32,12 @@ import palette_fixture as fx
 import plan_view_fixture as pf
 from palette_fixture import EX, ex, km, more
 from taskboard import keymap
+
+_INC10A = json.loads(
+    (Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-21-batch-01"
+     / "inc10A" / "examples" / "examples.json").read_text(encoding="utf-8"))
+_SPANISH_REMOVED = set(_INC10A["palette"]["retired_spanish"])
+_SPANISH_S_ONLY = {"4  Kanban", "9  People"}
 
 
 async def _app(tmp_path, monkeypatch):
@@ -149,52 +157,49 @@ async def test_tc_7055_help_line_escaped(tmp_path, monkeypatch):
 # LLR-5902.1-.4, .8, .9 — the search
 # =========================================================================== #
 async def test_tc_7006_owner_words_search(tmp_path, monkeypatch):
-    """TC-7006 (LLR-5902.1/2, partial): the 80 searches of `search.<view>.<word>` (the owner's
-    8 words in the 10 views) through `SeatCommands.search`.
-    NC match the label and key only (the shipped filter): `tray`, `avisos`, `bandeja`,
-    `nuevo proyecto` list nothing: RED."""
+    """TC-7006 (LLR-5902.1/2, amended by LLR-6001.1/.2 inc10A): English owner words match in all
+    10 views; retired Spanish aliases return empty."""
     app = await _app(tmp_path, monkeypatch)
     async with app.run_test(size=(118, 30)) as pilot:
         await pf.boot(pilot, app)
         for view in fx.VIEWS:
             await fx.enter(pilot, app, view)
             for word in EX["owner_words"]:
-                assert _rows(await _search(app, word)) == ex("search", view, word), \
-                    (view, word)
+                want = [] if word in _SPANISH_REMOVED else ex("search", view, word)
+                assert _rows(await _search(app, word)) == want, (view, word)
 
 
 @pytest.mark.parametrize("arm", ["key-case", "order"])
 async def test_tc_7007_tiers(tmp_path, monkeypatch, arm):
-    """TC-7007 (LLR-5902.2/1 [key-case], /2 [order], partial): `'Q'` → `Q  New project`,
-    `q  Quit`, `5  Focus`; `'q'` → `q  Quit`, `5  Focus`, `Q  New project`; `focus` and
-    `proj` in tier order (`search_more`). Each seat row of `'s'` has its tier
-    (`palette_tier(key, cleaned, folded)` = `search_s_tiers`).
-    NC compare the key case-folded: `'Q'` lists `q  Quit` first: RED."""
+    """TC-7007 (LLR-5902.2/1 [key-case], /2 [order], amended by LLR-6001.1 inc10A): `'Q'` →
+    `Q  New project`, `q  Quit`; `'q'` → `q  Quit`, `Q  New project`; `focus` and `proj` in tier
+    order (`search_more`). Each English seat row of `'s'` has its tier."""
     app = await _app(tmp_path, monkeypatch)
     async with app.run_test(size=(118, 30)) as pilot:
         await pf.boot(pilot, app)
         for q in (("Q", "q") if arm == "key-case" else ("focus", "proj")):
-            assert _rows(await _search(app, q)) == more(q), q
+            want = [r for r in more(q) if not (q in ("Q", "q") and r == "5  Focus")]
+            assert _rows(await _search(app, q)) == want, q
     if arm == "order":
         palette_tier = km("palette_tier")
         from taskboard.keymap import KEYMAP
         seat = {f"{k.show}  {k.label}": k for k in KEYMAP}
         for row, tier in ex("search_s_tiers").items():
             if row in seat:
-                assert palette_tier(seat[row], fx.clean("s"), fx.fold("s")) == tier, row
+                want_tier = 0 if row in _SPANISH_S_ONLY else tier
+                assert palette_tier(seat[row], fx.clean("s"), fx.fold("s")) == want_tier, row
 
 
 @pytest.mark.parametrize("arm", ["seat"])
 def test_tc_7008_names_and_words(arm):
-    """TC-7008 (LLR-5902.3/1 [seat]): `Q` is named `seat_r0a.q_label.after`; the seat rows carry
-    the extra words `seat_r0a.words` (17 rows) and every other row none; `Key.words` defaults to
-    none.
-    NC paint the words: the row reads `y  Notices (tray, avisos, bandeja)` (the pilot's arm)."""
+    """TC-7008 (LLR-5902.3/1 [seat], amended by LLR-6001.1 inc10A): `Q` is named
+    `seat_r0a.q_label.after`; the seat rows carry only English/key-name extra words
+    (`inc10A` `palette.words`, 8 rows) and every other row none; `Key.words` defaults to none."""
     q = [k for k in keymap.KEYMAP if k.keys == ex("seat_shipped", "q_row", "keys")]
     assert [k.label for k in q] == [ex("seat_r0a", "q_label", "after")]
     words = {k.show: list(k.words) for k in keymap.KEYMAP if getattr(k, "words", ())}
-    assert words == ex("seat_r0a", "words")
-    assert words["y"] == ex("seat_r0a", "y_words")
+    assert words == _INC10A["palette"]["words"]
+    assert words["y"] == ["tray"]
     assert keymap.Key("x", "x", "x", "x").words == ()
 
 
@@ -267,19 +272,18 @@ async def test_tc_7013_long_query_timed(tmp_path, monkeypatch):
 
 
 async def test_tc_7056_accents_ignored_tier(tmp_path, monkeypatch):
-    """TC-7056 (LLR-5902.9/2, partial): folding by `str.casefold` alone finds nothing for
-    `reunion` and `configuracion` (`search_es_casefold_only`, the NC's input); the provider's
-    fold drops the accents, so each finds its row first (`search_es_first`), and
-    `palette_tier` gives the row a tier above 0.
-    NC fold by casefold alone: `reunion` finds nothing: RED."""
+    """TC-7056 (LLR-5902.9/2, amended by LLR-6001.1 inc10A): folding by `str.casefold` alone
+    finds nothing for accented English queries (`plán`, `nótices`, `métrics`); the provider's
+    accent-blind fold matches their rows first with tier > 0.
+    NC fold by casefold alone: `plán` finds nothing: RED."""
     app = await _app(tmp_path, monkeypatch)
     palette_tier = km("palette_tier")
     async with app.run_test(size=(118, 30)) as pilot:
         await pf.boot(pilot, app)
-        for word, none in ex("search_es_casefold_only").items():
-            assert none == []
+        for word, want in (("plán", "p  Plan"), ("nótices", "y  Notices"),
+                           ("métrics", "r  Postmortem")):
             got = _rows(await _search(app, word))
-            assert got and got[0] == ex("search_es_first", word), (word, got[:3])
+            assert got and got[0] == want, (word, got[:3])
             assert palette_tier(fx.seat_row(got[0]), fx.clean(word), fx.fold(word)) > 0
 
 
@@ -365,8 +369,8 @@ def test_tc_7026_key_bar_unchanged():
 
 
 def _readme_row() -> str:
-    """LLR-5905.5's row, as the requirement quotes it (its backticks unescaped)."""
-    return fx.requirement_quote("with the row `", "` *(E3-R0-5)*").replace("\\`", "`")
+    """LLR-5905.5's row as amended by LLR-6001.4 (inc10A: English-only palette)."""
+    return _INC10A["palette"]["readme_ctrl_p_row"]
 
 
 def test_tc_7027_readme_row():

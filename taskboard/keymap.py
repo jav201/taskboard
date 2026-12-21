@@ -47,7 +47,7 @@ class Key(NamedTuple):
     primary: bool = False           # shown in the compact primary layer
     group: str = "misc"             # category used by the more-layer grouping
     bar: bool = True                # shown in the docked key bar (False = palette-only)
-    words: tuple[str, ...] = ()     # extra search words (English or Spanish): matched, never painted
+    words: tuple[str, ...] = ()     # extra English/key-name search words: matched, never painted
     also: str = ""                  # a place besides the views where the row works (LLR-5972.1)
 
 
@@ -68,17 +68,16 @@ KEYMAP: tuple[Key, ...] = (
         group="system", bar=False),
 
     # -- views ----------------------------------------------------------------
-    Key("1", "1", "view('swimlanes')", "Lanes", primary=True, group="views", words=("carriles",)),
+    Key("1", "1", "view('swimlanes')", "Lanes", primary=True, group="views"),
     Key("2", "2", "view('agenda')", "Agenda", primary=True, group="views"),
-    Key("3", "3", "view('gantt')", "Gantt", primary=True, group="views", words=("cronograma",)),
-    Key("4", "4", "view('kanban')", "Kanban", primary=True, group="views", words=("tarjetas",)),
-    Key("5", "5", "view('focus')", "Focus", primary=True, group="views", words=("enfoque",)),
-    Key("6", "6", "view('chainmap')", "Chains", primary=True, group="views", words=("cadenas",)),
-    Key("7", "7", "view('flow')", "Flow", primary=True, group="views", words=("flujo",)),
-    Key("8", "8", "view('standup')", "Standup", primary=True, group="views", words=("reunión",)),
-    Key("9", "9", "view('people')", "People", primary=True, group="views", words=("personas",)),
-    Key("0", "0", "view('setup')", "Setup", primary=True, group="views",
-        words=("configuración", "ajustes")),
+    Key("3", "3", "view('gantt')", "Gantt", primary=True, group="views"),
+    Key("4", "4", "view('kanban')", "Kanban", primary=True, group="views"),
+    Key("5", "5", "view('focus')", "Focus", primary=True, group="views"),
+    Key("6", "6", "view('chainmap')", "Chains", primary=True, group="views"),
+    Key("7", "7", "view('flow')", "Flow", primary=True, group="views"),
+    Key("8", "8", "view('standup')", "Standup", primary=True, group="views"),
+    Key("9", "9", "view('people')", "People", primary=True, group="views"),
+    Key("0", "0", "view('setup')", "Setup", primary=True, group="views"),
 
     # -- task -----------------------------------------------------------------
     Key("enter", "↵", "details", "Details", primary=True, group="task", words=("enter",)),
@@ -191,10 +190,8 @@ KEYMAP: tuple[Key, ...] = (
     # the kanban and the gantt, and on `P`'s list (`also`)
     Key("r", "r", "postmortem", "Postmortem", group="misc", bar=False,
         views=("kanban", "gantt"), also="the P list",
-        words=("retro", "metrics", "retrospectiva", "cierre", "métricas",
-               "lecciones aprendidas")),
-    Key("Q", "Q", "add_project", "New project", group="misc", bar=False,
-        words=("nuevo proyecto",)),
+        words=("retro", "metrics")),
+    Key("Q", "Q", "add_project", "New project", group="misc", bar=False),
     Key("P", "P", "manage_projects", "Projects", group="misc", bar=False),
     Key("f", "f", "manage_phases", "Phases", group="misc", bar=False),
     Key("c", "c", "clocks", "Clocks", group="misc", bar=False),
@@ -233,7 +230,7 @@ KEYMAP: tuple[Key, ...] = (
     # `y` opens the notice panel (batch 2026-12-18-batch-01, incP0, HLR-5808): main
     # screen only, palette-only and listed in `?` like `S`, never on the key bar.
     Key("y", "y", "tray", "Notices", group="misc", bar=False,
-        words=("tray", "avisos", "bandeja")),
+        words=("tray",)),
 
     # -- navigation -----------------------------------------------------------
     # Declared LAST on purpose, and drawn FIRST in the more layer: `universal`

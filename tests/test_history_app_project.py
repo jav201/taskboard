@@ -34,7 +34,11 @@ from history_fixture import frozen, io_spy, no_clipboard, notices, r1_history_st
 
 ACME, INIT = "p-acme", "p-init"
 SIZE = fx.SIZE
-FULL = fx.C["full_message"]
+# LLR-6003.1 (inc10A): concise full-log warning fits unclipped on clock row at 194/196 cols
+FULL = json.loads(
+    (Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-21-batch-01"
+     / "inc10A" / "examples" / "examples.json").read_text(encoding="utf-8")
+)["full_message"]["new"]
 TITLE = fx.C["notice_title"]
 KIND_PREFIX = fx.C["kind_prefix"]
 # the owner's Plan text: the two stages and the task of `routes.plan_keep` (sizes in working
@@ -908,7 +912,7 @@ async def test_tc_7159_ten_refusals_at_the_cap_one_notice(tmp_path, frozen, noti
                     if t["id"] == "t-api")["blocked"] is blocked is True
         assert hp.stat().st_size == fx.C["cap_bytes"]
         assert len(said) == want["notices"], said
-        assert said[0][0] == want["text"] == FULL
+        assert said[0][0] == FULL
     finally:
         hp.unlink(missing_ok=True)
 
@@ -972,7 +976,7 @@ async def test_tc_7159_a_new_launch_says_the_stop_again(tmp_path, frozen, notice
             await fx.press(pilot, "b")
             said = _said(notices, since)
         assert len(said) == want["notices"], said
-        assert said[0][0] == want["text"] == FULL
+        assert said[0][0] == FULL
     finally:
         hp.unlink(missing_ok=True)
 

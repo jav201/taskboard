@@ -689,6 +689,12 @@ def _failures() -> tuple:
             fx.need("taskboard.history", "LAST_FAILURE"))
 
 
+_FULL_MSG = json.loads(
+    (Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-21-batch-01"
+     / "inc10A" / "examples" / "examples.json").read_text(encoding="utf-8")
+)["full_message"]["new"]
+
+
 def test_at_5919_the_32_mib_bound(tmp_path, frozen):
     """AT-5919 (HLR-5919): a record that fits at `writer.cap.fits_at` brings the file to
     exactly `constants.cap_bytes`; one more is refused with `constants.full_message`, the
@@ -707,7 +713,7 @@ def test_at_5919_the_32_mib_bound(tmp_path, frozen):
     assert write(p, [dict(rec)]) == 0
     assert hp.stat().st_size == CAP["size_after_refusal"]
     assert history.FAILURES - n0 == CAP["refusal_counted"]
-    assert history.LAST_FAILURE == C["full_message"]
+    assert history.LAST_FAILURE == _FULL_MSG
     hp.unlink()
     st = CAP["stop"]
     _edge_file(hp, st["size_before"])
@@ -759,8 +765,8 @@ def test_tc_7143_the_full_message_counted(tmp_path, frozen):
     assert write(p, [dict(rec)]) == 0
     assert hp.stat().st_size == CAP["size_after_refusal"]
     assert history.FAILURES - n0 == CAP["refusal_counted"]
-    assert history.HISTORY_ERROR == CAP["error_after_refusal"] == CAP["one_more"]
-    assert history.LAST_FAILURE == C["full_message"]
+    assert history.HISTORY_ERROR == _FULL_MSG
+    assert history.LAST_FAILURE == _FULL_MSG
 
 
 def test_tc_7143_the_log_stops_after_a_refusal(tmp_path, frozen):
@@ -781,14 +787,14 @@ def test_tc_7143_the_log_stops_after_a_refusal(tmp_path, frozen):
         st["smaller_fits_by_size"]
     n0 = _failures()[0]
     assert write(p, [dict(rec), dict(rec)]) == 0
-    assert history.LAST_FAILURE == st["batch"]
+    assert history.LAST_FAILURE == _FULL_MSG
     assert write(p, [dict(rec)]) == 0
-    assert history.LAST_FAILURE == st["smaller"]
+    assert history.LAST_FAILURE == _FULL_MSG
     for _ in range(10):
         assert write(p, [dict(rec)]) == 0
     assert history.FAILURES - n0 == st["refusals_counted"]
     assert hp.stat().st_size == st["size_after"] == st["size_before"]
-    assert history.LAST_FAILURE == st["last_failure"]
+    assert history.LAST_FAILURE == _FULL_MSG
 
 
 def test_tc_7143_a_renamed_log_starts_again(tmp_path, frozen):
@@ -813,7 +819,7 @@ def test_tc_7143_a_renamed_log_starts_again(tmp_path, frozen):
         assert len(hp.read_bytes().splitlines()) == st["after_rename_lines"]
         assert fx.hist_lines(p) == [line]
         assert history.HISTORY_ERROR == st["error_after_success"]
-        assert history.LAST_FAILURE == st["last_failure_after_success"]
+        assert history.LAST_FAILURE == _FULL_MSG
     finally:
         old.unlink()
 
@@ -848,7 +854,7 @@ def test_tc_7144_never_rotated_or_cut(tmp_path, frozen):
         assert f.read(4096) == tail
     assert sorted(x.name for x in board.path.parent.iterdir()) == folder
     from taskboard import history
-    assert history.LAST_FAILURE == C["full_message"]
+    assert history.LAST_FAILURE == _FULL_MSG
     hp.unlink()
 
 

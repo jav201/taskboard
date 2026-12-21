@@ -3705,10 +3705,11 @@ class TaskboardApp(App):
             for counter in screen.query(Counter):
                 counter._paint()
 
-    def _counter_text(self, screen) -> Text:
-        """The counter as `Counter` on `screen` paints it now."""
+    def _counter_text(self, screen, *, with_notice: bool = False) -> Text:
+        """The counter as `Counter` on `screen` paints it now (or once an outcome notice is
+        recorded when `with_notice=True`, I-10-4 / LLR-6004.1)."""
         live, stack = self._tray_live, self.screen_stack
-        rows = bool(self.tray.notices) or live.any
+        rows = with_notice or bool(self.tray.notices) or live.any
         y_part = rows and bool(stack) and screen is stack[0]
         return format_counter(len(live.silent), self.tray.unseen(), y_part,
                               screen.size.width - 2)
@@ -5680,9 +5681,10 @@ class TaskboardApp(App):
         law is that no toast parses markup (TC-401), so the prototype frame's
         colours stay out — the text the contract pins is the whole toast. The
         dependents sort tolerates a planned `None` due (code review 1-1)."""
-        # the status line's outcome room beside the counter span, less 9 (LLR-5804.6)
+        # the status line's outcome room beside the counter span once this outcome is in the tray,
+        # less 9 (LLR-5804.6 as amended by LLR-6004.1, B8-2)
         width = outcome_room(self.screen.size.width - 2,
-                             self._counter_text(self.screen).cell_len) - 9
+                             self._counter_text(self.screen, with_notice=True).cell_len) - 9
         deps = sorted((t for t in plan.moved if t != task.id
                        and plan.moved[t] != (None, None)),   # an undated dependent
                       key=lambda t: (plan.moved[t][1] is None, plan.moved[t][1] or date.min))
@@ -6131,7 +6133,7 @@ class TaskboardApp(App):
                     project.due_date = info.get("due_before")
                 try:
                     board.log_next([history.deleted(t) for t in gone_tasks], undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         project.stages[:] = before_stages

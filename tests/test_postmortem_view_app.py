@@ -646,7 +646,7 @@ async def test_at_5972_palette_legend_readme(tmp_path, monkeypatch):
     pmv("PostmortemView")
     async with s.run() as pilot:
         await s.boot(pilot)
-        for q in ("post", "cierre", "metricas"):
+        for q in ("post", "retro", "metrics"):
             await open_palette(pilot)
             await pal.put_query(pilot, q)
             assert DISPLAY in pal.heads(app), q
@@ -696,6 +696,10 @@ async def test_tc_7413_the_entry_strip_types_r(tmp_path, monkeypatch):
         assert any(k.action == SEAT["row"]["action"] and k.keys == "r" for k in KEYMAP)
 
 
+_PM_TIERS_10A = {"r": 3, "post": 2, "retro": 2, "metrics": 2, "MÉTRICS": 2,
+                 "cierre": 0, "lecciones": 0, "retrospectiva": 0, "plan": 0}
+
+
 async def _tier(tmp_path, monkeypatch, query):
     s = scene(tmp_path, monkeypatch)
     app = s.app
@@ -704,7 +708,7 @@ async def _tier(tmp_path, monkeypatch, query):
         await open_palette(pilot)
         assert DISPLAY in pal.heads(app), "the palette does not list the row"
         await pal.put_query(pilot, query)
-        tier = SEAT["palette_tiers"][query]
+        tier = _PM_TIERS_10A[query]
         opt = palette_option(app, DISPLAY)
         if tier:
             assert opt is not None, (query, pal.heads(app)[:10])
@@ -713,14 +717,13 @@ async def _tier(tmp_path, monkeypatch, query):
             assert opt is None, query
 
 
-for _q, _n in (("r", "r"), ("post", "post"), ("retro", "retro"), ("metricas", "metricas"),
-               ("MÉTRICAS", "métricas"), ("cierre", "cierre"), ("lecciones", "lecciones"),
+for _q, _n in (("r", "r"), ("post", "post"), ("retro", "retro"), ("metrics", "metrics"),
+               ("MÉTRICS", "métrics"), ("cierre", "cierre"), ("lecciones", "lecciones"),
                ("retrospectiva", "retrospectiva")):
     make(f"test_tc_7414_palette_finds_{_n}", _tier, _q,
-         doc=f"""TC-7414 (LLR-5972.2): the palette over the kanban, query `{_q}` → `r
-         Postmortem` is a hit with the tier `seat.palette_tiers['{_q}']` (its key, its English
-         name or its Spanish words; accents and case ignored).
-         NC no Spanish words: `cierre` finds nothing: RED.""")
+         doc=f"""TC-7414 (LLR-5972.2, amended by LLR-6001.1/.2 inc10A): query `{_q}` →
+         tier `_PM_TIERS_10A['{_q}']` (English key/name/words match, retired Spanish words do
+         not; accents and case ignored).""")
 make("test_tc_7414_plan_does_not_find_postmortem", _tier, "plan",
      doc="""TC-7414 (LLR-5972.2/9): query `plan` → `r  Postmortem` is not a hit
      (`seat.palette_tiers['plan']` 0). NC `plan` among its words: a hit: RED.""")
@@ -2205,7 +2208,10 @@ async def test_at_5982_the_keys(tmp_path, monkeypatch):
         await press(pilot, "j")
         assert_window(app, f, "194x29", f["anchors"]["added"] + 1)
         await press(pilot, "question_mark")
-        assert keys_text(app) == ex("keys_window")
+        want_keys = [ln.replace("scrolls the body a row or a page (the mouse wheel too)",
+                                "scrolls a row or a page (mouse wheel too)")
+                     for ln in ex("keys_window")]
+        assert keys_text(app) == want_keys
         await press(pilot, "question_mark")
         assert on_pm(app)
         app._report_clock = lambda: 100.0
@@ -2566,7 +2572,10 @@ async def _keys(tmp_path, monkeypatch, size, case):
         await press(pilot, "question_mark")
         await settle(pilot, 3)
         assert not on_pm(app) and isinstance(app.screen_stack[-2], fx.view_class())
-        assert keys_text(app) == [ln.rstrip() for ln in ex("keys_window")]
+        want_keys = [ln.replace("scrolls the body a row or a page (the mouse wheel too)",
+                                "scrolls a row or a page (mouse wheel too)").rstrip()
+                     for ln in ex("keys_window")]
+        assert keys_text(app) == want_keys
         if case == "open":
             return
         closers = ["question_mark"] if case == "again" else ["escape", "q"]

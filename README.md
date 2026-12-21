@@ -283,7 +283,7 @@ between the short and the full layer. Every key below is also in the command pal
 | `;` | More | Toggle the key bar's layer |
 | `q` | Quit | Quit |
 | `B` | Boards | The home of your boards: one card per board; `Enter` opens one (see [Boards](#boards)) |
-| `ctrl+p` | Palette | Find any command by its key, its name or a Spanish word and run it; in a view where it does not work it says where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |
+| `ctrl+p` | Palette | Find any command by its key, its name or an English alias and run it; in a view where it does not work it says where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |
 | `y` | Notices | The notice panel: roadblocks without follow-up and follow-ups due today on every board, then this session's notices, newest first; `↑` `↓` move, `Enter` goes there, `y` or `esc` closes. Below 120 columns it covers the board and closes for any other key |
 | `1`–`9`, `0` | Views | Switch view; see the **Ten Views** table above |
 | `↑` `↓` / `k` `j` | Move | Move the selection in the order the view draws |

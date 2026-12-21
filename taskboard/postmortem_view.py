@@ -66,7 +66,7 @@ PM_KEYS = (
      "jumps to the next / previous section"),
     ((("down,j", "scroll(1)"), ("up,k", "scroll(-1)"), ("pagedown", "page(1)"),
       ("pageup", "page(-1)")), "↑↓ j k pgup pgdn", "Scroll",
-     "scrolls the body a row or a page (the mouse wheel too)"),
+     "scrolls a row or a page (mouse wheel too)"),
     ((("H", "report"),), "H", "Report", "writes this project's report"),
     ((("o", "open_export"),), "o", "Open", "opens the report H wrote (10 s)"),
     ((("question_mark", "keys"),), "?", "Keys", "lists these keys"),
