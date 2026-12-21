@@ -1,14 +1,20 @@
 # Batch end — 2026-12-18-batch-02 (variant A, batch 9: the action log and the project postmortem)
 
-**Status: built, reviewed and corrected on `feat/ux-a-batch9-postmortem` (`09a2e4a`). The full
-battery, its corrective passes and the owner's decision are pending.**
-- The branch was opened at `main` `6c7221d` (batch 8 merged). `main` was not merged in during the
-  batch.
-- The batch base for the trace is `6c7221d`. R2's and R3's own traces use `d6d9681` (R0a, R0b and
-  R1 integrated), by the conductor's rule in `00-e3-rulings.md`.
-- One full battery, one trace_check and one review page cover the batch. The review page is not
-  built yet.
-- **Not pushed.** Nothing in this record changed git state.
+**Status: built, reviewed, corrected, full battery run, and `main` (`a58a7f5`) merged in on
+`feat/ux-a-batch9-postmortem` (`d34ff3c`); the review page is built and the owner's decision is
+pending.**
+- The branch was opened at `main` `6c7221d` (batch 8 merged). At the batch end, `main` `a58a7f5`
+  (PR #14: Windows CI fixes after batch 8) was merged in (`d34ff3c`; conflict in
+  `tests/test_tray_app.py` resolved with `main`'s import list and batch 9's `ex()`). The merged
+  suites (tray, status line, link migration, postmortem view and law guards) ran GREEN: 829
+  passed, 3 skipped.
+- The batch base for the pre-merge trace is `6c7221d`; after merging `main` (`a58a7f5`), the
+  batch-end trace uses `--base a58a7f5` with `--fixes` so `main`'s PR #14 `ribbon.py` fix is not
+  flagged as a batch-9 file. R2's and R3's own traces use `d6d9681` (R0a, R0b and R1 integrated),
+  by the conductor's rule in `00-e3-rulings.md`.
+- One full battery, one corrective pass, one `trace_check` and one review page (`review.html`)
+  cover the batch.
+- **Not pushed.** Push and merge to `main` wait for the owner's verdict.
 
 ## Increments
 
@@ -150,19 +156,50 @@ E5 (`00-e5-rulings.md`; fixes in `evidence/e5-fixes.md`, each RED then GREEN):
 
 ## Full suite
 
-TODO: one full battery on the batch tree, by the conductor, as the owner set. Segmented runs
-during the batch, one full battery at its end.
-- Known before it runs:
-  - AT-4656 and TC-2409 fail on Linux on `main` too.
-  - The pre-commit hook test depends on this checkout's wiring (batch 8).
-  - TC-6214 fails until R-E5-B9-2's re-baseline.
+The full battery ran once on the final batch-9 tree `09a2e4a` (worktree `full9`), as the owner
+set: segmented runs during the batch, one full battery at its end (never re-run after fixes).
+- **Setup:** Linux, 6 parallel groups, each with its own temp HOME.
+- **Evidence:** `evidence/full-suite-batch9-first.txt`.
+- **Result:** **7,299 passed, 18 failed, 64 skipped.**
+- **Failures (18):**
+  - **3 pre-existing on Linux** (fail on `main` on Linux too; not this batch's):
+    - `test_boards_backlog_round.py::test_TC_2409_the_markers`;
+    - `test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck` (passes on
+      Windows CI);
+    - `test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script` (depends on
+      the checkout's hook wiring).
+  - **15 resolved in the corrective pass** (`evidence/batch-end-fixes.md`, R-BE-B9-1..4; **0
+    product defects**): 13 `history.jsonl` fixture-setup failures (12 in R-BE-B9-1, 1 in
+    R-BE-B9-4), 1 frozen seat snapshot (`TC-6214`, R-BE-B9-2), and 1 notify call-site census
+    (`TC-6601`, R-BE-B9-3).
+- Skips are Windows-only arms and browser tests that need Playwright (run on CI).
 
 ## Corrective passes
 
-TODO. Any failure of the full battery, or a finding of the real-terminal captures, goes here as
-R-BE-n, test first. Known item: **R-E5-B9-2**, TC-6214 (`test_status_line.py`), a frozen seat
-snapshot that misses R3a's `r Postmortem` row. It passes on `main` and fails on the branch
-(`evidence/e5-fixes.md` § Runs).
+`evidence/batch-end-fixes.md` (commits `f35ce2a`, merged in `ad4ae9a`; R-BE-B9-4 applied in
+`f3d8143` with the owner's OK). **All 15 non-pre-existing failures are GREEN; no product file
+changed, no assertion was weakened, and no law guard was edited.**
+- **R-BE-B9-1 (12 nodes, `test_milestone_offer.py` ×6 and `test_link_migration.py` ×6):**
+  `tests/kg_board.py:shifted` shifted dates in memory after constructing `Board` and then called
+  `save()`, so R1 logged the setup itself into `history.jsonl` before the run under test. Added
+  `kg_board.fresh(b)` to rebuild the board at its setup state (`tests/kg_board.py`,
+  `tests/test_milestone_offer.py`). All 17 `kg_board.shifted` consumers re-ran GREEN.
+- **R-BE-B9-2 (1 node, `test_status_line.py` TC-6214; known item R-E5-B9-2):** frozen seat
+  snapshot missed R3a's `r Postmortem` row. Re-baselined from `incR3a/examples/examples.json`
+  (`+ 3` → `+ 4` rows); 46 passed.
+- **R-BE-B9-3 (1 node, `test_tray_model.py` TC-6601):** notify call-site census counted R3a's two
+  `PM_TITLE` refusal sites as shipped (155 vs 153). Separated `PM_TITLE` and pinned
+  `assert postmortem == 2`; 27 passed.
+- **R-BE-B9-4 (1 node, `test_milestone_offer.py` TC-615 none chosen):** test setup moved `to3` to
+  `Done` in memory without saving, so the offer's marking save legitimately logged that move.
+  Applied `b = kg_board.fresh(b)` after line 166 with the owner's OK (`f3d8143`); assertion
+  unchanged, GREEN.
+- **Record-only updates in the same pass:** R-E2X-B9-8's seven graph text fixes (all seven lint
+  `not read=0`) and LLR-5921.3's two FLOW view case rows (`incR1/02-test-cases-R1.md`, pointing
+  at `tests/test_flow_view.py`, 131 passed).
+- **Real-terminal captures (`evidence/alignment-check.md`):** 0 alignment defects (824/824 rows,
+  25,319/25,319 watched glyphs in kitty 0.51.1); two minor visual observations are brought to the
+  owner on the review page (below).
 
 ## E2 extraction
 
@@ -256,18 +293,22 @@ snapshot that misses R3a's `r Postmortem` row. It passes on `main` and fails on 
 
 ## trace_check
 
-`evidence/batch-end-trace-check.txt`, on `09a2e4a` plus these uncommitted records, batch 9 alone:
-`--base 6c7221d --src taskboard --canon REQUIREMENTS.md`, with no `--fixes`, because no
-batch-end correction has been made yet.
+`evidence/batch-end-trace-check.txt`, re-run on `d34ff3c` (`main` `a58a7f5` merged in) with the
+corrective pass as `--fixes` and the canon:
+`--base a58a7f5 --src taskboard --canon REQUIREMENTS.md --fixes .dev-flow/2026-12-18-batch-02/evidence/batch-end-fixes.md`
 
 ```
 trace_check: 8 US, 355 active requirements (2 withdrawn), checks run: US, CASE, TEST, SLICE, EVID, CANON, 0 gap(s)
 ```
 
+- **Why `--base a58a7f5` after the merge:** before merging `main`, the trace ran against `6c7221d`
+  with 0 gaps. Merging `main` `a58a7f5` brought in PR #14's `taskboard/ribbon.py` fix, so against
+  `6c7221d` alone `SLICE` lists `taskboard/ribbon.py` (which is unchanged between `a58a7f5` and
+  `HEAD`). Both runs are recorded in `evidence/batch-end-trace-check.txt`.
 - **The six requirement files are listed by name.** Batch 8's glob
   `inc*/01-requirements.md` also matches `incR0/` and `incR3/`, the pointer files of the two E3
   splits. They define no requirement and have no `04-validation.md`, so the glob adds 2 EVID gaps
-  and nothing else. The file records both runs.
+  and nothing else. The file records the glob comparison too.
 - **The 355** are the 357 folded HLR and LLR, less the 2 withdrawn.
 - **trace_check reads only the first id of an amended-canon row,** and misses rows opening
   `| **HLR-`. These batch-9 tables open with a backticked id, which it does not read at all. The
@@ -275,14 +316,15 @@ trace_check: 8 US, 355 active requirements (2 withdrawn), checks run: US, CASE, 
 - **Each `04-validation.md` holds its own run.** R0a, R0b and R1 run at `6c7221d`; R2, R3a and R3b
   at `d6d9681`. Their only gaps are SLICE lines naming sibling increments' files, each explained
   there.
-- **The captures are named outside backticks** in the `04-validation.md` files, so EVID does not
-  count them until they are committed.
-- **Re-run after any R-BE correction,** with its record as `--fixes`.
+- **The captures are committed (`3306646`)** in `evidence/captures/INDEX.md` and
+  `evidence/alignment-check.md`.
 
 ## Windows
 
-- **CI baseline:** batch 8's first `windows-latest` run failed only AT-2601 ×2, which also fails
-  on Linux. Compare this batch against it.
+- **CI baseline (`main` `a58a7f5`, after PR #14):** `ubuntu-latest` fails only TC-2409 and
+  AT-4656 (both pre-existing); `windows-latest` has **0 failures** (earlier baseline on `fca3a06`
+  was AT-2601 ×2; PRs #11–#14 closed AT-2601 and batch 8's Windows failures). Compare this batch
+  against `a58a7f5` after push.
 - **This branch has not run on CI.** It is not pushed. The CI runs:
   - the 21 R3b browser nodes and one `test_report_html` node, with `TASKBOARD_REQUIRE_BROWSER=1`;
   - the two-process append test (R1);
@@ -352,6 +394,11 @@ trace_check: 8 US, 355 active requirements (2 withdrawn), checks run: US, CASE, 
   Windows CI timing decides whether it moves to a worker.
 - **The browser checks of the `H` section run only on the CI** (Playwright is not installed
   here).
+- **Two visual nits found in the captures** (`evidence/captures/INDEX.md`, shown on `review.html`):
+  - the `POSTMORTEM KEYS` window wraps `(the mouse wheel too)` onto the box's left edge at every
+    size (`pm-keys-*.png`);
+  - the `Transition log` full-log notice cuts its last sentence (`The board is saved.`) with `…`
+    on the clock row at 196 columns, and earlier inside the tray panel (`history-full*.png`).
 - **The public repo:** the `.dev-flow` records carry `/home/javierg/…` paths, like the earlier
   batches.
 
@@ -369,12 +416,17 @@ trace_check: 8 US, 355 active requirements (2 withdrawn), checks run: US, CASE, 
 
 ## Records in this branch
 
-The batch-end records are uncommitted; the conductor commits them:
-- the six `04-validation.md`;
-- the E2 extraction and the record-only graph updates (R-E4-B9-I7, I8);
-- the canon fold and its case rows;
-- `evidence/batch-end-trace-check.txt`;
-- this file.
+- **Batch-end records** committed in `378bc44` and `2bb4f6e`: the six `04-validation.md`, E2
+  extraction and record-only graph updates (R-E4-B9-I7, I8), canon fold (+365, 29 amended), and
+  untracking stray bytecode files.
+- **Captures and kitty alignment check** committed in `3306646`: 57 terminal captures, 4 Firefox
+  `H` report shots, and 22 kitty runs (`alignment-check.md`).
+- **Corrective pass** committed in `f35ce2a` (merged in `ad4ae9a`) and `f3d8143` (R-BE-B9-4,
+  owner OK): R-BE-B9-1..4, R-E2X-B9-8 graph fixes, and LLR-5921.3 case rows.
+- **`main` (`a58a7f5`) merged in** at `d34ff3c`.
+- **Full-suite transcript, updated `05-batch-end.md`, post-merge `batch-end-trace-check.txt`, and
+  the review page (`review.html`, built by `evidence/build_review.py`)** are committed together at
+  batch end.
 
 `incR3a/01-requirements.md:1039` was reworded at the batch end, record text only. It opened
 `- **R-E4-B9-17:**`, which trace_check read as a requirement id without a case.
@@ -403,13 +455,15 @@ From the validations and the records:
 - **Stale mutant anchors:** LLR-5903.4, 5906.2, 5911.7, 5932.4, 5932.8, 5981.5.
 - **The mutant count discrepancy:** 124 in `steps.log` and `00-e3-rulings.md`, against 129 in the
   runner's JSON, for the R0a+R0b+R1 first pass.
-- **A committed bytecode file:** `evidence/__pycache__/e4_mutants_b9.cpython-314.pyc` is tracked
-  in this batch's records. Removing it from git is a state-changing step for the conductor.
+- **Committed bytecode file: closed.** `evidence/__pycache__/e4_mutants_b9.cpython-314.pyc` was
+  untracked in `378bc44` (and a compiled examples file in `2bb4f6e`); no `.pyc` is tracked on
+  HEAD.
 - **Gitignored `__pycache__/` folders** left by the E5 reviewers' and the E5 fix pass's probes in
   the `e5/review-b9` and `e5fix-b9` worktrees. Removing them needs `rm -rf`, which needs the
   owner's approval.
 - **R-E4-B9-16 F6:** the examples' `glyphs` file was not regenerated with `—`.
-- **R-E2X-B9-8:** the further graph record fixes the extraction proposes; the conductor rules them.
+- **R-E2X-B9-8: closed.** The seven graph record fixes were applied and linted (`not read=0`) in
+  the corrective pass (`f35ce2a`, `evidence/batch-end-fixes.md`).
 - **R2's slice rows 3–13** name the helpers by their old private names (R-E4-B9-I7 fixed the
   graph, not the requirement text).
 - **R-E4-B9-9's note** in `incR0/e1-notes.md`'s audit table was not written
@@ -417,4 +471,4 @@ From the validations and the records:
 
 ## Owner decision
 
-TODO: from the review page's export, after the full battery.
+TODO: from the review page's export (`~/Downloads/taskboard-verdict-2026-12-18-batch-9.json`).

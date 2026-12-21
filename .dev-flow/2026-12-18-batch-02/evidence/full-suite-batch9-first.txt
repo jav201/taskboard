@@ -1,0 +1,27 @@
+taskboard: /home/javierg/github/taskboard-wt/full9/taskboard/__init__.py
+tree: feat/ux-a-batch9-postmortem 09a2e4a (worktree full9), Linux, 6 parallel groups, temp HOME each
+out-grp.00.txt: 8 failed, 1239 passed, 4 skipped in 900.23s (0:15:00)
+out-grp.01.txt: 1 failed, 1214 passed, 23 skipped in 271.55s (0:04:31)
+out-grp.02.txt: 1160 passed, 2 skipped in 599.40s (0:09:59)
+out-grp.03.txt: 1 failed, 1752 passed, 8 skipped in 1394.80s (0:23:14)
+out-grp.04.txt: 6 failed, 963 passed, 26 skipped in 650.36s (0:10:50)
+out-grp.05.txt: 2 failed, 971 passed, 1 skipped in 527.40s (0:08:47)
+--- failures
+FAILED tests/test_milestone_offer.py::test_TC_615_none_chosen_marks_without_backup_and_counts_the_ineligible
+FAILED tests/test_milestone_offer.py::test_TC_615_any_failure_leaves_the_file_untouched_and_unmarked[backup]
+FAILED tests/test_milestone_offer.py::test_TC_615_any_failure_leaves_the_file_untouched_and_unmarked[log]
+FAILED tests/test_milestone_offer.py::test_TC_615_any_failure_leaves_the_file_untouched_and_unmarked[save]
+FAILED tests/test_milestone_offer.py::test_TC_616_enter_with_nothing_checked_is_not_now
+FAILED tests/test_milestone_offer.py::test_AT_605_not_now_and_no_candidate_mark_and_convert_nothing
+FAILED tests/test_milestone_offer.py::test_AT_606_a_backup_that_cannot_be_made_changes_nothing
+FAILED tests/test_status_line.py::test_TC_6214_LLR_5679_1_no_key_changes_and_bindings
+FAILED tests/test_boards_backlog_round.py::test_TC_2409_the_markers - assert ...
+FAILED tests/test_present_milestone_row_at.py::test_AT_4656_the_x_deck_is_the_base_deck
+FAILED tests/test_link_migration.py::test_TC_515_a_marked_or_unreadable_board_is_left_alone
+FAILED tests/test_link_migration.py::test_TC_515_any_failure_leaves_the_file_untouched_and_unmarked[backup]
+FAILED tests/test_link_migration.py::test_TC_515_any_failure_leaves_the_file_untouched_and_unmarked[log]
+FAILED tests/test_link_migration.py::test_TC_515_any_failure_leaves_the_file_untouched_and_unmarked[save]
+FAILED tests/test_link_migration.py::test_TC_515_a_read_only_board_leaves_no_file_beside_it
+FAILED tests/test_link_migration.py::test_AT_508_a_read_only_board_stops_the_app_and_leaves_nothing
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+FAILED tests/test_tray_model.py::test_TC_6601_LLR_5801_1_call_sites_unchanged
