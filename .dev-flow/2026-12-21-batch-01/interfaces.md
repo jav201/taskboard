@@ -8,8 +8,8 @@ E1/E2 may refine names. A change to a cross-increment contract is ruled by the c
 - Returns the default `dates.Calendar` without constructing a throwaway `Board([], [], Path(""))` (eliminating an unused `history.snapshot()` baseline in `views.silent_wd` when `cal is None`, `E5-B9-5`).
 
 ### I-10-2: `LensBoard.calendar_for(project_id)` (introduced in `inc10B`, `taskboard/lens.py`)
-- `Origin` carries the origin board's `Calendar` (computed from that board's settings at `compose` time).
-- `views.stage_gantt`, `views.present_entries_block`, and `views.present_entries_data` ask for the project's calendar (`board.calendar_for(project.id)` when present, else `models.board_calendar(board)`), so a foreign board's roadblock silence counts on its own board's calendar (`B9-3`).
+- Refined at E1 (conductor ruling): `Origin` keeps its 5-field `NamedTuple` (`LLR-5625.1`) unchanged; `LensBoard` stores `board_calendars: dict[str | None, Calendar]` computed once per readable source board at `compose` time and exposes `LensBoard.calendar_for(project_id: str | None) -> Calendar` (origin board's calendar for foreign projects; live `models.board_calendar(self.open_board)` for own projects and unknown/fallback ids).
+- `views.stage_gantt`, `views.present_entries_block`, `views.present_entries_data`, and `strip.echo_entry` ask for the project's calendar (`board.calendar_for(project.id)` when present, else `models.board_calendar(board)`), so every foreign board's roadblock counts use its own board's calendar (`B9-3`).
 
 ### I-10-3: `views.MILESTONE_CLASS_SUFFIX` (introduced in `inc10B` / consumed by `inc10C`)
 - Single source of truth for `" · a milestone class"` exported by `taskboard/views.py` and imported by `taskboard/modals.py` (`E5-B9-4`).
