@@ -1,0 +1,155 @@
+{
+  "palette": {
+    "words": {
+      "↵": [
+        "enter"
+      ],
+      "del": [
+        "delete"
+      ],
+      "esc": [
+        "escape"
+      ],
+      "⇥": [
+        "tab"
+      ],
+      "r": [
+        "retro",
+        "metrics"
+      ],
+      "y": [
+        "tray"
+      ],
+      "␣": [
+        "space"
+      ],
+      "^s": [
+        "ctrl+s"
+      ]
+    },
+    "rows_with_words": 8,
+    "retired_spanish": [
+      "carriles",
+      "cronograma",
+      "tarjetas",
+      "enfoque",
+      "cadenas",
+      "flujo",
+      "reunión",
+      "reunion",
+      "personas",
+      "configuración",
+      "configuracion",
+      "ajustes",
+      "retrospectiva",
+      "cierre",
+      "métricas",
+      "metricas",
+      "lecciones aprendidas",
+      "nuevo proyecto",
+      "avisos",
+      "bandeja"
+    ],
+    "readme_ctrl_p_row": "| `ctrl+p` | Palette | Find any command by its key, its name or an English alias and run it; in a view where it does not work it says where it does. `?` in the help opens it too, and Textual's own commands (Keys, Theme, Screenshot) follow the app's |"
+  },
+  "pm_keys": {
+    "box_width": 72,
+    "box_inner": 66,
+    "scroll_does_old": "scrolls the body a row or a page (the mouse wheel too)",
+    "scroll_does_new": "scrolls a row or a page (mouse wheel too)",
+    "lines": [
+      "  esc               closes the postmortem",
+      "  ⇥ ⇧⇥              jumps to the next / previous section",
+      "  ↑↓ j k pgup pgdn  scrolls a row or a page (mouse wheel too)",
+      "  H                 writes this project's report",
+      "  o                 opens the report H wrote (10 s)",
+      "  ?                 lists these keys"
+    ],
+    "line_widths": [
+      41,
+      56,
+      61,
+      48,
+      51,
+      36
+    ],
+    "max_line_width": 61
+  },
+  "full_message": {
+    "old": "history.jsonl is full (32 MiB): this change was not logged — rename the file to start a new log. The board is saved.",
+    "old_len": 116,
+    "new": "history.jsonl full (32 MiB): not logged — rename to restart. The board is saved.",
+    "new_len": 80,
+    "clock_cells": 72,
+    "toast_at_width": {
+      "196": {
+        "room": 123,
+        "new_plain": "▌ ! Transition log: history.jsonl full (32 MiB): not logged — rename to restart. The board is saved.  · y ",
+        "new_cells": 106,
+        "new_has_saved": true,
+        "new_clipped": false,
+        "old_has_saved": false
+      },
+      "194": {
+        "room": 121,
+        "new_plain": "▌ ! Transition log: history.jsonl full (32 MiB): not logged — rename to restart. The board is saved.  · y ",
+        "new_cells": 106,
+        "new_has_saved": true,
+        "new_clipped": false,
+        "old_has_saved": false
+      },
+      "120": {
+        "room": 60,
+        "new_plain": "▌ ! Transition log: history.jsonl full (32 MiB): not …  · y ",
+        "new_cells": 60,
+        "new_has_saved": false,
+        "new_clipped": true,
+        "old_has_saved": false
+      },
+      "80": {
+        "room": 60,
+        "new_plain": "▌ ! Transition log: history.jsonl full (32 MiB): not …  · y ",
+        "new_cells": 60,
+        "new_has_saved": false,
+        "new_clipped": true,
+        "old_has_saved": false
+      }
+    }
+  },
+  "first_outcome": {
+    "widths": {
+      "196": {
+        "content_width": 194,
+        "empty_counter_cells": 0,
+        "first_outcome_counter_cells": 9,
+        "old_ladder_width": 185,
+        "new_ladder_width": 174,
+        "delta_cells": 11
+      },
+      "194": {
+        "content_width": 192,
+        "empty_counter_cells": 0,
+        "first_outcome_counter_cells": 9,
+        "old_ladder_width": 183,
+        "new_ladder_width": 172,
+        "delta_cells": 11
+      },
+      "118": {
+        "content_width": 116,
+        "empty_counter_cells": 0,
+        "first_outcome_counter_cells": 9,
+        "old_ladder_width": 107,
+        "new_ladder_width": 96,
+        "delta_cells": 11
+      },
+      "80": {
+        "content_width": 78,
+        "empty_counter_cells": 0,
+        "first_outcome_counter_cells": 1,
+        "old_ladder_width": 69,
+        "new_ladder_width": 66,
+        "delta_cells": 3
+      }
+    }
+  }
+}

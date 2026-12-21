@@ -1,0 +1,2 @@
+E0 open | Antigravity (Gemini) | commission + interfaces for batch 10 (inc10A -> inc10B -> inc10C) approved by owner; Track 0 cleaned 51 worktrees (12 GB) + 56 merged branches; branch feat/ux-a-batch10-polish-ci at main 488facf
+E1+E2 inc10A | Antigravity (Gemini) | 2 US, 5 HLR, 14 LLR (19 active reqs); examples.json computed; baseline + prototype graphs lint not read=0 (nodes=6 entities=5 edges=5); trace_check 0 US gaps
