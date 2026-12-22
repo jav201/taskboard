@@ -105,6 +105,10 @@ INC11B_SEAT = json.loads(
     (_REPO / ".dev-flow" / "2026-12-22-batch-01" / "inc11B" / "examples" / "examples.json")
     .read_text(encoding="utf-8")
 )["seat"]
+INC11C_CMD = json.loads(
+    (_REPO / ".dev-flow" / "2026-12-22-batch-01" / "inc11C" / "examples" / "examples.json")
+    .read_text(encoding="utf-8")
+)["palette_command"]["title"]
 
 
 def _row_parts(text: str) -> tuple[str, str, list[str]]:
@@ -323,6 +327,61 @@ def _with_r3a() -> dict:
         if view in d_views:
             g["r0a"].insert(g["r0a"].index(entry) + 1, d_entry)
             g["rows_r0a"] = {w: _global_lines(g["r0a"], int(w)) for w in g["rows_r0a"]}
+
+    # re-baselined (batch 2026-12-22-batch-01 inc11C, LLR-5901.5 amended): on the main screen
+    # (`screen is screen_stack[0]`), `TaskboardApp.get_system_commands` appends
+    # `"Move task into Project info"` sorted alphabetically among Textual's commands; modal
+    # screens (PlanView, Home, Capture, etc.) keep their exact pre-Batch-11 tail untouched.
+    out["textual_listed"] = sorted(out["textual_listed"] + [INC11C_CMD])
+    out["gate_screens"]["kanban"]["textual_listed"] = sorted(
+        out["gate_screens"]["kanban"]["textual_listed"] + [INC11C_CMD]
+    )
+    tail_order = list(out["textual_listed"])
+
+    def place_sys_cmd(found: list[str], view: str, q: str, cut: bool = False) -> list[str]:
+        rows = rows_of[view]
+        found = list(found)
+        if not fold(q):
+            # Empty query lists seat rows then tail_order sorted by title
+            pos = len(rows) + tail_order.index(INC11C_CMD)
+            found.insert(pos, INC11C_CMD)
+            return found
+        t = _tier("", INC11C_CMD, [], q)
+        if not t:
+            return found
+        mine = (-t, 1, tail_order.index(INC11C_CMD))
+        for i, text in enumerate(found):
+            if text in rows:
+                other = (-_tier(*_row_parts(text), q), 0, rows.index(text))
+            else:
+                other = (
+                    -_tier("", text, [], q),
+                    1,
+                    tail_order.index(text) if text in tail_order else len(tail_order),
+                )
+            if other > mine:
+                found.insert(i, INC11C_CMD)
+                return found
+        if not cut:
+            found.append(INC11C_CMD)
+        return found
+
+    for view, by_word in out["search"].items():
+        for w in by_word:
+            by_word[w] = place_sys_cmd(by_word[w], view, w)
+    for w, found in list(out["search_es"].items()):
+        out["search_es"][w] = place_sys_cmd(found, "kanban", w, cut=len(found) >= 3)[:3]
+    for key in ("search_es_first", "search_keynames_first"):
+        for w in out[key]:
+            out[key][w] = place_sys_cmd([out[key][w]], "kanban", w, cut=True)[0]
+    for key, found in list(out["search_more"].items()):
+        try:
+            q = ast.literal_eval(key)
+        except (SyntaxError, ValueError):
+            continue
+        out["search_more"][key] = place_sys_cmd(found, "kanban", q)
+    s_list = out["search_more"][repr("s")]
+    out["search_s_screenshot_index"] = s_list.index("Screenshot")
     return out
 
 

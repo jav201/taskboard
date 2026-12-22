@@ -1,0 +1,30 @@
+# E4 RED baseline — inc11C (on commit c4896e3 before any source edit)
+$ HOME=/tmp/tb_11c_red PYTHONDONTWRITEBYTECODE=1 env -u NO_COLOR .venv/bin/python -m pytest -q tests/test_batch11_inc11c.py --tb=short
+FFFFFFFFFFFFFFFFFFFFFFFFF                                                [100%]
+=========================== short test summary info ============================
+FAILED tests/test_batch11_inc11c.py::test_tc_7900_drawer_geometry_and_resize
+FAILED tests/test_batch11_inc11c.py::test_tc_7901_drawer_open_toggle_switch_and_esc_priority
+FAILED tests/test_batch11_inc11c.py::test_tc_7902_drawer_tray_board_switch_and_narrow_close
+FAILED tests/test_batch11_inc11c.py::test_at_6120_responsive_drawer_lifecycle_and_coexistence
+FAILED tests/test_batch11_inc11c.py::test_tc_7903_pure_formatters_markup_inert
+FAILED tests/test_batch11_inc11c.py::test_tc_7904_halfblock_image_renderer_and_fallbacks
+FAILED tests/test_batch11_inc11c.py::test_tc_7905_drawer_mig_banner_and_empty_state
+FAILED tests/test_batch11_inc11c.py::test_at_6121_drawer_content_markup_safety_images_and_banner
+FAILED tests/test_batch11_inc11c.py::test_tc_7906_drawer_digits_and_o_open_urls
+FAILED tests/test_batch11_inc11c.py::test_tc_7907_drawer_O_opens_images_raw_safely
+FAILED tests/test_batch11_inc11c.py::test_tc_7908_drawer_scroll_edit_and_migrate_keys
+FAILED tests/test_batch11_inc11c.py::test_at_6122_in_drawer_shortcuts_and_safety_gates
+FAILED tests/test_batch11_inc11c.py::test_tc_7909_edit_modal_ink_mentions_preview_and_validation
+FAILED tests/test_batch11_inc11c.py::test_tc_7910_edit_modal_clipboard_paste_image
+FAILED tests/test_batch11_inc11c.py::test_at_6123_split_ink_editor_and_clipboard_paste
+FAILED tests/test_batch11_inc11c.py::test_tc_7911_migrate_modal_preview_basenames_and_choices
+FAILED tests/test_batch11_inc11c.py::test_tc_7912_palette_system_command_main_screen_only
+FAILED tests/test_batch11_inc11c.py::test_tc_7913_palette_migrate_any_project_task_and_refusals
+FAILED tests/test_batch11_inc11c.py::test_at_6124_migrate_modal_and_palette_task_migration
+FAILED tests/test_batch11_inc11c.py::test_tc_7914_atomic_save_and_rollback_on_oserror
+FAILED tests/test_batch11_inc11c.py::test_tc_7915_single_pinfo_notify_site_in_app
+FAILED tests/test_batch11_inc11c.py::test_at_6125_atomic_persistence_rollback_and_single_notify
+FAILED tests/test_batch11_inc11c.py::test_tc_7916_undo_project_info_edit_and_error_rollback
+FAILED tests/test_batch11_inc11c.py::test_tc_7917_undo_project_info_migration_and_stale_skip
+FAILED tests/test_batch11_inc11c.py::test_at_6126_single_step_undo_for_edit_and_migration
+25 failed in 1.09s
