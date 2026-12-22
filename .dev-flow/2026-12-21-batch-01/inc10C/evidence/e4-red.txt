@@ -1,0 +1,108 @@
+FFFFFFFFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+_____ test_tc_7700_migrate_links_exact_equivalence_and_linear_open_checks ______
+tests/test_batch10_inc10c.py:152: in test_tc_7700_migrate_links_exact_equivalence_and_linear_open_checks
+    assert calls <= 800, f"expected O(V) <= 800 is_open calls, got {calls}"
+E   AssertionError: expected O(V) <= 800 is_open calls, got 320000
+E   assert 320000 <= 800
+____________ test_tc_7701_migrate_links_rotating_and_stress_bounds _____________
+tests/test_batch10_inc10c.py:168: in test_tc_7701_migrate_links_rotating_and_stress_bounds
+    assert min(times) < target_max, f"rotating min CPU {min(times):.4f}s >= {target_max}s ({times})"
+E   AssertionError: rotating min CPU 1.4148s >= 0.5s ([1.414848127, 1.9069895989999992, 3.1092719869999996])
+E   assert 1.414848127 < 0.5
+E    +  where 1.414848127 = min([1.414848127, 1.9069895989999992, 3.1092719869999996])
+__________________ test_at_6020_migrate_links_exact_and_fast ___________________
+tests/test_batch10_inc10c.py:202: in test_at_6020_migrate_links_exact_and_fast
+    test_tc_7700_migrate_links_exact_equivalence_and_linear_open_checks(tmp_path / "eq", monkeypatch)
+tests/test_batch10_inc10c.py:152: in test_tc_7700_migrate_links_exact_equivalence_and_linear_open_checks
+    assert calls <= 800, f"expected O(V) <= 800 is_open calls, got {calls}"
+E   AssertionError: expected O(V) <= 800 is_open calls, got 320000
+E   assert 320000 <= 800
+_______________ test_tc_7702_screen_keys_single_source_of_truth ________________
+tests/test_batch10_inc10c.py:213: in test_tc_7702_screen_keys_single_source_of_truth
+    screen_keys = _need("taskboard.app", "SCREEN_KEYS")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch10_inc10c.py:40: in _need
+    assert hasattr(mod, name), f"{module}.{name} does not exist"
+E   AssertionError: taskboard.app.SCREEN_KEYS does not exist
+E   assert False
+E    +  where False = hasattr(<module 'taskboard.app' from '<home>/github/taskboard/taskboard/app.py'>, 'SCREEN_KEYS')
+______________ test_tc_7703_modals_shares_milestone_class_suffix _______________
+tests/test_batch10_inc10c.py:234: in test_tc_7703_modals_shares_milestone_class_suffix
+    assert not hasattr(modals, "HELP_CLASS_SUFFIX"), "duplicate HELP_CLASS_SUFFIX still in modals.py"
+E   AssertionError: duplicate HELP_CLASS_SUFFIX still in modals.py
+E   assert not True
+E    +  where True = hasattr(modals, 'HELP_CLASS_SUFFIX')
+___________ test_tc_7704_models_fold_text_and_no_private_keymap_fold ___________
+tests/test_batch10_inc10c.py:265: in test_tc_7704_models_fold_text_and_no_private_keymap_fold
+    fold_text = _need("taskboard.models", "fold_text")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch10_inc10c.py:40: in _need
+    assert hasattr(mod, name), f"{module}.{name} does not exist"
+E   AssertionError: taskboard.models.fold_text does not exist
+E   assert False
+E    +  where False = hasattr(<module 'taskboard.models' from '<home>/github/taskboard/taskboard/models.py'>, 'fold_text')
+__________ test_at_6021_single_source_constants_and_public_fold_text ___________
+tests/test_batch10_inc10c.py:284: in test_at_6021_single_source_constants_and_public_fold_text
+    test_tc_7702_screen_keys_single_source_of_truth()
+tests/test_batch10_inc10c.py:213: in test_tc_7702_screen_keys_single_source_of_truth
+    screen_keys = _need("taskboard.app", "SCREEN_KEYS")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch10_inc10c.py:40: in _need
+    assert hasattr(mod, name), f"{module}.{name} does not exist"
+E   AssertionError: taskboard.app.SCREEN_KEYS does not exist
+E   assert False
+E    +  where False = hasattr(<module 'taskboard.app' from '<home>/github/taskboard/taskboard/app.py'>, 'SCREEN_KEYS')
+__________________ test_tc_7705_history_unused_kinds_removed ___________________
+tests/test_batch10_inc10c.py:300: in test_tc_7705_history_unused_kinds_removed
+    assert not hasattr(history, "KINDS"), "unused history.KINDS still exists"
+E   AssertionError: unused history.KINDS still exists
+E   assert not True
+E    +  where True = hasattr(history, 'KINDS')
+________________ test_tc_7706_history_note_failure_no_dead_try _________________
+tests/test_batch10_inc10c.py:310: in test_tc_7706_history_note_failure_no_dead_try
+    assert len(tries) == EX["simplicity"]["note_failure_try_nodes"], tries
+E   AssertionError: [Try(body=[Assign(targets=[Name(id='HISTORY_ERROR', ctx=Store(...))], value=Name(id='text', ctx=Load(...)), type_comme...handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load(...)), name=None, body=[Pass()])], orelse=[], finalbody=[])]
+E   assert 1 == 0
+E    +  where 1 = len([Try(body=[Assign(targets=[Name(id='HISTORY_ERROR', ctx=Store(...))], value=Name(id='text', ctx=Load(...)), type_comme...handlers=[ExceptHandler(type=Name(id='Exception', ctx=Load(...)), name=None, body=[Pass()])], orelse=[], finalbody=[])])
+____________________ test_at_6022_history_dead_code_removed ____________________
+tests/test_batch10_inc10c.py:326: in test_at_6022_history_dead_code_removed
+    test_tc_7705_history_unused_kinds_removed()
+tests/test_batch10_inc10c.py:300: in test_tc_7705_history_unused_kinds_removed
+    assert not hasattr(history, "KINDS"), "unused history.KINDS still exists"
+E   AssertionError: unused history.KINDS still exists
+E   assert not True
+E    +  where True = hasattr(history, 'KINDS')
+_____________ test_at_6023_tc_7707_tc_2409_cross_platform_markers ______________
+tests/test_batch10_inc10c.py:340: in test_at_6023_tc_7707_tc_2409_cross_platform_markers
+    bbr.test_TC_2409_the_markers(home, monkeypatch)
+tests/test_boards_backlog_round.py:179: in test_TC_2409_the_markers
+    assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+E   assert [] == [datetime.dat...0, 20, 9, 30)]
+E     
+E     Right contains one more item: datetime.datetime(2026, 10, 20, 9, 30)
+E     Use -v to get more diff
+___________ test_at_6024_tc_7708_at_4656_cross_platform_deck_hashes ____________
+tests/test_batch10_inc10c.py:367: in test_at_6024_tc_7708_at_4656_cross_platform_deck_hashes
+    await pmr.test_AT_4656_the_x_deck_is_the_base_deck(home)
+tests/test_present_milestone_row_at.py:291: in test_AT_4656_the_x_deck_is_the_base_deck
+    assert mp.sha(path.read_bytes()) == gold[str(v)], v
+E   AssertionError: 1
+E   assert '16fc6e72ed37...332d0402aec76' == '0b941cb480b2...a83b5634f7cd6'
+E     
+E     - 0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6
+E     + 16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76
+=========================== short test summary info ============================
+FAILED tests/test_batch10_inc10c.py::test_tc_7700_migrate_links_exact_equivalence_and_linear_open_checks
+FAILED tests/test_batch10_inc10c.py::test_tc_7701_migrate_links_rotating_and_stress_bounds
+FAILED tests/test_batch10_inc10c.py::test_at_6020_migrate_links_exact_and_fast
+FAILED tests/test_batch10_inc10c.py::test_tc_7702_screen_keys_single_source_of_truth
+FAILED tests/test_batch10_inc10c.py::test_tc_7703_modals_shares_milestone_class_suffix
+FAILED tests/test_batch10_inc10c.py::test_tc_7704_models_fold_text_and_no_private_keymap_fold
+FAILED tests/test_batch10_inc10c.py::test_at_6021_single_source_constants_and_public_fold_text
+FAILED tests/test_batch10_inc10c.py::test_tc_7705_history_unused_kinds_removed
+FAILED tests/test_batch10_inc10c.py::test_tc_7706_history_note_failure_no_dead_try
+FAILED tests/test_batch10_inc10c.py::test_at_6022_history_dead_code_removed
+FAILED tests/test_batch10_inc10c.py::test_at_6023_tc_7707_tc_2409_cross_platform_markers
+FAILED tests/test_batch10_inc10c.py::test_at_6024_tc_7708_at_4656_cross_platform_deck_hashes
+12 failed in 17.55s

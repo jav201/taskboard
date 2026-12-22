@@ -43,7 +43,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
 from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task, _new_id, project_stages,
-                     archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
+                     archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, fold_text, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
@@ -66,7 +66,6 @@ from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
 from .keymap import (KEYMAP, KEY_STYLE, KeyBar, app_bindings, clean_query, help_line, key_line,
                      palette_rows, palette_tier, present_bindings, refuse_screen, refuse_view,
                      title_tier)
-from .keymap import _fold as fold_query
 from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
                         NOTICE_TITLE as PLAN_TITLE, _plural)
 from .postmortem_view import (COPY as PM_COPY, NOTICE_TITLE as PM_TITLE, PostmortemView,
@@ -2987,8 +2986,8 @@ class ReviewList(ModalScreen[None]):
 # `Maximize`/`Minimize` would act on a screen whose `esc` closes it instead.
 PALETTE_DROPPED = ("Quit", "Maximize", "Minimize")
 # the seat actions the shipped `check_action` lets act while another screen is on the stack
-PALETTE_SCREEN_KEYS = ("quit", "agenda_all", "people_directory", "marks_manager", "added_list",
-                       "capture")
+SCREEN_KEYS = ("agenda_all", "people_directory", "marks_manager", "added_list", "capture")
+PALETTE_SCREEN_KEYS = ("quit",) + SCREEN_KEYS
 # screens whose letters are typed text: over them the palette runs `q` alone (R-E3-B9-2)
 PALETTE_TEXT_SCREENS = (CaptureView, PlanView)
 PALETTE_TITLE = "Palette"
@@ -3022,7 +3021,7 @@ class SeatCommands(Provider):
 
     async def search(self, query: str) -> Hits:
         cleaned = clean_query(query)
-        folded = fold_query(cleaned)
+        folded = fold_text(cleaned)
         if not folded:
             async for hit in self.discover():
                 yield Hit(1, hit.display, hit.command, text=hit.text, help=hit.help)
@@ -3228,8 +3227,7 @@ class TaskboardApp(App):
             # `command_palette` acts over it, `A` `@` `%` `N` `n` included; its own keys are
             # screen bindings, not seat actions
             return action in ("quit", "command_palette")
-        if action in ("agenda_all", "people_directory", "marks_manager", "added_list",
-                      "capture"):
+        if action in SCREEN_KEYS:
             # the main screen and the home (batch 2026-10-20-batch-03, 2026-10-21-batch-01,
             # 2026-10-24-batch-01, Inc L, Inc K): a pushed modal (the presentation among
             # them) holds its own keys, so `A`, `@`, `#`, `N` and `n` never reach past one

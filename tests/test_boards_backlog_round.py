@@ -176,8 +176,20 @@ def test_TC_2409_the_markers(home, monkeypatch):
     assert json.loads(a.read_text(encoding="utf-8"))["since"] == "2026-10-20T09:30"
     assert boards.open_elsewhere(p, a) == [NOW]
     rel = Path(os.path.relpath(p, Path.cwd())) if p.drive == Path.cwd().drive else p
-    assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+    assert boards.open_elsewhere(p.parent / "." / p.name, a) == [NOW]
     assert boards.open_elsewhere(rel, a) == [NOW]
+    if os.path.normcase("A") == os.path.normcase("a"):
+        assert boards.open_elsewhere(Path(str(p).upper()), a) == [NOW]
+    else:
+        assert boards.open_elsewhere(Path(str(p).upper()), a) == []
+        with monkeypatch.context() as mp_case:
+            mp_case.setattr(boards.os.path, "normcase", str.lower)
+            p_case = home / "case_fold" / "board.json"
+            ca, cb = boards.announce(p_case, NOW), boards.announce(p_case, NOW)
+            assert ca and cb
+            assert boards.open_elsewhere(Path(str(p_case).upper()), ca) == [NOW]
+            boards.withdraw(ca)
+            boards.withdraw(cb)
     _age(b, 121)
     assert boards.open_elsewhere(p, a) == [] and not b.exists()
     c = boards.announce(p, NOW)
