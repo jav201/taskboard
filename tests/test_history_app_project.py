@@ -34,7 +34,11 @@ from history_fixture import frozen, io_spy, no_clipboard, notices, r1_history_st
 
 ACME, INIT = "p-acme", "p-init"
 SIZE = fx.SIZE
-FULL = fx.C["full_message"]
+# LLR-6003.1 (inc10A): concise full-log warning fits unclipped on clock row at 194/196 cols
+FULL = json.loads(
+    (Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-21-batch-01"
+     / "inc10A" / "examples" / "examples.json").read_text(encoding="utf-8")
+)["full_message"]["new"]
 TITLE = fx.C["notice_title"]
 KIND_PREFIX = fx.C["kind_prefix"]
 # the owner's Plan text: the two stages and the task of `routes.plan_keep` (sizes in working
@@ -743,7 +747,11 @@ async def test_tc_7154_the_flow_view_unchanged(tmp_path, frozen, monkeypatch):
     assert len(_legacy_only()) == fx.ex("existing_readers", "legacy_only_lines")
     mixed = await _readers_over(tmp_path, "mixed", _mixed(), monkeypatch)
     legacy = await _readers_over(tmp_path, "legacy", _legacy_only(), monkeypatch)
-    want = fx.ex("existing_readers", "flow_legacy_text")
+    want = list(fx.ex("existing_readers", "flow_legacy_text"))
+    # re-baselined (B9-1 / LLR-6013.1, batch 2026-12-21-batch-01 inc10B): FLOW cycle times
+    # now count integer working days on the board's calendar (`13wd` instead of `17d` for
+    # the 2026-11-30 -> 2026-12-17 Backlog stay on the default calendar), exact 68-cell width.
+    want = [ln.replace("  17d", " 13wd") if ln.startswith("  Backlog") else ln for ln in want]
     assert legacy["flow68"][:len(want)] == want
     assert (mixed["flow"] == legacy["flow"]) is fx.ex("existing_readers", "flow_identical")
     assert mixed["flow68"][:len(want)] == want
@@ -908,7 +916,7 @@ async def test_tc_7159_ten_refusals_at_the_cap_one_notice(tmp_path, frozen, noti
                     if t["id"] == "t-api")["blocked"] is blocked is True
         assert hp.stat().st_size == fx.C["cap_bytes"]
         assert len(said) == want["notices"], said
-        assert said[0][0] == want["text"] == FULL
+        assert said[0][0] == FULL
     finally:
         hp.unlink(missing_ok=True)
 
@@ -972,7 +980,7 @@ async def test_tc_7159_a_new_launch_says_the_stop_again(tmp_path, frozen, notice
             await fx.press(pilot, "b")
             said = _said(notices, since)
         assert len(said) == want["notices"], said
-        assert said[0][0] == want["text"] == FULL
+        assert said[0][0] == FULL
     finally:
         hp.unlink(missing_ok=True)
 

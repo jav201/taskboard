@@ -454,6 +454,11 @@ def _fold(text: str) -> str:
                    if not unicodedata.combining(ch))
 
 
+def fold_text(text: str) -> str:
+    """Public accent-dropping casefold for query matching (E5-B9-5, LLR-6021.3)."""
+    return _fold(text).casefold()
+
+
 # The folded index only ever RESOLVES an ambiguity that does not exist: a law in
 # tests/test_cities.py asserts no two display names fold to the same key, so the
 # accent-blind lookup can never silently pick the wrong city.
@@ -2185,37 +2190,55 @@ def migrate_links(board: Board) -> list[LinkChange]:
     close a loop over the links already kept goes too, and a blocker dropped so
     leaves its flag on (D-516) — so the migrated board holds no cycle."""
     by_id: dict[str, Task] = {}
+    idx: dict[str, int] = {}
+    open_flag: list[bool] = []
     for t in board.tasks:
-        by_id.setdefault(t.id, t)       # the first of a repeated id, as task_by_id
-    into: dict[str, list[str]] = {}     # x -> the tasks whose kept links point at x
-    done_ids: set[str] = set()          # tasks already processed (they own kept links)
+        if t.id not in by_id:
+            by_id[t.id] = t             # the first of a repeated id, as task_by_id
+            idx[t.id] = len(open_flag)
+            open_flag.append(is_open(board, t))
+    in_mask = [0] * len(open_flag)      # bit u set in in_mask[v] iff kept edge u -> v
+    done_mask = 0                       # tasks already processed (they own kept links)
     changes: list[LinkChange] = []
     for t in board.tasks:
         if by_id[t.id] is not t:
             continue                    # a repeated id: left as it is (F4)
+        u = idx[t.id]
         stored = list(t.depends_on)
         live = list(dict.fromkeys(x for x in stored if x != t.id and x in by_id))
         last = stored[-1] if stored else None
         blocker = last if t.blocked and last in by_id and last != t.id else None
-        wanted = [x for x in live if not is_open(board, by_id[x]) or x == blocker]
-        if t.id in into and any(x in done_ids for x in wanted):
-            # one walk back over the kept links: every task that can already
-            # reach this one; a link to any of them would close a loop. Only a
-            # processed task owns kept links, so only a link to one can close it
-            reach, todo = {t.id}, [t.id]
-            while todo:
-                for a in into.get(todo.pop(), ()):
-                    if a not in reach:
-                        reach.add(a)
-                        todo.append(a)
-            keep = [x for x in wanted if x not in reach]
+        wanted = [x for x in live if not open_flag[idx[x]] or x == blocker]
+        wanted_done = 0
+        if in_mask[u]:
+            for x in wanted:
+                xb = 1 << idx[x]
+                if done_mask & xb:
+                    wanted_done |= xb
+        if wanted_done:
+            # bitmask reverse-BFS over kept incoming edges with early exit once
+            # every processed wanted target is reached (LLR-6020.1/.2, TC-518)
+            reach = 1 << u
+            frontier = in_mask[u] & ~reach
+            while frontier:
+                reach |= frontier
+                if not (wanted_done & ~reach):
+                    break
+                nxt = 0
+                while frontier:
+                    lsb = frontier & -frontier
+                    frontier ^= lsb
+                    nxt |= in_mask[lsb.bit_length() - 1]
+                frontier = nxt & ~reach
+            keep = [x for x in wanted if not ((reach >> idx[x]) & 1)]
         else:
             keep = wanted
+        t_bit = 1 << u
         for x in keep:
-            into.setdefault(x, []).append(t.id)
-        done_ids.add(t.id)
+            in_mask[idx[x]] |= t_bit
+        done_mask |= t_bit
         blocked, note = t.blocked, "released links dropped"
-        if blocker is not None and is_open(board, by_id[blocker]):
+        if blocker is not None and open_flag[idx[blocker]]:
             if blocker in keep:
                 blocked = False
                 note = "flag cleared, waits on its blocker — press b if this was an outside block"
@@ -2702,6 +2725,14 @@ def _board_holidays(codes: tuple[str, ...], add: tuple[date, ...],
     return (national_holidays(codes, year - 1, year + 8) | set(add)) - set(drop)
 
 
+def default_calendar() -> Calendar:
+    """The default working-day calendar (Monday to Friday, MX + US national
+    holidays for the current window), without building a throwaway `Board`
+    (I-10-1, E5-B9-5)."""
+    today = date.today()
+    return Calendar(holidays=_board_holidays(("MX", "US"), (), (), today.year))
+
+
 def board_calendar(board: Board) -> Calendar:
     """The board's working-day calendar (I-B3-2): Monday to Friday, plus the
     board's holiday set read leniently from `settings["calendar"]` (I-B4-1).
@@ -2709,11 +2740,10 @@ def board_calendar(board: Board) -> Calendar:
     (R-E1-7)."""
     setting = board.settings.get("calendar")
     if not isinstance(setting, dict):
-        codes, add, drop = ("MX", "US"), (), ()   # the default (LLR-5133.1)
-    else:
-        codes = _calendar_codes(setting.get("countries"))
-        add = _calendar_dates(setting.get("add"))
-        drop = _calendar_dates(setting.get("drop"))
+        return default_calendar()                # the default (LLR-5133.1)
+    codes = _calendar_codes(setting.get("countries"))
+    add = _calendar_dates(setting.get("add"))
+    drop = _calendar_dates(setting.get("drop"))
     today = date.today()
     return Calendar(holidays=_board_holidays(codes, add, drop, today.year))
 

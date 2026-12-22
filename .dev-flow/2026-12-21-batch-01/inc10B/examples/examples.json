@@ -1,0 +1,308 @@
+{
+  "open_age": {
+    "e4_g3": {
+      "opened": "2026-12-09",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "calendar_days": 8,
+      "wd": 6,
+      "since_text": "since Wed Dec 9 · 6wd",
+      "since_cells": 21
+    },
+    "e6_g3": {
+      "opened": "2026-12-15",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "calendar_days": 2,
+      "wd": 2,
+      "since_text": "since Tue Dec 15 · 2wd",
+      "since_cells": 22
+    },
+    "o_e2_g3": {
+      "opened": "2026-12-11",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "calendar_days": 6,
+      "wd": 4,
+      "since_text": "since Fri Dec 11 · 4wd",
+      "since_cells": 22
+    },
+    "e4_r0b": {
+      "opened": "2026-12-09",
+      "today": "2026-12-21",
+      "calendar": "default",
+      "calendar_days": 12,
+      "wd": 8,
+      "since_text": "since Wed Dec 9 · 8wd",
+      "since_cells": 21
+    },
+    "e6_r0b": {
+      "opened": "2026-12-15",
+      "today": "2026-12-21",
+      "calendar": "default",
+      "calendar_days": 6,
+      "wd": 4,
+      "since_text": "since Tue Dec 15 · 4wd",
+      "since_cells": 22
+    },
+    "o_e2_r0b": {
+      "opened": "2026-12-11",
+      "today": "2026-12-21",
+      "calendar": "default",
+      "calendar_days": 10,
+      "wd": 6,
+      "since_text": "since Fri Dec 11 · 6wd",
+      "since_cells": 22
+    },
+    "same_day": {
+      "opened": "2026-12-17",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "calendar_days": 0,
+      "wd": 0,
+      "since_text": "since Thu Dec 17 · 0wd",
+      "since_cells": 22
+    },
+    "weekend_only": {
+      "opened": "2026-12-12",
+      "today": "2026-12-13",
+      "calendar": "none",
+      "calendar_days": 1,
+      "wd": 0,
+      "since_text": "since Sat Dec 12 · 0wd",
+      "since_cells": 22
+    },
+    "across_custom_holiday": {
+      "opened": "2026-12-14",
+      "today": "2026-12-17",
+      "calendar": "open_hol",
+      "calendar_days": 3,
+      "wd": 2,
+      "since_text": "since Mon Dec 14 · 2wd",
+      "since_cells": 22
+    },
+    "future_clamped": {
+      "opened": "2026-12-22",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "calendar_days": 0,
+      "wd": 0,
+      "since_text": "since Tue Dec 22 · 0wd",
+      "since_cells": 22
+    }
+  },
+  "resolve_echo": {
+    "e6_g2_default": {
+      "opened": "2026-12-15",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "wd": 2,
+      "calendar_days": 2,
+      "text": "Ambiente de QA caído",
+      "prefix": "resolves «Ambiente de QA caído» · open 2 wd"
+    },
+    "e4_across_weekend": {
+      "opened": "2026-12-09",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "wd": 6,
+      "calendar_days": 8,
+      "text": "El proveedor no entrega la API de pagos",
+      "prefix": "resolves «El proveedor no entrega la API de pagos» · open 6 wd"
+    },
+    "with_holiday": {
+      "opened": "2026-12-14",
+      "today": "2026-12-17",
+      "calendar": "open_hol",
+      "wd": 2,
+      "calendar_days": 3,
+      "text": "API blocked",
+      "prefix": "resolves «API blocked» · open 2 wd"
+    },
+    "future_opened": {
+      "opened": "2026-12-22",
+      "today": "2026-12-17",
+      "calendar": "default",
+      "wd": 0,
+      "calendar_days": 0,
+      "text": "Future block",
+      "prefix": "resolves «Future block» · open 0 wd"
+    }
+  },
+  "retro": {
+    "q4_rows": [
+      {
+        "id": "c-e2",
+        "text": "El estudio de video cambia de director",
+        "owner": "carla",
+        "opened": "2026-10-22",
+        "resolved": "2026-10-27",
+        "calendar_days": 5,
+        "wd": 3,
+        "mid": "Oct 22 → Oct 27 · held 3wd",
+        "mid_cells": 26
+      },
+      {
+        "id": "c-e4",
+        "text": "La imprenta se retrasa 5 días",
+        "owner": "carla",
+        "opened": "2026-10-28",
+        "resolved": "2026-11-04",
+        "calendar_days": 7,
+        "wd": 5,
+        "mid": "Oct 28 → Nov 4 · held 5wd",
+        "mid_cells": 25
+      },
+      {
+        "id": "c-e7",
+        "text": "Meta rechaza 2 anuncios",
+        "owner": "carla",
+        "opened": "2026-11-12",
+        "resolved": "2026-11-13",
+        "calendar_days": 1,
+        "wd": 1,
+        "mid": "Nov 12 → Nov 13 · held 1wd",
+        "mid_cells": 26
+      }
+    ],
+    "q4_total_wd": 9,
+    "q4_longest_id": "c-e4",
+    "q4_longest_wd": 5,
+    "q4_slip_wd": 2,
+    "q4_facts": [
+      "3 roadblocks · 9 wd blocked in total",
+      "longest: «La imprenta se retrasa 5 días» · 5wd · @carla",
+      "Producción ended Nov 10, 2 wd after its plan (Nov 6)",
+      "Lección: pedir prueba de color a la imprenta antes de aprobar"
+    ],
+    "weekend_slip": {
+      "plan_end": "2026-11-06",
+      "closed": "2026-11-08",
+      "calendar_days": 2,
+      "wd": 0,
+      "emits_late_line": false
+    },
+    "thread_pick": {
+      "calendar": "none",
+      "block_a": {
+        "id": "rb-weekend",
+        "text": "Weekend span block",
+        "opened": "2026-12-11",
+        "resolved": "2026-12-14",
+        "calendar_days": 3,
+        "wd": 1
+      },
+      "block_b": {
+        "id": "rb-workweek",
+        "text": "Workweek span block",
+        "opened": "2026-12-14",
+        "resolved": "2026-12-16",
+        "calendar_days": 2,
+        "wd": 2
+      },
+      "winner_by_wd": "rb-workweek",
+      "winner_by_calendar": "rb-weekend"
+    }
+  },
+  "flow": {
+    "shipped_fixture": {
+      "Backlog": {
+        "wds": [
+          1,
+          2,
+          2
+        ],
+        "median": 2,
+        "label": "2wd"
+      },
+      "Doing": {
+        "wds": [
+          3,
+          3
+        ],
+        "median": 3,
+        "label": "3wd"
+      }
+    },
+    "divergence": {
+      "default": {
+        "Backlog": {
+          "wds": [
+            1,
+            2
+          ],
+          "median": 2,
+          "label": "2wd"
+        },
+        "Doing": {
+          "wds": [
+            1,
+            4
+          ],
+          "median": 3,
+          "label": "3wd"
+        }
+      },
+      "holiday_aug_05": {
+        "Backlog": {
+          "wds": [
+            1,
+            1
+          ],
+          "median": 1,
+          "label": "1wd"
+        },
+        "Doing": {
+          "wds": [
+            1,
+            3
+          ],
+          "median": 2,
+          "label": "2wd"
+        }
+      }
+    },
+    "edges": {
+      "weekend_only_wd": 0,
+      "same_day_wd": 0,
+      "edge_min_to_2026_wd": 528515,
+      "edge_2026_to_max_wd": 2079947,
+      "legend_swatch": "3wd",
+      "legend_meaning": "median working days in phase (closed)",
+      "legend_meaning_cells": 37
+    }
+  },
+  "lens_calendar": {
+    "today": "2026-12-17",
+    "open_board_holidays": [
+      "2026-12-16"
+    ],
+    "foreign_board_holidays": [
+      "2026-12-14",
+      "2026-12-15"
+    ],
+    "opened": "2026-12-11",
+    "missed_next": "2026-12-13",
+    "open_project_open_wd": 3,
+    "open_project_silent_wd": 3,
+    "foreign_project_open_wd": 2,
+    "foreign_project_silent_wd": 2,
+    "foreign_if_buggy_open_cal_open_wd": 3,
+    "foreign_if_buggy_open_cal_silent_wd": 3
+  },
+  "internals": {
+    "milestone_class_suffix": " · a milestone class",
+    "default_calendar_countries": [
+      "MX",
+      "US"
+    ],
+    "default_calendar_holiday_count_2026": 176,
+    "origin_fields": [
+      "board_id",
+      "board_name",
+      "board_colour",
+      "own",
+      "original_id"
+    ]
+  }
+}

@@ -58,7 +58,7 @@ from .people import Directory, mention_ids
 from .marks import COLOURS, SHAPES
 from .keymap import KEY_STYLE, PRESENT_KEYS, key_line
 from .lens import LensBoard, TagRow
-from .views import (HEX, HOLLOW, PEN_CODES, Span, board_chip_text, board_hex, clip, colour_spans, fit,
+from .views import (HEX, HOLLOW, MILESTONE_CLASS_SUFFIX, PEN_CODES, Span, board_chip_text, board_hex, clip, colour_spans, fit,
                     gantt_group_key, gantt_link_frame, gantt_link_order, highlight_segments,
                     notes_text, valid_url)
 
@@ -4017,9 +4017,6 @@ class _HelpLine(Label):
         return Text.assemble(self._prefix, clipped)
 
 
-HELP_CLASS_SUFFIX = " · a milestone class"     # the Legend line with stored text (views.py)
-
-
 class HelpModal(ModalScreen[None]):
     """`?` — the per-view help family: what the view is for, how to read it,
     and what keys work inside it.
@@ -4096,7 +4093,7 @@ class HelpModal(ModalScreen[None]):
         # the widest line the right column must hold: every Legend line but a milestone
         # class's (its stored text clips by LLR-1104.1) and the Example line (LLR-5909.1)
         self._need = max([ln._prefix.cell_len + cell_len(ln._tail) for ln in lines
-                          if not ln._tail.endswith(HELP_CLASS_SUFFIX)]
+                          if not ln._tail.endswith(MILESTONE_CLASS_SUFFIX)]
                          + [ex.content.cell_len if ex is not None else 0])
         stacked = self._is_stacked(min(110, self.app.size.width * 95 // 100) - 7)
         with VerticalScroll(id="help-modal-box"):

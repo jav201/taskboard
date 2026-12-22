@@ -40,8 +40,8 @@ CAP_BYTES = 32 * 1024 * 1024
 READ_MAX = 64 * 1024 * 1024
 LINE_MAX = 65_536
 KIND_PREFIX = '{"kind":'
-FULL_MESSAGE = ("history.jsonl is full (32 MiB): this change was not logged \u2014 rename "
-                "the file to start a new log. The board is saved.")
+FULL_MESSAGE = ("history.jsonl full (32 MiB): not logged \u2014 rename to restart. "
+                "The board is saved.")
 STAGE_FIELDS = ("name", "start", "end", "state", "solo")
 KIND_KEYS = {
     "phase": ("kind", "task", "project", "from", "to"),
@@ -59,7 +59,6 @@ KIND_KEYS = {
     "entry_added": ("kind", "project", "stage", "entry", "parent", "from", "to"),
     "entry_removed": ("kind", "project", "stage", "entry", "parent", "from", "to"),
 }
-KINDS = {k: keys + ("at",) for k, keys in KIND_KEYS.items()}
 
 _BAD_ID = re.compile("[\x00-\x1f\x7f-\x9f]")
 _LOCK_TIMEOUT = 5.0
@@ -118,12 +117,9 @@ def now() -> datetime:
 def note_failure(text: str) -> None:
     """The one seat of every refusal and failure (counted, last text kept)."""
     global HISTORY_ERROR, LAST_FAILURE, FAILURES
-    try:
-        HISTORY_ERROR = text
-        LAST_FAILURE = text
-        FAILURES += 1
-    except Exception:       # pragma: no cover - never raises
-        pass
+    HISTORY_ERROR = text
+    LAST_FAILURE = text
+    FAILURES += 1
 
 
 def _failure(exc: BaseException) -> str:

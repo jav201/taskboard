@@ -43,7 +43,7 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
 from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
                      _MAX_DATES, Board, Project, Task, _new_id, project_stages,
-                     archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, grab_clipboard_image, grab_clipboard_text, is_open,
+                     archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, fold_text, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
                      present_order, set_present_order,
@@ -66,7 +66,6 @@ from .lens import (LensBoard, _read_board_path, compose, lens_label, origin,
 from .keymap import (KEYMAP, KEY_STYLE, KeyBar, app_bindings, clean_query, help_line, key_line,
                      palette_rows, palette_tier, present_bindings, refuse_screen, refuse_view,
                      title_tier)
-from .keymap import _fold as fold_query
 from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_NOT_KANBAN,
                         NOTICE_TITLE as PLAN_TITLE, _plural)
 from .postmortem_view import (COPY as PM_COPY, NOTICE_TITLE as PM_TITLE, PostmortemView,
@@ -2987,8 +2986,8 @@ class ReviewList(ModalScreen[None]):
 # `Maximize`/`Minimize` would act on a screen whose `esc` closes it instead.
 PALETTE_DROPPED = ("Quit", "Maximize", "Minimize")
 # the seat actions the shipped `check_action` lets act while another screen is on the stack
-PALETTE_SCREEN_KEYS = ("quit", "agenda_all", "people_directory", "marks_manager", "added_list",
-                       "capture")
+SCREEN_KEYS = ("agenda_all", "people_directory", "marks_manager", "added_list", "capture")
+PALETTE_SCREEN_KEYS = ("quit",) + SCREEN_KEYS
 # screens whose letters are typed text: over them the palette runs `q` alone (R-E3-B9-2)
 PALETTE_TEXT_SCREENS = (CaptureView, PlanView)
 PALETTE_TITLE = "Palette"
@@ -3022,7 +3021,7 @@ class SeatCommands(Provider):
 
     async def search(self, query: str) -> Hits:
         cleaned = clean_query(query)
-        folded = fold_query(cleaned)
+        folded = fold_text(cleaned)
         if not folded:
             async for hit in self.discover():
                 yield Hit(1, hit.display, hit.command, text=hit.text, help=hit.help)
@@ -3228,8 +3227,7 @@ class TaskboardApp(App):
             # `command_palette` acts over it, `A` `@` `%` `N` `n` included; its own keys are
             # screen bindings, not seat actions
             return action in ("quit", "command_palette")
-        if action in ("agenda_all", "people_directory", "marks_manager", "added_list",
-                      "capture"):
+        if action in SCREEN_KEYS:
             # the main screen and the home (batch 2026-10-20-batch-03, 2026-10-21-batch-01,
             # 2026-10-24-batch-01, Inc L, Inc K): a pushed modal (the presentation among
             # them) holds its own keys, so `A`, `@`, `#`, `N` and `n` never reach past one
@@ -3705,10 +3703,11 @@ class TaskboardApp(App):
             for counter in screen.query(Counter):
                 counter._paint()
 
-    def _counter_text(self, screen) -> Text:
-        """The counter as `Counter` on `screen` paints it now."""
+    def _counter_text(self, screen, *, with_notice: bool = False) -> Text:
+        """The counter as `Counter` on `screen` paints it now (or once an outcome notice is
+        recorded when `with_notice=True`, I-10-4 / LLR-6004.1)."""
         live, stack = self._tray_live, self.screen_stack
-        rows = bool(self.tray.notices) or live.any
+        rows = with_notice or bool(self.tray.notices) or live.any
         y_part = rows and bool(stack) and screen is stack[0]
         return format_counter(len(live.silent), self.tray.unseen(), y_part,
                               screen.size.width - 2)
@@ -5680,9 +5679,10 @@ class TaskboardApp(App):
         law is that no toast parses markup (TC-401), so the prototype frame's
         colours stay out — the text the contract pins is the whole toast. The
         dependents sort tolerates a planned `None` due (code review 1-1)."""
-        # the status line's outcome room beside the counter span, less 9 (LLR-5804.6)
+        # the status line's outcome room beside the counter span once this outcome is in the tray,
+        # less 9 (LLR-5804.6 as amended by LLR-6004.1, B8-2)
         width = outcome_room(self.screen.size.width - 2,
-                             self._counter_text(self.screen).cell_len) - 9
+                             self._counter_text(self.screen, with_notice=True).cell_len) - 9
         deps = sorted((t for t in plan.moved if t != task.id
                        and plan.moved[t] != (None, None)),   # an undated dependent
                       key=lambda t: (plan.moved[t][1] is None, plan.moved[t][1] or date.min))
@@ -6131,7 +6131,7 @@ class TaskboardApp(App):
                     project.due_date = info.get("due_before")
                 try:
                     board.log_next([history.deleted(t) for t in gone_tasks], undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         project.stages[:] = before_stages

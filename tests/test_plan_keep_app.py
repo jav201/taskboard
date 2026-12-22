@@ -514,7 +514,7 @@ async def test_tc_6858_undo_removes_exactly_what_keep_added(tmp_path, frozen, wr
         else:
             assert app._lens_on()
             assert real.stages == [] and real.due_date is None
-            assert writes.calls == [("save", str(built["open"]))], writes.calls
+            assert writes.calls == [("save_atomic", str(built["open"]))], writes.calls
             shown = [p for p in app.board.projects if p.id == PID or p.id.endswith(":" + PID)]
             assert shown and all(p.stages == [] for p in shown), "the lens was not recomposed"
             assert not fx.stored_project(built["open"]).get("stages")

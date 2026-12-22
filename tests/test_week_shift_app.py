@@ -94,9 +94,17 @@ async def _week_arm(tmp_path: Path, label: str, key: str) -> None:
         for mid, pair in moved.items():
             assert saved[mid] == tuple(pair), (label, mid)
         expected_line = expected["toast_118"]
-        # re-baselined (E3-P0-5 / R-E4-B8-8, incP0): `w`'s 106-cell line is cut beside the
-        # counter span (TC-6124); `W`'s line fits and reads as before
-        assert _status(app) == fx.p0_cut(app, expected_line)
+        # re-baselined (B8-2 / LLR-6004.1, batch 2026-12-21-batch-01 inc10A): `_cascade_toast`
+        # now measures against the post-notice room (96 at 118 cols, reserving `y notices`),
+        # so `week_later_dueonly` degrades on the ladder (`m change`) and `week_later_milestone`
+        # shortens the project name (`Client A portal` -> `Client`) — both fit with zero `…`
+        # clipping instead of `fx.p0_cut`'s pre-B8-2 mid-word cut.
+        b8_2_rungs = {
+            "week_later_dueonly": expected_line.replace(" · m change for this move", " · m change"),
+            "week_later_milestone": expected_line.replace("Client A portal", "Client"),
+        }
+        want_status = b8_2_rungs.get(label, fx.p0_cut(app, expected_line))
+        assert _status(app) == want_status
         assert not any(str(n.message) == expected_line for n in app._notifications)
         await pilot.press("u")
         await pilot.pause()

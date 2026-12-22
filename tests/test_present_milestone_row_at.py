@@ -14,6 +14,7 @@ RED on base 8ca174c: one field row per milestone, and the cursor walks by due.
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import date
 from pathlib import Path
@@ -277,16 +278,21 @@ async def test_AT_4655_the_hint_row_is_base(home, size):
 
 
 async def test_AT_4656_the_x_deck_is_the_base_deck(home):
-    """AT-4656 (LLR-4654.1): `x` in views 1, 2 and 3 → each written file's sha256 equals
-    the base oracle captured on 8ca174c through the same keys on the same fixture;
-    3/3. Passes on base by design; the byte check's negative control is TC-4931's NC
-    (`test_present_milestone_row.py`), 3/3 RED."""
-    gold = mp.golden()["deck_app"]
+    """AT-4656 (LLR-4654.1, amended LLR-6024.1): `x` in views 1, 2 and 3 → each
+    written file's sha256 equals the platform-native base oracle (`deck_app` on
+    CRLF platforms, `deck_l0` on LF platforms), and both normalized LF bytes
+    (`deck_l0`) and CRLF bytes (`deck_app`) match the base oracle; 3/3."""
+    gold_all = mp.golden()
+    gold_native = gold_all["deck_app" if os.linesep == "\r\n" else "deck_l0"]
     async with mp.present(home, (118, 30), sel="tm2") as (app, pilot):
         for v in (1, 2, 3):
             await keys(pilot, str(v), "x")
             name = (f"present-{TODAY.isoformat()}.html" if v == 3 else
                     f"present-pilot-rollout-{TODAY.isoformat()}.html")
             path = home / "reports" / name
-            assert mp.sha(path.read_bytes()) == gold[str(v)], v
+            raw = path.read_bytes()
+            lf = raw.replace(b"\r\n", b"\n")
+            assert mp.sha(raw) == gold_native[str(v)], v
+            assert mp.sha(lf) == gold_all["deck_l0"][str(v)], v
+            assert mp.sha(lf.replace(b"\n", b"\r\n")) == gold_all["deck_app"][str(v)], v
             path.unlink()

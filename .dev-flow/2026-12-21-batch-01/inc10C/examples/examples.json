@@ -1,0 +1,114 @@
+{
+  "migrate_links": {
+    "stress": {
+      "chain": {
+        "tasks": 5000,
+        "changes": 4999,
+        "bound_s": 1.0,
+        "baseline_cpu_s": 0.0132,
+        "bitmask_cpu_s": 0.0098,
+        "exact_match": true
+      },
+      "chain_many": {
+        "tasks": 5001,
+        "changes": 5000,
+        "bound_s": 1.0,
+        "baseline_cpu_s": 0.0187,
+        "bitmask_cpu_s": 0.0186,
+        "exact_match": true
+      },
+      "dense": {
+        "tasks": 800,
+        "changes": 800,
+        "bound_s": 1.0,
+        "baseline_cpu_s": 0.0716,
+        "bitmask_cpu_s": 0.0411,
+        "exact_match": true
+      },
+      "hub_spokes": {
+        "tasks": 401,
+        "changes": 0,
+        "bound_s": 1.0,
+        "baseline_cpu_s": 0.0171,
+        "bitmask_cpu_s": 0.0201,
+        "exact_match": true
+      },
+      "closed_chain": {
+        "tasks": 5000,
+        "changes": 0,
+        "bound_s": 1.0,
+        "baseline_cpu_s": 0.0083,
+        "bitmask_cpu_s": 0.0069,
+        "exact_match": true
+      },
+      "rotating": {
+        "tasks": 800,
+        "changes": 400,
+        "bound_s": 2.0,
+        "baseline_cpu_s": 1.0691,
+        "bitmask_cpu_s": 0.1165,
+        "exact_match": true
+      }
+    },
+    "random_graphs_checked": 50,
+    "rotating_target_max_s": 0.5
+  },
+  "simplicity": {
+    "screen_keys": [
+      "agenda_all",
+      "people_directory",
+      "marks_manager",
+      "added_list",
+      "capture"
+    ],
+    "palette_screen_keys": [
+      "quit",
+      "agenda_all",
+      "people_directory",
+      "marks_manager",
+      "added_list",
+      "capture"
+    ],
+    "milestone_class_suffix": " · a milestone class",
+    "fold_samples": {
+      "Kanban": "kanban",
+      "  Café  ": "cafe",
+      "São Paulo": "sao paulo",
+      "Straße": "strasse",
+      "POSTMORTEM": "postmortem",
+      "reunión": "reunion",
+      "123": "123",
+      "": ""
+    },
+    "retired_symbols": {
+      "modals_HELP_CLASS_SUFFIX": false,
+      "history_KINDS": false,
+      "app_fold_query": false
+    },
+    "note_failure_try_nodes": 0
+  },
+  "ci_cross_platform": {
+    "tc_2409_case_sensitive_upper_matches": false,
+    "tc_2409_case_insensitive_upper_matches": true,
+    "at_4656_deck_hashes": {
+      "1": {
+        "lf_sha256": "16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76",
+        "crlf_sha256": "0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6",
+        "lf_matches_deck_l0": true,
+        "crlf_matches_deck_app": true
+      },
+      "2": {
+        "lf_sha256": "16fc6e72ed37441da7116c63aab40e7691029601d8645af52e4332d0402aec76",
+        "crlf_sha256": "0b941cb480b29f1de08a7c55b13adb3d58aff9d86510cf12bbba83b5634f7cd6",
+        "lf_matches_deck_l0": true,
+        "crlf_matches_deck_app": true
+      },
+      "3": {
+        "lf_sha256": "a825967dee9e928d8f2f028a2df1e19a59566bb986817ecb64687a2aac9e3fdd",
+        "crlf_sha256": "e9a0cfd4ec8bdbaeb93f7c2e3d43f9c76855fa1c4278780c8aadaf544644498a",
+        "lf_matches_deck_l0": true,
+        "crlf_matches_deck_app": true
+      }
+    }
+  }
+}

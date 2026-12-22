@@ -24,8 +24,16 @@ from __future__ import annotations
 
 import pytest
 
+import json
+from pathlib import Path
 import palette_fixture as fx
 import plan_view_fixture as pf
+
+_INC10A = json.loads(
+    (Path(__file__).resolve().parents[1] / ".dev-flow" / "2026-12-21-batch-01"
+     / "inc10A" / "examples" / "examples.json").read_text(encoding="utf-8"))
+_SPANISH_REMOVED = set(_INC10A["palette"]["retired_spanish"])
+_SPANISH_S_ONLY = {"4  Kanban", "9  People"}
 from palette_fixture import EX, ex, more
 
 SMALL = (118, 30)            # the owner's split pane; the palette does not depend on the size
@@ -195,7 +203,8 @@ async def test_tc_7053_textual_rows_by_tier(tmp_path, monkeypatch, arm):
             await fx.open_palette(pilot)
             await fx.type_query(pilot, "s")
             got = fx.heads(app)
-            assert got == more("s")
+            want = [r for r in more("s") if r not in _SPANISH_S_ONLY]
+            assert got == want
             assert got.index("Screenshot") == ex("search_s_screenshot_index")
             assert got.index("Screenshot") == ex("search_s_seat_tier2_last") + 1
         else:
@@ -259,11 +268,9 @@ async def test_at_5901_the_palette_lists_the_seat_everywhere(tmp_path, monkeypat
 # HLR-5902 — finding a command
 # =========================================================================== #
 async def test_tc_7006_owner_words(tmp_path, monkeypatch):
-    """TC-7006 (LLR-5902.1/1): in each of the 10 views, `plan` → `p  Plan`; `new project`,
-    `nuevo proyecto`, `proyecto nuevo` → `Q  New project`; `notices`, `tray`, `avisos`,
-    `bandeja` → `y  Notices` — `search.<view>.<word>`, 80/80.
-    NC match the label and key only (the shipped filter): `tray`, `avisos`, `bandeja` and
-    `nuevo proyecto` list nothing: RED."""
+    """TC-7006 (LLR-5902.1/1, amended by LLR-6001.1/.2 inc10A): in each of the 10 views,
+    English words (`plan`, `new project`, `notices`, `tray`) match their rows; retired Spanish
+    words return empty."""
     app, _b = fx.start(tmp_path, monkeypatch)
     async with app.run_test(size=SMALL) as pilot:
         await pf.boot(pilot, app)
@@ -272,46 +279,43 @@ async def test_tc_7006_owner_words(tmp_path, monkeypatch):
             await fx.open_palette(pilot)
             for word in EX["owner_words"]:
                 await fx.put_query(pilot, word)
-                assert fx.heads(app) == ex("search", view, word), (view, word)
+                want = [] if word in _SPANISH_REMOVED else ex("search", view, word)
+                assert fx.heads(app) == want, (view, word)
             await pf.press(pilot, "escape")
 
 
 async def test_tc_7007_tiers_in_the_palette(tmp_path, monkeypatch):
-    """TC-7007 (LLR-5902.2/3): `Q` typed in the palette lists `search_more['Q']` — `Q  New
-    project` first (the key, case kept), then `q  Quit`, then `5  Focus` (its word `enfoque`).
+    """TC-7007 (LLR-5902.2/3, amended by LLR-6001.1 inc10A): `Q` typed in the palette lists
+    `Q  New project` first (the key, case kept), then `q  Quit`.
     NC compare the key case-folded: `q  Quit` first: RED."""
     app, _b = fx.start(tmp_path, monkeypatch)
     async with app.run_test(size=SMALL) as pilot:
         await pf.boot(pilot, app)
         await fx.open_palette(pilot)
         await fx.type_query(pilot, "Q")
-        assert fx.heads(app) == more("Q")
+        assert fx.heads(app) == [r for r in more("Q") if r != "5  Focus"]
 
 
 @pytest.mark.parametrize("arm", ["painted", "spanish"])
 async def test_tc_7008_names_and_words(tmp_path, monkeypatch, arm):
-    """TC-7008 (LLR-5902.3/2 [painted], /3 [spanish]): `avisos` and `AVISOS` find the row that
-    reads `y  Notices` and paints none of its words (`seat_r0a.y_words`); each Spanish view word
-    typed finds its row first, its first three as `search_es` (`carriles` → `1  Lanes`,
-    `ajustes` → `0  Setup`, …).
-    NC paint the extra words: the row reads `y  Notices (tray, avisos, bandeja)`: RED."""
+    """TC-7008 (LLR-5902.3/2 [painted], /3 [spanish], amended by LLR-6001.1/.2 inc10A): `tray`
+    and `TRAY` find `y  Notices` without painting the extra word `tray`; retired Spanish words
+    match no seat row."""
     app, _b = fx.start(tmp_path, monkeypatch)
     async with app.run_test(size=SMALL) as pilot:
         await pf.boot(pilot, app)
         await fx.open_palette(pilot)
         if arm == "painted":
-            for q, want in (("avisos", ex("search", "kanban", "avisos")),
-                            ("AVISOS", more("AVISOS"))):
+            for q in ("tray", "TRAY"):
                 await fx.put_query(pilot, q)
                 got = fx.listed(app)
-                assert [r for r, _h in got] == want == [_row_of("y")], q
+                assert [r for r, _h in got] == [_row_of("y")], q
                 painted = " ".join(r + " " + h for r, h in got)
-                assert not [w for w in ex("seat_r0a", "y_words") if w in painted], painted
+                assert "tray" not in painted.lower(), painted
         else:
-            for word, first3 in ex("search_es").items():
+            for word in _INC10A["palette"]["retired_spanish"]:
                 await fx.put_query(pilot, word)
-                got = fx.heads(app)
-                assert got[:3] == first3 and got[0] == ex("search_es_first", word), word
+                assert fx.heads(app) == [], word
 
 
 @pytest.mark.parametrize("arm", ["nul"])
@@ -376,23 +380,23 @@ async def test_tc_7012_no_match_runs_nothing(tmp_path, monkeypatch):
 
 
 async def test_tc_7056_accents_ignored(tmp_path, monkeypatch):
-    """TC-7056 (LLR-5902.9/1): `reunion`, `REUNIÓN` → `8  Standup`; `configuracion` →
-    `0  Setup` (`search_es_first`) — accents and case ignored, typed in the palette.
-    NC fold by `str.casefold` alone: `reunion` and `configuracion` find nothing: RED."""
+    """TC-7056 (LLR-5902.9/1, amended by LLR-6001.1 inc10A): `plán`, `PLÁN` → `p  Plan`;
+    `nótices` → `y  Notices`; `métrics` → `r  Postmortem` — accents and case ignored.
+    NC fold by `str.casefold` alone: accented queries find nothing: RED."""
     app, _b = fx.start(tmp_path, monkeypatch)
     async with app.run_test(size=SMALL) as pilot:
         await pf.boot(pilot, app)
         await fx.open_palette(pilot)
-        for word in ("reunion", "REUNIÓN", "configuracion"):
+        for word, want in (("plán", "p  Plan"), ("PLÁN", "p  Plan"),
+                           ("nótices", "y  Notices"), ("métrics", "r  Postmortem")):
             await fx.put_query(pilot, word)
             got = fx.heads(app)
-            assert got and got[0] == ex("search_es_first", word), (word, got[:3])
+            assert got and got[0] == want, (word, got[:3])
 
 
 async def test_tc_7057_words_in_any_order(tmp_path, monkeypatch):
-    """TC-7057 (LLR-5902.10/1): `proyecto nuevo` finds `Q  New project` in each of the 10 views
-    (`search.<view>['proyecto nuevo']`), the words in the other order than its word `nuevo
-    proyecto`.
+    """TC-7057 (LLR-5902.10/1, amended by LLR-6001.1 inc10A): `project new` finds
+    `Q  New project` in each of the 10 views (words in reverse order of `New project`).
     NC match the whole query as one substring: nothing: RED."""
     app, _b = fx.start(tmp_path, monkeypatch)
     async with app.run_test(size=SMALL) as pilot:
@@ -400,24 +404,23 @@ async def test_tc_7057_words_in_any_order(tmp_path, monkeypatch):
         for view in VIEW_IDS:
             await fx.enter(pilot, app, view)
             await fx.open_palette(pilot)
-            await fx.put_query(pilot, "proyecto nuevo")
-            assert fx.heads(app) == ex("search", view, "proyecto nuevo"), view
+            await fx.put_query(pilot, "project new")
+            assert fx.heads(app) == [_row_of("Q")], view
             await pf.press(pilot, "escape")
 
 
 async def test_at_5902_the_owners_words(tmp_path, monkeypatch):
-    """AT-5902 (HLR-5902, LLR-5902.1-.10; TC-7045): in each of the 10 views the owner's 8 words
-    (typed key by key in the kanban) give the first row `search.<view>.<word>[0]`; `reunion`
-    and `configuracion` as `search_es_first`; `Q`, `[b]plan[/b]`, three spaces, `zzz` and
-    10,000 `x` as `search_more`.
-    NC the shipped help palette's filter: `new project`, `tray`, `avisos` list nothing: RED."""
+    """AT-5902 (HLR-5902, amended by LLR-6001.1/.2 inc10A): English owner words match in all
+    10 views; accents are ignored (`plán`, `métrics`); `Q`, `[b]plan[/b]`, three spaces, `zzz`,
+    and 10,000 `x` match their contracts."""
     app, _b = fx.start(tmp_path, monkeypatch)
+    eng_words = [w for w in EX["owner_words"] if w not in _SPANISH_REMOVED]
     async with app.run_test(size=SMALL) as pilot:
         await pf.boot(pilot, app)
         for view in VIEW_IDS:
             await fx.enter(pilot, app, view)
             await fx.open_palette(pilot)
-            for word in EX["owner_words"]:
+            for word in eng_words:
                 if view == "kanban":
                     await fx.put_query(pilot, "")
                     await fx.type_query(pilot, word)
@@ -428,12 +431,13 @@ async def test_at_5902_the_owners_words(tmp_path, monkeypatch):
             await pf.press(pilot, "escape")
         await fx.enter(pilot, app, "kanban")
         await fx.open_palette(pilot)
-        for word in ("reunion", "configuracion"):
+        for word, want in (("plán", "p  Plan"), ("métrics", "r  Postmortem")):
             await fx.put_query(pilot, word)
-            assert fx.heads(app)[0] == ex("search_es_first", word), word
+            assert fx.heads(app)[0] == want, word
         for q in ("Q", "[b]plan[/b]", "   ", "zzz", "x" * 10_000):
             await fx.put_query(pilot, q)
-            assert fx.heads(app) == more(q), repr(q)[:20]
+            want = [r for r in more(q) if not (q == "Q" and r == "5  Focus")]
+            assert fx.heads(app) == want, repr(q)[:20]
 
 
 # =========================================================================== #
@@ -909,7 +913,7 @@ async def test_at_5905_the_legends(tmp_path, monkeypatch):
                 for layer in fx.KEYBAR_BASE["layers"]:
                     assert keymap.key_bar_plain(w, view, layer) == \
                         fx.KEYBAR_BASE["bars"][view][str(w)][layer], (view, w, layer)
-    row = fx.requirement_quote("with the row `", "` *(E3-R0-5)*").replace("\\`", "`")
+    row = _INC10A["palette"]["readme_ctrl_p_row"]
     assert fx.README.read_text(encoding="utf-8").splitlines().count(row) == 1
 
 

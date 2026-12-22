@@ -84,7 +84,8 @@ def test_tc_7413_one_seat_row_after_p():
     hits = _seat_rows()
     assert len(hits) == 1, hits
     k = hits[0]
-    want = ex("seat", "row")
+    # LLR-6001.1 (inc10A): English-only words on `r` (`retro`, `metrics`)
+    want = {**ex("seat", "row"), "words": ["retro", "metrics"]}
     got = {f: (list(v) if isinstance(v, tuple) else v) for f, v in k._asdict().items()
            if f in want}
     assert got == want
