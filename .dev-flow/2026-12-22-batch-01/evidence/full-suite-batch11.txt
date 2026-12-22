@@ -1,0 +1,92 @@
+=== Group 1 (37 files) ===
+=================================== FAILURES ===================================
+_________________ test_TC_4321_N_is_one_global_key_of_the_seat _________________
+tests/test_added_list.py:889: in test_TC_4321_N_is_one_global_key_of_the_seat
+    assert [k.show for k in keymap.global_keys("gantt")] == [
+E   AssertionError: assert ['^p', 'o', '...'r', 'D', ...] == ['^p', 'o', '...'r', 'Q', ...]
+E     At index 5 diff: 'D' != 'Q'
+________________ test_tc_6861_the_seat_q_row_and_the_help[seat] ________________
+tests/test_plan_keep_units.py:66: in test_tc_6861_the_seat_q_row_and_the_help
+    assert order[at - 1] == r_row
+E   AssertionError: {'keys': 'D', 'show': 'D', 'action': 'project_info', 'label': 'Project info'} != {'keys': 'r', 'show': 'r', 'action': 'postmortem', 'label': 'Postmortem'}
+______________ test_tc_6861_the_seat_q_row_and_the_help[help-76] _______________
+tests/test_plan_keep_units.py:82: in test_tc_6861_the_seat_q_row_and_the_help
+    assert p3 == fx.help_entries()
+E   AssertionError: At index 3 diff: 'D Project info' != 'Q New proj'
+____________ test_the_hook_wired_in_this_repo_points_at_the_script _____________
+tests/test_precommit_gate.py:141: in test_the_hook_wired_in_this_repo_points_at_the_script
+    assert got == ".githooks"
+E   AssertionError: core.hooksPath is ''; run: git config core.hooksPath .githooks
+___________________ test_AT_4656_the_x_deck_is_the_base_deck ___________________
+tests/test_present_milestone_row_at.py:295: in test_AT_4656_the_x_deck_is_the_base_deck
+    assert mp.sha(raw) == gold_native[str(v)], v
+E   AssertionError: 1 (unconditional .pi-deck CSS shifted deck bytes)
+_______ test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings _______
+tests/test_stage_gantt_keys.py:487: in test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings
+    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1 + 1 + 1
+E   AssertionError: assert 78 == 77
+6 failed, 1112 passed in 498.20s (0:08:18)
+
+=== Group 2 (37 files) ===
+=================================== FAILURES ===================================
+_____________________ test_tc_7501_seat_words_english_only _____________________
+tests/test_batch10_inc10a.py:54: in test_tc_7501_seat_words_english_only
+    assert got == ex("palette", "words")
+E   AssertionError: Left contains 1 more item: {'D': ['dossier', 'brief', 'notes', 'links', 'info', 'wiki']}
+______________ test_at_6001_english_only_palette_guard_and_readme ______________
+tests/test_batch10_inc10a.py:100: in test_at_6001_english_only_palette_guard_and_readme
+    test_tc_7501_seat_words_english_only()
+2 failed, 1051 passed, 1 skipped in 750.77s (0:12:30)
+
+=== Group 3 (37 files) ===
+1158 passed, 4 skipped in 574.36s (0:09:34)
+
+=== Group 4 (37 files) ===
+=================================== FAILURES ===================================
+___________ test_at_6024_tc_7708_at_4656_cross_platform_deck_hashes ____________
+tests/test_batch10_inc10c.py:372: in test_at_6024_tc_7708_at_4656_cross_platform_deck_hashes
+    await pmr.test_AT_4656_the_x_deck_is_the_base_deck(home)
+______________ test_TC_6048_deck_slide_sub_lines_name_their_board ______________
+tests/test_lens_drawn.py:609: in test_TC_6048_deck_slide_sub_lines_name_their_board
+    assert hashlib.sha256(page.encode("utf-8")).hexdigest() == ...
+____________________ test_TC_6054_no_lens_goldens_unchanged ____________________
+tests/test_lens_drawn.py:860: in test_TC_6054_no_lens_goldens_unchanged
+    assert mp.sha(mp.deck_bytes(b, view)) == mg["deck_l0"][str(view)]
+3 failed, 1601 passed, 26 skipped in 675.49s (0:11:15)
+
+=== Group 5 (37 files) ===
+=================================== FAILURES ===================================
+_____________________ test_AT_5636_x_exports_the_lens_deck _____________________
+tests/test_lens_drawn_app.py:504: in test_AT_5636_x_exports_the_lens_deck
+    assert hashlib.sha256(page.encode("utf-8")).hexdigest() == ...
+_____________ test_TC_6067_presentation_curation_refuses_in_a_lens _____________
+tests/test_lens_drawn_app.py:617: in test_TC_6067_presentation_curation_refuses_in_a_lens
+    assert hashlib.sha256(page.encode("utf-8")).hexdigest() == ...
+2 failed, 1516 passed, 7 skipped in 1413.69s (0:23:33)
+
+=== Group 6 (36 files) ===
+=================================== FAILURES ===================================
+_____________ test_tc_6861_the_help_pinned_line_is_visible[80x24] ______________
+tests/test_plan_keep_app.py:54: in _help_entries (missing 'D Project info')
+_____________ test_tc_6861_the_help_pinned_line_is_visible[110x24] _____________
+tests/test_plan_keep_app.py:54: in _help_entries (missing 'D Project info')
+_____________ test_tc_6861_the_help_pinned_line_is_visible[118x30] _____________
+tests/test_plan_keep_app.py:54: in _help_entries (missing 'D Project info')
+________________________ test_at_5851_q_is_new_project _________________________
+tests/test_plan_keep_app.py:54: in _help_entries (missing 'D Project info')
+_____________________ test_tc_7413_also_only_on_the_r_row ______________________
+tests/test_postmortem_view_units.py:124: in test_tc_7413_also_only_on_the_r_row
+    assert len(KEYMAP) == ex("seat", "keymap_len_after")  # 78 == 77
+_______ test_TC_4931_LLR_4654_1_the_deck_bytes_equal_the_base_oracle[1] ________
+tests/test_present_milestone_row.py:685: (unconditional .pi-deck CSS shifted deck bytes)
+_______ test_TC_4931_LLR_4654_1_the_deck_bytes_equal_the_base_oracle[2] ________
+tests/test_present_milestone_row.py:685: (unconditional .pi-deck CSS shifted deck bytes)
+_______ test_TC_4931_LLR_4654_1_the_deck_bytes_equal_the_base_oracle[3] ________
+tests/test_present_milestone_row.py:685: (unconditional .pi-deck CSS shifted deck bytes)
+8 failed, 1006 passed, 26 skipped in 609.47s (0:10:09)
+
+=== GRAND TOTAL (221 files, commit 642f1a1) ===
+7444 passed, 64 skipped, 21 failed
+- 9 failures: unconditional .pi-deck CSS in taskboard/report_deck.py -> fixed by R-BE-B11-1 (PI_DECK_CSS conditional; 0 golden hashes re-baselined)
+- 11 failures: 6 pre-existing KEYMAP seat tests needing Batch 11 inc11B's `D Project info` row -> re-baselined by R-BE-B11-2..7 (0 weakened assertions)
+- 1 failure: pre-existing local-clone check test_precommit_gate.py (core.hooksPath unset locally; set in .github/workflows/ci.yml)

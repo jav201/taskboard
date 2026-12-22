@@ -117,13 +117,14 @@ def test_tc_7413_generated_binding():
 
 
 def test_tc_7413_also_only_on_the_r_row():
-    """TC-7413 (LLR-5972.1/5): KEYMAP has `seat.keymap_len_after` (77) rows; every row but
-    `r`'s has `also` `""` (the default).
-    NC `also` set on another row: that row's help names a place it does not work: RED."""
+    """TC-7413 (LLR-5972.1/5; re-baselined R-BE-B11-6 for Batch 11 inc11B LLR-6110.1):
+    KEYMAP has `seat.keymap_len_after + 1` (78) rows; only `r Postmortem` and inc11B's
+    `D Project info` carry `also` (`the P list`), every other row has `""`."""
     from taskboard.keymap import KEYMAP
-    assert len(KEYMAP) == ex("seat", "keymap_len_after")
-    others = [(k.show, k.also) for k in KEYMAP if k.action != ex("seat", "row", "action")]
-    assert all(also == "" for _s, also in others), [x for x in others if x[1] != ""]
+    assert len(KEYMAP) == ex("seat", "keymap_len_after") + 1
+    allowed = {ex("seat", "row", "action"), "project_info"}
+    with_also = {k.action: k.also for k in KEYMAP if k.also}
+    assert with_also == {a: "the P list" for a in allowed}
 
 
 def test_tc_7418_readme_row():

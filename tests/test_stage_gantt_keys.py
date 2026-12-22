@@ -483,10 +483,13 @@ def test_TC_6412_LLR_5729_2_exactly_two_stage_move_rows_and_bindings():
     # re-baselined (R-E4-B8-22): incP3's `Q` New project row (LLR-5851.2) is one more;
     # re-baselined (incR0a, E3-R0-11, LLR-5905.1): the `^p Palette` seat row is one more;
     # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a,
-    # LLR-5972.1): the `r Postmortem` seat row is one more
-    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1 + 1 + 1
+    # LLR-5972.1): the `r Postmortem` seat row is one more;
+    # re-baselined (R-BE-B11-7, batch 2026-12-22-batch-01 inc11B, LLR-6110.1): the
+    # `D Project info` seat row is one more
+    assert len(KEYMAP) == MERGED_KEYMAP_LEN + 2 + 1 + 1 + 1 + 1 + 1
     assert [k.keys for k in KEYMAP].count("y") == 1
     assert [k.keys for k in KEYMAP].count("Q") == 1
+    assert [k.keys for k in KEYMAP].count("D") == 1
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
     assert "Stage−" in readme and "Stage+" in readme
 

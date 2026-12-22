@@ -496,16 +496,6 @@ svg text{font-family:inherit}
 .hl-soon{color:var(--soon)} .hl-over{color:var(--over)} .hl-green{color:var(--green)}
 .hl-orange{color:var(--orange)} .hl-blue{color:var(--blue)} .hl-violet{color:var(--violet)}
 .url{color:var(--accent);font-size:.82rem;word-break:break-all}
-.pi-deck{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
-  border-radius:8px;padding:.75rem 1rem;margin:.6rem 0 .9rem;display:grid;
-  grid-template-columns:3fr 2fr;gap:1rem;align-items:start}
-.pi-deck h3{margin:0 0 .35rem;font-size:.78rem}
-.pi-dn{font-size:.88rem;line-height:1.48}
-.pi-du{list-style:none;margin:0 0 .45rem;padding:0;font-size:.84rem}
-.pi-du li{margin:.18rem 0}
-.pi-di{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.35rem;align-items:center}
-.pi-di img{height:58px;width:auto;border:1px solid var(--line);border-radius:4px}
-.pi-dnote{color:var(--mut);font-size:.78rem}
 .foot{color:var(--mut);font-size:.85rem;margin:1.2rem 0 0;padding-top:.4rem;
   border-top:1px solid var(--line)}
 .hint{color:var(--mut);font-size:.85rem;margin-top:1.4rem}
@@ -518,7 +508,6 @@ svg text{font-family:inherit}
 #cnt{font-variant-numeric:tabular-nums;color:var(--mut);min-width:4rem;text-align:center}
 @media (max-width:700px){
   .g-wide{display:none} .g-narrow{display:block}
-  .pi-deck{grid-template-columns:1fr}
   body{padding:.7rem .5rem 6rem}
   h1{font-size:1.5rem}
   th,td{padding:.3rem .35rem}
@@ -533,6 +522,20 @@ svg text{font-family:inherit}
   .g-narrow{display:none!important} .g-wide{display:block!important}
 }
 """ % {"light": LIGHT}
+
+PI_DECK_CSS = """
+.pi-deck{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:8px;padding:.75rem 1rem;margin:.6rem 0 .9rem;display:grid;
+  grid-template-columns:3fr 2fr;gap:1rem;align-items:start}
+.pi-deck h3{margin:0 0 .35rem;font-size:.78rem}
+.pi-dn{font-size:.88rem;line-height:1.48}
+.pi-du{list-style:none;margin:0 0 .45rem;padding:0;font-size:.84rem}
+.pi-du li{margin:.18rem 0}
+.pi-di{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.35rem;align-items:center}
+.pi-di img{height:58px;width:auto;border:1px solid var(--line);border-radius:4px}
+.pi-dnote{color:var(--mut);font-size:.78rem}
+@media (max-width:700px){ .pi-deck{grid-template-columns:1fr} }
+"""
 
 JS = """
 (function () {
@@ -584,7 +587,8 @@ def render(d: dict) -> str:
     slides = [_cover(d, boards), _overview_slide(entries, boards, marks, today)]
     slides += [_project_slide(p, ts, boards, marks, today, i, log)
                for i, (p, ts) in enumerate(entries)]
+    css = CSS + PI_DECK_CSS if any(p.get("info") for p, _ in entries) else CSS
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>taskboard · project deck</title>\n<style>{CSS}</style></head>\n"
+            f"<title>taskboard · project deck</title>\n<style>{css}</style></head>\n"
             f"<body>\n{''.join(slides)}\n{NAV}\n<script>{JS}</script>\n</body></html>\n")
