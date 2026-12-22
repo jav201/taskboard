@@ -1,0 +1,461 @@
+{
+  "baseline_project_fields": [
+    "name",
+    "color",
+    "status",
+    "archived",
+    "pinned",
+    "start_date",
+    "due_date",
+    "show_in_present",
+    "present_rank",
+    "tags",
+    "extra",
+    "id",
+    "stages"
+  ],
+  "target_project_fields": [
+    "name",
+    "color",
+    "status",
+    "archived",
+    "pinned",
+    "start_date",
+    "due_date",
+    "show_in_present",
+    "present_rank",
+    "tags",
+    "extra",
+    "id",
+    "stages",
+    "notes",
+    "urls",
+    "images"
+  ],
+  "empty_roundtrip_sha256": "43352465092727dcaac40e2075e712a8b548f6a1cc42e230e0c6d7aa2f52ae69",
+  "hostile_from_dict": [
+    {
+      "case": "none_values",
+      "in": {
+        "id": "p1",
+        "name": "A",
+        "notes": null,
+        "urls": null,
+        "images": null
+      },
+      "want": {
+        "notes": "",
+        "urls": [],
+        "images": []
+      }
+    },
+    {
+      "case": "int_bool_dict",
+      "in": {
+        "id": "p2",
+        "name": "B",
+        "notes": 42,
+        "urls": true,
+        "images": {
+          "a": 1
+        }
+      },
+      "want": {
+        "notes": "",
+        "urls": [],
+        "images": []
+      }
+    },
+    {
+      "case": "scalar_url_str",
+      "in": {
+        "id": "p3",
+        "name": "C",
+        "notes": [
+          "x"
+        ],
+        "urls": "https://a.invalid",
+        "images": "a.png"
+      },
+      "want": {
+        "notes": "",
+        "urls": [],
+        "images": []
+      }
+    },
+    {
+      "case": "mixed_list_items",
+      "in": {
+        "id": "p4",
+        "name": "D",
+        "notes": "ok",
+        "urls": [
+          "https://a.invalid",
+          "",
+          "   ",
+          7,
+          null,
+          "https://b.invalid"
+        ],
+        "images": [
+          "arch.png",
+          "",
+          "  ",
+          false,
+          {},
+          "flow.png"
+        ]
+      },
+      "want": {
+        "notes": "ok",
+        "urls": [
+          "https://a.invalid",
+          "https://b.invalid"
+        ],
+        "images": [
+          "arch.png",
+          "flow.png"
+        ]
+      }
+    },
+    {
+      "case": "valid_full",
+      "in": {
+        "id": "p5",
+        "name": "E",
+        "notes": "::b:: Access ::\n- @ana",
+        "urls": [
+          "https://docs.example.invalid"
+        ],
+        "images": [
+          "diagram.png"
+        ]
+      },
+      "want": {
+        "notes": "::b:: Access ::\n- @ana",
+        "urls": [
+          "https://docs.example.invalid"
+        ],
+        "images": [
+          "diagram.png"
+        ]
+      }
+    },
+    {
+      "case": "missing_keys",
+      "in": {
+        "id": "p6",
+        "name": "F"
+      },
+      "want": {
+        "notes": "",
+        "urls": [],
+        "images": []
+      }
+    },
+    {
+      "case": "bool_notes",
+      "in": {
+        "id": "p7",
+        "name": "G",
+        "notes": false
+      },
+      "want": {
+        "notes": "",
+        "urls": [],
+        "images": []
+      }
+    },
+    {
+      "case": "whitespace_only_lists",
+      "in": {
+        "id": "p8",
+        "name": "H",
+        "notes": "   ",
+        "urls": [
+          "\t"
+        ],
+        "images": [
+          "\n"
+        ]
+      },
+      "want": {
+        "notes": "   ",
+        "urls": [],
+        "images": []
+      }
+    }
+  ],
+  "detection": {
+    "has_info": [
+      {
+        "case": "empty",
+        "notes": "",
+        "urls": [],
+        "images": [],
+        "want": false
+      },
+      {
+        "case": "whitespace_notes",
+        "notes": "   \n\t ",
+        "urls": [],
+        "images": [],
+        "want": false
+      },
+      {
+        "case": "blank_list_items",
+        "notes": "",
+        "urls": [
+          "",
+          "  "
+        ],
+        "images": [
+          "\n"
+        ],
+        "want": false
+      },
+      {
+        "case": "notes_only",
+        "notes": "Release Tue 09:00",
+        "urls": [],
+        "images": [],
+        "want": true
+      },
+      {
+        "case": "url_only",
+        "notes": "",
+        "urls": [
+          "https://a.invalid"
+        ],
+        "images": [],
+        "want": true
+      },
+      {
+        "case": "image_only",
+        "notes": "",
+        "urls": [],
+        "images": [
+          "arch.png"
+        ],
+        "want": true
+      },
+      {
+        "case": "none_input",
+        "special": "None",
+        "want": false
+      },
+      {
+        "case": "non_project_obj",
+        "special": "object",
+        "want": false
+      }
+    ],
+    "find_info_tasks": {
+      "project_id": "p1",
+      "tasks": [
+        {
+          "id": "t1",
+          "project_id": "p1",
+          "title": "INFO",
+          "notes": "env keys",
+          "archived": false
+        },
+        {
+          "id": "t2",
+          "project_id": "p1",
+          "title": "  info - creds",
+          "urls": [
+            "https://a.invalid"
+          ],
+          "archived": false
+        },
+        {
+          "id": "t3",
+          "project_id": "p1",
+          "title": "Project Info",
+          "images": [
+            "a.png"
+          ],
+          "archived": false
+        },
+        {
+          "id": "t4",
+          "project_id": "p1",
+          "title": "INFO",
+          "notes": "archived",
+          "archived": true
+        },
+        {
+          "id": "t5",
+          "project_id": "p1",
+          "title": "INFO",
+          "notes": "   ",
+          "archived": false
+        },
+        {
+          "id": "t6",
+          "project_id": "p1",
+          "title": "Information architecture",
+          "notes": "design doc",
+          "archived": false
+        },
+        {
+          "id": "t7",
+          "project_id": "p1",
+          "title": "Update info page",
+          "notes": "copy",
+          "archived": false
+        },
+        {
+          "id": "t8",
+          "project_id": "p2",
+          "title": "INFO",
+          "notes": "other proj",
+          "archived": false
+        },
+        {
+          "id": "t9",
+          "project_id": "p1",
+          "title": "INFO: runbook",
+          "notes": "steps",
+          "archived": false
+        }
+      ],
+      "want_ids": [
+        "t1",
+        "t2",
+        "t3",
+        "t9"
+      ]
+    }
+  },
+  "migration": {
+    "initial_archive": {
+      "before_project": {
+        "notes": "",
+        "urls": [],
+        "images": []
+      },
+      "task": {
+        "notes": "\n  ::b:: Staging ::\n- ask @ana  \n",
+        "urls": [
+          "https://a.invalid",
+          "https://b.invalid",
+          ""
+        ],
+        "images": [
+          "arch.png",
+          "  "
+        ],
+        "archived": false
+      },
+      "archive": true,
+      "want_project": {
+        "notes": "::b:: Staging ::\n- ask @ana",
+        "urls": [
+          "https://a.invalid",
+          "https://b.invalid"
+        ],
+        "images": [
+          "arch.png"
+        ]
+      },
+      "want_task_archived": true,
+      "want_result": {
+        "added_notes": true,
+        "added_urls": 2,
+        "added_images": 1,
+        "archived": true,
+        "changed": true
+      }
+    },
+    "append_keep": {
+      "before_project": {
+        "notes": "Existing notes\n",
+        "urls": [
+          "https://a.invalid"
+        ],
+        "images": [
+          "arch.png"
+        ]
+      },
+      "task": {
+        "notes": "Extra line",
+        "urls": [
+          "https://a.invalid",
+          "https://c.invalid"
+        ],
+        "images": [
+          "arch.png",
+          "flow.png"
+        ],
+        "archived": false
+      },
+      "archive": false,
+      "want_project": {
+        "notes": "Existing notes\n\n---\nExtra line",
+        "urls": [
+          "https://a.invalid",
+          "https://c.invalid"
+        ],
+        "images": [
+          "arch.png",
+          "flow.png"
+        ]
+      },
+      "want_task_archived": false,
+      "want_result": {
+        "added_notes": true,
+        "added_urls": 1,
+        "added_images": 1,
+        "archived": false,
+        "changed": true
+      }
+    },
+    "noop_keep": {
+      "before_project": {
+        "notes": "Existing notes",
+        "urls": [
+          "https://a.invalid"
+        ],
+        "images": [
+          "arch.png"
+        ]
+      },
+      "task": {
+        "notes": "   \n ",
+        "urls": [
+          "https://a.invalid",
+          " "
+        ],
+        "images": [
+          "arch.png"
+        ],
+        "archived": false
+      },
+      "archive": false,
+      "want_project": {
+        "notes": "Existing notes",
+        "urls": [
+          "https://a.invalid"
+        ],
+        "images": [
+          "arch.png"
+        ]
+      },
+      "want_task_archived": false,
+      "want_result": {
+        "added_notes": false,
+        "added_urls": 0,
+        "added_images": 0,
+        "archived": false,
+        "changed": false
+      }
+    }
+  },
+  "move_project": {
+    "refusal_template": "the target already holds images/{pid}",
+    "step_template": "moved images/{pid}",
+    "external_url": "https://docs.example.invalid/arch.png"
+  }
+}
