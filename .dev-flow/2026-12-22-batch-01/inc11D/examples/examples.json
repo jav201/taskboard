@@ -1,0 +1,119 @@
+{
+  "schema": {
+    "baseline_project_keys": [
+      "archived",
+      "board",
+      "colour",
+      "done",
+      "due",
+      "due_word",
+      "high",
+      "id",
+      "key",
+      "late",
+      "momentum",
+      "name",
+      "open",
+      "phases",
+      "status",
+      "worst"
+    ],
+    "target_project_keys": [
+      "archived",
+      "board",
+      "colour",
+      "done",
+      "due",
+      "due_word",
+      "high",
+      "id",
+      "info",
+      "key",
+      "late",
+      "momentum",
+      "name",
+      "open",
+      "phases",
+      "status",
+      "worst"
+    ],
+    "info_keys": [
+      "images",
+      "notes_html",
+      "notes_text",
+      "urls"
+    ],
+    "image_entry_keys": [
+      "data_uri",
+      "name",
+      "note"
+    ]
+  },
+  "notes_oracle": {
+    "raw": "::b:: Staging ::\nDeploy with @ana & <b>escape</b>",
+    "notes_html": "<span class=\"hl-blue\">Staging</span><br><span class=\"hl-mut\">Deploy with </span><span class=\"hl-mut mention\">@Ana Torres</span><span class=\"hl-mut\"> &amp; &lt;b&gt;escape&lt;/b&gt;</span>",
+    "notes_text": "Staging\nDeploy with @ana & <b>escape</b>"
+  },
+  "url_validation": {
+    "https://github.com/acme/portal": "https://github.com/acme/portal",
+    "http://staging.example.invalid": "http://staging.example.invalid",
+    "javascript:alert(1)": null,
+    "file:///etc/passwd": null,
+    "data:text/html,<b>x</b>": null
+  },
+  "image_caps": {
+    "max_bytes_per_image": 2097152,
+    "max_total_bytes_per_report": 10485760,
+    "allowed_mimes": {
+      ".png": "image/png",
+      ".jpg": "image/jpeg",
+      ".jpeg": "image/jpeg",
+      ".gif": "image/gif",
+      ".webp": "image/webp",
+      ".bmp": "image/bmp"
+    },
+    "notes": {
+      "over_single": "over 2 MiB limit",
+      "over_total": "report 10 MiB image limit reached",
+      "remote": "remote image (offline)",
+      "missing": "missing",
+      "unsupported": "unsupported image format",
+      "unreadable": "unreadable"
+    }
+  },
+  "image_security": {
+    "rejected_uris": [
+      "data:image/svg+xml;base64,PHN2Zz4=",
+      "data:text/html;base64,PGI+eDwvYj4=",
+      "javascript:alert(1)",
+      "https://cdn.example.invalid/pic.png"
+    ],
+    "rejected_local_refs": [
+      "\\\\server\\share\\a.png",
+      "//server/share/a.png",
+      "file:///tmp/a.png",
+      "vector.svg"
+    ],
+    "parent_marker": "secret_local_parent_dir_99"
+  },
+  "workspace_sections": {
+    "section_id": "s-project-info",
+    "section_key": "project-info",
+    "sections_when_empty": [
+      "gantt",
+      "table",
+      "notes",
+      "milestones"
+    ],
+    "sections_when_populated": [
+      "project-info",
+      "gantt",
+      "table",
+      "notes",
+      "milestones"
+    ]
+  },
+  "deck_brief": {
+    "css_class": "pi-deck"
+  }
+}
