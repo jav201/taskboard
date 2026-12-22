@@ -46,6 +46,14 @@ def safe_href(u: str | None) -> str | None:
     return u if re.match(r"https?://", u or "", re.I) else None
 
 
+def safe_data_image(u: str | None) -> str | None:
+    """Allow strictly raster base64 data URIs for offline deck thumbnails (LLR-6133.2)."""
+    if not u:
+        return None
+    return (u if re.fullmatch(r"data:image/(?:png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/=]+", u)
+            else None)
+
+
 def _plural(n: int, word: str) -> str:
     return f"{n} {word}" if n == 1 else f"{n} {word}s"
 
@@ -364,6 +372,40 @@ def _entries(entries: dict, project_key: str) -> str:
             + "".join(f'<li class="entry">{esc(r)}</li>' for r in rows) + "</ul>")
 
 
+def _project_info_brief(p: dict) -> str:
+    """Compact Project Brief at the top of a project slide (HLR-6133); empty when no info."""
+    info = p.get("info")
+    if not info:
+        return ""
+    notes_part = info.get("notes_html") or '<span class="m">No notes.</span>'
+    links = [h for h in map(safe_href, info.get("urls") or ()) if h]
+    link_items = "".join(
+        f'<li><a class="url" href="{esc(h)}" target="_blank" rel="noopener noreferrer">'
+        f'{esc(re.sub(r"^https?://", "", h, flags=re.I))}</a></li>'
+        for h in links
+    )
+    img_parts: list[str] = []
+    for item in info.get("images") or ():
+        name = str(item.get("name") or "image")
+        uri = safe_data_image(item.get("data_uri"))
+        if uri:
+            img_parts.append(f'<img src="{uri}" alt="{esc(name)}">')
+        else:
+            note = item.get("note")
+            label = f"{name} ({note})" if note else name
+            img_parts.append(f'<span class="pi-dnote">{esc(label)}</span>')
+    right = ""
+    if link_items or img_parts:
+        ul = f'<ul class="pi-du">{link_items}</ul>' if link_items else ""
+        imgs = f'<div class="pi-di">{"".join(img_parts)}</div>' if img_parts else ""
+        right = f'<div><h3>Links &amp; Images</h3>{ul}{imgs}</div>'
+    return (
+        f'<div class="pi-deck" style="border-left-color:{_hue(p.get("colour"))}">'
+        f'<div><h3>Project info</h3><div class="pi-dn">{notes_part}</div></div>'
+        f"{right}</div>"
+    )
+
+
 def _project_slide(p: dict, tasks: list, boards: dict, marks: dict, today: date, n: int,
                    entries: dict | None = None) -> str:
     live = [t for t in tasks if t["status"] != "archived"]
@@ -375,7 +417,8 @@ def _project_slide(p: dict, tasks: list, boards: dict, marks: dict, today: date,
             f'<span class="pname">{esc(p["name"])}</span>{status}</h2>'
             f'<p class="sub">{esc(boards.get(p["board"], ""))} · open {p["open"]} · '
             f'done {p["done"]} · high {p["high"]} · {late} · due '
-            f'{esc(p["due_word"])} · momentum: {esc(p["momentum"])}</p>')
+            f'{esc(p["due_word"])} · momentum: {esc(p["momentum"])}</p>'
+            f'{_project_info_brief(p)}')
     if live:
         rows = _rows(live)
         chart = "".join(_gantt(rows, p["phases"], marks, today, L, f"{n}{L['cls'][2]}")
@@ -453,6 +496,16 @@ svg text{font-family:inherit}
 .hl-soon{color:var(--soon)} .hl-over{color:var(--over)} .hl-green{color:var(--green)}
 .hl-orange{color:var(--orange)} .hl-blue{color:var(--blue)} .hl-violet{color:var(--violet)}
 .url{color:var(--accent);font-size:.82rem;word-break:break-all}
+.pi-deck{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:8px;padding:.75rem 1rem;margin:.6rem 0 .9rem;display:grid;
+  grid-template-columns:3fr 2fr;gap:1rem;align-items:start}
+.pi-deck h3{margin:0 0 .35rem;font-size:.78rem}
+.pi-dn{font-size:.88rem;line-height:1.48}
+.pi-du{list-style:none;margin:0 0 .45rem;padding:0;font-size:.84rem}
+.pi-du li{margin:.18rem 0}
+.pi-di{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.35rem;align-items:center}
+.pi-di img{height:58px;width:auto;border:1px solid var(--line);border-radius:4px}
+.pi-dnote{color:var(--mut);font-size:.78rem}
 .foot{color:var(--mut);font-size:.85rem;margin:1.2rem 0 0;padding-top:.4rem;
   border-top:1px solid var(--line)}
 .hint{color:var(--mut);font-size:.85rem;margin-top:1.4rem}
@@ -465,6 +518,7 @@ svg text{font-family:inherit}
 #cnt{font-variant-numeric:tabular-nums;color:var(--mut);min-width:4rem;text-align:center}
 @media (max-width:700px){
   .g-wide{display:none} .g-narrow{display:block}
+  .pi-deck{grid-template-columns:1fr}
   body{padding:.7rem .5rem 6rem}
   h1{font-size:1.5rem}
   th,td{padding:.3rem .35rem}

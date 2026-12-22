@@ -17,7 +17,10 @@ pieces in constant tags, and so is the postmortem part's `html` (`section_html`,
 """
 from __future__ import annotations
 
+import base64
 import json
+import os
+import stat
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -32,6 +35,90 @@ esc = _e
 flat = _entry_flat      # the renderers' one-line rule for a board string (LLR-5738.3)
 
 SHAPE_VERSION = 1
+
+# Offline Project Info image embedding caps (batch 2026-12-22-batch-01, inc11D, I-11-5)
+INFO_IMG_MAX_BYTES = 2 * 1024 * 1024          # 2 MiB per image
+INFO_IMG_TOTAL_MAX_BYTES = 10 * 1024 * 1024   # 10 MiB cumulative raw bytes per report
+_INFO_IMG_MIME = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+}
+
+
+def _detect_image_mime(head: bytes, suffix: str) -> str | None:
+    """Validate raster image suffix + magic header bytes (rejects SVG and spoofed files)."""
+    mime = _INFO_IMG_MIME.get(suffix.lower())
+    if mime is None:
+        return None
+    if mime == "image/png" and head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return mime
+    if mime == "image/jpeg" and head.startswith(b"\xff\xd8\xff"):
+        return mime
+    if mime == "image/gif" and head.startswith((b"GIF87a", b"GIF89a")):
+        return mime
+    if mime == "image/webp" and len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return mime
+    if mime == "image/bmp" and head.startswith(b"BM"):
+        return mime
+    return None
+
+
+def _embed_info_image(ref: str, budget: list[int]) -> dict:
+    """Embed one local raster image as a data URI within size caps; never leaks parent paths."""
+    s = (ref or "").strip()
+    if valid_url(s):
+        name = Path(s.split("?", 1)[0]).name or "image"
+        return {"name": name, "data_uri": None, "note": "remote image (offline)"}
+    base_name = Path(s.replace("\\", "/")).name or "image"
+    if s.startswith(("\\\\", "//")) or s.lower().startswith("file://"):
+        return {"name": base_name, "data_uri": None, "note": "unsupported image format"}
+    p = Path(s)
+    suffix = p.suffix.lower()
+    if suffix not in _INFO_IMG_MIME:
+        return {"name": base_name, "data_uri": None, "note": "unsupported image format"}
+    try:
+        st = os.stat(p)
+    except OSError:
+        return {"name": base_name, "data_uri": None, "note": "missing"}
+    if not stat.S_ISREG(st.st_mode):
+        return {"name": base_name, "data_uri": None, "note": "missing"}
+    size = st.st_size
+    if size <= 0:
+        return {"name": base_name, "data_uri": None, "note": "unsupported image format"}
+    if size > INFO_IMG_MAX_BYTES:
+        return {"name": base_name, "data_uri": None, "note": "over 2 MiB limit"}
+    if size > budget[0]:
+        return {"name": base_name, "data_uri": None, "note": "report 10 MiB image limit reached"}
+    try:
+        raw = p.read_bytes()
+    except OSError:
+        return {"name": base_name, "data_uri": None, "note": "unreadable"}
+    if len(raw) > INFO_IMG_MAX_BYTES:
+        return {"name": base_name, "data_uri": None, "note": "over 2 MiB limit"}
+    if len(raw) > budget[0]:
+        return {"name": base_name, "data_uri": None, "note": "report 10 MiB image limit reached"}
+    mime = _detect_image_mime(raw[:16], suffix)
+    if mime is None:
+        return {"name": base_name, "data_uri": None, "note": "unsupported image format"}
+    budget[0] -= len(raw)
+    b64 = base64.b64encode(raw).decode("ascii")
+    return {"name": base_name, "data_uri": f"data:{mime};base64,{b64}", "note": None}
+
+
+def _extract_project_info(p, people: dict, budget: list[int]) -> dict | None:
+    """Extract Project Info dict or None when the project holds no Project Info (I-11-5)."""
+    if p is None or not models.project_has_info(p):
+        return None
+    return {
+        "notes_html": notes_html(p.notes, people),
+        "notes_text": _notes_text(p.notes),
+        "urls": [u for u in map(valid_url, p.urls) if u],
+        "images": [_embed_info_image(ref, budget) for ref in p.images],
+    }
 
 
 def _hex(name: str | None) -> str:
@@ -105,6 +192,7 @@ def extract(boards: list, people: dict, marks: dict, today: date,
     `project`: None for every project, or one project KEY (`<board key>:<id>`).
     `postmortem`: False builds no postmortem part and reads no history (E3-R3-14)."""
     out_boards, out_projects, out_tasks = [], [], []
+    img_budget = [INFO_IMG_TOTAL_MAX_BYTES]
     for pos, (bid, bname, bcolour, board) in enumerate(boards):
         bkey = bid if bid is not None else f"#{pos}"
         rows = []
@@ -135,6 +223,7 @@ def extract(boards: list, people: dict, marks: dict, today: date,
                 "due": _iso(p.due_date) if p else None,
                 "due_word": _due_word(lane.due_in, lane.closed),
                 "phases": list(board.phases),
+                "info": _extract_project_info(p, people, img_budget),
             })
             for t in ts:
                 due = parse_iso(t.due_date)

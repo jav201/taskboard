@@ -1,0 +1,22 @@
+# E4 RED baseline — inc11D (on commit b23437b before any source edit)
+$ HOME=/tmp/tb_11d_red PYTHONDONTWRITEBYTECODE=1 env -u NO_COLOR .venv/bin/python -m pytest -q tests/test_batch11_inc11d.py --tb=no
+FFFFFFFFFFFFFFFFF                                                        [100%]
+=========================== short test summary info ============================
+FAILED tests/test_batch11_inc11d.py::test_tc_7960_extract_adds_info_key_readonly
+FAILED tests/test_batch11_inc11d.py::test_tc_7961_extract_notes_html_text_and_valid_urls
+FAILED tests/test_batch11_inc11d.py::test_at_6130_extract_project_info_and_readonly
+FAILED tests/test_batch11_inc11d.py::test_tc_7962_embed_valid_raster_formats_and_budget
+FAILED tests/test_batch11_inc11d.py::test_tc_7963_embed_enforces_2mib_and_10mib_caps_before_read
+FAILED tests/test_batch11_inc11d.py::test_tc_7964_embed_rejects_remote_unc_svg_spoofed_and_missing
+FAILED tests/test_batch11_inc11d.py::test_at_6131_offline_capped_raster_image_embedding
+FAILED tests/test_batch11_inc11d.py::test_tc_7965_workspace_conditional_section_order_and_filtering
+FAILED tests/test_batch11_inc11d.py::test_tc_7966_workspace_download_view_reduce_parity
+FAILED tests/test_batch11_inc11d.py::test_tc_7967_workspace_safe_data_img_and_text_content
+FAILED tests/test_batch11_inc11d.py::test_at_6132_workspace_section_filters_download_and_xss
+FAILED tests/test_batch11_inc11d.py::test_tc_7968_deck_renders_brief_on_populated_only
+FAILED tests/test_batch11_inc11d.py::test_tc_7969_deck_rejects_svg_js_and_attr_breakout
+FAILED tests/test_batch11_inc11d.py::test_at_6133_deck_project_brief_and_xss_defense
+FAILED tests/test_batch11_inc11d.py::test_tc_7970_import_purity_and_deterministic_bytes
+FAILED tests/test_batch11_inc11d.py::test_tc_7971_zero_local_parent_path_leaks
+FAILED tests/test_batch11_inc11d.py::test_at_6134_import_purity_determinism_and_no_path_leaks
+17 failed in 0.86s
