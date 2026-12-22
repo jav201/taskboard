@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -129,7 +130,17 @@ globalThis.history = {{ replaceState(){{}} }};
 {js_body}
 {script_tail}
 """
-    r = subprocess.run([node, "-e", harness], capture_output=True, text=True, check=True, timeout=15)
+    with tempfile.TemporaryDirectory(prefix="tb_ws_js_") as td:
+        script_path = Path(td) / "harness.js"
+        script_path.write_text(harness, encoding="utf-8")
+        r = subprocess.run(
+            [node, str(script_path)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+            timeout=15,
+        )
     return json.loads(r.stdout.strip())
 
 
