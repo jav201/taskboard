@@ -70,6 +70,7 @@ from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_N
                         NOTICE_TITLE as PLAN_TITLE, _plural)
 from .postmortem_view import (COPY as PM_COPY, NOTICE_TITLE as PM_TITLE, PostmortemView,
                               compile_for, palette_own)
+PINFO_TITLE = "Project info"
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
 from .tray import (PANEL_SIDE_MIN, LiveGroups, Notice, NoticeLine, Target, Tray,
@@ -4468,6 +4469,9 @@ class TaskboardApp(App):
         elif name == "postmortem" and isinstance(self.screen, ProjectPicker):
             self.screen.action_postmortem()        # the list's own `r` (LLR-5972.3)
             return
+        elif name == "project_info" and isinstance(self.screen, ProjectPicker):
+            self.screen.action_project_info()      # the list's own `D` (LLR-6113.2)
+            return
         elif any(isinstance(sc, PALETTE_TEXT_SCREENS) for sc in self.screen_stack):
             if name != "quit" or not self.check_action(name, ()):
                 self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
@@ -7723,6 +7727,34 @@ class TaskboardApp(App):
         view = PostmortemView(project_id, board.path, pm, skipped)
         view.unreadable = unreadable
         self.push_screen(view)
+
+    def action_project_info(self) -> None:
+        """`D`: Project Info (batch 2026-12-22-batch-01, HLR-6113) — resolves the
+        focused project, else the selected card's project, on Kanban or Gantt."""
+        if self._board_wide_refusal(PINFO_TITLE):
+            return
+
+        def refuse(text: str) -> None:
+            self.notify(text, title=PINFO_TITLE, severity="warning", markup=False)
+
+        if self.view_mode not in ("kanban", "gantt"):
+            return refuse(
+                "Opens from Kanban or Gantt: focus a project with F, then D (or use P)."
+            )
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return refuse("Select a task or focus a project with F, then press D.")
+        self.open_project_info(project.id, from_list=False)
+
+    def open_project_info(self, project_id: str, from_list: bool = False) -> None:
+        """Seat seam for opening Project Info (wired to the side drawer in inc11C)."""
+        project = self._real_board().project_by_id(project_id)
+        if project is None:
+            return
+        self._project_info_pid = project.id
 
     def postmortem_report(self, project_id: str) -> Path | None:
         """`H` on the postmortem: the open board's workspace report for this project, written

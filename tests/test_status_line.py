@@ -1472,8 +1472,12 @@ async def test_TC_6214_LLR_5679_1_no_key_changes_and_bindings(frozen, tmp_path):
     r = _R3A["seat"]["row"]
     want.insert(next(i for i, b in enumerate(want) if b["action"] == _R3A["seat"]["after"]) + 1,
                 {"keys": r["keys"], "action": r["action"], "label": r["label"], "priority": False})
+    # re-baselined (batch 2026-12-22-batch-01 inc11B, LLR-6110.1): `D Project info` sits
+    # immediately after `r Postmortem` (`priority=False`), so `Q` follows it.
+    want.insert(next(i for i, b in enumerate(want) if b["action"] == "postmortem") + 1,
+                {"keys": "D", "action": "project_info", "label": "Project info", "priority": False})
     assert got == want
-    assert len(got) == len(ex("bindings")) + 4      # y, Q, ^p (re-baselines above) and r
+    assert len(got) == len(ex("bindings")) + 5      # y, Q, ^p, r, and D
     board = _empty_board(tmp_path)
     app = fx.outcome_app(board)
     async with app.run_test(size=(118, 30), notifications=True) as pilot:

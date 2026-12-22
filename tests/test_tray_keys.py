@@ -318,7 +318,9 @@ def test_TC_6646_LLR_5808_4_keymap_row():
     # `^p Palette` seat row (LLR-5905.1) lands after `B`: 75 → 76
     # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a):
     # the `r Postmortem` seat row (LLR-5972.1) lands after `p`: 76 → 77
-    assert len(keymap.KEYMAP) == EX["keys"]["keymap_len_after"] + 3
+    # re-baselined (batch 2026-12-22-batch-01 inc11B, LLR-6110.1): the `D Project info`
+    # seat row lands after `r`: 77 → 78
+    assert len(keymap.KEYMAP) == EX["keys"]["keymap_len_after"] + 4
     assert [x.keys for x in keymap.KEYMAP].count("Q") == 1
     assert len(TaskboardApp.BINDINGS) == len(keymap.KEYMAP)
     binds = _k_tray_bindings(TaskboardApp)

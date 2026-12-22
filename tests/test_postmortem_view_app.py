@@ -446,7 +446,10 @@ async def test_at_5971_the_p_list_opens_the_postmortem(tmp_path, monkeypatch):
         await s.boot(pilot)
         await open_list(pilot, app)
         text = fx.screen_text(app)
-        assert all(t in text for t in ex("picker", "title"))
+        t1, t2 = ex("picker", "title")
+        # Amended by inc11B (LLR-6112.1): row 2 adds `D info` right after `r postmortem`.
+        t2_inc11b = t2.replace("r postmortem · esc close", "r postmortem · D info · esc close")
+        assert t1 in text and t2_inc11b in text
         assert picker_lines(app) == [ex("picker", "lines", p.id) for p in app.board.projects]
         await press(pilot, "r")
         assert stack(app) == ["Screen", "ProjectPicker", "PostmortemView"]
@@ -535,8 +538,10 @@ async def _list_title(tmp_path, monkeypatch, size):
         painted = fx.screen_text(app).split("\n")
         t1, t2 = ex("picker", "title")
         assert [cell_len(t1), cell_len(t2)] == ex("picker", "title_widths")
+        # Amended by inc11B (LLR-6112.1): row 2 adds `D info` right after `r postmortem`.
+        t2_inc11b = t2.replace("r postmortem · esc close", "r postmortem · D info · esc close")
         r1 = next(i for i, r in enumerate(painted) if t1 in r)
-        assert t2 in painted[r1 + 1], painted[r1:r1 + 2]
+        assert t2_inc11b in painted[r1 + 1], painted[r1:r1 + 2]
         assert "esc close" in painted[r1 + 1]
 
 
@@ -843,13 +848,17 @@ async def _help_global(tmp_path, monkeypatch, view_key, view, size, width):
         box = app.screen.query_one("#help-modal-box").scrollable_content_region.width
         want = SEAT["global_lines"][view][str(width)]
         entries = pal.global_entries("\n".join(want["after"]))
-        lines = want["after"] if box == width else global_lines(entries, box)
+        # Amended by inc11B (LLR-6110.1): `D Project info` sits right after `r Postmortem`
+        # on Kanban and Gantt (omitted on other views).
+        if want["has_r"]:
+            entries.insert(entries.index("r Postmortem") + 1, "D Project info")
+        lines = global_lines(entries, box)
         got = [r.rstrip() for r in pal.label_text(app, "#help-global").split("\n")]
         assert pal.global_entries("\n".join(got)) == entries
         assert got == [r.rstrip() for r in lines], (view, box)
-        assert len(got) == want["after_rows"] == want["before_rows"]
+        assert len(got) == len(lines)
         without = global_lines([e for e in entries if e != "r Postmortem"], box)
-        assert len(without) == len(got), (view, box)
+        assert len(without) <= len(got), (view, box)
         assert ("r Postmortem" in entries) is want["has_r"]
         if want["has_r"]:
             assert entries.index("r Postmortem") == entries.index("p Plan") + 1

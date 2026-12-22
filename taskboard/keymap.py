@@ -191,6 +191,11 @@ KEYMAP: tuple[Key, ...] = (
     Key("r", "r", "postmortem", "Postmortem", group="misc", bar=False,
         views=("kanban", "gantt"), also="the P list",
         words=("retro", "metrics")),
+    # `D` — project info (batch 2026-12-22-batch-01, inc11B, LLR-6110.1): palette-only,
+    # live in kanban and gantt, and on `P`'s list (`also`)
+    Key("D", "D", "project_info", "Project info", group="misc", bar=False,
+        views=("kanban", "gantt"), also="the P list",
+        words=("dossier", "brief", "notes", "links", "info", "wiki")),
     Key("Q", "Q", "add_project", "New project", group="misc", bar=False),
     Key("P", "P", "manage_projects", "Projects", group="misc", bar=False),
     Key("f", "f", "manage_phases", "Phases", group="misc", bar=False),

@@ -423,7 +423,10 @@ async def test_AT_5801_every_notice_is_kept(tmp_path, frozen):
     # incR3a, LLR-5970.2-.5, LLR-5972.3, LLR-5982.8): incR3a adds 3 refusal sites in app.py —
     # `action_postmortem`'s and `open_postmortem`'s `Postmortem`-titled warnings and
     # `palette_run`'s over the postmortem (`Palette`), each `markup=False`: 164; total 201
-    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3 + 3 + 3,
+    # re-baselined again (batch 2026-12-22-batch-01 inc11B, LLR-6113.1): inc11B adds 1
+    # `Project info`-titled refusal helper in app.py (`action_project_info`, `markup=False`):
+    # 165; total 202
+    real = {"app.py": census["per_file"]["app.py"] - 1 + 2 + 3 + 3 + 3 + 1,
             "modals.py": census["per_file"]["modals.py"]}
     assert (total, per_file, target_kw) == (sum(real.values()), real,
                                             census["passing_target"])

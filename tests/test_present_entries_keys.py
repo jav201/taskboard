@@ -57,6 +57,9 @@ INCR0A_KEYS = {"ctrl+p"}
 # incR3a's own seat row (batch 2026-12-18-batch-02, LLR-5972.1): `r` → `postmortem`; set apart
 # as incR0a's `ctrl+p` is (re-baselined by R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md)
 INCR3A_KEYS = {"r"}
+# inc11B's own seat row (batch 2026-12-22-batch-01, LLR-6110.1): `D` → `project_info`; set apart
+# as incR3a's `r` is (LLR-5972.1 amended in inc11B/01-requirements.md)
+INCB11_KEYS = {"D"}
 
 
 def _pairs(bindings) -> set[tuple[str, str]]:
@@ -115,9 +118,9 @@ def test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added():
              for k in keys.split(",")}
     assert bound == set(KEYS["bound_before"]) | set(NEW)
     app_now = {p for p in _pairs(TaskboardApp.BINDINGS)
-               if p[0] not in INCG3_KEYS | INCP0_KEYS | INCR0A_KEYS | INCR3A_KEYS
+               if p[0] not in INCG3_KEYS | INCP0_KEYS | INCR0A_KEYS | INCR3A_KEYS | INCB11_KEYS
                and p not in INCP23_PAIRS}   # re-baselined (E3-P0-6; E4-P23-7; R-E4-B9-I2;
-    #                                         R-E1-B9-8 / R-E1-R3-6: incR3a's `r`)
+    #                                         R-E1-B9-8 / R-E1-R3-6: `r`; LLR-6110.1: `D`)
     assert MOVED_PAIR in {tuple(p) for p in SHIPPED["app_pairs"]}
     assert app_now == {tuple(p) for p in SHIPPED["app_pairs"]} - {MOVED_PAIR}
     assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCP0_KEYS} == {("y", "tray")}
@@ -125,11 +128,15 @@ def test_TC_6453_LLR_5739_1_every_shipped_key_kept_and_no_app_key_added():
         {("ctrl+p", "command_palette")}                                  # R-E4-B9-I2
     assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCR3A_KEYS} == \
         {("r", "postmortem")}                                  # R-E1-B9-8 / R-E1-R3-6
+    assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in INCB11_KEYS} == \
+        {("D", "project_info")}                                           # LLR-6110.1
     assert {p for p in _pairs(TaskboardApp.BINDINGS) if p[0] in {"p", "Q"}} == INCP23_PAIRS
     assert not any(a == ACTION for _k, a in _pairs(TaskboardApp.BINDINGS))
-    # re-baselined (E3-P0-6; E4-P23-7; R-E4-B9-I2)
+    # re-baselined (E3-P0-6; E4-P23-7; R-E4-B9-I2; R-E1-R3-6; LLR-6110.1)
     km = {(k.keys, k.action) for k in keymap.KEYMAP
-          if not set(k.keys.split(",")) & (INCG3_KEYS | INCP0_KEYS | INCR0A_KEYS | INCR3A_KEYS)
+          if not set(k.keys.split(",")) & (
+              INCG3_KEYS | INCP0_KEYS | INCR0A_KEYS | INCR3A_KEYS | INCB11_KEYS
+          )
           and (k.keys, k.action) not in INCP23_PAIRS}
     assert MOVED_PAIR in {tuple(p) for p in SHIPPED["keymap"]}
     assert km == {tuple(p) for p in SHIPPED["keymap"]} - {MOVED_PAIR}

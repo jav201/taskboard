@@ -2,3 +2,4 @@ E0 open | Antigravity (Gemini) | owner verdict recorded (Variant A Side Drawer, 
 E1+E2+E3 inc11A | Antigravity (Gemini) | 1 US, 5 HLR, 13 LLR (18 active reqs); examples.json computed; baseline + prototype graphs lint not read=0; E3 design & security review 0 B / 0 M / 0 m (R-E3-11A-1); trace_check 0 US gaps
 E4+E5 inc11A | Antigravity (Gemini) | RED 18/18 -> GREEN 212 passed; 9 law guards + privacy 111 passed; mutants 15/15 killed; 04-validation + trace_check 0 gaps
 E1+E2 inc11B | Antigravity (Gemini) | 1 US, 4 HLR, 9 LLR (13 active reqs); examples.json computed; baseline + prototype graphs lint not read=0 (nodes=10 entities=2 edges=8); trace_check 0 US/SLICE gaps
+E4+E5 inc11B | Antigravity (Gemini) | RED 13/13 -> GREEN 233 passed across 12 suites; 9 law guards + privacy 111 passed; mutants 17/17 killed; 04-validation + trace_check 0 gaps
