@@ -747,7 +747,11 @@ async def test_tc_7154_the_flow_view_unchanged(tmp_path, frozen, monkeypatch):
     assert len(_legacy_only()) == fx.ex("existing_readers", "legacy_only_lines")
     mixed = await _readers_over(tmp_path, "mixed", _mixed(), monkeypatch)
     legacy = await _readers_over(tmp_path, "legacy", _legacy_only(), monkeypatch)
-    want = fx.ex("existing_readers", "flow_legacy_text")
+    want = list(fx.ex("existing_readers", "flow_legacy_text"))
+    # re-baselined (B9-1 / LLR-6013.1, batch 2026-12-21-batch-01 inc10B): FLOW cycle times
+    # now count integer working days on the board's calendar (`13wd` instead of `17d` for
+    # the 2026-11-30 -> 2026-12-17 Backlog stay on the default calendar), exact 68-cell width.
+    want = [ln.replace("  17d", " 13wd") if ln.startswith("  Backlog") else ln for ln in want]
     assert legacy["flow68"][:len(want)] == want
     assert (mixed["flow"] == legacy["flow"]) is fx.ex("existing_readers", "flow_identical")
     assert mixed["flow68"][:len(want)] == want

@@ -1,0 +1,57 @@
+=== Group 1 (35 files) ===
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 93%]
+.........................................................                [100%]
+919 passed, 2 skipped in 518.72s (0:08:38)
+=== Group 2 (36 files) ===
+    await _week_arm(tmp_path, label, "w")
+tests/test_week_shift_app.py:99: in _week_arm
+    assert _status(app) == fx.p0_cut(app, expected_line)
+E   AssertionError: assert '▌Review the ...ange · u undo' == '▌Review the ...for… · u undo'
+E     
+E     Skipping 82 identical leading characters in diff, use -v to show
+E     -  m change for… · u undo
+E     ?           -----
+E     +  m change · u undo
+=========================== short test summary info ============================
+FAILED tests/test_week_shift_app.py::test_TC_6124_LLR_5656_1_w_moves_a_week_through_cascade
+1 failed, 1012 passed, 6 skipped in 672.09s (0:11:12)
+=== Group 3 (37 files) ===
+ssssssssssssssssss..s................................................... [ 88%]
+..........................................s............................. [ 93%]
+........................................................................ [ 98%]
+.............................                                            [100%]
+1447 passed, 22 skipped in 453.76s (0:07:33)
+=== Group 4 (37 files) ===
+...............................ss                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_tc_7154_the_flow_view_unchanged _____________________
+tests/test_history_app_project.py:751: in test_tc_7154_the_flow_view_unchanged
+    assert legacy["flow68"][:len(want)] == want
+E   AssertionError: assert ['FLOW       ...            '] == ['FLOW       ...            ']
+E     
+E     At index 3 diff: '  Backlog                                                       13wd' != '  Backlog                                                        17d'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_history_app_project.py::test_tc_7154_the_flow_view_unchanged
+1 failed, 1397 passed, 3 skipped in 900.82s (0:15:00)
+=== Group 5 (36 files) ===
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+.............                                                            [100%]
+1375 passed, 6 skipped in 788.46s (0:13:08)
+=== Group 6 (36 files) ===
+.........................................                                [100%]
+=================================== FAILURES ===================================
+____________ test_the_hook_wired_in_this_repo_points_at_the_script _____________
+tests/test_precommit_gate.py:141: in test_the_hook_wired_in_this_repo_points_at_the_script
+    assert got == ".githooks", (
+E   AssertionError: core.hooksPath is ''; run: git config core.hooksPath .githooks
+E   assert '' == '.githooks'
+E     
+E     - .githooks
+=========================== short test summary info ============================
+FAILED tests/test_precommit_gate.py::test_the_hook_wired_in_this_repo_points_at_the_script
+1 failed, 1239 passed, 25 skipped in 1046.93s (0:17:26)

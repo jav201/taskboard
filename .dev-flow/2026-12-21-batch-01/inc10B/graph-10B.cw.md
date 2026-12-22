@@ -149,7 +149,7 @@ examples: (TC-7611) lens stage gantt displays `2wd` for foreign board and `3wd` 
 _flow_cycle_times
 req: LLR-6013.1, LLR-6013.3
 in: dict intervals; list[str] phases; Calendar? cal = None
-out: dict[str, tuple[int|None, int]]
+out: dict
 func: CHANGED: counts each closed interval (`end.date() >= start.date()`) via `models._workdays_between(start.date(), end.date(), cal_use)` (`cal_use = cal or models.default_calendar()`), skips `end.date() < start.date()`, and computes integer half-up median via `plan._median(vals)`
 module: taskboard/views.py
 examples: (TC-7607) `flow.divergence.default` → `Backlog: 2`, `Doing: 3`; `holiday_aug_05` → `Backlog: 1`, `Doing: 2`
@@ -183,7 +183,7 @@ examples: (TC-7611) lens view 3 LOG block draws `2wd` for foreign project and `3
 present_entries_data
 req: LLR-6014.2, LLR-6015.3
 in: Board board; iterable project_ids; date today
-out: dict[str, list[str]]
+out: dict
 func: CHANGED: resolves per-project calendar `_board_cal_for(board, p.id, cal)` for each project's `_entry_ctx`
 module: taskboard/views.py
 examples: (TC-7611) lens `x` deck rows carry `2wd` for foreign project and `3wd` for open project

@@ -112,7 +112,7 @@ examples: (TC-7611) lens frame counts foreign board roadblocks on open board's c
 _flow_cycle_times
 req: LLR-6013.1, LLR-6013.3
 in: dict intervals; list[str] phases
-out: dict[str, tuple[float|None, int]]
+out: dict
 func: counts closed intervals in calendar days `(end.date() - start.date()).days` and computes float midpoint median `(vals[n//2-1] + vals[n//2]) / 2.0`
 module: taskboard/views.py
 examples: (TC-7607) `[1, 4]` → `2.5`
@@ -152,7 +152,7 @@ examples: (TC-7611) foreign project in lens view 3 uses open board calendar (`3w
 present_entries_data
 req: LLR-6014.2
 in: Board board; iterable project_ids; date today
-out: dict[str, list[str]]
+out: dict
 func: builds `x` deck entry rows using one `models.board_calendar(board)` for every project in `project_ids`
 module: taskboard/views.py
 examples: (TC-7611) foreign project in lens `x` deck uses open board calendar (`3wd`)
