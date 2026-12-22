@@ -1,0 +1,40 @@
+{
+  "seat": {
+    "baseline_keymap_len": 77,
+    "target_keymap_len": 78,
+    "postmortem_index": 55,
+    "target_project_info_index": 56,
+    "key": "D",
+    "show": "D",
+    "action": "project_info",
+    "label": "Project info",
+    "views": [
+      "kanban",
+      "gantt"
+    ],
+    "also": "the P list",
+    "words": [
+      "dossier",
+      "brief",
+      "notes",
+      "links",
+      "info",
+      "wiki"
+    ],
+    "global_entry": "D Project info"
+  },
+  "indicators": {
+    "kanban_token": " \u00b7 info",
+    "gantt_token": "info",
+    "stage_gantt_token": " \u00b7 info",
+    "empty_band_plain_194": "\u2590 Legacy Cleanup  1 open \u00b7 ends Jan 15 \u00b7 9 wd spare \u00b7 project due +38d",
+    "empty_band_has_milestone": false,
+    "gantt_wide_min": 26
+  },
+  "picker_rows": {
+    "populated_with_info_task": "Client Portal  \u00b7  on_track  \u00b7  2 tasks  \u00b7  info",
+    "empty_with_info_task": "Mobile Checkout  \u00b7  on_track  \u00b7  1 task  \u00b7  INFO\u2191",
+    "empty_no_info_task": "Legacy Cleanup  \u00b7  on_track  \u00b7  1 task"
+  },
+  "picker_title_snippet": "r postmortem \u00b7 D info \u00b7 esc close"
+}
