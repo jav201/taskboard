@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
+from typing import NamedTuple
 from uuid import uuid4
 
 from . import history
@@ -842,7 +843,7 @@ def _extra_keys(d: dict, known: set[str]) -> dict:
 
 _PROJECT_KEYS = {"id", "name", "color", "status", "archived", "pinned", "start_date",
                  "due_date", "extra", "show_in_present", "present_rank", "tags",
-                 "stages"}                # read by `Project.from_dict` (incG1)
+                 "stages", "notes", "urls", "images"}    # read by `Project.from_dict` (incG1, inc11A)
 _TASK_KEYS = {"id", "title", "project_id", "phase", "blocked", "priority", "start_date",
               "due_date", "notes", "urls", "images", "archived", "pinned", "extra",
               "phase_changed", "depends_on", "milestone", "mark", "show_in_present",
@@ -1081,6 +1082,13 @@ def tag_use_label(pairs) -> str:
     return "Tags  · in use: " + " · ".join(f"{tag} {count}" for tag, count in items)
 
 
+def _str_list(raw) -> list[str]:
+    """Non-blank strings from a stored list (total over hostile JSON; LLR-6101.3)."""
+    if not isinstance(raw, list):
+        return []
+    return [x for x in raw if isinstance(x, str) and x.strip()]
+
+
 @dataclass
 class Project:
     name: str
@@ -1103,6 +1111,12 @@ class Project:
     # non-empty (`Board._to_dict`). Appended after `id` so a positional call keeps
     # its meaning (E3-G1-2).
     stages: list[dict] = field(default_factory=list)
+    # project-level persistent context (batch 2026-12-22-batch-01, inc11A, I-11-1):
+    # rich InkArea notes, reference URLs, and image paths/URLs. Written only when
+    # non-empty (`Board._to_dict`) and appended after `stages` for positional safety.
+    notes: str = ""
+    urls: list[str] = field(default_factory=list)
+    images: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> "Project":
@@ -1111,6 +1125,7 @@ class Project:
         `Untitled`, a date that is not text is None, an unknown status or colour
         of any type is the default, a flag is True only as the boolean True."""
         name, start, due = d.get("name"), d.get("start_date"), d.get("due_date")
+        notes = d.get("notes")
         return cls(
             id=d.get("id") or _new_id(),
             name=name if isinstance(name, str) and name else "Untitled",
@@ -1127,7 +1142,83 @@ class Project:
             extra=_extra_keys(d, _PROJECT_KEYS),
             # total over any stored value, from a board file or a team.json alike
             stages=list(normalise_stages(d.get("stages"))),
+            notes=notes if isinstance(notes, str) else "",
+            urls=_str_list(d.get("urls")),
+            images=_str_list(d.get("images")),
         )
+
+
+INFO_TASK_TITLE_RE = re.compile(r"^\s*(?:project\s+)?info\b", re.IGNORECASE)
+
+
+class MigrateResult(NamedTuple):
+    """Outcome summary of `migrate_task_to_project_info` (inc11A, I-11-2)."""
+    added_notes: bool
+    added_urls: int
+    added_images: int
+    archived: bool
+    changed: bool
+
+
+def project_has_info(project) -> bool:
+    """True iff `project` holds non-whitespace notes, or any non-blank URL or image
+    (inc11A, LLR-6103.1). Total over None and non-Project objects."""
+    if project is None:
+        return False
+    notes = getattr(project, "notes", "")
+    if isinstance(notes, str) and notes.strip():
+        return True
+    return bool(_str_list(getattr(project, "urls", None))
+                or _str_list(getattr(project, "images", None)))
+
+
+def find_info_tasks(board: "Board", project_id: str) -> list["Task"]:
+    """Non-archived tasks in `project_id` whose title looks like a legacy INFO task
+    and that hold non-empty notes, URLs, or images, in board order (LLR-6103.2)."""
+    out: list[Task] = []
+    for t in board.tasks:
+        if t.project_id != project_id or t.archived:
+            continue
+        if not INFO_TASK_TITLE_RE.match(t.title or ""):
+            continue
+        has_payload = bool(
+            (isinstance(t.notes, str) and t.notes.strip())
+            or _str_list(t.urls)
+            or _str_list(t.images)
+        )
+        if has_payload:
+            out.append(t)
+    return out
+
+
+def migrate_task_to_project_info(project: Project, task: "Task",
+                                 *, archive: bool = True) -> MigrateResult:
+    """Copy or append a task's notes, deduplicated URLs, and deduplicated images
+    into `project`, optionally archiving `task` (inc11A, HLR-6104, I-11-2)."""
+    added_notes = False
+    chunk = task.notes.strip() if isinstance(task.notes, str) else ""
+    if chunk:
+        if isinstance(project.notes, str) and project.notes.strip():
+            project.notes = project.notes.rstrip() + "\n\n---\n" + chunk
+        else:
+            project.notes = chunk
+        added_notes = True
+    added_urls = 0
+    for u in _str_list(task.urls):
+        if u not in project.urls:
+            project.urls.append(u)
+            added_urls += 1
+    added_images = 0
+    for ref in _str_list(task.images):
+        if ref not in project.images:
+            project.images.append(ref)
+            added_images += 1
+    archived_now = False
+    if archive:
+        archived_now = not task.archived
+        task.archived = True
+    changed = bool(added_notes or added_urls or added_images or archived_now)
+    return MigrateResult(added_notes, added_urls, added_images, archive, changed)
 
 
 def project_tags(project) -> tuple[str, ...]:
@@ -1587,6 +1678,20 @@ class Board:
             stages = normalise_stages(item.stages)
             if stages:
                 d["stages"] = list(stages)
+            # project info (inc11A, LLR-6102.1/.2, R-E3-11A-1): omit empty/whitespace
+            # fields so boards without Project Info keep byte-identical JSON; strip
+            # any stale extra copies so cleared fields never resurrect.
+            for key in ("notes", "urls", "images"):
+                extra.pop(key, None)
+                d.pop(key, None)
+            if isinstance(item.notes, str) and item.notes.strip():
+                d["notes"] = item.notes
+            urls = _str_list(item.urls)
+            if urls:
+                d["urls"] = urls
+            images = _str_list(item.images)
+            if images:
+                d["images"] = images
         if isinstance(item, Task):
             # the field is the one store (R-E3-2): written only when set, and a
             # raw `extra["stage"]` is never written (LLR-5701.2, .8)

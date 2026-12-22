@@ -21,6 +21,7 @@ Base commit: `main` `1bf4ae8`. Examples: `inc11A/examples/examples.json` (comput
 | Canon id | How inc11A amends it |
 |---|---|
 | `HLR-404` | `Project.from_dict` extends its total loading rule to `notes`, `urls`, and `images` (never raising on hostile types from `board.json` or `team.json`). |
+| `LLR-5701.9` | `Project` appends `notes`, `urls`, and `images` after `stages` (which remains immediately after `id`, preserving all positional callers). |
 | `LLR-2205.2` | `boards._refusal` and `boards.move_project` apply the same collision refusal, symlink boundary, reference rewrite, and atomic move to `images/<project_id>/` and `project.images` as to task image folders. |
 
 ## High-level requirements
@@ -58,7 +59,7 @@ Base commit: `main` `1bf4ae8`. Examples: `inc11A/examples/examples.json` (comput
     onto existing info, keep vs archive, and no-op task).
   - *NC:* overwrite existing project notes instead of appending, duplicate existing URLs/images,
     or archive when `archive=False`: RED. (AT-6104)
-- **HLR-6105 — Event (US-6101).** When moving a project between boards via `boards.plan_move`
+- **HLR-6105 — Event (US-6101).** When moving a project between boards via `boards.move_plan`
   and `boards.move_project`, the system shall refuse if the target already holds
   `images/<project_id>`, and otherwise atomically move a real project-owned
   `images/<project_id>/` folder while rewriting project-owned absolute `project.images`
@@ -149,11 +150,12 @@ Base commit: `main` `1bf4ae8`. Examples: `inc11A/examples/examples.json` (comput
     fields (`examples.json["migration"]["noop_keep"]`).
   - *NC:* append an empty `"---"` separator or return `changed=True`: RED. (TC-7810)
 - **LLR-6105.1 — Unwanted behaviour (HLR-6105).** If the target board already has an
-  `images/<project_id>` file or directory on disk when `boards.plan_move(src, dst, project_id)`
-  runs, then `boards._refusal` shall return `f"the target already holds images/{project_id}"`.
-  - Threshold: exact refusal string on `plan_move(src, dst, pid).refusal`; `move_project`
-    raises `OSError` and leaves both boards and existing target folder untouched.
-  - *NC:* allow `plan_move` with `refusal is None` when `dst.image_dir(pid)` exists: RED.
+  `images/<project_id>` file or directory on disk when `boards.move_plan(src, dst, project_id,
+  set(), set())` runs, then `boards._refusal` shall return
+  `f"the target already holds images/{project_id}"`.
+  - Threshold: exact refusal string on `move_plan(src, dst, pid, set(), set()).refusal`;
+    `move_project` raises `OSError` and leaves both boards and existing target folder untouched.
+  - *NC:* allow `move_plan` with `refusal is None` when `dst.image_dir(pid)` exists: RED.
     (TC-7811)
 - **LLR-6105.2 — Event (HLR-6105).** When `boards.move_project` moves a project whose
   `src.image_dir(project_id)` is a real directory directly under `(src.path.parent / "images")

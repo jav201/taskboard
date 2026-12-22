@@ -1,2 +1,3 @@
 E0 open | Antigravity (Gemini) | owner verdict recorded (Variant A Side Drawer, D key, dim info indicator, INFO migration + ctrl+p, H + x reports with offline capped images); commission + interfaces I-11-1..5 written; branch feat/ux-a-batch11-project-info at main 1bf4ae8
 E1+E2+E3 inc11A | Antigravity (Gemini) | 1 US, 5 HLR, 13 LLR (18 active reqs); examples.json computed; baseline + prototype graphs lint not read=0; E3 design & security review 0 B / 0 M / 0 m (R-E3-11A-1); trace_check 0 US gaps
+E4+E5 inc11A | Antigravity (Gemini) | RED 18/18 -> GREEN 212 passed; 9 law guards + privacy 111 passed; mutants 15/15 killed; 04-validation + trace_check 0 gaps

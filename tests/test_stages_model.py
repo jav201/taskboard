@@ -280,7 +280,10 @@ def test_tc_6509_the_new_fields_are_appended_after_id():
     task_fields = [x.name for x in dataclasses.fields(Task)]
     project_fields = [x.name for x in dataclasses.fields(Project)]
     assert task_fields[-2:] == [f["task_shipped_last"], f["task_proposed_last"]]
-    assert project_fields[-2:] == [f["project_shipped_last"], f["project_proposed_last"]]
+    # Amended by Batch 11 inc11A (LLR-6101.1): `notes`, `urls`, `images` append after `stages`.
+    assert project_fields[-5:] == [
+        f["project_shipped_last"], f["project_proposed_last"], "notes", "urls", "images",
+    ]
     assert task_fields[3] == f["task_shipped_fourth"]
     probe = Task("multi", None, "Backlog", "high")
     assert probe.priority == f["positional_probe"]["priority"]

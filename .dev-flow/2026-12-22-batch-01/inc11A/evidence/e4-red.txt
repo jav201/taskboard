@@ -1,0 +1,182 @@
+Command exited with code 1.
+
+Command output:
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.7.0 -- <home>/github/taskboard/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <home>/github/taskboard
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... 
+collected 18 items                                                             
+
+tests/test_batch11_inc11a.py::test_tc_7801_project_fields_order_and_project_keys FAILED [  5%]
+tests/test_batch11_inc11a.py::test_tc_7802_from_dict_valid_fields_excluded_from_extra FAILED [ 11%]
+tests/test_batch11_inc11a.py::test_tc_7803_from_dict_hostile_payloads_total FAILED [ 16%]
+tests/test_batch11_inc11a.py::test_at_6101_project_info_fields_and_total_from_dict FAILED [ 22%]
+tests/test_batch11_inc11a.py::test_tc_7804_to_dict_omits_empty_and_whitespace_fields FAILED [ 27%]
+tests/test_batch11_inc11a.py::test_tc_7805_to_dict_roundtrip_and_no_extra_resurrection FAILED [ 33%]
+tests/test_batch11_inc11a.py::test_at_6102_omit_when_empty_and_lossless_roundtrip FAILED [ 38%]
+tests/test_batch11_inc11a.py::test_tc_7806_project_has_info_total FAILED [ 44%]
+tests/test_batch11_inc11a.py::test_tc_7807_find_info_tasks_filtering_and_order FAILED [ 50%]
+tests/test_batch11_inc11a.py::test_at_6103_project_info_detection_helpers FAILED [ 55%]
+tests/test_batch11_inc11a.py::test_tc_7808_migrate_initial_fill_and_archive FAILED [ 61%]
+tests/test_batch11_inc11a.py::test_tc_7809_migrate_append_dedup_and_keep FAILED [ 66%]
+tests/test_batch11_inc11a.py::test_tc_7810_migrate_noop_blank_or_duplicate FAILED [ 72%]
+tests/test_batch11_inc11a.py::test_at_6104_migrate_task_to_project_info FAILED [ 77%]
+tests/test_batch11_inc11a.py::test_tc_7811_move_refuses_existing_target_project_images FAILED [ 83%]
+tests/test_batch11_inc11a.py::test_tc_7812_move_project_carries_owned_images_and_rewrites FAILED [ 88%]
+tests/test_batch11_inc11a.py::test_tc_7813_move_project_refuses_external_image_symlink FAILED [ 94%]
+tests/test_batch11_inc11a.py::test_at_6105_cross_board_move_project_images FAILED [100%]
+
+=================================== FAILURES ===================================
+______________ test_tc_7801_project_fields_order_and_project_keys ______________
+tests/test_batch11_inc11a.py:31: in test_tc_7801_project_fields_order_and_project_keys
+    assert fields == EXAMPLES["target_project_fields"]
+E   AssertionError: assert ['name', 'col...rt_date', ...] == ['name', 'col...rt_date', ...]
+E     
+E     Right contains 3 more items, first extra item: 'notes'
+E     
+E     Full diff:
+E       [
+E           'name',
+E           'color',...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show
+___________ test_tc_7802_from_dict_valid_fields_excluded_from_extra ____________
+tests/test_batch11_inc11a.py:50: in test_tc_7802_from_dict_valid_fields_excluded_from_extra
+    assert p.notes == case["want"]["notes"]
+           ^^^^^^^
+E   AttributeError: 'Project' object has no attribute 'notes'
+________________ test_tc_7803_from_dict_hostile_payloads_total _________________
+tests/test_batch11_inc11a.py:63: in test_tc_7803_from_dict_hostile_payloads_total
+    assert p.notes == entry["want"]["notes"], entry["case"]
+           ^^^^^^^
+E   AttributeError: 'Project' object has no attribute 'notes'
+_____________ test_at_6101_project_info_fields_and_total_from_dict _____________
+tests/test_batch11_inc11a.py:71: in test_at_6101_project_info_fields_and_total_from_dict
+    test_tc_7801_project_fields_order_and_project_keys()
+tests/test_batch11_inc11a.py:31: in test_tc_7801_project_fields_order_and_project_keys
+    assert fields == EXAMPLES["target_project_fields"]
+E   AssertionError: assert ['name', 'col...rt_date', ...] == ['name', 'col...rt_date', ...]
+E     
+E     Right contains 3 more items, first extra item: 'notes'
+E     
+E     Full diff:
+E       [
+E           'name',
+E           'color',...
+E     
+E     ...Full output truncated (15 lines hidden), use '-vv' to show
+____________ test_tc_7804_to_dict_omits_empty_and_whitespace_fields ____________
+tests/test_batch11_inc11a.py:102: in test_tc_7804_to_dict_omits_empty_and_whitespace_fields
+    p_ws = models.Project(name="WS", notes="   \n\t ", urls=["", "  "], images=["\n"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+___________ test_tc_7805_to_dict_roundtrip_and_no_extra_resurrection ___________
+tests/test_batch11_inc11a.py:111: in test_tc_7805_to_dict_roundtrip_and_no_extra_resurrection
+    p = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+_____________ test_at_6102_omit_when_empty_and_lossless_roundtrip ______________
+tests/test_batch11_inc11a.py:152: in test_at_6102_omit_when_empty_and_lossless_roundtrip
+    test_tc_7804_to_dict_omits_empty_and_whitespace_fields(tmp_path / "empty")
+tests/test_batch11_inc11a.py:102: in test_tc_7804_to_dict_omits_empty_and_whitespace_fields
+    p_ws = models.Project(name="WS", notes="   \n\t ", urls=["", "  "], images=["\n"])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+_____________________ test_tc_7806_project_has_info_total ______________________
+tests/test_batch11_inc11a.py:167: in test_tc_7806_project_has_info_total
+    obj = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+_______________ test_tc_7807_find_info_tasks_filtering_and_order _______________
+tests/test_batch11_inc11a.py:194: in test_tc_7807_find_info_tasks_filtering_and_order
+    found = models.find_info_tasks(board, spec["project_id"])
+            ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'taskboard.models' has no attribute 'find_info_tasks'
+_________________ test_at_6103_project_info_detection_helpers __________________
+tests/test_batch11_inc11a.py:200: in test_at_6103_project_info_detection_helpers
+    test_tc_7806_project_has_info_total()
+tests/test_batch11_inc11a.py:167: in test_tc_7806_project_has_info_total
+    obj = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+________________ test_tc_7808_migrate_initial_fill_and_archive _________________
+tests/test_batch11_inc11a.py:237: in test_tc_7808_migrate_initial_fill_and_archive
+    _run_migration_case("initial_archive")
+tests/test_batch11_inc11a.py:209: in _run_migration_case
+    p = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+__________________ test_tc_7809_migrate_append_dedup_and_keep __________________
+tests/test_batch11_inc11a.py:242: in test_tc_7809_migrate_append_dedup_and_keep
+    _run_migration_case("append_keep")
+tests/test_batch11_inc11a.py:209: in _run_migration_case
+    p = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+_________________ test_tc_7810_migrate_noop_blank_or_duplicate _________________
+tests/test_batch11_inc11a.py:247: in test_tc_7810_migrate_noop_blank_or_duplicate
+    _run_migration_case("noop_keep")
+tests/test_batch11_inc11a.py:209: in _run_migration_case
+    p = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+__________________ test_at_6104_migrate_task_to_project_info ___________________
+tests/test_batch11_inc11a.py:252: in test_at_6104_migrate_task_to_project_info
+    test_tc_7808_migrate_initial_fill_and_archive()
+tests/test_batch11_inc11a.py:237: in test_tc_7808_migrate_initial_fill_and_archive
+    _run_migration_case("initial_archive")
+tests/test_batch11_inc11a.py:209: in _run_migration_case
+    p = models.Project(
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+___________ test_tc_7811_move_refuses_existing_target_project_images ___________
+tests/test_batch11_inc11a.py:277: in test_tc_7811_move_refuses_existing_target_project_images
+    src, dst = _two_boards(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch11_inc11a.py:264: in _two_boards
+    p = models.Project(name="Portal", id="proj01", notes="Runbook", urls=["https://a.invalid"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+_________ test_tc_7812_move_project_carries_owned_images_and_rewrites __________
+tests/test_batch11_inc11a.py:294: in test_tc_7812_move_project_carries_owned_images_and_rewrites
+    src, dst = _two_boards(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch11_inc11a.py:264: in _two_boards
+    p = models.Project(name="Portal", id="proj01", notes="Runbook", urls=["https://a.invalid"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+___________ test_tc_7813_move_project_refuses_external_image_symlink ___________
+tests/test_batch11_inc11a.py:327: in test_tc_7813_move_project_refuses_external_image_symlink
+    src, dst = _two_boards(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch11_inc11a.py:264: in _two_boards
+    p = models.Project(name="Portal", id="proj01", notes="Runbook", urls=["https://a.invalid"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+_________________ test_at_6105_cross_board_move_project_images _________________
+tests/test_batch11_inc11a.py:360: in test_at_6105_cross_board_move_project_images
+    test_tc_7811_move_refuses_existing_target_project_images(tmp_path / "c1")
+tests/test_batch11_inc11a.py:277: in test_tc_7811_move_refuses_existing_target_project_images
+    src, dst = _two_boards(tmp_path)
+               ^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch11_inc11a.py:264: in _two_boards
+    p = models.Project(name="Portal", id="proj01", notes="Runbook", urls=["https://a.invalid"])
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Project.__init__() got an unexpected keyword argument 'notes'
+=========================== short test summary info ============================
+FAILED tests/test_batch11_inc11a.py::test_tc_7801_project_fields_order_and_project_keys
+FAILED tests/test_batch11_inc11a.py::test_tc_7802_from_dict_valid_fields_excluded_from_extra
+FAILED tests/test_batch11_inc11a.py::test_tc_7803_from_dict_hostile_payloads_total
+FAILED tests/test_batch11_inc11a.py::test_at_6101_project_info_fields_and_total_from_dict
+FAILED tests/test_batch11_inc11a.py::test_tc_7804_to_dict_omits_empty_and_whitespace_fields
+FAILED tests/test_batch11_inc11a.py::test_tc_7805_to_dict_roundtrip_and_no_extra_resurrection
+FAILED tests/test_batch11_inc11a.py::test_at_6102_omit_when_empty_and_lossless_roundtrip
+FAILED tests/test_batch11_inc11a.py::test_tc_7806_project_has_info_total - Ty...
+FAILED tests/test_batch11_inc11a.py::test_tc_7807_find_info_tasks_filtering_and_order
+FAILED tests/test_batch11_inc11a.py::test_at_6103_project_info_detection_helpers
+FAILED tests/test_batch11_inc11a.py::test_tc_7808_migrate_initial_fill_and_archive
+FAILED tests/test_batch11_inc11a.py::test_tc_7809_migrate_append_dedup_and_keep
+FAILED tests/test_batch11_inc11a.py::test_tc_7810_migrate_noop_blank_or_duplicate
+FAILED tests/test_batch11_inc11a.py::test_at_6104_migrate_task_to_project_info
+FAILED tests/test_batch11_inc11a.py::test_tc_7811_move_refuses_existing_target_project_images
+FAILED tests/test_batch11_inc11a.py::test_tc_7812_move_project_carries_owned_images_and_rewrites
+FAILED tests/test_batch11_inc11a.py::test_tc_7813_move_project_refuses_external_image_symlink
+FAILED tests/test_batch11_inc11a.py::test_at_6105_cross_board_move_project_images
+============================== 18 failed in 0.73s ==============================
