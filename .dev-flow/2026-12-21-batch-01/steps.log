@@ -3,3 +3,4 @@ E1+E2 inc10A | Antigravity (Gemini) | 2 US, 5 HLR, 14 LLR (19 active reqs); exam
 E4+E5 inc10A | Antigravity (Gemini) | RED 24/24 -> GREEN 168+27 passed; 9 law guards + privacy 111 passed; mutants 7/7 killed (M5 fixed); 04-validation + trace_check 0 gaps
 E1+E2+E3 inc10B | Antigravity (Gemini) | 2 US, 6 HLR, 15 LLR (21 active reqs); examples.json computed; baseline + prototype graphs lint not read=0 (nodes=23 entities=4 edges=33); E3 review 0 B/0 M; trace_check 0 US gaps
 E4+E5 inc10B | Antigravity (Gemini) | RED 21/21 -> GREEN 535 passed (407+50+22+56); 9 law guards + privacy 111 passed; mutants 16/16 killed; 04-validation + trace_check 0 gaps
+E1+E2 inc10C | Antigravity (Gemini) | 1 US, 5 HLR, 9 LLR (14 active reqs); examples.json computed (rotating 1.07s -> 0.12s, 50/50 random exact); baseline + prototype graphs lint not read=0 (nodes=6 entities=4 edges=5); trace_check 0 US gaps
