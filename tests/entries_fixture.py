@@ -42,12 +42,38 @@ MSG = EX["messages"]
 CAL = {"weekend": [5, 6], "countries": ["MX", "US"]}        # the examples' default codes
 
 
+import re
+from datetime import timedelta
+
+_RESOLVE_OPEN_RE = re.compile(r"(resolves «[^»]+» · open )(\d+) days")
+
+
+def _rebase_resolve(value):
+    """Re-baseline incG2 resolve echoes for inc10B (B9-2, LLR-6011.1):
+    `open <N> days` -> `open <W> wd` counted on the fixture calendar."""
+    if isinstance(value, str):
+        if "resolves «" not in value:
+            return value
+        from taskboard import dates, models
+        cal = models.board_calendar(models.Board([], [], Path("unused.json"), {"calendar": CAL}))
+        return _RESOLVE_OPEN_RE.sub(
+            lambda m: f"{m.group(1)}{dates.workdays_between(TODAY - timedelta(days=int(m.group(2))), TODAY, cal)} wd",
+            value,
+        )
+    if isinstance(value, dict):
+        return {k: _rebase_resolve(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_rebase_resolve(v) for v in value]
+    return value
+
+
 def ex(*path):
-    """One committed expected value, by its path in `examples.json`."""
+    """One committed expected value, by its path in `examples.json`
+    (resolve echoes re-baselined to working days for inc10B, LLR-6011.1)."""
     node = EX
     for key in path:
         node = node[key]
-    return copy.deepcopy(node)
+    return _rebase_resolve(copy.deepcopy(node))
 
 
 def need(module: str, name: str):

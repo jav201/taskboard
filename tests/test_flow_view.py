@@ -52,11 +52,11 @@ def test_flow_renders_cycle_heatmap_and_throughput(tmp_path):
     today = date(2026, 8, 15)
     text = str(render_flow(board, False, None, today=today, width=80, height=0))
 
-    # cycle time: median whole days per closed interval
+    # cycle time: integer working-day median per closed interval (B9-1, LLR-6013.1)
     assert "Backlog" in text
     assert "Doing" in text
-    assert "2d" in text          # Backlog median
-    assert "3d" in text          # Doing median (two closed 3-day intervals)
+    assert "2wd" in text         # Backlog median (1, 2, 2 wd -> 2wd)
+    assert "3wd" in text         # Doing median (two closed 3-wd intervals -> 3wd)
 
     # heatmap glyphs present
     assert any(ch in text for ch in "░▒▓█")

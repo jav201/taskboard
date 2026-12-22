@@ -222,7 +222,70 @@ def rebase_lane(line: str, today: date, cal) -> str:
     return _keep_cells(line, head + new_tok) if line != body else head + new_tok
 
 
-def rebase_roadblock_row(line: str, today: date, cal, *, narrow: bool, titles) -> str:
+_SINCE_AGE = re.compile(r"since ([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}) · (\d+)d")
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))}
+_HELD_SPAN = re.compile(r"([A-Z][a-z]{2} \d{1,2}) → ([A-Z][a-z]{2} \d{1,2}) · held (\d+)d")
+_AFTER_PLAN = re.compile(r"(ended )([A-Z][a-z]{2} \d{1,2})(, )(\d+) days after its plan \(([A-Z][a-z]{2} \d{1,2})\)")
+
+
+def _parse_md(md: str, year: int) -> date:
+    mon, day = md.split()
+    return date(year, _MONTHS[mon], int(day))
+
+
+def rebase_since_age(line: str, today: date, cal, *, wide: bool) -> str:
+    """An OPEN ROADBLOCKS row's open age (inc10B, B9-2, LLR-6010.1): replace
+    `since <wmd> · <N>d` inside its 24-cell (wide) or 22-cell (<180) slot with
+    `since <wmd> · <W>wd`, preserving exact slot and row cell width."""
+    from taskboard import views
+    if not line.startswith(" ▲ ") or "since " not in line:
+        return line
+    m = _SINCE_AGE.search(line)
+    if not m:
+        return line
+    slot_w = 24 if wide else 22
+    at = m.start()
+    padded = line + " " * slot_w
+    new_cell = views.fit(f"since {m.group(1)} · {wd_of(int(m.group(2)), today, cal)}wd", slot_w)
+    new = padded[:at] + new_cell + padded[at + slot_w:]
+    return _keep_cells(line, new[:len(line) + slot_w]) if line != line.rstrip() else new.rstrip()
+
+
+def rebase_retro_line(line: str, cal, *, year: int = 2026) -> str:
+    """A RETRO fact or roadblock row (inc10B, B9-2, LLR-6012.1-.3): convert
+    calendar-day held/slip counts to working days on `cal`, keeping the 26-cell
+    held slot intact."""
+    from taskboard import dates, views
+    m = _HELD_SPAN.search(line)
+    if m:
+        d1, d2 = _parse_md(m.group(1), year), _parse_md(m.group(2), year)
+        wd = max(0, dates.workdays_between(d1, d2, cal))
+        at = m.start()
+        padded = line + " " * 26
+        new_cell = views.fit(f"{m.group(1)} → {m.group(2)} · held {wd}wd", 26)
+        new = padded[:at] + new_cell + padded[at + 26:]
+        return _keep_cells(line, new[:len(line) + 26]) if line != line.rstrip() else new.rstrip()
+    m = _AFTER_PLAN.search(line)
+    if m:
+        closed = _parse_md(m.group(2), year)
+        end = _parse_md(m.group(5), year)
+        slip = max(0, dates.workdays_between(end, closed, cal))
+        return _AFTER_PLAN.sub(f"\\g<1>\\g<2>\\g<3>{slip} wd after its plan (\\g<5>)", line)
+    if line == "3 roadblocks · 13 days blocked in total":
+        total = sum(
+            max(0, dates.workdays_between(date(year, m1, d1), date(year, m2, d2), cal))
+            for m1, d1, m2, d2 in ((10, 22, 10, 27), (10, 28, 11, 4), (11, 12, 11, 13))
+        )
+        return f"3 roadblocks · {total} wd blocked in total"
+    if "longest: «La imprenta se retrasa 5 días» · 7d · @carla" in line:
+        wd = max(0, dates.workdays_between(date(year, 10, 28), date(year, 11, 4), cal))
+        return line.replace("· 7d ·", f"· {wd}wd ·")
+    return line
+
+
+def rebase_roadblock_row(line: str, today: date, cal, *, narrow: bool, titles,
+                         wide: bool = False) -> str:
     """An OPEN ROADBLOCKS row (LLR-5724.2/.4 amended, LLR-5961.2/.3): the silent follow-up
     cell ` NO FOLLOW-UP · <N>d ` → ` NO FOLLOW-UP · <W>wd `. From 100 columns the cell keeps
     its 31 cells (the word, then ` was <md>` when it fits); below 100 every row's follow-up
@@ -235,7 +298,7 @@ def rebase_roadblock_row(line: str, today: date, cal, *, narrow: bool, titles) -
     padded = line + " " * 40
     if not narrow:
         if not m:
-            return line
+            return rebase_since_age(line, today, cal, wide=wide)
         n = int(m.group(1))
         word_old = f" NO FOLLOW-UP · {n}d "
         word_new = f" NO FOLLOW-UP · {wd_of(n, today, cal)}wd "
@@ -246,8 +309,9 @@ def rebase_roadblock_row(line: str, today: date, cal, *, narrow: bool, titles) -
         if was and cell_len(cell) + cell_len(was) <= 31:
             cell += was
         new = padded[:at] + views.fit(cell, 31) + padded[at + 31:]
-        return _keep_cells(line, new[:len(line) + 40]) if line != line.rstrip() \
+        res = _keep_cells(line, new[:len(line) + 40]) if line != line.rstrip() \
             else new.rstrip()
+        return rebase_since_age(res, today, cal, wide=wide)
     # below 100 columns: " ▲ " + title(tw) + "  " + owner + "  " + since(22) + "  " + fol(19)
     found = None
     for text in titles:
@@ -270,7 +334,8 @@ def rebase_roadblock_row(line: str, today: date, cal, *, narrow: bool, titles) -
     else:
         cell = old_cell.rstrip()
     new = " ▲ " + views.fit(text, tw - 2) + padded[3 + tw:fol_at] + views.fit(cell, 21)
-    return _keep_cells(line, new) if line != line.rstrip() else new.rstrip()
+    res = _keep_cells(line, new) if line != line.rstrip() else new.rstrip()
+    return rebase_since_age(res, today, cal, wide=False)
 
 
 def rebase_rows(rows, today: date, cal, *, width: int, titles=()) -> list[str]:
@@ -278,11 +343,13 @@ def rebase_rows(rows, today: date, cal, *, width: int, titles=()) -> list[str]:
     names comes back unchanged)."""
     out = []
     for ln in rows:
-        ln = rebase_roadblock_row(ln, today, cal, narrow=width < 100, titles=titles)
+        ln = rebase_roadblock_row(ln, today, cal, narrow=width < 100, titles=titles,
+                                  wide=width >= 180)
         ln = rebase_lane(ln, today, cal)
         ln = rebase_thread(ln, today, cal)
         if not ln.startswith(" ▲ "):
             ln = rebase_token(ln, today, cal)
+        ln = rebase_retro_line(ln, cal, year=today.year)
         out.append(ln)
     return out
 

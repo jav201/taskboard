@@ -157,9 +157,9 @@ func: builds `x` deck entry rows using one `models.board_calendar(board)` for ev
 module: taskboard/views.py
 examples: (TC-7611) foreign project in lens `x` deck uses open board calendar (`3wd`)
 
-legend_rows
+legend_entries
 req: LLR-6013.2, LLR-6015.3
-in: str mode; Board board; bool show_archived; str? selected_id; date today; int width; int height; object team_state = None; str team_filter = "all"; str kanban_presentation = "grouped"; str kanban_group = "project"; str? kanban_focus = None
+in: str mode; Board board; date? today = None; int width = 96; int height = 30; bool show_archived = False; TeamState? team_state = None; str team_filter = "equipo"; str? selected_id = None; str? gantt_focus = None; str? gantt_previous = None; str kanban_presentation = "grouped"; str kanban_group = "project"; str? kanban_focus = None
 out: list[tuple[str, str]]
 func: builds view legend rows; in `"flow"` emits `("3.5d", "median days in phase (closed intervals)")`, and in `"gantt"` inlines `" · a milestone class"` literal
 module: taskboard/views.py

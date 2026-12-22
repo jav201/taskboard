@@ -17,7 +17,7 @@ downstream `inc10C` callers before E4 implementation.
    - **Verdict:** OK.
 
 3. **`I-10-3: views.MILESTONE_CLASS_SUFFIX = " · a milestone class"`**
-   - Exported from `taskboard/views.py`, used in `legend_rows` (`views.py:10983`).
+   - Exported from `taskboard/views.py`, used in `legend_entries` (`views.py:10983`).
    - Checked against `inc10C` consumer (`taskboard/modals.py:4020`, `HELP_CLASS_SUFFIX`): `modals.py` already imports from `views` (one-way import `modals -> views`), so `inc10C` can import `MILESTONE_CLASS_SUFFIX` directly with zero circular-import risk.
    - **Verdict:** OK.
 

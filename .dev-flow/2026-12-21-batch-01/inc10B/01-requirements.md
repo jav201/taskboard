@@ -176,9 +176,9 @@ working-day count, median, cell width, and exact copy string is computed from th
   shipped) and render the FLOW legend cycle-time row as `3wd` → `median working days in phase
   (closed)` (≤ 44 cells, `LLR-204.1`).
   - Threshold: `_flow_heatmap` output identical to calendar-day reference over an 8-week window
-    crossing weekends/holidays, and `legend_rows("flow", ...)` first row equals
+    crossing weekends/holidays, and `legend_entries("flow", ...)` first row equals
     `(flow.edges.legend_swatch, flow.edges.legend_meaning)` (37 ≤ 44 cells); 3/3.
-  - *NC:* keep `"3.5d"` in `legend_rows` or filter weekends out of `_flow_heatmap`: assertion
+  - *NC:* keep `"3.5d"` in `legend_entries` or filter weekends out of `_flow_heatmap`: assertion
     fails RED. (TC-7608)
 - **LLR-6013.3 — Unwanted (HLR-6013).** If a FLOW history interval has `end.date() < start.date()`,
   spans only non-working days, or includes a date at Python's edges (`0001-01-01` or `9999-12-31`),
@@ -239,7 +239,7 @@ working-day count, median, cell width, and exact copy string is computed from th
 - **LLR-6015.3 — Ubiquitous (HLR-6015).** The system shall export `models.default_calendar()`
   (`I-10-1`, returning the default `MX`+`US` calendar with zero `Board.__init__` or
   `history.snapshot` calls, used by `models.board_calendar` fallback and `views.silent_wd(cal=None)`),
-  export `views.MILESTONE_CLASS_SUFFIX = " · a milestone class"` (`I-10-3`, used in `legend_rows`),
+  export `views.MILESTONE_CLASS_SUFFIX = " · a milestone class"` (`I-10-3`, used in `legend_entries`),
   and remove the dead `_ctx_cal` 2-tuple fallback helper from `taskboard/views.py` (`E5-B9-5`).
   - Threshold: `models.default_calendar().holidays == models.board_calendar(bare).holidays` with
     0 `Board.__init__` and 0 `history.snapshot` calls during `models.default_calendar()` and
@@ -255,7 +255,7 @@ working-day count, median, cell width, and exact copy string is computed from th
 | `taskboard/models.py` | `default_calendar` (NEW, `I-10-1`), `board_calendar` | `HLR-6015`, `LLR-6015.3` |
 | `taskboard/lens.py` | `_board_from_raw`, `LensBoard.__init__`, `LensBoard.calendar_for` (NEW, `I-10-2`), `LensBoard.log_next` (NEW), `compose` | `HLR-6014`, `LLR-6014.1`, `HLR-6015`, `LLR-6015.1`–`.2` |
 | `taskboard/strip.py` | `echo_entry` | `HLR-6011`, `LLR-6011.1`–`.2` |
-| `taskboard/views.py` | `MILESTONE_CLASS_SUFFIX` (NEW, `I-10-3`), `_board_cal_for` (NEW), `silent_wd`, `_log_rows`, `_roadblock_row`, `_roadblock_rows`, `_thread_lines`, `_retro_facts`, `_retro_rows`, `stage_gantt`, `_flow_cycle_times`, `_flow_format_median`, `render_flow`, `_ctx_cal` (REMOVED), `present_entry_tail`, `present_entry_row`, `present_entries_block`, `present_entries_data`, `legend_rows` | `HLR-6010`, `LLR-6010.1`–`.2`, `HLR-6012`, `LLR-6012.1`–`.3`, `HLR-6013`, `LLR-6013.1`–`.3`, `HLR-6014`, `LLR-6014.2`, `HLR-6015`, `LLR-6015.3` |
+| `taskboard/views.py` | `MILESTONE_CLASS_SUFFIX` (NEW, `I-10-3`), `_board_cal_for` (NEW), `silent_wd`, `_log_rows`, `_roadblock_row`, `_roadblock_rows`, `_thread_lines`, `_retro_facts`, `_retro_rows`, `stage_gantt`, `_flow_cycle_times`, `_flow_format_median`, `render_flow`, `_ctx_cal` (REMOVED), `present_entry_tail`, `present_entry_row`, `present_entries_block`, `present_entries_data`, `legend_entries` | `HLR-6010`, `LLR-6010.1`–`.2`, `HLR-6012`, `LLR-6012.1`–`.3`, `HLR-6013`, `LLR-6013.1`–`.3`, `HLR-6014`, `LLR-6014.2`, `HLR-6015`, `LLR-6015.3` |
 
 ## Shipped tests amended by inc10B
 

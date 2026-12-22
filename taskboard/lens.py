@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from .boards import name_for
-from .models import (Board, DEFAULT_PHASES, Project, Task, clean_strings,
-                     project_tags)
+from .models import (Board, DEFAULT_PHASES, Project, Task, board_calendar,
+                     clean_strings, project_tags)
 
 
 class TagRow(NamedTuple):
@@ -70,7 +70,7 @@ def _board_from_raw(raw, path) -> Board:
     if not (isinstance(phases, list) and phases
             and all(isinstance(p, str) and p for p in phases)):
         phases = None
-    board = Board(projects, tasks, Path(path), settings, phases)
+    board = Board(projects, tasks, Path(path), settings, phases, _baseline=False)
     for t in board.tasks:
         try:
             t.phase = board.canonical_phase(t.phase)
@@ -230,15 +230,34 @@ class LensBoard(Board):
 
     def __init__(self, projects, tasks, open_board: Board, phases,
                  *, label: tuple[str, str] | None = None,
-                 tag: str | None = None, origins: dict | None = None):
+                 tag: str | None = None, origins: dict | None = None,
+                 board_calendars: dict | None = None):
         super().__init__(projects, tasks, open_board.path,
-                         settings=open_board.settings, phases=phases)
+                         settings=open_board.settings, phases=phases,
+                         _baseline=False)
         self.open_board = open_board
         self.origins = origins or {}
+        self.board_calendars = dict(board_calendars) if board_calendars else {}
         self.tag = tag
         self.label = label
         self.people = getattr(open_board, "people", {})
         self.marks = getattr(open_board, "marks", {})
+
+    def calendar_for(self, project_id: str | None):
+        """The origin board's working-day calendar for `project_id` in this
+        lens, or the live open board's calendar for own/unknown ids (I-10-2, B9-3)."""
+        if project_id is not None:
+            rec = self.origins.get(("project", project_id))
+            if rec is not None and not rec.own:
+                cal = self.board_calendars.get(rec.board_id)
+                if cal is not None:
+                    return cal
+        return board_calendar(self.open_board)
+
+    def log_next(self, records=(), undo: bool = False) -> None:
+        """Delegate queued history records and undo mark to the real open
+        board so `save`/`save_atomic` writes them (E5-B9-2, B9-5)."""
+        self.open_board.log_next(records, undo=undo)
 
     def _serialized(self) -> str:
         return self.open_board._serialized()
@@ -291,7 +310,7 @@ def compose(srcs, open_board_id, tag: str | None) -> LensBoard:
     open_board = _unpack(src_list[open_index])[3] if open_index is not None else None
     if open_board is None:
         # Degenerate: no readable source at all. Keep a valid lens board.
-        open_board = Board([], [], Path("board.json"))
+        open_board = Board([], [], Path("board.json"), _baseline=False)
     open_phases = list(open_board.phases) if open_board.phases else list(DEFAULT_PHASES)
     open_last = open_phases[-1] if open_phases else None
     other_phases: list[list[str]] = []
@@ -307,11 +326,13 @@ def compose(srcs, open_board_id, tag: str | None) -> LensBoard:
     projects: list[Project] = []
     tasks: list[Task] = []
     origins: dict[tuple[str, str], Origin] = {}
+    board_calendars: dict = {}
     contributing = 0
     for i, src in enumerate(src_list):
         entry_id, name, colour, board, state = _unpack(src)
         if board is None or state in ("missing", "unreadable"):
             continue
+        board_calendars[entry_id] = board_calendar(board)
         own = (i == open_index) or (board is open_board
                                     and open_board_id is not None
                                     and entry_id == open_board_id)
@@ -351,7 +372,8 @@ def compose(srcs, open_board_id, tag: str | None) -> LensBoard:
             origins[("task", u.id)] = Origin(entry_id, name, colour, own, t.id)
     label = lens_label(tag, contributing, len(projects))
     return LensBoard(projects, tasks, open_board, merged,
-                     label=label, tag=tag, origins=origins)
+                     label=label, tag=tag, origins=origins,
+                     board_calendars=board_calendars)
 
 
 def origin(lens, item) -> Origin | None:

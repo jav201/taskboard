@@ -1,0 +1,172 @@
+Command exited with code 1.
+
+Command output:
+FFFFFFFFFFFFFFFFFFFFF                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_tc_7600_open_roadblocks_since_wd_and_column_widths ____________
+tests/test_batch10_inc10b.py:173: in test_tc_7600_open_roadblocks_since_wd_and_column_widths
+    assert e4["since_text"] in rb_rows[0], (w, rb_rows[0])
+E   AssertionError: (196, ' ▲ Vendor API blocked                        Integration · Alpha           @maria    since Wed Dec 9 · 8d       NO FOLLOW-UP · 2wd  was Dec 15  no follow-up yet                                    ')
+E   assert 'since Wed Dec 9 · 6wd' in ' ▲ Vendor API blocked                        Integration · Alpha           @maria    since Wed Dec 9 · 8d       NO FOLLOW-UP · 2wd  was Dec 15  no follow-up yet                                    '
+__________ test_tc_7601_open_roadblocks_future_and_unparsable_opened ___________
+tests/test_batch10_inc10b.py:206: in test_tc_7601_open_roadblocks_future_and_unparsable_opened
+    assert fut["since_text"] in row, row
+E   AssertionError:  ▲ Future opened block                       Build · Alpha                 @maria    since Tue Dec 22 · 0d     next Thu Dec 24                  no follow-up yet                                    
+E   assert 'since Tue Dec 22 · 0wd' in ' ▲ Future opened block                       Build · Alpha                 @maria    since Tue Dec 22 · 0d     next Thu Dec 24                  no follow-up yet                                    '
+___________ test_at_6010_open_roadblocks_age_working_days_all_widths ___________
+tests/test_batch10_inc10b.py:253: in test_at_6010_open_roadblocks_age_working_days_all_widths
+    assert any(e4["since_text"] in ln for ln in rbs), (size, rbs)
+E   AssertionError: ('196x62', [' ▲ El proveedor no entrega la API de pagos   Integración · Portal Acme     @maria    since Wed Dec 9 · 8d...     since Tue Dec 15 · 2d     next Fri Dec 18                  last Dec 16: Luis reinstala el servidor de QA       '])
+E   assert False
+E    +  where False = any(<generator object test_at_6010_open_roadblocks_age_working_days_all_widths.<locals>.<genexpr> at 0x7fe90d118e40>)
+_______________ test_tc_7602_strip_resolve_echo_wd_and_holidays ________________
+tests/test_batch10_inc10b.py:277: in test_tc_7602_strip_resolve_echo_wd_and_holidays
+    assert got_e6.ok and got_e6.text.startswith(c_e6["prefix"]), got_e6.text
+E   AssertionError: resolves «Ambiente de QA caído» · open 2 days · «Fixed» · Integration stays blocked (1 more)
+E   assert (True and False)
+E    +  where True = Echo(text='resolves «Ambiente de QA caído» · open 2 days · «Fixed» · Integration stays blocked (1 more)', ok=True, pla...tage='s1', at='2026-12-17', text='Fixed', owner=None, next=None, stakeholders=[], parent='e6', task_id=None, due=None)).ok
+E    +  and   False = <built-in method startswith of str object at 0x7fe90ce585d0>('resolves «Ambiente de QA caído» · open 2 wd')
+E    +    where <built-in method startswith of str object at 0x7fe90ce585d0> = 'resolves «Ambiente de QA caído» · open 2 days · «Fixed» · Integration stays blocked (1 more)'.startswith
+E    +      where 'resolves «Ambiente de QA caído» · open 2 days · «Fixed» · Integration stays blocked (1 more)' = Echo(text='resolves «Ambiente de QA caído» · open 2 days · «Fixed» · Integration stays blocked (1 more)', ok=True, pla...tage='s1', at='2026-12-17', text='Fixed', owner=None, next=None, stakeholders=[], parent='e6', task_id=None, due=None)).text
+_____________ test_tc_7603_strip_resolve_future_and_unparsable_at ______________
+tests/test_batch10_inc10b.py:305: in test_tc_7603_strip_resolve_future_and_unparsable_at
+    assert got.ok and got.text.startswith(c_fut["prefix"]), got.text
+E   AssertionError: resolves «Future block» · open -5 days · «Closed early» · Integration back on track
+E   assert (True and False)
+E    +  where True = Echo(text='resolves «Future block» · open -5 days · «Closed early» · Integration back on track', ok=True, plan=EntryPl...1', at='2026-12-17', text='Closed early', owner=None, next=None, stakeholders=[], parent='ef', task_id=None, due=None)).ok
+E    +  and   False = <built-in method startswith of str object at 0x7fe90f1e7510>('resolves «Future block» · open 0 wd')
+E    +    where <built-in method startswith of str object at 0x7fe90f1e7510> = 'resolves «Future block» · open -5 days · «Closed early» · Integration back on track'.startswith
+E    +      where 'resolves «Future block» · open -5 days · «Closed early» · Integration back on track' = Echo(text='resolves «Future block» · open -5 days · «Closed early» · Integration back on track', ok=True, plan=EntryPl...1', at='2026-12-17', text='Closed early', owner=None, next=None, stakeholders=[], parent='ef', task_id=None, due=None)).text
+_____________ test_at_6011_strip_resolve_echo_working_days_in_app ______________
+tests/test_batch10_inc10b.py:348: in test_at_6011_strip_resolve_echo_working_days_in_app
+    assert c_e4["prefix"] in st.echo.text, st.echo.text
+E   AssertionError: resolves «El proveedor no entrega la API de pagos» · open 8 days · «Fixed» · Integration back on track
+E   assert 'resolves «El proveedor no entrega la API de pagos» · open 6 wd' in 'resolves «El proveedor no entrega la API de pagos» · open 8 days · «Fixed» · Integration back on track'
+E    +  where 'resolves «El proveedor no entrega la API de pagos» · open 8 days · «Fixed» · Integration back on track' = Echo(text='resolves «El proveedor no entrega la API de pagos» · open 8 days · «Fixed» · Integration back on track', ok...tage='s1', at='2026-12-17', text='Fixed', owner=None, next=None, stakeholders=[], parent='e4', task_id=None, due=None)).text
+E    +    where Echo(text='resolves «El proveedor no entrega la API de pagos» · open 8 days · «Fixed» · Integration back on track', ok...tage='s1', at='2026-12-17', text='Fixed', owner=None, next=None, stakeholders=[], parent='e4', task_id=None, due=None)) = WhenStrip(id='when-strip').echo
+____________________ test_tc_7604_retro_facts_roadblocks_wd ____________________
+tests/test_batch10_inc10b.py:385: in test_tc_7604_retro_facts_roadblocks_wd
+    assert facts[0] == EX["retro"]["q4_facts"][0], facts
+E   AssertionError: ['3 roadblocks · 13 days blocked in total', 'longest: «La imprenta se retrasa 5 días» · 7d · @carla', 'Producción ended Nov 10, 4 days after its plan (Nov 6)', 'Lección: pedir prueba de color a la imprenta antes de aprobar']
+E   assert '3 roadblocks...cked in total' == '3 roadblocks...cked in total'
+E     
+E     - 3 roadblocks · 9 wd blocked in total
+E     ?                ^^^
+E     + 3 roadblocks · 13 days blocked in total
+E     ?                ^^^ +++
+__________ test_tc_7605_retro_facts_stage_slip_wd_and_zero_wd_omitted __________
+tests/test_batch10_inc10b.py:394: in test_tc_7605_retro_facts_stage_slip_wd_and_zero_wd_omitted
+    assert EX["retro"]["q4_facts"][2] in facts, facts
+E   AssertionError: ['3 roadblocks · 13 days blocked in total', 'longest: «La imprenta se retrasa 5 días» · 7d · @carla', 'Producción ended Nov 10, 4 days after its plan (Nov 6)', 'Lección: pedir prueba de color a la imprenta antes de aprobar']
+E   assert 'Producción ended Nov 10, 2 wd after its plan (Nov 6)' in ['3 roadblocks · 13 days blocked in total', 'longest: «La imprenta se retrasa 5 días» · 7d · @carla', 'Producción ended Nov 10, 4 days after its plan (Nov 6)', 'Lección: pedir prueba de color a la imprenta antes de aprobar']
+___________ test_tc_7606_retro_rows_held_wd_and_thread_longest_held ____________
+tests/test_batch10_inc10b.py:415: in test_tc_7606_retro_rows_held_wd_and_thread_longest_held
+    assert r["mid"] in plain, (r["mid"], plain)
+E   AssertionError: ('Oct 22 → Oct 27 · held 3wd', '◆ GANTT · STAGES (focused: Campaña Q4)                                                ...  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry                                        ')
+E   assert 'Oct 22 → Oct 27 · held 3wd' in '◆ GANTT · STAGES (focused: Campaña Q4)                                                                               ...k  • follow-up  ◇ follow-up date  ┄ no follow-up  ✓ resolved  + task   E entry                                        '
+__________________ test_at_6012_retro_and_thread_working_days __________________
+tests/test_batch10_inc10b.py:447: in test_at_6012_retro_and_thread_working_days
+    assert any(fact in ln for ln in lines), fact
+E   AssertionError: 3 roadblocks · 9 wd blocked in total
+E   assert False
+E    +  where False = any(<generator object test_at_6012_retro_and_thread_working_days.<locals>.<genexpr> at 0x7fe90d0c0900>)
+_____________ test_tc_7607_flow_cycle_times_wd_and_integer_median ______________
+tests/test_batch10_inc10b.py:510: in test_tc_7607_flow_cycle_times_wd_and_integer_median
+    assert got_def["Backlog"] == div["default"]["Backlog"]["label"], got_def
+E   AssertionError: {'Backlog': '2.5d', 'Doing': '2.5d', 'Done': 'n=4'}
+E   assert '2.5d' == '2wd'
+E     
+E     - 2wd
+E     + 2.5d
+_________ test_tc_7608_flow_heatmap_calendar_unchanged_and_legend_3wd __________
+tests/test_batch10_inc10b.py:533: in test_tc_7608_flow_heatmap_calendar_unchanged_and_legend_3wd
+    assert swatch_plain == edges["legend_swatch"], swatch_plain
+E   AssertionError: 3.5d
+E   assert '3.5d' == '3wd'
+E     
+E     - 3wd
+E     + 3.5d
+__________ test_tc_7609_flow_negative_weekend_and_edge_date_intervals __________
+tests/test_batch10_inc10b.py:554: in test_tc_7609_flow_negative_weekend_and_edge_date_intervals
+    res_none = views._flow_cycle_times(intervals, ["Backlog", "Doing"], cal_none)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: _flow_cycle_times() takes 2 positional arguments but 3 were given
+___________ test_at_6013_flow_view_working_days_and_calendar_heatmap ___________
+tests/test_batch10_inc10b.py:575: in test_at_6013_flow_view_working_days_and_calendar_heatmap
+    assert "2wd" in plain and "3wd" in plain
+E   AssertionError: assert ('2wd' in 'FLOW                                                                                                                 ...                                                                                                                      ')
+_______________ test_tc_7610_lens_calendar_for_and_origin_fields _______________
+tests/test_batch10_inc10b.py:590: in test_tc_7610_lens_calendar_for_and_origin_fields
+    assert callable(cal_for), "LensBoard.calendar_for does not exist"
+E   AssertionError: LensBoard.calendar_for does not exist
+E   assert False
+E    +  where False = callable(None)
+___________ test_tc_7611_lens_per_origin_calendar_stage_present_deck ___________
+tests/test_batch10_inc10b.py:623: in test_tc_7611_lens_per_origin_calendar_stage_present_deck
+    assert for_lane.rstrip().endswith(f"{lc['foreign_project_silent_wd']}wd"), for_lane
+E   AssertionError:     ▲ Foreign board block      ┆·············┆·······▲━━━◇┄┄┄┄┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆··     3wd
+E   assert False
+E    +  where False = <built-in method endswith of str object at 0x7fe90d180770>('2wd')
+E    +    where <built-in method endswith of str object at 0x7fe90d180770> = '    ▲ Foreign board block      ┆·············┆·······▲━━━◇┄┄┄┄┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆··     3wd'.endswith
+E    +      where '    ▲ Foreign board block      ┆·············┆·······▲━━━◇┄┄┄┄┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆··     3wd' = <built-in method rstrip of str object at 0x7fe90d180770>()
+E    +        where <built-in method rstrip of str object at 0x7fe90d180770> = '    ▲ Foreign board block      ┆·············┆·······▲━━━◇┄┄┄┄┄┄┄╎·······┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆·············┆··     3wd'.rstrip
+____________ test_at_6014_lens_per_origin_calendar_across_surfaces _____________
+tests/test_batch10_inc10b.py:666: in test_at_6014_lens_per_origin_calendar_across_surfaces
+    assert f"open {lc['open_project_open_wd']} wd" in echo_open.text, echo_open.text
+E   AssertionError: resolves «Open board block» · open 6 days · «Ok» · Build back on track
+E   assert 'open 3 wd' in 'resolves «Open board block» · open 6 days · «Ok» · Build back on track'
+E    +  where 'resolves «Open board block» · open 6 days · «Ok» · Build back on track' = Echo(text='resolves «Open board block» · open 6 days · «Ok» · Build back on track', ok=True, plan=EntryPlan(kind='reso...stage='s1', at='2026-12-17', text='Ok', owner=None, next=None, stakeholders=[], parent='rb-o', task_id=None, due=None)).text
+_____________ test_tc_7612_lens_compose_and_raw_read_skip_baseline _____________
+tests/test_batch10_inc10b.py:692: in test_tc_7612_lens_compose_and_raw_read_skip_baseline
+    assert len(calls) == 0, f"_board_from_raw took {len(calls)} snapshot(s)"
+E   AssertionError: _board_from_raw took 1 snapshot(s)
+E   assert 1 == 0
+E    +  where 1 = len([<taskboard.models.Board object at 0x7fe90cfdbf50>])
+______________ test_tc_7613_lens_log_next_delegates_to_open_board ______________
+tests/test_batch10_inc10b.py:713: in test_tc_7613_lens_log_next_delegates_to_open_board
+    assert lb._log_queue == [] and lb._log_undo is False, (lb._log_queue, lb._log_undo)
+E   AssertionError: ([{'kind': 'deleted', 'task': 't-p-open', 'project': 'p-open', 'from': 'Doing', ...}], True)
+E   assert ([{'kind': 'de...'Doing', ...}] == []
+E     
+E     Left contains one more item: {'kind': 'deleted', 'task': 't-p-open', 'project': 'p-open', 'from': 'Doing', ...}
+E     Use -v to get more diff)
+______ test_tc_7614_default_calendar_milestone_suffix_and_ctx_cal_removed ______
+tests/test_batch10_inc10b.py:726: in test_tc_7614_default_calendar_milestone_suffix_and_ctx_cal_removed
+    default_calendar = _need("taskboard.models", "default_calendar")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_batch10_inc10b.py:39: in _need
+    assert hasattr(mod, name), f"{module}.{name} does not exist"
+E   AssertionError: taskboard.models.default_calendar does not exist
+E   assert False
+E    +  where False = hasattr(<module 'taskboard.models' from '<home>/github/taskboard/taskboard/models.py'>, 'default_calendar')
+________ test_at_6015_lean_lens_log_next_default_cal_and_views_cleanups ________
+tests/test_batch10_inc10b.py:752: in test_at_6015_lean_lens_log_next_default_cal_and_views_cleanups
+    test_tc_7612_lens_compose_and_raw_read_skip_baseline(tmp_path / "a", monkeypatch)
+tests/test_batch10_inc10b.py:692: in test_tc_7612_lens_compose_and_raw_read_skip_baseline
+    assert len(calls) == 0, f"_board_from_raw took {len(calls)} snapshot(s)"
+E   AssertionError: _board_from_raw took 1 snapshot(s)
+E   assert 1 == 0
+E    +  where 1 = len([<taskboard.models.Board object at 0x7fe90cfa90d0>])
+=========================== short test summary info ============================
+FAILED tests/test_batch10_inc10b.py::test_tc_7600_open_roadblocks_since_wd_and_column_widths
+FAILED tests/test_batch10_inc10b.py::test_tc_7601_open_roadblocks_future_and_unparsable_opened
+FAILED tests/test_batch10_inc10b.py::test_at_6010_open_roadblocks_age_working_days_all_widths
+FAILED tests/test_batch10_inc10b.py::test_tc_7602_strip_resolve_echo_wd_and_holidays
+FAILED tests/test_batch10_inc10b.py::test_tc_7603_strip_resolve_future_and_unparsable_at
+FAILED tests/test_batch10_inc10b.py::test_at_6011_strip_resolve_echo_working_days_in_app
+FAILED tests/test_batch10_inc10b.py::test_tc_7604_retro_facts_roadblocks_wd
+FAILED tests/test_batch10_inc10b.py::test_tc_7605_retro_facts_stage_slip_wd_and_zero_wd_omitted
+FAILED tests/test_batch10_inc10b.py::test_tc_7606_retro_rows_held_wd_and_thread_longest_held
+FAILED tests/test_batch10_inc10b.py::test_at_6012_retro_and_thread_working_days
+FAILED tests/test_batch10_inc10b.py::test_tc_7607_flow_cycle_times_wd_and_integer_median
+FAILED tests/test_batch10_inc10b.py::test_tc_7608_flow_heatmap_calendar_unchanged_and_legend_3wd
+FAILED tests/test_batch10_inc10b.py::test_tc_7609_flow_negative_weekend_and_edge_date_intervals
+FAILED tests/test_batch10_inc10b.py::test_at_6013_flow_view_working_days_and_calendar_heatmap
+FAILED tests/test_batch10_inc10b.py::test_tc_7610_lens_calendar_for_and_origin_fields
+FAILED tests/test_batch10_inc10b.py::test_tc_7611_lens_per_origin_calendar_stage_present_deck
+FAILED tests/test_batch10_inc10b.py::test_at_6014_lens_per_origin_calendar_across_surfaces
+FAILED tests/test_batch10_inc10b.py::test_tc_7612_lens_compose_and_raw_read_skip_baseline
+FAILED tests/test_batch10_inc10b.py::test_tc_7613_lens_log_next_delegates_to_open_board
+FAILED tests/test_batch10_inc10b.py::test_tc_7614_default_calendar_milestone_suffix_and_ctx_cal_removed
+FAILED tests/test_batch10_inc10b.py::test_at_6015_lean_lens_log_next_default_cal_and_views_cleanups
+21 failed in 2.04s

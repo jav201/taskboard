@@ -30,10 +30,41 @@ from rich.text import Text
 
 import stage_gantt_fixture as sg
 import tray_fixture as tf
-from r0b_fixture import (INC, STAGE_TODAY, TODAY, calendar_of, ex, freeze, need,  # noqa: F401
-                         no_clipboard, painted, press, rebase_rows, rebase_token, settle)
+from r0b_fixture import (INC, STAGE_TODAY, TODAY, calendar_of, ex as _r0b_ex, freeze, need,  # noqa: F401
+                         no_clipboard, painted, press, rebase_rows, rebase_since_age,
+                         rebase_token, settings_calendar, settle)
 
 ST = STAGE_TODAY
+_SIZE_RE = re.compile(r"^(\d+)x\d+$")
+
+
+def ex(*path):
+    """`r0b_fixture.ex` with inc10B's `since <wmd> · <W>wd` open-age re-baseline
+    (`B9-2`, `LLR-6010.1`) applied to `stage.*_after` rows."""
+    val = _r0b_ex(*path)
+    if not path or path[0] != "stage" or len(path) < 2 or not str(path[1]).endswith("_after"):
+        return val
+    cal = settings_calendar(sg._settings())
+
+    def walk(node, width: int | None):
+        if isinstance(node, str):
+            return rebase_since_age(node, ST, cal, wide=(width or 0) >= 180)
+        if isinstance(node, list):
+            return [walk(x, width) for x in node]
+        if isinstance(node, dict):
+            out = {}
+            for k, v in node.items():
+                m = _SIZE_RE.match(str(k))
+                out[k] = walk(v, int(m.group(1)) if m else width)
+            return out
+        return node
+
+    width = None
+    for part in path:
+        m = _SIZE_RE.match(str(part))
+        if m:
+            width = int(m.group(1))
+    return walk(val, width)
 SCRIPT = (INC / "examples" / "compute_examples.py").read_text(encoding="utf-8")
 
 

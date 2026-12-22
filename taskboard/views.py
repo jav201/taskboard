@@ -30,7 +30,7 @@ from rich.style import Style
 from rich.table import Table
 from rich.text import Text
 
-from . import entries, history, models
+from . import entries, history, models, plan
 from .boards import name_for
 from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar,
                     last_workday_on_or_before, national_holidays, workdays_between)
@@ -4349,6 +4349,17 @@ def stage_cells(ax: GanttAxis, start: date, end: date, tone: str, today: date,
     return _stage_cells(ax, stub, tone, today, None, fill, form)
 
 
+MILESTONE_CLASS_SUFFIX = " · a milestone class"
+
+
+def _board_cal_for(board, project_id: str | None, fallback):
+    """The origin board's calendar for `project_id` on a `LensBoard`, else `fallback`."""
+    cal_for = getattr(board, "calendar_for", None)
+    if cal_for is not None and project_id is not None:
+        return cal_for(project_id)
+    return fallback
+
+
 def silent_wd(next_iso: str | None, today: date, cal=None) -> int:
     """A roadblock's days without follow-up in working days (R-OWN-9-2, LLR-5960.1): the
     working days strictly after `next` and not after TODAY on `cal` (the default calendar
@@ -4357,7 +4368,7 @@ def silent_wd(next_iso: str | None, today: date, cal=None) -> int:
     if nxt is None:
         return 0
     if cal is None:
-        cal = models.board_calendar(models.Board([], [], Path("")))
+        cal = models.default_calendar()
     return models._workdays_between(nxt, today, cal)
 
 
@@ -4633,7 +4644,7 @@ def _log_cells(ax: GanttAxis, sp: _StageProj, items) -> list[tuple[str, str]]:
 
 
 def _log_rows(projs, ax: GanttAxis, geo, label_w: int, chip_w: int, w: int, sel,
-              today: date, cal=None) -> list[str]:
+              today: date, cal=None, cals=None) -> list[str]:
     """The LOG band (LLR-5723.1): one row per stage holding an entry (one
     project) or per project (several), its closed entries on their days and
     its entry count; one lane per open roadblock right under it."""
@@ -4649,7 +4660,8 @@ def _log_rows(projs, ax: GanttAxis, geo, label_w: int, chip_w: int, w: int, sel,
         if not chip_w:
             chip = ""
         elif rb.silent_days is not None:
-            chip = c(fit(f"{silent_wd(rb.next, today, cal)}wd", chip_w, "right"), "over",
+            pcal = cals.get(sp.project.id, cal) if cals is not None else cal
+            chip = c(fit(f"{silent_wd(rb.next, today, pcal)}wd", chip_w, "right"), "over",
                      bold=True)
         else:
             chip = c(fit("open", chip_w, "right"), "mut")
@@ -4763,8 +4775,9 @@ def _roadblock_row(sp: _StageProj, rb, width: int, owner_w: int, selected: bool,
     e = rb.entry
     where = f"{_stage_stage_name(sp, e.stage)} · {sp.project.name}"
     opened = parse_iso(rb.opened)
-    age = max(0, (today - opened).days) if opened is not None else 0
-    since = f"since {entries.day_label(opened)} · {age}d" if opened is not None else "since ?"
+    cal_use = cal if cal is not None else models.default_calendar()
+    age = max(0, models._workdays_between(opened, today, cal_use)) if opened is not None else 0
+    since = f"since {entries.day_label(opened)} · {age}wd" if opened is not None else "since ?"
     if e.owner:
         owner = c(_literal_cell(_owner_text(e.owner), owner_w), "ink")
     else:
@@ -4772,7 +4785,7 @@ def _roadblock_row(sp: _StageProj, rb, width: int, owner_w: int, selected: bool,
     wide, narrow = width >= 180, width < 100
     fol_w = 21 if narrow else 31          # 21: ` NO FOLLOW-UP · 99wd ` whole (LLR-5961.3)
     if rb.silent_days is not None:
-        word = f" NO FOLLOW-UP · {silent_wd(rb.next, today, cal)}wd "
+        word = f" NO FOLLOW-UP · {silent_wd(rb.next, today, cal_use)}wd "
         if vis(word) > fol_w:
             word = fit(word, fol_w)
         fol = f"[b reverse {HEX['over']}]{word}[/]"
@@ -4814,7 +4827,7 @@ def _roadblock_row(sp: _StageProj, rb, width: int, owner_w: int, selected: bool,
 
 
 def _roadblock_rows(projs, width: int, sel, rows: dict, top: int, today: date,
-                    people, cal=None) -> list[str]:
+                    people, cal=None, cals=None) -> list[str]:
     """OPEN ROADBLOCKS (LLR-5724.1): the rule with its counts, one row per open
     roadblock in roadblock order — each `("entry", project_id, entry_id)` into
     `rows` at its frame index — or `   none open`."""
@@ -4833,7 +4846,8 @@ def _roadblock_rows(projs, width: int, sel, rows: dict, top: int, today: date,
     for sp, rb in order:
         key = ("entry", sp.project.id, rb.entry.id)
         rows[top + len(out)] = key
-        out.append(_roadblock_row(sp, rb, width, owner_w, sel == key, today, people, cal))
+        pcal = cals.get(sp.project.id, cal) if cals is not None else cal
+        out.append(_roadblock_row(sp, rb, width, owner_w, sel == key, today, people, pcal))
     return out
 
 
@@ -4884,7 +4898,7 @@ def _ahead_line(projs, width: int, today: date, board) -> str:
 
 
 def _thread_lines(projs, sel, width: int, height: int, today: date, people,
-                  cal=None) -> list[str]:
+                  cal=None, cals=None) -> list[str]:
     """THREAD (LLR-5726.1-.5), on frames at least 45 rows tall: the selected
     roadblock, else the most urgent open one, else the longest held; its
     opening, at most its 8 latest follow-ups, its silence, resolution or next
@@ -4907,10 +4921,16 @@ def _thread_lines(projs, sel, width: int, height: int, today: date, people,
                 sp, e = item
                 o, r = parse_iso(e.at), sp.resolution.get(e.id)
                 r = parse_iso(r.at) if r is not None else None
-                return (r - o).days if (o is not None and r is not None) else -1
+                if o is None or r is None:
+                    return -1
+                pcal = cals.get(sp.project.id, cal) if cals is not None else cal
+                if pcal is None:
+                    pcal = models.default_calendar()
+                return max(0, models._workdays_between(o, r, pcal))
             pick = max(blocks, key=held)
     sp, e = pick
     rb = next((r for r in sp.opens if r.entry.id == e.id), None)
+    pcal = cals.get(sp.project.id, cal) if cals is not None else cal
     head = (c("THREAD", "bright", bold=True)
             + c(_literal(_plain_line(f" · «{e.text}» · {_stage_stage_name(sp, e.stage)}"
                                      f" · {sp.project.name}")), "mut"))
@@ -4936,7 +4956,7 @@ def _thread_lines(projs, sel, width: int, height: int, today: date, people,
     nxt = parse_iso(rb.next) if rb is not None else None
     if rb is not None and rb.silent_days is not None:
         out.append(ln(nxt, "◇", "over", "follow-up was due · nothing written since · "
-                      f"{silent_wd(rb.next, today, cal)}wd", "over"))
+                      f"{silent_wd(rb.next, today, pcal)}wd", "over"))
     elif res is not None:
         out.append(ln(parse_iso(res.at), "✓", "done", res.text, "done"))
     elif nxt is not None and nxt >= today:
@@ -4954,9 +4974,12 @@ def _thread_lines(projs, sel, width: int, height: int, today: date, people,
     return out
 
 
-def _retro_facts(board, project, today: date) -> list[tuple[str, str]]:
-    """RETRO facts (LLR-5727.4): the roadblock count and total held days, the
-    longest, each stage closed after its plan, each lesson note."""
+def _retro_facts(board, project, today: date, cal=None) -> list[tuple[str, str]]:
+    """RETRO facts (LLR-5727.4, LLR-6012.1/.2): the roadblock count and total
+    held working days, the longest, each stage closed after its plan by at least
+    one working day, and each lesson note."""
+    cal_use = (cal if cal is not None
+               else _board_cal_for(board, project.id, models.board_calendar(board)))
     every = entries.project_entries(project)
     res = {}
     for e in every:
@@ -4967,18 +4990,20 @@ def _retro_facts(board, project, today: date) -> list[tuple[str, str]]:
     def held(e) -> int:
         o, r = parse_iso(e.at), res.get(e.id)
         r = parse_iso(r.at) if r is not None else None
-        return (r - o).days if (o is not None and r is not None) else 0
+        return max(0, models._workdays_between(o, r, cal_use)) if (o is not None and r is not None) else 0
     total = sum(held(e) for e in blocks if e.id in res)
-    out = [(f"{len(blocks)} roadblocks · {total} days blocked in total", "ink")]
+    out = [(f"{len(blocks)} roadblocks · {total} wd blocked in total", "ink")]
     if blocks:
         longest = max(blocks, key=held)
-        out.append((f"longest: «{longest.text}» · {held(longest)}d · "
+        out.append((f"longest: «{longest.text}» · {held(longest)}wd · "
                     f"{_owner_text(longest.owner)}", "mut"))
     for st in stage_order(project):
         end, closed = parse_iso(st.end), parse_iso(st.closed)
         if end is not None and closed is not None and closed > end:
-            out.append((f"{st.name} ended {entries.mon_d(closed)}, {(closed - end).days} "
-                        f"days after its plan ({entries.mon_d(end)})", "soon"))
+            slip = models._workdays_between(end, closed, cal_use)
+            if slip > 0:
+                out.append((f"{st.name} ended {entries.mon_d(closed)}, {slip} "
+                            f"wd after its plan ({entries.mon_d(end)})", "soon"))
     for e in every:
         if e.kind == "note" and e.text.casefold().startswith(("lección", "leccion")):
             out.append((e.text, "accent"))
@@ -4986,19 +5011,21 @@ def _retro_facts(board, project, today: date) -> list[tuple[str, str]]:
 
 
 def _retro_rows(board, sp: _StageProj, width: int, height: int, sel, rows: dict,
-                top: int, today: date) -> list[str]:
+                top: int, today: date, cal=None) -> list[str]:
     """The read-back of a single finished project (LLR-5727.4/.5/.10): the RETRO
     rule and facts, one row per roadblock (at most 20, then `… +K more`) — each
     `("entry", project_id, entry_id)` into `rows` — and on frames at least 45
     rows tall THE LOG, READ BACK (at most 60 lines, then `… +K more`)."""
     p = sp.project
+    cal_use = (cal if cal is not None
+               else _board_cal_for(board, p.id, models.board_calendar(board)))
     fin = _finish_date(p)
     head = (c("RETRO", "bright", bold=True)
             + c(_literal(_plain_line(f" · {p.name} finished "
                                      f"{entries.day_label(fin) if fin else ''}".rstrip())),
                 "mut"))
     out = [_frame_rule(head, width)]
-    for words, tone in _retro_facts(board, p, today):
+    for words, tone in _retro_facts(board, p, today, cal_use):
         out.append(_stage_fit_row("   " + c(_literal_cell(words, width - 3, pad=False), tone),
                                   width))
     blocks = [e for e in sp.top if e.kind == "roadblock"]
@@ -5010,9 +5037,9 @@ def _retro_rows(board, sp: _StageProj, width: int, height: int, sel, rows: dict,
         res = sp.resolution.get(e.id)
         o = parse_iso(e.at)
         r = parse_iso(res.at) if res is not None else None
-        held = (r - o).days if (o is not None and r is not None) else 0
+        held = max(0, models._workdays_between(o, r, cal_use)) if (o is not None and r is not None) else 0
         mid = (f"{entries.mon_d(o) if o else '?'} → {entries.mon_d(r) if r else 'open'}"
-               f" · held {held}d")
+               f" · held {held}wd")
         nf = len(sp.follows.get(e.id, ()))
         fol = c(fit(f"{nf} follow-up{'' if nf == 1 else 's'}", 14), "dim")
         owner = (c(_literal_cell(_owner_text(e.owner), owner_w), "ink") if e.owner
@@ -5146,12 +5173,14 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     top.append(_pad(" " * label_w + " " + "".join(dcells) + tail, w))
 
     cal = models.board_calendar(board)       # once per frame (LLR-5961.6)
-    log = _log_rows(projs, ax, geo, label_w, chip_w, w, sel, today, cal)
+    cals = {sp.project.id: _board_cal_for(board, sp.project.id, cal) for sp in projs}
+    log = _log_rows(projs, ax, geo, label_w, chip_w, w, sel, today, cal, cals)
     low_keys: dict = {}
     if scope.retro and projs:
-        low = _retro_rows(board, projs[0], w, h, sel, low_keys, 0, today)
+        p0 = projs[0]
+        low = _retro_rows(board, p0, w, h, sel, low_keys, 0, today, cals[p0.project.id])
     else:
-        low = _roadblock_rows(projs, w, sel, low_keys, 0, today, people, cal)
+        low = _roadblock_rows(projs, w, sel, low_keys, 0, today, people, cal, cals)
         low.append(_ahead_line(projs, w, today, board))
     for sc in scope.finished:
         p = sc.project
@@ -5165,7 +5194,7 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     # THREAD after the finished lines in every scope, the retro read-back included
     # (LLR-5728.2's section order; LLR-5726.1's longest-held pick serves a finished
     # project) — E4 integration of incG3, TC-6399
-    low += _thread_lines(projs, sel, w, h, today, people, cal)
+    low += _thread_lines(projs, sel, w, h, today, people, cal, cals)
 
     q = (search_query or "").strip().lower() or None
     room = h - (len(top) + 1 + 1 + len(log)) - len(low)
@@ -6199,12 +6228,15 @@ def _flow_intervals(records: list[dict]) -> dict[str, list[tuple[str, datetime, 
 
 
 def _flow_cycle_times(intervals: dict[str, list[tuple[str, datetime, datetime | None]]],
-                      phases: list[str]) -> dict[str, tuple[float | None, int]]:
-    """Median whole days per phase over closed intervals; open-count when none.
+                      phases: list[str],
+                      cal: Calendar | None = None) -> dict[str, tuple[int | None, int]]:
+    """Median working days per phase over closed intervals; open-count when none.
 
-    Returns ``{phase: (median_days, open_count)}``.  ``median_days`` is ``None``
+    Returns ``{phase: (median_wd, open_count)}``.  ``median_wd`` is ``None``
     when the phase has no closed interval; ``open_count`` is then the number of
-    still-open intervals (so the view can say "open n=N")."""
+    still-open intervals (so the view can say "open n=N"). Uses the integer
+    half-up median (`plan._median`, matching Postmortem; B9-1, LLR-6013.1)."""
+    cal_use = cal if cal is not None else models.default_calendar()
     closed: dict[str, list[int]] = {p: [] for p in phases}
     open_n: dict[str, int] = {p: 0 for p in phases}
     for task_intervals in intervals.values():
@@ -6214,16 +6246,14 @@ def _flow_cycle_times(intervals: dict[str, list[tuple[str, datetime, datetime | 
             if end is None:
                 open_n[phase] += 1
             else:
-                days = (end.date() - start.date()).days
-                if days >= 0:
-                    closed[phase].append(days)
-    result: dict[str, tuple[float | None, int]] = {}
+                a, b = start.date(), end.date()
+                if b >= a:
+                    closed[phase].append(models._workdays_between(a, b, cal_use))
+    result: dict[str, tuple[int | None, int]] = {}
     for phase in phases:
-        vals = sorted(closed[phase])
+        vals = closed[phase]
         if vals:
-            n = len(vals)
-            median = float(vals[n // 2]) if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2.0
-            result[phase] = (median, 0)
+            result[phase] = (plan._median(vals), 0)
         else:
             result[phase] = (None, open_n[phase])
     return result
@@ -6288,11 +6318,9 @@ def _flow_ramp_char(value: float, max_val: float) -> str:
     return _FLOW_RAMP[4]
 
 
-def _flow_format_median(median: float) -> str:
-    """Even-n median keeps one decimal; odd-n renders as an integer."""
-    if median == int(median):
-        return f"{int(median)}d"
-    return f"{median:.1f}d"
+def _flow_format_median(median: int | float) -> str:
+    """Whole working-day median (`<M>wd`, matching Postmortem; B9-1, LLR-6013.1)."""
+    return f"{int(median)}wd"
 
 
 def render_flow(board, show_archived, selected_id, today=None,
@@ -6327,9 +6355,10 @@ def render_flow(board, show_archived, selected_id, today=None,
     if not phases:
         phases = list(board.phases)
 
+    cal = models.board_calendar(board)
     weeks = _flow_last_weeks(today)
     intervals = _flow_intervals(records)
-    cycle = _flow_cycle_times(intervals, phases)
+    cycle = _flow_cycle_times(intervals, phases, cal)
     heatmap = _flow_heatmap(intervals, phases, weeks)
     terminal = board.phases[-1] if board.phases else ""
     throughput = _flow_throughput(records, terminal, weeks)
@@ -8543,10 +8572,6 @@ def _entry_ctx(project, today: date, cal=None) -> tuple[dict, dict, object]:
             {s.id: s.name for s in models.project_stages(project)}, cal)
 
 
-def _ctx_cal(ctx):
-    return ctx[2] if len(ctx) > 2 else None
-
-
 def present_entry_glyph(project, entry, today: date, *, ctx=None) -> str:
     """`▲` an open roadblock, `✓` a resolved roadblock or a `resolved` entry,
     `●` a note, `+` a task, `•` a follow-up (LLR-5735.3)."""
@@ -8570,7 +8595,7 @@ def present_entry_tail(project, entry, today: date, *, ctx=None) -> str:
     tail = f" · @{handle}" if handle else " · no owner"
     if rb is not None:
         if rb.silent_days is not None:
-            tail += f" · {PRESENT_NO_FOLLOW_UP} · {silent_wd(rb.next, today, _ctx_cal(ctx))}wd"
+            tail += f" · {PRESENT_NO_FOLLOW_UP} · {silent_wd(rb.next, today, ctx[2])}wd"
         elif (nxt := parse_iso(rb.next)) is not None:
             tail += f" · next {GRID_MONTHS[nxt.month - 1]} {nxt.day}"
     return tail
@@ -8599,7 +8624,7 @@ def present_entry_row(project, entry, today: date, width: int, *,
     rb = ctx[0].get(entry.id) if entry.kind == "roadblock" else None
     if rb is not None and rb.silent_days is not None and cut == plain:
         token = (f"{PRESENT_NO_FOLLOW_UP} · "
-                 f"{silent_wd(rb.next, today, _ctx_cal(ctx))}wd")   # the tail's last token
+                 f"{silent_wd(rb.next, today, ctx[2])}wd")        # the tail's last token
         body = (_literal(plain[:len(plain) - len(token)])
                 + f"[b reverse {HEX['over']}]{_literal(token)}[/]")
     else:
@@ -8651,7 +8676,7 @@ def present_entries_block(board: Board, project_ids, today: date, width: int, *,
         p = board.project_by_id(pid)
         if p is None:
             continue
-        ctx = _entry_ctx(p, today, cal)
+        ctx = _entry_ctx(p, today, _board_cal_for(board, p.id, cal))
         rows += [(p, e, ctx) for e in _entries_in_order(board, p)]
     if not rows:
         return []
@@ -8684,7 +8709,7 @@ def present_entries_data(board: Board, project_ids, today: date) -> dict[str, li
         p = board.project_by_id(pid)
         if p is None:
             continue
-        ctx = _entry_ctx(p, today, cal)
+        ctx = _entry_ctx(p, today, _board_cal_for(board, p.id, cal))
         out[pid] = [f"{_entry_md(e.at)} · {_entry_head(p, e, today, ctx, False)}"
                     f"{present_entry_tail(p, e, today, ctx=ctx)}"
                     for e in _entries_in_order(board, p)]
@@ -10980,7 +11005,7 @@ def legend_entries(mode: str, board: Board, today: date | None = None,
         # the classes the frame draws, beside the ◆ entry for the plain one
         # (LLR-2607.2): the swatch is the class shape in its class colour.
         for m in _drawn_class_marks(board):
-            out.append((c(m.shape, m.colour), f"{m.name} · a milestone class"))
+            out.append((c(m.shape, m.colour), f"{m.name}{MILESTONE_CLASS_SUFFIX}"))
         if FIELD_TASK in body:
             out.append((c(FIELD_TASK * 2, hue) + c(FIELD_PHASE_TIP[1], hue),
                         "a task's reach, tipped by its phase"))
@@ -11006,7 +11031,7 @@ def legend_entries(mode: str, board: Board, today: date | None = None,
     if mode == "flow":
         records, _ = history.read(board.path)
         if records:
-            out.append((c("3.5d", "ink"), "median days in phase (closed intervals)"))
+            out.append((c("3wd", "ink"), "median working days in phase (closed)"))
             out.append((c("open n=1", "mut"), "open intervals: not a cycle yet"))
             out.append((c("░▒▓█", "mut"), "heatmap: task-days per phase × week"))
             out.append((c("█", "hd"), "throughput: tasks reaching the terminal phase"))

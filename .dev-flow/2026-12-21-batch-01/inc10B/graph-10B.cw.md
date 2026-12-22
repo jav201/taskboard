@@ -188,9 +188,9 @@ func: CHANGED: resolves per-project calendar `_board_cal_for(board, p.id, cal)` 
 module: taskboard/views.py
 examples: (TC-7611) lens `x` deck rows carry `2wd` for foreign project and `3wd` for open project
 
-legend_rows
+legend_entries
 req: LLR-6013.2, LLR-6015.3
-in: str mode; Board board; bool show_archived; str? selected_id; date today; int width; int height; object team_state = None; str team_filter = "all"; str kanban_presentation = "grouped"; str kanban_group = "project"; str? kanban_focus = None
+in: str mode; Board board; date? today = None; int width = 96; int height = 30; bool show_archived = False; TeamState? team_state = None; str team_filter = "equipo"; str? selected_id = None; str? gantt_focus = None; str? gantt_previous = None; str kanban_presentation = "grouped"; str kanban_group = "project"; str? kanban_focus = None
 out: list[tuple[str, str]]
 func: CHANGED: `"flow"` legend first row reads `(c("3wd", "ink"), "median working days in phase (closed)")` (37 ≤ 44 cells); `"gantt"` milestone class row uses exported `MILESTONE_CLASS_SUFFIX` (`I-10-3`)
 module: taskboard/views.py
@@ -247,4 +247,4 @@ _thread_lines ──▶ silent_wd
 render_flow ──▶ _flow_cycle_times
 render_flow ──▶ _flow_format_median
 [Interface: plan._median] ──▶ _flow_cycle_times
-[Data: MILESTONE_CLASS_SUFFIX] ──▶ legend_rows
+[Data: MILESTONE_CLASS_SUFFIX] ──▶ legend_entries

@@ -404,8 +404,11 @@ def echo_entry(board, selection, text: str, today: date) -> Echo:
         if _log_full(project):
             return Echo(entries.MESSAGES["entries_full"], False, None)
         rb = block.entry
-        days = (today - date.fromisoformat(rb.at)).days
-        body = f"resolves «{rb.text}» · open {days} days"
+        cal_for = getattr(board, "calendar_for", None)
+        cal = cal_for(project.id) if cal_for is not None else models.board_calendar(board)
+        opened = models.parse_iso(rb.at)
+        days = max(0, models._workdays_between(opened, today, cal)) if opened is not None else 0
+        body = f"resolves «{rb.text}» · open {days} wd"
         if r["text"]:
             body += f" · «{r['text']}»"
         if stage is not None:               # a deleted stage: no stage clause

@@ -2702,6 +2702,14 @@ def _board_holidays(codes: tuple[str, ...], add: tuple[date, ...],
     return (national_holidays(codes, year - 1, year + 8) | set(add)) - set(drop)
 
 
+def default_calendar() -> Calendar:
+    """The default working-day calendar (Monday to Friday, MX + US national
+    holidays for the current window), without building a throwaway `Board`
+    (I-10-1, E5-B9-5)."""
+    today = date.today()
+    return Calendar(holidays=_board_holidays(("MX", "US"), (), (), today.year))
+
+
 def board_calendar(board: Board) -> Calendar:
     """The board's working-day calendar (I-B3-2): Monday to Friday, plus the
     board's holiday set read leniently from `settings["calendar"]` (I-B4-1).
@@ -2709,11 +2717,10 @@ def board_calendar(board: Board) -> Calendar:
     (R-E1-7)."""
     setting = board.settings.get("calendar")
     if not isinstance(setting, dict):
-        codes, add, drop = ("MX", "US"), (), ()   # the default (LLR-5133.1)
-    else:
-        codes = _calendar_codes(setting.get("countries"))
-        add = _calendar_dates(setting.get("add"))
-        drop = _calendar_dates(setting.get("drop"))
+        return default_calendar()                # the default (LLR-5133.1)
+    codes = _calendar_codes(setting.get("countries"))
+    add = _calendar_dates(setting.get("add"))
+    drop = _calendar_dates(setting.get("drop"))
     today = date.today()
     return Calendar(holidays=_board_holidays(codes, add, drop, today.year))
 
