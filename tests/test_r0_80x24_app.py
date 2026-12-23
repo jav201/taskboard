@@ -331,12 +331,21 @@ async def test_tc_7043_wide_help_unchanged(tmp_path, monkeypatch):
     shipped `help.<view>@<size>.frame` row by row — the pinned foot rows masked
     (`pinned_foot_rows`, R0a's Global line), and on the meaning's rows only the cells left of
     the right column compared — and the meaning's rows read `r0b.meaning_rows` there. NC:
-    always stack → the 196 kanban draws Legend above Usage: RED."""
+    always stack → the 196 kanban draws Legend above Usage: RED.
+
+    Batch 2026-12-23-batch-01 inc12A (LLR-6201.1) added `⇥   Layout` to Gantt's Keys band,
+    adding one row inside `#help-body` (centering shifts `gantt@196x62`'s box up by 1 row
+    and adjusts the 1-cell scrollbar thumb at `gantt@118x30`). For `gantt`, Legend, Example,
+    Usage, and every row from top border `╭` through the `Keys` heading remain unchanged
+    (modulo that 1-cell scrollbar glyph at `118×30`), `╰` and below match verbatim, and
+    `⇥   Layout` is pinned in the Keys band; `kanban` stays row-for-row identical."""
+    sb_glyphs = set(" ▁▂▃▄▅▆▇█┃│")
     for key, view, size in WIDE:
         want = ex("help", f"{view}@{size[0]}x{size[1]}")
         got = await _help(tmp_path, monkeypatch, key, size, _layout)
         frame, shipped = got["frame"], want["frame"]
         assert len(frame) == len(shipped)
+        assert got["ys"]["Legend"] == got["ys"]["Usage"], (view, size)
         head = pf.index_of(shipped, "Legend")
         x = shipped[head].index("Legend")
         meaning = want["r0b"]["meaning_rows"]
@@ -347,6 +356,28 @@ async def test_tc_7043_wide_help_unchanged(tmp_path, monkeypatch):
             assert row[x:x + len(part)] == part and row[x + len(part)] == " ", \
                 (view, size, k, row)
         rows = set(range(at, at + len(meaning)))
+        if view == "gantt":
+            assert any("⇥   Layout" in w for w in got["widgets"]), (view, size)
+            top_g, top_s = pf.index_of(frame, "╭"), pf.index_of(shipped, "╭")
+            keys_s = pf.index_of(shipped, "Keys")
+            bot_g, bot_s = pf.index_of(frame, "╰"), pf.index_of(shipped, "╰")
+            shift = top_g - top_s
+            assert shift == (-1 if size == (196, 62) else 0), (view, size, shift)
+            assert bot_g == bot_s and frame[bot_g:] == shipped[bot_s:], (view, size)
+            sb = shipped[top_s].rindex("╮") - 3 if size == (118, 30) else None
+            for s_i in range(top_s, keys_s + 1):
+                g_i = s_i + shift
+                g, s = frame[g_i], shipped[s_i]
+                if g_i in rows:
+                    assert g[:x] == s[:x], (view, size, g_i)
+                elif sb is not None and g != s:
+                    assert g[:sb] == s[:sb] and g[sb + 1:] == s[sb + 1:], (view, size, g_i)
+                    assert g[sb] in sb_glyphs and s[sb] in sb_glyphs, (view, size, g_i)
+                else:
+                    assert g == s, (view, size, g_i, g, s)
+            if size == (196, 62):
+                assert any("⇥   Layout" in r for r in frame[keys_s + shift:bot_g])
+            continue
         for i, (g, s) in enumerate(zip(frame, shipped)):
             if i in want["pinned_foot_rows"]:
                 continue
