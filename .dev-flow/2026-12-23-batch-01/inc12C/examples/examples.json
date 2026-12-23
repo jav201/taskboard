@@ -1,0 +1,53 @@
+{
+  "today": "2026-12-23",
+  "plan_engine": {
+    "b86_date_min_error_before": "OverflowError: date value out of range",
+    "b86_expected_block": [
+      "0001-01-01",
+      "0001-01-05",
+      "early"
+    ],
+    "keystroke_schedule_result": {
+      "fits": false,
+      "short": 924,
+      "latest_start": "2026-02-26",
+      "first_end": "2026-12-24",
+      "finish": "2031-08-05"
+    },
+    "schedule_workdays_between_calls_before": 418,
+    "schedule_add_workdays_calls_before": 2814,
+    "schedule_dates_calls_after_expected": 0,
+    "keystroke_best_ms_before": 25.57,
+    "keystroke_threshold_ms": 50.0
+  },
+  "plan_view": {
+    "cursor_4_moves_axis_calls_before": 4,
+    "cursor_4_moves_board_rows_calls_before": 4,
+    "cursor_4_moves_axis_calls_after_expected": 0,
+    "cursor_4_moves_board_rows_calls_after_expected": 0,
+    "bars_text_wrap_before": "wrap",
+    "row6_mockups_has_task_chip_at_40x12_before": false,
+    "widths_40": {
+      "field": 24,
+      "bars": 27,
+      "clipped_bars_w": 16
+    },
+    "widths_60": {
+      "field": 24,
+      "bars": 36,
+      "clipped_bars_w": 36
+    },
+    "widths_80": {
+      "field": 24,
+      "bars": 56,
+      "clipped_bars_w": 56
+    }
+  },
+  "postmortem_cache": {
+    "has_history_cache_before": false,
+    "reads_on_two_unchanged_opens_before": 2,
+    "reads_on_two_unchanged_opens_after_expected": 1,
+    "reads_after_append_after_expected": 2,
+    "cache_max_entries": 16
+  }
+}
