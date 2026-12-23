@@ -1,3 +1,4 @@
 E0 open | Antigravity (Gemini) | Batch 12 commissioned (inc12A Gantt Tab toggle first, inc12B zero-flake CI, inc12C Plan/Postmortem speed); branch feat/ux-a-batch12-ci-perf-gantt-tab at main 588823e
 E1+E2 inc12A | Antigravity (Gemini) | 1 US, 4 HLR, 10 LLR (14 active reqs); examples.json computed against main 588823e; baseline + prototype graphs lint not read=0 (nodes=7 entities=1 edges=8); trace_check 0 US/SLICE gaps
 E4+E5 inc12A | Antigravity (Gemini) | 3 src files (keymap.py, views.py, app.py) + README.md; RED 14 failed -> GREEN 14 passed; mutants 12/12 killed (M04 tightened); 9 law guards + privacy sweep 111/111 GREEN; palette/stage-gantt/legend/tray touched suites 0 failed; validation written
+E1+E2 inc12B | Antigravity (Gemini) | 1 US, 5 HLR, 8 LLR (13 active reqs); examples.json computed against 43e440c; baseline + prototype graphs lint not read=0 (nodes=12 entities=2 edges=9); trace_check 0 US/SLICE gaps

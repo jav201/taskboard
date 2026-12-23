@@ -1,0 +1,115 @@
+{
+  "today": "2026-12-23",
+  "capture_flush": {
+    "debounce_seconds": 1.0,
+    "flush_cancels_timer_before": false,
+    "expected_events_capture_guard_first": [
+      [
+        "flush",
+        true
+      ],
+      [
+        "push",
+        "ConfirmModal"
+      ]
+    ],
+    "expected_events_capture_armed": [
+      [
+        "flush",
+        false
+      ],
+      [
+        "push",
+        "ConfirmModal"
+      ]
+    ]
+  },
+  "report_cli": {
+    "has_frozen_today_before": true,
+    "today_ref_count_before": 20,
+    "rollover_cases": {
+      "same_day": {
+        "before": "2026-12-23",
+        "after": "2026-12-23",
+        "names": [
+          "workspace-2026-12-23.html",
+          "deck-2026-12-23.html"
+        ],
+        "expected": "2026-12-23"
+      },
+      "rollover_next": {
+        "before": "2026-12-22",
+        "after": "2026-12-23",
+        "names": [
+          "workspace-2026-12-23.html",
+          "deck-2026-12-23.html"
+        ],
+        "expected": "2026-12-23"
+      },
+      "rollover_prev": {
+        "before": "2026-12-22",
+        "after": "2026-12-23",
+        "names": [
+          "workspace-2026-12-22.html",
+          "deck-2026-12-22.html"
+        ],
+        "expected": "2026-12-22"
+      },
+      "reject_out_of_bracket": {
+        "before": "2026-12-22",
+        "after": "2026-12-23",
+        "names": [
+          "workspace-2026-12-21.html",
+          "deck-2026-12-21.html"
+        ]
+      },
+      "reject_mixed_dates": {
+        "before": "2026-12-22",
+        "after": "2026-12-23",
+        "names": [
+          "workspace-2026-12-22.html",
+          "deck-2026-12-23.html"
+        ]
+      },
+      "reject_no_dated_files": {
+        "before": "2026-12-23",
+        "after": "2026-12-23",
+        "names": [
+          "notes.txt"
+        ]
+      }
+    }
+  },
+  "plan_view_burst": {
+    "idle_ms": 120,
+    "idle_seconds": 0.12,
+    "burst_keys": "QA final 4",
+    "burst_key_count": 10,
+    "expected_stopped_timers": 9,
+    "expected_recomputes": 1,
+    "final_chip": "4d",
+    "simulated_stall_seconds": 0.15
+  },
+  "milestone_resize": {
+    "folding_size": [
+      118,
+      12
+    ],
+    "rest_size": [
+      80,
+      24
+    ],
+    "pause_before_refresh_before": false
+  },
+  "postmortem_op_counts": {
+    "load_records_count": 50000,
+    "load_workdays_between_calls": 0,
+    "load_is_workday_calls": 672,
+    "load_record_passes": 1,
+    "load_record_yielded": 50000,
+    "wide_entries_count": 1000,
+    "wide_weeks_count": 1997,
+    "wide_days_calls": 4001,
+    "wide_days_calls_cap": 8002
+  }
+}
