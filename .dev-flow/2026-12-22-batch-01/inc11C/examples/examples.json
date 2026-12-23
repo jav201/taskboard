@@ -1,0 +1,145 @@
+{
+  "geometry": {
+    "panel_side_min": 120,
+    "drawer_w_wide": 68,
+    "drawer_w_mid": 56,
+    "drawer_wide_min": 145,
+    "cases": [
+      {
+        "width": 196,
+        "side": true,
+        "full": false,
+        "mid": false,
+        "panel_w": 68,
+        "viewport_visible": true
+      },
+      {
+        "width": 145,
+        "side": true,
+        "full": false,
+        "mid": false,
+        "panel_w": 68,
+        "viewport_visible": true
+      },
+      {
+        "width": 144,
+        "side": true,
+        "full": false,
+        "mid": true,
+        "panel_w": 56,
+        "viewport_visible": true
+      },
+      {
+        "width": 120,
+        "side": true,
+        "full": false,
+        "mid": true,
+        "panel_w": 56,
+        "viewport_visible": true
+      },
+      {
+        "width": 119,
+        "side": false,
+        "full": true,
+        "mid": false,
+        "panel_w": 119,
+        "viewport_visible": false
+      },
+      {
+        "width": 80,
+        "side": false,
+        "full": true,
+        "mid": false,
+        "panel_w": 80,
+        "viewport_visible": false
+      }
+    ]
+  },
+  "palette_command": {
+    "title": "Move task into Project info",
+    "main_textual_before": [
+      "Keys",
+      "Screenshot",
+      "Theme"
+    ],
+    "main_textual_after": [
+      "Keys",
+      "Move task into Project info",
+      "Screenshot",
+      "Theme"
+    ]
+  },
+  "url_validation": {
+    "https://github.com/acme/portal": "https://github.com/acme/portal",
+    "http://local.example.invalid": "http://local.example.invalid",
+    "javascript:alert(1)": null,
+    "file:///etc/passwd": null,
+    "ftp://files.example.invalid": null,
+    "not-a-url": null
+  },
+  "image_gate": {
+    "allowed_exts": [
+      ".bmp",
+      ".gif",
+      ".jpeg",
+      ".jpg",
+      ".png",
+      ".webp"
+    ],
+    "rejected_refs": [
+      "\\\\server\\share\\a.png",
+      "//server/share/a.png",
+      "file:///tmp/a.png",
+      "notes.exe"
+    ]
+  },
+  "migration_oracle": {
+    "initial_archive": {
+      "detected_ids": [
+        "t-m-info"
+      ],
+      "result": {
+        "added_notes": true,
+        "added_urls": 1,
+        "added_images": 1,
+        "archived": true,
+        "changed": true
+      },
+      "notes_after": "Sandbox BIN 4111",
+      "urls_after": [
+        "https://sandbox.example.invalid"
+      ],
+      "images_after": [
+        "diagram.png"
+      ],
+      "task_archived_after": true
+    },
+    "append_dedup_keep": {
+      "detected_ids": [
+        "t-p-info"
+      ],
+      "result": {
+        "added_notes": true,
+        "added_urls": 1,
+        "added_images": 1,
+        "archived": false,
+        "changed": true
+      },
+      "notes_after": "Existing notes\n\n---\nNew line",
+      "urls_after": [
+        "https://a.example.invalid",
+        "https://b.example.invalid"
+      ],
+      "images_after": [
+        "arch.png",
+        "deploy.png"
+      ],
+      "task_archived_after": false
+    }
+  },
+  "hostile_markup": [
+    "[LINK=http://e]x",
+    "[b]evil[/b] \\ :smile:",
+    "[@click=app.quit]boom[/]"
+  ]
+}

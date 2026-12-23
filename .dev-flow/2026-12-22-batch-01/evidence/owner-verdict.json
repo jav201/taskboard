@@ -1,0 +1,12 @@
+{
+  "round": "2026-12-22-project-info-round-1",
+  "variante": "A · cajón lateral junto al tablero + editor split (recomendada — el tablero sigue visible en 196×62 y 194×29)",
+  "tecla": "D (recomendada — libre en Kanban, Gantt y P; junto a p Plan y r Postmortem)",
+  "indicador": "1 · \"· info\" tenue (recomendado — legible sin aprender símbolos nuevos, cero ruido en proyectos vacíos)",
+  "migracion": "banner ámbar cuando existe tarea \"INFO\" + modal con (a) archivar / (k) conservar + u undo + acción en ctrl+p para cualquier tarea (recomendado)",
+  "reportes": "ambos: sección Project info en H (con filtro) + bloque Project brief en diapositivas de x (recomendado)",
+  "html_imagenes": "embeber PNG/JPG inline como data-URI con límite prudente de tamaño — 100% offline (recomendado)",
+  "atajos": "dentro de Project Info: 1..9 / o abre URLs y O abre imágenes raw; en P usar D igual que en Kanban/Gantt (recomendado)",
+  "siguiente": "sí, abrir Batch 11 (comisión + E1/E2 del primer incremento) con lo elegido",
+  "general_note": ""
+}

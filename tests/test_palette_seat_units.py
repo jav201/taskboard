@@ -198,7 +198,10 @@ def test_tc_7008_names_and_words(arm):
     q = [k for k in keymap.KEYMAP if k.keys == ex("seat_shipped", "q_row", "keys")]
     assert [k.label for k in q] == [ex("seat_r0a", "q_label", "after")]
     words = {k.show: list(k.words) for k in keymap.KEYMAP if getattr(k, "words", ())}
-    assert words == _INC10A["palette"]["words"]
+    # Amended by inc11B (LLR-6110.1): `D Project info` adds English-only search words.
+    want_words = {**_INC10A["palette"]["words"],
+                  fx.INC11B_SEAT["show"]: list(fx.INC11B_SEAT["words"])}
+    assert words == want_words
     assert words["y"] == ["tray"]
     assert keymap.Key("x", "x", "x", "x").words == ()
 

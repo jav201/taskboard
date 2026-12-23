@@ -42,7 +42,8 @@ from textual.widgets.text_area import TextAreaTheme
 from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITIES,
                      DEFAULT_STAGE_STATE, STAGE_NAME_MAX, STAGE_STATES, STAGES_MAX,
                      Board, Project, Task, _country_calendar, _new_id, apply_project_stages,
-                     board_calendar, clean_stage_name, project_stages,
+                     board_calendar, clean_stage_name, find_info_tasks,
+                     project_has_info, project_stages,
                      calendar_names, city_names,
                      country_code, dependents_chain,
                      is_open, link_candidates, link_conflicts, loopers_of,
@@ -1997,6 +1998,7 @@ class ProjectPicker(ModalScreen[None]):
         ("d", "delete", "Delete"),
         ("m", "move_board", "Move to board"),
         ("r", "postmortem", "Postmortem"),
+        ("D", "project_info", "Project info"),
         Binding("j", "move(1)", show=False),
         Binding("k", "move(-1)", show=False),
     ]
@@ -2007,10 +2009,10 @@ class ProjectPicker(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="picker-box", classes="modal"):
-            # two rows (batch 9, R3a, LLR-5971.4): one row no longer holds `r postmortem` and
-            # `esc close` inside the box; one label, so no margin falls between its two rows
+            # two rows (batch 9, R3a, LLR-5971.4; amended inc11B, LLR-6112.1): holds
+            # `r postmortem · D info · esc close` inside the box with no margin gap
             yield Label("[b]Projects[/b]  —  e edit · x archive · d delete\n"
-                        "m move to board · [b]r postmortem[/b] · esc close",
+                        "m move to board · [b]r postmortem[/b] · [b]D info[/b] · esc close",
                         classes="modal-title")
             yield OptionList(id="proj-list")
 
@@ -2029,6 +2031,12 @@ class ProjectPicker(ModalScreen[None]):
         if p.status == "completed" and project_stages(p):
             line.append("  ·  ")                # `r` refuses a project with no stage (E3-R3-13)
             line.append("✓ r", HEX["done"])
+        if project_has_info(p):
+            line.append("  ·  ")
+            line.append("info", HEX["accent"])
+        elif find_info_tasks(self.board, p.id):
+            line.append("  ·  ")
+            line.append("INFO↑", HEX["soon"])
         return line
 
     def _reload(self, keep: str | None = None) -> None:
@@ -2074,6 +2082,13 @@ class ProjectPicker(ModalScreen[None]):
         if proj is None:
             return
         self.app.open_postmortem(proj.id, from_list=True)
+
+    def action_project_info(self) -> None:
+        """`D`: Project Info for the highlighted project (inc11B, LLR-6112.1)."""
+        proj = self._current()
+        if proj is None:
+            return
+        self.app.open_project_info(proj.id, from_list=True)
 
     def action_edit(self) -> None:
         proj = self._current()

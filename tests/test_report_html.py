@@ -32,8 +32,10 @@ PKG = Path(report_html.__file__).parent
 TOP_KEYS = {"v", "meta", "boards", "projects", "tasks", "people", "marks", "postmortem"}
 META_KEYS = {"generated", "today", "scope", "view"}
 BOARD_KEYS = {"key", "name", "colour"}
+# re-baselined for inc11D (batch 2026-12-22-batch-01, LLR-3101.1 amended): each project
+# carries `"info"` (None when empty/Inbox, or the Project Info dict when populated)
 PROJECT_KEYS = {"key", "board", "id", "name", "colour", "archived", "status", "momentum",
-                "open", "done", "late", "worst", "high", "due", "due_word", "phases"}
+                "open", "done", "late", "worst", "high", "due", "due_word", "phases", "info"}
 TASK_KEYS = {"key", "project", "board", "title", "phase", "priority", "start", "due",
              "due_in", "age", "done", "archived", "status", "blocked", "milestone", "mark",
              "mentions", "deps", "chain", "due_word", "notes_html", "notes_text", "urls"}

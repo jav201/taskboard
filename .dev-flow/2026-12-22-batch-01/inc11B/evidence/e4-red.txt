@@ -1,0 +1,130 @@
+Command exited with code 1.
+
+Command output:
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.1.1, pluggy-1.7.0 -- <home>/github/taskboard/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <home>/github/taskboard
+configfile: pyproject.toml
+plugins: platformdirs-4.14.9, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... 
+collecting 13 items                                                            
+collected 13 items                                                             
+
+tests/test_batch11_inc11b.py::test_tc_7850_keymap_d_seat_position_and_scoping FAILED [  7%]
+tests/test_batch11_inc11b.py::test_tc_7851_readme_documents_d_after_r FAILED [ 15%]
+tests/test_batch11_inc11b.py::test_at_6110_seat_help_palette_and_readme FAILED [ 23%]
+tests/test_batch11_inc11b.py::test_tc_7852_kanban_band_info_indicator_and_milestone_priority FAILED [ 30%]
+tests/test_batch11_inc11b.py::test_tc_7853_gantt_group_label_info_bit_and_shedding FAILED [ 38%]
+tests/test_batch11_inc11b.py::test_tc_7854_stage_gantt_info_indicator_no_truncation FAILED [ 46%]
+tests/test_batch11_inc11b.py::test_at_6111_subtle_info_indicators_without_clutter FAILED [ 53%]
+tests/test_batch11_inc11b.py::test_tc_7856_project_picker_row_badges FAILED [ 61%]
+tests/test_batch11_inc11b.py::test_tc_7855_project_picker_d_binding_title_and_action FAILED [ 69%]
+tests/test_batch11_inc11b.py::test_at_6112_project_picker_d_binding_and_badges FAILED [ 76%]
+tests/test_batch11_inc11b.py::test_tc_7857_app_action_project_info_dispatch_and_refusals FAILED [ 84%]
+tests/test_batch11_inc11b.py::test_tc_7858_palette_run_project_info_over_project_picker FAILED [ 92%]
+tests/test_batch11_inc11b.py::test_at_6113_app_dispatch_refusal_and_palette_forwarding FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_tc_7850_keymap_d_seat_position_and_scoping ________________
+tests/test_batch11_inc11b.py:86: in test_tc_7850_keymap_d_seat_position_and_scoping
+    assert len(keymap.KEYMAP) == seat["target_keymap_len"]
+E   assert 77 == 78
+E    +  where 77 = len((Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys=';', show=';', action='layer_toggle', label='More', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='q', show='q', action='quit', label='Quit', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='B', show='B', action='boards', label='Boards', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='ctrl+p', show='^p', action='command_palette', label='Palette', universal=True, priority=True, views=None, primary=False, group='system', bar=False, words=(), also=''), Key(keys='1', show='1', action="view('swimlanes')", label='Lanes', universal=False, priority=False, views=None, primary=True, group='views', bar=True, words=(), also=''), ...))
+E    +    where (Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys=';', show=';', action='layer_toggle', label='More', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='q', show='q', action='quit', label='Quit', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='B', show='B', action='boards', label='Boards', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='ctrl+p', show='^p', action='command_palette', label='Palette', universal=True, priority=True, views=None, primary=False, group='system', bar=False, words=(), also=''), Key(keys='1', show='1', action="view('swimlanes')", label='Lanes', universal=False, priority=False, views=None, primary=True, group='views', bar=True, words=(), also=''), ...) = keymap.KEYMAP
+___________________ test_tc_7851_readme_documents_d_after_r ____________________
+tests/test_batch11_inc11b.py:113: in test_tc_7851_readme_documents_d_after_r
+    assert lines[r_idx + 1].startswith("| `D` | Project info |"), lines[r_idx : r_idx + 3]
+E   AssertionError: ["| `r` | Postmortem | In the kanban or the gantt, with a project focused (`F`) or one of its cards selected, or on a row of `P`'s list: the project's closing numbers on the stage gantt's day axis — plan against actual per stage, roadblocks and who held them, entries per week, tasks added after the start, date slips, phase lead times. An open project shows its numbers to today. `tab` / `⇧tab` jump between sections, `H` writes the project's report with this section, `o` opens it, `?` lists the keys, `esc` closes |", '| `Q` / `P` | New project / Projects | Add a project / manage projects |', "| `f` | Phases | Add, rename, reorder or delete the board's phases |"]
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x7f3cdfa4fbb0>('| `D` | Project info |')
+E    +    where <built-in method startswith of str object at 0x7f3cdfa4fbb0> = '| `Q` / `P` | New project / Projects | Add a project / manage projects |'.startswith
+__________________ test_at_6110_seat_help_palette_and_readme ___________________
+tests/test_batch11_inc11b.py:118: in test_at_6110_seat_help_palette_and_readme
+    test_tc_7850_keymap_d_seat_position_and_scoping()
+tests/test_batch11_inc11b.py:86: in test_tc_7850_keymap_d_seat_position_and_scoping
+    assert len(keymap.KEYMAP) == seat["target_keymap_len"]
+E   assert 77 == 78
+E    +  where 77 = len((Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys=';', show=';', action='layer_toggle', label='More', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='q', show='q', action='quit', label='Quit', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='B', show='B', action='boards', label='Boards', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='ctrl+p', show='^p', action='command_palette', label='Palette', universal=True, priority=True, views=None, primary=False, group='system', bar=False, words=(), also=''), Key(keys='1', show='1', action="view('swimlanes')", label='Lanes', universal=False, priority=False, views=None, primary=True, group='views', bar=True, words=(), also=''), ...))
+E    +    where (Key(keys='?', show='?', action='legend', label='Map', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys=';', show=';', action='layer_toggle', label='More', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='q', show='q', action='quit', label='Quit', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='B', show='B', action='boards', label='Boards', universal=True, priority=False, views=None, primary=True, group='system', bar=True, words=(), also=''), Key(keys='ctrl+p', show='^p', action='command_palette', label='Palette', universal=True, priority=True, views=None, primary=False, group='system', bar=False, words=(), also=''), Key(keys='1', show='1', action="view('swimlanes')", label='Lanes', universal=False, priority=False, views=None, primary=True, group='views', bar=True, words=(), also=''), ...) = keymap.KEYMAP
+________ test_tc_7852_kanban_band_info_indicator_and_milestone_priority ________
+tests/test_batch11_inc11b.py:149: in test_tc_7852_kanban_band_info_indicator_and_milestone_priority
+    assert ind["kanban_token"] in plain_wide
+E   AssertionError: assert ' · info' in '▐ Client Portal  1 open · ends Jan 6 · 11 wd spare · project due +31d ── ◆ Jan 6 API freeze · in 15d'
+_____________ test_tc_7853_gantt_group_label_info_bit_and_shedding _____________
+tests/test_batch11_inc11b.py:196: in test_tc_7853_gantt_group_label_info_bit_and_shedding
+    assert ind["gantt_token"] in wide_plain
+E   AssertionError: assert 'info' in '▾ Portal                   ▲1 '
+____________ test_tc_7854_stage_gantt_info_indicator_no_truncation _____________
+tests/test_batch11_inc11b.py:230: in test_tc_7854_stage_gantt_info_indicator_no_truncation
+    assert ind["stage_gantt_token"] in portal_line[:30]
+E   AssertionError: assert ' · info' in '▾ Client Portal               '
+_____________ test_at_6111_subtle_info_indicators_without_clutter ______________
+tests/test_batch11_inc11b.py:237: in test_at_6111_subtle_info_indicators_without_clutter
+    test_tc_7852_kanban_band_info_indicator_and_milestone_priority(tmp_path / "k")
+tests/test_batch11_inc11b.py:149: in test_tc_7852_kanban_band_info_indicator_and_milestone_priority
+    assert ind["kanban_token"] in plain_wide
+E   AssertionError: assert ' · info' in '▐ Client Portal  1 open · ends Jan 6 · 11 wd spare · project due +31d ── ◆ Jan 6 API freeze · in 15d'
+____________________ test_tc_7856_project_picker_row_badges ____________________
+tests/test_batch11_inc11b.py:253: in test_tc_7856_project_picker_row_badges
+    assert t_pop.plain == rows["populated_with_info_task"]
+E   AssertionError: assert 'Client Porta...k  ·  2 tasks' == 'Client Porta...asks  ·  info'
+E     
+E     - Client Portal  ·  on_track  ·  2 tasks  ·  info
+E     ?                                       ---------
+E     + Client Portal  ·  on_track  ·  2 tasks
+____________ test_tc_7855_project_picker_d_binding_title_and_action ____________
+tests/test_batch11_inc11b.py:264: in test_tc_7855_project_picker_d_binding_title_and_action
+    assert "D" in keys
+E   AssertionError: assert 'D' in ['escape', 'e', 'x', 'd', 'm', 'r', ...]
+_______________ test_at_6112_project_picker_d_binding_and_badges _______________
+tests/test_batch11_inc11b.py:285: in test_at_6112_project_picker_d_binding_and_badges
+    test_tc_7856_project_picker_row_badges(tmp_path / "r")
+tests/test_batch11_inc11b.py:253: in test_tc_7856_project_picker_row_badges
+    assert t_pop.plain == rows["populated_with_info_task"]
+E   AssertionError: assert 'Client Porta...k  ·  2 tasks' == 'Client Porta...asks  ·  info'
+E     
+E     - Client Portal  ·  on_track  ·  2 tasks  ·  info
+E     ?                                       ---------
+E     + Client Portal  ·  on_track  ·  2 tasks
+__________ test_tc_7857_app_action_project_info_dispatch_and_refusals __________
+tests/test_batch11_inc11b.py:315: in test_tc_7857_app_action_project_info_dispatch_and_refusals
+    assert any(sev == "warning" and "Kanban" in m for m, sev in notices)
+E   assert False
+E    +  where False = any(<generator object test_tc_7857_app_action_project_info_dispatch_and_refusals.<locals>.<genexpr> at 0x7f3cde405ee0>)
+__________ test_tc_7858_palette_run_project_info_over_project_picker ___________
+tests/test_batch11_inc11b.py:365: in test_tc_7858_palette_run_project_info_over_project_picker
+    assert calls == [("p-portal", True)]
+E   AssertionError: assert [] == [('p-portal', True)]
+E     
+E     Right contains one more item: ('p-portal', True)
+E     
+E     Full diff:
+E     + []
+E     - [
+E     -     (...
+E     
+E     ...Full output truncated (4 lines hidden), use '-vv' to show
+___________ test_at_6113_app_dispatch_refusal_and_palette_forwarding ___________
+tests/test_batch11_inc11b.py:370: in test_at_6113_app_dispatch_refusal_and_palette_forwarding
+    await test_tc_7857_app_action_project_info_dispatch_and_refusals(tmp_path / "d")
+tests/test_batch11_inc11b.py:315: in test_tc_7857_app_action_project_info_dispatch_and_refusals
+    assert any(sev == "warning" and "Kanban" in m for m, sev in notices)
+E   assert False
+E    +  where False = any(<generator object test_tc_7857_app_action_project_info_dispatch_and_refusals.<locals>.<genexpr> at 0x7f3cde2e35a0>)
+=========================== short test summary info ============================
+FAILED tests/test_batch11_inc11b.py::test_tc_7850_keymap_d_seat_position_and_scoping
+FAILED tests/test_batch11_inc11b.py::test_tc_7851_readme_documents_d_after_r
+FAILED tests/test_batch11_inc11b.py::test_at_6110_seat_help_palette_and_readme
+FAILED tests/test_batch11_inc11b.py::test_tc_7852_kanban_band_info_indicator_and_milestone_priority
+FAILED tests/test_batch11_inc11b.py::test_tc_7853_gantt_group_label_info_bit_and_shedding
+FAILED tests/test_batch11_inc11b.py::test_tc_7854_stage_gantt_info_indicator_no_truncation
+FAILED tests/test_batch11_inc11b.py::test_at_6111_subtle_info_indicators_without_clutter
+FAILED tests/test_batch11_inc11b.py::test_tc_7856_project_picker_row_badges
+FAILED tests/test_batch11_inc11b.py::test_tc_7855_project_picker_d_binding_title_and_action
+FAILED tests/test_batch11_inc11b.py::test_at_6112_project_picker_d_binding_and_badges
+FAILED tests/test_batch11_inc11b.py::test_tc_7857_app_action_project_info_dispatch_and_refusals
+FAILED tests/test_batch11_inc11b.py::test_tc_7858_palette_run_project_info_over_project_picker
+FAILED tests/test_batch11_inc11b.py::test_at_6113_app_dispatch_refusal_and_palette_forwarding
+============================== 13 failed in 1.45s ==============================

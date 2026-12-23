@@ -724,9 +724,9 @@ def _refusal(src, dst, pid, mine, src_team, dst_team) -> str | None:
     clash = [x for x in [pid] + [t.id for t in mine] if x in dst_ids]
     if clash:
         return f"the target already holds the id {clash[0]}"
-    for t in mine:
-        if dst.image_dir(t.id).exists():
-            return f"the target already holds images/{t.id}"
+    for x in [pid] + [t.id for t in mine]:
+        if dst.image_dir(x).exists():
+            return f"the target already holds images/{x}"
     phases = {p.strip().lower() for p in dst.phases}
     missing = sorted({t.phase for t in mine if t.phase.strip().lower() not in phases})
     if missing:
@@ -775,6 +775,20 @@ def _log(folder: Path, day: str, entry: dict) -> None:
     write_atomic(p, json.dumps(items + [entry], indent=2, ensure_ascii=False))
 
 
+def _rewrite_image_refs(refs: list[str], old_dir: Path | None,
+                        new_dir: Path) -> list[str]:
+    """Rewrite absolute refs inside `old_dir` to `new_dir`; leave external paths
+    and remote URLs unchanged (shared by project and task moves, LLR-6105.2)."""
+    out = []
+    for ref in refs:
+        r = Path(ref)
+        if old_dir is not None and r.is_absolute() and _inside(r, old_dir):
+            out.append(str(new_dir / r.resolve().relative_to(old_dir.resolve())))
+        else:
+            out.append(ref)
+    return out
+
+
 def move_project(src: Board, dst: Board, project_id: str, plan: MovePlan, day: str,
                  names: tuple[str, str]) -> tuple[Board, list[str]]:
     """Carry the project out on COPIES of both boards; return the new source
@@ -807,22 +821,19 @@ def move_project(src: Board, dst: Board, project_id: str, plan: MovePlan, day: s
         proj.present_rank = None
         moving = [t for t in new_src.tasks if t.id in ids]
         images = (src.path.parent / "images").resolve()
-        # the folders that move: a task's own, directly under the source's images/
-        # (a junction or link elsewhere stays, and so do the references into it)
-        img_src = {t.id: src.image_dir(t.id) for t in moving
-                   if src.image_dir(t.id).is_dir()
-                   and src.image_dir(t.id).resolve().parent == images}
+        # the folders that move: the project's and each task's own, directly
+        # under the source's images/ (a junction or link elsewhere stays, and
+        # so do the references into it; LLR-6105.2/.3)
+        img_src = {oid: src.image_dir(oid)
+                   for oid in [proj.id] + [t.id for t in moving]
+                   if src.image_dir(oid).is_dir()
+                   and src.image_dir(oid).resolve().parent == images}
+        proj.images = _rewrite_image_refs(
+            proj.images, img_src.get(proj.id), dst.image_dir(proj.id))
         for t in moving:
             t.depends_on = [d for d in t.depends_on if d in ids]
-            old_dir, new_dir = img_src.get(t.id), dst.image_dir(t.id)
-            refs = []
-            for ref in t.images:
-                r = Path(ref)
-                if old_dir is not None and r.is_absolute() and _inside(r, old_dir):
-                    refs.append(str(new_dir / r.resolve().relative_to(old_dir.resolve())))
-                else:
-                    refs.append(ref)
-            t.images = refs
+            t.images = _rewrite_image_refs(
+                t.images, img_src.get(t.id), dst.image_dir(t.id))
         new_src.tasks = [t for t in new_src.tasks if t.id not in ids]
         for t in new_src.tasks:
             t.depends_on = [d for d in t.depends_on if d not in ids]

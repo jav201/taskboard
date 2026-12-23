@@ -39,7 +39,7 @@ from .lens import LensBoard, origin
 from .models import (Board, CASCADE_DEFAULT_MODE, CASCADE_MODES, PROJECT_COLORS, Project, Task,
                      board_calendar, counter_days, counter_mode, critical_chain, days_in_phase, effective_country, is_open, link_conflicts, link_marks,
                      open_predecessors, parse_iso, present_order, project_calendar, project_end,
-                     task_calendar, unblocks_count, _md)
+                     project_has_info, task_calendar, unblocks_count, _md)
 from .team_sync import TeamState, sync_tone
 from .entries import open_roadblocks, project_entries
 from .wave import DOT_ROWS, Bitmap, load_curve
@@ -3654,8 +3654,10 @@ def _gantt_group_label(g: GanttGroup, label_w: int, paged: bool = False,
         bits.append((f"▲{g.late}", "over"))
     if g.rest and wide:
         bits.append((f"✓{len(g.rest)}", "done"))
+    if wide and project_has_info(g.project):
+        bits.append(("info", "mut"))      # lowest retention priority: sheds first (LLR-6111.2)
     while bits and label_w - 2 - vis(" ".join(t for t, _ in bits)) - 2 < 1:
-        bits.pop()                        # a narrow label sheds ✓n, then ▲n, then N
+        bits.pop()                        # a narrow label sheds info, then ✓n, then ▲n, then N
     plain = " ".join(t for t, _ in bits)
     name_w = label_w - 2 - vis(plain) - (2 if bits else 1)
     hue = g.project.color if g.project is not None else "dim"
@@ -4531,8 +4533,11 @@ def _stage_gantt_rows(projs, board, ax: GanttAxis, geo, label_w: int, chip_w: in
                 + (c(f" ✓{hidden}", "done") if hidden else ""))
         mark = _stage_mark(sp.sc)
         lw = label_w - (1 if mark else 0)
-        name = c(_literal_cell(p.name, lw - 2 - vis(tail_plain), pad=False), hue, bold=True)
-        label = mark + c("▾ ", hue) + name + tail
+        room = lw - 2 - vis(tail_plain)
+        info_tag = (c(" · info", "mut")
+                    if project_has_info(p) and vis(p.name) + 7 <= room else "")
+        name = c(_literal_cell(p.name, room - (7 if info_tag else 0), pad=False), hue, bold=True)
+        label = mark + c("▾ ", hue) + name + info_tag + tail
         cells = _gantt_span(p, ax, board.project_progress(p.id, False), 0)
         chip = (c(fit("✓", chip_w, "right"), "done") if sp.sc.finished and chip_w
                 else gantt_due_chip(p.due_date, today, chip_w, board, project_id=p.id))
@@ -7235,19 +7240,22 @@ def _band_rule(facts: list[tuple], seps: list[int], w: int) -> str:
 
 
 def _band_facts(band: KanbanBand, today: date, board: Board,
-                finish: str = "") -> list[tuple]:
+                finish: str = "", show_info: bool = False) -> list[tuple]:
     """The band's facts left to right. The plan-finish text is NOT built here:
     the caller passes the `finish` it decided to draw (`""` for none), inserted
     at its base place — after `at risk`, before `project …` (LLR-5101.3). The
     ` · project <due fact>` is appended when the project has a readable due,
     except when `finish` says ` · on the due` (LLR-5102.1, R-E1-2) — a past due
-    included (LLR-5102.2, the owner's verdict i2, R-OWN-3)."""
+    included (LLR-5102.2, the owner's verdict i2, R-OWN-3). When `show_info` is
+    True, inserts dim ` · info` after the open/high counts (LLR-6111.1)."""
     facts = [("▐ ", band.color), (band.name, band.color, True),
              (f"  {band.n_open} open", "mut")]
     if band.n_high:
         facts.append((f" · {band.n_high} high ↑", "mut"))
     p = band.project
     if p is not None:
+        if show_info:
+            facts.append((" · info", "mut"))
         o = origin(board, p)
         if o is not None:
             name = fit(_board_name(o.board_name), 14).rstrip()
@@ -7358,12 +7366,22 @@ def band_rule_facts(board: Board, band: KanbanBand, today: date, show_archived: 
 
     bare_run = run_for(facts)
     bare = facts + ([(" ── ", "frame")] + bare_run if bare_run else [])
+    has_info = project_has_info(p)
+    # Preference order when room permits without altering milestones (LLR-6111.1):
+    # (info + finish) -> (info only) -> (finish only) -> bare.
+    attempts: list[tuple[str, bool]] = []
+    if has_info and finish:
+        attempts.append((finish, True))
+    if has_info:
+        attempts.append(("", True))
     if finish:
-        fin_facts = _band_facts(band, today, board, finish)
-        fin_run = run_for(fin_facts)
-        fin = fin_facts + ([(" ── ", "frame")] + fin_run if fin_run else [])
-        if fin_run == bare_run and sum(vis(f[0]) for f in fin) <= w:
-            return fin, bool(fin_run)
+        attempts.append((finish, False))
+    for fin_txt, want_info in attempts:
+        cand_facts = _band_facts(band, today, board, fin_txt, show_info=want_info)
+        cand_run = run_for(cand_facts)
+        cand = cand_facts + ([(" ── ", "frame")] + cand_run if cand_run else [])
+        if cand_run == bare_run and sum(vis(f[0]) for f in cand) <= w:
+            return cand, bool(cand_run)
     return bare, bool(bare_run)
 
 

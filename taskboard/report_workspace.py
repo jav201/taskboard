@@ -119,6 +119,20 @@ a{color:var(--accent)}
 #cclose{position:absolute;top:.7rem;right:.8rem;border-radius:8px}
 footer{color:var(--mut);font-size:.82rem;margin-top:3rem;border-top:1px solid var(--line);
   padding-top:.75rem}
+#s-project-info .pi-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--pi-hue,var(--violet));border-radius:8px;padding:1rem 1.2rem;margin:.7rem 0}
+#s-project-info .pi-grid{display:grid;grid-template-columns:3fr 2fr;gap:1.2rem;align-items:start}
+@media(max-width:860px){#s-project-info .pi-grid{grid-template-columns:1fr}}
+#s-project-info .pi-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.6rem;flex-wrap:wrap}
+#s-project-info .pi-name{font-size:1.05rem;font-weight:700}
+#s-project-info .pi-meta{color:var(--mut);font-size:.86rem}
+#s-project-info .pi-notes{line-height:1.55;font-size:.94rem}
+#s-project-info .pi-sub{color:var(--mut);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;margin:.2rem 0 .45rem;font-weight:650}
+#s-project-info .pi-links{list-style:none;margin:0 0 .9rem;padding:0}
+#s-project-info .pi-links li{margin:.25rem 0;font-size:.88rem;word-break:break-all}
+#s-project-info .pi-imgs{display:grid;grid-template-columns:1fr;gap:.55rem}
+#s-project-info .pi-img figure{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.35rem}
+#s-project-info .pi-img img{width:100%;height:auto;border-radius:4px;display:block}
+#s-project-info .pi-img figcaption,.pi-note{color:var(--mut);font-size:.8rem;margin:.25rem 0 0}
 #s-postmortem .pm-sub{color:var(--mut);font-size:.88rem;margin:.1rem 0 .8rem}
 #s-postmortem h3{font-size:.92rem;margin:1.4rem 0 .4rem;font-weight:600}
 #s-postmortem .pm-gantt{background:var(--panel);border:1px solid var(--line);border-radius:8px}
@@ -165,7 +179,8 @@ footer{color:var(--mut);font-size:.82rem;margin-top:3rem;border-top:1px solid va
   .scr{display:none!important}
   .prt{display:inline!important}
   .prtb{display:block!important}
-  .tile,.tbl-wrap,table,.note,.ms{background:#fff;border-color:#bbb}
+  .tile,.tbl-wrap,table,.note,.ms,#s-project-info .pi-card{background:#fff;border-color:#bbb}
+  #s-project-info .pi-card{break-inside:avoid}
   #s-postmortem .pm-gantt{background:#fff;border-color:#bbb}
   #s-postmortem text{fill:#000}
   .pm-cols{display:block}
@@ -201,7 +216,10 @@ const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
 const STATUS = ['open', 'late', 'done', 'archived'];
 const STATUS_DEFAULT = ['open', 'late', 'done'];
-const SECTIONS = (DATA.postmortem ? ['postmortem'] : []).concat(['gantt', 'table', 'notes', 'milestones']);
+const HAS_PINFO = DATA.projects.some(p => p.info);
+const SECTIONS = (HAS_PINFO ? ['project-info'] : [])
+  .concat(DATA.postmortem ? ['postmortem'] : [])
+  .concat(['gantt', 'table', 'notes', 'milestones']);
 const ZOOMS = ['fit', 'day', 'week', 'month'];
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BOARDS = new Map(DATA.boards.map(b => [b.key, b]));
@@ -224,6 +242,9 @@ function make(tag, cls, text){
 }
 function hue(c){ return /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#8b98a5'; }
 function safeHref(u){ return /^https?:\/\//i.test(u || '') ? u : null; }
+function safeDataImg(u){
+  return /^data:image\/(?:png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/=]+$/.test(u || '') ? u : null;
+}
 function boardName(k){ const b = BOARDS.get(k); return b ? b.name : ''; }
 function projectName(k){ const p = PROJECTS.get(k); return p ? p.name : ''; }
 function colourOf(t){ const p = PROJECTS.get(t.project); return hue(p ? p.colour : ''); }
@@ -753,6 +774,77 @@ function renderMilestones(list){
   $('#ms-empty').hidden = ms.length > 0;
 }
 
+// ---- project info section (batch 2026-12-22-batch-01, inc11D, HLR-6132) ---------------------
+function renderProjectInfo(){
+  const sec = $('#s-project-info');
+  if(!HAS_PINFO) return;
+  sec.replaceChildren();
+  sec.appendChild(make('h2', null, 'Project info'));
+  const shown = DATA.projects.filter(p => p.info && view.p.has(p.key));
+  if(!shown.length){
+    sec.appendChild(make('p', 'showing', 'No project info among the projects shown.'));
+    return;
+  }
+  for(const p of shown){
+    const info = p.info;
+    const card = make('div', 'pi-card');
+    card.dataset.project = p.key;
+    card.style.setProperty('--pi-hue', hue(p.colour));
+    const hdr = make('div', 'pi-hdr');
+    hdr.appendChild(make('span', 'pi-name', p.name));
+    hdr.appendChild(make('span', 'pi-meta',
+      boardName(p.board) + ' · ' + info.urls.length + ' links · ' + info.images.length + ' images'));
+    card.appendChild(hdr);
+    const grid = make('div', 'pi-grid');
+    const left = make('div');
+    left.appendChild(make('div', 'pi-sub', 'Notes'));
+    const nbox = make('div', 'pi-notes');
+    if(info.notes_html) nbox.innerHTML = info.notes_html;
+    else nbox.appendChild(make('span', 'cap', 'No notes.'));
+    left.appendChild(nbox);
+    grid.appendChild(left);
+    if(info.urls.length || info.images.length){
+      const right = make('div');
+      if(info.urls.length){
+        right.appendChild(make('div', 'pi-sub', 'Links'));
+        const ul = make('ul', 'pi-links');
+        for(const u of info.urls){
+          const href = safeHref(u);
+          if(!href) continue;
+          const li = make('li');
+          const a = make('a', null, href.replace(/^https?:\/\//i, ''));
+          a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          li.appendChild(a); ul.appendChild(li);
+        }
+        right.appendChild(ul);
+      }
+      if(info.images.length){
+        right.appendChild(make('div', 'pi-sub', 'Images (embedded offline)'));
+        const imgs = make('div', 'pi-imgs');
+        for(const item of info.images){
+          const uri = safeDataImg(item.data_uri);
+          if(uri){
+            const wrap = make('div', 'pi-img');
+            const fig = make('figure');
+            const img = make('img');
+            img.src = uri; img.alt = item.name || 'image';
+            fig.appendChild(img);
+            fig.appendChild(make('figcaption', null, item.name || 'image'));
+            wrap.appendChild(fig); imgs.appendChild(wrap);
+          } else {
+            const label = (item.name || 'image') + (item.note ? ' (' + item.note + ')' : '');
+            imgs.appendChild(make('p', 'pi-note', label));
+          }
+        }
+        right.appendChild(imgs);
+      }
+      grid.appendChild(right);
+    }
+    card.appendChild(grid);
+    sec.appendChild(card);
+  }
+}
+
 // ---- the postmortem part (LLR-5987.2): the server-built html only ------------------------------
 const CLOSED_H2 = __CLOSED_H2__;
 const CLOSED_HEAD = __CLOSED_HEAD__;
@@ -817,13 +909,14 @@ function printView(){ window.print(); }
 function inOrder(list, id, used){ return new Set(list.map(id).filter(x => used.has(x))); }
 // a project's counts over the KEPT tasks' own status / priority fields; worst and
 // momentum, which only the server can derive, leave the download
-function keptCounts(p, tasks){
+function keptCounts(p, tasks, keepInfo){
   const mine = tasks.filter(t => t.project === p.key);
   const open = mine.filter(t => t.status === 'open' || t.status === 'late');
   return Object.assign({}, p, {open: open.length,
     late: mine.filter(t => t.status === 'late').length,
     done: mine.filter(t => t.status === 'done').length,
-    high: open.filter(t => t.priority === 'high').length, worst: null, momentum: null});
+    high: open.filter(t => t.priority === 'high').length, worst: null, momentum: null,
+    info: keepInfo ? p.info : null});
 }
 // with the notes off a mention travels only when its person is a pressed people filter
 function keptMentions(t){
@@ -833,6 +926,10 @@ function keptMentions(t){
 function reduce(kept){
   const keys = new Set(kept.map(t => t.key));
   const notes = view.sec.has('notes');
+  const keepInfo = HAS_PINFO && view.sec.has('project-info');
+  const infoKeys = keepInfo
+    ? DATA.projects.filter(p => p.info && view.p.has(p.key)).map(p => p.key)
+    : [];
   const tasks = kept.map(t => Object.assign({}, t, {
     deps: t.deps.filter(k => keys.has(k)), chain: t.chain.filter(k => keys.has(k)),
     notes_html: notes ? t.notes_html : '', notes_text: notes ? t.notes_text : '',
@@ -840,13 +937,14 @@ function reduce(kept){
   const part = keepPostmortem();
   const rowKeys = new Set(part && part.kind === 'closed' ? part.rows.map(r => r.project) : []);
   const wl = {
-    p: inOrder(DATA.projects, p => p.key, new Set(tasks.map(t => t.project).concat([...rowKeys]))),
+    p: inOrder(DATA.projects, p => p.key,
+      new Set(tasks.map(t => t.project).concat([...rowKeys], infoKeys))),
     s: WL.s,
     u: inOrder(DATA.people, p => p.id, new Set(tasks.flatMap(t => t.mentions))),
     m: inOrder(DATA.marks, m => m.key, new Set(tasks.map(t => t.mark).filter(Boolean))),
     sec: WL.sec, z: WL.z};
   const boards = DATA.boards.filter(b => tasks.some(t => t.board === b.key) ||
-    DATA.projects.some(p => rowKeys.has(p.key) && p.board === b.key));
+    DATA.projects.some(p => (rowKeys.has(p.key) || infoKeys.includes(p.key)) && p.board === b.key));
   const only = (set, allowed) => new Set([...set].filter(x => allowed.has(x)));
   const rv = Object.assign({}, view, {p: only(view.p, wl.p), u: only(view.u, wl.u), m: only(view.m, wl.m)});
   const sc = DATA.meta.scope;
@@ -857,7 +955,7 @@ function reduce(kept){
               boards: boards.map(b => b.name)},
       view: {state: hashOf(rv, wl), summary: summaryText(rv, wl), exported: localIso()}},
     boards,
-    projects: DATA.projects.filter(p => wl.p.has(p.key)).map(p => keptCounts(p, tasks)),
+    projects: DATA.projects.filter(p => wl.p.has(p.key)).map(p => keptCounts(p, tasks, keepInfo)),
     tasks,
     people: DATA.people.filter(p => wl.u.has(p.id)),
     marks: DATA.marks.filter(m => wl.m.has(m.key)),
@@ -925,6 +1023,7 @@ function render(){
   renderHeader(kept);
   renderTiles(kept);
   for(const s of SECTIONS) $('#s-' + s).hidden = !view.sec.has(s);
+  renderProjectInfo();
   renderPostmortem();
   renderGantt(kept);
   renderTable(kept);
@@ -1024,6 +1123,8 @@ SHELL = """<!doctype html>
   <div class="tile"><div class="n" id="tile-archived">0</div><div class="k">archived</div></div>
 </div>
 <p class="showing" id="showing"></p>
+
+<section id="s-project-info" hidden></section>
 
 <section id="s-postmortem" hidden></section>
 

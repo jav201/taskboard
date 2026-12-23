@@ -48,11 +48,17 @@ async def _settle(pilot, n: int = 3) -> None:
 # HLR-6001 — English-only ctrl+p palette (A-R0a-4)
 # =========================================================================== #
 def test_tc_7501_seat_words_english_only():
-    """TC-7501 (LLR-6001.1/1): only the 8 seat rows in `palette.words` carry extra search words,
-    all strictly English or key names; zero Spanish words remain on the seat."""
+    """TC-7501 (LLR-6001.1/1; re-baselined R-BE-B11-3 for Batch 11 inc11B LLR-6110.1):
+    only the 8 inc10A seat rows plus Batch 11 inc11B's English `D Project info` row carry
+    extra search words, all strictly English or key names; zero Spanish words remain."""
+    inc11b = json.loads(
+        (REPO / ".dev-flow" / "2026-12-22-batch-01" / "inc11B" / "examples" / "examples.json")
+        .read_text(encoding="utf-8")
+    )["seat"]
+    want = {**ex("palette", "words"), inc11b["show"]: list(inc11b["words"])}
     got = {k.show: list(k.words) for k in keymap.KEYMAP if k.words}
-    assert got == ex("palette", "words")
-    assert len(got) == ex("palette", "rows_with_words")
+    assert got == want
+    assert len(got) == ex("palette", "rows_with_words") + 1
 
 
 def test_tc_7502_retired_spanish_queries_match_no_seat_row():

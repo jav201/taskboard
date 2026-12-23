@@ -1,0 +1,8 @@
+Command:
+env -u NO_COLOR PYTHONDONTWRITEBYTECODE=1 HOME=/tmp/tb-11a-green .venv/bin/python -m pytest tests/test_batch11_inc11a.py tests/test_boards_move.py tests/test_boards.py tests/test_boards_backlog_round.py tests/test_stages_model.py tests/test_team_sync.py tests/test_history_log.py -q
+
+Output (Linux x86_64, Python 3.14.10, Textual 8.2.8):
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+....................................................................     [100%]
+212 passed in 25.35s

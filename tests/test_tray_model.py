@@ -172,7 +172,7 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
     census = ex("notify_census")
     assert "notify" in TaskboardApp.__dict__, "TaskboardApp does not override notify"
     root = Path(__file__).resolve().parents[1] / "taskboard"
-    shipped, target_kw, postmortem = {}, 0, 0
+    shipped, target_kw, postmortem, project_info = {}, 0, 0, 0
     for f in census["per_file"]:
         tree = ast.parse((root / f).read_text(encoding="utf-8"))
         n = 0
@@ -201,6 +201,9 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
                 continue            # LLR-5971.2): new sites, not shipped ones (R-BE-B9-3, the
                                     # batch-end pass, as R-E4-B9-I4 ruled for `Palette`; the
                                     # R3 integration's row 5 re-baselined only AT-5801)
+            if isinstance(title, ast.Name) and title.id == "PINFO_TITLE":
+                project_info += 1   # inc11B's own `Project info` refusal helper (LLR-6113.1)
+                continue
             n += 1
         shipped[f] = n
     assert target_kw == census["passing_target"]
@@ -209,6 +212,7 @@ def test_TC_6601_LLR_5801_1_call_sites_unchanged():
     # set apart, never loosened (R-BE-B9-3): exactly the two `refuse` helpers in app.py,
     # `action_postmortem`'s and `open_postmortem`'s, as AT-5801's real count holds them
     assert postmortem == 2, postmortem
+    assert project_info == 1, project_info
     assert sum(census["per_file"].values()) == census["total"]
 
 

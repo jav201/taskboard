@@ -48,9 +48,12 @@ def _help_entries() -> list[str]:
     out = [f"{ctrl_p['show']} {ctrl_p['label']}"] + [
         e.replace(f"Q {q['before']}", f"Q {q['after']}") for e in fx.help_entries()]
     # re-baselined (R-E1-B9-8 / R-E1-R3-6, 00-e1-rulings.md, batch 2026-12-18-batch-02 incR3a,
-    # LLR-5972.5): R3a's `r Postmortem` follows `p Plan` on the gantt's Global line
-    p, r = r0a.ex("seat_shipped", "p_row"), r0a.R3A_SEAT["row"]
-    out.insert(out.index(f"{p['show']} {p['label']}") + 1, f"{r['show']} {r['label']}")
+    # LLR-5972.5; R-BE-B11-5, batch 2026-12-22-batch-01 inc11B, LLR-6110.1): R3a's
+    # `r Postmortem` and inc11B's `D Project info` follow `p Plan` on the gantt's Global line
+    p, r, d = r0a.ex("seat_shipped", "p_row"), r0a.R3A_SEAT["row"], r0a.INC11B_SEAT
+    at = out.index(f"{p['show']} {p['label']}") + 1
+    out.insert(at, f"{r['show']} {r['label']}")
+    out.insert(at + 1, f"{d['show']} {d['label']}")
     assert out == r0a.ex("global", "gantt", "r0a"), out
     return out
 

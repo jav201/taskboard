@@ -1,0 +1,7 @@
+Command:
+env -u NO_COLOR PYTHONDONTWRITEBYTECODE=1 HOME=/tmp/tb-11a-laws .venv/bin/python -m pytest tests/test_markup_census.py tests/test_markup_sites.py tests/test_keymap.py tests/test_readme.py tests/test_colour_budget_app.py tests/test_hygiene.py tests/test_english.py tests/test_prism_laws.py tests/test_help_keys.py tests/test_privacy_sweep.py -q
+
+Output (Linux x86_64, Python 3.14.10, Textual 8.2.8):
+........................................................................ [ 64%]
+.......................................                                  [ 100%]
+111 passed in 131.69s (0:02:11)

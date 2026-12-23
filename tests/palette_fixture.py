@@ -101,6 +101,14 @@ def ex(*path):
 # F1). Only what the row changes is changed; every other expected value is R0a's.
 R3A_SEAT = json.loads((_BATCH / "incR3a" / "examples" / "examples.json")
                       .read_text(encoding="utf-8"))["seat"]
+INC11B_SEAT = json.loads(
+    (_REPO / ".dev-flow" / "2026-12-22-batch-01" / "inc11B" / "examples" / "examples.json")
+    .read_text(encoding="utf-8")
+)["seat"]
+INC11C_CMD = json.loads(
+    (_REPO / ".dev-flow" / "2026-12-22-batch-01" / "inc11C" / "examples" / "examples.json")
+    .read_text(encoding="utf-8")
+)["palette_command"]["title"]
 
 
 def _row_parts(text: str) -> tuple[str, str, list[str]]:
@@ -108,7 +116,12 @@ def _row_parts(text: str) -> tuple[str, str, list[str]]:
     if "  " not in text:
         return "", text, []
     show, label = text.split("  ", 1)
-    return show, label, list(EX["seat_r0a"]["words"].get(show, []))
+    extra = list(EX["seat_r0a"]["words"].get(show, []))
+    if show == R3A_SEAT["row"]["show"]:
+        extra = list(R3A_SEAT["row"]["words"])
+    elif show == INC11B_SEAT["show"]:
+        extra = list(INC11B_SEAT["words"])
+    return show, label, extra
 
 
 def _tier(show: str, label: str, words: list[str], q: str) -> int:
@@ -230,6 +243,145 @@ def _with_r3a() -> dict:
         else:
             for w in lines:
                 assert lines[w]["after"] == g["rows_r0a"][w], (view, w)
+
+    # re-baselined (batch 2026-12-22-batch-01 inc11B, LLR-6110.1): `D  Project info` sits
+    # immediately after `r  Postmortem` with the same scoping (`kanban`, `gantt`, `the P list`).
+    from taskboard.modals import global_lines as _global_lines
+    d_show, d_label = INC11B_SEAT["show"], INC11B_SEAT["label"]
+    d_words = list(INC11B_SEAT["words"])
+    d_views = list(INC11B_SEAT["views"])
+    d_text = f"{d_show}  {d_label}"
+    d_parts = (d_show, d_label, d_words)
+    d_at = seat_at[d_text]
+
+    def place_d_row(rows: list[str], view: str, live_n: int) -> list[str]:
+        rows = list(rows)
+        if view in d_views:
+            rows.insert(rows.index(r_text) + 1, d_text)
+        else:
+            later = [i for i in range(live_n, len(rows)) if seat_at[rows[i]] > d_at]
+            rows.insert(later[0] if later else len(rows), d_text)
+        return rows
+
+    for view in VIEWS:
+        live_n = pal[view]["live"]
+        rows_of[view] = pal[view]["rows"] = place_d_row(pal[view]["rows"], view, live_n)
+        pal[view]["live"] = live_n + (view in d_views)
+        pal[view]["help"][d_text] = R3A_SEAT["palette_help"]
+    rows_of["home"] = pal["home"]["rows"] = place_d_row(pal["home"]["rows"], "kanban", 0)
+    out["refuse_view"][d_show] = R3A_SEAT["palette_refuse_view"].replace(
+        row["label"], d_label, 1)
+    out["refuse_screen"][d_show] = R3A_SEAT["palette_refuse_screen"].replace(
+        row["label"], d_label, 1)
+    s["rows"] += 1
+    s["palette_rows"] += 1
+    s["palette_rows_home"] += 1
+    s["words"][d_show] = d_words
+    for ctx in out["gate_screens"].values():
+        if "listed" in ctx:
+            ctx["listed"] += 1
+
+    def place_d(found: list[str], view: str, q: str, cut: bool = False) -> list[str]:
+        rows = rows_of[view]
+        found = list(found)
+        if not fold(q):
+            found.insert(rows.index(d_text), d_text)
+            return found
+        t = _tier(*d_parts, q)
+        if not t:
+            return found
+        mine = (-t, rows.index(d_text))
+        for i, text in enumerate(found):
+            disc = rows.index(text) if text in rows else len(rows) + 1
+            if (-_tier(*_row_parts(text), q), disc) > mine:
+                found.insert(i, d_text)
+                return found
+        if not cut:
+            found.append(d_text)
+        return found
+
+    for view, by_word in out["search"].items():
+        for w in by_word:
+            by_word[w] = place_d(by_word[w], view, w)
+    for w, found in list(out["search_es"].items()):
+        out["search_es"][w] = place_d(found, "kanban", w, cut=len(found) >= 3)[:3]
+    for key in ("search_es_first", "search_keynames_first"):
+        for w in out[key]:
+            out[key][w] = place_d([out[key][w]], "kanban", w, cut=True)[0]
+    for key, found in list(out["search_more"].items()):
+        try:
+            q = ast.literal_eval(key)
+        except (SyntaxError, ValueError):
+            continue
+        out["search_more"][key] = place_d(found, "kanban", q)
+    out["search_max_over_plan"] = place_d(out["search_max_over_plan"], "kanban", "max")
+    s_list = out["search_more"][repr("s")]
+    out["search_s_screenshot_index"] = s_list.index("Screenshot")
+    out["search_s_seat_tier2_last"] = max(i for i, t in enumerate(s_list)
+                                          if t in rows_of["kanban"]
+                                          and _tier(*_row_parts(t), "s") == 2)
+    if d_text in s_list:
+        out["search_s_tiers"][d_text] = _tier(*d_parts, "s")
+    d_entry = f"{d_show} {d_label}"
+    for view, g in out["global"].items():
+        if view in d_views:
+            g["r0a"].insert(g["r0a"].index(entry) + 1, d_entry)
+            g["rows_r0a"] = {w: _global_lines(g["r0a"], int(w)) for w in g["rows_r0a"]}
+
+    # re-baselined (batch 2026-12-22-batch-01 inc11C, LLR-5901.5 amended): on the main screen
+    # (`screen is screen_stack[0]`), `TaskboardApp.get_system_commands` appends
+    # `"Move task into Project info"` sorted alphabetically among Textual's commands; modal
+    # screens (PlanView, Home, Capture, etc.) keep their exact pre-Batch-11 tail untouched.
+    out["textual_listed"] = sorted(out["textual_listed"] + [INC11C_CMD])
+    out["gate_screens"]["kanban"]["textual_listed"] = sorted(
+        out["gate_screens"]["kanban"]["textual_listed"] + [INC11C_CMD]
+    )
+    tail_order = list(out["textual_listed"])
+
+    def place_sys_cmd(found: list[str], view: str, q: str, cut: bool = False) -> list[str]:
+        rows = rows_of[view]
+        found = list(found)
+        if not fold(q):
+            # Empty query lists seat rows then tail_order sorted by title
+            pos = len(rows) + tail_order.index(INC11C_CMD)
+            found.insert(pos, INC11C_CMD)
+            return found
+        t = _tier("", INC11C_CMD, [], q)
+        if not t:
+            return found
+        mine = (-t, 1, tail_order.index(INC11C_CMD))
+        for i, text in enumerate(found):
+            if text in rows:
+                other = (-_tier(*_row_parts(text), q), 0, rows.index(text))
+            else:
+                other = (
+                    -_tier("", text, [], q),
+                    1,
+                    tail_order.index(text) if text in tail_order else len(tail_order),
+                )
+            if other > mine:
+                found.insert(i, INC11C_CMD)
+                return found
+        if not cut:
+            found.append(INC11C_CMD)
+        return found
+
+    for view, by_word in out["search"].items():
+        for w in by_word:
+            by_word[w] = place_sys_cmd(by_word[w], view, w)
+    for w, found in list(out["search_es"].items()):
+        out["search_es"][w] = place_sys_cmd(found, "kanban", w, cut=len(found) >= 3)[:3]
+    for key in ("search_es_first", "search_keynames_first"):
+        for w in out[key]:
+            out[key][w] = place_sys_cmd([out[key][w]], "kanban", w, cut=True)[0]
+    for key, found in list(out["search_more"].items()):
+        try:
+            q = ast.literal_eval(key)
+        except (SyntaxError, ValueError):
+            continue
+        out["search_more"][key] = place_sys_cmd(found, "kanban", q)
+    s_list = out["search_more"][repr("s")]
+    out["search_s_screenshot_index"] = s_list.index("Screenshot")
     return out
 
 

@@ -18,7 +18,7 @@ from typing import NamedTuple
 from rich.style import Style
 from rich.text import Text
 from textual import events
-from textual.app import App, ComposeResult
+from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
 from textual.color import Color
 from textual.command import DiscoveryHit, Hit, Hits, Provider
@@ -42,7 +42,8 @@ from .inbox import (INBOX_NAME, DumpTarget, Inbox, _title_row, append_entry_for,
                     wait_target, with_note, without_note)
 from .suggest import bars, corpus, options, suggest, suggest_all
 from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_MIGRATION,
-                     _MAX_DATES, Board, Project, Task, _new_id, project_stages,
+                     _MAX_DATES, Board, Project, Task, _new_id, find_info_tasks,
+                     migrate_task_to_project_info, project_stages,
                      archive_refusal, board_calendar, calendar_names, calendar_setting, chain_template, counter_mode, default_board_path, fold_text, grab_clipboard_image, grab_clipboard_text, is_open,
                      link_refusal,
                      milestone_candidates, milestones_marked, next_priority, parse_iso,
@@ -70,6 +71,10 @@ from .plan_view import (PlanView, REFUSE_HAS_STAGES, REFUSE_NO_PROJECT, REFUSE_N
                         NOTICE_TITLE as PLAN_TITLE, _plural)
 from .postmortem_view import (COPY as PM_COPY, NOTICE_TITLE as PM_TITLE, PostmortemView,
                               compile_for, palette_own)
+from .project_info_view import (DRAWER_WIDE_MIN, DRAWER_W_MID, DRAWER_W_WIDE,
+                                PALETTE_MOVE_INFO_TITLE, MigrateInfoModal,
+                                ProjectInfoDrawer, ProjectInfoEditModal)
+PINFO_TITLE = "Project info"
 from .ribbon import (Counter, Ribbon, StatusLine, StatusRow, format_counter,
                      outcome_room)
 from .tray import (PANEL_SIDE_MIN, LiveGroups, Notice, NoticeLine, Target, Tray,
@@ -3155,6 +3160,9 @@ class TaskboardApp(App):
         self._tray_reads = 0               # how many full reads happened (once per event)
         self._tray_counted = None          # the open board as last counted (`_held_stamp`)
         self._unlisted_path = self.board.path if self.board_id is None else None
+        # Variant A right-docked Project Info drawer (batch 2026-12-22-batch-01, inc11C)
+        self._pinfo_open = False
+        self._pinfo_pid: str | None = None
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -3259,6 +3267,7 @@ class TaskboardApp(App):
             yield StatusRow(id="statusrow")  # the outcome (`#statusline`) and `#counter`
             yield KeyBar(id="keybar")
         yield TrayPanel(id="tray")
+        yield ProjectInfoDrawer(id="pinfo-drawer")
 
     def on_mount(self) -> None:
         self._label_board()
@@ -3348,6 +3357,8 @@ class TaskboardApp(App):
         new_src.marks = self.board.marks
         self.board = new_src
         self._undo_stack = []
+        if self._pinfo_open and self._real_board().project_by_id(self._pinfo_pid) is None:
+            self._pinfo_close()
         self.refresh_view()
 
     def action_boards(self) -> None:
@@ -3835,6 +3846,8 @@ class TaskboardApp(App):
         if self._tray_open:
             self._tray_close()
             return
+        if self._pinfo_open:
+            self._pinfo_close()
         self._tray_read(full=True)
         self.tray.mark_seen()
         self._tray_open = True
@@ -3849,22 +3862,32 @@ class TaskboardApp(App):
 
     async def run_action(self, action, default_namespace=None, namespaces=None) -> bool:
         """Below 120 columns the open panel covers the board: any action but the
-        panel's own closes it first, so no board key acts under it (E3-P0-3)."""
+        panel's own closes it first, so no board key acts under it (E3-P0-3, inc11C)."""
         if self._tray_open and self.size.width < PANEL_SIDE_MIN:
             name = action[1] if isinstance(action, tuple) else \
                 str(action).split("(", 1)[0].strip().rsplit(".", 1)[-1]
             if name not in ("tray", "cursor", "details", "focus_exit"):
                 self._tray_close()
+        if self._pinfo_open and self.size.width < PANEL_SIDE_MIN:
+            raw = action[1] if isinstance(action, tuple) else str(action)
+            name = raw.split("(", 1)[0].strip().rsplit(".", 1)[-1]
+            if (name not in ("project_info", "focus_exit", "cursor", "edit", "open_url",
+                             "task_move_board", "milestone_toggle", "view", "undo",
+                             "quit", "command_palette")
+                    or raw.strip() == "view('setup')"):
+                self._pinfo_close()
         return await super().run_action(action, default_namespace, namespaces)
 
     def on_resize(self, event: events.Resize) -> None:
         """A resize ends the toast row (its margin and room were set for the old width) and
-        moves the open panel between the side and the whole width (LLR-5809.3)."""
+        moves the open panel between the side and the whole width (LLR-5809.3, LLR-6120.1)."""
         for screen in self.screen_stack:
             for line in screen.query(NoticeLine):
                 line.expire_on_resize(event.size)
         if self._tray_open:
             self._tray_place(event.size)
+        if self._pinfo_open:
+            self._pinfo_place(event.size)
 
     def _tray_move(self, delta: int) -> None:
         n = len(self._tray_rows())
@@ -4008,6 +4031,8 @@ class TaskboardApp(App):
         lines = self.query("#statusline")
         prior_outcome = lines.first(StatusLine).outcome if lines else None
         board = Board.load(entry.path)
+        if self._pinfo_open:
+            self._pinfo_close()
         if self._team_timer is not None:
             self._team_timer.stop()
             self._team_timer = None
@@ -4468,6 +4493,9 @@ class TaskboardApp(App):
         elif name == "postmortem" and isinstance(self.screen, ProjectPicker):
             self.screen.action_postmortem()        # the list's own `r` (LLR-5972.3)
             return
+        elif name == "project_info" and isinstance(self.screen, ProjectPicker):
+            self.screen.action_project_info()      # the list's own `D` (LLR-6113.2)
+            return
         elif any(isinstance(sc, PALETTE_TEXT_SCREENS) for sc in self.screen_stack):
             if name != "quit" or not self.check_action(name, ()):
                 self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
@@ -4477,7 +4505,23 @@ class TaskboardApp(App):
             self.notify(refuse_screen(key), title=PALETTE_TITLE, severity="warning",
                         markup=False)
             return
+        if self._pinfo_open and name == "view":
+            self._pinfo_close()
         await self.run_action(action)
+
+    def get_system_commands(self, screen: Screen):
+        """Append on-demand task migration to Project info on the main screen (and its
+        help overlay, so `? -> ?` mirrors `ctrl+p` row for row; LLR-5901.5 amended,
+        LLR-5904.1, LLR-6124.2)."""
+        yield from super().get_system_commands(screen)
+        if self.screen_stack and (
+            screen is self.screen_stack[0] or isinstance(screen, (HelpModal, HelpScreen))
+        ):
+            yield SystemCommand(
+                PALETTE_MOVE_INFO_TITLE,
+                "Copy selected task notes, URLs and images into its project's info",
+                self.action_migrate_task_to_project_info,
+            )
 
     def action_layer_toggle(self) -> None:
         """`;` -- toggle the keybar between its compact primary layer and the
@@ -4915,6 +4959,9 @@ class TaskboardApp(App):
         if self._tray_active():
             self._tray_move(delta)
             return
+        if self._pinfo_active():
+            self._pinfo_scroll(delta)
+            return
         if self._stage_scope() is not None:
             keys = [self._stage_rows[i] for i in sorted(self._stage_rows)]
             if not keys:
@@ -5166,6 +5213,9 @@ class TaskboardApp(App):
         task again (LLR-601.2). A task with no date is refused and nothing is
         written; otherwise ONE undo step, taken before the change, and a toast
         saying where the milestone now shows."""
+        if self._pinfo_active():
+            self._pinfo_migrate_detected()
+            return
         if self._foreign_refusal():
             return
         task = self.selected_task
@@ -5357,6 +5407,9 @@ class TaskboardApp(App):
         the task and this board's other tasks are dropped, listed in the confirm
         and the log, exactly as a project move lists them. `u` cannot undo it;
         a task shared in team mode is refused. In a lens `O` is refused."""
+        if self._pinfo_active():
+            self._pinfo_open_images_raw()
+            return
         if self._board_wide_refusal("Move to board"):
             return
         task = self.selected_task
@@ -6148,6 +6201,42 @@ class TaskboardApp(App):
                     tasks=_plural(len(gone_tasks), "task"),
                     project=_plain_line(project.name)), undo=False, title="Undo")
                 return
+            if "project_info" in entry:
+                # Project Info edit or task migration is ONE atomic undo step (HLR-6126):
+                # restores prior notes/urls/images and optional task.archived; skips stale
+                # entries whose project was deleted.
+                info = entry["project_info"]
+                project = board.project_by_id(info.get("project_id"))
+                if project is None:
+                    continue
+                tid = info.get("task_id")
+                task = board.task_by_id(tid) if tid else None
+                before_notes = project.notes
+                before_urls = list(project.urls)
+                before_images = list(project.images)
+                before_archived = task.archived if task is not None else None
+                project.notes = info.get("notes", "")
+                project.urls = list(info.get("urls", ()))
+                project.images = list(info.get("images", ()))
+                if task is not None and info.get("task_archived") is not None:
+                    task.archived = bool(info["task_archived"])
+                try:
+                    board.log_next(undo=True)
+                    board.save_atomic()
+                except (OSError, PermissionError) as exc:
+                    def rollback():
+                        project.notes = before_notes
+                        project.urls = before_urls
+                        project.images = before_images
+                        if task is not None and before_archived is not None:
+                            task.archived = before_archived
+                    fail_save(exc, entry, rollback)
+                    return
+                done()
+                if self._pinfo_open:
+                    self._pinfo_place()
+                self.say_outcome(f"Undone — {info.get('label', 'project info')}", undo=False)
+                return
             if "project_order" in entry:
                 # one project move is ONE step (HLR-5615): restore the recorded
                 # project ids over the current objects (per-id queues, so a
@@ -6357,6 +6446,9 @@ class TaskboardApp(App):
 
     def action_view(self, mode: str) -> None:
         if mode not in VIEW_ORDER:
+            return
+        if self._pinfo_active() and mode in VIEW_ORDER[:9]:
+            self._pinfo_open_url_index(VIEW_ORDER.index(mode))
             return
         if self._lens_on() and mode not in ("kanban", "gantt"):
             # the lens lives in the kanban and the gantt only (R-E1-5,
@@ -6962,6 +7054,9 @@ class TaskboardApp(App):
         if self._tray_active():
             self._tray_close()
             return
+        if self._pinfo_active():
+            self._pinfo_close()
+            return
         if self.view_mode == "setup":
             self.action_setup_exit()
             return
@@ -7281,6 +7376,9 @@ class TaskboardApp(App):
         self.push_screen(TaskDetails(task, self.board))
 
     def action_edit(self) -> None:
+        if self._pinfo_active():
+            self._pinfo_edit()
+            return
         if self._foreign_refusal():
             return
         task = self.selected_task
@@ -7492,6 +7590,9 @@ class TaskboardApp(App):
             if self._report_clock() < offer[1]:
                 self._open_report(offer[0])
                 return
+        if self._pinfo_active():
+            self._pinfo_open_urls()
+            return
         task = self.selected_task
         if not task:
             return
@@ -7723,6 +7824,249 @@ class TaskboardApp(App):
         view = PostmortemView(project_id, board.path, pm, skipped)
         view.unreadable = unreadable
         self.push_screen(view)
+
+    def _pinfo_refuse(self, text: str) -> None:
+        """Single PINFO_TITLE warning notify site in app.py (LLR-6125.2)."""
+        self.notify(text, title=PINFO_TITLE, severity="warning", markup=False)
+
+    def _pinfo_drawer(self) -> ProjectInfoDrawer | None:
+        stack = self.screen_stack
+        found = stack[0].query(ProjectInfoDrawer) if stack else []
+        return found.first() if found else None
+
+    def _pinfo_active(self) -> bool:
+        return self._pinfo_open and len(self.screen_stack) == 1
+
+    def _pinfo_place(self, size=None) -> None:
+        size = size or self.size
+        drawer = self._pinfo_drawer()
+        if drawer is None:
+            return
+        project = self._real_board().project_by_id(self._pinfo_pid) if self._pinfo_pid else None
+        if not self._pinfo_open or project is None:
+            self._pinfo_close()
+            return
+        side = size.width >= PANEL_SIDE_MIN
+        mid = side and size.width < DRAWER_WIDE_MIN
+        drawer.set_class(not side, "-full")
+        drawer.set_class(mid, "-mid")
+        drawer.styles.height = max(1, size.height - 3)
+        drawer.display = True
+        self.screen_stack[0].query_one("#viewport").display = side
+        panel_w = size.width if not side else (DRAWER_W_MID if mid else DRAWER_W_WIDE)
+        drawer.load_project(self._real_board(), project, panel_w)
+        self.call_after_refresh(self.refresh_view)
+
+    def _pinfo_close(self) -> None:
+        self._pinfo_open = False
+        drawer = self._pinfo_drawer()
+        if drawer is not None:
+            drawer.display = False
+        if self.screen_stack and not self._tray_open:
+            self.screen_stack[0].query_one("#viewport").display = True
+        self.call_after_refresh(self.refresh_view)
+
+    def _pinfo_scroll(self, delta: int) -> None:
+        drawer = self._pinfo_drawer()
+        if drawer is not None:
+            drawer.scroll_body(delta)
+
+    def _pinfo_open_url_index(self, idx: int) -> None:
+        project = self._real_board().project_by_id(self._pinfo_pid) if self._pinfo_pid else None
+        if project is None or not (0 <= idx < len(project.urls)):
+            return
+        v = valid_url(project.urls[idx])
+        if v:
+            webbrowser.open(v)
+
+    def _pinfo_open_urls(self) -> None:
+        project = self._real_board().project_by_id(self._pinfo_pid) if self._pinfo_pid else None
+        if project is None:
+            return
+        for u in project.urls:
+            v = valid_url(u)
+            if v:
+                webbrowser.open(v)
+
+    def _pinfo_open_images_raw(self) -> None:
+        project = self._real_board().project_by_id(self._pinfo_pid) if self._pinfo_pid else None
+        if project is None:
+            return
+        for ref in project.images:
+            v = valid_url(ref)
+            if v:
+                webbrowser.open(v)
+                continue
+            if ref.startswith(("\\\\", "//")) or ref.lower().startswith("file://"):
+                continue
+            if Path(ref).suffix.lower() not in IMAGE_EXTS or not os.path.isfile(ref):
+                continue
+            try:
+                if hasattr(os, "startfile"):
+                    os.startfile(ref)
+                else:
+                    webbrowser.open(Path(ref).resolve().as_uri())
+            except OSError:
+                pass
+
+    def _pinfo_edit(self) -> None:
+        board = self._real_board()
+        project = board.project_by_id(self._pinfo_pid) if self._pinfo_pid else None
+        if project is None:
+            return
+        self._refresh_directories()
+        self.push_screen(
+            ProjectInfoEditModal(board, project, people=self.people,
+                                 on_directory_changed=self._refresh_directories),
+            lambda data, p=project: self._save_project_info(p, data) if data is not None else None,
+        )
+
+    def _save_project_info(self, project: Project, data: dict) -> None:
+        board = self._real_board()
+        before_notes = project.notes
+        before_urls = list(project.urls)
+        before_images = list(project.images)
+        project.notes = data.get("notes", "")
+        project.urls = list(data.get("urls", ()))
+        project.images = list(data.get("images", ()))
+        label = f"{_plain_line(project.name)} project info updated"
+        try:
+            board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            project.notes = before_notes
+            project.urls = before_urls
+            project.images = before_images
+            self._pinfo_refuse(f"Could not save the board: {exc}")
+            return
+        self._undo_stack.append({
+            "project_info": {
+                "project_id": project.id,
+                "notes": before_notes,
+                "urls": before_urls,
+                "images": before_images,
+                "task_id": None,
+                "task_archived": None,
+                "label": label,
+            }
+        })
+        self.refresh_view()
+        if self._pinfo_open:
+            self._pinfo_place()
+        self.say_outcome(label, undo=True)
+
+    def _pinfo_migrate_detected(self) -> None:
+        board = self._real_board()
+        project = board.project_by_id(self._pinfo_pid) if self._pinfo_pid else None
+        if project is None:
+            return
+        cands = find_info_tasks(board, project.id)
+        if not cands:
+            self._pinfo_refuse(f'No "INFO" task found in {_plain_line(project.name)}.')
+            return
+        task = cands[0]
+        self.push_screen(
+            MigrateInfoModal(board, project, task),
+            lambda choice, p=project, t=task: (
+                self._apply_project_info_migration(p, t, choice)
+                if choice in ("archive", "keep") else None
+            ),
+        )
+
+    def action_migrate_task_to_project_info(self) -> None:
+        """On-demand ctrl+p command: migrate any selected project task into Project Info."""
+        while isinstance(self.screen, (HelpModal, HelpScreen)):
+            self.pop_screen()
+        if self._board_wide_refusal(PINFO_TITLE):
+            return
+        task = self.selected_task
+        if task is None or task.archived:
+            return self._pinfo_refuse("Select a non-archived project task first.")
+        board = self._real_board()
+        project = board.project_by_id(task.project_id) if task.project_id else None
+        if project is None:
+            return self._pinfo_refuse("Inbox tasks have no project — assign a project first.")
+        if not (task.notes.strip() or task.urls or task.images):
+            return self._pinfo_refuse("Selected task has no notes, URLs, or images to move.")
+        self.push_screen(
+            MigrateInfoModal(board, project, task),
+            lambda choice, p=project, t=task: (
+                self._apply_project_info_migration(p, t, choice)
+                if choice in ("archive", "keep") else None
+            ),
+        )
+
+    def _apply_project_info_migration(self, project: Project, task: Task, choice: str) -> None:
+        board = self._real_board()
+        before_notes = project.notes
+        before_urls = list(project.urls)
+        before_images = list(project.images)
+        before_archived = task.archived
+        res = migrate_task_to_project_info(project, task, archive=(choice == "archive"))
+        if not res.changed:
+            return
+        verb = "moved & archived" if res.archived else "copied (task kept)"
+        label = (
+            f'"{_plain_line(task.title)}" {verb} into {_plain_line(project.name)} info '
+            f"({res.added_urls} URLs, {res.added_images} img)"
+        )
+        try:
+            board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            project.notes = before_notes
+            project.urls = before_urls
+            project.images = before_images
+            task.archived = before_archived
+            self._pinfo_refuse(f"Could not save the board: {exc}")
+            return
+        self._undo_stack.append({
+            "project_info": {
+                "project_id": project.id,
+                "notes": before_notes,
+                "urls": before_urls,
+                "images": before_images,
+                "task_id": task.id,
+                "task_archived": before_archived,
+                "label": label,
+            }
+        })
+        self.refresh_view()
+        if self._pinfo_open:
+            self._pinfo_place()
+        self.say_outcome(label, undo=True)
+
+    def action_project_info(self) -> None:
+        """`D`: Project Info (batch 2026-12-22-batch-01, HLR-6113) — resolves the
+        focused project, else the selected card's project, on Kanban or Gantt."""
+        if self._board_wide_refusal(PINFO_TITLE):
+            return
+        if self.view_mode not in ("kanban", "gantt"):
+            return self._pinfo_refuse(
+                "Opens from Kanban or Gantt: focus a project with F, then D (or use P)."
+            )
+        project = self.board.project_by_id(self.focused_project_id)
+        if project is None:
+            task = self.board.task_by_id(self.selected_task_id)
+            project = self.board.project_by_id(task.project_id) if task is not None else None
+        if project is None:
+            return self._pinfo_refuse("Select a task or focus a project with F, then press D.")
+        self.open_project_info(project.id, from_list=False)
+
+    def open_project_info(self, project_id: str, from_list: bool = False) -> None:
+        """Open, toggle, or switch Variant A right-docked ProjectInfoDrawer (HLR-6120)."""
+        project = self._real_board().project_by_id(project_id)
+        if project is None:
+            return
+        if from_list and isinstance(self.screen, ProjectPicker):
+            self.pop_screen()
+        if self._pinfo_open and self._pinfo_pid == project.id and not from_list:
+            self._pinfo_close()
+            return
+        if self._tray_open:
+            self._tray_close()
+        self._pinfo_open = True
+        self._pinfo_pid = project.id
+        self._project_info_pid = project.id
+        self._pinfo_place()
 
     def postmortem_report(self, project_id: str) -> Path | None:
         """`H` on the postmortem: the open board's workspace report for this project, written
