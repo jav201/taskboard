@@ -1,0 +1,41 @@
+{
+  "today": "2026-12-23",
+  "seat": {
+    "keymap_len": 78,
+    "tab_views_before": [
+      "kanban",
+      "focus",
+      "swimlanes"
+    ],
+    "tab_views_after": [
+      "kanban",
+      "focus",
+      "swimlanes",
+      "gantt"
+    ],
+    "tab_show": "⇥",
+    "tab_label": "Layout",
+    "tab_action": "toggle_presentation",
+    "works_in_before": [
+      "Lanes, Kanban or Focus",
+      "1, 4 or 5"
+    ],
+    "works_in_after": [
+      "Lanes, Gantt, Kanban or Focus",
+      "1, 3, 4 or 5"
+    ],
+    "refuse_view_after": "Layout works in Lanes, Gantt, Kanban or Focus — press 1, 3, 4 or 5 first."
+  },
+  "empty_stages_outcome": "No project has stages yet — press p in Kanban to plan stages.",
+  "cues": {
+    "stages_unstaged_2": " · 2 without stages (⇥ all)",
+    "stages_unstaged_1": " · 1 without stages (⇥ all)",
+    "tasks_unfocused": " · all projects (⇥ stages)",
+    "tasks_focused": " · ⇥ stages"
+  },
+  "stageless_gantt_sha256": {
+    "118x30": "97e0816d1613eaf34ff000095d01b2f265ad346e4bb415b17a90390a68f01117",
+    "80x24": "b11ca04ea649741dc6d401ccf607919cb087cce601f08d816da7617b74cedeca"
+  },
+  "colour_budget_pairs_after": 18
+}
