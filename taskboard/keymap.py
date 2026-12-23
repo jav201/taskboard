@@ -173,11 +173,11 @@ KEYMAP: tuple[Key, ...] = (
     # on the bar; `%` below opens/closes the milestone classes everywhere.
     Key("number_sign", "#", "tag_lens", "Tags", primary=True,
         views=("kanban", "gantt"), group="kanban"),
-    # Tab does something in kanban, focus and swimlanes, so it is claimed in
-    # all three — the action itself (toggle_presentation) decides which view
-    # state to cycle.
+    # Tab cycles layouts in kanban, focus, swimlanes, and gantt (stages <->
+    # all-projects tasks, batch 12 inc12A LLR-6201.1) — the action itself
+    # (toggle_presentation) decides which view state to cycle.
     Key("tab", "⇥", "toggle_presentation", "Layout", priority=True,
-        views=("kanban", "focus", "swimlanes"), primary=True, group="nav",
+        views=("kanban", "focus", "swimlanes", "gantt"), primary=True, group="nav",
         words=("tab",)),
 
     # -- misc -----------------------------------------------------------------

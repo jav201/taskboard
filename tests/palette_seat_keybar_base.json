@@ -62,20 +62,20 @@
   },
   "gantt": {
    "80": {
-    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  H +2",
-    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +25"
+    "primary": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  ⇥ +3",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u +26"
    },
    "118": {
-    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  H  ↓  ↑",
-    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w +12"
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  ⇥  H  ↓  ↑",
+    "more": "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w +13"
    },
    "194": {
-    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  C  #  H  ↓  ↑",
-    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w  W  m  C  F  esc  /  #  H  ↓  ↑  ←  →"
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del  d  L  O  C  #  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w  W  m  C  F  esc  /  #  ⇥  H  ↓  ↑  ←  →"
    },
    "196": {
-    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del Del  d  L  O  C  #  H  ↓  ↑",
-    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w  W  m  C  F  esc  /  #  H  ↓  ↑  ←  →"
+    "primary": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4 Kanban  5 Focus  6 Chains  7 Flow  8 Standup  9 People  0 Setup  ↵ Details  a Add  E Entry  e Edit  del  d  L  O  C  #  ⇥  H  ↓  ↑",
+    "more": "? Map  ; More  q Quit  B Boards  1 Lanes  2 Agenda  3 Gantt  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O  M  [  ]  <  >  !  b  +  -  w  W  m  C  F  esc  /  #  ⇥  H  ↓  ↑  ←  →"
    }
   },
   "kanban": {

@@ -3100,6 +3100,8 @@ class TaskboardApp(App):
                                            # inspector / images
         self.lanes_presentation = "grid"   # session-level (batch-09): grid /
                                            # waves
+        self.gantt_presentation = "stages" # session-level (batch-12 inc12A):
+                                           # stages / tasks (all projects)
         self.focused_project_id: str | None = None   # session-level (LLR-008.1):
                                            # the kanban project focus — None off
         self._undo_stack: list[dict] = []  # session LIFO of pre-mutation
@@ -4911,10 +4913,11 @@ class TaskboardApp(App):
 
     # ---- the stage gantt (batch 2026-12-17-batch-03, incG3) -----------------
     def _stage_scope(self):
-        """The stage-mode predicate (E3-G3-5): the scope of the board in scope
-        (the lens board in a lens), unfiltered, when the gantt is shown and it
-        holds a staged project; else None. Reads only."""
-        if self.view_mode != "gantt":
+        """The stage-mode predicate (E3-G3-5; amended batch 12 inc12A LLR-6204.1):
+        the scope of the board in scope (the lens board in a lens), unfiltered,
+        when the gantt is shown in `stages` mode and holds a staged project;
+        else None. Reads only."""
+        if self.view_mode != "gantt" or self.gantt_presentation == "tasks":
             return None
         return views_stage_scope(self.board, self.focused_project_id, self.show_archived,
                                  date.today())
@@ -6366,6 +6369,7 @@ class TaskboardApp(App):
                                   gantt_previous=self._gantt_previous,
                                   lanes_presentation=self.lanes_presentation,
                                   focus_presentation=self.focus_presentation,
+                                  gantt_presentation=self.gantt_presentation,
                                   search_query=self.search_query,
                                   team_state=self.team_state,
                                   team_filter=self.team_filter,
@@ -6883,6 +6887,39 @@ class TaskboardApp(App):
             modes = ("grid", "waves")
             self.lanes_presentation = modes[(modes.index(self.lanes_presentation) + 1)
                                             % len(modes)]
+            self.refresh_view()
+        elif self.view_mode == "gantt":
+            modes = ("stages", "tasks")
+            if views_stage_scope(self.board, None, self.show_archived, date.today()) is None:
+                self.gantt_presentation = "stages"
+                self.say_outcome(
+                    "No project has stages yet — press p in Kanban to plan stages.",
+                    undo=False,
+                )
+                return
+            self.gantt_presentation = modes[(modes.index(self.gantt_presentation) + 1)
+                                            % len(modes)]
+            if self.gantt_presentation == "tasks":
+                if (self.selected_task_id is None
+                        and isinstance(self.stage_sel, tuple)
+                        and len(self.stage_sel) >= 2
+                        and self.stage_sel[0] in ("stage", "entry")):
+                    pid = self.stage_sel[1]
+                    t = next((t for t in self.board.visible_tasks(self.show_archived)
+                              if t.project_id == pid), None)
+                    if t is not None:
+                        self.selected_task_id = t.id
+            else:
+                if (self.focused_project_id is not None
+                        and views_stage_scope(self.board, self.focused_project_id,
+                                              self.show_archived, date.today()) is None):
+                    self.focused_project_id = None
+                if self.selected_task_id is not None:
+                    t = self.board.task_by_id(self.selected_task_id)
+                    p = (self.board.project_by_id(t.project_id)
+                         if t is not None and t.project_id else None)
+                    if p is not None and models.project_stages(p):
+                        self.stage_sel = ("task", t.id)
             self.refresh_view()
 
     def action_pin_toggle(self) -> None:

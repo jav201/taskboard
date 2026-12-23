@@ -109,15 +109,16 @@ def test_every_shown_key_has_a_real_action_on_the_app():
 
 
 def test_a_view_specific_key_is_only_shown_where_it_works():
-    """`tab` flips the kanban layout, cycles the Focus Board, or switches
-    swimlanes grid/waves; a no-op elsewhere. A key advertised in a view where it
-    does nothing is the same lie in reverse."""
+    """`tab` flips the kanban layout, cycles the Focus Board, switches
+    swimlanes grid/waves, or toggles gantt stages/all projects; a no-op
+    elsewhere. A key advertised in a view where it does nothing is the same
+    lie in reverse. Re-baselined (batch 2026-12-23-batch-01 inc12A, LLR-6201.1)."""
     tab = next(k for k in KEYMAP if k.action == "toggle_presentation")
-    assert tab.views == ("kanban", "focus", "swimlanes")
-    for view in ("kanban", "focus", "swimlanes"):
+    assert tab.views == ("kanban", "focus", "swimlanes", "gantt")
+    for view in ("kanban", "focus", "swimlanes", "gantt"):
         assert tab.show in {s for s, _ in fit_bar(400, view)[0]}, view
     for view in VIEWS:
-        if view not in ("kanban", "focus", "swimlanes"):
+        if view not in ("kanban", "focus", "swimlanes", "gantt"):
             assert tab.show not in {s for s, _ in fit_bar(400, view)[0]}, view
 
 

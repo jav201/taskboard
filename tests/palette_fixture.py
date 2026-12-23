@@ -109,6 +109,10 @@ INC11C_CMD = json.loads(
     (_REPO / ".dev-flow" / "2026-12-22-batch-01" / "inc11C" / "examples" / "examples.json")
     .read_text(encoding="utf-8")
 )["palette_command"]["title"]
+INC12A_SEAT = json.loads(
+    (_REPO / ".dev-flow" / "2026-12-23-batch-01" / "inc12A" / "examples" / "examples.json")
+    .read_text(encoding="utf-8")
+)["seat"]
 
 
 def _row_parts(text: str) -> tuple[str, str, list[str]]:
@@ -382,6 +386,32 @@ def _with_r3a() -> dict:
         out["search_more"][key] = place_sys_cmd(found, "kanban", q)
     s_list = out["search_more"][repr("s")]
     out["search_s_screenshot_index"] = s_list.index("Screenshot")
+
+    # re-baselined (batch 2026-12-23-batch-01 inc12A, LLR-6201.1 / LLR-202.2 amended):
+    # `⇥  Layout` expands `views` to include `"gantt"`, so in Gantt it joins the live
+    # prefix in seat order, its help/refusal texts name Gantt (`3`), and Gantt's gate
+    # runs it instead of refusing.
+    tab_show, tab_label = INC12A_SEAT["tab_show"], INC12A_SEAT["tab_label"]
+    tab_text = f"{tab_show}  {tab_label}"
+    tab_at = seat_at[tab_text]
+    tab_help = f"works in {INC12A_SEAT['works_in_after'][0]}"
+    tab_refuse = INC12A_SEAT["refuse_view_after"]
+    g_rows = list(pal["gantt"]["rows"])
+    g_live = pal["gantt"]["live"]
+    g_rows.remove(tab_text)
+    univ_n = sum(1 for k in KEYMAP if k.universal and k.action != "command_palette")
+    later = [i for i in range(univ_n, g_live) if seat_at[g_rows[i]] > tab_at]
+    g_rows.insert(later[0] if later else g_live, tab_text)
+    rows_of["gantt"] = pal["gantt"]["rows"] = g_rows
+    pal["gantt"]["live"] = g_live + 1
+    for view in VIEWS:
+        pal[view]["help"][tab_text] = tab_help
+    out["refuse_view"][tab_show] = tab_refuse
+    out["gate_main"]["gantt"][tab_text] = "run"
+    out["gate_main_counts"]["gantt"] -= 1
+    for view in VIEWS:
+        if out["gate_main"][view].get(tab_text) != "run":
+            out["gate_main"][view][tab_text] = tab_refuse
     return out
 
 
@@ -869,6 +899,10 @@ def audit_legend() -> dict[str, dict]:
             continue
         cells = [c.strip().split("/")[0] for c in m.group(4).split("|")]
         out[m.group(1)] = {"label": m.group(2), "cells": dict(zip(cols, cells))}
+    # re-baselined (batch 2026-12-23-batch-01 inc12A, LLR-6201.1): `⇥ Layout` is live in
+    # Gantt (`3`), so `?` lists it in the Keys band (`B`) there.
+    if INC12A_SEAT["tab_show"] in out:
+        out[INC12A_SEAT["tab_show"]]["cells"]["3"] = "B"
     return out
 
 

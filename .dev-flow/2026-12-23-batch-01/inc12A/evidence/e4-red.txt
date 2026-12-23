@@ -1,0 +1,96 @@
+FFFFFFFFFFFFFF                                                           [100%]
+=================================== FAILURES ===================================
+________________ test_tc_8001_tab_keymap_views_bar_and_palette _________________
+tests/test_batch12_inc12a.py:117: in test_tc_8001_tab_keymap_views_bar_and_palette
+    assert tab.views == tuple(seat["tab_views_after"])
+E   AssertionError: assert ('kanban', 'f..., 'swimlanes') == ('kanban', 'f...nes', 'gantt')
+E     
+E     Right contains one more item: 'gantt'
+E     Use -v to get more diff
+___________________ test_tc_8002_readme_tab_row_names_gantt ____________________
+tests/test_batch12_inc12a.py:134: in test_tc_8002_readme_tab_row_names_gantt
+    assert word in low, tab_line
+E   AssertionError: | `Tab` | Layout | Cycle the layouts of kanban, focus and lanes |
+E   assert 'gantt' in '| `tab` | layout | cycle the layouts of kanban, focus and lanes |'
+_______________ test_at_6201_tab_seat_keymap_palette_and_readme ________________
+tests/test_batch12_inc12a.py:139: in test_at_6201_tab_seat_keymap_palette_and_readme
+    test_tc_8001_tab_keymap_views_bar_and_palette()
+tests/test_batch12_inc12a.py:117: in test_tc_8001_tab_keymap_views_bar_and_palette
+    assert tab.views == tuple(seat["tab_views_after"])
+E   AssertionError: assert ('kanban', 'f..., 'swimlanes') == ('kanban', 'f...nes', 'gantt')
+E     
+E     Right contains one more item: 'gantt'
+E     Use -v to get more diff
+__________ test_tc_8003_tab_cycles_stages_and_tasks_sticky_across_esc __________
+tests/test_batch12_inc12a.py:153: in test_tc_8003_tab_cycles_stages_and_tasks_sticky_across_esc
+    assert app.gantt_presentation == "stages"
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute 'gantt_presentation'. Did you mean: 'lanes_presentation'?
+_____ test_tc_8004_tab_on_stageless_board_keeps_stages_and_reports_outcome _____
+tests/test_batch12_inc12a.py:194: in test_tc_8004_tab_on_stageless_board_keeps_stages_and_reports_outcome
+    assert app.gantt_presentation == "stages"
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute 'gantt_presentation'. Did you mean: 'lanes_presentation'?
+________ test_tc_8005_tab_preserves_selection_and_clears_unstaged_focus ________
+tests/test_batch12_inc12a.py:216: in test_tc_8005_tab_preserves_selection_and_clears_unstaged_focus
+    assert app.gantt_presentation == "tasks"
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute 'gantt_presentation'. Did you mean: 'lanes_presentation'?
+__________ test_at_6202_tab_toggles_gantt_modes_and_preserves_posture __________
+tests/test_batch12_inc12a.py:234: in test_at_6202_tab_toggles_gantt_modes_and_preserves_posture
+    await test_tc_8003_tab_cycles_stages_and_tasks_sticky_across_esc(tmp_path / "a")
+tests/test_batch12_inc12a.py:153: in test_tc_8003_tab_cycles_stages_and_tasks_sticky_across_esc
+    assert app.gantt_presentation == "stages"
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute 'gantt_presentation'. Did you mean: 'lanes_presentation'?
+_____________ test_tc_8006_render_view_gantt_presentation_dispatch _____________
+tests/test_batch12_inc12a.py:248: in test_tc_8006_render_view_gantt_presentation_dispatch
+    tk_txt = views.render_view("gantt", mixed, False, "ts1", today=TODAY, width=130, height=32,
+E   TypeError: render_view() got an unexpected keyword argument 'gantt_presentation'. Did you mean 'lanes_presentation'?
+____________ test_tc_8007_stage_gantt_unstaged_cue_and_narrow_shed _____________
+tests/test_batch12_inc12a.py:273: in test_tc_8007_stage_gantt_unstaged_cue_and_narrow_shed
+    assert cue in head_wide
+E   AssertionError: assert ' · 2 without stages (⇥ all)' in '◆ GANTT · STAGES                                                                                                0 open roadblocks'
+_________ test_tc_8008_render_gantt_staged_hint_and_baseline_identity __________
+tests/test_batch12_inc12a.py:305: in test_tc_8008_render_gantt_staged_hint_and_baseline_identity
+    tk_unfoc = views.render_gantt(mixed, False, "ts1", today=TODAY, width=118, height=30,
+E   TypeError: render_gantt() got an unexpected keyword argument 'staged_hint'
+______________ test_at_6203_gantt_render_dispatch_and_header_cues ______________
+tests/test_batch12_inc12a.py:325: in test_at_6203_gantt_render_dispatch_and_header_cues
+    test_tc_8006_render_view_gantt_presentation_dispatch(tmp_path / "a")
+tests/test_batch12_inc12a.py:248: in test_tc_8006_render_view_gantt_presentation_dispatch
+    tk_txt = views.render_view("gantt", mixed, False, "ts1", today=TODAY, width=130, height=32,
+E   TypeError: render_view() got an unexpected keyword argument 'gantt_presentation'. Did you mean 'lanes_presentation'?
+_________ test_tc_8009_tasks_mode_focus_cursor_stage_move_and_palette __________
+tests/test_batch12_inc12a.py:343: in test_tc_8009_tasks_mode_focus_cursor_stage_move_and_palette
+    assert app.gantt_presentation == "tasks"
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute 'gantt_presentation'. Did you mean: 'lanes_presentation'?
+______________ test_tc_8010_tab_works_inside_cross_board_tag_lens ______________
+tests/test_batch12_inc12a.py:406: in test_tc_8010_tab_works_inside_cross_board_tag_lens
+    app._enter_lens("q1")
+    ^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute '_enter_lens'
+_________ test_at_6204_tasks_mode_actions_palette_and_lens_coexistence _________
+tests/test_batch12_inc12a.py:431: in test_at_6204_tasks_mode_actions_palette_and_lens_coexistence
+    await test_tc_8009_tasks_mode_focus_cursor_stage_move_and_palette(tmp_path / "a")
+tests/test_batch12_inc12a.py:343: in test_tc_8009_tasks_mode_focus_cursor_stage_move_and_palette
+    assert app.gantt_presentation == "tasks"
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute 'gantt_presentation'. Did you mean: 'lanes_presentation'?
+=========================== short test summary info ============================
+FAILED tests/test_batch12_inc12a.py::test_tc_8001_tab_keymap_views_bar_and_palette
+FAILED tests/test_batch12_inc12a.py::test_tc_8002_readme_tab_row_names_gantt
+FAILED tests/test_batch12_inc12a.py::test_at_6201_tab_seat_keymap_palette_and_readme
+FAILED tests/test_batch12_inc12a.py::test_tc_8003_tab_cycles_stages_and_tasks_sticky_across_esc
+FAILED tests/test_batch12_inc12a.py::test_tc_8004_tab_on_stageless_board_keeps_stages_and_reports_outcome
+FAILED tests/test_batch12_inc12a.py::test_tc_8005_tab_preserves_selection_and_clears_unstaged_focus
+FAILED tests/test_batch12_inc12a.py::test_at_6202_tab_toggles_gantt_modes_and_preserves_posture
+FAILED tests/test_batch12_inc12a.py::test_tc_8006_render_view_gantt_presentation_dispatch
+FAILED tests/test_batch12_inc12a.py::test_tc_8007_stage_gantt_unstaged_cue_and_narrow_shed
+FAILED tests/test_batch12_inc12a.py::test_tc_8008_render_gantt_staged_hint_and_baseline_identity
+FAILED tests/test_batch12_inc12a.py::test_at_6203_gantt_render_dispatch_and_header_cues
+FAILED tests/test_batch12_inc12a.py::test_tc_8009_tasks_mode_focus_cursor_stage_move_and_palette
+FAILED tests/test_batch12_inc12a.py::test_tc_8010_tab_works_inside_cross_board_tag_lens
+FAILED tests/test_batch12_inc12a.py::test_at_6204_tasks_mode_actions_palette_and_lens_coexistence
+14 failed in 1.87s

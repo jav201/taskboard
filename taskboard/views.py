@@ -3790,12 +3790,14 @@ def _gantt_legend(width: int, drawn: set[str], classes: tuple = (),
 
 def render_gantt(board, show_archived, selected_id, today=None,
                  width=68, height=0, line_map=None, tick=0,
-                 focus: str | None = None, previous: str | None = None) -> Text:
+                 focus: str | None = None, previous: str | None = None,
+                 staged_hint: bool = False) -> Text:
     """The gantt as the app paints it: `_gantt_frame`'s rows, closed by the
     one-line legend when a row is spare (LLR-101.10)."""
     lines, drawn, _groups, _ax = _gantt_frame(board, show_archived, selected_id, today,
                                               width, height, line_map, tick, focus,
-                                              previous, done_rows=True)
+                                              previous, done_rows=True,
+                                              staged_hint=staged_hint)
     w = _clamp_width(width)
     pinned = 0
     if len(lines) < (height or 24):
@@ -3810,7 +3812,7 @@ def render_gantt(board, show_archived, selected_id, today=None,
 def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height=0,
                  line_map=None, tick=0, focus: str | None = None,
                  previous: str | None = None, pinned_id: str | None = None,
-                 done_rows: bool = False):
+                 done_rows: bool = False, staged_hint: bool = False):
     """THE WHOLE BOARD, FITTED (G-A), WITH A RULER THAT ANSWERS (AX-2).
 
     The shipped gantt laid every board on two days per cell with today at 30 %
@@ -3870,7 +3872,13 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
                   else c("nothing past due", "dim")]
     if chain:
         right_bits.append(c(f"chain {len(chain)}", "hd"))
-    lines = [_head(board, title, c(" · ", "dim").join(right_bits), w, tone="bright")]
+    right_str = c(" · ", "dim").join(right_bits)
+    if staged_hint:
+        cue = " · all projects (⇥ stages)" if focus is None else " · ⇥ stages"
+        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+        if chip_w_hdr + vis(_strip(title)) + len(cue) + vis(_strip(right_str)) + 3 <= w:
+            title += c(cue, "mut")
+    lines = [_head(board, title, right_str, w, tone="bright")]
 
     # the ruler
     marks: dict[int, tuple[str, str]] = {}
@@ -5163,13 +5171,20 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     ax, marks = _stage_axis(projs, field_w, today, board)
     geo = (ax.guides(), ax.weekends())
 
+    chip_prefix = _stage_board_chip(getattr(board, "label", None))
     title = c("◆ GANTT · STAGES", "bright", bold=True)
+    right = c("finished · read back", "done") if scope.retro else _stage_summary(projs)
     if scope.focused is not None:
         title += c(" (focused: " + _literal_cell(scope.focused.name, 40, pad=False) + ")",
                    "mut")
-    right = c("finished · read back", "done") if scope.retro else _stage_summary(projs)
-    top = [_pad(header(_stage_board_chip(getattr(board, "label", None)) + title, right, w,
-                       "bright"), w)]
+    else:
+        unstaged_n = sum(1 for p in board.projects
+                         if not p.archived and not models.project_stages(p))
+        if unstaged_n:
+            cue = f" · {unstaged_n} without stages (⇥ all)"
+            if vis(_strip(chip_prefix + title)) + len(cue) + vis(_strip(right)) + 3 <= w:
+                title += c(cue, "mut")
+    top = [_pad(header(chip_prefix + title, right, w, "bright"), w)]
     mcells = gantt_month_row(ax, today, marks)
     dcells, _meta = gantt_day_row(ax, today, None)
     mlabel = c(fit(f"today {entries.day_label(today)}", label_w - 1, "right") + " ", "accent")
@@ -10162,6 +10177,7 @@ def render_view(mode, board, show_archived, selected_id, today=None,
                 kanban_collapsed=False, kanban_focus=None,
                 gantt_focus=None, gantt_previous=None, lanes_presentation="waves",
                 focus_presentation="cards",
+                gantt_presentation: str = "stages",
                 search_query: str | None = None,
                 team_state: TeamState | None = None,
                 team_filter: str = "equipo",
@@ -10196,11 +10212,11 @@ def render_view(mode, board, show_archived, selected_id, today=None,
                              group=kanban_group, collapsed=kanban_collapsed,
                              focus=kanban_focus)
     if mode == "gantt":
-        # THE ONE DISPATCHER (R-E3-3, E3-G3-4): the scope, read on the UNFILTERED
-        # board, decides; no staged project in it -> the shipped gantt below,
-        # byte for byte (LLR-5721.4). A `/` query filters only the stage gantt's
-        # task rows, under the shipped bar (LLR-5727.6).
-        scope = _stage_scope(board, gantt_focus, show_archived, today or date.today())
+        # THE ONE DISPATCHER (R-E3-3, E3-G3-4; amended batch 12 inc12A LLR-6203.1):
+        # gantt_presentation == "tasks" explicitly shows classic all-projects Gantt;
+        # default "stages" dispatches to stage_gantt when a staged project is in scope.
+        scope = (None if gantt_presentation == "tasks"
+                 else _stage_scope(board, gantt_focus, show_archived, today or date.today()))
         if scope is not None:
             text, rows = stage_gantt(board, scope, stage_sel, today or date.today(), width,
                                      bar_h if query else height, query or None, line_map)
@@ -10217,13 +10233,16 @@ def render_view(mode, board, show_archived, selected_id, today=None,
             if stage_rows is not None:
                 stage_rows.update(rows)
             return text
+        staged_hint = (gantt_presentation == "tasks"
+                       and any(not p.archived and models.project_stages(p)
+                               for p in board.projects))
         if query:
             fb = filtered_board(board, query, show_archived)
             total = len(board.visible_tasks(show_archived))
             hits = len(fb.visible_tasks(show_archived))
             text = render_gantt(fb, show_archived, selected_id, today, width, bar_h,
                                 line_map, tick=tick, focus=gantt_focus,
-                                previous=gantt_previous)
+                                previous=gantt_previous, staged_hint=staged_hint)
             if line_map is not None:
                 for tid in list(line_map.keys()):
                     line_map[tid] += 2
@@ -10231,7 +10250,7 @@ def render_view(mode, board, show_archived, selected_id, today=None,
                                          board.marks)
         return render_gantt(board, show_archived, selected_id, today, width, height,
                             line_map, tick=tick, focus=gantt_focus,
-                            previous=gantt_previous)
+                            previous=gantt_previous, staged_hint=staged_hint)
     if mode == "swimlanes":
         return render_swimlanes(board, show_archived, selected_id, today, width,
                                 height, line_map, tick=tick,

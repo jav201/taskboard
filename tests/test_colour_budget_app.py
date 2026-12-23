@@ -56,7 +56,7 @@ def presentations() -> dict[str, tuple[str, ...]]:
 
 
 KW = {"swimlanes": "lanes_presentation", "kanban": "presentation",
-      "focus": "focus_presentation"}
+      "focus": "focus_presentation", "gantt": "gantt_presentation"}
 
 
 def pairs() -> list[tuple[str, dict]]:
@@ -71,11 +71,13 @@ def pairs() -> list[tuple[str, dict]]:
 
 
 def test_TC_202_the_census_set_is_complete():
-    """Guard for the census input set (qa P2 Q-7): 9 views, 2 + 3 + 5 of them
-    presentations — 16 pairs. Losing one (a parse that misses a branch, a view
-    dropped from VIEW_ORDER) turns this RED before the census can go quiet."""
+    """Guard for the census input set (qa P2 Q-7): 10 views, 2 + 2 + 3 + 5 of
+    them presentations — 18 pairs (re-baselined batch 2026-12-23-batch-01 inc12A,
+    LLR-6201.1: gantt adds stages/tasks). Losing one (a parse that misses a
+    branch, a view dropped from VIEW_ORDER) turns this RED before the census
+    can go quiet."""
     ps = pairs()
-    assert len(VIEW_ORDER) == 10 and len(ps) == 17, ps
+    assert len(VIEW_ORDER) == 10 and len(ps) == 18, ps
     assert {v for v, _ in ps} == set(VIEW_ORDER)
 
 
@@ -180,7 +182,7 @@ def test_TC_202_every_accent_run_is_a_focus_role(tmp_path):
             reached.add((mode, tuple(kw.items()), w))
             assert not off_role(mode, kw, text, due_today(b)), (mode, kw, w, off_role(
                 mode, kw, text, due_today(b))[:5])
-    assert len(reached) == 17 * len(SIZES)
+    assert len(reached) == 18 * len(SIZES)
 
 
 def test_TC_202_the_census_can_see_the_accent(tmp_path):
@@ -407,7 +409,8 @@ async def test_AT_201_every_view_paints_the_accent_only_for_focus(tmp_path, froz
             await pilot.pause()
             for _ in range(len(pres.get(view, ("one",)))):
                 kw = {KW[view]: {"swimlanes": app.lanes_presentation, "kanban":
-                                 app.kanban_presentation, "focus": app.focus_presentation}[view]
+                                 app.kanban_presentation, "focus": app.focus_presentation,
+                                 "gantt": app.gantt_presentation}[view]
                       } if view in KW else {}
                 seen.add((view, tuple(kw.items())))
                 text = painted(app)
@@ -415,6 +418,8 @@ async def test_AT_201_every_view_paints_the_accent_only_for_focus(tmp_path, froz
                 if view in pres:
                     await pilot.press("tab")
                     await pilot.pause()
+        # The stageless census board stays in gantt "stages" on Tab (LLR-6202.2), so the
+        # live app visits 17 distinct pairs while TC-202 checks all 18 pairs × 3 sizes.
         assert len(seen) == 17, seen
         await pilot.press("0")
         await pilot.pause()
@@ -483,7 +488,9 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # incG2 (batch 2026-12-17-batch-03) adds `E` Entry to the primary layer
         # (LLR-5713.1): at 80 columns the last two keys (↓ ↑) no longer fit and
         # are counted, `+2` — the shipped fit rule, computed from the merged KEYMAP.
-        "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  H +2",
+        # inc12A (batch 2026-12-23-batch-01, LLR-6201.1) adds `⇥` Layout to the
+        # gantt primary layer: `H` overflows with ↓ ↑ (`+3`), computed from KEYMAP.
+        "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  O  C  #  ⇥ +3",
     ("gantt", 118, "more"):
         # batch 2026-10-04-batch-02 added `M` (Milestone); batch 2026-10-06-batch-01
         # added `m` (Chain) to the more layer — both keep every key
@@ -506,8 +513,10 @@ KEYBAR_BASE = {   # read off the base tree a0e7d9a (`key_bar_plain`), not typed
         # incG3 (batch 2026-12-17-batch-03) adds `<` Stage− and `>` Stage+ to the
         # gantt's more layer (LLR-5729.2, R-E4-3): two more keys overflow (`W`, `m`)
         # and the count is `+12`, computed from the merged KEYMAP.
+        # inc12A (batch 2026-12-23-batch-01, LLR-6201.1) adds `⇥` Layout to gantt:
+        # one more key overflows (`+13`), computed from the merged KEYMAP.
         "?  ;  q  B  1  2  3  4  5  6  7  8  9  0  ↵  a  E  e  del  d  L  x  X  v  u  t  T  O"
-        "  M  [  ]  <  >  !  b  +  -  w +12",
+        "  M  [  ]  <  >  !  b  +  -  w +13",
 }
 
 
