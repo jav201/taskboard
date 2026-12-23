@@ -320,7 +320,16 @@ async def test_tc_7405_one_read_one_compile_per_opening(tmp_path, monkeypatch):
         assert got["cal"].holidays == models.board_calendar(app.board).holidays
         await press(pilot, "escape")
         await open_pm(pilot, app, "p-acme")
-        assert len(fx.every_kind_reads(reads)) - n_r == 2 and len(calls) - n_c == 2
+        # Re-baselined (batch 2026-12-23-batch-01 inc12C, B9-8 / LLR-6224.1 amending
+        # LLR-5970.6): unchanged history.jsonl reuses _HISTORY_CACHE (1 disk read) while
+        # compile_postmortem still runs fresh (2 compiles); appending invalidates to 2 reads.
+        assert len(fx.every_kind_reads(reads)) - n_r == 1 and len(calls) - n_c == 2
+        await press(pilot, "escape")
+        from taskboard import history as _hist
+        with _hist.history_path(app.board.path).open("a", encoding="utf-8") as _fh:
+            _fh.write('{"kind":"status","project":"p-acme","from":"on_track","to":"on_track","at":"2026-12-18T11:00:00"}\n')
+        await open_pm(pilot, app, "p-acme")
+        assert len(fx.every_kind_reads(reads)) - n_r == 2 and len(calls) - n_c == 3
 
 
 async def test_tc_7405_unreadable_history_passes_an_empty_list(tmp_path, monkeypatch):
@@ -2639,7 +2648,9 @@ async def test_at_5983_cost_date_colour(tmp_path, monkeypatch):
         app._tick()
         await settle(pilot, 4)
         assert fill(COPY["head_open"], day=ddd(new)) in rows(app)[0]
-        assert (len(calls), len(fx.every_kind_reads(reads))) == (c0 + 1, r0 + 1)
+        # Re-baselined (inc12C, B9-8 / LLR-6224.1 amending LLR-5983.3): date change
+        # recompiles fresh (+1 compile) reusing cached history when file stat is unchanged.
+        assert (len(calls), len(fx.every_kind_reads(reads))) == (c0 + 1, r0)
 
 
 async def test_tc_7464_open_within_bound(tmp_path, monkeypatch):
@@ -2775,7 +2786,9 @@ async def test_tc_7466_date_change_compiles_again(tmp_path, monkeypatch):
         app._tick()
         await settle(pilot, 4)
         assert fill(COPY["head_open"], day=ddd(new)) in rows(app)[0]
-        assert len(calls) == c0 + 1 and len(fx.every_kind_reads(reads)) == r0 + 1
+        # Re-baselined (inc12C, B9-8 / LLR-6224.1 amending LLR-5983.3): date change
+        # recompiles fresh (+1 compile) reusing cached history when file stat is unchanged.
+        assert len(calls) == c0 + 1 and len(fx.every_kind_reads(reads)) == r0
         assert calls[-1][0]["today"] == new
 
 

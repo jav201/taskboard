@@ -20,6 +20,7 @@ Requirements: HLR-5970..HLR-5983 (`incR3a/01-requirements.md`).
 from __future__ import annotations
 
 from datetime import date, timedelta
+import os
 from typing import NamedTuple
 
 from rich.cells import cell_len
@@ -1041,16 +1042,47 @@ def ruler_texts(ax, pm, cols: Cols, width: int, today: date | None = None,
 
 
 # --- compiling ------------------------------------------------------------------------------
+_HISTORY_CACHE_MAX = 16
+# resolved history.jsonl path -> (st_mtime_ns, st_size, id(history.read), records, skipped)
+_HISTORY_CACHE: dict[str, tuple[int, int, int, list[dict], int]] = {}
+
+
+def _clear_history_cache() -> None:
+    """Clear the stat-keyed postmortem history cache (inc12C, B9-8)."""
+    _HISTORY_CACHE.clear()
+
+
 def compile_postmortem(board, records, project_id, cal, today):
     """R2's engine, called through this name (one seam for the app, the view and the tests)."""
     return _engine.compile_postmortem(board, records, project_id, cal, today)
 
 
 def compile_for(board, board_path, project_id: str, today: date):
-    """(Postmortem or None, reader_skipped, unreadable): one history read and one compile
-    (LLR-5970.6). The records list is passed even when empty, never None (R-E3-B9-13)."""
-    records, skipped = history.read(board_path, every_kind=True)
-    records = list(records) if records else []
+    """(Postmortem or None, reader_skipped, unreadable): one history read (cached by
+    `(resolved_path, st_mtime_ns, st_size, id(history.read))`, B9-8 / LLR-6224.1) and one
+    compile (LLR-5970.6). The records list is passed even when empty, never None (R-E3-B9-13)."""
+    read_fn = history.read
+    cache_key: str | None = None
+    stat_sig: tuple[int, int, int] | None = None
+    try:
+        hpath = history.history_path(board_path)
+        cache_key = str(hpath.resolve())
+        st = os.stat(hpath)
+        stat_sig = (st.st_mtime_ns, st.st_size, id(read_fn))
+    except OSError:
+        if cache_key is not None:
+            _HISTORY_CACHE.pop(cache_key, None)
+    hit = _HISTORY_CACHE.get(cache_key) if cache_key is not None and stat_sig is not None else None
+    if hit is not None and hit[:3] == stat_sig:
+        records, skipped = list(hit[3]), hit[4]
+    else:
+        raw_records, skipped = read_fn(board_path, every_kind=True)
+        cached_list = list(raw_records) if raw_records else []
+        if cache_key is not None and stat_sig is not None:
+            if cache_key not in _HISTORY_CACHE and len(_HISTORY_CACHE) >= _HISTORY_CACHE_MAX:
+                _HISTORY_CACHE.pop(next(iter(_HISTORY_CACHE)))
+            _HISTORY_CACHE[cache_key] = (*stat_sig, cached_list, skipped)
+        records = list(cached_list)
     pm = compile_postmortem(board, records, project_id, models.board_calendar(board), today)
     return pm, skipped, (not records and skipped >= 1)
 

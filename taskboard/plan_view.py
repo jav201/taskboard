@@ -769,14 +769,14 @@ class PlanView(Screen[None]):
 
     DEFAULT_CSS = """
     PlanView { background: #0d1117; overflow: hidden; }
-    PlanView #pv-head { height: 5; }
+    PlanView #pv-head { height: 5; text-wrap: nowrap; text-overflow: clip; }
     PlanView #pv-body { height: 10; }
     PlanView #pv-field { width: 34; height: 10; border: none; padding: 0 0 0 1;
                          background: #0d1117; scrollbar-size: 0 0; }
     PlanView #pv-field:focus { border: none; background-tint: #0d1117 0%; }
     PlanView #pv-field > .text-area--cursor-line { background: #161b22; }
-    PlanView #pv-bars { width: 1fr; height: 10; }
-    PlanView #pv-foot { height: 1fr; }
+    PlanView #pv-bars { width: 1fr; height: 10; text-wrap: nowrap; text-overflow: clip; }
+    PlanView #pv-foot { height: 1fr; text-wrap: nowrap; text-overflow: clip; }
     PlanView #pv-bottom { dock: bottom; height: 3; }
     PlanView #pv-keys { height: 1; padding: 0 1; background: #0b0f17; }
     """
@@ -796,6 +796,7 @@ class PlanView(Screen[None]):
         self._failed = False
         self.today = date.today()
         self._frame_rows: dict = {}
+        self._frame_cache: dict = {}
         self._shown: dict = {}      # the text each widget shows now
         self.previews = 0           # how many previews have run (the burst arm counts them)
 
@@ -934,57 +935,93 @@ class PlanView(Screen[None]):
     # -- the frame ---------------------------------------------------------------------------
     def _compose_frame(self, reading: PlanReading) -> dict:
         """Every row of the frame from the reading at the screen's size (LLR-5841.1): built
-        whole before anything is painted, so a failure leaves the last frame."""
+        whole before anything is painted, so a failure leaves the last frame. Caches
+        reading/size-invariant sections across cursor moves and vertical scrolls (B8-4,
+        HLR-6222) and clips bars horizontally below 80 columns (B8-7, HLR-6223)."""
         w, h = self._dims()
         widths = plan_widths(w)
         field = self.field
         board = self.app.board
-        project = self._project()
-        hue = views._stage_hue(project)
-        today = reading.today
-        ax = plan_axis(reading, widths.gantt, today)
-        geo = (ax.guides(), ax.weekends())
         lines = field.document.line_count
-        text = field.text
-        blank_text = not text.strip()
-        rows_n = field_height(lines, h)
-        foot_n = max(0, h - HEAD_ROWS - BOTTOM_ROWS - rows_n)
+        blank_text = not field.text.strip()
         n_tasks = sum(1 for t in board.tasks if t.project_id == self.project_id
                       and not t.archived)
-        head = [header_text(project, n_tasks, getattr(board, "label", None), reading, w),
-                legend_text(w, hue)]
-        head += ruler_texts(ax, today, reading.plan.deadline, reading.schedule.fits, widths, w)
-        head.append(project_row(project, reading, ax, widths, today, geo))
+        cache_key = (id(reading), w, h, lines, blank_text, n_tasks, self.unreadable)
+        cached = self._frame_cache.get("entry")
+        if cached is None or cached["key"] != cache_key:
+            project = self._project()
+            hue = views._stage_hue(project)
+            today = reading.today
+            ax = plan_axis(reading, widths.gantt, today)
+            geo = (ax.guides(), ax.weekends())
+            rows_n = field_height(lines, h)
+            foot_n = max(0, h - HEAD_ROWS - BOTTOM_ROWS - rows_n)
+            head = [header_text(project, n_tasks, getattr(board, "label", None), reading, w),
+                    legend_text(w, hue)]
+            head += ruler_texts(ax, today, reading.plan.deadline, reading.schedule.fits, widths, w)
+            head.append(project_row(project, reading, ax, widths, today, geo))
+            empty = (not reading.schedule.rows and not reading.plan.problems)
+            if empty:
+                foot_tail = [cue_rows(w)]
+            else:
+                foot_tail = [slot_rows(reading.slots, ax, widths, today, w, geo),
+                             [Text(" " * w, no_wrap=True, end="")]]
+                if reading.schedule.rows:
+                    verdicts = verdict_rows(reading, w) + wait_rows(reading, reading.slots, w)
+                    foot_tail.append(verdicts)
+                    bname = self.app._board_name()
+                    foot_tail.append(where_rows(reading, bname, self.unreadable, w))
+                    foot_tail.append(board_rows(board, self.project_id, ax, widths, today, w,
+                                                bname, geo))
+                foot_tail.append(cue_rows(w))
+            bars_w = min(widths.bars, max(0, w - widths.field))
+            blank_bar = Text(" " * bars_w, no_wrap=True, end="")
+            hint_bar = (
+                _pad(_piece(" ", (_lit(HINT, widths.bars - 2), HEX["mut"])), widths.bars)
+                if empty and blank_text and reading.plan.deadline is None else None
+            )
+            if hint_bar is not None and bars_w < widths.bars:
+                hint_bar = _pad(hint_bar, bars_w)
+            cached = {
+                "key": cache_key, "ax": ax, "geo": geo, "hue": hue, "today": today,
+                "rows_n": rows_n, "foot_n": foot_n, "head": head, "empty": empty,
+                "foot_tail": foot_tail, "keys": key_line(KEY_PAIRS, max(0, w - 2)),
+                "bars_w": bars_w, "blank_bar": blank_bar, "hint_bar": hint_bar,
+                "bar_cache": {},
+            }
+            self._frame_cache["entry"] = cached
+
         cursor_line = field.cursor_location[0] + 1
         top = int(field.scroll_offset.y)
-        empty = (not reading.schedule.rows and not reading.plan.problems)
+        rows_n = cached["rows_n"]
+        bars_w = cached["bars_w"]
+        bar_cache = cached["bar_cache"]
         bars = []
         for r in range(rows_n):
             ln = top + r + 1
-            if empty and blank_text and reading.plan.deadline is None and ln == 1:
-                bars.append(_pad(_piece(" ", (_lit(HINT, widths.bars - 2), HEX["mut"])),
-                                 widths.bars))
+            if cached["hint_bar"] is not None and ln == 1:
+                bars.append(cached["hint_bar"])
             elif ln <= lines:
-                bars.append(line_row(ln, reading, ax, hue, widths, today,
-                                     ln == cursor_line, geo))
+                is_cur = ln == cursor_line
+                bk = (ln, is_cur)
+                row_txt = bar_cache.get(bk)
+                if row_txt is None:
+                    row_txt = line_row(ln, reading, cached["ax"], cached["hue"], widths,
+                                       cached["today"], is_cur, cached["geo"])
+                    if bars_w < widths.bars:
+                        row_txt = _pad(row_txt, bars_w)
+                    bar_cache[bk] = row_txt
+                bars.append(row_txt)
             else:
-                bars.append(Text(" " * widths.bars, no_wrap=True, end=""))
-        if empty:
-            sections = [cue_rows(w)]
+                bars.append(cached["blank_bar"])
+
+        if cached["empty"]:
+            sections = cached["foot_tail"]
         else:
-            sections = [[readback_text(cursor_line, reading, w)],
-                        slot_rows(reading.slots, ax, widths, today, w, geo),
-                        [Text(" " * w, no_wrap=True, end="")]]
-            if reading.schedule.rows:
-                sections.append(verdict_rows(reading, w))
-                sections[-1] += wait_rows(reading, reading.slots, w)
-                bname = self.app._board_name()
-                sections.append(where_rows(reading, bname, self.unreadable, w))
-                sections.append(board_rows(board, self.project_id, ax, widths, today, w,
-                                           bname, geo))
-            sections.append(cue_rows(w))
-        return {"head": head, "bars": bars, "foot": foot_rows(sections, foot_n, w),
-                "keys": key_line(KEY_PAIRS, max(0, w - 2))}
+            sections = [[readback_text(cursor_line, reading, w)], *cached["foot_tail"]]
+        return {"head": cached["head"], "bars": bars,
+                "foot": foot_rows(sections, cached["foot_n"], w),
+                "keys": cached["keys"]}
 
     def _apply(self, frame: dict) -> None:
         """Set each widget's text, only when it differs from what it shows: a cursor move or

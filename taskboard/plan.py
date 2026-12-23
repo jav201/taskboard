@@ -20,6 +20,7 @@ Requirements: HLR-5820..HLR-5827, HLR-5829.
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -276,13 +277,15 @@ class Finished:
 
 def _real_days(start: date, closed: date, cal: Calendar) -> int:
     """Working days start through closed, both counted; a stage with none counts 1. The count
-    stops past SIZE_MAX."""
+    stops past SIZE_MAX. Guards date.max overflow (B8-6, LLR-6221.2)."""
     n, d = 0, start
     while d <= closed:
         if cal.is_workday(d):
             n += 1
             if n > SIZE_MAX:
                 return n
+        if d == date.max:
+            break
         d += _ONE
     return max(1, n)
 
@@ -404,25 +407,222 @@ class Schedule:
     short: int
 
 
-def _blocks(busy: Sequence[tuple[date, date, str]], cal: Calendar):
+_ORD_MIN = date.min.toordinal()
+_ORD_MAX = date.max.toordinal()
+
+
+class _WorkdayTable:
+    """Ordinal workday lookup over `[lo, hi]` for plain `dates.Calendar` (inc12C, HLR-6220).
+
+    Provides O(1) workday arithmetic (`first_after`, `first_on_or_after`, `last_on_or_before`,
+    `add_workdays`, `workdays_between`, `window`) with exact fallback to `dates.*` outside
+    `[lo, hi]`. Built once per `schedule(...)` call; no module-level state (pure, LLR-5829.1).
+    """
+
+    def __init__(self, cal: Calendar, lo: int, hi: int) -> None:
+        self.cal = cal
+        lo = max(_ORD_MIN, lo)
+        hi = min(_ORD_MAX, max(lo, hi))
+        self.lo = lo
+        self.hi = hi
+        weekend = cal.weekend
+        wk = [0 if w in weekend else 1 for w in range(7)]
+        shift = (lo - 1) % 7
+        pat = wk[shift:] + wk[:shift]
+        n = hi - lo + 1
+        flags = (pat * (n // 7 + 1))[:n]
+        for h in cal.holidays:
+            ho = h.toordinal()
+            if lo <= ho <= hi:
+                flags[ho - lo] = 0
+        self.cum = [0, *itertools.accumulate(flags)]
+        self.w_ords = [lo + i for i, f in enumerate(flags) if f]
+        self._n = n
+
+    def first_after(self, o: int) -> int:
+        i = o - self.lo + 1
+        if 0 <= i <= self._n:
+            idx = self.cum[i]
+            if idx < len(self.w_ords):
+                return self.w_ords[idx]
+        return dates.first_workday_after(date.fromordinal(o), self.cal).toordinal()
+
+    def first_on_or_after(self, o: int) -> int:
+        i = o - self.lo
+        if 0 <= i <= self._n:
+            idx = self.cum[i]
+            if idx < len(self.w_ords):
+                return self.w_ords[idx]
+        d = date.fromordinal(o)
+        return o if self.cal.is_workday(d) else dates.first_workday_after(d, self.cal).toordinal()
+
+    def last_on_or_before(self, o: int) -> int:
+        i = o - self.lo + 1
+        if 0 <= i <= self._n:
+            idx = self.cum[i] - 1
+            if idx >= 0:
+                return self.w_ords[idx]
+        return dates.last_workday_on_or_before(date.fromordinal(o), self.cal).toordinal()
+
+    def add_workdays(self, o: int, n: int) -> int:
+        if n == 0:
+            return o
+        if self.lo <= o <= self.hi:
+            idx = self.cum[o - self.lo + 1] + n - 1 if n > 0 else self.cum[o - self.lo] + n
+            if 0 <= idx < len(self.w_ords):
+                return self.w_ords[idx]
+        return dates.add_workdays(date.fromordinal(o), n, self.cal).toordinal()
+
+    def workdays_between(self, a_o: int, b_o: int) -> int:
+        if b_o < a_o:
+            return -self.workdays_between(b_o, a_o)
+        if b_o == a_o:
+            return 0
+        if self.lo - 1 <= a_o and b_o <= self.hi:
+            return self.cum[b_o - self.lo + 1] - self.cum[a_o - self.lo + 1]
+        return dates.workdays_between(date.fromordinal(a_o), date.fromordinal(b_o), self.cal)
+
+    def window(self, top_o: int, floor_o: int | None) -> list[int]:
+        if self.lo <= top_o <= self.hi:
+            top_end = self.cum[top_o - self.lo + 1]
+            start_idx = top_end - SCAN_BACK
+            if floor_o is not None:
+                if floor_o >= self.lo:
+                    start_idx = max(start_idx, self.cum[floor_o - self.lo])
+                elif self.lo > _ORD_MIN:
+                    return [d.toordinal() for d in _window(
+                        date.fromordinal(top_o), date.fromordinal(floor_o), self.cal
+                    )]
+            if start_idx >= 0 or self.lo == _ORD_MIN:
+                return self.w_ords[max(0, start_idx):top_end]
+        return [d.toordinal() for d in _window(
+            date.fromordinal(top_o),
+            None if floor_o is None else date.fromordinal(floor_o),
+            self.cal,
+        )]
+
+
+def _first_on_or_after(d: date, cal: Calendar) -> date:
+    """First working day on or after `d`, safe when `d == date.min` (B8-6, LLR-6221.1)."""
+    return d if cal.is_workday(d) else dates.first_workday_after(d, cal)
+
+
+def _blocks(busy: Sequence[tuple[date, date, str]], cal: Calendar,
+            wd: _WorkdayTable | None = None):
     """The busy intervals as working-day blocks: an interval holding no working day, or
-    ending before it starts, is dropped."""
+    ending before it starts, is dropped. Safe on `date.min` (B8-6, LLR-6221.1)."""
     out = []
+    if wd is not None:
+        for start, end, label in busy:
+            if end < start:
+                continue
+            a_o = wd.first_on_or_after(start.toordinal())
+            b_o = wd.last_on_or_before(end.toordinal())
+            if a_o <= b_o:
+                out.append((date.fromordinal(a_o), date.fromordinal(b_o), label))
+        return out
     for start, end, label in busy:
         if end < start:
             continue
-        a = dates.first_workday_after(start - _ONE, cal)
+        a = _first_on_or_after(start, cal)
         b = dates.last_workday_on_or_before(end, cal)
         if a <= b:
             out.append((a, b, label))
     return out
 
 
+def _blocks_ords(busy: Sequence[tuple[date, date, str]], wd: _WorkdayTable):
+    """Ordinal working-day blocks for the fast `_WorkdayTable` schedule path."""
+    out = []
+    for start, end, label in busy:
+        if end < start:
+            continue
+        a_o = wd.first_on_or_after(start.toordinal())
+        b_o = wd.last_on_or_before(end.toordinal())
+        if a_o <= b_o:
+            out.append((a_o, b_o, label))
+    return out
+
+
+def _layout_ords_end(steps: Sequence[Step], sizes: Sequence[Size],
+                     blocks: list[tuple[int, int, str]], wd: _WorkdayTable,
+                     first_o: int) -> int:
+    """Fast ordinal end-date computation for bisection `fits()` (avoids Row/date allocation)."""
+    placed: list[tuple[int, int, str]] = []
+    gstart_o, gend_o = first_o, 0
+    max_end = first_o
+    for i, (step, size) in enumerate(zip(steps, sizes)):
+        if i > 0 and not step.alongside:
+            gstart_o, gend_o = wd.first_after(gend_o), 0
+        start_o = gstart_o
+        delta = size.days - 1
+        end_o = wd.add_workdays(start_o, delta)
+        if step.solo:
+            while True:
+                best_end = 0
+                for b0, b1, _ in blocks:
+                    if b0 <= end_o and start_o <= b1 and b1 > best_end:
+                        best_end = b1
+                for b0, b1, _ in placed:
+                    if b0 <= end_o and start_o <= b1 and b1 > best_end:
+                        best_end = b1
+                if not best_end:
+                    break
+                start_o = wd.first_after(best_end)
+                end_o = wd.add_workdays(start_o, delta)
+            placed.append((start_o, end_o, step.name))
+        if gend_o == 0 or end_o > gend_o:
+            gend_o = end_o
+        if end_o > max_end:
+            max_end = end_o
+    return max_end
+
+
+def _layout_ords(steps: Sequence[Step], sizes: Sequence[Size],
+                 blocks: list[tuple[int, int, str]], wd: _WorkdayTable,
+                 first_o: int) -> tuple[Row, ...]:
+    """Fast ordinal layout materializing `Row` records using `_WorkdayTable`."""
+    rows: list[Row] = []
+    placed: list[tuple[int, int, str]] = []
+    gstart_o, gend_o = first_o, 0
+    from_ord = date.fromordinal
+    for i, (step, size) in enumerate(zip(steps, sizes)):
+        if i > 0 and not step.alongside:
+            gstart_o, gend_o = wd.first_after(gend_o), 0
+        start_o, behind = gstart_o, ""
+        delta = size.days - 1
+        end_o = wd.add_workdays(start_o, delta)
+        if step.solo:
+            while True:
+                best_end, best_lbl = 0, ""
+                for b0, b1, lbl in blocks:
+                    if b0 <= end_o and start_o <= b1 and b1 > best_end:
+                        best_end, best_lbl = b1, lbl
+                for b0, b1, lbl in placed:
+                    if b0 <= end_o and start_o <= b1 and b1 > best_end:
+                        best_end, best_lbl = b1, lbl
+                if not best_end:
+                    break
+                start_o = wd.first_after(best_end)
+                end_o = wd.add_workdays(start_o, delta)
+                behind = best_lbl
+            placed.append((start_o, end_o, step.name))
+        wait = wd.workdays_between(gstart_o, start_o)
+        if gend_o == 0 or end_o > gend_o:
+            gend_o = end_o
+        rows.append(Row(step, size, from_ord(start_o), from_ord(end_o),
+                        wait, behind if wait else ""))
+    return tuple(rows)
+
+
 def _layout(steps: Sequence[Step], sizes: Sequence[Size], blocks, cal: Calendar,
-            first: date) -> tuple[Row, ...]:
+            first: date, wd: _WorkdayTable | None = None) -> tuple[Row, ...]:
     """Groups in line order, each starting the working day after the group above ends; each
     step spans its size in working days from its group's start; a solo step moves past the
     block or earlier solo step in its way that ends last, until its whole span is clear."""
+    if wd is not None:
+        b_ords = [(a.toordinal(), b.toordinal(), lbl) for a, b, lbl in blocks]
+        return _layout_ords(steps, sizes, b_ords, wd, first.toordinal())
     rows: list[Row] = []
     placed: list[tuple[date, date, str]] = []
     gstart, gend = first, None
@@ -447,18 +647,25 @@ def _layout(steps: Sequence[Step], sizes: Sequence[Size], blocks, cal: Calendar,
     return tuple(rows)
 
 
-def _window(top: date, floor: date | None, cal: Calendar) -> list[date]:
+def _window(top: date, floor: date | None, cal: Calendar,
+            wd: _WorkdayTable | None = None) -> list[date]:
     """The search window (R-E3-B8-6): at most SCAN_BACK working days from `top` down, none
-    before `floor` (None: no floor), in ascending order. `top` is a working day."""
+    before `floor` (None: no floor), in ascending order. `top` is a working day. Guards
+    `date.min` underflow (B8-6, LLR-6221.2)."""
+    if wd is not None:
+        ords = wd.window(top.toordinal(), None if floor is None else floor.toordinal())
+        return [date.fromordinal(o) for o in ords]
     out, d = [], top
     while len(out) < SCAN_BACK and (floor is None or d >= floor):
         if cal.is_workday(d):
             out.append(d)
+        if d == date.min:
+            break
         d -= _ONE
     return out[::-1]
 
 
-def _latest_fit(fits, cand: Sequence[date]) -> date:
+def _latest_fit(fits, cand):
     """The latest candidate whose layout fits, given that the first candidate's does and the
     last's does not: a bisection."""
     a, b = 0, len(cand) - 1
@@ -469,6 +676,32 @@ def _latest_fit(fits, cand: Sequence[date]) -> date:
         else:
             b = m
     return cand[a]
+
+
+def _make_table(steps: Sequence[Step], sizes: Sequence[Size],
+                busy: Sequence[tuple[date, date, str]], cal: Calendar,
+                today: date, deadline: date | None) -> _WorkdayTable | None:
+    """Build a compact `_WorkdayTable` for plain `Calendar`, or None for subclasses."""
+    if type(cal) is not Calendar:
+        return None
+    t_ord = today.toordinal()
+    refs = [t_ord]
+    if deadline is not None and abs(deadline.toordinal() - t_ord) <= dates.LIMIT_DAYS:
+        refs.append(deadline.toordinal())
+    for s, e, _ in busy:
+        if e < s:
+            continue
+        so, eo = s.toordinal(), e.toordinal()
+        if abs(so - t_ord) <= dates.LIMIT_DAYS:
+            refs.append(so)
+        if abs(eo - t_ord) <= dates.LIMIT_DAYS:
+            refs.append(eo)
+    wk_per_week = 7 - len(cal.weekend)
+    scale = (7 // wk_per_week) + 2
+    total_days = sum(sz.days for sz in sizes)
+    pad_back = (SCAN_BACK + total_days + 60) * scale
+    pad_fwd = (total_days + len(busy) * 30 + 120) * scale
+    return _WorkdayTable(cal, min(refs) - pad_back, max(refs) + pad_fwd)
 
 
 def schedule(steps: Sequence[Step], sizes: Sequence[Size],
@@ -484,22 +717,74 @@ def schedule(steps: Sequence[Step], sizes: Sequence[Size],
     slots). Never raises for a `today` and slots within `dates.LIMIT_DAYS` of it."""
     if not steps:
         return Schedule((), None, None, 0)
+    wd = _make_table(steps, sizes, busy, cal, today, deadline)
+    if wd is not None:
+        b_ords = _blocks_ords(busy, wd)
+        first_o = wd.first_on_or_after(today.toordinal())
+        rows = _layout_ords(steps, sizes, b_ords, wd, first_o)
+        if deadline is None:
+            return Schedule(rows, None, None, 0)
+        limit_o = wd.last_on_or_before(deadline.toordinal())
+        bare_end_o = _layout_ords_end([_unsolo(s) for s in steps], sizes, [], wd, first_o)
+        total = wd.workdays_between(first_o, bare_end_o) + 1
+        try:
+            latest_o = wd.add_workdays(limit_o, -(total - 1))
+        except (OverflowError, ValueError):
+            latest_o = _ORD_MIN
+
+        def fits_o(start_o: int) -> bool:
+            return _layout_ords_end(steps, sizes, b_ords, wd, start_o) <= limit_o
+
+        rows_end_o = max(r.end.toordinal() for r in rows)
+        if rows_end_o <= limit_o:
+            cand = wd.window(latest_o, first_o)
+            if not cand:
+                start_o = first_o
+            elif fits_o(cand[-1]):
+                start_o = cand[-1]
+            elif cand[0] != first_o and not fits_o(cand[0]):
+                start_o = first_o
+            else:
+                start_o = _latest_fit(fits_o, cand)
+            return Schedule(_layout_ords(steps, sizes, b_ords, wd, start_o),
+                            True, date.fromordinal(start_o), 0)
+        short = wd.workdays_between(limit_o, rows_end_o)
+        if first_o <= _ORD_MIN:
+            return Schedule(rows, False, None, short)
+        try:
+            prev_first_o = wd.add_workdays(first_o, -1)
+        except (OverflowError, ValueError):
+            return Schedule(rows, False, None, short)
+        cand = wd.window(min(latest_o, prev_first_o), None)
+        if not cand or not fits_o(cand[0]):
+            found = None
+        elif fits_o(cand[-1]):
+            found = date.fromordinal(cand[-1])
+        else:
+            found = date.fromordinal(_latest_fit(fits_o, cand))
+        return Schedule(rows, False, found, short)
+
     blocks = _blocks(busy, cal)
-    first = dates.first_workday_after(today - _ONE, cal)
+    first = _first_on_or_after(today, cal)
     rows = _layout(steps, sizes, blocks, cal, first)
     if deadline is None:
         return Schedule(rows, None, None, 0)
     limit = dates.last_workday_on_or_before(deadline, cal)
     bare = _layout([_unsolo(s) for s in steps], sizes, [], cal, first)
-    total = dates.workdays_between(first - _ONE, max(r.end for r in bare), cal)
-    latest = dates.add_workdays(limit, -(total - 1), cal)    # ignoring every slot
+    total = dates.workdays_between(first, max(r.end for r in bare), cal) + 1
+    try:
+        latest = dates.add_workdays(limit, -(total - 1), cal)    # ignoring every slot
+    except (OverflowError, ValueError):
+        latest = date.min
 
     def fits(start: date) -> bool:
         return max(r.end for r in _layout(steps, sizes, blocks, cal, start)) <= limit
 
     if max(r.end for r in rows) <= limit:
         cand = _window(latest, first, cal)
-        if fits(cand[-1]):
+        if not cand:
+            start = first
+        elif fits(cand[-1]):
             start = cand[-1]
         elif cand[0] != first and not fits(cand[0]):
             start = first
@@ -507,11 +792,17 @@ def schedule(steps: Sequence[Step], sizes: Sequence[Size],
             start = _latest_fit(fits, cand)
         return Schedule(_layout(steps, sizes, blocks, cal, start), True, start, 0)
     short = dates.workdays_between(limit, max(r.end for r in rows), cal)
-    cand = _window(min(latest, dates.add_workdays(first, -1, cal)), None, cal)
-    if fits(cand[-1]):
-        found = cand[-1]
-    elif not fits(cand[0]):
+    if first == date.min:
+        return Schedule(rows, False, None, short)
+    try:
+        prev_first = dates.add_workdays(first, -1, cal)
+    except (OverflowError, ValueError):
+        return Schedule(rows, False, None, short)
+    cand = _window(min(latest, prev_first), None, cal)
+    if not cand or not fits(cand[0]):
         found = None
+    elif fits(cand[-1]):
+        found = cand[-1]
     else:
         found = _latest_fit(fits, cand)
     return Schedule(rows, False, found, short)

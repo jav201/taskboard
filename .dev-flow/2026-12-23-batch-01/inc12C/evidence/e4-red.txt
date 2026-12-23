@@ -1,0 +1,129 @@
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+_______ test_tc_8060_workday_table_matches_custom_calendar_and_subclass ________
+tests/test_batch12_inc12c.py:40: in test_tc_8060_workday_table_matches_custom_calendar_and_subclass
+    assert hasattr(plan, "_WorkdayTable"), "plan._WorkdayTable must exist"
+E   AssertionError: plan._WorkdayTable must exist
+E   assert False
+E    +  where False = hasattr(plan, '_WorkdayTable')
+__________ test_tc_8061_schedule_keystroke_zero_dates_calls_and_fast ___________
+tests/test_batch12_inc12c.py:125: in test_tc_8061_schedule_keystroke_zero_dates_calls_and_fast
+    assert wb_calls == pe["schedule_dates_calls_after_expected"], wb_calls
+E   AssertionError: 418
+E   assert 418 == 0
+__________ test_at_6220_plan_fast_ordinal_scheduling_and_equivalence ___________
+tests/test_batch12_inc12c.py:150: in test_at_6220_plan_fast_ordinal_scheduling_and_equivalence
+    test_tc_8060_workday_table_matches_custom_calendar_and_subclass()
+tests/test_batch12_inc12c.py:40: in test_tc_8060_workday_table_matches_custom_calendar_and_subclass
+    assert hasattr(plan, "_WorkdayTable"), "plan._WorkdayTable must exist"
+E   AssertionError: plan._WorkdayTable must exist
+E   assert False
+E    +  where False = hasattr(plan, '_WorkdayTable')
+__________ test_tc_8062_blocks_and_schedule_handle_date_min_solo_slot __________
+tests/test_batch12_inc12c.py:160: in test_tc_8062_blocks_and_schedule_handle_date_min_solo_slot
+    blocks = plan._blocks([(date.min, date(1, 1, 5), "early")], cal)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/plan.py:414: in _blocks
+    a = dates.first_workday_after(start - _ONE, cal)
+                                  ^^^^^^^^^^^^
+E   OverflowError: date value out of range
+________ test_tc_8063_window_schedule_and_real_days_handle_date_min_max ________
+tests/test_batch12_inc12c.py:175: in test_tc_8063_window_schedule_and_real_days_handle_date_min_max
+    win = plan._window(date(1, 1, 5), None, cal)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/plan.py:457: in _window
+    d -= _ONE
+E   OverflowError: date value out of range
+_________________ test_at_6221_plan_boundary_dates_no_overflow _________________
+tests/test_batch12_inc12c.py:193: in test_at_6221_plan_boundary_dates_no_overflow
+    test_tc_8062_blocks_and_schedule_handle_date_min_solo_slot()
+tests/test_batch12_inc12c.py:160: in test_tc_8062_blocks_and_schedule_handle_date_min_solo_slot
+    blocks = plan._blocks([(date.min, date(1, 1, 5), "early")], cal)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/plan.py:414: in _blocks
+    a = dates.first_workday_after(start - _ONE, cal)
+                                  ^^^^^^^^^^^^
+E   OverflowError: date value out of range
+_________ test_tc_8064_plan_view_cursor_moves_skip_axis_and_board_rows _________
+tests/test_batch12_inc12c.py:231: in test_tc_8064_plan_view_cursor_moves_skip_axis_and_board_rows
+    assert axis_calls == pv_ex["cursor_4_moves_axis_calls_after_expected"], axis_calls
+E   AssertionError: 4
+E   assert 4 == 0
+_____ test_tc_8065_plan_view_cached_frame_matches_uncached_plain_and_spans _____
+tests/test_batch12_inc12c.py:252: in test_tc_8065_plan_view_cached_frame_matches_uncached_plain_and_spans
+    assert hasattr(screen, "_frame_cache"), "PlanView._frame_cache must exist"
+E   AssertionError: PlanView._frame_cache must exist
+E   assert False
+E    +  where False = hasattr(PlanView(), '_frame_cache')
+____________ test_at_6222_plan_view_incremental_cache_and_identity _____________
+tests/test_batch12_inc12c.py:268: in test_at_6222_plan_view_incremental_cache_and_identity
+    await test_tc_8064_plan_view_cursor_moves_skip_axis_and_board_rows(tmp_path / "a", monkeypatch)
+tests/test_batch12_inc12c.py:231: in test_tc_8064_plan_view_cursor_moves_skip_axis_and_board_rows
+    assert axis_calls == pv_ex["cursor_4_moves_axis_calls_after_expected"], axis_calls
+E   AssertionError: 4
+E   assert 4 == 0
+_____________ test_tc_8066_plan_view_clips_bars_at_40x12_and_60x16 _____________
+tests/test_batch12_inc12c.py:291: in test_tc_8066_plan_view_clips_bars_at_40x12_and_60x16
+    assert str(bars_widget.styles.text_wrap) == "nowrap", size_name
+E   AssertionError: 40x12
+E   assert 'wrap' == 'nowrap'
+E     
+E     - nowrap
+E     ? --
+E     + wrap
+________________ test_tc_8067_plan_view_80_and_wider_unchanged _________________
+tests/test_batch12_inc12c.py:313: in test_tc_8067_plan_view_80_and_wider_unchanged
+    assert str(screen.query_one("#pv-bars").styles.text_wrap) == "nowrap"
+E   AssertionError: assert 'wrap' == 'nowrap'
+E     
+E     - nowrap
+E     ? --
+E     + wrap
+_____________ test_at_6223_plan_view_narrow_clip_and_wide_identity _____________
+tests/test_batch12_inc12c.py:320: in test_at_6223_plan_view_narrow_clip_and_wide_identity
+    await test_tc_8066_plan_view_clips_bars_at_40x12_and_60x16(tmp_path / "a", monkeypatch)
+tests/test_batch12_inc12c.py:291: in test_tc_8066_plan_view_clips_bars_at_40x12_and_60x16
+    assert str(bars_widget.styles.text_wrap) == "nowrap", size_name
+E   AssertionError: 40x12
+E   assert 'wrap' == 'nowrap'
+E     
+E     - nowrap
+E     ? --
+E     + wrap
+_________ test_tc_8068_postmortem_compile_for_caches_unchanged_history _________
+tests/test_batch12_inc12c.py:329: in test_tc_8068_postmortem_compile_for_caches_unchanged_history
+    assert hasattr(postmortem_view, "_HISTORY_CACHE"), "_HISTORY_CACHE must exist"
+E   AssertionError: _HISTORY_CACHE must exist
+E   assert False
+E    +  where False = hasattr(postmortem_view, '_HISTORY_CACHE')
+_______ test_tc_8069_postmortem_cache_invalidates_on_edit_delete_or_swap _______
+tests/test_batch12_inc12c.py:382: in test_tc_8069_postmortem_cache_invalidates_on_edit_delete_or_swap
+    assert hasattr(postmortem_view, "_HISTORY_CACHE"), "_HISTORY_CACHE must exist"
+E   AssertionError: _HISTORY_CACHE must exist
+E   assert False
+E    +  where False = hasattr(postmortem_view, '_HISTORY_CACHE')
+__________ test_at_6224_postmortem_history_cache_hit_and_invalidation __________
+tests/test_batch12_inc12c.py:436: in test_at_6224_postmortem_history_cache_hit_and_invalidation
+    test_tc_8068_postmortem_compile_for_caches_unchanged_history(tmp_path / "a", monkeypatch)
+tests/test_batch12_inc12c.py:329: in test_tc_8068_postmortem_compile_for_caches_unchanged_history
+    assert hasattr(postmortem_view, "_HISTORY_CACHE"), "_HISTORY_CACHE must exist"
+E   AssertionError: _HISTORY_CACHE must exist
+E   assert False
+E    +  where False = hasattr(postmortem_view, '_HISTORY_CACHE')
+=========================== short test summary info ============================
+FAILED tests/test_batch12_inc12c.py::test_tc_8060_workday_table_matches_custom_calendar_and_subclass
+FAILED tests/test_batch12_inc12c.py::test_tc_8061_schedule_keystroke_zero_dates_calls_and_fast
+FAILED tests/test_batch12_inc12c.py::test_at_6220_plan_fast_ordinal_scheduling_and_equivalence
+FAILED tests/test_batch12_inc12c.py::test_tc_8062_blocks_and_schedule_handle_date_min_solo_slot
+FAILED tests/test_batch12_inc12c.py::test_tc_8063_window_schedule_and_real_days_handle_date_min_max
+FAILED tests/test_batch12_inc12c.py::test_at_6221_plan_boundary_dates_no_overflow
+FAILED tests/test_batch12_inc12c.py::test_tc_8064_plan_view_cursor_moves_skip_axis_and_board_rows
+FAILED tests/test_batch12_inc12c.py::test_tc_8065_plan_view_cached_frame_matches_uncached_plain_and_spans
+FAILED tests/test_batch12_inc12c.py::test_at_6222_plan_view_incremental_cache_and_identity
+FAILED tests/test_batch12_inc12c.py::test_tc_8066_plan_view_clips_bars_at_40x12_and_60x16
+FAILED tests/test_batch12_inc12c.py::test_tc_8067_plan_view_80_and_wider_unchanged
+FAILED tests/test_batch12_inc12c.py::test_at_6223_plan_view_narrow_clip_and_wide_identity
+FAILED tests/test_batch12_inc12c.py::test_tc_8068_postmortem_compile_for_caches_unchanged_history
+FAILED tests/test_batch12_inc12c.py::test_tc_8069_postmortem_cache_invalidates_on_edit_delete_or_swap
+FAILED tests/test_batch12_inc12c.py::test_at_6224_postmortem_history_cache_hit_and_invalidation
+15 failed in 6.67s

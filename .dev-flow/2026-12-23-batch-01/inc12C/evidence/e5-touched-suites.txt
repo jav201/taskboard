@@ -1,0 +1,10 @@
+........................................................................ [ 69%]
+................................                                         [100%]
+104 passed in 9.03s
+.....s.                                                                  [100%]
+6 passed, 1 skipped, 197 deselected in 13.94s
+....TIMING TC-7464 postmortem open (big board): best of 5 runs (after 1 warm-up) 273.1 ms, bound 1000 ms; runs [275.4, 297.6, 278.0, 273.1, 291.6] ms; Linux x86_64, Python 3.14.10
+.TIMING TC-7465 postmortem repaint to 80x24 (big board): best of 5 runs (after 1 warm-up) 25.9 ms, bound 150 ms; runs [26.4, 26.2, 25.9, 26.9, 27.3] ms; Linux x86_64, Python 3.14.10
+TIMING TC-7465 postmortem repaint to 196x62 (big board): best of 5 runs (after 1 warm-up) 40.2 ms, bound 150 ms; runs [42.2, 40.2, 42.3, 42.8, 42.0] ms; Linux x86_64, Python 3.14.10
+...                                                                 [100%]
+8 passed, 302 deselected in 20.52s
