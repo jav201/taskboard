@@ -2345,8 +2345,12 @@ class CaptureView(Screen[None]):
 
     def _flush(self) -> bool:
         """The one pad write (Inc K, LLR-4407.15/18/21/22/23/37). G-S applies the
-        Inbox's pending records and drops first (ARCH-4)."""
+        Inbox's pending records and drops first (ARCH-4). Stops any pending
+        autosave timer on clean no-op or successful write (inc12B, LLR-6210.1)."""
         if not self._unsaved():
+            if self._timer is not None:
+                self._timer.stop()
+                self._timer = None
             return True
         pad = self._pad()
         text = strip_controls(pad.text)
@@ -2356,6 +2360,9 @@ class CaptureView(Screen[None]):
             self.notify(f"inbox.json could not be saved: {e}", title="Capture",
                         severity="warning", timeout=15, markup=False)
             return False
+        if self._timer is not None:
+            self._timer.stop()
+            self._timer = None
         self._saved = res.pad
         if res.written and res.pad != pad.text:
             self._replace_pad(pad, res.pad)

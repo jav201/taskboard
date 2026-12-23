@@ -30,7 +30,7 @@ from taskboard.boards import peek_board
 from taskboard.people import Person
 
 REPO = Path(__file__).resolve().parents[1]
-TODAY = date.today().isoformat()
+_DATE_RE = re.compile(r"-(\d{4}-\d{2}-\d{2})\.html$")
 ALPHA = ("alpha", "Alpha", F.personal)
 BETA = ("beta", "Beta", F.course)
 ALPHA_PROJECTS = {"Move apartment", "Taxes 2026", "Docs"}
@@ -62,11 +62,31 @@ def make_home(tmp_path: Path, boards=(ALPHA, BETA), last: str = "alpha", missing
     return home, files
 
 
+def resolve_report_day(before: str, after: str, names) -> str:
+    """Return the single ISO date shared by every dated report filename in `names`,
+    verified to lie within the invocation bracket `{before, after}` (inc12B, LLR-6211.1)."""
+    allowed = {before, after}
+    found = set()
+    for item in names:
+        m = _DATE_RE.search(str(item).strip())
+        if m:
+            found.add(m.group(1))
+    assert len(found) == 1, f"expected 1 consistent report date in {names!r}, got {sorted(found)}"
+    day = next(iter(found))
+    assert day in allowed, f"report date {day!r} outside invocation bracket {sorted(allowed)}"
+    return day
+
+
 def cli(home: Path, *args: str, stdin: str = "", io: str = "utf-8"):
     env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), PYTHONIOENCODING=io)
-    return subprocess.run([sys.executable, "-m", "taskboard", *args], capture_output=True,
-                          text=True, encoding="utf-8", errors="replace", env=env, cwd=REPO,
-                          input=stdin, timeout=120)
+    before = date.today().isoformat()
+    res = subprocess.run([sys.executable, "-m", "taskboard", *args], capture_output=True,
+                         text=True, encoding="utf-8", errors="replace", env=env, cwd=REPO,
+                         input=stdin, timeout=120)
+    after = date.today().isoformat()
+    res.day_before = before
+    res.day_after = after
+    return res
 
 
 def sha(path: Path) -> str:
@@ -106,10 +126,11 @@ def test_AT_4101_two_boards_pick_two_writes_b_and_c_for_board_two(tmp_path):
     r = cli(home, "--report", stdin="2\n")
     assert r.returncode == 0, r.stderr
     folder = files["beta"].parent / "reports"
-    assert lines(r) == [str(folder / f"workspace-{TODAY}.html"), str(folder / f"deck-{TODAY}.html")]
+    day = resolve_report_day(r.day_before, r.day_after, lines(r))
+    assert lines(r) == [str(folder / f"workspace-{day}.html"), str(folder / f"deck-{day}.html")]
     assert all(Path(p).stat().st_size > 0 for p in lines(r))
     assert reports_in(files, "alpha") == []
-    names = {p["name"] for p in embedded(folder / f"workspace-{TODAY}.html")["projects"]}
+    names = {p["name"] for p in embedded(folder / f"workspace-{day}.html")["projects"]}
     assert names == BETA_PROJECTS
     assert "Alpha" in r.stderr and "Beta" in r.stderr and "(default)" in r.stderr
     after = {k: sha(v) for k, v in files.items()} | {"reg": sha(home / ".taskboard" / "boards.json")}
@@ -123,8 +144,9 @@ def test_AT_4102_a_writes_reports_covering_all_boards(tmp_path):
     r = cli(home, "--report", stdin="a\n")
     assert r.returncode == 0, r.stderr
     folder = files["alpha"].parent / "reports"
-    assert lines(r) == [str(folder / f"workspace-{TODAY}.html"), str(folder / f"deck-{TODAY}.html")]
-    data = embedded(folder / f"workspace-{TODAY}.html")
+    day = resolve_report_day(r.day_before, r.day_after, lines(r))
+    assert lines(r) == [str(folder / f"workspace-{day}.html"), str(folder / f"deck-{day}.html")]
+    data = embedded(folder / f"workspace-{day}.html")
     assert [b["name"] for b in data["boards"]] == ["Alpha", "Beta"]
     assert {p["name"] for p in data["projects"]} == ALPHA_PROJECTS | BETA_PROJECTS | {"Inbox"}
     assert "2 boards" in r.stderr and str(folder) in r.stderr
@@ -165,11 +187,13 @@ def test_AT_4104_board_flag_does_not_prompt_and_project_scopes(tmp_path):
     plain = cli(home, "--board", str(alpha), "--report", stdin="")
     assert plain.returncode == 0, plain.stderr
     folder = alpha.parent / "reports"
-    assert lines(plain) == [str(folder / f"workspace-{TODAY}.html"), str(folder / f"deck-{TODAY}.html")]
+    plain_day = resolve_report_day(plain.day_before, plain.day_after, lines(plain))
+    assert lines(plain) == [str(folder / f"workspace-{plain_day}.html"), str(folder / f"deck-{plain_day}.html")]
     assert "Board [" not in plain.stderr
     scoped = cli(home, "--board", str(alpha), "--report", "Move apartment", stdin="")
     assert scoped.returncode == 0, scoped.stderr
-    name = f"workspace-alpha-move-apartment-{TODAY}.html"
+    scoped_day = resolve_report_day(scoped.day_before, scoped.day_after, lines(scoped))
+    name = f"workspace-alpha-move-apartment-{scoped_day}.html"
     assert lines(scoped)[0] == str(folder / name)
     assert {p["name"] for p in embedded(folder / name)["projects"]} == {"Move apartment"}
     reports_before = reports_in(files, "alpha")
@@ -234,7 +258,8 @@ def test_AT_4107_the_old_report_is_not_reachable_and_the_readme_says_so(tmp_path
     assert "Report written to" not in r.stdout + r.stderr
     assert len(lines(r)) == 2
     names = reports_in(files, "alpha")
-    assert names == sorted([f"deck-{TODAY}.html", f"workspace-{TODAY}.html"])
+    day = resolve_report_day(r.day_before, r.day_after, names)
+    assert names == sorted([f"deck-{day}.html", f"workspace-{day}.html"])
 
 
 # --------------------------------------------------------------------------- #
@@ -247,7 +272,9 @@ def test_TC_4101_report_kind_selects_the_files(tmp_path, kind, expected):
     home, files = make_home(tmp_path)
     r = cli(home, "--board", str(files["alpha"]), "--report", "--report-kind", kind)
     assert r.returncode == 0, r.stderr
-    assert reports_in(files, "alpha") == [f"{k}-{TODAY}.html" for k in expected]
+    found = reports_in(files, "alpha")
+    day = resolve_report_day(r.day_before, r.day_after, found)
+    assert found == [f"{k}-{day}.html" for k in expected]
     assert len(lines(r)) == len(expected)
 
 
@@ -373,7 +400,8 @@ def test_TC_4106_a_path_with_two_spaces_is_printed_unchanged(tmp_path):
     F.personal(board).save()
     r = cli(home, "--board", str(board), "--report", stdin="")
     assert r.returncode == 0, r.stderr
-    assert lines(r)[0] == str(spaced / "reports" / f"workspace-{TODAY}.html")
+    day = resolve_report_day(r.day_before, r.day_after, lines(r))
+    assert lines(r)[0] == str(spaced / "reports" / f"workspace-{day}.html")
     assert Path(lines(r)[0]).exists()
 
 
@@ -386,6 +414,7 @@ def test_TC_4107_the_cli_bytes_equal_the_h_path_bytes(tmp_path):
         {"id": "luis.prado", "name": "Luis Prado", "role": "Developer"}]}), encoding="utf-8")
     r = cli(home, "--report", stdin="a\n")
     assert r.returncode == 0, r.stderr
+    day = date.fromisoformat(resolve_report_day(r.day_before, r.day_after, lines(r)))
     assert [p["id"] for p in embedded(Path(lines(r)[0]))["people"]] == ["luis.prado"]
     boards = []
     for bid, name, _ in (ALPHA, BETA):
@@ -393,8 +422,8 @@ def test_TC_4107_the_cli_bytes_equal_the_h_path_bytes(tmp_path):
         board.marks = {}
         boards.append((bid, name, "sky", board))
     people = {"luis.prado": Person("luis.prado", "Luis Prado", "Developer")}
-    data = report_html.extract(boards, people, {}, date.today())
-    out = report_html.write_reports(data, ("workspace", "deck"), tmp_path / "inproc", date.today())
+    data = report_html.extract(boards, people, {}, day)
+    out = report_html.write_reports(data, ("workspace", "deck"), tmp_path / "inproc", day)
     for cli_path, mine in zip(lines(r), out):
         assert Path(cli_path).read_bytes() == mine.read_bytes()
 
@@ -435,7 +464,9 @@ def test_TC_4110_stdin_that_misbehaves_never_tracebacks(tmp_path):
     assert raw.returncode in (1, 2) and b"Traceback" not in raw.stderr
     long = cli(home, "--report", stdin="7" * 10000 + "\n2\n")
     assert long.returncode == 0 and "Not a choice" in long.stderr and "Traceback" not in long.stderr
-    assert reports_in(files, "beta") == [f"deck-{TODAY}.html", f"workspace-{TODAY}.html"]
+    beta_names = reports_in(files, "beta")
+    long_day = resolve_report_day(long.day_before, long.day_after, beta_names)
+    assert beta_names == [f"deck-{long_day}.html", f"workspace-{long_day}.html"]
     assert tree(home) != before                      # the long line did not stop the later `2`
     with pytest.raises(SystemExit) as e:
         entry.ask_board(_entries(tmp_path), _entries(tmp_path)[0], None, Err())
@@ -482,7 +513,9 @@ def test_TC_4112_a_falls_back_when_the_default_board_is_unreadable(tmp_path):
                             missing=("alpha",), where={"alpha": main})
     r = cli(home, "--report", stdin="a\n")
     assert r.returncode == 0, r.stderr
-    assert reports_in(files, "beta") == [f"deck-{TODAY}.html", f"workspace-{TODAY}.html"]
+    beta_names = reports_in(files, "beta")
+    day = resolve_report_day(r.day_before, r.day_after, beta_names)
+    assert beta_names == [f"deck-{day}.html", f"workspace-{day}.html"]
     assert reports_in(files, "gamma") == [] and "1 board skipped" in r.stderr
     assert not main.exists()
 
@@ -516,4 +549,6 @@ def test_TC_4114_a_stdout_that_cannot_spell_the_path_still_prints_it(tmp_path):
     r = cli(home, "--board", str(board), "--report", stdin="", io="ascii")
     assert r.returncode == 0, r.stderr
     assert len(lines(r)) == 2 and "\\xf1" in lines(r)[0]
-    assert sorted(p.name for p in (odd / "reports").iterdir()) == [f"deck-{TODAY}.html", f"workspace-{TODAY}.html"]
+    odd_names = sorted(p.name for p in (odd / "reports").iterdir())
+    day = resolve_report_day(r.day_before, r.day_after, odd_names)
+    assert odd_names == [f"deck-{day}.html", f"workspace-{day}.html"]

@@ -1,0 +1,96 @@
+FFFFFFFFFFFFF                                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_tc_8030_capture_flush_cancels_pending_timer _______________
+tests/test_batch12_inc12b.py:79: in test_tc_8030_capture_flush_cancels_pending_timer
+    assert view._timer is None
+E   AssertionError: assert Timer(1.0, name='set_timer#1', repeat=0) is None
+E    +  where Timer(1.0, name='set_timer#1', repeat=0) = CaptureView()._timer
+______ test_tc_8031_capture_flush_oserror_preserves_unsaved_and_recovery _______
+tests/test_batch12_inc12b.py:132: in test_tc_8031_capture_flush_oserror_preserves_unsaved_and_recovery
+    assert view._timer is None
+E   AssertionError: assert Timer(1.0, name='set_timer#1', repeat=0) is None
+E    +  where Timer(1.0, name='set_timer#1', repeat=0) = CaptureView()._timer
+___________________ test_at_6210_capture_flush_timer_hygiene ___________________
+tests/test_batch12_inc12b.py:137: in test_at_6210_capture_flush_timer_hygiene
+    await test_tc_8030_capture_flush_cancels_pending_timer(tmp_path / "a", monkeypatch)
+tests/test_batch12_inc12b.py:79: in test_tc_8030_capture_flush_cancels_pending_timer
+    assert view._timer is None
+E   AssertionError: assert Timer(1.0, name='set_timer#1', repeat=0) is None
+E    +  where Timer(1.0, name='set_timer#1', repeat=0) = CaptureView()._timer
+________ test_tc_8032_report_cli_resolve_report_day_and_no_frozen_today ________
+tests/test_batch12_inc12b.py:150: in test_tc_8032_report_cli_resolve_report_day_and_no_frozen_today
+    assert not hasattr(rc, "TODAY"), "module-level frozen TODAY must be removed"
+E   AssertionError: module-level frozen TODAY must be removed
+E   assert not True
+E    +  where True = hasattr(<module 'test_report_cli' from '<repo>/tests/test_report_cli.py'>, 'TODAY')
+____________ test_tc_8033_report_cli_brackets_subprocess_and_bytes _____________
+tests/test_batch12_inc12b.py:169: in test_tc_8033_report_cli_brackets_subprocess_and_bytes
+    assert hasattr(rc, "resolve_report_day")
+E   AssertionError: assert False
+E    +  where False = hasattr(<module 'test_report_cli' from '<repo>/tests/test_report_cli.py'>, 'resolve_report_day')
+__________________ test_at_6211_report_cli_midnight_immunity ___________________
+tests/test_batch12_inc12b.py:183: in test_at_6211_report_cli_midnight_immunity
+    test_tc_8032_report_cli_resolve_report_day_and_no_frozen_today()
+tests/test_batch12_inc12b.py:150: in test_tc_8032_report_cli_resolve_report_day_and_no_frozen_today
+    assert not hasattr(rc, "TODAY"), "module-level frozen TODAY must be removed"
+E   AssertionError: module-level frozen TODAY must be removed
+E   assert not True
+E    +  where True = hasattr(<module 'test_report_cli' from '<repo>/tests/test_report_cli.py'>, 'TODAY')
+_______ test_tc_8034_plan_view_burst_debounce_deterministic_under_stall ________
+tests/test_batch12_inc12b.py:194: in test_tc_8034_plan_view_burst_debounce_deterministic_under_stall
+    assert hasattr(pva, "_run_burst_deterministic")
+E   AssertionError: assert False
+E    +  where False = hasattr(<module 'test_plan_view_app' from '<repo>/tests/test_plan_view_app.py'>, '_run_burst_deterministic')
+_______________ test_at_6212_plan_view_burst_no_wall_clock_flake _______________
+tests/test_batch12_inc12b.py:221: in test_at_6212_plan_view_burst_no_wall_clock_flake
+    await test_tc_8034_plan_view_burst_debounce_deterministic_under_stall(tmp_path, monkeypatch)
+tests/test_batch12_inc12b.py:194: in test_tc_8034_plan_view_burst_debounce_deterministic_under_stall
+    assert hasattr(pva, "_run_burst_deterministic")
+E   AssertionError: assert False
+E    +  where False = hasattr(<module 'test_plan_view_app' from '<repo>/tests/test_plan_view_app.py'>, '_run_burst_deterministic')
+______ test_tc_8035_milestone_board_frame_settles_viewport_before_refresh ______
+tests/test_batch12_inc12b.py:276: in test_tc_8035_milestone_board_frame_settles_viewport_before_refresh
+    assert all(h == vp_before + status_h for h in seen_vp_heights), (
+E   AssertionError: refresh_view saw stale #viewport height(s) [9, 10, 10] (expected 10)
+E   assert False
+E    +  where False = all(<generator object test_tc_8035_milestone_board_frame_settles_viewport_before_refresh.<locals>.<genexpr> at 0x7fa47bc75990>)
+_________________ test_at_6213_milestone_folding_deterministic _________________
+tests/test_batch12_inc12b.py:287: in test_at_6213_milestone_folding_deterministic
+    await test_tc_8035_milestone_board_frame_settles_viewport_before_refresh(
+tests/test_batch12_inc12b.py:276: in test_tc_8035_milestone_board_frame_settles_viewport_before_refresh
+    assert all(h == vp_before + status_h for h in seen_vp_heights), (
+E   AssertionError: refresh_view saw stale #viewport height(s) [9, 10, 10] (expected 10)
+E   assert False
+E    +  where False = all(<generator object test_tc_8035_milestone_board_frame_settles_viewport_before_refresh.<locals>.<genexpr> at 0x7fa47b6b0c70>)
+_____________ test_tc_8036_postmortem_load_deterministic_op_counts _____________
+tests/test_batch12_inc12b.py:302: in test_tc_8036_postmortem_load_deterministic_op_counts
+    assert hasattr(pb, "test_tc_7256_deterministic_op_counts")
+E   AssertionError: assert False
+E    +  where False = hasattr(<module 'test_postmortem_bounds' from '<repo>/tests/test_postmortem_bounds.py'>, 'test_tc_7256_deterministic_op_counts')
+_____________ test_tc_8037_postmortem_wide_deterministic_op_counts _____________
+tests/test_batch12_inc12b.py:310: in test_tc_8037_postmortem_wide_deterministic_op_counts
+    assert hasattr(pb, "test_tc_7257_deterministic_op_counts")
+E   AssertionError: assert False
+E    +  where False = hasattr(<module 'test_postmortem_bounds' from '<repo>/tests/test_postmortem_bounds.py'>, 'test_tc_7257_deterministic_op_counts')
+______________ test_at_6214_postmortem_op_counts_cpu_independent _______________
+tests/test_batch12_inc12b.py:318: in test_at_6214_postmortem_op_counts_cpu_independent
+    test_tc_8036_postmortem_load_deterministic_op_counts(pm_load, monkeypatch)
+tests/test_batch12_inc12b.py:302: in test_tc_8036_postmortem_load_deterministic_op_counts
+    assert hasattr(pb, "test_tc_7256_deterministic_op_counts")
+E   AssertionError: assert False
+E    +  where False = hasattr(<module 'test_postmortem_bounds' from '<repo>/tests/test_postmortem_bounds.py'>, 'test_tc_7256_deterministic_op_counts')
+=========================== short test summary info ============================
+FAILED tests/test_batch12_inc12b.py::test_tc_8030_capture_flush_cancels_pending_timer
+FAILED tests/test_batch12_inc12b.py::test_tc_8031_capture_flush_oserror_preserves_unsaved_and_recovery
+FAILED tests/test_batch12_inc12b.py::test_at_6210_capture_flush_timer_hygiene
+FAILED tests/test_batch12_inc12b.py::test_tc_8032_report_cli_resolve_report_day_and_no_frozen_today
+FAILED tests/test_batch12_inc12b.py::test_tc_8033_report_cli_brackets_subprocess_and_bytes
+FAILED tests/test_batch12_inc12b.py::test_at_6211_report_cli_midnight_immunity
+FAILED tests/test_batch12_inc12b.py::test_tc_8034_plan_view_burst_debounce_deterministic_under_stall
+FAILED tests/test_batch12_inc12b.py::test_at_6212_plan_view_burst_no_wall_clock_flake
+FAILED tests/test_batch12_inc12b.py::test_tc_8035_milestone_board_frame_settles_viewport_before_refresh
+FAILED tests/test_batch12_inc12b.py::test_at_6213_milestone_folding_deterministic
+FAILED tests/test_batch12_inc12b.py::test_tc_8036_postmortem_load_deterministic_op_counts
+FAILED tests/test_batch12_inc12b.py::test_tc_8037_postmortem_wide_deterministic_op_counts
+FAILED tests/test_batch12_inc12b.py::test_at_6214_postmortem_op_counts_cpu_independent
+13 failed in 2.36s

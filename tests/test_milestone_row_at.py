@@ -104,8 +104,18 @@ async def board_frame(app, pilot, size):
     fold scenes (AT-4601 at 80x24, AT-4602 at 118x12); every assertion unchanged. The
     redraw is the fixture's own `refresh_view` (a taller terminal alone does not resize
     the board widget, so its resize hook does not fire — the same on the base tree)."""
-    grown = (size[0], size[1] + app.query_one("#statusline").region.height)
+    status_h = app.query_one("#statusline").region.height
+    target_vp_h = app.query_one("#viewport").size.height + status_h
+    grown = (size[0], size[1] + status_h)
     await pilot.resize_terminal(*grown)
+    await pilot.pause()          # settle #viewport height before repaint (inc12B, LLR-6213.1)
+    for _ in range(10):
+        if app.query_one("#viewport").size.height >= target_vp_h:
+            break
+        await pilot.pause(0.01)
+    assert app.query_one("#viewport").size.height >= target_vp_h, (
+        app.query_one("#viewport").size.height, target_vp_h,
+    )
     app.refresh_view()
     await pilot.pause()
     return grown

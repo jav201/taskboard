@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import os
 import platform
+import sys
 import unicodedata
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -742,6 +743,53 @@ async def test_tc_6817_project_row(tmp_path, monkeypatch, arm):
 _LIVE = ex("scenarios", "live")
 
 
+async def _run_burst_deterministic(pilot, screen, keys: str, monkeypatch,
+                                   *, stall_s: float = 0.0):
+    """Type `keys` into PlanView with `set_timer` intercepted for `screen._preview`,
+    eliminating wall-clock <120 ms CI flakes while proving every intermediate timer is
+    stopped and only the final timer triggers a preview (inc12B, LLR-6212.1)."""
+    pv_mod = sys.modules["taskboard.plan_view"]
+    want_ms = ex("constants", "idle_ms")
+    assert pv_mod.IDLE_MS == want_ms, (pv_mod.IDLE_MS, want_ms)
+    want_s = want_ms / 1000
+
+    class _FakeTimer:
+        def __init__(self, delay, cb):
+            self.delay = delay
+            self.cb = cb
+            self.stopped = False
+
+        def stop(self):
+            self.stopped = True
+
+    timers: list[_FakeTimer] = []
+    real_set_timer = screen.set_timer
+
+    def fake_set_timer(delay, callback=None, *a, **kw):
+        if callback == screen._preview:
+            t = _FakeTimer(delay, callback)
+            timers.append(t)
+            return t
+        return real_set_timer(delay, callback, *a, **kw)
+
+    monkeypatch.setattr(screen, "set_timer", fake_set_timer)
+    try:
+        mid = len(keys) // 2
+        for idx, ch in enumerate(keys):
+            await pilot.press("enter" if ch == "\n" else ch)
+            if stall_s and idx == mid:
+                await pilot.pause(stall_s)
+        await settle(pilot)
+        assert len(timers) == len(keys), (len(timers), len(keys))
+        assert all(t.delay == want_s for t in timers), [t.delay for t in timers]
+        assert all(t.stopped for t in timers[:-1]), [t.stopped for t in timers]
+        assert not timers[-1].stopped
+        live = timers[-1]
+    finally:
+        monkeypatch.setattr(screen, "set_timer", real_set_timer)
+    return timers, live
+
+
 @pytest.mark.parametrize("n", list(range(1, len(_LIVE) + 1)) + ["burst-one-preview"],
                          ids=[str(i) for i in range(1, len(_LIVE) + 1)] + ["burst-one-preview"])
 async def test_tc_6818_the_preview_after_each_idle(tmp_path, monkeypatch, n):
@@ -758,10 +806,12 @@ async def test_tc_6818_the_preview_after_each_idle(tmp_path, monkeypatch, n):
         await _open(pilot, app, TEXT + "\n")
         readings = spy_engine(monkeypatch, "read_plan")
         if n == "burst-one-preview":
-            await type_keys(pilot, burst["keys"])
+            _timers, live = await _run_burst_deterministic(
+                pilot, app.screen, burst["keys"], monkeypatch
+            )
             assert readings == [], "no reading before the idle"
-            await idle(pilot)
-            await pilot.pause(0.1)
+            live.cb()
+            await settle(pilot)
             assert len(readings) == burst["recomputes"], len(readings)
             assert readings[0][0][0] == TEXT + "\n" + burst["keys"]
             chip = burst["final_chip"]
@@ -2340,8 +2390,12 @@ async def test_at_5842_the_bars_live(tmp_path, monkeypatch):
         readings = spy_engine(monkeypatch, "read_plan")
         await replace_text(pilot, app, TEXT + "\n")
         readings.clear()
-        await type_keys(pilot, ex("scenarios", "burst", "keys"))
-        await idle(pilot)
+        _timers, live_t = await _run_burst_deterministic(
+            pilot, app.screen, ex("scenarios", "burst", "keys"), monkeypatch
+        )
+        assert readings == [], "no reading before the idle"
+        live_t.cb()
+        await settle(pilot)
         assert len(readings) == ex("scenarios", "burst", "recomputes")
         d = scn("deadline")
         await replace_text(pilot, app, d["text"])

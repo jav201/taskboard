@@ -464,6 +464,66 @@ def test_tc_7256_the_load_within_200_ms(load):
     assert got == want
 
 
+class _CountingList(list):
+    """List wrapper counting iteration passes and yielded items (inc12B, B9-7)."""
+
+    def __init__(self, items):
+        super().__init__(items)
+        self.passes = 0
+        self.yielded = 0
+
+    def __iter__(self):
+        self.passes += 1
+        for item in super().__iter__():
+            self.yielded += 1
+            yield item
+
+
+_INC12B_OP = json.loads(
+    (REPO / ".dev-flow" / "2026-12-23-batch-01" / "inc12B" / "examples" / "examples.json")
+    .read_text(encoding="utf-8")
+)["postmortem_op_counts"]
+
+
+def test_tc_7256_deterministic_op_counts(load, monkeypatch):
+    """TC-7256 / B9-7 (LLR-6214.1): CPU-independent deterministic operation-count check —
+    0 calls to `dates.workdays_between`, `dates.Calendar.is_workday` bounded by baseline
+    `stage_days` (<= 672), and single-pass iteration over the 50,000 records."""
+    wb_calls = 0
+    iw_calls = 0
+    orig_wb = dates.workdays_between
+    orig_iw = dates.Calendar.is_workday
+
+    def spy_wb(*a, **kw):
+        nonlocal wb_calls
+        wb_calls += 1
+        return orig_wb(*a, **kw)
+
+    def spy_iw(self, d):
+        nonlocal iw_calls
+        iw_calls += 1
+        return orig_iw(self, d)
+
+    monkeypatch.setattr(dates, "workdays_between", spy_wb)
+    monkeypatch.setattr(dates.Calendar, "is_workday", spy_iw)
+    counted = _CountingList(load.records)
+    pm = compile_postmortem()(load.board, counted, "p-perf", CAL, TODAY)
+    got = {"stage_rows": len(pm.stages.rows), "roadblocks": len(pm.roadblocks.rows),
+           "owners": [o.label for o in pm.roadblocks.owners], "weeks": len(pm.entries.weeks),
+           "entries_total": sum(pm.entries.totals), "unforeseen": len(pm.unforeseen.rows),
+           "slip_rows": len(pm.slips.rows), "slips": pm.slips.slips, "slip_days": pm.slips.days,
+           "phases": [plain(r) for r in pm.phases.rows], "lead": plain(pm.phases.lead),
+           "skipped_records": pm.skipped_records, "end": pm.end.isoformat(),
+           "end_basis": pm.end_basis}
+    assert wb_calls == 0, f"expected 0 workdays_between calls, got {wb_calls}"
+    assert iw_calls <= _INC12B_OP["load_is_workday_calls"], (
+        iw_calls, _INC12B_OP["load_is_workday_calls"]
+    )
+    assert counted.passes == 1, f"expected 1 pass over records, got {counted.passes}"
+    assert counted.yielded == _INC12B_OP["load_records_count"], counted.yielded
+    assert got == ex("performance", "load_result")
+
+
 def test_tc_7257_forty_years_of_entries_within_200_ms(load):
     """TC-7257 (LLR-5942.5/1): 1,000 entries over the whole reach window, against the 50,000
     load records, compile within 0.2 s with every week of the span."""
@@ -478,6 +538,29 @@ def test_tc_7257_forty_years_of_entries_within_200_ms(load):
     assert all(isinstance(m, date) and m.weekday() == 0 for m in mondays)
     assert all((b - a).days == 7 for a, b in zip(mondays, mondays[1:]))
     assert all(w.week == w.monday.strftime("%G-W%V") for w in weeks)
+
+
+def test_tc_7257_deterministic_op_counts(load, monkeypatch):
+    """TC-7257 / B9-7 (LLR-6214.2): CPU-independent check that `Days.__call__` stays O(entries)
+    across the 40-year / 1,997-week span (vs >2,000,000 calls for a nested weeks x entries scan)."""
+    Days = need("taskboard.postmortem", "Days")
+    days_calls = 0
+    orig_call = Days.__call__
+
+    def spy_days(self, value):
+        nonlocal days_calls
+        days_calls += 1
+        return orig_call(self, value)
+
+    monkeypatch.setattr(Days, "__call__", spy_days)
+    pm = compile_postmortem()(load.wide, load.records, "p-wide", CAL, TODAY)
+    weeks = pm.entries.weeks
+    got = {"weeks": len(weeks), "totals": list(pm.entries.totals),
+           "first_week": weeks[0].week, "last_week": weeks[-1].week}
+    assert days_calls <= _INC12B_OP["wide_days_calls_cap"], (
+        days_calls, _INC12B_OP["wide_days_calls_cap"]
+    )
+    assert got == ex("performance", "wide_result")
 
 
 # =========================================================================== #
