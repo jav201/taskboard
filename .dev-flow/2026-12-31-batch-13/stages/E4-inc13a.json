@@ -5,10 +5,10 @@
  "unit": "inc13a",
  "title": "Build",
  "result": "PASS",
- "summary": "dev-flow E4 inc13a Build \u00b7 checks 6 ran \u00b7 6 pass \u00b7 0 fail \u00b7 tests 10 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 links 4 \u00b7 gaps 0 \u00b7 cases 10 \u00b7 mutants 10 \u00b7 killed 10 \u00b7 ruled 0 \u00b7 scanned 26 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 py_files 4 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 after E2 \u00b7 PASS",
- "time": "2026-12-31T22:27:59Z",
+ "summary": "dev-flow E4 inc13a Build \u00b7 checks 6 ran \u00b7 6 pass \u00b7 0 fail \u00b7 tests 10 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 links 4 \u00b7 gaps 0 \u00b7 cases 10 \u00b7 mutants 10 \u00b7 killed 10 \u00b7 ruled 0 \u00b7 scanned 28 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 py_files 4 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 after E2 \u00b7 PASS",
+ "time": "2026-12-31T23:48:05Z",
  "checks_sha256": "32bf9a839e6a9b89049225315b0833df70cc0218ec1603d1b833791e19010f8d",
- "inputs_sha256": "074f1d2a2a2864b1272b947116d4104fdd430dccdf8251a1159b61d7abe7b6b5",
+ "inputs_sha256": "ab8f379f6e16d4e94a048fa9c84aa77b5ceafdf67e10b03ed26c78d49088e9ff",
  "requires": [
   "E2"
  ],
@@ -55,7 +55,7 @@
    "exit": 0,
    "passed": true,
    "counts": {
-    "scanned": 26,
+    "scanned": 28,
     "patterns": 0,
     "waived": 0,
     "gaps": 0
@@ -74,5 +74,5 @@
    }
   }
  ],
- "seal": "1ec6ed6368aaf475d939953fd8f464d8fbd11e91c343642e9a854b96026f32a9"
+ "seal": "0aec1ffa5b096e768b0845780abcbfe8271d6e8f954b46ff77667caa4746c095"
 }

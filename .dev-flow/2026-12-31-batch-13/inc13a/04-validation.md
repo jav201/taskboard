@@ -6,7 +6,7 @@ PASS
 
 ## Runs
 
-The inc13a suite went RED on base (`evidence/red.txt`, 9 failed, 1 passed on pre-existing Windows retry path) and passed 10/10 GREEN on the implemented tree (`evidence/green.txt`) with 192/192 passed across the 8 touched existing suites (`test_precommit_gate`, `test_boards_concurrency`, `test_boards_inaccessible`, `test_rescue`, `test_project_tags_app`, `test_batch11_inc11c`, `test_lens`, `test_lens_app`) and 122/122 passed across all 11 law guards in `.dev-flow/guards.json`. Mutant transcript is in `evidence/mutants.txt`.
+The inc13a suite went RED on base (`evidence/red.txt`, 9 failed, 1 passed on pre-existing Windows retry path) and passed 10/10 GREEN on the implemented tree (`evidence/green.txt`) with 192/192 passed across the 8 touched existing suites, 122/122 passed across all 11 law guards in `.dev-flow/guards.json`, and 7,519 passed (64 skipped, 0 failed) across all 225 test files after updating `test_followup_notice.py::test_TC_6427` to reflect `LLR-6304.1` closing the pre-existing `R-E3-4` `peek_board` write bug (`added == []`). Mutant transcript is in `evidence/mutants.txt`.
 
 ## Mutant score
 
