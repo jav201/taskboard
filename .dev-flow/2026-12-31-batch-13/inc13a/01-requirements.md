@@ -30,6 +30,7 @@
 | Function | File | Requirements |
 |---|---|---|
 | pre-commit | .githooks/pre-commit | LLR-6301.1, LLR-6301.2 |
+| TaskboardApp.open_all_images_raw | taskboard/app.py | LLR-6302.1, LLR-6302.2 |
 | TaskboardApp._open_local_image | taskboard/app.py | LLR-6302.1, LLR-6302.2 |
 | TaskboardApp._pinfo_open_images_raw | taskboard/app.py | LLR-6302.1, LLR-6302.2 |
 | TaskboardApp._warn_if_rescued | taskboard/app.py | LLR-6304.2 |

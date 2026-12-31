@@ -4,6 +4,7 @@ Covers US-6301..US-6304 (LLR-6301.1..LLR-6304.4, TC-8101..TC-8113).
 """
 from __future__ import annotations
 
+import builtins
 import json
 import os
 import shutil
@@ -71,7 +72,7 @@ def test_tc_8101_llr_6301_1_hook_executable_permissions():
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX shell hook dispatch probe")
 def test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back(tmp_path):
-    """TC-8102 (LLR-6301.2): hook resolves toplevel, uses working python3, and falls back to python."""
+    """TC-8102 (LLR-6301.2): hook resolves toplevel failing closed, uses working python3, and falls back to python."""
     repo = tmp_path / "repo"
     repo.mkdir()
     _git(repo, "init", "-q")
@@ -109,19 +110,18 @@ def test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back(tmp_path):
             os.symlink(sys.executable, bdir / "python")
         return bdir
 
-    # Arm 1 & 2: python3 only (no bare python on PATH) -> clean passes, leak refused
     py3_only = make_bin("bin-py3", py3_mode="real", py_mode="none")
     sub = repo / "sub"
     sub.mkdir()
     (repo / "ok.txt").write_text("clean content\n", encoding="utf-8")
     _git(repo, "add", "ok.txt")
     env_py3 = {
-        "PATH": f"{py3_only}:/bin",
+        "PATH": str(py3_only),
         "TASKBOARD_BOARD": str(board_path),
         "HOME": str(tmp_path),
     }
     r_clean = subprocess.run(
-        ["/bin/sh", str(hook_copy)], cwd=str(sub), env=env_py3,
+        [str(hook_copy)], cwd=str(sub), env=env_py3,
         capture_output=True, text=True,
     )
     assert r_clean.returncode == 0, f"clean failed: {r_clean.stderr}"
@@ -129,21 +129,20 @@ def test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back(tmp_path):
     (repo / "leak.txt").write_text(f"secret {PRIVATE_TITLE}\n", encoding="utf-8")
     _git(repo, "add", "leak.txt")
     r_leak = subprocess.run(
-        ["/bin/sh", str(hook_copy)], cwd=str(sub), env=env_py3,
+        [str(hook_copy)], cwd=str(sub), env=env_py3,
         capture_output=True, text=True,
     )
     assert r_leak.returncode != 0, "leaked staged content was not refused"
     assert PRIVATE_TITLE in r_leak.stderr
 
-    # Arm 3: broken python3 stub (Store alias simulation) falls back to working python
     stub_dir = make_bin("bin-stub", py3_mode="stub", py_mode="real")
     env_stub = {
-        "PATH": f"{stub_dir}:/bin",
+        "PATH": str(stub_dir),
         "TASKBOARD_BOARD": str(board_path),
         "HOME": str(tmp_path),
     }
     r_stub_leak = subprocess.run(
-        ["/bin/sh", str(hook_copy)], cwd=str(sub), env=env_stub,
+        [str(hook_copy)], cwd=str(sub), env=env_stub,
         capture_output=True, text=True,
     )
     assert r_stub_leak.returncode != 0
@@ -151,17 +150,26 @@ def test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back(tmp_path):
 
     _git(repo, "rm", "-f", "leak.txt")
     r_stub_clean = subprocess.run(
-        ["/bin/sh", str(hook_copy)], cwd=str(sub), env=env_stub,
+        [str(hook_copy)], cwd=str(sub), env=env_stub,
         capture_output=True, text=True,
     )
     assert r_stub_clean.returncode == 0, f"fallback clean failed: {r_stub_clean.stderr}"
+
+    outside = tmp_path / "not-a-git-repo"
+    outside.mkdir()
+    r_outside = subprocess.run(
+        [str(hook_copy)], cwd=str(outside), env=env_py3,
+        capture_output=True, text=True,
+    )
+    assert r_outside.returncode != 0, "hook did not fail closed outside a git repository"
 
 
 async def test_tc_8103_llr_6302_1_open_local_image_portable_fallback(tmp_path, monkeypatch):
     """TC-8103 (LLR-6302.1): raw local image opens via resolved file URI off Windows and startfile on Windows."""
     real = tmp_path / "shot.png"
     real.write_bytes(b"\x89PNG\r\n\x1a\n")
-    b = Board([Project("P", "blue")], [Task("T", None, images=[str(real)])], tmp_path / "b.json")
+    task = Task("T", None, images=[str(real)])
+    b = Board([Project("P", "blue")], [task], tmp_path / "b.json")
     b.save()
     app = TaskboardApp(board_path=str(b.path))
 
@@ -170,18 +178,18 @@ async def test_tc_8103_llr_6302_1_open_local_image_portable_fallback(tmp_path, m
 
     monkeypatch.delattr("taskboard.app.os.startfile", raising=False)
     monkeypatch.setattr("taskboard.app.webbrowser.open", lambda u, *a, **k: opened_uri.append(u) or True)
-    app._open_local_image(str(real))
+    app.open_all_images_raw(task)
     assert opened_uri == [real.resolve().as_uri()]
 
     opened_uri.clear()
     monkeypatch.setattr("taskboard.app.os.startfile", started.append, raising=False)
-    app._open_local_image(str(real))
+    app.open_all_images_raw(task)
     assert started == [str(real)]
     assert opened_uri == []
 
 
 async def test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards(tmp_path, monkeypatch):
-    """TC-8104 (LLR-6302.2): hostile inputs, symlink to svg, and webbrowser.Error never open unsafely or raise."""
+    """TC-8104 (LLR-6302.2): hostile inputs, symlinks, non-strings, and webbrowser.Error never open unsafely or raise."""
     real_svg = tmp_path / "payload.svg"
     real_svg.write_text("<svg onload=alert(1)/>", encoding="utf-8")
     real_png = tmp_path / "good.png"
@@ -193,10 +201,24 @@ async def test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards(tmp_path
     if os.name != "nt":
         evil_link = tmp_path / "evil.png"
         os.symlink(real_svg, evil_link)
-        symlink_refs.append(str(evil_link))
+        dangling_png = tmp_path / "dangling.png"
+        os.symlink(tmp_path / "absent.png", dangling_png)
+        dir_link = tmp_path / "dir_link.png"
+        os.symlink(dir_png, dir_link)
+        fifo_target = tmp_path / "pipe_target.png"
+        os.mkfifo(fifo_target)
+        fifo_link = tmp_path / "fifo_link.png"
+        os.symlink(fifo_target, fifo_link)
+        loop_a = tmp_path / "img_loop_a.png"
+        loop_b = tmp_path / "img_loop_b.png"
+        os.symlink(loop_b, loop_a)
+        os.symlink(loop_a, loop_b)
+        symlink_refs.extend([str(evil_link), str(dangling_png), str(dir_link),
+                             str(fifo_link), str(loop_a)])
 
     hostile: list = [
         None,
+        123,
         "",
         f"{real_png}\x00.png",
         "\\\\host\\share\\a.png",
@@ -211,8 +233,9 @@ async def test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards(tmp_path
     ]
 
     proj = Project("P", "blue")
-    proj.images = [str(real_png)] + [r for r in hostile if isinstance(r, str)]
-    b = Board([proj], [Task("T", proj.id)], tmp_path / "b.json")
+    proj.images = [str(real_png)] + list(hostile)
+    task = Task("T", proj.id, images=[str(real_png)] + list(hostile))
+    b = Board([proj], [task], tmp_path / "b.json")
     b.save()
     app = TaskboardApp(board_path=str(b.path))
     app._pinfo_pid = proj.id
@@ -225,8 +248,25 @@ async def test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards(tmp_path
         app._open_local_image(ref)
     assert opened == [], f"unsafe ref opened: {opened}"
 
+    app.open_all_images_raw(task)
+    assert opened == [real_png.resolve().as_uri()], f"task opener leaked unsafe ref: {opened}"
+
+    opened.clear()
     app._pinfo_open_images_raw()
     assert opened == [real_png.resolve().as_uri()], f"project opener leaked unsafe ref: {opened}"
+
+    real_resolve = Path.resolve
+
+    def unc_resolve(self, *a, **k):
+        if self == real_png:
+            return Path("//attacker/share/good.png")
+        return real_resolve(self, *a, **k)
+
+    opened.clear()
+    monkeypatch.setattr(Path, "resolve", unc_resolve)
+    app._open_local_image(str(real_png))
+    assert opened == [], "resolved UNC path was opened"
+    monkeypatch.setattr(Path, "resolve", real_resolve)
 
     def boom(*_a, **_k):
         raise webbrowser.Error("no runnable browser")
@@ -238,11 +278,25 @@ async def test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards(tmp_path
 @pytest.mark.skipif(os.name == "nt", reason="POSIX permission fast-fail test")
 def test_tc_8105_llr_6303_1_file_lock_posix_permission_fast_fail(tmp_path, monkeypatch):
     """TC-8105 (LLR-6303.1): POSIX PermissionError raises immediately without waiting LOCK_WAIT."""
+    monkeypatch.setattr(boards, "LOCK_WAIT", 1.5, raising=False)
+
+    if hasattr(os, "geteuid") and os.geteuid() != 0:
+        ro = tmp_path / "readonly"
+        ro.mkdir()
+        os.chmod(ro, 0o555)
+        try:
+            t0 = time.monotonic()
+            with pytest.raises(PermissionError):
+                with boards.file_lock(ro / "board.json"):
+                    pass
+            assert time.monotonic() - t0 <= 0.5
+        finally:
+            os.chmod(ro, 0o755)
+
     def denied(*_a, **_k):
         raise PermissionError(13, "Permission denied")
 
     monkeypatch.setattr(boards.os, "open", denied)
-    monkeypatch.setattr(boards, "LOCK_WAIT", 1.5, raising=False)
     t0 = time.monotonic()
     with pytest.raises(PermissionError, match="Permission denied"):
         with boards.file_lock(tmp_path / "board.json"):
@@ -291,7 +345,6 @@ def test_tc_8106_llr_6303_2_file_lock_windows_retries_permission_error(tmp_path,
 
 def test_tc_8107_llr_6304_1_peek_board_single_read_and_non_regular_reject(tmp_path, monkeypatch):
     """TC-8107 (LLR-6304.1): peek_board rejects FIFO/dir/dangling/loop/null without blocking and reads once."""
-    # Single-read contract on valid regular board (no Board.load delegation)
     good = tmp_path / "good.json"
     Board([Project("P", "blue")], [Task("T", None)], good).save()
     reads = 0
@@ -313,14 +366,12 @@ def test_tc_8107_llr_6304_1_peek_board_single_read_and_non_regular_reject(tmp_pa
     assert len(peeked.tasks) == 1
     assert reads == 1, f"expected 1 read_text, got {reads}"
 
-    # Directory & null byte
     d = tmp_path / "adir"
     d.mkdir()
     assert boards.peek_board(d).load_report["file_unreadable"] is True
     assert boards.peek_board(str(tmp_path / "bad\x00.json")).load_report["file_unreadable"] is True
 
     if os.name != "nt":
-        # Dangling symlink & symlink loop
         dangling = tmp_path / "dangling.json"
         os.symlink(tmp_path / "never_here.json", dangling)
         assert boards.peek_board(dangling).load_report["file_unreadable"] is True
@@ -332,7 +383,6 @@ def test_tc_8107_llr_6304_1_peek_board_single_read_and_non_regular_reject(tmp_pa
         os.symlink(loop_a, loop_b)
         assert boards.peek_board(loop_a).load_report["file_unreadable"] is True
 
-        # POSIX FIFO and symlink to FIFO in bounded subprocess (prevents hang on base/mutants)
         fifo = tmp_path / "pipe.json"
         os.mkfifo(fifo)
         fifo_link = tmp_path / "pipe_link.json"
@@ -404,7 +454,6 @@ async def test_tc_8108_llr_6304_2_board_load_non_regular_and_warn_copy(tmp_path)
             assert data["dt"] <= 0.5
             assert not target.with_name(target.name + ".corrupt").exists()
 
-    # Honest _warn_if_rescued when backup is None
     b = Board([], [], tmp_path / "ok.json")
     b.save()
     app = TaskboardApp(board_path=str(b.path))
@@ -418,13 +467,18 @@ async def test_tc_8108_llr_6304_2_board_load_non_regular_and_warn_copy(tmp_path)
     assert "a copy was kept at" not in seen[0].lower()
 
 
-def test_tc_8109_llr_6304_3_quarantine_corrupt_file_guards(tmp_path):
-    """TC-8109 (LLR-6304.3): _quarantine_corrupt_file rejects FIFO/dir/null/backup-symlink and copies corrupt regular file."""
+def test_tc_8109_llr_6304_3_quarantine_corrupt_file_guards(tmp_path, monkeypatch):
+    """TC-8109 (LLR-6304.3): _quarantine_corrupt_file rejects FIFO/dir/0-byte/null/existing-backup and cleans write errors."""
     d = tmp_path / "adir"
     d.mkdir()
     assert models._quarantine_corrupt_file(d) is None
     assert not (tmp_path / "adir.corrupt").exists()
     assert models._quarantine_corrupt_file(Path(str(tmp_path / "x\x00.json"))) is None
+
+    empty = tmp_path / "empty.json"
+    empty.write_bytes(b"")
+    assert models._quarantine_corrupt_file(empty) is None
+    assert not (tmp_path / "empty.json.corrupt").exists()
 
     corrupt = tmp_path / "bad.json"
     corrupt.write_bytes(b"{ broken json bytes")
@@ -432,8 +486,55 @@ def test_tc_8109_llr_6304_3_quarantine_corrupt_file_guards(tmp_path):
     assert backup == tmp_path / "bad.json.corrupt"
     assert backup.read_bytes() == b"{ broken json bytes"
 
+    # Existing regular .corrupt must be preserved (returns None)
+    corrupt.write_bytes(b"{ newer broken bytes")
+    assert models._quarantine_corrupt_file(corrupt) is None
+    assert backup.read_bytes() == b"{ broken json bytes"
+
+    # Failed open (PermissionError before creating backup) must NOT unlink pre-existing backup
+    real_open = builtins.open
+
+    def deny_backup_open(path, mode="r", *a, **k):
+        if str(path) == str(backup) and mode == "xb":
+            raise PermissionError(13, "denied")
+        return real_open(path, mode, *a, **k)
+
+    monkeypatch.setattr(builtins, "open", deny_backup_open)
+    assert models._quarantine_corrupt_file(corrupt) is None
+    assert backup.exists() and backup.read_bytes() == b"{ broken json bytes"
+    monkeypatch.setattr(builtins, "open", real_open)
+
+    # Write failure AFTER creating backup must unlink the partial backup
+    corrupt3 = tmp_path / "bad3.json"
+    corrupt3.write_bytes(b"{ broken3")
+    backup3 = tmp_path / "bad3.json.corrupt"
+
+    class _FailWriter:
+        def __init__(self, real_f):
+            self._f = real_f
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            self._f.close()
+            return False
+
+        def write(self, _data):
+            raise OSError("disk full")
+
+    def fail_write_open(path, mode="r", *a, **k):
+        f = real_open(path, mode, *a, **k)
+        if str(path) == str(backup3) and mode == "xb":
+            return _FailWriter(f)
+        return f
+
+    monkeypatch.setattr(builtins, "open", fail_write_open)
+    assert models._quarantine_corrupt_file(corrupt3) is None
+    assert not backup3.exists(), "partial backup was left behind after write error"
+    monkeypatch.setattr(builtins, "open", real_open)
+
     if os.name != "nt":
-        # Existing dangling symlink at destination must never be followed
         corrupt2 = tmp_path / "bad2.json"
         corrupt2.write_bytes(b"{ broken2")
         outside = tmp_path / "outside_target.txt"
@@ -469,40 +570,56 @@ async def test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular(tmp_path,
     assert boards.file_state(adir) == "file unreadable"
     assert boards.file_state(str(tmp_path / "x\x00.json")) == "file unreadable"
 
-    with pytest.raises(OSError):
+    with pytest.raises(OSError) as exc_dir:
         lens._read_board_path(adir)
+    assert not isinstance(exc_dir.value, FileNotFoundError)
+
+    with pytest.raises((OSError, ValueError)):
+        lens._read_board_path(str(tmp_path / "x\x00.json"))
 
     if os.name != "nt":
         dangling = tmp_path / "dangling_state.json"
         os.symlink(tmp_path / "missing_target.json", dangling)
         assert boards.file_state(dangling) == "file unreadable"
-        with pytest.raises(OSError):
+        with pytest.raises(OSError) as exc_dang:
             lens._read_board_path(dangling)
+        assert not isinstance(exc_dang.value, FileNotFoundError), \
+            "dangling symlink raised FileNotFoundError (would be misclassified as missing)"
+
+        loop_dir_a = tmp_path / "loop_dir_a"
+        loop_dir_b = tmp_path / "loop_dir_b"
+        os.symlink(loop_dir_b, loop_dir_a)
+        os.symlink(loop_dir_a, loop_dir_b)
+        assert boards.file_state(loop_dir_a / "board.json") == "file unreadable"
+        assert boards.file_state(loop_dir_a) == "file unreadable"
 
         fifo = tmp_path / "state_fifo.json"
         os.mkfifo(fifo)
+        fifo_link = tmp_path / "state_fifo_link.json"
+        os.symlink(fifo, fifo_link)
         assert boards.file_state(fifo) == "file unreadable"
+        assert boards.file_state(fifo_link) == "file unreadable"
 
-        # lens._read_board_path on FIFO raises OSError promptly
-        snippet_lens = (
-            "import json, time; from taskboard import lens; "
-            "t0 = time.monotonic(); "
-            "err = None\n"
-            "try:\n"
-            f"    lens._read_board_path({str(fifo)!r})\n"
-            "except OSError as e:\n"
-            "    err = type(e).__name__\n"
-            "print(json.dumps({'err': err, 'dt': time.monotonic() - t0}))"
-        )
-        try:
-            proc = _run_py_snippet(snippet_lens, timeout=0.8)
-        except subprocess.TimeoutExpired:
-            pytest.fail("lens._read_board_path blocked on POSIX FIFO")
-        assert proc.returncode == 0, proc.stderr
-        data = json.loads(proc.stdout.strip().splitlines()[-1])
-        assert data["err"] is not None and data["dt"] <= 0.5
+        for target in (fifo, fifo_link):
+            snippet_lens = (
+                "import json, time; from taskboard import lens; "
+                "t0 = time.monotonic(); "
+                "err = None\n"
+                "try:\n"
+                f"    lens._read_board_path({str(target)!r})\n"
+                "except OSError as e:\n"
+                "    err = type(e).__name__\n"
+                "print(json.dumps({'err': err, 'dt': time.monotonic() - t0}))"
+            )
+            try:
+                proc = _run_py_snippet(snippet_lens, timeout=0.8)
+            except subprocess.TimeoutExpired:
+                pytest.fail(f"lens._read_board_path blocked on {target.name}")
+            assert proc.returncode == 0, proc.stderr
+            data = json.loads(proc.stdout.strip().splitlines()[-1])
+            assert data["err"] is not None and data["err"] != "FileNotFoundError"
+            assert data["dt"] <= 0.5
 
-        # tags_in_use skips FIFO active board without blocking
         snippet_tags = (
             "import json, time; from pathlib import Path; "
             "from taskboard.app import TaskboardApp; from taskboard.boards import BoardEntry, Registry; "
@@ -511,7 +628,9 @@ async def test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular(tmp_path,
             f"app = TaskboardApp(board_path={str(reg)!r}); "
             f"app.registry = Registry(Path({str(tmp_path / 'boards.json')!r}), "
             f"[BoardEntry('main', 'Main', 'blue', {str(reg)!r}), "
-            f"BoardEntry('fifo', 'Pipe', 'red', {str(fifo)!r})]); "
+            f"BoardEntry('fifo', 'Pipe', 'red', {str(fifo)!r}), "
+            f"BoardEntry('flnk', 'PipeLink', 'red', {str(fifo_link)!r}), "
+            f"BoardEntry('nul', 'Null', 'red', {str(tmp_path / 'x\\x00.json')!r})]); "
             "app.board_id = 'main'; "
             "t0 = time.monotonic(); tags = app.tags_in_use(b); "
             "print(json.dumps({'tags': tags, 'dt': time.monotonic() - t0}))"
@@ -525,14 +644,15 @@ async def test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular(tmp_path,
         assert tdata["tags"] == [["ops", 1]]
         assert tdata["dt"] <= 0.5
 
-        # action_open_task lens jump refuses FIFO via file_state before calling _read_board_path
+        # action_details lens jump refuses FIFO and missing file via file_state before _read_board_path
         from taskboard.boards import BoardEntry, Registry
         from taskboard.lens import Origin
         app = TaskboardApp(board_path=str(reg))
         app.registry = Registry(
             tmp_path / "boards.json",
             [BoardEntry("main", "Main", "blue", str(reg)),
-             BoardEntry("pipe", "Pipe", "red", str(fifo))],
+             BoardEntry("pipe", "Pipe", "red", str(fifo)),
+             BoardEntry("gone", "Gone", "red", str(tmp_path / "missing.json"))],
         )
         app.board_id = "main"
         app.lens_tag = "ops"
@@ -540,13 +660,33 @@ async def test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular(tmp_path,
         app._lens_home_board = app.board
         app.board = Board([], [t_foreign], reg)
         app.selected_task_id = t_foreign.id
-        rec = Origin("pipe", "Pipe", "red", False, "orig-1")
-        app.board._origin = {t_foreign.id: rec}
         called_read = []
         monkeypatch.setattr("taskboard.app._read_board_path", lambda p: called_read.append(p))
-        monkeypatch.setattr("taskboard.app.origin", lambda _b, _t: rec)
         msgs: list[str] = []
         app.notify = lambda msg, **kw: msgs.append(str(msg))
+
+        rec_pipe = Origin("pipe", "Pipe", "red", False, "orig-1")
+        app.board._origin = {t_foreign.id: rec_pipe}
+        monkeypatch.setattr("taskboard.app.origin", lambda _b, _t: rec_pipe)
         app.action_details()
         assert called_read == [], "lens jump called _read_board_path on FIFO"
         assert msgs == ["Pipe: file unreadable"], msgs
+
+        msgs.clear()
+        rec_gone = Origin("gone", "Gone", "red", False, "orig-2")
+        app.board._origin = {t_foreign.id: rec_gone}
+        monkeypatch.setattr("taskboard.app.origin", lambda _b, _t: rec_gone)
+        app.action_details()
+        assert called_read == []
+        assert msgs == ["Gone: file missing"], msgs
+
+        # Verify lens.sources reports dangling symlink as "unreadable", not "missing"
+        app_src = TaskboardApp(board_path=str(reg))
+        app_src.registry = Registry(
+            tmp_path / "boards2.json",
+            [BoardEntry("main", "Main", "blue", str(reg)),
+             BoardEntry("dang", "Dang", "red", str(dangling))],
+        )
+        app_src.board_id = "main"
+        srcs = {row[0]: row[4] for row in lens.sources(app_src)}
+        assert srcs["dang"] == "unreadable", srcs

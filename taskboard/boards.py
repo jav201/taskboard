@@ -618,8 +618,8 @@ def open_elsewhere(path, mine: Path | None = None) -> list[datetime | None]:
 
 def file_state(path) -> str:
     """Empty when the file is an existing regular file, `file missing` when absent
-    and not a symlink, `file unreadable` when non-regular, a dangling symlink, or
-    blocked by the OS."""
+    and not a symlink, `file unreadable` when non-regular, a dangling symlink, a
+    symlink loop, or blocked by the OS."""
     try:
         raw = os.fspath(path)
         if isinstance(raw, str) and "\x00" in raw:
@@ -628,7 +628,13 @@ def file_state(path) -> str:
             return "file unreadable"
         p = Path(path)
         if not p.exists():
-            return "file unreadable" if p.is_symlink() else "file missing"
+            try:
+                p.stat()
+            except FileNotFoundError:
+                return "file unreadable" if p.is_symlink() else "file missing"
+            except (OSError, ValueError):
+                return "file unreadable"
+            return "file unreadable"
         return "" if p.is_file() else "file unreadable"
     except (OSError, ValueError, TypeError):
         return "file unreadable"

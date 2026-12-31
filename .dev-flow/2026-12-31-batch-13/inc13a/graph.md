@@ -12,6 +12,14 @@ func: CHANGED: tracked at mode 0755; resolves top=$(git rev-parse --show-topleve
 examples: (TC-8101) git index mode `100755` and POSIX executable bit -> clean staged file exits `0`, leaked staged title exits non-zero, broken `python3` stub falls back to `python`
 module: .githooks/pre-commit
 
+TaskboardApp.open_all_images_raw
+req: LLR-6302.1, LLR-6302.2
+in: Task task
+out: None
+func: CHANGED: skips non-str refs before calling valid_url; opens valid http/https URLs via webbrowser.open and delegates local refs to self._open_local_image
+examples: (TC-8104) `task.images = [123, ok.png]` -> skips `123` without AttributeError and opens `ok.png`
+module: taskboard/app.py
+
 TaskboardApp._open_local_image
 req: LLR-6302.1, LLR-6302.2
 in: str ref
@@ -40,7 +48,7 @@ file_state
 req: LLR-6304.4
 in: str|Path path
 out: str
-func: CHANGED: checks p.exists() first (preserving Path.exists monkeypatches); when absent returns "file unreadable" if p.is_symlink() else "file missing"; when present returns "" if p.is_file() else "file unreadable"; catches (OSError, ValueError) as "file unreadable"
+func: CHANGED: rejects null bytes upfront; checks p.exists() first (preserving Path.exists monkeypatches); when absent calls p.stat() so FileNotFoundError yields "file unreadable" if p.is_symlink() else "file missing" and ELOOP/OSError yields "file unreadable"; when present returns "" if p.is_file() else "file unreadable"
 examples: (TC-8110) POSIX FIFO `fifo.json`, directory, or dangling symlink -> `"file unreadable"`; missing non-symlink -> `"file missing"`; regular file -> `""`
 module: taskboard/boards.py
 
@@ -80,7 +88,7 @@ _quarantine_corrupt_file
 req: LLR-6304.3
 in: Path path
 out: Path?
-func: CHANGED: pre-stats path (catching OSError and ValueError) requiring stat.S_ISREG and st_size > 0; opens source with os.open(O_RDONLY | O_NONBLOCK | O_BINARY) and re-checks stat.S_ISREG(os.fstat(fd).st_mode); creates backup via exclusive open(backup, "xb") returning None on FileExistsError and unlinking partial backup on write error
+func: CHANGED: pre-stats path (catching OSError and ValueError) requiring stat.S_ISREG and st_size > 0; opens source with os.open(O_RDONLY | O_NONBLOCK | O_BINARY), re-checks stat.S_ISREG(os.fstat(fd).st_mode), and transfers fd ownership cleanly to os.fdopen with single-close finally guard; creates backup via exclusive open(backup, "xb") tracking created=True so backup.unlink only removes a newly created partial file on write error
 examples: (TC-8109) POSIX FIFO, directory, or pre-existing backup symlink -> returns `None` and writes nothing; corrupt regular file -> writes `.corrupt` backup bytes identically
 module: taskboard/models.py
 

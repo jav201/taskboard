@@ -7659,10 +7659,12 @@ class TaskboardApp(App):
     def open_all_images_raw(self, task: Task) -> None:
         """Open every image on the task in its OS-default app / browser (raw)."""
         for ref in task.images:
+            if not isinstance(ref, str):
+                continue
             v = valid_url(ref)
-            if v:                           # http(s) image URL -> browser
+            if v:
                 webbrowser.open(v)
-            else:                           # otherwise treat as a local file path
+            else:
                 self._open_local_image(ref)
 
     def _open_local_image(self, ref: str) -> None:
@@ -7952,6 +7954,8 @@ class TaskboardApp(App):
         if project is None:
             return
         for ref in project.images:
+            if not isinstance(ref, str):
+                continue
             v = valid_url(ref)
             if v:
                 webbrowser.open(v)

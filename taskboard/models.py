@@ -898,35 +898,41 @@ def _quarantine_corrupt_file(path: Path):
     backup = path.with_name(path.name + ".corrupt")
     flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
     try:
-        fd = os.open(path, flags)
+        fd: int | None = os.open(path, flags)
     except (OSError, ValueError):
         return None
     try:
         fst = os.fstat(fd)
         if not stat.S_ISREG(fst.st_mode) or fst.st_size == 0:
-            os.close(fd)
             return None
-        with os.fdopen(fd, "rb") as src:
+        src = os.fdopen(fd, "rb")
+        fd = None
+        with src:
             data = src.read()
     except OSError:
-        try:
-            os.close(fd)
-        except OSError:
-            pass
         return None
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
     if not data:
         return None
+    created = False
     try:
         with open(backup, "xb") as dst:
+            created = True
             dst.write(data)
         return backup
     except FileExistsError:
         return None
     except OSError:
-        try:
-            backup.unlink()
-        except OSError:
-            pass
+        if created:
+            try:
+                backup.unlink()
+            except OSError:
+                pass
         return None
 
 
