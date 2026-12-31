@@ -4226,11 +4226,18 @@ class TaskboardApp(App):
         if not r:
             return
         if r.get("file_unreadable"):
-            where = r.get("backup") or "a .corrupt sidecar"
-            self.notify(
-                f"board.json was unreadable; a copy was kept at {where}. "
-                "Started empty — the original file was not overwritten.",
-                title="Board recovered", severity="error", timeout=10, markup=False)
+            backup = r.get("backup")
+            if backup:
+                msg = (
+                    f"board.json was unreadable; a copy was kept at {backup}. "
+                    "Started empty — the original file was not overwritten."
+                )
+            else:
+                msg = (
+                    "board.json was unreadable; no backup copy was created. "
+                    "Started empty — the original file was not overwritten."
+                )
+            self.notify(msg, title="Board recovered", severity="error", timeout=10, markup=False)
         elif r.get("tasks_rescued") or r.get("projects_rescued"):
             n = r.get("tasks_rescued", 0) + r.get("projects_rescued", 0)
             self.notify(
@@ -7398,11 +7405,9 @@ class TaskboardApp(App):
             if rec is not None and not rec.own:
                 entry = self.registry.get(rec.board_id) if rec.board_id else None
                 name = entry.name if entry is not None else rec.board_name
-                # E3-T3-19: check the target before leaving the lens; a missing
-                # or unreadable file keeps the lens with an exact notice (one the
-                # OS cannot check fails the read: unreadable, R-CI-1).
-                if entry is None or file_state(entry.path) == "file missing":
-                    self.notify(f"{name}: file missing", title="Boards",
+                state = "file missing" if entry is None else file_state(entry.path)
+                if state:
+                    self.notify(f"{name}: {state}", title="Boards",
                                 severity="warning", markup=False)
                     return
                 try:
@@ -7661,22 +7666,29 @@ class TaskboardApp(App):
                 self._open_local_image(ref)
 
     def _open_local_image(self, ref: str) -> None:
-        """Open a local image path in the OS viewer, gated for safety (C-6).
-
-        Only an EXISTING regular file whose extension is in the image allowlist
-        is passed to os.startfile; UNC and file:// paths are refused; any
-        os-level failure is swallowed so a keypress never crashes the app."""
-        if ref.startswith(("\\\\", "//")):          # UNC path -> refuse (F3)
+        """Open a validated existing regular local image path safely on Windows or POSIX."""
+        if not isinstance(ref, str) or not ref or "\x00" in ref:
             return
-        if ref.lower().startswith("file://"):       # file URL -> refuse (F3)
+        lead = ref.lstrip()
+        if lead.replace("\\", "/").startswith("//"):
             return
-        if Path(ref).suffix.lower() not in IMAGE_EXTS:   # extension allowlist (F4)
+        if lead.lower().startswith("file:"):
             return
-        if not os.path.isfile(ref):                 # must be an existing file (F3)
+        if Path(ref).suffix.lower() not in IMAGE_EXTS:
             return
         try:
-            os.startfile(ref)                       # Windows-only (DD-4)
-        except OSError:
+            resolved = Path(ref).resolve()
+            if str(resolved).replace("\\", "/").startswith("//"):
+                return
+            if resolved.suffix.lower() not in IMAGE_EXTS:
+                return
+            if not stat.S_ISREG(resolved.stat().st_mode):
+                return
+            if hasattr(os, "startfile"):
+                os.startfile(ref)
+            else:
+                webbrowser.open(resolved.as_uri())
+        except (OSError, ValueError, RuntimeError, webbrowser.Error):
             pass
 
     # ---- project -----------------------------------------------------------
@@ -7716,7 +7728,10 @@ class TaskboardApp(App):
                 add_board_object(open_board)
                 continue
             try:
-                raw = json.loads(Path(e.path).read_text(encoding="utf-8"))
+                ep = Path(e.path)
+                if not stat.S_ISREG(ep.stat().st_mode):
+                    continue
+                raw = json.loads(ep.read_text(encoding="utf-8"))
             except (OSError, ValueError, RecursionError):
                 continue
             if isinstance(raw, dict):
@@ -7941,17 +7956,7 @@ class TaskboardApp(App):
             if v:
                 webbrowser.open(v)
                 continue
-            if ref.startswith(("\\\\", "//")) or ref.lower().startswith("file://"):
-                continue
-            if Path(ref).suffix.lower() not in IMAGE_EXTS or not os.path.isfile(ref):
-                continue
-            try:
-                if hasattr(os, "startfile"):
-                    os.startfile(ref)
-                else:
-                    webbrowser.open(Path(ref).resolve().as_uri())
-            except OSError:
-                pass
+            self._open_local_image(ref)
 
     def _pinfo_edit(self) -> None:
         board = self._real_board()

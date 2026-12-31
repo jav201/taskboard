@@ -34,7 +34,7 @@
 | TaskboardApp._pinfo_open_images_raw | taskboard/app.py | LLR-6302.1, LLR-6302.2 |
 | TaskboardApp._warn_if_rescued | taskboard/app.py | LLR-6304.2 |
 | TaskboardApp.tags_in_use | taskboard/app.py | LLR-6304.4 |
-| TaskboardApp.action_open_task | taskboard/app.py | LLR-6304.4 |
+| TaskboardApp.action_details | taskboard/app.py | LLR-6304.4 |
 | file_lock | taskboard/boards.py | LLR-6303.1, LLR-6303.2 |
 | file_state | taskboard/boards.py | LLR-6304.4 |
 | peek_board | taskboard/boards.py | LLR-6304.1 |

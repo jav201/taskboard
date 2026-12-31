@@ -92,7 +92,7 @@ func: CHANGED: skips any other active board whose path is not a regular file (st
 examples: (TC-8111) active board pointing to POSIX FIFO -> skipped in `<= 0.5` s without blocking while regular boards' tags still count
 module: taskboard/app.py
 
-TaskboardApp.action_open_task
+TaskboardApp.action_details
 req: LLR-6304.4
 in: (none)
 out: None

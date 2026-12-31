@@ -11,7 +11,7 @@ E3 reviewer: design-security-qwen (qwen3.5-9b-16k)
 | Id | Stage | Severity | Ruling | Where |
 |---|---|---|---|---|
 | F-1 | E3 | BLOCKER | fixed | `inc13a/01-requirements.md` LLR-6302.2 and `inc13a/graph.md` TaskboardApp._open_local_image |
-| F-2 | E3 | MAJOR | fixed | `inc13a/01-requirements.md` LLR-6304.4 and `inc13a/graph.md` file_state, TaskboardApp.action_open_task |
+| F-2 | E3 | MAJOR | fixed | `inc13a/01-requirements.md` LLR-6304.4 and `inc13a/graph.md` file_state, TaskboardApp.action_details |
 | F-3 | E3 | MAJOR | fixed | `inc13a/01-requirements.md` LLR-6304.1, LLR-6304.2 and `inc13a/graph.md` peek_board, Board.load |
 | F-4 | E3 | MAJOR | fixed | `inc13a/01-requirements.md` LLR-6304.1, LLR-6304.3 and `inc13a/graph.md` peek_board, Board._from_raw, _quarantine_corrupt_file |
 | F-5 | E3 | MAJOR | fixed | `inc13a/01-requirements.md` LLR-6301.2 and `inc13a/graph.md` pre_commit_hook |
