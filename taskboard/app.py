@@ -18,6 +18,7 @@ from typing import NamedTuple
 from rich.style import Style
 from rich.text import Text
 from textual import events
+from textual.actions import parse as parse_action
 from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
 from textual.color import Color
@@ -54,7 +55,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar, task_stage)
-from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, ConfirmModal,
+from .modals import (BoardForm, ContextMenu, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
@@ -134,10 +135,28 @@ class BoardView(Static, can_focus=True):
         self.app.refresh_view()
 
     def on_click(self, event: events.Click) -> None:
-        if event.button != 1:
+        if (isinstance(event.button, bool) or not isinstance(event.button, int)
+                or isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
             return
-        if self.app._board_click(event.x, event.y, chain=event.chain):
-            event.stop()
+        if event.button == 1:
+            if self.app._board_click(event.x, event.y, chain=event.chain):
+                event.stop()
+        elif event.button == 3:
+            if (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                    or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)):
+                return
+            if self.app._board_context_menu(event.x, event.y, event.screen_x, event.screen_y):
+                event.stop()
+
+    def on_mouse_move(self, event: events.MouseMove) -> None:
+        if (isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        self.app._board_hover(event.x, event.y)
+
+    def on_leave(self, _event: events.Leave) -> None:
+        self.app._board_hover_clear()
 
 
 class Viewport(VerticalScroll):
@@ -3190,6 +3209,7 @@ class TaskboardApp(App):
         self._pinfo_pid: str | None = None
         self._hit_map: dict = {}
         self._last_click: tuple | None = None
+        self._last_hover_hit: tuple | None = None
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -4456,6 +4476,7 @@ class TaskboardApp(App):
         the ` · u undo` suffix when `undo` is true, replacing the previous one;
         never posts a toast. Refusals, warnings and unlisted notices stay on
         `notify`."""
+        self._last_hover_hit = None
         lines = self.query("#statusline")
         if lines:
             lines.first(StatusLine).show(text, undo)
@@ -4468,6 +4489,7 @@ class TaskboardApp(App):
 
     def _clear_outcome(self) -> None:
         """Clear the status line outcome (board switch and undo clears)."""
+        self._last_hover_hit = None
         lines = self.query("#statusline")
         if lines:
             lines.first(StatusLine).clear()
@@ -6420,6 +6442,7 @@ class TaskboardApp(App):
             self.stage_sel = healed
             self._mirror_stage_sel()
         board_widget.update(content)
+        self._board_hover_clear()
         if stage:
             at = next((i for i, key in self._stage_rows.items() if key == self.stage_sel), None)
             if at is not None:
@@ -6486,6 +6509,15 @@ class TaskboardApp(App):
 
     _WHEEL_VIEWS = frozenset(("swimlanes", "agenda", "gantt", "kanban",
                               "focus", "chainmap", "setup"))
+    _CHIP_ACTIONS = frozenset(("focus_exit", "toggle_presentation", "collapse_toggle"))
+    _CTX_ACTIONS = (
+        "details", "edit", "due",
+        "phase_move(-1)", "phase_move(1)",
+        "stage_move(-1)", "stage_move(1)",
+        "prio_cycle", "toggle_blocked", "pin_toggle", "milestone_toggle",
+        "link", "week_later", "week_earlier", "task_move_board",
+        "archive", "delete",
+    )
 
     def _board_mouse_active(self) -> bool:
         """True when main-board pointer actions are permitted (no modal, strip, tray, or drawer)."""
@@ -6494,6 +6526,109 @@ class TaskboardApp(App):
                 and not self._tray_open
                 and not self._pinfo_open)
 
+    def _context_menu_items(self) -> list[tuple[str, str, str]]:
+        """Derive ordered context menu entries strictly from KEYMAP filtered by view, stage scope, and check_action."""
+        by_action = {k.action: k for k in KEYMAP}
+        stage_on = self._stage_scope() is not None
+        out: list[tuple[str, str, str]] = []
+        for action in self._CTX_ACTIONS:
+            k = by_action.get(action)
+            if k is None:
+                continue
+            if k.views is not None and self.view_mode not in k.views:
+                continue
+            if action.startswith("stage_move(") and not stage_on:
+                continue
+            _ns, base, params = parse_action(k.action)
+            if self.check_action(base, params) is False:
+                continue
+            out.append((k.show, k.label, k.action))
+        return out
+
+    def _board_context_menu(self, x: int, y: int, screen_x: int, screen_y: int) -> bool:
+        """Select a right-clicked task and open the floating KEYMAP context menu anchored at the pointer."""
+        if not self._board_mouse_active():
+            return False
+        hit = hit_at(self._hit_map, x, y)
+        if hit is None or hit[0] != "task":
+            return False
+        task = self.board.task_by_id(hit[1])
+        if task is None:
+            return False
+        items = self._context_menu_items()
+        if not items:
+            return False
+        self._board_hover_clear()
+        if self._stage_scope() is not None:
+            self.stage_sel = ("task", task.id)
+            self._mirror_stage_sel()
+        else:
+            self.selected_task_id = task.id
+        self.refresh_view()
+        offered = frozenset(act for _show, _lbl, act in items)
+
+        async def _on_ctx(chosen: str | None) -> None:
+            if chosen is not None and chosen in offered and self._board_mouse_active():
+                await self.run_action(chosen)
+
+        self.push_screen(ContextMenu(items, anchor=(screen_x, screen_y), title=task.title), _on_ctx)
+        return True
+
+    def _board_hover_clear(self) -> None:
+        """Clear passive hover text on StatusLine without clobbering active outcomes."""
+        self._last_hover_hit = None
+        lines = self.query("#statusline")
+        if lines:
+            lines.first(StatusLine).set_hover("")
+
+    def _board_hover(self, x: int, y: int) -> None:
+        """Echo a quiet control-stripped hover summary on StatusLine with zero BoardView repaints."""
+        if not self._board_mouse_active():
+            self._board_hover_clear()
+            return
+        hit = hit_at(self._hit_map, x, y)
+        if hit == self._last_hover_hit:
+            return
+        self._last_hover_hit = hit
+        lines = self.query("#statusline")
+        if not lines:
+            return
+        sl = lines.first(StatusLine)
+        if hit is None:
+            sl.set_hover("")
+            return
+        kind, target = hit
+        summary = ""
+        if kind == "task" and isinstance(target, str):
+            t = self.board.task_by_id(target)
+            if t is not None:
+                parts = [strip_controls(t.title), strip_controls(t.phase or "")]
+                if t.due_date:
+                    parts.append(f"due {t.due_date}")
+                summary = " · ".join(p for p in parts if p)
+        elif kind == "stage" and isinstance(target, tuple) and len(target) == 3:
+            proj = self.board.project_by_id(target[1])
+            st = next((s for s in (project_stages(proj) if proj else [])
+                       if s.get("id") == target[2]), None)
+            if st is not None:
+                summary = f"stage · {strip_controls(str(st.get('name', '')))}"
+        elif kind == "entry" and isinstance(target, tuple) and len(target) == 3:
+            proj = self.board.project_by_id(target[1])
+            ent = next((e for e in (proj.extra.get("entries", []) if proj else [])
+                        if isinstance(e, dict) and e.get("id") == target[2]), None)
+            if ent is not None:
+                summary = f"{strip_controls(str(ent.get('kind', 'entry')))} · {strip_controls(str(ent.get('text', '')))}"
+        elif kind == "chip" and isinstance(target, str):
+            chip_labels = {
+                "focus_exit": "click: clear project focus",
+                "toggle_presentation": "click: switch layout (⇥)",
+                "collapse_toggle": "click: toggle done rail (z)",
+            }
+            summary = chip_labels.get(target, "")
+        elif kind == "setup" and isinstance(target, tuple) and len(target) == 2:
+            summary = "click: select setup row · double-click: toggle or edit"
+        sl.set_hover(summary)
+
     def _board_click(self, x: int, y: int, chain: int = 1) -> bool:
         """Handle a left-click (single or double) on the main board surface."""
         if not self._board_mouse_active():
@@ -6501,6 +6636,7 @@ class TaskboardApp(App):
             return False
         hit = None
         if (chain >= 2 and self._last_click is not None
+                and self._last_click[3] in ("task", "setup")
                 and self._last_click[0] == self.view_mode
                 and self._last_click[1] == x and self._last_click[2] == y):
             hit = (self._last_click[3], self._last_click[4])
@@ -6510,6 +6646,27 @@ class TaskboardApp(App):
             self._last_click = None
             return False
         kind, target = hit
+        if kind == "chip":
+            self._last_click = None
+            if not isinstance(target, str) or target not in self._CHIP_ACTIONS:
+                return False
+            if self.check_action(target, ()) is False:
+                return False
+            if target == "focus_exit":
+                if self.focused_project_id is None:
+                    return False
+                self.focused_project_id = None
+                if self._stage_scope() is not None:
+                    self.stage_sel = None
+                self.refresh_view()
+                return True
+            if target == "toggle_presentation":
+                self.action_toggle_presentation()
+                return True
+            if target == "collapse_toggle":
+                self.action_collapse_toggle()
+                return True
+            return False
         if chain == 1:
             self._last_click = (self.view_mode, x, y, kind, target)
         if kind == "task":

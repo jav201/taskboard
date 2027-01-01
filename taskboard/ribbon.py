@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from rich.text import Text
+from textual import events
 from textual.app import ComposeResult
 from textual.containers import Horizontal
 from textual.widgets import Static
@@ -47,6 +48,19 @@ def format_outcome(text: str, undo: bool, width: int) -> Text:
         line.append(SUFFIX, style=HEX["mut"])
         return line
     return Text(clip(clean, width), style=HEX["ink"])
+
+
+def undo_suffix_span(text: str, undo: bool, width: int) -> tuple[int, int] | None:
+    """Exact half-open display-cell span `(x0, x1)` of `SUFFIX` in `format_outcome`, or `None`."""
+    if (not undo or isinstance(width, bool)
+            or not isinstance(width, int) or width <= 0):
+        return None
+    clean = strip_controls(text).replace("\t", " ").replace("\n", " ")
+    room = width - vis(SUFFIX)
+    outcome = clip(clean, room) if room > 0 else ""
+    x0 = vis(outcome)
+    x1 = min(width, x0 + vis(SUFFIX))
+    return (x0, x1) if x1 > x0 else None
 
 
 def clock_hhmm(iana: str, utc_now: datetime) -> str:
@@ -117,6 +131,7 @@ class StatusLine(Static):
 
     _text: str = ""
     _undo: bool = False
+    _hover: str = ""
 
     def __init__(self, *, id: str | None = None, classes: str | None = None) -> None:
         super().__init__("", id=id, classes=classes, markup=False)
@@ -136,7 +151,24 @@ class StatusLine(Static):
         return self.content_size.width or max(0, self.size.width - 2)
 
     def _paint(self) -> None:
-        self.update(format_outcome(self._text, self._undo, self._content_width()))
+        w = self._content_width()
+        if self._text:
+            self.update(format_outcome(self._text, self._undo, w))
+        elif self._hover and w > 0:
+            clean = strip_controls(self._hover).replace("\t", " ").replace("\n", " ")
+            self.update(Text(clip(clean, w), style=HEX["mut"]))
+        else:
+            self.update(Text(""))
+
+    def set_hover(self, text: str) -> None:
+        """Set or clear passive hover text without clobbering an active outcome."""
+        if not isinstance(text, str):
+            text = ""
+        if text == self._hover:
+            return
+        self._hover = text
+        if not self._text:
+            self._paint()
 
     def on_mount(self) -> None:
         self._paint()
@@ -147,12 +179,34 @@ class StatusLine(Static):
     def show(self, text: str, undo: bool = True) -> None:
         self._text = text
         self._undo = undo
+        self._hover = ""
         self._paint()
 
     def clear(self) -> None:
         self._text = ""
         self._undo = False
+        self._hover = ""
         self._paint()
+
+    async def on_click(self, event: events.Click) -> None:
+        """Left-clicking the active ` · u undo` suffix invokes undo on the main screen."""
+        if (isinstance(event.button, bool) or event.button != 1
+                or isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        if (len(self.app.screen_stack) != 1
+                or self.screen is not self.app.screen
+                or not self._text or not self._undo):
+            return
+        if event.y != self.styles.padding.top:
+            return
+        span = undo_suffix_span(self._text, self._undo, self._content_width())
+        if span is None:
+            return
+        cx = event.x - self.styles.padding.left
+        if span[0] <= cx < span[1]:
+            event.stop()
+            await self.app.run_action("undo")
 
 
 # --- the counter (batch 2026-12-18-batch-01, incP0) ---------------------------------
@@ -229,6 +283,23 @@ class Counter(Static):
 
     def on_resize(self, _event) -> None:
         self._paint()
+
+    async def on_click(self, event: events.Click) -> None:
+        """Left-clicking the visible counter toggles the notice tray on the main screen."""
+        if (isinstance(event.button, bool) or event.button != 1
+                or isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        if (len(self.app.screen_stack) != 1
+                or self.screen is not self.app.screen
+                or not self.display or self.cells <= 0):
+            return
+        if event.y != self.styles.padding.top:
+            return
+        cx = event.x - self.styles.padding.left
+        if 0 <= cx < self.cells:
+            event.stop()
+            await self.app.run_action("tray")
 
 
 class StatusRow(Horizontal):

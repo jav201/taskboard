@@ -3951,11 +3951,17 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     # the head: what is late, and how long the critical chain is
     late_n = sum(g.late for g in groups)
     focus_p = board.project_by_id(focus) if focus else None
+    chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+    hdr_chips: list[tuple[int, int, str]] = []
     title = c("◆ GANTT", "bright", bold=True)
     if focus_p is not None:
+        fx0 = chip_w_hdr + vis(_strip(title))
         title += c(escape(" (focused: " + clip(focus_p.name, 40) + ")"), "mut")
-    elif focus:                    # the focused project is not on this (filtered) board
+        hdr_chips.append((fx0, chip_w_hdr + vis(_strip(title)), "focus_exit"))
+    elif focus:
+        fx0 = chip_w_hdr + vis(_strip(title))
         title += c(" (focused)", "mut")
+        hdr_chips.append((fx0, chip_w_hdr + vis(_strip(title)), "focus_exit"))
     right_bits = [c(f"▲{late_n} past due", "over", bold=True) if late_n
                   else c("nothing past due", "dim")]
     if chain:
@@ -3963,9 +3969,16 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     right_str = c(" · ", "dim").join(right_bits)
     if staged_hint:
         cue = " · all projects (⇥ stages)" if focus is None else " · ⇥ stages"
-        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
         if chip_w_hdr + vis(_strip(title)) + len(cue) + vis(_strip(right_str)) + 3 <= w:
+            tx0 = chip_w_hdr + vis(_strip(title))
             title += c(cue, "mut")
+            hdr_chips.append((tx0, chip_w_hdr + vis(_strip(title)), "toggle_presentation"))
+    if hit_map is not None and hdr_chips:
+        tvis = chip_w_hdr + vis(_strip(title))
+        limit = (w - 1) if tvis > w else w
+        for cx0, cx1, act in hdr_chips:
+            if cx0 < limit and min(cx1, limit) > cx0:
+                _add_hit(hit_map, 0, cx0, min(cx1, limit), "chip", act)
     lines = [_head(board, title, right_str, w, tone="bright")]
 
     # the ruler
@@ -5293,16 +5306,27 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     chip_prefix = _stage_board_chip(getattr(board, "label", None))
     title = c("◆ GANTT · STAGES", "bright", bold=True)
     right = c("finished · read back", "done") if scope.retro else _stage_summary(projs)
+    hdr_chips: list[tuple[int, int, str]] = []
     if scope.focused is not None:
+        fx0 = vis(_strip(chip_prefix + title))
         title += c(" (focused: " + _literal_cell(scope.focused.name, 40, pad=False) + ")",
                    "mut")
+        hdr_chips.append((fx0, vis(_strip(chip_prefix + title)), "focus_exit"))
     else:
         unstaged_n = sum(1 for p in board.projects
                          if not p.archived and not models.project_stages(p))
         if unstaged_n:
             cue = f" · {unstaged_n} without stages (⇥ all)"
             if vis(_strip(chip_prefix + title)) + len(cue) + vis(_strip(right)) + 3 <= w:
+                tx0 = vis(_strip(chip_prefix + title))
                 title += c(cue, "mut")
+                hdr_chips.append((tx0, vis(_strip(chip_prefix + title)), "toggle_presentation"))
+    if hit_map is not None and hdr_chips:
+        tvis = vis(_strip(chip_prefix + title))
+        limit = (w - 1) if tvis > w else w
+        for cx0, cx1, act in hdr_chips:
+            if cx0 < limit and min(cx1, limit) > cx0:
+                _add_hit(hit_map, 0, cx0, min(cx1, limit), "chip", act)
     top = [_pad(header(chip_prefix + title, right, w, "bright"), w)]
     mcells = gantt_month_row(ax, today, marks)
     dcells, _meta = gantt_day_row(ax, today, None)
@@ -7641,9 +7665,13 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
         mode += c(f" · sort: {sort}", "mut")
     if group != "project":
         mode += c(f" · group: {group}", "mut")
+    focus_span: tuple[int, int] | None = None
     if focused is not None:
+        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+        fx0 = chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode))
         mode += (c(" · focus: ", "mut")
                  + c(escape(focused.name), "mut"))
+        focus_span = (fx0, chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode)))
     head = [_head(board, c("KANBAN", "bright", bold=True) + mode, right, w, tone="bright")]
     n_done = len(phase_buckets(board, plan.tasks)[-1]) if board.phases else 0
     last = board.phases[-1].upper() if board.phases else ""
@@ -7655,6 +7683,12 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
     head.append(rule_row({sx: "┼" for sx in seps}, w))
     if hit_map is not None:
         hit_map["kanban"] = {"cols": col_bounds, "body_y0": len(head)}
+        if focus_span is not None:
+            limit = (w - 1) if focus_span[1] > w else w
+            if focus_span[0] < limit and min(focus_span[1], limit) > focus_span[0]:
+                _add_hit(hit_map, 0, focus_span[0], min(focus_span[1], limit), "chip", "focus_exit")
+        if board.phases and plan.rail_w > 0:
+            _add_hit(hit_map, 1, rail_x0, rail_x0 + plan.rail_w, "chip", "collapse_toggle")
     if not plan.tasks and not plan.bands:
         return head + [c(fit("  (no tasks — press 'a' to add one)", w), "dim")], 0
 
@@ -7975,9 +8009,13 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
         mode += c(f" · group: {group}", "mut")
     if sort != "project":
         mode += c(f" · sort: {sort}", "mut")
+    focus_span: tuple[int, int] | None = None
     if focused is not None:
+        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+        fx0 = chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode))
         mode += (c(" · focus: ", "mut")
                  + c(escape(focused.name), "mut"))
+        focus_span = (fx0, chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode)))
     lines = [_head(board, c("KANBAN", "bright", bold=True) + mode, right, w, tone="bright")]
     lines.append(line(" " * label_w + sep
                       + sep.join(_windowed_header(board, start, widths, tasks))))
@@ -7989,6 +8027,10 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
         cx += wc + 1
     if hit_map is not None:
         hit_map["kanban"] = {"cols": lane_col_bounds, "body_y0": len(lines)}
+        if focus_span is not None:
+            limit = (w - 1) if focus_span[1] > w else w
+            if focus_span[0] < limit and min(focus_span[1], limit) > focus_span[0]:
+                _add_hit(hit_map, 0, focus_span[0], min(focus_span[1], limit), "chip", "focus_exit")
 
     ph_idx = {ph: i for i, ph in enumerate(board.phases)}
     max_needed = 0

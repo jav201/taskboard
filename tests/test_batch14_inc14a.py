@@ -363,10 +363,10 @@ async def test_tc_8203_llr_6401_3_left_click_selects_across_views(tmp_path):
         await pilot.pause()
         assert app.selected_task_id == t3.id
 
-        # Right-click (button 3) does NOT change selection in inc14a
+        # Middle-click (button 2) does NOT change selection
         s1 = _find_span(app._hit_map, "task", t1.id)
         assert s1 is not None
-        await pilot.click("#board", offset=(s1[1] + 2, s1[0]), button=3)
+        await pilot.click("#board", offset=(s1[1] + 2, s1[0]), button=2)
         await pilot.pause()
         assert app.selected_task_id == t3.id
 

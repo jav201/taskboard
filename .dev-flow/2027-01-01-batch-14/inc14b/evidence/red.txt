@@ -1,0 +1,166 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+_________ test_tc_8301_llr_6403_1_right_click_context_menu_from_keymap _________
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8301_llr_6403_1_right_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a107b7c18b0>
+
+    async def test_tc_8301_llr_6403_1_right_click_context_menu_from_keymap(tmp_path, monkeypatch):
+        """TC-8301 (LLR-6403.1): right-click selects task and opens KEYMAP-derived ContextMenu filtered by view, stage scope, and parsed check_action."""
+        ctx_cls = getattr(modals, "ContextMenu", None)
+>       assert ctx_cls is not None, "modals.ContextMenu missing"
+E       AssertionError: modals.ContextMenu missing
+E       assert None is not None
+
+tests/test_batch14_inc14b.py:67: AssertionError
+________ test_tc_8302_llr_6403_2_context_menu_click_and_enter_dispatch _________
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8302_llr_6403_2_contex0')
+
+    async def test_tc_8302_llr_6403_2_context_menu_click_and_enter_dispatch(tmp_path):
+        """TC-8302 (LLR-6403.2): activating a ContextMenu item via click or Enter dismisses and dispatches asynchronously guarded against overlays."""
+        ctx_cls = getattr(modals, "ContextMenu", None)
+>       assert ctx_cls is not None, "modals.ContextMenu missing"
+E       AssertionError: modals.ContextMenu missing
+E       assert None is not None
+
+tests/test_batch14_inc14b.py:135: AssertionError
+____ test_tc_8303_llr_6403_3_context_menu_escape_and_outside_click_dismiss _____
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8303_llr_6403_3_contex0')
+
+    async def test_tc_8303_llr_6403_3_context_menu_escape_and_outside_click_dismiss(tmp_path):
+        """TC-8303 (LLR-6403.3): Escape or outside click dismisses ContextMenu without side effects; inside border/title clicks are no-ops."""
+        ctx_cls = getattr(modals, "ContextMenu", None)
+>       assert ctx_cls is not None, "modals.ContextMenu missing"
+E       AssertionError: modals.ContextMenu missing
+E       assert None is not None
+
+tests/test_batch14_inc14b.py:192: AssertionError
+_____ test_tc_8304_llr_6403_4_passive_hover_echo_zero_repaints_no_clobber ______
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8304_llr_6403_4_passiv0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7a107b7c2e10>
+
+    async def test_tc_8304_llr_6403_4_passive_hover_echo_zero_repaints_no_clobber(tmp_path, monkeypatch):
+        """TC-8304 (LLR-6403.4): hover echoes summary on StatusLine with zero BoardView repaints, never clobbers outcomes, and clears on empty/refresh/leave."""
+>       assert hasattr(ribbon.StatusLine, "set_hover"), "StatusLine.set_hover missing"
+E       AssertionError: StatusLine.set_hover missing
+E       assert False
+E        +  where False = hasattr(<class 'taskboard.ribbon.StatusLine'>, 'set_hover')
+E        +    where <class 'taskboard.ribbon.StatusLine'> = ribbon.StatusLine
+
+tests/test_batch14_inc14b.py:233: AssertionError
+____ test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup _____
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8305_llr_6403_5_hostil0')
+
+    async def test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup(tmp_path):
+        """TC-8305 (LLR-6403.5): hostile titles stay markup-inert, ContextMenu clamps on narrow terminals, overlays block right-click/hover, and bool/OOB coords are rejected."""
+        ctx_cls = getattr(modals, "ContextMenu", None)
+>       assert ctx_cls is not None, "modals.ContextMenu missing"
+E       AssertionError: modals.ContextMenu missing
+E       assert None is not None
+
+tests/test_batch14_inc14b.py:310: AssertionError
+__________ test_tc_8306_llr_6404_1_clickable_counter_and_undo_suffix ___________
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8306_llr_6404_1_clicka0')
+
+    async def test_tc_8306_llr_6404_1_clickable_counter_and_undo_suffix(tmp_path):
+        """TC-8306 (LLR-6404.1): left-clicking visible Counter opens tray and active undo suffix invokes undo; non-suffix/padding/hidden/modal clicks ignored."""
+        span_fn = getattr(ribbon, "undo_suffix_span", None)
+>       assert callable(span_fn), "ribbon.undo_suffix_span missing"
+E       AssertionError: ribbon.undo_suffix_span missing
+E       assert False
+E        +  where False = callable(None)
+
+tests/test_batch14_inc14b.py:377: AssertionError
+_________ test_tc_8307_llr_6404_2_renderer_header_and_rail_chip_spans __________
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8307_llr_6404_2_render0')
+
+    def test_tc_8307_llr_6404_2_renderer_header_and_rail_chip_spans(tmp_path):
+        """TC-8307 (LLR-6404.2): renderer records exact header and done-rail chip spans with byte-identical output and zero phantom ellipsis spans."""
+        b, p1, p2, tasks = _board(tmp_path)
+        t1 = tasks[0]
+        sb, sp1, sp2, st1 = _staged_board(tmp_path)
+    
+        # 1. Classic Gantt with focus + staged_hint + multi-board chip
+        sb.label = ("Alpha Board", "sky")
+        hm_g: dict = {}
+        f_none = views.render_view("gantt", sb, False, st1.id, today=TODAY, width=118, height=30,
+                                   gantt_presentation="tasks", gantt_focus=sp1.id, hit_map=None)
+        f_hit = views.render_view("gantt", sb, False, st1.id, today=TODAY, width=118, height=30,
+                                  gantt_presentation="tasks", gantt_focus=sp1.id, hit_map=hm_g)
+        assert f_hit.plain == f_none.plain and f_hit.spans == f_none.spans
+        assert all(not getattr(sp.style, "meta", None) for sp in f_hit.spans)
+        row0 = f_hit.plain.splitlines()[0]
+        fc = _find_span(hm_g, "chip", "focus_exit")
+        tc = _find_span(hm_g, "chip", "toggle_presentation")
+>       assert fc is not None and fc[0] == 0 and "focused: Launch" in row0[fc[1]:fc[2]]
+E       assert (None is not None)
+
+tests/test_batch14_inc14b.py:503: AssertionError
+__________ test_tc_8308_llr_6404_3_chip_click_dispatch_and_allowlist ___________
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8308_llr_6404_3_chip_c0')
+
+    async def test_tc_8308_llr_6404_3_chip_click_dispatch_and_allowlist(tmp_path):
+        """TC-8308 (LLR-6404.3): clicking focus chip clears focus without eating search_query or double-firing; layout/collapse chips toggle; non-allowlisted chips rejected."""
+        sb, sp1, sp2, st1 = _staged_board(tmp_path)
+        app = TaskboardApp(board_path=str(sb.path))
+        async with app.run_test(size=(118, 30)) as pilot:
+            await pilot.pause()
+            await pilot.press("4")
+            await pilot.pause()
+    
+            # 1. Focus + search active: clicking focus chip clears focus WITHOUT clearing search_query (F-4)
+            app.focused_project_id = sp1.id
+            app.search_query = "Ship"
+            app.refresh_view()
+            await pilot.pause()
+            fc = _find_span(app._hit_map, "chip", "focus_exit")
+>           assert fc is not None and fc[0] == 0
+E           assert (None is not None)
+
+tests/test_batch14_inc14b.py:593: AssertionError
+_______ test_tc_8309_llr_6404_4_clickable_calendar_modal_days_and_arrows _______
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8309_llr_6404_4_clicka0')
+
+    async def test_tc_8309_llr_6404_4_clickable_calendar_modal_days_and_arrows(tmp_path):
+        """TC-8309 (LLR-6404.4): CalendarModal single-click moves day, double-click picks (including adjacent-month dim days without drift), and arrows step months."""
+        day_at = getattr(modals, "calendar_day_at", None)
+        arrow_at = getattr(modals, "calendar_month_arrow_at", None)
+>       assert callable(day_at), "modals.calendar_day_at missing"
+E       AssertionError: modals.calendar_day_at missing
+E       assert False
+E        +  where False = callable(None)
+
+tests/test_batch14_inc14b.py:639: AssertionError
+______ test_tc_8310_llr_6404_5_calendar_and_status_hostile_clicks_ignored ______
+
+tmp_path = PosixPath('/tmp/tmp.TWpYCRE70T/pt/test_tc_8310_llr_6404_5_calend0')
+
+    async def test_tc_8310_llr_6404_5_calendar_and_status_hostile_clicks_ignored(tmp_path):
+        """TC-8310 (LLR-6404.5): CalendarModal and StatusRow reject bool/negative/OOB coords, weekday headers, gaps, scrolled-off titles, and non-left clicks."""
+        day_at = getattr(modals, "calendar_day_at", None)
+        arrow_at = getattr(modals, "calendar_month_arrow_at", None)
+>       assert callable(day_at) and callable(arrow_at)
+E       assert (False)
+E        +  where False = callable(None)
+
+tests/test_batch14_inc14b.py:706: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_batch14_inc14b.py::test_tc_8301_llr_6403_1_right_click_context_menu_from_keymap
+FAILED tests/test_batch14_inc14b.py::test_tc_8302_llr_6403_2_context_menu_click_and_enter_dispatch
+FAILED tests/test_batch14_inc14b.py::test_tc_8303_llr_6403_3_context_menu_escape_and_outside_click_dismiss
+FAILED tests/test_batch14_inc14b.py::test_tc_8304_llr_6403_4_passive_hover_echo_zero_repaints_no_clobber
+FAILED tests/test_batch14_inc14b.py::test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup
+FAILED tests/test_batch14_inc14b.py::test_tc_8306_llr_6404_1_clickable_counter_and_undo_suffix
+FAILED tests/test_batch14_inc14b.py::test_tc_8307_llr_6404_2_renderer_header_and_rail_chip_spans
+FAILED tests/test_batch14_inc14b.py::test_tc_8308_llr_6404_3_chip_click_dispatch_and_allowlist
+FAILED tests/test_batch14_inc14b.py::test_tc_8309_llr_6404_4_clickable_calendar_modal_days_and_arrows
+FAILED tests/test_batch14_inc14b.py::test_tc_8310_llr_6404_5_calendar_and_status_hostile_clicks_ignored
+10 failed in 0.51s

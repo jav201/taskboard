@@ -31,6 +31,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.color import Color
 from textual.containers import Grid, Horizontal, Vertical, VerticalScroll
+from textual.errors import NoWidget
 from textual.keys import format_key
 from textual.screen import ModalScreen
 from textual.suggester import SuggestFromList
@@ -51,7 +52,7 @@ from .models import (IMAGE_EXTS, PROJECT_COLORS, PROJECT_STATUSES, TASK_PRIORITI
                      grab_clipboard_image, grab_clipboard_text, parse_iso,
                      parse_tag_field, project_tags, tag_use_label,
                      stash_clipboard_text,
-                     resolve_city, save_pil_image, templates)
+                     resolve_city, save_pil_image, strip_controls, templates)
 from .boards import clean_name, move_plan, move_project, peek_board, slug
 from .dates import (COUNTRY_NAMES, HOLIDAY_CODES, Calendar, DateWordError, _MONTHS, _WEEKDAYS,
                     read_date_word, refusal_notice)
@@ -61,7 +62,7 @@ from .keymap import KEY_STYLE, PRESENT_KEYS, key_line
 from .lens import LensBoard, TagRow
 from .views import (HEX, HOLLOW, MILESTONE_CLASS_SUFFIX, PEN_CODES, Span, board_chip_text, board_hex, clip, colour_spans, fit,
                     gantt_group_key, gantt_link_frame, gantt_link_order, highlight_segments,
-                    notes_text, valid_url)
+                    notes_text, valid_url, vis)
 
 # Imported at MODULE load (before the app starts) on purpose: textual-image
 # detects the terminal's graphics support by QUERYING the terminal, which only
@@ -166,6 +167,194 @@ def search_emoji(needle: str) -> list[tuple[str, str]]:
 _WEEK_HEADER = "Mo Tu We Th Fr Sa Su"
 
 
+def calendar_day_at(year: int, month: int, x, y) -> date | None:
+    """Map `#cal-grid` content-local `(x, y)` to a `date` or `None` with strict validation."""
+    if (isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or x < 0 or y <= 0):
+        return None
+    if x % 3 == 2:
+        return None
+    col = x // 3
+    if col < 0 or col >= 7:
+        return None
+    weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
+    row = y - 1
+    if row < 0 or row >= len(weeks):
+        return None
+    return weeks[row][col]
+
+
+def calendar_month_arrow_at(title_plain: str, x, y) -> int | None:
+    """Map `#cal-title` content-local `(x, y)` to `-1`, `+1`, or `None`."""
+    if (not isinstance(title_plain, str)
+            or isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or y != 0 or x < 0):
+        return None
+    col = 0
+    for ch in title_plain:
+        w = max(1, cell_len(ch))
+        if col <= x < col + w:
+            if ch in ("‹", "["):
+                return -1
+            if ch in ("›", "]"):
+                return 1
+            return None
+        col += w
+    return None
+
+
+class ContextMenu(ModalScreen[str | None]):
+    """Floating KEYMAP-derived right-click context menu clamped within terminal bounds."""
+
+    DEFAULT_CSS = """
+    ContextMenu {
+        background: transparent;
+        align: left top;
+    }
+    ContextMenu > #ctx-box {
+        background: #0d1117;
+        border: solid #334154;
+        padding: 0 1;
+        height: auto;
+        width: auto;
+    }
+    ContextMenu #ctx-title {
+        height: 1;
+        color: #8b98a5;
+        text-style: bold;
+    }
+    ContextMenu #ctx-items {
+        height: auto;
+        width: auto;
+    }
+    """
+
+    BINDINGS = [
+        Binding("escape", "cancel", "Cancel", show=False, priority=True),
+        Binding("up,k", "move(-1)", "Up", show=False, priority=True),
+        Binding("down,j", "move(1)", "Down", show=False, priority=True),
+        Binding("enter", "pick", "Pick", show=False, priority=True),
+    ]
+
+    def __init__(self, items: list[tuple[str, str, str]],
+                 anchor: tuple[int, int] = (0, 0), title: str = "") -> None:
+        super().__init__()
+        self._items = list(items)
+        ax = anchor[0] if (isinstance(anchor, tuple) and len(anchor) == 2
+                           and isinstance(anchor[0], int) and not isinstance(anchor[0], bool)) else 0
+        ay = anchor[1] if (isinstance(anchor, tuple) and len(anchor) == 2
+                           and isinstance(anchor[1], int) and not isinstance(anchor[1], bool)) else 0
+        self._anchor = (max(0, ax), max(0, ay))
+        self._title = strip_controls(title or "").replace("\t", " ").replace("\n", " ")
+        self._sel = 0
+        self._inner_w = 24
+
+    def _title_text(self) -> Text:
+        return Text(clip(self._title, max(8, self._inner_w)), style=f"bold {HEX['hd']}")
+
+    def _items_text(self) -> Text:
+        out = Text()
+        for idx, (show, label, _act) in enumerate(self._items):
+            if idx:
+                out.append("\n")
+            sel = idx == self._sel
+            out.append("▸ " if sel else "  ", style=HEX["accent"] if sel else HEX["dim"])
+            out.append(f"{show:<3} ", style=f"bold {HEX['bright']}")
+            out.append(label, style=HEX["bright"] if sel else HEX["ink"])
+        return out
+
+    def compose(self) -> ComposeResult:
+        with VerticalScroll(id="ctx-box"):
+            yield Static(self._title_text(), id="ctx-title", markup=False)
+            yield Static(self._items_text(), id="ctx-items", markup=False)
+
+    def _place(self) -> None:
+        term_w = max(1, self.app.size.width)
+        term_h = max(1, self.app.size.height)
+        item_w = max((vis(f"  {show:<3} {label}") for show, label, _ in self._items), default=12)
+        title_w = min(28, vis(self._title))
+        content_w = max(12, min(max(item_w, title_w), max(12, term_w - 4)))
+        self._inner_w = content_w
+        box_w = min(term_w, content_w + 4)
+        box_h = min(term_h, len(self._items) + 3)
+        mx = max(0, min(self._anchor[0], term_w - box_w))
+        my = max(0, min(self._anchor[1], term_h - box_h))
+        box = self.query_one("#ctx-box", VerticalScroll)
+        box.styles.width = box_w
+        box.styles.height = box_h
+        box.styles.offset = (mx, my)
+        self.query_one("#ctx-title", Static).update(self._title_text())
+        self.query_one("#ctx-items", Static).update(self._items_text())
+
+    def on_mount(self) -> None:
+        if not self._items:
+            self.dismiss(None)
+            return
+        self._place()
+
+    def on_resize(self, _event: events.Resize) -> None:
+        if self._items:
+            self._place()
+
+    def _redraw_items(self) -> None:
+        self.query_one("#ctx-items", Static).update(self._items_text())
+
+    def action_move(self, delta: int) -> None:
+        if not self._items:
+            return
+        self._sel = (self._sel + delta) % len(self._items)
+        self._redraw_items()
+
+    def action_pick(self) -> None:
+        if not self._items:
+            self.dismiss(None)
+            return
+        self.dismiss(self._items[self._sel][2])
+
+    def action_cancel(self) -> None:
+        self.dismiss(None)
+
+    def on_mouse_move(self, event: events.MouseMove) -> None:
+        if (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)):
+            return
+        try:
+            widget, _ = self.get_widget_at(event.screen_x, event.screen_y)
+        except NoWidget:
+            return
+        items_w = self.query_one("#ctx-items", Static)
+        if widget is items_w and items_w.content_region.contains(event.screen_x, event.screen_y):
+            idx = event.screen_y - items_w.content_region.y
+            if 0 <= idx < len(self._items) and idx != self._sel:
+                self._sel = idx
+                self._redraw_items()
+
+    def on_click(self, event: events.Click) -> None:
+        if (isinstance(event.button, bool) or not isinstance(event.button, int)
+                or isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)):
+            return
+        box = self.query_one("#ctx-box", VerticalScroll)
+        if not box.region.contains(event.screen_x, event.screen_y):
+            event.stop()
+            self.dismiss(None)
+            return
+        if event.button != 1:
+            return
+        try:
+            widget, _ = self.get_widget_at(event.screen_x, event.screen_y)
+        except NoWidget:
+            return
+        items_w = self.query_one("#ctx-items", Static)
+        if widget is items_w and items_w.content_region.contains(event.screen_x, event.screen_y):
+            idx = event.screen_y - items_w.content_region.y
+            if 0 <= idx < len(self._items):
+                event.stop()
+                self.dismiss(self._items[idx][2])
+
+
 class CalendarModal(ModalScreen[str | None]):
     """Arrow-key month calendar. Dismisses with 'YYYY-MM-DD' on Enter, None on
     Esc. Navigation: left/right ±1 day, up/down ±1 week, [ / ] (or PageUp/Down)
@@ -189,6 +378,7 @@ class CalendarModal(ModalScreen[str | None]):
     def __init__(self, initial: str | None = None):
         super().__init__()
         self._sel = parse_iso(initial) or date.today()
+        self._last_day_click: tuple[int, int, date] | None = None
 
     def compose(self) -> ComposeResult:
         with VerticalScroll(id="cal-box", classes="modal"):
@@ -196,7 +386,7 @@ class CalendarModal(ModalScreen[str | None]):
             yield Static(self._grid_text(), id="cal-grid")
 
     def _title_text(self) -> Text:
-        return Text.assemble((f"{self._sel:%B %Y}", "bold"),
+        return Text.assemble(("‹ ", "dim"), (f"{self._sel:%B %Y}", "bold"), (" ›", "dim"),
                              "  —  ←→ day · ↑↓ week · [ ] month · t today · enter pick")
 
     def _grid_text(self) -> Text:
@@ -221,10 +411,12 @@ class CalendarModal(ModalScreen[str | None]):
         self.query_one("#cal-grid", Static).update(self._grid_text())
 
     def action_move(self, days: int) -> None:
+        self._last_day_click = None
         self._sel += timedelta(days=days)
         self._redraw()
 
     def action_month(self, delta: int) -> None:
+        self._last_day_click = None
         month_index = self._sel.month - 1 + delta
         year = self._sel.year + month_index // 12
         month = month_index % 12 + 1
@@ -233,8 +425,53 @@ class CalendarModal(ModalScreen[str | None]):
         self._redraw()
 
     def action_today(self) -> None:
+        self._last_day_click = None
         self._sel = date.today()
         self._redraw()
+
+    def on_click(self, event: events.Click) -> None:
+        """Left-clicking day cells selects/picks (preserving adjacent-month double clicks) and month arrows step months."""
+        if (isinstance(event.button, bool) or event.button != 1
+                or isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)):
+            return
+        try:
+            widget, _ = self.get_widget_at(event.screen_x, event.screen_y)
+        except NoWidget:
+            return
+        grid = self.query_one("#cal-grid", Static)
+        if widget is grid and grid.content_region.contains(event.screen_x, event.screen_y):
+            gx = event.screen_x - grid.content_region.x
+            gy = event.screen_y - grid.content_region.y
+            chain = event.chain if isinstance(event.chain, int) and not isinstance(event.chain, bool) else 1
+            day = None
+            if (chain >= 2 and self._last_day_click is not None
+                    and self._last_day_click[0] == event.screen_x
+                    and self._last_day_click[1] == event.screen_y):
+                day = self._last_day_click[2]
+            else:
+                day = calendar_day_at(self._sel.year, self._sel.month, gx, gy)
+            if day is None:
+                self._last_day_click = None
+                return
+            event.stop()
+            if chain == 1:
+                self._last_day_click = (event.screen_x, event.screen_y, day)
+            self._sel = day
+            self._redraw()
+            if chain >= 2:
+                self.action_pick()
+            return
+        title = self.query_one("#cal-title", Label)
+        if widget is title and title.content_region.contains(event.screen_x, event.screen_y):
+            tx = event.screen_x - title.content_region.x
+            ty = event.screen_y - title.content_region.y
+            delta = calendar_month_arrow_at(self._title_text().plain, tx, ty)
+            if delta is not None:
+                event.stop()
+                self.action_month(delta)
+            return
+        self._last_day_click = None
 
     def action_pick(self) -> None:
         self.dismiss(self._sel.isoformat())
