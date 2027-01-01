@@ -4,11 +4,11 @@
  "stage": "E5",
  "unit": "inc14c",
  "title": "Validate",
- "result": "FAIL",
- "summary": "dev-flow E5 inc14c Validate \u00b7 checks 13 ran \u00b7 12 pass \u00b7 1 fail \u00b7 tests 9 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 us 2 \u00b7 req 9 \u00b7 ears 9 \u00b7 slice 20 \u00b7 warnings 0 \u00b7 links 5 \u00b7 gaps 0 \u00b7 sections 5 \u00b7 evidence 3 \u00b7 cases 9 \u00b7 findings 8 \u00b7 major 5 \u00b7 ruled 8 \u00b7 py_files 5 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 scanned 67 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 guards 11 \u00b7 guard_tests 122 \u00b7 guards_removed 0 \u00b7 changed 4 \u00b7 importers 222 \u00b7 importer_tests 7189 \u00b7 tests_removed 0 \u00b7 unparsed 0 \u00b7 handbacks 1 \u00b7 not_run 1 \u00b7 evidence_files 13 \u00b7 pass_named 1 \u00b7 failed_runs 0 \u00b7 uncommitted 0 \u00b7 allowed 0 \u00b7 after E4 \u00b7 FAIL",
- "time": "2027-01-01T21:04:40Z",
+ "result": "PASS",
+ "summary": "dev-flow E5 inc14c Validate \u00b7 checks 13 ran \u00b7 13 pass \u00b7 0 fail \u00b7 tests 9 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 us 2 \u00b7 req 9 \u00b7 ears 9 \u00b7 slice 20 \u00b7 warnings 0 \u00b7 links 5 \u00b7 gaps 0 \u00b7 sections 5 \u00b7 evidence 3 \u00b7 cases 9 \u00b7 findings 9 \u00b7 major 6 \u00b7 ruled 9 \u00b7 py_files 5 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 scanned 68 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 guards 11 \u00b7 guard_tests 122 \u00b7 guards_removed 0 \u00b7 changed 4 \u00b7 importers 222 \u00b7 importer_tests 7463 \u00b7 tests_removed 0 \u00b7 unparsed 0 \u00b7 handbacks 1 \u00b7 not_run 1 \u00b7 evidence_files 13 \u00b7 pass_named 1 \u00b7 failed_runs 0 \u00b7 uncommitted 0 \u00b7 allowed 0 \u00b7 after E4 \u00b7 PASS",
+ "time": "2027-01-01T22:24:39Z",
  "checks_sha256": "32bf9a839e6a9b89049225315b0833df70cc0218ec1603d1b833791e19010f8d",
- "inputs_sha256": "1ce28f52522a86a910eb4a100d58ad02ab1eb632ba923c3313e9a8e9bb39cfc4",
+ "inputs_sha256": "4960b91b9012c46e174cee16ee83c86a1b59de3082fba659a25b5256e990fc50",
  "requires": [
   "E4"
  ],
@@ -66,9 +66,9 @@
    "exit": 0,
    "passed": true,
    "counts": {
-    "findings": 8,
-    "major": 5,
-    "ruled": 8
+    "findings": 9,
+    "major": 6,
+    "ruled": 9
    }
   },
   {
@@ -88,7 +88,7 @@
    "exit": 0,
    "passed": true,
    "counts": {
-    "scanned": 67,
+    "scanned": 68,
     "patterns": 0,
     "waived": 0,
     "gaps": 0
@@ -106,12 +106,12 @@
   },
   {
    "id": "E5-tests",
-   "exit": 1,
-   "passed": false,
+   "exit": 0,
+   "passed": true,
    "counts": {
     "changed": 4,
     "importers": 222,
-    "importer_tests": 7189,
+    "importer_tests": 7463,
     "tests_removed": 0,
     "unparsed": 0
    }
@@ -145,5 +145,5 @@
    }
   }
  ],
- "seal": "dfddda760eb170809c4632795eb08615bdb7c5c188f053ba83a20a383df78ecf"
+ "seal": "62843092dcb69eb411438f8cd362ebeff8b56b5e661652b24ce690aa7bbdcee2"
 }
