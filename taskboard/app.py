@@ -94,7 +94,7 @@ from .views import (HEX, _plain_line, ago, added_order, added_rows, agenda_bucke
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
-                    milestone_mark, render_marks, stage_order,
+                    milestone_mark, render_marks, stage_order, hit_at,
                     _stage_scope as views_stage_scope)
 
 
@@ -133,6 +133,12 @@ class BoardView(Static, can_focus=True):
     def on_resize(self, event: events.Resize) -> None:
         self.app.refresh_view()
 
+    def on_click(self, event: events.Click) -> None:
+        if event.button != 1:
+            return
+        if self.app._board_click(event.x, event.y, chain=event.chain):
+            event.stop()
+
 
 class Viewport(VerticalScroll):
     """`#viewport`, the board's scroll surface. `refresh_view` renders the view
@@ -148,6 +154,16 @@ class Viewport(VerticalScroll):
         height, self._height = self._height, event.size.height
         if height is not None and height != event.size.height:
             self.app.refresh_view()
+
+    def on_mouse_scroll_up(self, event: events.MouseScrollUp) -> None:
+        if self.app._board_wheel(-1):
+            event.stop()
+            event.prevent_default()
+
+    def on_mouse_scroll_down(self, event: events.MouseScrollDown) -> None:
+        if self.app._board_wheel(1):
+            event.stop()
+            event.prevent_default()
 
 
 def binding_map(screen, shown: bool | None = None) -> list[tuple[str, str, Binding]]:
@@ -3172,6 +3188,8 @@ class TaskboardApp(App):
         # Variant A right-docked Project Info drawer (batch 2026-12-22-batch-01, inc11C)
         self._pinfo_open = False
         self._pinfo_pid: str | None = None
+        self._hit_map: dict = {}
+        self._last_click: tuple | None = None
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -6361,6 +6379,7 @@ class TaskboardApp(App):
         boards = self.query("#board")
         if not boards:
             self._stage_rows = {}
+            self._hit_map = {}
             return
         board_widget = boards.first(BoardView)
         w = board_widget.size.width or 0
@@ -6371,6 +6390,7 @@ class TaskboardApp(App):
             # selection the fresh row map no longer draws is healed and painted
             # again before the update (E3-G3-14), at most twice
             self._line_map: dict[str, int] = {}
+            self._hit_map = {}
             stage_rows: dict[int, tuple] = {}
             content = render_view(self.view_mode, self.board, self.show_archived,
                                   self.selected_task_id, width=w, height=h,
@@ -6389,7 +6409,8 @@ class TaskboardApp(App):
                                   team_state=self.team_state,
                                   team_filter=self.team_filter,
                                   setup_state=self._setup_state,
-                                  stage_sel=self.stage_sel, stage_rows=stage_rows)
+                                  stage_sel=self.stage_sel, stage_rows=stage_rows,
+                                  hit_map=self._hit_map)
             self._stage_rows = stage_rows
             if not stage:
                 break
@@ -6462,6 +6483,76 @@ class TaskboardApp(App):
             vp.scroll_to(y=idx, animate=False)
         elif idx >= top + h:
             vp.scroll_to(y=idx - h + 1, animate=False)
+
+    _WHEEL_VIEWS = frozenset(("swimlanes", "agenda", "gantt", "kanban",
+                              "focus", "chainmap", "setup"))
+
+    def _board_mouse_active(self) -> bool:
+        """True when main-board pointer actions are permitted (no modal, strip, tray, or drawer)."""
+        return (len(self.screen_stack) == 1
+                and getattr(self, "_when_strip", None) is None
+                and not self._tray_open
+                and not self._pinfo_open)
+
+    def _board_click(self, x: int, y: int, chain: int = 1) -> bool:
+        """Handle a left-click (single or double) on the main board surface."""
+        if not self._board_mouse_active():
+            self._last_click = None
+            return False
+        hit = None
+        if (chain >= 2 and self._last_click is not None
+                and self._last_click[0] == self.view_mode
+                and self._last_click[1] == x and self._last_click[2] == y):
+            hit = (self._last_click[3], self._last_click[4])
+        else:
+            hit = hit_at(self._hit_map, x, y)
+        if hit is None:
+            self._last_click = None
+            return False
+        kind, target = hit
+        if chain == 1:
+            self._last_click = (self.view_mode, x, y, kind, target)
+        if kind == "task":
+            if self.board.task_by_id(target) is None:
+                self._last_click = None
+                return False
+            if self._stage_scope() is not None:
+                self.stage_sel = ("task", target)
+                self._mirror_stage_sel()
+            else:
+                self.selected_task_id = target
+            self.refresh_view()
+            if chain >= 2:
+                self.action_details()
+            return True
+        if kind in ("stage", "entry"):
+            if self._stage_scope() is None or target not in self._stage_rows.values():
+                self._last_click = None
+                return False
+            self.stage_sel = target
+            self._mirror_stage_sel()
+            self.refresh_view()
+            return True
+        if kind == "setup" and self.view_mode == "setup" and self._setup_state is not None:
+            sec, row = target
+            self._setup_state["cursor_section"] = sec
+            self._setup_state["cursor_row"] = row
+            self.refresh_view()
+            if chain >= 2:
+                if (sec == 0 and row in (0, 4)) or (
+                        sec == 3 and self._calendar_row(row)[0] == "counters"):
+                    self.action_setup_toggle()
+                else:
+                    self.action_setup_edit()
+            return True
+        return False
+
+    def _board_wheel(self, delta: int) -> bool:
+        """Handle mouse wheel scrolling on the main board viewport."""
+        if not self._board_mouse_active() or self.view_mode not in self._WHEEL_VIEWS:
+            return False
+        self.action_cursor(delta)
+        return True
 
     def action_view(self, mode: str) -> None:
         if mode not in VIEW_ORDER:

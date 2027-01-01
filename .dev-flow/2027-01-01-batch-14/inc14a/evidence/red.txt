@@ -1,0 +1,57 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+____________ test_tc_8201_llr_6401_1_pure_hit_map_across_all_views _____________
+tests/test_batch14_inc14a.py:76: in test_tc_8201_llr_6401_1_pure_hit_map_across_all_views
+    assert hasattr(views, "hit_at"), "views.hit_at missing"
+E   AssertionError: views.hit_at missing
+E   assert False
+E    +  where False = hasattr(views, 'hit_at')
+___________ test_tc_8202_llr_6401_2_hit_at_rejects_malformed_and_oob ___________
+tests/test_batch14_inc14a.py:216: in test_tc_8202_llr_6401_2_hit_at_rejects_malformed_and_oob
+    assert hasattr(views, "hit_at"), "views.hit_at missing"
+E   AssertionError: views.hit_at missing
+E   assert False
+E    +  where False = hasattr(views, 'hit_at')
+___________ test_tc_8203_llr_6401_3_left_click_selects_across_views ____________
+tests/test_batch14_inc14a.py:243: in test_tc_8203_llr_6401_3_left_click_selects_across_views
+    g4 = _find_span(app._hit_map, "task", t4.id)
+                    ^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute '_hit_map'
+__ test_tc_8204_llr_6401_4_double_click_opens_details_and_setup_without_drift __
+tests/test_batch14_inc14a.py:303: in test_tc_8204_llr_6401_4_double_click_opens_details_and_setup_without_drift
+    st_span = _find_span(app._hit_map, "stage", ("stage", sp.id, "s2"))
+                         ^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute '_hit_map'
+________ test_tc_8205_llr_6401_5_wheel_navigates_selectable_views_only _________
+tests/test_batch14_inc14a.py:369: in test_tc_8205_llr_6401_5_wheel_navigates_selectable_views_only
+    assert calls == [1]
+E   assert [] == [1]
+E     
+E     Right contains one more item: 1
+E     Use -v to get more diff
+_________ test_tc_8206_llr_6401_6_board_mouse_blocked_behind_overlays __________
+tests/test_batch14_inc14a.py:399: in test_tc_8206_llr_6401_6_board_mouse_blocked_behind_overlays
+    s2 = _find_span(app._hit_map, "task", t2.id)
+                    ^^^^^^^^^^^^
+E   AttributeError: 'TaskboardApp' object has no attribute '_hit_map'
+_____________ test_tc_8207_llr_6402_1_bar_hit_map_exact_alignment ______________
+tests/test_batch14_inc14a.py:441: in test_tc_8207_llr_6402_1_bar_hit_map_exact_alignment
+    assert hasattr(keymap, "bar_hit_map"), "keymap.bar_hit_map missing"
+E   AssertionError: keymap.bar_hit_map missing
+E   assert False
+E    +  where False = hasattr(keymap, 'bar_hit_map')
+_____ test_tc_8208_llr_6402_2_keybar_click_dispatches_and_isolates_modals ______
+tests/test_batch14_inc14a.py:464: in test_tc_8208_llr_6402_2_keybar_click_dispatches_and_isolates_modals
+    spans = keymap.bar_hit_map(kb.content_size.width or kb.size.width, kb.view_mode, kb.bar_layer)
+            ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'taskboard.keymap' has no attribute 'bar_hit_map'
+=========================== short test summary info ============================
+FAILED tests/test_batch14_inc14a.py::test_tc_8201_llr_6401_1_pure_hit_map_across_all_views
+FAILED tests/test_batch14_inc14a.py::test_tc_8202_llr_6401_2_hit_at_rejects_malformed_and_oob
+FAILED tests/test_batch14_inc14a.py::test_tc_8203_llr_6401_3_left_click_selects_across_views
+FAILED tests/test_batch14_inc14a.py::test_tc_8204_llr_6401_4_double_click_opens_details_and_setup_without_drift
+FAILED tests/test_batch14_inc14a.py::test_tc_8205_llr_6401_5_wheel_navigates_selectable_views_only
+FAILED tests/test_batch14_inc14a.py::test_tc_8206_llr_6401_6_board_mouse_blocked_behind_overlays
+FAILED tests/test_batch14_inc14a.py::test_tc_8207_llr_6402_1_bar_hit_map_exact_alignment
+FAILED tests/test_batch14_inc14a.py::test_tc_8208_llr_6402_2_keybar_click_dispatches_and_isolates_modals
+8 failed in 1.16s
