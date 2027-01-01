@@ -9,7 +9,7 @@ import stat
 import time
 import webbrowser
 from functools import partial
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -96,6 +96,7 @@ from .views import (HEX, _plain_line, ago, added_order, added_rows, agenda_bucke
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
                     milestone_mark, render_marks, stage_order, hit_at,
+                    GanttAxis, gantt_drag_mode, gantt_drag_delta, kanban_col_at,
                     _stage_scope as views_stage_scope)
 
 
@@ -134,12 +135,27 @@ class BoardView(Static, can_focus=True):
     def on_resize(self, event: events.Resize) -> None:
         self.app.refresh_view()
 
+    def on_mouse_down(self, event: events.MouseDown) -> None:
+        if (isinstance(event.button, bool) or not isinstance(event.button, int)
+                or isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        self.app._suppress_click = False
+        if self.app._drag is not None:
+            self.app._drag_cancel()
+        if event.button == 1 and self.app._board_drag_start(event.x, event.y):
+            self.capture_mouse()
+            event.stop()
+
     def on_click(self, event: events.Click) -> None:
         if (isinstance(event.button, bool) or not isinstance(event.button, int)
                 or isinstance(event.x, bool) or isinstance(event.y, bool)
                 or not isinstance(event.x, int) or not isinstance(event.y, int)):
             return
         if event.button == 1:
+            if self.app._consume_suppressed_click():
+                event.stop()
+                return
             if self.app._board_click(event.x, event.y, chain=event.chain):
                 event.stop()
         elif event.button == 3:
@@ -153,10 +169,47 @@ class BoardView(Static, can_focus=True):
         if (isinstance(event.x, bool) or isinstance(event.y, bool)
                 or not isinstance(event.x, int) or not isinstance(event.y, int)):
             return
+        if self.app._drag is not None:
+            mx, my = event.x, event.y
+            if self.app._drag.get("kind") == "kanban":
+                vps = self.app.query("#viewport")
+                if vps and (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                            or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)
+                            or not vps.first().region.contains(event.screen_x, event.screen_y)):
+                    mx, my = -1, -1
+            self.app._board_drag_move(mx, my)
+            event.stop()
+            return
         self.app._board_hover(event.x, event.y)
 
+    def on_mouse_up(self, event: events.MouseUp) -> None:
+        if self.app._drag is None:
+            return
+        if isinstance(event.button, bool) or event.button not in (0, 1):
+            return
+        self.release_mouse()
+        if (isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            self.app._drag_cancel()
+            event.stop()
+            return
+        mx, my = event.x, event.y
+        if self.app._drag.get("kind") == "kanban":
+            vps = self.app.query("#viewport")
+            if vps and (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                        or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)
+                        or not vps.first().region.contains(event.screen_x, event.screen_y)):
+                mx, my = -1, -1
+        self.app._board_drag_end(mx, my)
+        event.stop()
+
+    def on_mouse_release(self, _event: events.MouseRelease) -> None:
+        if self.app._drag is not None:
+            self.app._drag_cancel()
+
     def on_leave(self, _event: events.Leave) -> None:
-        self.app._board_hover_clear()
+        if self.app._drag is None:
+            self.app._board_hover_clear()
 
 
 class Viewport(VerticalScroll):
@@ -3210,6 +3263,8 @@ class TaskboardApp(App):
         self._hit_map: dict = {}
         self._last_click: tuple | None = None
         self._last_hover_hit: tuple | None = None
+        self._drag: dict | None = None
+        self._suppress_click: bool = False
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -6389,6 +6444,8 @@ class TaskboardApp(App):
     def refresh_view(self) -> None:
         self._warn_history_error()    # every screen's board writes are said at the repaint
         self._validate_focus()
+        if self._drag is not None:
+            self._drag_cancel()
         # the stage gantt (incG3, E3-G3-5): its selection lives only while the
         # stage mode holds; outside it `stage_sel` is None and the row map empty
         stage = self._stage_scope() is not None
@@ -6708,6 +6765,290 @@ class TaskboardApp(App):
                     self.action_setup_edit()
             return True
         return False
+
+    def _consume_suppressed_click(self) -> bool:
+        """Consume a single trailing left-click immediately after an active drag release."""
+        if self._suppress_click:
+            self._suppress_click = False
+            return True
+        return False
+
+    def _restore_drag_status(self, prior: tuple[str, bool]) -> None:
+        lines = self.query("#statusline")
+        if not lines:
+            return
+        sl = lines.first(StatusLine)
+        if prior[0]:
+            sl.show(prior[0], prior[1])
+        else:
+            sl.clear()
+
+    def _drag_cancel(self) -> bool:
+        """Cancel any armed or active board drag, releasing capture and restoring prior status line."""
+        drag = self._drag
+        if drag is None:
+            return False
+        self._drag = None
+        boards = self.query("#board")
+        if boards:
+            boards.first(BoardView).release_mouse()
+        if drag.get("active"):
+            self._suppress_click = True
+            self._restore_drag_status(drag.get("prior_outcome", ("", False)))
+        return True
+
+    def _gantt_effective_deltas(self, task: Task, mode: str, delta: int) -> tuple[int, int]:
+        s = parse_iso(task.start_date)
+        d = parse_iso(task.due_date)
+        if task.milestone:
+            return (0, delta)
+        if mode == "resize" and s is not None and d is not None:
+            new_due = max(s, d + timedelta(days=delta))
+            return (0, (new_due - d).days)
+        return (delta if s is not None else 0, delta if d is not None else 0)
+
+    def _project_finish_with(self, board: Board, project_id: str | None,
+                             moved: dict | None = None) -> date | None:
+        if project_id is None:
+            return None
+        ends = []
+        for t in board.tasks:
+            if t.archived or t.project_id != project_id or board.is_done(t):
+                continue
+            d = moved[t.id][1] if (moved and t.id in moved) else parse_iso(t.due_date)
+            if d is not None:
+                ends.append(d)
+        return max(ends) if ends else None
+
+    def _board_drag_start(self, x: int, y: int) -> bool:
+        """Arm a Gantt bar drag or Kanban card drag on the active main board."""
+        if not self._board_mouse_active():
+            return False
+        lines = self.query("#statusline")
+        prior = lines.first(StatusLine).outcome if lines else ("", False)
+        real_board = self._real_board()
+        if self.view_mode == "gantt":
+            hit = gantt_drag_mode(self._hit_map, x, y)
+            if hit is None:
+                return False
+            mode, tid = hit
+            view_task = self.board.task_by_id(tid)
+            if view_task is None:
+                return False
+            if self._lens_on():
+                rec = origin(self.board, view_task)
+                if rec is not None and not rec.own:
+                    return False
+            task = real_board.task_by_id(tid)
+            if task is None:
+                return False
+            s = parse_iso(task.start_date)
+            d = parse_iso(task.due_date)
+            ax = self._hit_map.get("gantt", {}).get("ax")
+            if (task.milestone or s is None or d is None
+                    or (isinstance(ax, GanttAxis) and ax.end_cell(d) >= ax.w)):
+                mode = "move"
+            self._drag = {
+                "kind": "gantt", "mode": mode, "task_id": tid,
+                "start_x": x, "start_y": y, "active": False,
+                "prior_outcome": prior, "view_mode": self.view_mode,
+            }
+            return True
+        if (self.view_mode == "kanban"
+                and self.kanban_presentation in ("grouped", "lanes")
+                and isinstance(self._hit_map.get("kanban"), dict)):
+            hit = hit_at(self._hit_map, x, y)
+            if hit is None or hit[0] != "task" or not isinstance(hit[1], str):
+                return False
+            tid = hit[1]
+            view_task = self.board.task_by_id(tid)
+            if view_task is None:
+                return False
+            if self._lens_on():
+                rec = origin(self.board, view_task)
+                if rec is not None and not rec.own:
+                    return False
+            task = real_board.task_by_id(tid)
+            if task is None:
+                return False
+            self._drag = {
+                "kind": "kanban", "task_id": tid, "orig_phase": task.phase,
+                "start_x": x, "start_y": y, "active": False,
+                "prior_outcome": prior, "view_mode": self.view_mode,
+            }
+            return True
+        return False
+
+    def _board_drag_move(self, x: int, y: int) -> None:
+        """Update pure non-mutating live preview on StatusLine during an armed drag."""
+        drag = self._drag
+        if drag is None:
+            return
+        if not self._board_mouse_active() or drag.get("view_mode") != self.view_mode:
+            self._drag_cancel()
+            return
+        kind = drag["kind"]
+        if not drag["active"]:
+            if kind == "gantt" and x == drag["start_x"]:
+                return
+            if kind == "kanban" and x == drag["start_x"] and y == drag["start_y"]:
+                return
+            drag["active"] = True
+        real_board = self._real_board()
+        task = real_board.task_by_id(drag["task_id"])
+        if task is None:
+            self._drag_cancel()
+            return
+        lines = self.query("#statusline")
+        if not lines:
+            return
+        sl = lines.first(StatusLine)
+        name = clip(strip_controls(task.title), 32)
+        if kind == "gantt":
+            raw_delta = gantt_drag_delta(self._hit_map, drag["start_x"], x)
+            sd, dd = self._gantt_effective_deltas(task, drag["mode"], raw_delta)
+            if sd == 0 and dd == 0:
+                sl.show(f"{name} · no shift (release to cancel · esc cancel)", undo=False)
+                return
+            mode_rule = resolve_mode(real_board, task.id)
+            plan = plan_move(real_board, task.id, sd, dd, mode_rule, date.today())
+            old_end = self._project_finish_with(real_board, task.project_id)
+            new_end = self._project_finish_with(real_board, task.project_id, plan.moved)
+            parts = [f"{'Resize' if drag['mode'] == 'resize' else 'Move'} {name} ({dd:+d}d)"
+                     if dd else f"Move {name} ({sd:+d}d)"]
+            if old_end is not None and new_end is not None:
+                if new_end != old_end:
+                    parts.append(f"ends {_md(old_end)} → {_md(new_end)}")
+                else:
+                    parts.append(f"ends {_md(new_end)}")
+            elif new_end is not None:
+                parts.append(f"ends {_md(new_end)}")
+            pushed = sum(1 for k, v in plan.moved.items()
+                         if k != task.id and v != (None, None))
+            if pushed:
+                parts.append(f"+{pushed} pushed")
+            elif plan.new_conflicts:
+                n_cf = len(plan.new_conflicts)
+                parts.append(f"{n_cf} conflict{'s' if n_cf != 1 else ''}")
+            parts.append("esc cancel")
+            sl.show(" · ".join(parts), undo=False)
+            return
+        col = kanban_col_at(self._hit_map, x, y)
+        if col is None:
+            sl.show(f"{name} · outside columns (release to cancel · esc cancel)", undo=False)
+            return
+        target_phase, _is_rail = col
+        own_phases = {p.strip().lower(): p for p in real_board.phases}
+        canon_target = own_phases.get(target_phase.strip().lower())
+        if canon_target is None:
+            sl.show(f"{name} · phase unavailable on open board (release to cancel)", undo=False)
+            return
+        if canon_target == task.phase:
+            sl.show(f"{name} · {task.phase} (same column · esc cancel)", undo=False)
+            return
+        sl.show(f"Move {name}: {task.phase} → {canon_target} · release to drop · esc cancel", undo=False)
+
+    def _board_drag_end(self, x: int, y: int) -> bool:
+        """Commit a valid active drag with single undo entry or cancel cleanly restoring prior status line."""
+        drag = self._drag
+        if drag is None:
+            return False
+        self._drag = None
+        active = bool(drag.get("active"))
+        prior = drag.get("prior_outcome", ("", False))
+        if not active:
+            return False
+        self._suppress_click = True
+        if not self._board_mouse_active() or drag.get("view_mode") != self.view_mode:
+            self._restore_drag_status(prior)
+            return False
+        real_board = self._real_board()
+        task = real_board.task_by_id(drag["task_id"])
+        if task is None:
+            self._restore_drag_status(prior)
+            return False
+        if drag["kind"] == "gantt":
+            raw_delta = gantt_drag_delta(self._hit_map, drag["start_x"], x)
+            sd, dd = self._gantt_effective_deltas(task, drag["mode"], raw_delta)
+            if sd == 0 and dd == 0:
+                self._restore_drag_status(prior)
+                return False
+            prev_sel = self.selected_task_id
+            prev_stage_sel = self.stage_sel
+            if self._stage_scope() is not None:
+                self.stage_sel = ("task", task.id)
+                self._mirror_stage_sel()
+            else:
+                self.selected_task_id = task.id
+            ok = self._apply_cascade(task, sd, dd)
+            if not ok:
+                self.selected_task_id = prev_sel
+                self.stage_sel = prev_stage_sel
+                self._restore_drag_status(prior)
+            return ok
+        col = kanban_col_at(self._hit_map, x, y)
+        if col is None:
+            self._restore_drag_status(prior)
+            return False
+        target_phase, _is_rail = col
+        own_phases = {p.strip().lower(): p for p in real_board.phases}
+        canon_target = own_phases.get(target_phase.strip().lower())
+        if canon_target is None or canon_target == task.phase:
+            self._restore_drag_status(prior)
+            return False
+        lens_on = self._lens_on()
+        kanban_grouped = self.view_mode == "kanban" and self.kanban_presentation == "grouped"
+        was = None
+        if kanban_grouped:
+            for ci, c_ids in enumerate(self._nav_columns()):
+                if task.id in c_ids:
+                    was = (ci, c_ids.index(task.id))
+                    break
+        old_phase = task.phase
+        old_changed = task.phase_changed
+        snap = self._snapshot(task)
+        waiting = waiting_ids(real_board)
+        if not real_board.set_task_phase(task, canon_target):
+            self._restore_drag_status(prior)
+            return False
+        self._undo_stack.append(snap)
+        try:
+            real_board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            task.phase = old_phase
+            task.phase_changed = old_changed
+            if self._undo_stack and self._undo_stack[-1] is snap:
+                self._undo_stack.pop()
+            if lens_on:
+                self.recompose_lens()
+            else:
+                self.refresh_view()
+            self._restore_drag_status(prior)
+            self.notify(f"Could not save the board: {exc}", title="Drag",
+                        severity="warning", markup=False)
+            return False
+        self._warn_history_error()
+        self.selected_task_id = task.id
+        counted_rail = False
+        if lens_on:
+            self.recompose_lens()
+        else:
+            if was is not None:
+                cols = self._nav_columns()
+                if not any(task.id in c_ids for c_ids in cols):
+                    counted_rail = True
+                    col_list = cols[was[0]] if was[0] < len(cols) else []
+                    if col_list:
+                        self.selected_task_id = col_list[min(was[1], len(col_list) - 1)]
+                    else:
+                        self._relocate_out_of_collapsed()
+            self.refresh_view()
+        if counted_rail:
+            self.say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)
+        else:
+            self.say_outcome(f"{task.title} → {canon_target}", undo=True)
+        self._say_ready(waiting, task)
+        return True
 
     def _board_wheel(self, delta: int) -> bool:
         """Handle mouse wheel scrolling on the main board viewport."""
@@ -7356,6 +7697,9 @@ class TaskboardApp(App):
         NOTHING otherwise (§6.5 AMD-03). In a lens it clears the search first,
         then the focus, and only with neither leaves the lens (LLR-5626.2). While the
         notice panel is open it closes it and touches nothing else (LLR-5808.2)."""
+        if self._drag is not None:
+            self._drag_cancel()
+            return
         if self._tray_active():
             self._tray_close()
             return

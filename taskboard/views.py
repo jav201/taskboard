@@ -1302,9 +1302,10 @@ def _shift_hit_map(hit_map: dict | None, delta: int, min_y: int = 0) -> None:
         gt["bars"] = shifted_bars
     kb = hit_map.get("kanban")
     if isinstance(kb, dict):
-        by0 = kb.get("body_y0")
-        if isinstance(by0, int) and not isinstance(by0, bool) and by0 >= min_y:
-            kb["body_y0"] = max(0, by0 + delta)
+        for key in ("body_y0", "body_y1"):
+            val = kb.get(key)
+            if isinstance(val, int) and not isinstance(val, bool) and val >= min_y:
+                kb[key] = max(0, val + delta)
 
 
 def hit_at(hit_map, x, y) -> tuple[str, object] | None:
@@ -1333,20 +1334,128 @@ def hit_at(hit_map, x, y) -> tuple[str, object] | None:
 
 def _task_bar_bounds(t: Task, ax: GanttAxis, field_x0: int) -> tuple[int, int] | None:
     """Screen-column half-open `[x0, x1)` bounds for a dated task bar on `ax`."""
+    if ax.w <= 0:
+        return None
     s = parse_iso(t.start_date)
     d = parse_iso(t.due_date)
+    if t.milestone:
+        if d is None:
+            return None
+        c = max(0, min(ax.w - 1, ax.cell(d)))
+        return (field_x0 + c, field_x0 + c + 1)
     if s is None and d is None:
         return None
-    lo = ax.cell(s or d)
-    hi = ax.end_cell(d or s) + 1
-    if hi <= lo:
-        hi = lo + 1
+    if s is not None and d is not None and s == d:
+        c = max(0, min(ax.w - 1, ax.cell(d)))
+        return (field_x0 + c, field_x0 + c + 1)
+    a = ax.cell(s or ax.today)
+    b = ax.end_cell(d or ax.today)
+    if b < a:
+        a, b = b, a
+    lo, hi = a, b + 1
     c0 = max(0, min(ax.w, lo))
     c1 = max(c0, min(ax.w, hi))
-    if c1 <= c0 and ax.w > 0:
+    if c1 <= c0:
         c0 = min(max(0, lo), ax.w - 1)
         c1 = c0 + 1
     return (field_x0 + c0, field_x0 + c1)
+
+
+def gantt_drag_mode(hit_map, x, y) -> tuple[str, str] | None:
+    """Classify `(x, y)` on a Gantt bar as `("resize", tid)` or `("move", tid)`, or `None`."""
+    if (isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or x < 0 or y < 0):
+        return None
+    if not isinstance(hit_map, dict):
+        return None
+    gt = hit_map.get("gantt")
+    if not isinstance(gt, dict):
+        return None
+    bars = gt.get("bars")
+    if not isinstance(bars, dict):
+        return None
+    for tid, rect in bars.items():
+        if not isinstance(tid, str) or not isinstance(rect, tuple) or len(rect) != 3:
+            continue
+        by, bx0, bx1 = rect
+        if (isinstance(by, bool) or isinstance(bx0, bool) or isinstance(bx1, bool)
+                or not isinstance(by, int) or not isinstance(bx0, int) or not isinstance(bx1, int)):
+            continue
+        if by == y and bx0 <= x < bx1:
+            if bx1 - bx0 >= 2 and x == bx1 - 1:
+                return ("resize", tid)
+            return ("move", tid)
+    return None
+
+
+def gantt_drag_delta(hit_map, start_x, cur_x) -> int:
+    """Convert bounded horizontal pointer motion `(start_x -> cur_x)` into exact integer calendar-day shift."""
+    if (isinstance(start_x, bool) or isinstance(cur_x, bool)
+            or not isinstance(start_x, int) or not isinstance(cur_x, int)
+            or start_x < 0 or cur_x < 0):
+        return 0
+    if not isinstance(hit_map, dict):
+        return 0
+    gt = hit_map.get("gantt")
+    if not isinstance(gt, dict):
+        return 0
+    ax = gt.get("ax")
+    field_x0 = gt.get("field_x0")
+    if (not isinstance(ax, GanttAxis)
+            or isinstance(field_x0, bool) or not isinstance(field_x0, int) or field_x0 < 0
+            or isinstance(ax.w, bool) or not isinstance(ax.w, int) or ax.w <= 0
+            or isinstance(ax.k, bool) or not isinstance(ax.k, (int, float))
+            or not math.isfinite(ax.k) or ax.k <= 0):
+        return 0
+    chip_w = gt.get("chip_w", 0)
+    if isinstance(chip_w, bool) or not isinstance(chip_w, int) or chip_w < 0:
+        chip_w = 0
+    if not (field_x0 <= start_x < field_x0 + ax.w):
+        return 0
+    if cur_x >= field_x0 + ax.w + chip_w:
+        return 0
+    try:
+        d0 = ax.day(start_x - field_x0)
+        d1 = ax.day(cur_x - field_x0)
+    except (OverflowError, ValueError, TypeError):
+        return 0
+    return (d1 - d0).days
+
+
+def kanban_col_at(hit_map, x, y) -> tuple[str, bool] | None:
+    """Resolve `(x, y)` inside Kanban column body bounds to `(phase_name, is_rail)` or `None`."""
+    if (isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or x < 0 or y < 0):
+        return None
+    if not isinstance(hit_map, dict):
+        return None
+    kb = hit_map.get("kanban")
+    if not isinstance(kb, dict):
+        return None
+    by0 = kb.get("body_y0")
+    if isinstance(by0, bool) or not isinstance(by0, int) or by0 < 0 or y < by0:
+        return None
+    if "body_y1" in kb:
+        by1 = kb.get("body_y1")
+        if isinstance(by1, bool) or not isinstance(by1, int) or y >= by1:
+            return None
+    cols = kb.get("cols")
+    if not isinstance(cols, (list, tuple)):
+        return None
+    for item in cols:
+        if not isinstance(item, tuple) or len(item) != 4:
+            continue
+        cx0, cx1, phase, is_rail = item
+        if (isinstance(cx0, bool) or isinstance(cx1, bool)
+                or not isinstance(cx0, int) or not isinstance(cx1, int)
+                or not isinstance(phase, str) or not phase
+                or not isinstance(is_rail, bool)):
+            continue
+        if 0 <= cx0 < cx1 and cx0 <= x < cx1:
+            return (phase, is_rail)
+    return None
 
 
 def _grid_render(board: Board, show_archived: bool,
@@ -7690,6 +7799,8 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
         if board.phases and plan.rail_w > 0:
             _add_hit(hit_map, 1, rail_x0, rail_x0 + plan.rail_w, "chip", "collapse_toggle")
     if not plan.tasks and not plan.bands:
+        if hit_map is not None:
+            hit_map["kanban"]["body_y1"] = max(len(head) + 1, height)
         return head + [c(fit("  (no tasks — press 'a' to add one)", w), "dim")], 0
 
     shown = range(plan.start, plan.start + len(plan.widths))
@@ -7781,12 +7892,16 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
             for sx0, sx1, stid in row_spans:
                 _add_hit(hit_map, y_row, sx0, sx1, "task", stid)
     if keep == list(range(len(bands))) and cut is None:
+        if hit_map is not None:
+            hit_map["kanban"]["body_y1"] = max(len(lines), height)
         return lines, 0
     # UX2-2: a late milestone folded off below marks the fold row (▲N ◆).
     late_ms = sum(
         1 for band in plan.bands[keep[-1] + 1:] if band.project is not None
         for kind, _t in band_milestones(board, band.project, today, show_archived)
         if kind == "late")
+    if hit_map is not None:
+        hit_map["kanban"]["body_y1"] = max(len(lines) + 1, height) - 1
     return lines + [_fold_row(plan.bands, keep, w, cut, late_ms)], 1
 
 
@@ -8113,6 +8228,8 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
             lines.append(rule_row(juncs, w))
 
     lines.append(rule_row(feet, w))
+    if hit_map is not None:
+        hit_map["kanban"]["body_y1"] = len(lines) - 1
     return lines
 
 

@@ -642,16 +642,32 @@ async def test_TC_5151_a_drag_selects_nothing(tmp_path, monkeypatch, frozen):
         assert board.ALLOW_SELECT is False, "the board still allows drag selection"
 
         before = _painted(board)
-        await pilot.mouse_down(board, offset=(2, 5))
+        # Non-card drag across empty Kanban canvas selects no text and repaints nothing
+        assert _views().hit_at(app._hit_map, 2, 10) is None
+        await pilot.mouse_down(board, offset=(2, 10))
         for x in range(6, 60, 6):
-            await pilot.hover(board, offset=(x, 5))
-        await pilot.mouse_up(board, offset=(60, 5))
+            await pilot.hover(board, offset=(x, 10))
+        await pilot.mouse_up(board, offset=(60, 10))
         await pilot.pause()
 
         assert app.screen._select_state is None, (
             f"the drag left a selection: {app.screen._select_state}")
         assert app.screen._selecting is False
         assert _painted(board) == before, "the drag painted a selection"
+
+        # Card drag on (2, 5) -> (60, 5) also selects no text and never repaints board before drop (Batch 14 inc14c, E3 F-2)
+        await pilot.mouse_down(board, offset=(2, 5))
+        for x in range(6, 60, 6):
+            await pilot.hover(board, offset=(x, 5))
+        await pilot.pause()
+        assert board.ALLOW_SELECT is False
+        assert app.screen._select_state is None
+        assert app.screen._selecting is False
+        assert _painted(board) == before, "card drag painted board before release"
+        await pilot.mouse_up(board, offset=(60, 5))
+        await pilot.pause()
+        assert app.screen._select_state is None
+        assert app.screen._selecting is False
 
 
 # --------------------------------------------------------------------------- #

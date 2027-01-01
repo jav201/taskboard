@@ -1,0 +1,28 @@
+mutant-run: 9 mutant(s)
+LLR-6405.1: KILLED
+    3 failed, 6 passed in 8.28s
+
+LLR-6405.2: KILLED
+    1 failed, 8 passed in 8.36s
+
+LLR-6405.3: KILLED
+    2 failed, 7 passed in 7.55s
+
+LLR-6405.4: KILLED
+    3 failed, 6 passed in 7.84s
+
+LLR-6405.5: KILLED
+    1 failed, 8 passed in 8.12s
+
+LLR-6406.1: KILLED
+    1 failed, 8 passed in 9.34s
+
+LLR-6406.2: KILLED
+    1 failed, 8 passed in 9.33s
+
+LLR-6406.3: KILLED
+    2 failed, 7 passed in 8.95s
+
+LLR-6406.4: KILLED
+    1 failed, 8 passed in 9.30s
+
