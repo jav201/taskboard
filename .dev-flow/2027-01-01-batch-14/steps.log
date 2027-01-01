@@ -1,1 +1,4 @@
 2027-01-01T07:07:59Z · dev-flow E0 Plan · checks 1 ran · 1 pass · 0 fail · increments 3 · stories 6 · PASS · model gemini-pro
+2027-01-01T15:22:15Z · dev-flow E1 inc14a Requirements · checks 4 ran · 3 pass · 1 fail · increments 3 · stories 6 · us 2 · req 8 · ears 7 · slice 20 · warnings 0 · links 1 · gaps 0 · collisions 0 · after E0 · FAIL · model gemini-pro
+2027-01-01T15:22:24Z · dev-flow E1 inc14a Requirements · checks 4 ran · 4 pass · 0 fail · increments 3 · stories 6 · us 2 · req 8 · ears 8 · slice 20 · warnings 0 · links 1 · gaps 0 · collisions 0 · after E0 · PASS · model gemini-pro
+2027-01-01T15:22:25Z · dev-flow E2 inc14a Prototype · checks 1 ran · 1 pass · 0 fail · nodes 20 · examples 20 · req 8 · extract 0 · after E1 · PASS · model gemini-pro
