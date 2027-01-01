@@ -139,12 +139,13 @@ async def _tray_rows(app, pilot) -> list[str]:
 # =========================================================================== #
 # HLR-5960 — the tray
 # =========================================================================== #
-def test_tc_7060_working_days_count():
+def test_tc_7060_working_days_count(monkeypatch):
     """TC-7060 (LLR-5960.1/1): `views.silent_wd(next, today, cal)` counts the working days
     strictly after `next` and not after TODAY: `wd.mon_to_fri` 9 (11 calendar days),
     `thu_to_fri` 1, `fri_to_sat` 0, `board_holiday` 8 (the board's own holiday),
     `default_mx_us` 4 (Mexico's Revolution Day) — each its `r0b_wd` and its
     `per_day_reference`. NC: calendar days → `mon_to_fri` 11: RED."""
+    freeze(monkeypatch)
     silent_wd = need("taskboard.views", "silent_wd")
     cals = _cals()
     for name in ("mon_to_fri", "thu_to_fri", "fri_to_sat", "board_holiday", "default_mx_us"):
@@ -240,10 +241,11 @@ def test_tc_7063_another_boards_calendar(tmp_path):
     assert got != case["on_open_board_calendar"]
 
 
-def test_tc_7064_far_past_timed():
+def test_tc_7064_far_past_timed(monkeypatch):
     """TC-7064 (LLR-5960.5/1): a `next` of `wd.far_past.next` (year 1) counts
     `far_past.r0b_wd` (528,517, its `per_day_reference`) in under 1 ms, best of 3
     (`time.perf_counter`). NC: the per-day walk → about `per_day_walk_s`: RED."""
+    freeze(monkeypatch)
     silent_wd = need("taskboard.views", "silent_wd")
     case = ex("wd", "far_past")
     cal = _cals()["default"]
@@ -278,11 +280,12 @@ def test_tc_7065_who_is_silent_unchanged(tmp_path):
     assert list(_live_wd(slive).values()) == [case["r0b_wd"]]
 
 
-def test_tc_7066_unreadable_calendar_setting(tmp_path):
+def test_tc_7066_unreadable_calendar_setting(tmp_path, monkeypatch):
     """TC-7066 (LLR-5960.7/1): a board whose `settings.calendar` is `"garbage"` counts on the
     default calendar — `views.silent_wd` gives `wd.bad_setting.r0b_wd` (=
     `default_mx_us`'s), and through `tray.live_groups` its roadblock stays in G1 with that
     count. NC: read the setting strictly → the count raises and the rows are lost: RED."""
+    freeze(monkeypatch)
     from taskboard import tray
     from taskboard.app import read_board_quiet
     silent_wd = need("taskboard.views", "silent_wd")
