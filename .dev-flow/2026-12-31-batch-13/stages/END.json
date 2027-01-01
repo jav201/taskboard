@@ -5,10 +5,10 @@
  "unit": "",
  "title": "Batch end",
  "result": "PASS",
- "summary": "dev-flow END Batch end \u00b7 checks 7 ran \u00b7 7 pass \u00b7 0 fail \u00b7 tests 33 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 increments 2 \u00b7 records 10 \u00b7 links 6 \u00b7 gaps 0 \u00b7 canon 2734 \u00b7 canon_dups 0 \u00b7 batch_headings 0 \u00b7 py_files 4 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 scanned 53 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 uncommitted 0 \u00b7 allowed 0 \u00b7 after E0 \u00b7 PASS",
- "time": "2027-01-01T03:48:30Z",
+ "summary": "dev-flow END Batch end \u00b7 checks 7 ran \u00b7 7 pass \u00b7 0 fail \u00b7 tests 33 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 increments 2 \u00b7 records 10 \u00b7 links 6 \u00b7 gaps 0 \u00b7 canon 2734 \u00b7 canon_dups 0 \u00b7 batch_headings 0 \u00b7 py_files 4 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 scanned 56 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 uncommitted 0 \u00b7 allowed 0 \u00b7 after E0 \u00b7 PASS",
+ "time": "2027-01-01T05:30:52Z",
  "checks_sha256": "32bf9a839e6a9b89049225315b0833df70cc0218ec1603d1b833791e19010f8d",
- "inputs_sha256": "f042fbdb16589ceae38260e684578a1049cabe1d40a8ef66f3ed1bdfe15511e9",
+ "inputs_sha256": "5a11ee104a35573379415faa7172c5426cca9d1f468870c8dd387dbb181329d9",
  "requires": [
   "E0"
  ],
@@ -68,7 +68,7 @@
    "exit": 0,
    "passed": true,
    "counts": {
-    "scanned": 53,
+    "scanned": 56,
     "patterns": 0,
     "waived": 0,
     "gaps": 0
@@ -84,5 +84,5 @@
    }
   }
  ],
- "seal": "3feaa5bfdb9f98ae4a3f11defc688e4db9a3b983ca9d39ab4c2dc53fa5877e38"
+ "seal": "5a7dd7c5c0424f7b27ec3c18f0347119569da511a4986b3c69c03b1584ddb232"
 }
