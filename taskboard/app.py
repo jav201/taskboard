@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
 import stat
 import time
@@ -140,9 +141,9 @@ class BoardView(Static, can_focus=True):
                 or isinstance(event.x, bool) or isinstance(event.y, bool)
                 or not isinstance(event.x, int) or not isinstance(event.y, int)):
             return
-        self.app._suppress_click = False
         if self.app._drag is not None:
             self.app._drag_cancel()
+        self.app._suppress_click = False
         if event.button == 1 and self.app._board_drag_start(event.x, event.y):
             self.capture_mouse()
             event.stop()
@@ -151,6 +152,9 @@ class BoardView(Static, can_focus=True):
         if (isinstance(event.button, bool) or not isinstance(event.button, int)
                 or isinstance(event.x, bool) or isinstance(event.y, bool)
                 or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        if self.app._drag is not None:
+            event.stop()
             return
         if event.button == 1:
             if self.app._consume_suppressed_click():
@@ -6800,34 +6804,42 @@ class TaskboardApp(App):
     def _gantt_effective_deltas(self, task: Task, mode: str, delta: int) -> tuple[int, int]:
         s = parse_iso(task.start_date)
         d = parse_iso(task.due_date)
-        if task.milestone:
-            return (0, delta)
-        if mode == "resize" and s is not None and d is not None:
-            new_due = max(s, d + timedelta(days=delta))
-            return (0, (new_due - d).days)
-        return (delta if s is not None else 0, delta if d is not None else 0)
-
-    def _project_finish_with(self, board: Board, project_id: str | None,
-                             moved: dict | None = None) -> date | None:
-        if project_id is None:
-            return None
-        ends = []
-        for t in board.tasks:
-            if t.archived or t.project_id != project_id or board.is_done(t):
-                continue
-            d = moved[t.id][1] if (moved and t.id in moved) else parse_iso(t.due_date)
+        try:
+            if task.milestone:
+                if d is not None:
+                    _ = d + timedelta(days=delta)
+                return (0, delta)
+            if mode == "resize" and s is not None and d is not None:
+                new_due = max(s, d + timedelta(days=delta))
+                return (0, (new_due - d).days)
+            if s is not None:
+                _ = s + timedelta(days=delta)
             if d is not None:
-                ends.append(d)
-        return max(ends) if ends else None
+                _ = d + timedelta(days=delta)
+        except OverflowError:
+            return (0, 0)
+        return (delta if s is not None else 0, delta if d is not None else 0)
 
     def _board_drag_start(self, x: int, y: int) -> bool:
         """Arm a Gantt bar drag or Kanban card drag on the active main board."""
-        if not self._board_mouse_active():
+        if not self._board_mouse_active() or not isinstance(self._hit_map, dict):
             return False
         lines = self.query("#statusline")
         prior = lines.first(StatusLine).outcome if lines else ("", False)
         real_board = self._real_board()
         if self.view_mode == "gantt":
+            gt = self._hit_map.get("gantt")
+            if not isinstance(gt, dict):
+                return False
+            ax = gt.get("ax")
+            field_x0 = gt.get("field_x0")
+            if (not isinstance(ax, GanttAxis)
+                    or isinstance(field_x0, bool) or not isinstance(field_x0, int) or field_x0 < 0
+                    or isinstance(ax.w, bool) or not isinstance(ax.w, int) or ax.w <= 0
+                    or isinstance(ax.k, bool) or not isinstance(ax.k, (int, float))
+                    or not math.isfinite(ax.k) or ax.k <= 0
+                    or not (field_x0 <= x < field_x0 + ax.w)):
+                return False
             hit = gantt_drag_mode(self._hit_map, x, y)
             if hit is None:
                 return False
@@ -6844,9 +6856,11 @@ class TaskboardApp(App):
                 return False
             s = parse_iso(task.start_date)
             d = parse_iso(task.due_date)
-            ax = self._hit_map.get("gantt", {}).get("ax")
-            if (task.milestone or s is None or d is None
-                    or (isinstance(ax, GanttAxis) and ax.end_cell(d) >= ax.w)):
+            try:
+                clipped_right = d is not None and ax.end_cell(d) >= ax.w
+            except (OverflowError, ValueError, TypeError, ZeroDivisionError):
+                return False
+            if task.milestone or s is None or d is None or s >= d or clipped_right:
                 mode = "move"
             self._drag = {
                 "kind": "gantt", "mode": mode, "task_id": tid,
@@ -6856,7 +6870,7 @@ class TaskboardApp(App):
             return True
         if (self.view_mode == "kanban"
                 and self.kanban_presentation in ("grouped", "lanes")
-                and isinstance(self._hit_map.get("kanban"), dict)):
+                and kanban_col_at(self._hit_map, x, y) is not None):
             hit = hit_at(self._hit_map, x, y)
             if hit is None or hit[0] != "task" or not isinstance(hit[1], str):
                 return False
@@ -6911,9 +6925,13 @@ class TaskboardApp(App):
                 sl.show(f"{name} · no shift (release to cancel · esc cancel)", undo=False)
                 return
             mode_rule = resolve_mode(real_board, task.id)
-            plan = plan_move(real_board, task.id, sd, dd, mode_rule, date.today())
-            old_end = self._project_finish_with(real_board, task.project_id)
-            new_end = self._project_finish_with(real_board, task.project_id, plan.moved)
+            try:
+                plan = plan_move(real_board, task.id, sd, dd, mode_rule, date.today())
+            except OverflowError:
+                sl.show(f"{name} · date out of range (release to cancel · esc cancel)", undo=False)
+                return
+            old_end = plan.project_end_before
+            new_end = plan.project_end_after
             parts = [f"{'Resize' if drag['mode'] == 'resize' else 'Move'} {name} ({dd:+d}d)"
                      if dd else f"Move {name} ({sd:+d}d)"]
             if old_end is not None and new_end is not None:
@@ -6980,7 +6998,10 @@ class TaskboardApp(App):
                 self._mirror_stage_sel()
             else:
                 self.selected_task_id = task.id
-            ok = self._apply_cascade(task, sd, dd)
+            try:
+                ok = self._apply_cascade(task, sd, dd)
+            except OverflowError:
+                ok = False
             if not ok:
                 self.selected_task_id = prev_sel
                 self.stage_sel = prev_stage_sel

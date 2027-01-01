@@ -65,7 +65,7 @@ ANCHORS = [
     ("LLR-6406.4", "taskboard/app.py",
      "        if (self.view_mode == \"kanban\"\n"
      "                and self.kanban_presentation in (\"grouped\", \"lanes\")\n"
-     "                and isinstance(self._hit_map.get(\"kanban\"), dict)):",
+     "                and kanban_col_at(self._hit_map, x, y) is not None):",
      "        if self.view_mode == \"kanban\":"),
 ]
 

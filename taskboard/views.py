@@ -1339,15 +1339,17 @@ def _task_bar_bounds(t: Task, ax: GanttAxis, field_x0: int) -> tuple[int, int] |
     s = parse_iso(t.start_date)
     d = parse_iso(t.due_date)
     if t.milestone:
-        if d is None:
+        if d is None or ax.w < 3:
             return None
         c = max(0, min(ax.w - 1, ax.cell(d)))
         return (field_x0 + c, field_x0 + c + 1)
     if s is None and d is None:
         return None
     if s is not None and d is not None and s == d:
-        c = max(0, min(ax.w - 1, ax.cell(d)))
-        return (field_x0 + c, field_x0 + c + 1)
+        c = ax.cell(d)
+        if 0 <= c < ax.w:
+            return (field_x0 + c, field_x0 + c + 1)
+        return None
     a = ax.cell(s or ax.today)
     b = ax.end_cell(d or ax.today)
     if b < a:

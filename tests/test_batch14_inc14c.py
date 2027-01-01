@@ -12,9 +12,10 @@ from types import SimpleNamespace
 from textual import events
 from textual.geometry import Offset
 
-from taskboard import ribbon, views
+from taskboard import lens, ribbon, views
 from taskboard.app import TaskboardApp
 from taskboard.lens import LensBoard, Origin
+from taskboard.modals import HelpModal
 from taskboard.models import Board, LINKS_MIGRATION, MILESTONES_MIGRATION, Project, Task
 from taskboard.plan_view import PlanView
 
@@ -95,6 +96,12 @@ def test_tc_8401_llr_6405_1_gantt_drag_mode_delta_and_bounds(tmp_path):
     assert due_b is not None and due_b[1] - due_b[0] > 2
     st_b = views._task_bar_bounds(ts["start_only"], ax, 25)
     assert st_b is not None and st_b[1] - st_b[0] > 2
+    # Off-window 1-day bars and narrow milestones (ax.w < 3) return None (F-13)
+    t_1d_off_l = Task("Off Left", p1.id, "Doing", "normal", start_date="2026-12-01", due_date="2026-12-01")
+    t_1d_off_r = Task("Off Right", p1.id, "Doing", "normal", start_date="2027-02-01", due_date="2027-02-01")
+    assert views._task_bar_bounds(t_1d_off_l, ax, 25) is None
+    assert views._task_bar_bounds(t_1d_off_r, ax, 25) is None
+    assert views._task_bar_bounds(ts["ms"], views.GanttAxis(date(2026, 12, 10), 1.0, 2, TODAY), 25) is None
     assert views._task_bar_bounds(ts["lead"], views.GanttAxis(TODAY, 1.0, 0, TODAY), 25) is None
 
     # Mode classification: body vs right edge vs 1-cell bar
@@ -161,18 +168,46 @@ async def test_tc_8402_llr_6405_2_gantt_live_cascade_preview_non_mutating(tmp_pa
         await pilot.press("escape")
         await pilot.pause()
 
-        # 2. Due-only task dragged rightward previews without inventing start_date
+        # 2. Due-only task dragged from right edge dx1-1 coerces to "move" and preserves start_date is None;
+        # start-only task dragged from right edge coerces to "move" and preserves due_date is None
         dy, dx0, dx1 = app._hit_map["gantt"]["bars"][ts["due_only"].id]
-        await pilot.mouse_down(board, offset=(dx0, dy))
-        await pilot.hover(board, offset=(dx0 + step, dy))
+        await pilot.mouse_down(board, offset=(dx1 - 1, dy))
+        await pilot.hover(board, offset=(dx1 - 1 + step, dy))
         await pilot.pause()
         assert app._drag is not None and app._drag["mode"] == "move"
         assert app.board.task_by_id(ts["due_only"].id).start_date is None
-        await pilot.mouse_up(board, offset=(dx0 + step, dy))
+        await pilot.mouse_up(board, offset=(dx1 - 1 + step, dy))
         await pilot.pause()
         assert app.board.task_by_id(ts["due_only"].id).start_date is None
         assert app.board.task_by_id(ts["due_only"].id).due_date != "2026-12-20"
         await pilot.press("u")
+        await pilot.pause()
+
+        sy, sx0, sx1 = app._hit_map["gantt"]["bars"][ts["start_only"].id]
+        await pilot.mouse_down(board, offset=(sx1 - 1, sy))
+        await pilot.hover(board, offset=(sx1 - 1 + step, sy))
+        await pilot.pause()
+        assert app._drag is not None and app._drag["mode"] == "move"
+        assert app.board.task_by_id(ts["start_only"].id).due_date is None
+        await pilot.mouse_up(board, offset=(sx1 - 1 + step, sy))
+        await pilot.pause()
+        assert app.board.task_by_id(ts["start_only"].id).due_date is None
+        assert app.board.task_by_id(ts["start_only"].id).start_date != "2026-12-14"
+        await pilot.press("u")
+        await pilot.pause()
+
+        # Inverted dates (start_date > due_date) coerce right-edge drag to "move" (F-12)
+        t_inv = Task("Inverted", p1.id, "Doing", "normal", start_date="2026-12-22", due_date="2026-12-15")
+        app.board.tasks.append(t_inv)
+        app.refresh_view()
+        await pilot.pause()
+        inv_bar = app._hit_map["gantt"]["bars"].get(t_inv.id)
+        if inv_bar is not None:
+            assert app._board_drag_start(inv_bar[2] - 1, inv_bar[0]) is True
+            assert app._drag["mode"] == "move"
+            app._drag_cancel()
+        app.board.tasks.remove(t_inv)
+        app.refresh_view()
         await pilot.pause()
 
         # 3. Right-edge resize dragged far left clamps due_date >= start_date
@@ -205,6 +240,37 @@ async def test_tc_8402_llr_6405_2_gantt_live_cascade_preview_non_mutating(tmp_pa
         assert "Loose Inbox" in str(sl.render())
         await pilot.press("escape")
         await pilot.pause()
+
+    # 5. Stage Gantt live preview with zero BoardView repaints + extreme 9999-12-30 OverflowError safety (F-12)
+    sb, sp, st1 = _staged_board(tmp_path)
+    t_max = Task("Far Future", sp.id, "Doing", "normal",
+                 start_date="9999-12-29", due_date="9999-12-30", stage="s2")
+    sb.tasks.append(t_max)
+    sb.save()
+    app_st = TaskboardApp(board_path=str(sb.path))
+    async with app_st.run_test(size=(118, 30)) as pilot:
+        await pilot.pause()
+        await pilot.press("3")
+        await pilot.pause()
+        board_st = app_st.query_one("#board")
+        sl_st = app_st.query_one("#statusline", ribbon.StatusLine)
+        sby, sbx0, _ = app_st._hit_map["gantt"]["bars"][st1.id]
+        st_counts = {"render_line": 0, "refresh": 0}
+        orig_srl, orig_srf = board_st.render_line, board_st.refresh
+        monkeypatch.setattr(board_st, "render_line", lambda y: (st_counts.__setitem__("render_line", st_counts["render_line"] + 1), orig_srl(y))[1])
+        monkeypatch.setattr(board_st, "refresh", lambda *a, **kw: (st_counts.__setitem__("refresh", st_counts["refresh"] + 1), orig_srf(*a, **kw))[1])
+        await pilot.mouse_down(board_st, offset=(sbx0, sby))
+        await pilot.pause()
+        st_counts["render_line"] = 0
+        st_counts["refresh"] = 0
+        await pilot.hover(board_st, offset=(sbx0 + 4, sby))
+        await pilot.pause()
+        assert st_counts == {"render_line": 0, "refresh": 0}
+        assert "Ship API" in str(sl_st.render())
+        await pilot.press("escape")
+        await pilot.pause()
+        # Extreme 9999-12-30 bar never raises OverflowError
+        assert app_st._gantt_effective_deltas(app_st.board.task_by_id(t_max.id), "move", 10) == (0, 0)
 
 
 async def test_tc_8403_llr_6405_3_gantt_drag_commit_single_undo_and_outcome_preservation(tmp_path):
@@ -288,6 +354,40 @@ async def test_tc_8403_llr_6405_3_gantt_drag_commit_single_undo_and_outcome_pres
         assert app2.selected_task_id == st1.id
         assert app2.board.task_by_id(st1.id).due_date != orig_sd
 
+    # 4. Composed LensBoard own-task Gantt commit writes real_board and recomposes lens with 1 undo
+    b_lens, p_lens, ts_lens = _gantt_board(tmp_path / "lens_g")
+    p_lens.tags = ["ops"]
+    b_lens.save()
+    app3 = TaskboardApp(board_path=str(b_lens.path))
+    async with app3.run_test(size=(118, 30)) as pilot:
+        await pilot.pause()
+        await pilot.press("3")
+        await pilot.pause()
+        real_b = app3.board
+        srcs = [("main", "Main", "sky", real_b, "")]
+        composed = lens.compose(srcs, "main", "ops")
+        app3.board_id = "main"
+        app3._lens_sources = srcs
+        app3.lens_tag = "ops"
+        app3._lens_home_board = real_b
+        app3.board = composed
+        app3.refresh_view()
+        await pilot.pause()
+        board3 = app3.query_one("#board")
+        lby, lbx0, _ = app3._hit_map["gantt"]["bars"][ts_lens["lead"].id]
+        lax = app3._hit_map["gantt"]["ax"]
+        lstep = max(4, int(math.ceil(4 / lax.k)))
+        orig_ld = real_b.task_by_id(ts_lens["lead"].id).due_date
+        await pilot.mouse_down(board3, offset=(lbx0, lby))
+        await pilot.hover(board3, offset=(lbx0 + lstep, lby))
+        await pilot.mouse_up(board3, offset=(lbx0 + lstep, lby))
+        await pilot.pause()
+        assert real_b.task_by_id(ts_lens["lead"].id).due_date != orig_ld
+        assert isinstance(app3.board, LensBoard)
+        await pilot.press("u")
+        await pilot.pause()
+        assert real_b.task_by_id(ts_lens["lead"].id).due_date == orig_ld
+
 
 async def test_tc_8404_llr_6405_4_gantt_drag_cancel_zero_delta_escape_and_interruption(tmp_path):
     """TC-8404 (LLR-6405.4): Gantt zero-delta drop, clamped-zero resize, Escape (keeping search/focus), MouseRelease, and refresh cancel cleanly."""
@@ -338,17 +438,25 @@ async def test_tc_8404_llr_6405_4_gantt_drag_cancel_zero_delta_escape_and_interr
         board.on_click(events.Click(board, bx0_s + 5, by_s, 0, 0, 1, False, False, False, bx0_s + 5, by_s))
         assert app._suppress_click is False
 
-        # 3. Mid-drag MouseRelease (capture loss) cancels drag cleanly (F-6)
+        # 3. Mid-drag right-click release does NOT open ContextMenu; modal push triggers genuine MouseRelease cancelling drag (F-6, F-11)
         await pilot.mouse_down(board, offset=(bx0_s, by_s))
         await pilot.hover(board, offset=(bx0_s + 5, by_s))
         await pilot.pause()
         assert app._drag is not None
-        board.on_mouse_release(events.MouseRelease(Offset(bx0_s + 5, by_s)))
+        board.on_mouse_up(events.MouseUp(board, bx0_s + 5, by_s, 0, 0, 3, False, False, False, bx0_s + 5, by_s))
+        board.on_click(events.Click(board, bx0_s + 5, by_s, 0, 0, 3, False, False, False, bx0_s + 5, by_s))
+        await pilot.pause()
+        assert len(app.screen_stack) == 1
+        assert app._drag is not None
+        app.push_screen(HelpModal("gantt", app.board))
         await pilot.pause()
         assert app._drag is None
+        assert app.mouse_captured is None
         assert sl.outcome == ("Prior Gantt outcome", True)
+        await pilot.press("escape")
+        await pilot.pause()
 
-        # 4. Mid-drag refresh_view cancels drag cleanly (F-6)
+        # 4. Mid-drag refresh_view cancels drag cleanly and releases capture (F-6)
         await pilot.mouse_down(board, offset=(bx0_s, by_s))
         await pilot.hover(board, offset=(bx0_s + 5, by_s))
         await pilot.pause()
@@ -356,6 +464,13 @@ async def test_tc_8404_llr_6405_4_gantt_drag_cancel_zero_delta_escape_and_interr
         app.refresh_view()
         await pilot.pause()
         assert app._drag is None
+        assert app.mouse_captured is None
+
+        # 5. Stale active drag cancelled before _suppress_click reset on fresh MouseDown (F-11)
+        app._drag = {"kind": "gantt", "active": True, "prior_outcome": ("Prior Gantt outcome", True)}
+        board.on_mouse_down(events.MouseDown(board, 0, 0, 0, 0, 1, False, False, False, 0, 0))
+        assert app._drag is None
+        assert app._suppress_click is False
 
 
 async def test_tc_8405_llr_6405_5_gantt_hostile_coords_lens_and_overlay_guards(tmp_path):
@@ -398,13 +513,30 @@ async def test_tc_8405_llr_6405_5_gantt_hostile_coords_lens_and_overlay_guards(t
         board.on_mouse_down(SimpleNamespace(button=1, x=True, y=by, stop=lambda: None))
         assert app._drag is None
 
-        # Blocked behind tray (y), drawer (D), WhenStrip (d), and modal (enter)
+        # Malformed GanttAxis (NaN, 0, inf, negative, bool) and non-dict _hit_map rejected in _board_drag_start (F-9)
+        saved_hm = app._hit_map
+        app._hit_map = "bad"
+        assert app._board_drag_start(bx0, by) is False
+        for bad_k in (float("nan"), 0.0, math.inf, -1.0, True):
+            ax_bad = views.GanttAxis(date(2026, 12, 10), 1.0, 40, TODAY)
+            ax_bad.k = bad_k
+            app._hit_map = {"gantt": {"ax": ax_bad, "field_x0": 25, "bars": {ts["lead"].id: (by, bx0, bx0 + 4)}}}
+            assert app._board_drag_start(bx0, by) is False
+            assert app._drag is None
+        app._hit_map = saved_hm
+
+        # Blocked behind tray (y), drawer (D), WhenStrip (d), modal (enter), and pushed PlanView (p)
         for key in ("y", "D", "d", "enter"):
             await pilot.press(key)
             await pilot.pause()
             assert app._board_drag_start(bx0, by) is False
             await pilot.press("escape")
             await pilot.pause()
+        app.push_screen(HelpModal("gantt", app.board))
+        await pilot.pause()
+        assert app._board_drag_start(bx0, by) is False
+        await pilot.press("escape")
+        await pilot.pause()
 
         # LensBoard foreign task silently refuses drag without crashing or arming (F-3)
         p_ext = Project("External", "pink")
@@ -464,6 +596,10 @@ def test_tc_8406_llr_6406_1_kanban_col_at_bounds_and_shift(tmp_path):
                       width=118, height=14, presentation="grouped",
                       search_query="Lead", hit_map=hm_q)
     assert hm_q["kanban"]["body_y0"] == kb_g["body_y0"] + 2
+    assert hm_q["kanban"]["body_y1"] >= kb_g["body_y1"]
+    hm_s = {"rows": {}, "kanban": {"body_y0": 3, "body_y1": 13, "cols": []}}
+    views._shift_hit_map(hm_s, 2, min_y=1)
+    assert hm_s["kanban"]["body_y0"] == 5 and hm_s["kanban"]["body_y1"] == 15
 
     # Kanban lanes excludes bottom feet rule via body_y1
     hm_l: dict = {}
@@ -521,21 +657,42 @@ async def test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollb
         assert sl.outcome[1] is True
         saved_out = sl.outcome
 
-        # Trailing Click + MouseMove must NOT clobber post-drop outcome (PLAN-A #48)
+        # Trailing Click + MouseMove must NOT clobber post-drop outcome (PLAN-A #48), and fresh subsequent click works
         board.on_click(events.Click(board, tx, sp_bk[0], 0, 0, 1, False, False, False, tx, sp_bk[0]))
         board.on_mouse_move(events.MouseMove(board, tx, sp_bk[0], 0, 0, 0, False, False, False, tx, sp_bk[0]))
         await pilot.pause()
         assert sl.outcome == saved_out
+        sp_lead = _find_span(app._hit_map, "task", ts["lead"].id)
+        assert sp_lead is not None
+        await pilot.click("#board", offset=(sp_lead[1] + 2, sp_lead[0]))
+        await pilot.pause()
+        assert app.selected_task_id == ts["lead"].id
 
         # Undo reverts to Backlog
         await pilot.press("u")
         await pilot.pause()
         assert app.board.task_by_id(t_bk.id).phase == "Backlog"
 
-        # 2. Collapsed done rail drop: moves to Done, relocates cursor, says rail outcome
+        # 1b. Dropping predecessor lead onto Done triggers _say_ready readiness notice for Follower Task
+        sp_l0 = _find_span(app._hit_map, "task", ts["lead"].id)
+        assert sp_l0 is not None
+        notices_before = len(app.tray.notices)
+        await pilot.mouse_down(board, offset=(sp_l0[1] + 2, sp_l0[0]))
+        await pilot.hover(board, offset=(done_col[0] + 1, sp_l0[0]))
+        await pilot.mouse_up(board, offset=(done_col[0] + 1, sp_l0[0]))
+        await pilot.pause()
+        assert app.board.task_by_id(ts["lead"].id).phase == "Done"
+        assert len(app.tray.notices) > notices_before
+        await pilot.press("u")
+        await pilot.pause()
+
+        # 2. Collapsed done rail drop: moves to Done, relocates cursor away from collapsed task, says rail outcome
         await pilot.press("z")
         await pilot.pause()
         assert app.kanban_collapsed is True
+        app.selected_task_id = t_bk.id
+        app.refresh_view()
+        await pilot.pause()
         sp_bk2 = _find_span(app._hit_map, "task", t_bk.id)
         done_col2 = next(c for c in app._hit_map["kanban"]["cols"] if c[3] is True)
         await pilot.mouse_down(board, offset=(sp_bk2[1] + 2, sp_bk2[0]))
@@ -543,6 +700,7 @@ async def test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollb
         await pilot.mouse_up(board, offset=(done_col2[0] + 1, sp_bk2[0]))
         await pilot.pause()
         assert app.board.task_by_id(t_bk.id).phase == "Done"
+        assert app.selected_task_id != t_bk.id
         assert "✓ rail" in sl.outcome[0]
         await pilot.press("u")
         await pilot.press("z")
@@ -573,15 +731,42 @@ async def test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollb
         await pilot.pause()
         assert app.board.task_by_id(t_bk.id).phase == "Review"
 
-        # 5. Foreign-only lens phase rejected on drop (never demotes task into Backlog, F-3)
-        app._hit_map["kanban"]["cols"].append((0, 10, "ForeignOnlyQA", False))
-        app._drag = {
-            "kind": "kanban", "task_id": t_bk.id, "orig_phase": "Review",
-            "start_x": 50, "start_y": sp_l[0], "active": True,
-            "prior_outcome": ("", False), "view_mode": "kanban",
-        }
-        assert app._board_drag_end(2, app._hit_map["kanban"]["body_y0"]) is False
-        assert app.board.task_by_id(t_bk.id).phase == "Review"
+        # 5. Real composed LensBoard: own-task Kanban drop commits + recomposes, foreign-only merged phase rejected (F-3)
+        real_b = app.board
+        real_b.projects[0].tags = ["ops"]
+        p_ext = Project("ExtProj", "pink")
+        p_ext.tags = ["ops"]
+        t_ext = Task("Ext Task", p_ext.id, "QA", "normal")
+        b_ext = Board([p_ext], [t_ext], tmp_path / "ext_k.json", phases=["Backlog", "QA", "Done"])
+        srcs = [
+            ("main", "Main", "sky", real_b, ""),
+            ("ext", "Ext", "pink", b_ext, ""),
+        ]
+        composed = lens.compose(srcs, "main", "ops")
+        app.kanban_presentation = "grouped"
+        app.board_id = "main"
+        app._lens_sources = srcs
+        app.lens_tag = "ops"
+        app._lens_home_board = real_b
+        app.board = composed
+        app.refresh_view()
+        await pilot.pause()
+        qa_col = next(c for c in app._hit_map["kanban"]["cols"] if c[2] == "QA")
+        doing_lcol = next(c for c in app._hit_map["kanban"]["cols"] if c[2] == "Doing")
+        sp_own = _find_span(app._hit_map, "task", t_bk.id)
+        assert sp_own is not None
+        # Drop own task onto foreign-only QA column -> rejected without demoting to Backlog
+        await pilot.mouse_down(board, offset=(sp_own[1] + 2, sp_own[0]))
+        await pilot.hover(board, offset=(qa_col[0] + 2, sp_own[0]))
+        await pilot.mouse_up(board, offset=(qa_col[0] + 2, sp_own[0]))
+        await pilot.pause()
+        assert real_b.task_by_id(t_bk.id).phase == "Review"
+        # Drop own task onto own Doing column -> commits on real_board and recomposes lens
+        await pilot.mouse_down(board, offset=(sp_own[1] + 2, sp_own[0]))
+        await pilot.hover(board, offset=(doing_lcol[0] + 2, sp_own[0]))
+        await pilot.mouse_up(board, offset=(doing_lcol[0] + 2, sp_own[0]))
+        await pilot.pause()
+        assert real_b.task_by_id(t_bk.id).phase == "Doing"
 
 
 async def test_tc_8408_llr_6406_3_kanban_drag_cancel_same_col_outside_and_escape(tmp_path):
@@ -647,6 +832,19 @@ async def test_tc_8408_llr_6406_3_kanban_drag_cancel_same_col_outside_and_escape
         assert app.search_query == "Follower"
         assert app.board.task_by_id(t_bk.id).phase == "Backlog"
         assert sl.outcome == ("Keep me", True)
+        assert app.mouse_captured is None
+
+        # 5. Mid-drag modal push triggers genuine Textual MouseRelease cancelling Kanban drag (F-6)
+        await pilot.mouse_down(board, offset=(sp2[1] + 2, sp2[0]))
+        await pilot.hover(board, offset=(doing_x, sp2[0]))
+        await pilot.pause()
+        assert app._drag is not None
+        app.push_screen(HelpModal("kanban", app.board))
+        await pilot.pause()
+        assert app._drag is None
+        assert app.mouse_captured is None
+        assert app.board.task_by_id(t_bk.id).phase == "Backlog"
+        assert sl.outcome == ("Keep me", True)
 
 
 async def test_tc_8409_llr_6406_4_kanban_hostile_planview_matrix_and_no_text_select(tmp_path):
@@ -693,7 +891,7 @@ async def test_tc_8409_llr_6406_4_kanban_hostile_planview_matrix_and_no_text_sel
         assert app._board_drag_start(sp_m[1] + 2, sp_m[0]) is False
         assert app._drag is None
 
-        # 4. Non-left buttons and bool coords rejected
+        # 4. Non-left buttons, bool/negative/OOB coords, malformed geometry, overlays, and foreign lens tasks rejected (F-10)
         app.kanban_presentation = "grouped"
         app.refresh_view()
         await pilot.pause()
@@ -702,4 +900,41 @@ async def test_tc_8409_llr_6406_4_kanban_hostile_planview_matrix_and_no_text_sel
         board.on_mouse_down(SimpleNamespace(button=3, x=sp_g[1] + 2, y=sp_g[0], stop=lambda: None))
         board.on_mouse_down(SimpleNamespace(button=True, x=sp_g[1] + 2, y=sp_g[0], stop=lambda: None))
         board.on_mouse_down(SimpleNamespace(button=1, x=True, y=sp_g[0], stop=lambda: None))
+        assert app._board_drag_start(-1, sp_g[0]) is False
+        assert app._board_drag_start(9999, 9999) is False
+        assert app._drag is None
+
+        # Non-dict _hit_map and malformed kanban dict never arm Kanban drag (F-10)
+        saved_khm = app._hit_map
+        app._hit_map = "bad"
+        assert app._board_drag_start(sp_g[1] + 2, sp_g[0]) is False
+        app._hit_map = {"rows": {sp_g[0]: [(0, 40, "task", t_bk.id)]}, "kanban": {"body_y0": True, "cols": "bad"}}
+        assert app._board_drag_start(sp_g[1] + 2, sp_g[0]) is False
+        app._hit_map = saved_khm
+
+        # Overlay guards in Kanban (tray, drawer, WhenStrip, TaskDetails)
+        for key in ("y", "D", "d", "enter"):
+            await pilot.press(key)
+            await pilot.pause()
+            assert app._board_drag_start(sp_g[1] + 2, sp_g[0]) is False
+            await pilot.press("escape")
+            await pilot.pause()
+
+        # Foreign lens task in Kanban silently refused
+        real_kb = app.board
+        p_fk = Project("ForeignK", "pink")
+        t_fk = Task("Foreign Card", p_fk.id, "Backlog", "normal")
+        lens_k = LensBoard(
+            [p1, p_fk], [t_bk, t_fk], real_kb, list(real_kb.phases),
+            origins={("task", t_fk.id): Origin("ext", "Ext", "pink", False, t_fk.id),
+                     ("task", t_bk.id): Origin("own", "Main", "sky", True, t_bk.id)},
+        )
+        app.lens_tag = "ops"
+        app._lens_home_board = real_kb
+        app.board = lens_k
+        app.refresh_view()
+        await pilot.pause()
+        sp_fk = _find_span(app._hit_map, "task", t_fk.id)
+        assert sp_fk is not None
+        assert app._board_drag_start(sp_fk[1] + 2, sp_fk[0]) is False
         assert app._drag is None

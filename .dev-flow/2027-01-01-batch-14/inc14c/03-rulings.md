@@ -2,11 +2,17 @@
 
 E3 builder: gemini-pro
 
+E5 builder: gemini-pro
+
 Conductor: gemini-pro
 
 E3 reviewer: design-security-gemini (gemini-pro)
 
 E3 reviewer: design-security-qwen (qwen3.5-9b-16k)
+
+E5 reviewer: code-security-gemini (gemini-pro)
+
+E5 reviewer: code-security-qwen (qwen3.5-9b-16k)
 
 | Id | Stage | Severity | Ruling | Where |
 |---|---|---|---|---|
@@ -18,3 +24,11 @@ E3 reviewer: design-security-qwen (qwen3.5-9b-16k)
 | F-6 | E3 | MAJOR | fixed | `inc14c/01-requirements.md` LLR-6405.4, LLR-6406.3 and `inc14c/graph.md` BoardView.on_mouse_release, TaskboardApp.refresh_view, _board_drag_move, _board_drag_end (cancel drag on MouseRelease capture loss, overlay/view change, or external refresh_view) |
 | F-7 | E3 | MAJOR | fixed | `inc14c/01-requirements.md` LLR-6405.3, LLR-6406.2, LLR-6406.4 and `inc14c/graph.md` _board_drag_start, _board_drag_move, _board_drag_end (Kanban collapsed/narrow rail relocation + save_atomic rollback + _say_ready + _warn_history_error, Stage Gantt stage_sel sync, matrix guard, sl.show preview with reset on 0-delta/same-col) |
 | F-8 | E3 | MINOR | fixed | `inc14c/graph.md` BoardView.on_mouse_up (ignore non-left releases not in (0, 1) or bool while drag is active; cancel safely on invalid release coords) |
+| F-9 | E5 | BLOCKER | fixed | `taskboard/app.py` _board_drag_start validates dict hit_map, GanttAxis w/k/field_x0 finiteness and wraps end_cell against OverflowError/ZeroDivisionError |
+| F-10 | E5 | BLOCKER | fixed | `taskboard/app.py` _board_drag_start guards dict hit_map and requires kanban_col_at(hit_map, x, y) is not None before arming Kanban drag |
+| F-11 | E5 | MAJOR | fixed | `taskboard/app.py` BoardView.on_click ignores clicks while _drag is active (blocking mid-drag right-click ContextMenu) and BoardView.on_mouse_down cancels stale _drag before clearing _suppress_click |
+| F-12 | E5 | MAJOR | fixed | `taskboard/app.py` _board_drag_start coerces inverted s >= d bars to move and _gantt_effective_deltas/_board_drag_move/_board_drag_end guard extreme stored dates against OverflowError |
+| F-13 | E5 | MINOR | fixed | `taskboard/views.py` _task_bar_bounds returns None for off-window 1-day bars (s == d) and narrow milestones (ax.w < 3) matching _gantt_bar/gantt_milestone_cells |
+| F-14 | E5 | MINOR | fixed | `taskboard/app.py` _board_drag_move reads canonical plan.project_end_before and plan.project_end_after (removed duplicate _project_finish_with) |
+| F-15 | E5 | MAJOR | fixed | `tests/test_batch14_inc14c.py` test_tc_8401..8409 expanded to earn all 9 full marks against every requirement clause and negative control |
+| F-16 | E5 | MINOR | rejected | `taskboard/views.py` and `taskboard/app.py` Qwen E5 notes claiming missing on_mouse_move, uninitialized hit_map["kanban"], or uncleared _drag rejected (all three are explicitly present in diff at app.py:169, app.py:6948, views.py:7684/8028) |
