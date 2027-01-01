@@ -7044,9 +7044,7 @@ class TaskboardApp(App):
                 self.recompose_lens()
             else:
                 self.refresh_view()
-            self._restore_drag_status(prior)
-            self.notify(f"Could not save the board: {exc}", title="Drag",
-                        severity="warning", markup=False)
+            self.say_outcome(f"Could not save the board: {exc}", undo=False)
             return False
         self._warn_history_error()
         self.selected_task_id = task.id

@@ -717,6 +717,7 @@ async def test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollb
         await pilot.pause()
         assert app.board.task_by_id(t_bk.id).phase == "Backlog"
         assert len(app._undo_stack) == undo_pre_err
+        assert "Could not save the board" in sl.outcome[0] and sl.outcome[1] is False
         monkeypatch.setattr(app.board, "save_atomic", orig_save)
 
         # 4. Lanes presentation drag commits cleanly

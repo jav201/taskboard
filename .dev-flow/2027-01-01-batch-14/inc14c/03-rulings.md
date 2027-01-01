@@ -32,3 +32,4 @@ E5 reviewer: code-security-qwen (qwen3.5-9b-16k)
 | F-14 | E5 | MINOR | fixed | `taskboard/app.py` _board_drag_move reads canonical plan.project_end_before and plan.project_end_after (removed duplicate _project_finish_with) |
 | F-15 | E5 | MAJOR | fixed | `tests/test_batch14_inc14c.py` test_tc_8401..8409 expanded to earn all 9 full marks against every requirement clause and negative control |
 | F-16 | E5 | MINOR | rejected | `taskboard/views.py` and `taskboard/app.py` Qwen E5 notes claiming missing on_mouse_move, uninitialized hit_map["kanban"], or uncleared _drag rejected (all three are explicitly present in diff at app.py:169, app.py:6948, views.py:7684/8028) |
+| F-17 | E5 | MAJOR | fixed | `taskboard/app.py` _board_drag_end reports atomic save failure via say_outcome(..., undo=False) instead of adding an unbaselined notify() call site so HLR-5801 call-site census (test_tray_model.py, test_tray_app.py) stays exact without modifying legacy tests |

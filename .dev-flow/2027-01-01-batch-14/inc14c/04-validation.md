@@ -14,7 +14,7 @@ The `inc14c` suite went RED on unmodified base (`evidence/red.txt`, 9 failed) an
 
 ## Review verdicts
 
-PASS — E3 design/security review (Gemini + Qwen 3.5) surfaced 8 findings (`F-1..F-8`: 5 BLOCKER, 2 MAJOR, 1 MINOR), all folded and sealed before code; E5 code/security review (Gemini + Qwen 3.5) surfaced 7 valid implementation/test findings (`F-9..F-15`: 2 BLOCKER, 3 MAJOR, 2 MINOR, all fixed) plus Qwen false-positive notes ruled `rejected` (`F-16`), leaving 0 open findings in `03-rulings.md`.
+PASS — E3 design/security review (Gemini + Qwen 3.5) surfaced 8 findings (`F-1..F-8`: 5 BLOCKER, 2 MAJOR, 1 MINOR), all folded and sealed before code; E5 code/security review (Gemini + Qwen 3.5) and E5 regression sweep surfaced 8 valid implementation/test findings (`F-9..F-15`, `F-17`: 2 BLOCKER, 4 MAJOR, 2 MINOR, all fixed) plus Qwen false-positive notes ruled `rejected` (`F-16`), leaving 0 open findings in `03-rulings.md`.
 
 ## Not run
 
