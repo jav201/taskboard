@@ -1,3 +1,2 @@
-taskboard.__file__: taskboard/__init__.py
-...................                                                      [100%]
-19 passed in 2.82s
+.......................                                                  [100%]
+23 passed in 3.50s
