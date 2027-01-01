@@ -6534,6 +6534,11 @@ class TaskboardApp(App):
             self.refresh_view()
             return True
         if kind == "setup" and self.view_mode == "setup" and self._setup_state is not None:
+            if not (isinstance(target, tuple) and len(target) == 2
+                    and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0
+                            for v in target)):
+                self._last_click = None
+                return False
             sec, row = target
             self._setup_state["cursor_section"] = sec
             self._setup_state["cursor_row"] = row

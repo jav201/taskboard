@@ -1,6 +1,6 @@
 # Hand-back, conductor, inc14a
 
-Implemented all 31 slice nodes of `inc14a` across `taskboard/views.py`, `taskboard/keymap.py`, and `taskboard/app.py`, re-keyed `tests/test_markup_census.py` for `hit_map=self._hit_map`, and added 8 full tests in `tests/test_batch14_inc14a.py`.
+Implemented all 31 slice nodes of `inc14a` across `taskboard/views.py`, `taskboard/keymap.py`, and `taskboard/app.py`, folded E5 code/security review findings `F-11..F-15` (measured actual Focus column widths in `_focus_inspector`, `_focus_review`, `_focus_tiles`, hardened `_shift_hit_map` negative-delta clamping and `_board_click` setup-target validation, and strengthened `tests/test_batch14_inc14a.py`), and re-keyed `tests/test_markup_census.py` for `hit_map=self._hit_map`.
 
 ## Evidence summary
 

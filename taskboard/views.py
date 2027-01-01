@@ -1294,14 +1294,17 @@ def _shift_hit_map(hit_map: dict | None, delta: int, min_y: int = 0) -> None:
         hit_map["rows"] = shifted
     gt = hit_map.get("gantt")
     if isinstance(gt, dict) and isinstance(gt.get("bars"), dict):
-        gt["bars"] = {
-            tid: (by + delta if by >= min_y else by, bx0, bx1)
-            for tid, (by, bx0, bx1) in gt["bars"].items()
-        }
+        shifted_bars = {}
+        for tid, (by, bx0, bx1) in gt["bars"].items():
+            ny = by + delta if by >= min_y else by
+            if ny >= 0:
+                shifted_bars[tid] = (ny, bx0, bx1)
+        gt["bars"] = shifted_bars
     kb = hit_map.get("kanban")
-    if isinstance(kb, dict) and isinstance(kb.get("body_y0"), int):
-        if kb["body_y0"] >= min_y:
-            kb["body_y0"] += delta
+    if isinstance(kb, dict):
+        by0 = kb.get("body_y0")
+        if isinstance(by0, int) and not isinstance(by0, bool) and by0 >= min_y:
+            kb["body_y0"] = max(0, by0 + delta)
 
 
 def hit_at(hit_map, x, y) -> tuple[str, object] | None:
@@ -5886,23 +5889,22 @@ def _focus_tiles(board: Board, tasks: list[Task], selected_id: str | None,
         if line_map is not None:
             for t in row_tasks:
                 line_map[t.id] = row_top
-        tile_xs: list[int] = []
-        tx = 0
-        for j in range(n):
-            tile_xs.append(tx)
-            tx += TILE_W + (gap_widths[j] if j < len(gap_widths) else 0)
         for r in range(11):
             parts = [tl[r] for tl in row_tile_lines]
             combined = ""
+            rx = 0
             for j, part in enumerate(parts):
                 combined += part
+                if hit_map is not None:
+                    pw = vis(_strip(part))
+                    _add_hit(hit_map, base_y + row_top + r, rx, rx + pw,
+                             "task", row_tasks[j].id)
+                    rx += pw
                 if j < len(parts) - 1:
                     combined += " " * gap_widths[j]
+                    if hit_map is not None:
+                        rx += gap_widths[j]
             lines.append(line(combined))
-            if hit_map is not None:
-                for j, t in enumerate(row_tasks):
-                    _add_hit(hit_map, base_y + row_top + r, tile_xs[j],
-                             tile_xs[j] + TILE_W, "task", t.id)
     return lines
 
 
@@ -6003,16 +6005,19 @@ def _focus_review(board: Board, tasks: list[Task], selected_id: str | None,
     for r in range(n_rows):
         lft = pad_m(left_rows[r], w_l) if r < len(left_rows) else " " * w_l
         rgt, tid = rail_rows[r] if r < len(rail_rows) else ("", None)
-        lines.append(line(lft + " " * gap + pad_m(rgt, w_r)))
+        rgt_padded = pad_m(rgt, w_r)
+        lines.append(line(lft + " " * gap + rgt_padded))
         y_row = len(lines) - 1
         if line_map is not None:
             if tid and tid != t.id:
                 line_map[tid] = y_row
         if hit_map is not None:
+            lw = vis(_strip(lft))
             if r < len(left_rows):
-                _add_hit(hit_map, y_row, 0, w_l, "task", t.id)
+                _add_hit(hit_map, y_row, 0, lw, "task", t.id)
             if tid:
-                _add_hit(hit_map, y_row, w_l + gap, w_l + gap + w_r, "task", tid)
+                rw = vis(_strip(rgt_padded))
+                _add_hit(hit_map, y_row, lw + gap, lw + gap + rw, "task", tid)
     if line_map is not None:
         line_map[t.id] = selected_line
     return lines
@@ -6249,10 +6254,11 @@ def _focus_inspector(board: Board, tasks: list[Task], selected_id: str | None,
         if tid is not None and line_map is not None:
             line_map[tid] = y_local
         if hit_map is not None:
+            lw = vis(_strip(lpart))
             if tid is not None:
-                _add_hit(hit_map, base_y + y_local, 0, left_w, "task", tid)
+                _add_hit(hit_map, base_y + y_local, 0, lw, "task", tid)
             if i < len(right_lines):
-                _add_hit(hit_map, base_y + y_local, left_w + 1, inner, "task", selected.id)
+                _add_hit(hit_map, base_y + y_local, lw + 1, inner, "task", selected.id)
     return lines
 
 

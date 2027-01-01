@@ -1,2 +1,2 @@
 ........                                                                 [100%]
-8 passed in 4.88s
+8 passed in 7.22s
