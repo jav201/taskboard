@@ -1,0 +1,88 @@
+{
+ "form": 2,
+ "skill": "dev-flow",
+ "stage": "END",
+ "unit": "",
+ "title": "Batch end",
+ "result": "PASS",
+ "summary": "dev-flow END Batch end \u00b7 checks 7 ran \u00b7 7 pass \u00b7 0 fail \u00b7 tests 27 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 increments 3 \u00b7 records 15 \u00b7 links 6 \u00b7 gaps 0 \u00b7 canon 2761 \u00b7 canon_dups 0 \u00b7 batch_headings 0 \u00b7 py_files 5 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 scanned 72 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 uncommitted 0 \u00b7 allowed 0 \u00b7 after E0 \u00b7 PASS",
+ "time": "2027-01-01T22:27:36Z",
+ "checks_sha256": "32bf9a839e6a9b89049225315b0833df70cc0218ec1603d1b833791e19010f8d",
+ "inputs_sha256": "df4bfc8a840e5ca8802e865b2ef97441c15d2ad94a48f70e70b29c9191561ec9",
+ "requires": [
+  "E0"
+ ],
+ "results": [
+  {
+   "id": "END-suite",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "tests": 27,
+    "skipped": 0,
+    "expected": 0
+   }
+  },
+  {
+   "id": "END-records",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "increments": 3,
+    "records": 15
+   }
+  },
+  {
+   "id": "END-trace",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "links": 6,
+    "gaps": 0
+   }
+  },
+  {
+   "id": "END-canon",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "canon": 2761,
+    "canon_dups": 0,
+    "batch_headings": 0
+   }
+  },
+  {
+   "id": "END-comments",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "py_files": 5,
+    "comments": 0,
+    "comments_allowed": 0,
+    "comments_ruled": 0,
+    "gaps": 0
+   }
+  },
+  {
+   "id": "END-scan",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "scanned": 72,
+    "patterns": 0,
+    "waived": 0,
+    "gaps": 0
+   }
+  },
+  {
+   "id": "END-tree",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "uncommitted": 0,
+    "allowed": 0
+   }
+  }
+ ],
+ "seal": "07567147f9a53f580bc04f5bc3ec73760eed8bbee32a3f58054ae222c8d0d601"
+}
