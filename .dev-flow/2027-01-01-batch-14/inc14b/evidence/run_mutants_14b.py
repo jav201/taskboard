@@ -65,10 +65,10 @@ ANCHORS = [
      "                return True\n"
      "                self.focused_project_id = None"),
     ("LLR-6404.4", "taskboard/modals.py",
-     "            if (chain >= 2 and self._last_day_click is not None\n"
-     "                    and self._last_day_click[0] == event.screen_x\n"
-     "                    and self._last_day_click[1] == event.screen_y):",
-     "            if False:"),
+     "        if (chain >= 2 and self._last_day_click is not None\n"
+     "                and self._last_day_click[0] == event.screen_x\n"
+     "                and self._last_day_click[1] == event.screen_y):",
+     "        if False:"),
     ("LLR-6404.5", "taskboard/modals.py",
      "    if (isinstance(x, bool) or isinstance(y, bool)\n"
      "            or not isinstance(x, int) or not isinstance(y, int)\n"

@@ -219,6 +219,7 @@ class ContextMenu(ModalScreen[str | None]):
         padding: 0 1;
         height: auto;
         width: auto;
+        scrollbar-size-vertical: 1;
     }
     ContextMenu #ctx-title {
         height: 1;
@@ -277,8 +278,10 @@ class ContextMenu(ModalScreen[str | None]):
         title_w = min(28, vis(self._title))
         content_w = max(12, min(max(item_w, title_w), max(12, term_w - 4)))
         self._inner_w = content_w
-        box_w = min(term_w, content_w + 4)
-        box_h = min(term_h, len(self._items) + 3)
+        needed_h = len(self._items) + 3
+        scroll_w = 1 if needed_h > term_h else 0
+        box_w = min(term_w, content_w + 4 + scroll_w)
+        box_h = min(term_h, needed_h)
         mx = max(0, min(self._anchor[0], term_w - box_w))
         my = max(0, min(self._anchor[1], term_h - box_h))
         box = self.query_one("#ctx-box", VerticalScroll)
@@ -306,6 +309,15 @@ class ContextMenu(ModalScreen[str | None]):
             return
         self._sel = (self._sel + delta) % len(self._items)
         self._redraw_items()
+        box = self.query_one("#ctx-box", VerticalScroll)
+        row_y = self._sel + 1
+        h = box.content_size.height or 0
+        if h > 0:
+            top = int(box.scroll_offset.y)
+            if row_y < top:
+                box.scroll_to(y=row_y, animate=False)
+            elif row_y >= top + h:
+                box.scroll_to(y=row_y - h + 1, animate=False)
 
     def action_pick(self) -> None:
         if not self._items:
@@ -435,6 +447,16 @@ class CalendarModal(ModalScreen[str | None]):
                 or isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
                 or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)):
             return
+        chain = event.chain if isinstance(event.chain, int) and not isinstance(event.chain, bool) else 1
+        if (chain >= 2 and self._last_day_click is not None
+                and self._last_day_click[0] == event.screen_x
+                and self._last_day_click[1] == event.screen_y):
+            event.stop()
+            self._sel = self._last_day_click[2]
+            self._last_day_click = None
+            self._redraw()
+            self.action_pick()
+            return
         try:
             widget, _ = self.get_widget_at(event.screen_x, event.screen_y)
         except NoWidget:
@@ -443,14 +465,7 @@ class CalendarModal(ModalScreen[str | None]):
         if widget is grid and grid.content_region.contains(event.screen_x, event.screen_y):
             gx = event.screen_x - grid.content_region.x
             gy = event.screen_y - grid.content_region.y
-            chain = event.chain if isinstance(event.chain, int) and not isinstance(event.chain, bool) else 1
-            day = None
-            if (chain >= 2 and self._last_day_click is not None
-                    and self._last_day_click[0] == event.screen_x
-                    and self._last_day_click[1] == event.screen_y):
-                day = self._last_day_click[2]
-            else:
-                day = calendar_day_at(self._sel.year, self._sel.month, gx, gy)
+            day = calendar_day_at(self._sel.year, self._sel.month, gx, gy)
             if day is None:
                 self._last_day_click = None
                 return

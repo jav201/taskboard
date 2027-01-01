@@ -6608,16 +6608,16 @@ class TaskboardApp(App):
                 summary = " · ".join(p for p in parts if p)
         elif kind == "stage" and isinstance(target, tuple) and len(target) == 3:
             proj = self.board.project_by_id(target[1])
-            st = next((s for s in (project_stages(proj) if proj else [])
-                       if s.get("id") == target[2]), None)
+            st = next((s for s in (project_stages(proj) if proj else ())
+                       if s.id == target[2]), None)
             if st is not None:
-                summary = f"stage · {strip_controls(str(st.get('name', '')))}"
+                summary = f"stage · {strip_controls(st.name)}"
         elif kind == "entry" and isinstance(target, tuple) and len(target) == 3:
             proj = self.board.project_by_id(target[1])
-            ent = next((e for e in (proj.extra.get("entries", []) if proj else [])
-                        if isinstance(e, dict) and e.get("id") == target[2]), None)
+            ent = next((e for e in (entries.project_entries(proj) if proj else ())
+                        if e.id == target[2]), None)
             if ent is not None:
-                summary = f"{strip_controls(str(ent.get('kind', 'entry')))} · {strip_controls(str(ent.get('text', '')))}"
+                summary = f"{strip_controls(ent.kind)} · {strip_controls(ent.text)}"
         elif kind == "chip" and isinstance(target, str):
             chip_labels = {
                 "focus_exit": "click: clear project focus",

@@ -43,6 +43,11 @@ def _staged_board(tmp_path: Path) -> tuple[Board, Project, Project, Task]:
         {"id": "s1", "name": "Build", "start": "2026-12-10", "end": "2026-12-18"},
         {"id": "s2", "name": "Verify", "start": "2026-12-19", "end": "2026-12-28"},
     ]
+    p1.extra["entries"] = [
+        {"id": "rb1", "stage": "s1", "kind": "roadblock", "at": "2026-12-12",
+         "text": "Staging firewall open", "owner": "ana", "next": "2026-12-15",
+         "stakeholders": [], "parent": None, "task_id": None},
+    ]
     p2 = Project("Loose", "pink")
     t1 = Task("Ship API", p1.id, "Doing", "normal",
               start_date="2026-12-11", due_date="2026-12-17", stage="s1")
@@ -305,6 +310,49 @@ async def test_tc_8304_llr_6403_4_passive_hover_echo_zero_repaints_no_clobber(tm
         await pilot.pause()
         assert str(sl.render()).strip() == ""
 
+        # 7. Hovering chip and setup targets echoes summaries without repainting BoardView
+        await pilot.press("4")
+        await pilot.pause()
+        kz = _find_span(app._hit_map, "chip", "collapse_toggle")
+        assert kz is not None
+        await pilot.hover(board, offset=(kz[1] + 1, kz[0]))
+        await pilot.pause()
+        assert "done rail" in str(sl.render())
+
+        await pilot.press("0")
+        await pilot.pause()
+        sr = _find_span(app._hit_map, "setup", (0, 0))
+        assert sr is not None
+        await pilot.hover(board, offset=(4, sr[0]))
+        await pilot.pause()
+        assert "setup row" in str(sl.render())
+
+    # 8. Stage Gantt stage + entry hover targets (and malformed extra['entries']=None safety)
+    sb, sp1, _sp2, _st1 = _staged_board(tmp_path)
+    app_s = TaskboardApp(board_path=str(sb.path))
+    async with app_s.run_test(size=(118, 30)) as pilot:
+        await pilot.pause()
+        await pilot.press("3")
+        await pilot.pause()
+        sl_s = app_s.query_one("#statusline", ribbon.StatusLine)
+        board_s = app_s.query_one("#board")
+        st_sp = _find_span(app_s._hit_map, "stage", ("stage", sp1.id, "s1"))
+        en_sp = _find_span(app_s._hit_map, "entry", ("entry", sp1.id, "rb1"))
+        assert st_sp is not None and en_sp is not None
+        await pilot.hover(board_s, offset=(4, st_sp[0]))
+        await pilot.pause()
+        assert "stage · Build" in str(sl_s.render())
+        await pilot.hover(board_s, offset=(4, en_sp[0]))
+        await pilot.pause()
+        assert "roadblock · Staging firewall open" in str(sl_s.render())
+
+        # Malformed entries=None must never raise TypeError on hover
+        app_s.board.project_by_id(sp1.id).extra["entries"] = None
+        app_s._last_hover_hit = None
+        app_s._board_hover(4, en_sp[0])
+        await pilot.pause()
+        assert str(sl_s.render()).strip() == ""
+
 
 async def test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup(tmp_path):
     """TC-8305 (LLR-6403.5): hostile titles stay markup-inert, ContextMenu clamps on narrow terminals, overlays block right-click/hover, and bool/OOB coords are rejected."""
@@ -330,7 +378,7 @@ async def test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup(
         await pilot.pause()
         painted_sl = str(sl.render())
         assert "\x07" not in painted_sl
-        assert "[red]" in painted_sl or "Bad" in painted_sl
+        assert "[red]" in painted_sl
 
         # Right-click near bottom-right clamps ContextMenu completely inside (40, 14)
         assert app_n._board_context_menu(s1[1] + 2, s1[0], 999, 999) is True
@@ -341,6 +389,7 @@ async def test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup(
         assert 0 <= reg.y and reg.bottom <= 14
         title_txt = str(app_n.screen.query_one("#ctx-title").render())
         assert "\x07" not in title_txt
+        assert "[red]" in title_txt
         await pilot.press("escape")
         await pilot.pause()
 
@@ -351,24 +400,33 @@ async def test_tc_8305_llr_6403_5_hostile_right_click_hover_clamping_and_markup(
         await pilot.press("4")
         await pilot.pause()
         board = app.query_one("#board")
+        sl = app.query_one("#statusline", ribbon.StatusLine)
+        app.selected_task_id = t1.id
+        app.refresh_view()
+        await pilot.pause()
         s1 = _find_span(app._hit_map, "task", t1.id)
-        assert s1 is not None
+        s2 = _find_span(app._hit_map, "task", tasks[1].id)
+        assert s1 is not None and s2 is not None
 
         # Empty header right-click returns False
         assert app._board_context_menu(2, 0, 2, 0) is False
 
-        # Bool / negative synthetic coords safely ignored
-        board.on_click(events.Click(board, True, 0, 0, 0, 3, False, False, False, 0, 0))
-        board.on_click(events.Click(board, s1[1] + 2, s1[0], 0, 0, True, False, False, False, 0, 0))
-        board.on_mouse_move(events.MouseMove(board, True, -1, 0, 0, 0, False, False, False, 0, 0))
+        # Bool / negative synthetic coords (SimpleNamespace bypasses Textual int coercion) on unselected t2
+        board.on_click(SimpleNamespace(button=3, x=True, y=s2[0], screen_x=0, screen_y=0, chain=1, stop=lambda: None))
+        board.on_click(SimpleNamespace(button=True, x=s2[1] + 2, y=s2[0], screen_x=0, screen_y=0, chain=1, stop=lambda: None))
+        board.on_mouse_move(SimpleNamespace(x=True, y=-1))
         await pilot.pause()
+        assert app.selected_task_id == t1.id
         assert len(app.screen_stack) == 1
 
-        # Blocked behind Notice Tray (y), Project Info drawer (D), WhenStrip (d), and modal (enter)
+        # Blocked behind Notice Tray (y), Project Info drawer (D), WhenStrip (d), and modal (enter) for BOTH right-click and hover
         for key in ("y", "D", "d", "enter"):
             await pilot.press(key)
             await pilot.pause()
             assert app._board_context_menu(s1[1] + 2, s1[0], 10, 10) is False
+            app._board_hover(s1[1] + 2, s1[0])
+            await pilot.pause()
+            assert "[red]" not in str(sl.render())
             await pilot.press("escape")
             await pilot.pause()
 
@@ -432,9 +490,10 @@ async def test_tc_8306_llr_6404_1_clickable_counter_and_undo_suffix(tmp_path):
         sp = span_fn(sl.outcome[0], True, sl._content_width())
         assert sp is not None
 
-        # Clicking left padding or outcome text BEFORE suffix does NOT undo
+        # Clicking left padding, outcome text BEFORE suffix, or right-clicking suffix does NOT undo
         await pilot.click("#statusline", offset=(0, 0))
         await pilot.click("#statusline", offset=(pad_l + 1, 0))
+        await pilot.click("#statusline", offset=(pad_l + sp[0] + 2, 0), button=3)
         await pilot.pause()
         assert app.board.task_by_id(t1.id).due_date == changed_due
 
@@ -518,7 +577,7 @@ def test_tc_8307_llr_6404_2_renderer_header_and_rail_chip_spans(tmp_path):
     # 2. Stage Gantt with unstaged project + lens chip
     sb.label = ("#ops · 2 boards", "lens")
     hm_s: dict = {}
-    f_s = views.render_view("gantt", sb, False, st1.id, today=TODAY, width=118, height=30,
+    f_s = views.render_view("gantt", sb, False, st1.id, today=TODAY, width=140, height=30,
                             gantt_presentation="stages", stage_sel=("task", st1.id), hit_map=hm_s)
     st_chip = _find_span(hm_s, "chip", "toggle_presentation")
     assert st_chip is not None and st_chip[0] == 0
@@ -563,14 +622,37 @@ def test_tc_8307_llr_6404_2_renderer_header_and_rail_chip_spans(tmp_path):
     kzq = _find_span(hm_kq, "chip", "collapse_toggle")
     assert kzq is not None and kzq[0] == 3 and "✓" in f_kq.plain.splitlines()[3][kzq[1]:kzq[2]]
 
-    # Narrow truncation (w=31): zero phantom chip span on trailing "…"
+    # Narrow truncation: unconditional ellipsis exclusion on both fully dropped (w=31) and partially clamped (w=40) chips
     hm_kn: dict = {}
     f_kn = views.render_view("kanban", b, False, t1.id, today=TODAY, width=31, height=24,
                              presentation="grouped", kanban_focus=p1.id, hit_map=hm_kn)
     row0_n = f_kn.plain.splitlines()[0]
-    if "…" in row0_n:
-        ell_x = row0_n.index("…")
-        assert views.hit_at(hm_kn, ell_x, 0) is None
+    assert "…" in row0_n
+    assert views.hit_at(hm_kn, views.vis(row0_n[:row0_n.index("…")]), 0) is None
+
+    hm_kp: dict = {}
+    f_kp = views.render_view("kanban", b, False, t1.id, today=TODAY, width=40, height=24,
+                             presentation="grouped", kanban_focus=p1.id, hit_map=hm_kp)
+    row0_p = f_kp.plain.splitlines()[0]
+    assert "…" in row0_p
+    fcp = _find_span(hm_kp, "chip", "focus_exit")
+    assert fcp is not None and fcp[2] == 39
+    assert views.hit_at(hm_kp, 39, 0) is None
+
+    # CJK and bracketed [v2] project name display-cell alignment
+    p_cjk = Project("計画 [v2]", "green")
+    t_cjk = Task("Work", p_cjk.id, "Backlog", "normal")
+    b_cjk = Board([p_cjk], [t_cjk], tmp_path / "cjk.json", phases=["Backlog", "Done"])
+    b_cjk.label = ("日本語 [v1]", "sky")
+    hm_cjk: dict = {}
+    f_cjk = views.render_view("kanban", b_cjk, False, t_cjk.id, today=TODAY, width=118, height=24,
+                              presentation="grouped", kanban_focus=p_cjk.id, hit_map=hm_cjk)
+    fc_cjk = _find_span(hm_cjk, "chip", "focus_exit")
+    row0_cjk = f_cjk.plain.splitlines()[0]
+    assert fc_cjk is not None
+    expected_chip = " · focus: 計画 [v2]"
+    chip_start_cells = views.vis(row0_cjk[:row0_cjk.index(expected_chip)])
+    assert fc_cjk[1] == chip_start_cells and fc_cjk[2] == chip_start_cells + views.vis(expected_chip)
 
     # 4. Kanban lanes focus chip on row 0
     hm_kl: dict = {}
@@ -703,6 +785,37 @@ async def test_tc_8309_llr_6404_4_clickable_calendar_modal_days_and_arrows(tmp_p
         await pilot.pause()
         assert picked2.get("v") == "2026-11-30"
 
+    # 3. 6-week -> 5-week bottom-row adjacent-month double-click at odd height (118, 31) (F-12)
+    app_odd = TaskboardApp(board_path=str(b.path))
+    async with app_odd.run_test(size=(118, 31)) as pilot:
+        await pilot.pause()
+        picked3: dict[str, str | None] = {}
+        app_odd.push_screen(CalendarModal("2026-11-15"), lambda r: picked3.__setitem__("v", r))
+        await pilot.pause()
+        grid_w3 = app_odd.screen.query_one("#cal-grid")
+        # Nov 2026 has 6 weeks; row 6 col 1 (gx=3, gy=6) is trailing 2026-12-01
+        await pilot.click(offset=(grid_w3.content_region.x + 3, grid_w3.content_region.y + 6), times=2)
+        await pilot.pause()
+        assert picked3.get("v") == "2026-12-01"
+
+    # 4. Scrolled CalendarModal at compact (60, 10) still maps visible day clicks accurately
+    app_sc = TaskboardApp(board_path=str(b.path))
+    async with app_sc.run_test(size=(60, 10)) as pilot:
+        await pilot.pause()
+        app_sc.push_screen(CalendarModal("2026-12-18"))
+        await pilot.pause()
+        cal_sc = app_sc.screen
+        box_sc = cal_sc.query_one("#cal-box")
+        box_sc.scroll_to(y=2, animate=False)
+        await pilot.pause()
+        grid_sc = cal_sc.query_one("#cal-grid")
+        # Click visible day Dec 24 (gx=9, gy=4) after scrolling #cal-box
+        target_y = grid_sc.content_region.y + 4
+        assert box_sc.content_region.y <= target_y < box_sc.content_region.bottom
+        await pilot.click(offset=(grid_sc.content_region.x + 9, target_y), times=1)
+        await pilot.pause()
+        assert cal_sc._sel == date(2026, 12, 24)
+
 
 async def test_tc_8310_llr_6404_5_calendar_and_status_hostile_clicks_ignored(tmp_path):
     """TC-8310 (LLR-6404.5): CalendarModal and StatusRow reject bool/negative/OOB coords, weekday headers, gaps, scrolled-off titles, and non-left clicks."""
@@ -748,10 +861,10 @@ async def test_tc_8310_llr_6404_5_calendar_and_status_hostile_clicks_ignored(tmp
         box.scroll_to(y=2, animate=False)
         await pilot.pause()
         title_w = cal.query_one("#cal-title")
-        if title_w.content_region.y < box.content_region.y:
-            await pilot.click(offset=(title_w.content_region.x, title_w.content_region.y))
-            await pilot.pause()
-            assert cal._sel == date(2026, 12, 18)
+        assert title_w.content_region.y < box.content_region.y
+        await pilot.click(offset=(title_w.content_region.x, title_w.content_region.y))
+        await pilot.pause()
+        assert cal._sel == date(2026, 12, 18)
 
         # Synthetic bool coords on CalendarModal (SimpleNamespace avoids Textual int coercion)
         cal.on_click(SimpleNamespace(button=True, x=0, y=0, screen_x=True, screen_y=0, chain=1, stop=lambda: None))
