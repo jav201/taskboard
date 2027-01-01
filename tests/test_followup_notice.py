@@ -598,18 +598,16 @@ async def test_TC_6427_AT_5733_the_start_reads_every_board_without_a_write(tmp_p
     assert not built["paths"]["legal"].exists()
 
 
-# re-baselined (R-E1-P0-1, incP0): the deep board is named as a panel row of the first
-# group (incP0 LLR-5806.3) instead of a notice line; the no-write claim is unchanged.
+# re-baselined (R-E1-P0-1, incP0; LLR-6304.1, inc13a): the deep board is named as a panel
+# row of the first group (incP0 LLR-5806.3) and inc13a closed the R-E3-4 peek_board backlog
+# bug so the home screen's peek_board read writes no .corrupt sidecar either (added == []).
 async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
         tmp_path, frozen):
-    """TC-6427 / AT-5733 (LLR-5733.1 as amended by R-E5-8 and incP0): a registry start
-    through the boards home, Fixture G plus a 1,000-deep valid-JSON board: the start's own
-    read (after `↵` leaves the home) and the panel's (`y`) change no file — every byte and
-    mtime equal to the moment the home was up — and the panel names the deep board
-    `Profundo: file unreadable`; the only file the whole start adds is the shipped home's
-    `peek_board` backup beside that already-corrupt board (`notice.readonly.
-    shipped_peek_board`'s `.corrupt` suffix, R-E3-4, backlog). NC: read the boards
-    through `peek_board` or `Board.load` → a write after `↵`: RED."""
+    """TC-6427 / AT-5733 (LLR-5733.1 as amended by R-E5-8, incP0, and inc13a LLR-6304.1):
+    a registry start through the boards home, Fixture G plus a 1,000-deep valid-JSON board:
+    neither the home screen's peek_board read nor the start's own read (after `↵`) nor the
+    panel's (`y`) creates or changes any file — every byte and mtime stays equal to before
+    startup — and the panel names the deep board `Profundo: file unreadable`."""
     deep = board_fx_path(tmp_path, "deep")
     deep.parent.mkdir(parents=True)
     deep.write_text(json.dumps(FX["_deep1000"]), encoding="utf-8")
@@ -625,10 +623,8 @@ async def test_TC_6427_AT_5733_through_the_home_the_notice_read_writes_nothing(
         await press(pilot, "y")
         assert "Profundo: file unreadable" in [r.rstrip() for r in tray_rows(app)]
         assert snapshot(tmp_path) == at_home
-    peek = NOTICE["readonly"]["shipped_peek_board"]
-    suffix = peek["new_files"][0][len("deep1000.json"):]
     added = sorted(set(at_home) - set(before))
-    assert added == [str(deep.relative_to(tmp_path)) + suffix]
+    assert added == []
     assert {k: v for k, v in at_home.items() if k in before} == before
     assert not built["paths"]["legal"].exists()
 

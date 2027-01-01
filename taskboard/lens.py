@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import json
+import stat
 from pathlib import Path
 from typing import NamedTuple
 
@@ -86,10 +87,19 @@ def _read_board_path(path):
 
     The path is used VERBATIM (never resolved or rewritten), so a registry
     entry such as `G:\\boards\\ops\\board.json` reaches the reader unchanged.
-    Raises `FileNotFoundError` for a missing file and any other `OSError`,
-    `ValueError`/`RecursionError` for an unreadable one.
+    Raises `FileNotFoundError` for a missing non-symlink file and `OSError` /
+    `ValueError` / `RecursionError` for non-regular or unreadable targets.
     """
-    text = Path(path).read_text(encoding="utf-8")
+    p = Path(path)
+    try:
+        st = p.stat()
+    except FileNotFoundError:
+        if p.is_symlink():
+            raise OSError("dangling symlink")
+        raise
+    if not stat.S_ISREG(st.st_mode):
+        raise OSError("not a regular file")
+    text = p.read_text(encoding="utf-8")
     raw = json.loads(text)
     return _board_from_raw(raw, path)
 
@@ -273,9 +283,9 @@ class LensBoard(Board):
         if task not in self.tasks:
             self.tasks.append(task)
 
-    def delete_task(self, tid: str) -> None:
+    def delete_task(self, tid: str, *, atomic: bool = False) -> None:
         if any(t.id == tid for t in self.open_board.tasks):
-            self.open_board.delete_task(tid)
+            self.open_board.delete_task(tid, atomic=atomic)
         self.tasks = [t for t in self.tasks if t.id != tid]
 
     def delete_project(self, pid: str) -> None:

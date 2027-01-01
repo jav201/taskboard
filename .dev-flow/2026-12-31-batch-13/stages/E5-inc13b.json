@@ -1,0 +1,149 @@
+{
+ "form": 2,
+ "skill": "dev-flow",
+ "stage": "E5",
+ "unit": "inc13b",
+ "title": "Validate",
+ "result": "PASS",
+ "summary": "dev-flow E5 inc13b Validate \u00b7 checks 13 ran \u00b7 13 pass \u00b7 0 fail \u00b7 tests 23 \u00b7 skipped 0 \u00b7 expected 0 \u00b7 us 2 \u00b7 req 5 \u00b7 ears 5 \u00b7 slice 4 \u00b7 warnings 0 \u00b7 links 5 \u00b7 gaps 0 \u00b7 sections 5 \u00b7 evidence 3 \u00b7 cases 5 \u00b7 findings 5 \u00b7 major 3 \u00b7 ruled 5 \u00b7 py_files 4 \u00b7 comments 0 \u00b7 comments_allowed 0 \u00b7 comments_ruled 0 \u00b7 scanned 48 \u00b7 patterns 0 \u00b7 waived 0 \u00b7 guards 11 \u00b7 guard_tests 122 \u00b7 guards_removed 0 \u00b7 changed 5 \u00b7 importers 219 \u00b7 importer_tests 7436 \u00b7 tests_removed 0 \u00b7 unparsed 0 \u00b7 handbacks 1 \u00b7 not_run 1 \u00b7 evidence_files 13 \u00b7 pass_named 1 \u00b7 failed_runs 0 \u00b7 uncommitted 0 \u00b7 allowed 0 \u00b7 after E4 \u00b7 PASS",
+ "time": "2027-01-01T03:47:07Z",
+ "checks_sha256": "32bf9a839e6a9b89049225315b0833df70cc0218ec1603d1b833791e19010f8d",
+ "inputs_sha256": "45dc1b11f9aec659cb5be2a1935350393cc58d5886098112695041664dfaa396",
+ "requires": [
+  "E4"
+ ],
+ "results": [
+  {
+   "id": "E5-suite",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "tests": 23,
+    "skipped": 0,
+    "expected": 0
+   }
+  },
+  {
+   "id": "E5-req-lint",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "us": 2,
+    "req": 5,
+    "ears": 5,
+    "slice": 4,
+    "warnings": 0
+   }
+  },
+  {
+   "id": "E5-trace",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "links": 5,
+    "gaps": 0
+   }
+  },
+  {
+   "id": "E5-valid",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "sections": 5,
+    "evidence": 3
+   }
+  },
+  {
+   "id": "E5-cases",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "cases": 5
+   }
+  },
+  {
+   "id": "E5-rulings",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "findings": 5,
+    "major": 3,
+    "ruled": 5
+   }
+  },
+  {
+   "id": "E5-comments",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "py_files": 4,
+    "comments": 0,
+    "comments_allowed": 0,
+    "comments_ruled": 0,
+    "gaps": 0
+   }
+  },
+  {
+   "id": "E5-scan",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "scanned": 48,
+    "patterns": 0,
+    "waived": 0,
+    "gaps": 0
+   }
+  },
+  {
+   "id": "E5-guards",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "guards": 11,
+    "guard_tests": 122,
+    "guards_removed": 0
+   }
+  },
+  {
+   "id": "E5-tests",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "changed": 5,
+    "importers": 219,
+    "importer_tests": 7436,
+    "tests_removed": 0,
+    "unparsed": 0
+   }
+  },
+  {
+   "id": "E5-handbacks",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "handbacks": 1,
+    "not_run": 1
+   }
+  },
+  {
+   "id": "E5-evidence",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "evidence_files": 13,
+    "pass_named": 1,
+    "failed_runs": 0
+   }
+  },
+  {
+   "id": "E5-tree",
+   "exit": 0,
+   "passed": true,
+   "counts": {
+    "uncommitted": 0,
+    "allowed": 0
+   }
+  }
+ ],
+ "seal": "afde337e9b9fc0cf9eec790e5fc78cac0c41a594d87be191a664cecf76254ef7"
+}

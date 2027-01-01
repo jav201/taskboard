@@ -1,0 +1,232 @@
+taskboard.__file__: taskboard/__init__.py
+F.FFFFFFFFFFFFFFFFF                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_tc_8140_llr_6305_1_notify_malformed_and_non_str_safe ___________
+tests/test_batch13_inc13b.py:41: in test_tc_8140_llr_6305_1_notify_malformed_and_non_str_safe
+    async with app.run_test(size=(118, 30), notifications=True) as pilot:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/contextlib.py:231: in __aexit__
+    await self.gen.athrow(value)
+.venv/lib/python3.12/site-packages/textual/app.py:2214: in run_test
+    await app._shutdown()
+.venv/lib/python3.12/site-packages/textual/app.py:3744: in _shutdown
+    await self._close_all()
+.venv/lib/python3.12/site-packages/textual/app.py:3726: in _close_all
+    await self._prune(stack_screen)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/app.py:4392: in _prune
+    screen._reset_focus(screen.focused, list(pruning_nodes))
+.venv/lib/python3.12/site-packages/textual/screen.py:1038: in _reset_focus
+    focusable_widgets = self.focus_chain
+                        ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/screen.py:795: in focus_chain
+    iter(sorted(root_node.displayed_children, key=focus_sorter)),
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/widget.py:2380: in _focus_sort_key
+    x, y, _, _ = self.virtual_region
+                 ^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/widget.py:2330: in virtual_region
+    return self.screen.find_widget(self).virtual_region
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/screen.py:752: in find_widget
+    return self._compositor.find_widget(widget)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/_compositor.py:995: in find_widget
+    region = self.full_map[widget]
+             ^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/_compositor.py:487: in full_map
+    map, _widgets = self._arrange_root(self.root, self.size, visible_only=False)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/_compositor.py:744: in _arrange_root
+    add_widget(
+.venv/lib/python3.12/site-packages/textual/_compositor.py:601: in add_widget
+    arrange_result = widget.arrange(child_region.size)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/screen.py:542: in arrange
+    arrangement = self._arrangement_cache[cache_key] = arrange(
+.venv/lib/python3.12/site-packages/textual/_arrange.py:84: in arrange
+    _dock_placements, dock_spacing = _arrange_dock_widgets(
+.venv/lib/python3.12/site-packages/textual/_arrange.py:155: in _arrange_dock_widgets
+    box_model = dock_widget._get_box_model(
+.venv/lib/python3.12/site-packages/textual/widget.py:1838: in _get_box_model
+    self.get_content_height(
+.venv/lib/python3.12/site-packages/textual/widget.py:1927: in get_content_height
+    height = self.layout.get_content_height(
+.venv/lib/python3.12/site-packages/textual/layout.py:271: in get_content_height
+    arrangement = widget.arrange(Size(width, 0))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/widget.py:1352: in arrange
+    arrangement = self._arrangement_cache[cache_key] = arrange(
+.venv/lib/python3.12/site-packages/textual/_arrange.py:97: in arrange
+    widget.layout.arrange(
+.venv/lib/python3.12/site-packages/textual/layouts/vertical.py:53: in arrange
+    box_models = resolve_box_models(
+.venv/lib/python3.12/site-packages/textual/_resolve.py:254: in resolve_box_models
+    else widget._get_box_model(
+.venv/lib/python3.12/site-packages/textual/widget.py:1838: in _get_box_model
+    self.get_content_height(
+.venv/lib/python3.12/site-packages/textual/widget.py:1927: in get_content_height
+    height = self.layout.get_content_height(
+.venv/lib/python3.12/site-packages/textual/layout.py:269: in get_content_height
+    arrangement = widget.arrange(Size(width, container.height))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/widget.py:1352: in arrange
+    arrangement = self._arrangement_cache[cache_key] = arrange(
+.venv/lib/python3.12/site-packages/textual/_arrange.py:97: in arrange
+    widget.layout.arrange(
+.venv/lib/python3.12/site-packages/textual/layouts/vertical.py:53: in arrange
+    box_models = resolve_box_models(
+.venv/lib/python3.12/site-packages/textual/_resolve.py:254: in resolve_box_models
+    else widget._get_box_model(
+.venv/lib/python3.12/site-packages/textual/widget.py:1838: in _get_box_model
+    self.get_content_height(
+.venv/lib/python3.12/site-packages/textual/widget.py:1939: in get_content_height
+    visual = self._render()
+             ^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/widget.py:4471: in _render
+    visual = visualize(self, self.render(), markup=self._render_markup)
+                             ^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/widgets/_toast.py:115: in render
+    Content.from_markup(notification.message)
+.venv/lib/python3.12/site-packages/textual/content.py:299: in from_markup
+    content = to_content(markup, template_variables=variables or None)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/textual/markup.py:320: in to_content
+    raise MarkupError(str(error)) from None
+E   textual.markup.MarkupError: closing tag '[/dim]' does not match any open tag
+_______ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[created] ________
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch created called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+______ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[entry_note] ______
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch entry_note called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+______ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[entry_task] ______
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch entry_task called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+______ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[milestones] ______
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch milestones called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+______ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[migration] _______
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch migration called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+____ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[cascade_single] ____
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch cascade_single called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+______ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[templates] _______
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch templates called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+_____ test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[default_task] _____
+tests/test_batch13_inc13b.py:168: in test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic
+    assert calls == ["save_atomic"], f"branch {branch} called {calls}"
+E   AssertionError: branch default_task called ['save']
+E   assert ['save'] == ['save_atomic']
+E     
+E     At index 0 diff: 'save' != 'save_atomic'
+E     Use -v to get more diff
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[created] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch created failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d83aef9c0>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[entry_note] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch entry_note failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d848ed080>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[entry_task] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch entry_task failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d85310fe0>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[milestones] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch milestones failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d838cf600>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[migration] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch migration failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d84a3a980>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[cascade_single] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch cascade_single failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d838cc680>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[templates] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch templates failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d84a636a0>()
+_ test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[default_task] _
+tests/test_batch13_inc13b.py:190: in test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log
+    assert not check_undone(), f"branch {branch} failed to roll back in-memory state"
+E   AssertionError: branch default_task failed to roll back in-memory state
+E   assert not True
+E    +  where True = <function _seed_undo_branch.<locals>.<lambda> at 0x708d84ad65c0>()
+________ test_tc_8144_llr_6306_3_delete_task_atomic_flag_board_and_lens ________
+tests/test_batch13_inc13b.py:211: in test_tc_8144_llr_6306_3_delete_task_atomic_flag_board_and_lens
+    b.delete_task(t1.id, atomic=True)
+E   TypeError: Board.delete_task() got an unexpected keyword argument 'atomic'
+=========================== short test summary info ============================
+FAILED tests/test_batch13_inc13b.py::test_tc_8140_llr_6305_1_notify_malformed_and_non_str_safe
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[created]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[entry_note]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[entry_task]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[milestones]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[migration]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[cascade_single]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[templates]
+FAILED tests/test_batch13_inc13b.py::test_tc_8142_llr_6306_1_all_seven_undo_branches_atomic[default_task]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[created]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[entry_note]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[entry_task]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[milestones]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[migration]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[cascade_single]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[templates]
+FAILED tests/test_batch13_inc13b.py::test_tc_8143_llr_6306_2_all_seven_undo_branches_rollback_and_clear_log[default_task]
+FAILED tests/test_batch13_inc13b.py::test_tc_8144_llr_6306_3_delete_task_atomic_flag_board_and_lens
+18 failed, 1 passed in 4.62s

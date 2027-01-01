@@ -13,6 +13,13 @@ import pytest
 from test_milestone_row import GOLDEN, _pin_today, gantt, home, keys  # noqa: F401  (fixtures; _pin_today freezes the date, autouse)
 
 
+def test_link_golden_holds_expected_sizes():
+    """Verify the committed link golden artifact exists and holds both expected sizes."""
+    assert GOLDEN.is_file(), f"missing golden file: {GOLDEN}"
+    data = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    assert set(data.get("frames", ())) == {"118x30", "80x24"}
+
+
 @pytest.mark.skipif(not os.environ.get("REGEN_LINK_GOLDEN"), reason="regeneration only")
 @pytest.mark.parametrize("size", [(118, 30), (80, 24)])
 async def test_regen(home, size):

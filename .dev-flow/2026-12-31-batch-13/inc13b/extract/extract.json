@@ -1,0 +1,897 @@
+{
+  "marks": [
+    {
+      "name": "TaskboardApp._warn_if_rescued",
+      "reqs": [
+        "LLR-6304.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 4222,
+      "def": {
+        "qualname": "TaskboardApp._warn_if_rescued",
+        "line": 4223,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp.action_details",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7390,
+      "def": {
+        "qualname": "TaskboardApp.action_details",
+        "line": 7391,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp.open_all_images_raw",
+      "reqs": [
+        "LLR-6302.1",
+        "LLR-6302.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7661,
+      "def": {
+        "qualname": "TaskboardApp.open_all_images_raw",
+        "line": 7662,
+        "params": [
+          {
+            "name": "task",
+            "type": "Task",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp._open_local_image",
+      "reqs": [
+        "LLR-6302.1",
+        "LLR-6302.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7673,
+      "def": {
+        "qualname": "TaskboardApp._open_local_image",
+        "line": 7674,
+        "params": [
+          {
+            "name": "ref",
+            "type": "str",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp.tags_in_use",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7701,
+      "def": {
+        "qualname": "TaskboardApp.tags_in_use",
+        "line": 7702,
+        "params": [
+          {
+            "name": "open_board",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "list[tuple[str, int]]"
+      }
+    },
+    {
+      "name": "TaskboardApp._pinfo_open_images_raw",
+      "reqs": [
+        "LLR-6302.1",
+        "LLR-6302.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7957,
+      "def": {
+        "qualname": "TaskboardApp._pinfo_open_images_raw",
+        "line": 7958,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "file_lock",
+      "reqs": [
+        "LLR-6303.1",
+        "LLR-6303.2"
+      ],
+      "file": "taskboard/boards.py",
+      "line": 102,
+      "def": {
+        "qualname": "file_lock",
+        "line": 104,
+        "params": [
+          {
+            "name": "path",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "label",
+            "type": "str | None",
+            "default": "None"
+          }
+        ],
+        "returns": null
+      }
+    },
+    {
+      "name": "file_state",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "file": "taskboard/boards.py",
+      "line": 620,
+      "def": {
+        "qualname": "file_state",
+        "line": 621,
+        "params": [
+          {
+            "name": "path",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "str"
+      }
+    },
+    {
+      "name": "peek_board",
+      "reqs": [
+        "LLR-6304.1"
+      ],
+      "file": "taskboard/boards.py",
+      "line": 645,
+      "def": {
+        "qualname": "peek_board",
+        "line": 646,
+        "params": [
+          {
+            "name": "path",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "Board"
+      }
+    },
+    {
+      "name": "_read_board_path",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "file": "taskboard/lens.py",
+      "line": 85,
+      "def": {
+        "qualname": "_read_board_path",
+        "line": 86,
+        "params": [
+          {
+            "name": "path",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": null
+      }
+    },
+    {
+      "name": "_quarantine_corrupt_file",
+      "reqs": [
+        "LLR-6304.3"
+      ],
+      "file": "taskboard/models.py",
+      "line": 888,
+      "def": {
+        "qualname": "_quarantine_corrupt_file",
+        "line": 889,
+        "params": [
+          {
+            "name": "path",
+            "type": "Path",
+            "default": null
+          }
+        ],
+        "returns": null
+      }
+    },
+    {
+      "name": "Board._from_raw",
+      "reqs": [
+        "LLR-6304.1",
+        "LLR-6304.2"
+      ],
+      "file": "taskboard/models.py",
+      "line": 1626,
+      "def": {
+        "qualname": "Board._from_raw",
+        "line": 1628,
+        "params": [
+          {
+            "name": "raw",
+            "type": "dict",
+            "default": null
+          },
+          {
+            "name": "path",
+            "type": "Path",
+            "default": null
+          }
+        ],
+        "returns": "'Board'"
+      }
+    },
+    {
+      "name": "Board.load",
+      "reqs": [
+        "LLR-6304.2"
+      ],
+      "file": "taskboard/models.py",
+      "line": 1656,
+      "def": {
+        "qualname": "Board.load",
+        "line": 1658,
+        "params": [
+          {
+            "name": "path",
+            "type": "str | Path",
+            "default": null
+          }
+        ],
+        "returns": "'Board'"
+      }
+    }
+  ],
+  "graph_nodes": [
+    {
+      "name": "pre_commit_hook",
+      "reqs": [
+        "LLR-6301.1",
+        "LLR-6301.2"
+      ],
+      "in": [],
+      "out": {
+        "type": "int",
+        "names": [
+          "exit_code"
+        ],
+        "raw": "int exit_code"
+      },
+      "module": ".githooks/pre-commit",
+      "examples": [
+        "(TC-8101) git index mode `100755` and POSIX executable bit -> clean staged file exits `0`, leaked staged title exits non-zero, broken `python3` stub falls back to `python`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: tracked at mode 0755; resolves top=$(git rev-parse --show-toplevel) || exit 1; selects python3 only when command -v python3 and python3 -c \"\" succeed (avoiding Windows Store stubs), else falls back to python; execs \"$py\" \"$top/tools/precommit_privacy.py\"",
+      "volatile": [],
+      "oracle": [],
+      "key": "pre_commit_hook"
+    },
+    {
+      "name": "TaskboardApp.open_all_images_raw",
+      "reqs": [
+        "LLR-6302.1",
+        "LLR-6302.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Task",
+          "name": "task",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8104) `task.images = [123, ok.png]` -> skips `123` without AttributeError and opens `ok.png`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: skips non-str refs before calling valid_url; opens valid http/https URLs via webbrowser.open and delegates local refs to self._open_local_image",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.open_all_images_raw"
+    },
+    {
+      "name": "TaskboardApp._open_local_image",
+      "reqs": [
+        "LLR-6302.1",
+        "LLR-6302.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str",
+          "name": "ref",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8103) existing `ok.png` off Windows -> `webbrowser.open` called with `ok.png` resolved `file://` URI; symlink `evil.png -> payload.svg`, `a\\x00.png`, `\\/host/share/a.png`, `file:/a.png`, `x.svg`, missing `gone.png`, directory, and `webbrowser.Error` -> no unsafe open and no exception"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: rejects non-str, empty, null bytes, lstrip mixed-slash UNC `//`, lstrip `file:` scheme, and raw disallowed suffix; resolves `Path(ref).resolve()` inside try/except (OSError, ValueError, RuntimeError, webbrowser.Error) and re-verifies non-UNC, `resolved.suffix.lower() in IMAGE_EXTS`, and `stat.S_ISREG(resolved.stat().st_mode)` before calling `os.startfile(ref)` when present or `webbrowser.open(resolved.as_uri())` off Windows",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._open_local_image"
+    },
+    {
+      "name": "TaskboardApp._pinfo_open_images_raw",
+      "reqs": [
+        "LLR-6302.1",
+        "LLR-6302.2"
+      ],
+      "in": [],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8104) project image symlink `evil.png -> payload.svg` or null-byte ref -> refused without raising; valid local `.png` -> opened via `_open_local_image`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: opens valid http/https image URLs via webbrowser.open and delegates every local image ref to self._open_local_image(ref) instead of duplicating inline checks",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._pinfo_open_images_raw"
+    },
+    {
+      "name": "file_lock",
+      "reqs": [
+        "LLR-6303.1",
+        "LLR-6303.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str|Path",
+          "name": "path",
+          "default": null
+        },
+        {
+          "kind": "value",
+          "type": "Optional[str]",
+          "name": "label",
+          "default": "None"
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "Iterator"
+        ],
+        "raw": "Iterator"
+      },
+      "module": "taskboard/boards.py",
+      "examples": [
+        "(TC-8105) unwritable mode `0555` directory on POSIX -> raises `PermissionError` in `<= 0.5` s; transient `PermissionError` on simulated `nt` -> acquires lock; persistent `PermissionError` on simulated `nt` -> raises busy `OSError`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: catches FileExistsError for retry on all platforms; catches PermissionError and re-raises immediately when os.name != \"nt\" while retrying until LOCK_WAIT on Windows",
+      "volatile": [],
+      "oracle": [],
+      "key": "file_lock"
+    },
+    {
+      "name": "file_state",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str|Path",
+          "name": "path",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "str"
+        ],
+        "raw": "str"
+      },
+      "module": "taskboard/boards.py",
+      "examples": [
+        "(TC-8110) POSIX FIFO `fifo.json`, directory, or dangling symlink -> `\"file unreadable\"`; missing non-symlink -> `\"file missing\"`; regular file -> `\"\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: rejects null bytes upfront; checks p.exists() first (preserving Path.exists monkeypatches); when absent calls p.stat() so FileNotFoundError yields \"file unreadable\" if p.is_symlink() else \"file missing\" and ELOOP/OSError yields \"file unreadable\"; when present returns \"\" if p.is_file() else \"file unreadable\"",
+      "volatile": [],
+      "oracle": [],
+      "key": "file_state"
+    },
+    {
+      "name": "peek_board",
+      "reqs": [
+        "LLR-6304.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str|Path",
+          "name": "path",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "Board"
+        ],
+        "raw": "Board"
+      },
+      "module": "taskboard/boards.py",
+      "examples": [
+        "(TC-8107) POSIX FIFO `fifo.json`, directory, dangling symlink, or symlink loop -> returns empty Board with `load_report[\"file_unreadable\"] == True` in `<= 0.5` s without opening or calling `Board.load`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: stats path first; missing non-symlink returns unsaved empty Board; non-regular entry, dangling symlink, symlink loop, null byte, or stat/read/parse error returns empty Board with file_unreadable=True without writing; valid dict builds Board once via Board._from_raw(raw, p) instead of calling Board.load(p)",
+      "volatile": [],
+      "oracle": [],
+      "key": "peek_board"
+    },
+    {
+      "name": "Board._from_raw",
+      "reqs": [
+        "LLR-6304.1",
+        "LLR-6304.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "dict",
+          "name": "raw",
+          "default": null
+        },
+        {
+          "kind": "value",
+          "type": "Path",
+          "name": "path",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "Board"
+        ],
+        "raw": "Board"
+      },
+      "module": "taskboard/models.py",
+      "examples": [
+        "(TC-8107) dict `{\"projects\": [], \"tasks\": []}` -> returns `Board` with `load_report[\"file_unreadable\"] == False` and zero disk reads"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "NEW: builds Board from an already-parsed and cleaned JSON dict with per-item rescue and populates `_load_report` without touching disk",
+      "volatile": [],
+      "oracle": [],
+      "key": "Board._from_raw"
+    },
+    {
+      "name": "Board.load",
+      "reqs": [
+        "LLR-6304.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str|Path",
+          "name": "path",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "Board"
+        ],
+        "raw": "Board"
+      },
+      "module": "taskboard/models.py",
+      "examples": [
+        "(TC-8108) POSIX FIFO `fifo.json`, directory, dangling symlink, or symlink loop -> returns empty Board with `load_report[\"file_unreadable\"] == True` and `load_report[\"backup\"] is None` in `<= 0.5` s without opening or seeding"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: stats path first; missing non-symlink seeds sample data as before; non-regular entry (FIFO, directory, socket, device, symlink to non-regular), dangling symlink, symlink loop, null byte, or stat OSError returns empty Board with file_unreadable=True and backup=None without opening or quarantining; corrupt regular file quarantines as before; valid dict delegates to cls._from_raw(raw, path)",
+      "volatile": [],
+      "oracle": [],
+      "key": "Board.load"
+    },
+    {
+      "name": "TaskboardApp._warn_if_rescued",
+      "reqs": [
+        "LLR-6304.2"
+      ],
+      "in": [],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8108) `load_report={\"file_unreadable\": True, \"backup\": None}` -> error notice mentions unreadable without claiming `\"a copy was kept at\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: when load_report.get(\"file_unreadable\") is True and backup is None, notifies that the board file was unreadable and no backup copy was created instead of claiming a .corrupt sidecar exists",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._warn_if_rescued"
+    },
+    {
+      "name": "_quarantine_corrupt_file",
+      "reqs": [
+        "LLR-6304.3"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Path",
+          "name": "path",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "Path?"
+        ],
+        "raw": "Path?"
+      },
+      "module": "taskboard/models.py",
+      "examples": [
+        "(TC-8109) POSIX FIFO, directory, or pre-existing backup symlink -> returns `None` and writes nothing; corrupt regular file -> writes `.corrupt` backup bytes identically"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: pre-stats path (catching OSError and ValueError) requiring stat.S_ISREG and st_size > 0; opens source with os.open(O_RDONLY | O_NONBLOCK | O_BINARY), re-checks stat.S_ISREG(os.fstat(fd).st_mode), and transfers fd ownership cleanly to os.fdopen with single-close finally guard; creates backup via exclusive open(backup, \"xb\") tracking created=True so backup.unlink only removes a newly created partial file on write error",
+      "volatile": [],
+      "oracle": [],
+      "key": "_quarantine_corrupt_file"
+    },
+    {
+      "name": "TaskboardApp.tags_in_use",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board",
+          "name": "open_board",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "list"
+        ],
+        "raw": "list"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8111) active board pointing to POSIX FIFO -> skipped in `<= 0.5` s without blocking while regular boards' tags still count"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: skips any other active board whose path is not a regular file (stat.S_ISREG check catching OSError and ValueError) before calling Path(e.path).read_text",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.tags_in_use"
+    },
+    {
+      "name": "TaskboardApp.action_details",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "in": [],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8112) lens jump to board whose file became a FIFO -> warns `\"{name}: file unreadable\"` and keeps lens without calling `_read_board_path`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: checks `state = file_state(entry.path)` before `_read_board_path(entry.path)` in lens jump; refuses `\"file missing\"` with `\"{name}: file missing\"` and any other non-empty state with `\"{name}: file unreadable\"` without calling `_read_board_path`",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.action_details"
+    },
+    {
+      "name": "_read_board_path",
+      "reqs": [
+        "LLR-6304.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str|Path",
+          "name": "path",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": null,
+        "names": [
+          "Board"
+        ],
+        "raw": "Board"
+      },
+      "module": "taskboard/lens.py",
+      "examples": [
+        "(TC-8113) POSIX FIFO `fifo.json`, directory, or dangling symlink -> raises `OSError` in `<= 0.5` s without opening the path"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "CHANGED: verifies `stat.S_ISREG(p.stat().st_mode)` (raising OSError on non-regular files and letting FileNotFoundError propagate on missing non-symlinks, raising OSError on dangling symlinks) before calling `p.read_text(encoding=\"utf-8\")`",
+      "volatile": [],
+      "oracle": [],
+      "key": "_read_board_path"
+    }
+  ],
+  "calls": [
+    {
+      "caller": "Board.load",
+      "callee": "Board._from_raw",
+      "sites": [
+        "taskboard/models.py:1697"
+      ]
+    },
+    {
+      "caller": "Board.load",
+      "callee": "_quarantine_corrupt_file",
+      "sites": [
+        "taskboard/models.py:1691"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._pinfo_open_images_raw",
+      "callee": "TaskboardApp._open_local_image",
+      "sites": [
+        "taskboard/app.py:7969"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.action_details",
+      "callee": "Board.load",
+      "sites": [
+        "taskboard/app.py:4042"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.action_details",
+      "callee": "TaskboardApp._warn_if_rescued",
+      "sites": [
+        "taskboard/app.py:3609"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.action_details",
+      "callee": "_read_board_path",
+      "sites": [
+        "taskboard/app.py:7416"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.action_details",
+      "callee": "file_state",
+      "sites": [
+        "taskboard/app.py:4028",
+        "taskboard/app.py:7410"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.open_all_images_raw",
+      "callee": "TaskboardApp._open_local_image",
+      "sites": [
+        "taskboard/app.py:7671"
+      ]
+    },
+    {
+      "caller": "peek_board",
+      "callee": "Board._from_raw",
+      "sites": [
+        "taskboard/boards.py:676"
+      ]
+    }
+  ],
+  "top_level_sites": {
+    "Board.load": [
+      ".fast-dev-flow/probes/_probe_cost.py:20",
+      ".fast-dev-flow/probes/_probe_identity.py:21",
+      "prototypes/capture.py:41",
+      "prototypes/capture_axis_variants.py:40",
+      "prototypes/capture_gantt.py:45",
+      "prototypes/capture_gantt_shipped.py:35",
+      "prototypes/capture_precision_variants.py:39",
+      "prototypes/edit_modal/measure_real.py:75",
+      "prototypes/kanban_ideas/proto.py:35",
+      "prototypes/kanban_priority/proto.py:200",
+      "prototypes/lanes_gauge/capture.py:52",
+      "prototypes/lanes_gauge/capture.py:53",
+      "prototypes/milestone_marks/proto.py:537",
+      "prototypes/multi_board/mb_proto.py:1012",
+      "prototypes/multi_board/mb_proto.py:122",
+      "prototypes/multi_board/mb_proto.py:780",
+      "prototypes/next_level/capture.py:71",
+      "prototypes/verify_board.py:101",
+      "prototypes/verify_board.py:129",
+      "prototypes/verify_variants.py:86",
+      "taskboard/app.py:1455",
+      "taskboard/app.py:3079",
+      "taskboard/project_info_view.py:117"
+    ],
+    "peek_board": [
+      "prototypes/backlog_round/proto.py:100",
+      "prototypes/capture_round/build_html.py:74",
+      "prototypes/capture_round/proto.py:140",
+      "prototypes/people_round/proto.py:242",
+      "taskboard/__main__.py:200",
+      "taskboard/app.py:1021",
+      "taskboard/app.py:5445",
+      "taskboard/app.py:5455",
+      "taskboard/app.py:868",
+      "taskboard/inbox.py:1327",
+      "taskboard/inbox.py:1490",
+      "taskboard/inbox.py:1711",
+      "taskboard/inbox.py:1787",
+      "taskboard/modals.py:2183",
+      "taskboard/modals.py:2193"
+    ],
+    "file_state": [
+      "taskboard/app.py:1020",
+      "taskboard/app.py:867",
+      "taskboard/boards.py:313",
+      "taskboard/boards.py:744",
+      "taskboard/boards.py:980",
+      "taskboard/inbox.py:1249",
+      "taskboard/inbox.py:1427",
+      "taskboard/inbox.py:1705",
+      "taskboard/inbox.py:1781"
+    ],
+    "TaskboardApp._pinfo_open_images_raw": [
+      "taskboard/app.py:5429"
+    ],
+    "TaskboardApp.tags_in_use": [
+      "taskboard/app.py:7755",
+      "taskboard/modals.py:2099"
+    ],
+    "file_lock": [
+      "taskboard/boards.py:1022",
+      "taskboard/boards.py:353",
+      "taskboard/boards.py:841",
+      "taskboard/inbox.py:1321",
+      "taskboard/inbox.py:1485",
+      "taskboard/inbox.py:1708",
+      "taskboard/inbox.py:1784",
+      "taskboard/inbox.py:862",
+      "taskboard/marks.py:166",
+      "taskboard/people.py:228"
+    ],
+    "_read_board_path": [
+      "taskboard/lens.py:141"
+    ],
+    "TaskboardApp.open_all_images_raw": [
+      "taskboard/modals.py:3756",
+      "taskboard/modals.py:3949"
+    ]
+  },
+  "findings": [
+    {
+      "kind": "graph_node_without_mark",
+      "where": ".githooks/pre-commit",
+      "msg": "`pre_commit_hook`"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/boards.py:102",
+      "msg": "`path` has no annotation (graph: `str|Path`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/boards.py:102",
+      "msg": "output has no type in graph (code: `None`)"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/boards.py:620",
+      "msg": "`path` has no annotation (graph: `str|Path`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/boards.py:620",
+      "msg": "output has no type in graph (code: `str`)"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/boards.py:645",
+      "msg": "`path` has no annotation (graph: `str|Path`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/boards.py:645",
+      "msg": "output has no type in graph (code: `Board`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/models.py:1626",
+      "msg": "output has no type in graph (code: `'Board'`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/models.py:1656",
+      "msg": "output has no type in graph (code: `'Board'`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/models.py:888",
+      "msg": "output has no type in graph (code: `None`)"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/app.py:7701",
+      "msg": "`open_board` has no annotation (graph: `Board`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/app.py:7701",
+      "msg": "output has no type in graph (code: `list[tuple[str, int]]`)"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/lens.py:85",
+      "msg": "`path` has no annotation (graph: `str|Path`)"
+    },
+    {
+      "kind": "output_untyped_in_graph",
+      "where": "taskboard/lens.py:85",
+      "msg": "output has no type in graph (code: `None`)"
+    }
+  ],
+  "parse_failures": []
+}

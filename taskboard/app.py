@@ -24,7 +24,7 @@ from textual.color import Color
 from textual.command import DiscoveryHit, Hit, Hits, Provider
 from textual.containers import Grid, Horizontal, Vertical, VerticalScroll
 from textual.keys import format_key
-from textual.markup import escape as escape_markup
+from textual.markup import escape as escape_markup, to_content
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
@@ -3654,16 +3654,28 @@ class TaskboardApp(App):
     # ---- the notice tray (batch 2026-12-18-batch-01, incP0) -------------------
     def notify(self, message: str, *, title: str = "", severity: str = "information",
                timeout: float | None = None, markup: bool = True) -> None:
-        """Every notification: the toolkit's own list first and unchanged (its toast box
-        is never painted, `Toast { visibility: hidden; }`), then a notice in the tray,
-        the counter, and one toast row on the screen on top (HLR-5801, HLR-5803)."""
+        """Every notification: downgrade malformed markup, control chars, or non-string
+        messages to plain text before handing to the toolkit, then record in the tray,
+        counter, and one toast row on top (HLR-5801, HLR-5803, LLR-6305.1, LLR-6305.2)."""
+        safe_markup = bool(markup)
+        if not isinstance(message, str):
+            message = str(message)
+            safe_markup = False
+        elif safe_markup:
+            if strip_controls(message) != message:
+                safe_markup = False
+            else:
+                try:
+                    to_content(message)
+                except Exception:
+                    safe_markup = False
         super().notify(message, title=title, severity=severity, timeout=timeout,
-                       markup=markup)
+                       markup=safe_markup)
         tray = getattr(self, "tray", None)
         if tray is None:
             return
         notice = Notice(at=datetime.now(), severity=severity, source=source_of(title),
-                        text=kept_text(message, markup), board=self._board_name(),
+                        text=kept_text(message, safe_markup), board=self._board_name(),
                         seen=self._tray_open)
         tray.record(notice)
         self._tray_changed()
@@ -4226,11 +4238,18 @@ class TaskboardApp(App):
         if not r:
             return
         if r.get("file_unreadable"):
-            where = r.get("backup") or "a .corrupt sidecar"
-            self.notify(
-                f"board.json was unreadable; a copy was kept at {where}. "
-                "Started empty — the original file was not overwritten.",
-                title="Board recovered", severity="error", timeout=10, markup=False)
+            backup = r.get("backup")
+            if backup:
+                msg = (
+                    f"board.json was unreadable; a copy was kept at {backup}. "
+                    "Started empty — the original file was not overwritten."
+                )
+            else:
+                msg = (
+                    "board.json was unreadable; no backup copy was created. "
+                    "Started empty — the original file was not overwritten."
+                )
+            self.notify(msg, title="Board recovered", severity="error", timeout=10, markup=False)
         elif r.get("tasks_rescued") or r.get("projects_rescued"):
             n = r.get("tasks_rescued", 0) + r.get("projects_rescued", 0)
             self.notify(
@@ -5990,6 +6009,7 @@ class TaskboardApp(App):
                 self.refresh_view()
 
         def fail_save(exc, entry, rollback):
+            board._log_write(False)
             self._undo_stack.append(entry)
             rollback()
             done()
@@ -5999,9 +6019,6 @@ class TaskboardApp(App):
         while self._undo_stack:
             entry = self._undo_stack.pop()
             if "created" in entry:
-                # the add strip's commit is ONE step (incS2, LLR-5667.2): look
-                # the task up by id; a stale entry is skipped with no write and
-                # no notice, continuing down the stack
                 info = entry["created"]
                 tid = info.get("task_id")
                 task = board.task_by_id(tid)
@@ -6011,7 +6028,7 @@ class TaskboardApp(App):
                 idx = board.tasks.index(created_task)
                 try:
                     board.log_next(undo=True)
-                    board.delete_task(tid)
+                    board.delete_task(tid, atomic=True)
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         if board.task_by_id(tid) is None:
@@ -6060,9 +6077,9 @@ class TaskboardApp(App):
                 try:
                     board.log_next(undo=True)
                     if task is not None:
-                        board.delete_task(tid)          # its own save, the one save
+                        board.delete_task(tid, atomic=True)
                     else:
-                        board.save()
+                        board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         project.extra["entries"] = stored
@@ -6087,7 +6104,7 @@ class TaskboardApp(App):
                             setattr(t, f, v)
                 try:
                     board.log_next(undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         for t, f, v in reversed(prior):
@@ -6099,8 +6116,6 @@ class TaskboardApp(App):
                                  undo=False)
                 return
             if "migration" in entry:
-                # the whole link migration is ONE step; the mark stays, so it
-                # never runs again on its own (D-517)
                 prior = []
                 for one in entry["migration"]:
                     t = board.task_by_id(one["task_id"])
@@ -6111,7 +6126,7 @@ class TaskboardApp(App):
                             setattr(t, f, list(v) if f == "depends_on" else v)
                 try:
                     board.log_next(undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         for t, f, v in reversed(prior):
@@ -6123,9 +6138,6 @@ class TaskboardApp(App):
                                  undo=False)
                 return
             if "cascade" in entry:
-                # one date move is ONE step — every moved task's dates come back
-                # together (LLR-604.2; a task purged since is skipped, the
-                # shipped stale-entry rule)
                 cas = entry["cascade"]
                 snap = {one["task_id"]: (one["fields"]["start_date"],
                                          one["fields"]["due_date"])
@@ -6138,10 +6150,7 @@ class TaskboardApp(App):
                 restore(board, snap)
                 try:
                     board.log_next(undo=True)
-                    if len(cas["tasks"]) > 1:
-                        board.save_atomic()
-                    else:
-                        board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     fail_save(exc, entry, lambda: restore(board, current))
                     return
@@ -6149,8 +6158,6 @@ class TaskboardApp(App):
                 self._clear_outcome()
                 return
             if "templates" in entry:
-                # one insert is ONE step — every created task goes together
-                # (the milestones pattern, applied to removal)
                 n = len(entry["templates"])
                 before_tasks = list(board.tasks)
                 before_selected = self.selected_task_id
@@ -6160,7 +6167,7 @@ class TaskboardApp(App):
                 self.selected_task_id = None
                 try:
                     board.log_next([history.deleted(t) for t in removed], undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         board.tasks = before_tasks
@@ -6274,6 +6281,7 @@ class TaskboardApp(App):
                     board.log_next(undo=True)
                     board.save_atomic()
                 except OSError as exc:
+                    board._log_write(False)
                     board.projects[:] = before
                     self._undo_stack.append(entry)
                     self.notify(f"The project order could not be saved: {exc}.",
@@ -6289,9 +6297,9 @@ class TaskboardApp(App):
             if task is None:
                 gone = entry.get("task")
                 if gone is None:
-                    continue            # purged since the snapshot: stale, skip
+                    continue
                 idx = min(entry["index"], len(board.tasks))
-                board.tasks.insert(idx, gone)   # SAME object, SAME id
+                board.tasks.insert(idx, gone)
                 task = gone
                 back = [history.deleted(gone, back=True)]
             else:
@@ -6299,10 +6307,10 @@ class TaskboardApp(App):
                 for f, v in entry["fields"].items():
                     cur = getattr(task, f)
                     prior_fields.append((task, f, list(cur) if f == "depends_on" else cur))
-                    setattr(task, f, v)
+                    setattr(task, f, list(v) if f == "depends_on" else v)
             try:
                 board.log_next(back, undo=True)
-                board.save()
+                board.save_atomic()
             except (OSError, PermissionError) as exc:
                 def rollback():
                     if prior_fields:
@@ -7398,11 +7406,9 @@ class TaskboardApp(App):
             if rec is not None and not rec.own:
                 entry = self.registry.get(rec.board_id) if rec.board_id else None
                 name = entry.name if entry is not None else rec.board_name
-                # E3-T3-19: check the target before leaving the lens; a missing
-                # or unreadable file keeps the lens with an exact notice (one the
-                # OS cannot check fails the read: unreadable, R-CI-1).
-                if entry is None or file_state(entry.path) == "file missing":
-                    self.notify(f"{name}: file missing", title="Boards",
+                state = "file missing" if entry is None else file_state(entry.path)
+                if state:
+                    self.notify(f"{name}: {state}", title="Boards",
                                 severity="warning", markup=False)
                     return
                 try:
@@ -7654,29 +7660,38 @@ class TaskboardApp(App):
     def open_all_images_raw(self, task: Task) -> None:
         """Open every image on the task in its OS-default app / browser (raw)."""
         for ref in task.images:
+            if not isinstance(ref, str):
+                continue
             v = valid_url(ref)
-            if v:                           # http(s) image URL -> browser
+            if v:
                 webbrowser.open(v)
-            else:                           # otherwise treat as a local file path
+            else:
                 self._open_local_image(ref)
 
     def _open_local_image(self, ref: str) -> None:
-        """Open a local image path in the OS viewer, gated for safety (C-6).
-
-        Only an EXISTING regular file whose extension is in the image allowlist
-        is passed to os.startfile; UNC and file:// paths are refused; any
-        os-level failure is swallowed so a keypress never crashes the app."""
-        if ref.startswith(("\\\\", "//")):          # UNC path -> refuse (F3)
+        """Open a validated existing regular local image path safely on Windows or POSIX."""
+        if not isinstance(ref, str) or not ref or "\x00" in ref:
             return
-        if ref.lower().startswith("file://"):       # file URL -> refuse (F3)
+        lead = ref.lstrip()
+        if lead.replace("\\", "/").startswith("//"):
             return
-        if Path(ref).suffix.lower() not in IMAGE_EXTS:   # extension allowlist (F4)
+        if lead.lower().startswith("file:"):
             return
-        if not os.path.isfile(ref):                 # must be an existing file (F3)
+        if Path(ref).suffix.lower() not in IMAGE_EXTS:
             return
         try:
-            os.startfile(ref)                       # Windows-only (DD-4)
-        except OSError:
+            resolved = Path(ref).resolve()
+            if str(resolved).replace("\\", "/").startswith("//"):
+                return
+            if resolved.suffix.lower() not in IMAGE_EXTS:
+                return
+            if not stat.S_ISREG(resolved.stat().st_mode):
+                return
+            if hasattr(os, "startfile"):
+                os.startfile(ref)
+            else:
+                webbrowser.open(resolved.as_uri())
+        except (OSError, ValueError, RuntimeError, webbrowser.Error):
             pass
 
     # ---- project -----------------------------------------------------------
@@ -7716,7 +7731,10 @@ class TaskboardApp(App):
                 add_board_object(open_board)
                 continue
             try:
-                raw = json.loads(Path(e.path).read_text(encoding="utf-8"))
+                ep = Path(e.path)
+                if not stat.S_ISREG(ep.stat().st_mode):
+                    continue
+                raw = json.loads(ep.read_text(encoding="utf-8"))
             except (OSError, ValueError, RecursionError):
                 continue
             if isinstance(raw, dict):
@@ -7937,21 +7955,13 @@ class TaskboardApp(App):
         if project is None:
             return
         for ref in project.images:
+            if not isinstance(ref, str):
+                continue
             v = valid_url(ref)
             if v:
                 webbrowser.open(v)
                 continue
-            if ref.startswith(("\\\\", "//")) or ref.lower().startswith("file://"):
-                continue
-            if Path(ref).suffix.lower() not in IMAGE_EXTS or not os.path.isfile(ref):
-                continue
-            try:
-                if hasattr(os, "startfile"):
-                    os.startfile(ref)
-                else:
-                    webbrowser.open(Path(ref).resolve().as_uri())
-            except OSError:
-                pass
+            self._open_local_image(ref)
 
     def _pinfo_edit(self) -> None:
         board = self._real_board()

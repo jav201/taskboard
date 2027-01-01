@@ -886,17 +886,53 @@ def write_atomic(path: Path, text: str) -> None:
 
 
 def _quarantine_corrupt_file(path: Path):
-    """Copy a corrupt/unreadable board file to a `.corrupt` sidecar (never
-    clobbering an existing quarantine) so the user's bytes survive even if the
-    app later writes a fresh empty board. Returns the backup path, or None."""
+    """Copy a corrupt/unreadable regular board file to a `.corrupt` sidecar
+    without blocking on non-regular files or overwriting/following an existing
+    backup path. Returns the backup path, or None."""
     try:
-        if not path.exists() or path.stat().st_size == 0:
+        st = path.stat()
+    except (OSError, ValueError):
+        return None
+    if not stat.S_ISREG(st.st_mode) or st.st_size == 0:
+        return None
+    backup = path.with_name(path.name + ".corrupt")
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_BINARY", 0)
+    try:
+        fd: int | None = os.open(path, flags)
+    except (OSError, ValueError):
+        return None
+    try:
+        fst = os.fstat(fd)
+        if not stat.S_ISREG(fst.st_mode) or fst.st_size == 0:
             return None
-        backup = path.with_name(path.name + ".corrupt")
-        if not backup.exists():
-            shutil.copy2(path, backup)
-        return backup
+        src = os.fdopen(fd, "rb")
+        fd = None
+        with src:
+            data = src.read()
     except OSError:
+        return None
+    finally:
+        if fd is not None:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    if not data:
+        return None
+    created = False
+    try:
+        with open(backup, "xb") as dst:
+            created = True
+            dst.write(data)
+        return backup
+    except FileExistsError:
+        return None
+    except OSError:
+        if created:
+            try:
+                backup.unlink()
+            except OSError:
+                pass
         return None
 
 
@@ -1587,36 +1623,8 @@ class Board:
 
     # ---- persistence -------------------------------------------------------
     @classmethod
-    def load(cls, path: str | Path) -> "Board":
-        path = Path(path)
-        if not path.exists():
-            # a board this version seeds is new-model data: neither migration has
-            # anything to read on it (D-617; B1's links, this batch's milestones)
-            projects, tasks = seed_data()
-            at = stamp()                 # ONE clock read (Inc L, LLR-4301.6): every
-            for t in tasks:              # seeded task shares one add moment
-                t.created = at
-            board = cls(projects, tasks, path=path,
-                        settings={"migrations": {"links": LINKS_MIGRATION,
-                                                 "milestones": MILESTONES_MIGRATION}})
-            board.save()
-            return board
-        try:
-            # the load door: no control byte gets in. A file nested deeper than
-            # the cleaning can follow is unreadable like any other (S4-1).
-            raw = clean_strings(json.loads(path.read_text(encoding="utf-8")))
-        except (json.JSONDecodeError, OSError, TypeError, ValueError, RecursionError):
-            raw = None
-        if not isinstance(raw, dict):
-            # Whole file unreadable: quarantine a copy so a later save can never
-            # destroy the user's bytes, then start empty (the file is untouched).
-            backup = _quarantine_corrupt_file(path)
-            board = cls([], [], path)
-            board._load_report = {"file_unreadable": True,
-                                  "backup": str(backup) if backup else None,
-                                  "projects_rescued": 0, "tasks_rescued": 0}
-            return board
-        # per-item rescue: one malformed entry can NEVER empty the whole board.
+    def _from_raw(cls, raw: dict, path: Path) -> "Board":
+        """Build a Board from an already-parsed and cleaned JSON dict."""
         projects, p_rescued = [], 0
         for p in raw.get("projects", []) or []:
             try:
@@ -1626,7 +1634,7 @@ class Board:
                 p_rescued += 1
         tasks, t_rescued = [], 0
         for t in raw.get("tasks", []) or []:
-            task = Task.from_dict(t)                 # total: rescues internally
+            task = Task.from_dict(t)
             tasks.append(task)
             if task.extra.get("_rescued"):
                 t_rescued += 1
@@ -1636,12 +1644,54 @@ class Board:
                 and all(isinstance(p, str) and p for p in phases)):
             phases = None
         board = cls(projects, tasks, path, settings, phases, _baseline=False)
-        for t in board.tasks:                # snap to the board's spelling;
-            t.phase = board.canonical_phase(t.phase)   # unknown -> first
-        board._logged = board._take_baseline()   # the spelling is never read as a move
+        for t in board.tasks:
+            t.phase = board.canonical_phase(t.phase)
+        board._logged = board._take_baseline()
         board._load_report = {"file_unreadable": False, "backup": None,
                               "projects_rescued": p_rescued, "tasks_rescued": t_rescued}
         return board
+
+    @classmethod
+    def load(cls, path: str | Path) -> "Board":
+        path = Path(path)
+        try:
+            st = path.stat()
+        except FileNotFoundError:
+            try:
+                is_link = path.is_symlink()
+            except (OSError, ValueError):
+                is_link = True
+            if not is_link:
+                projects, tasks = seed_data()
+                at = stamp()
+                for t in tasks:
+                    t.created = at
+                board = cls(projects, tasks, path=path,
+                            settings={"migrations": {"links": LINKS_MIGRATION,
+                                                     "milestones": MILESTONES_MIGRATION}})
+                board.save()
+                return board
+            st = None
+        except (OSError, ValueError):
+            st = None
+        if st is None or not stat.S_ISREG(st.st_mode):
+            board = cls([], [], path)
+            board._load_report = {"file_unreadable": True,
+                                  "backup": None,
+                                  "projects_rescued": 0, "tasks_rescued": 0}
+            return board
+        try:
+            raw = clean_strings(json.loads(path.read_text(encoding="utf-8")))
+        except (json.JSONDecodeError, OSError, TypeError, ValueError, RecursionError):
+            raw = None
+        if not isinstance(raw, dict):
+            backup = _quarantine_corrupt_file(path)
+            board = cls([], [], path)
+            board._load_report = {"file_unreadable": True,
+                                  "backup": str(backup) if backup else None,
+                                  "projects_rescued": 0, "tasks_rescued": 0}
+            return board
+        return cls._from_raw(raw, path)
 
     @staticmethod
     def _to_dict(item, with_created: bool = False) -> dict:
@@ -1999,12 +2049,15 @@ class Board:
         self.projects.append(project)
         self.save()
 
-    def delete_task(self, tid: str) -> None:
+    def delete_task(self, tid: str, *, atomic: bool = False) -> None:
         first = next((t for t in self.tasks if t.id == tid), None)
         if first is not None:
             self.log_next([history.deleted(first)])
         self.tasks = [t for t in self.tasks if t.id != tid]
-        self.save()
+        if atomic:
+            self.save_atomic()
+        else:
+            self.save()
 
     def delete_project(self, pid: str) -> None:
         """Delete a project; its tasks become standalone (Inbox)."""

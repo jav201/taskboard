@@ -538,10 +538,14 @@ def test_tc_7608_flow_heatmap_calendar_unchanged_and_legend_3wd(tmp_path):
     assert cell_len(meaning) <= 44
 
 
-def test_tc_7609_flow_negative_weekend_and_edge_date_intervals(tmp_path):
+def test_tc_7609_flow_negative_weekend_and_edge_date_intervals(tmp_path, monkeypatch):
     """TC-7609 (LLR-6013.3): negative spans are skipped, weekend-only spans
     produce `0` (`0wd`), and `0001-01-01`/`9999-12-31` compute arithmetically
     without raising."""
+    monkeypatch.setattr(
+        models, "date", type("_D", (date,), {"today": classmethod(lambda c: TODAY_G3)})
+    )
+    models._board_holidays.cache_clear()
     edges = EX["flow"]["edges"]
     cal_none = models.board_calendar(
         Board([], [], tmp_path / "n.json", settings={"calendar": {"weekend": [5, 6], "countries": []}})

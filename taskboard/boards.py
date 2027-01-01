@@ -116,8 +116,12 @@ def file_lock(path, label: str | None = None):
     while True:
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except (FileExistsError, PermissionError):
-            fd = None   # PermissionError: Windows, while another instance removes it
+        except FileExistsError:
+            fd = None
+        except PermissionError:
+            if os.name != "nt":
+                raise
+            fd = None
         if fd is not None:
             try:
                 os.write(fd, token)
@@ -613,34 +617,60 @@ def open_elsewhere(path, mine: Path | None = None) -> list[datetime | None]:
 
 
 def file_state(path) -> str:
-    """Another board's file before it is read: "" when it exists, "file missing"
-    when it does not, "file unreadable" when the OS cannot check it — Python < 3.14
-    raises there (a locked folder, a drive that answers with an error) where 3.14
-    returns False (R-CI-1)."""
+    """Empty when the file is an existing regular file, `file missing` when absent
+    and not a symlink, `file unreadable` when non-regular, a dangling symlink, a
+    symlink loop, or blocked by the OS."""
     try:
-        return "" if Path(path).exists() else "file missing"
-    except OSError:
+        raw = os.fspath(path)
+        if isinstance(raw, str) and "\x00" in raw:
+            return "file unreadable"
+        if isinstance(raw, bytes) and b"\x00" in raw:
+            return "file unreadable"
+        p = Path(path)
+        if not p.exists():
+            try:
+                p.stat()
+            except FileNotFoundError:
+                return "file unreadable" if p.is_symlink() else "file missing"
+            except (OSError, ValueError):
+                return "file unreadable"
+            return "file unreadable"
+        return "" if p.is_file() else "file unreadable"
+    except (OSError, ValueError, TypeError):
         return "file unreadable"
 
 
 def peek_board(path) -> Board:
-    """A board read without writing: `Board.load` for a file that exists (it
-    writes nothing then), an empty unsaved board for one that does not —
-    `Board.load` would seed and SAVE sample data there. One the OS cannot check
-    is `file_unreadable` (R-CI-1)."""
+    """Read a board once without writing or seeding; non-regular entries,
+    dangling symlinks, and unreadable files return an empty unreadable board."""
     p = Path(path)
     try:
-        if not p.exists():
+        st = p.stat()
+    except FileNotFoundError:
+        try:
+            is_link = p.is_symlink()
+        except (OSError, ValueError):
+            is_link = True
+        if not is_link:
             return Board([], [], p)
-        readable = isinstance(json.loads(p.read_text(encoding="utf-8")), dict)
-    except (OSError, ValueError, RecursionError):
-        readable = False
-    if not readable:
+        st = None
+    except (OSError, ValueError):
+        st = None
+    if st is None or not stat.S_ISREG(st.st_mode):
         board = Board([], [], p)
         board._load_report = {"file_unreadable": True, "backup": None,
                               "projects_rescued": 0, "tasks_rescued": 0}
         return board
-    return Board.load(p)
+    try:
+        raw = clean_strings(json.loads(p.read_text(encoding="utf-8")))
+    except (OSError, ValueError, TypeError, RecursionError):
+        raw = None
+    if not isinstance(raw, dict):
+        board = Board([], [], p)
+        board._load_report = {"file_unreadable": True, "backup": None,
+                              "projects_rescued": 0, "tasks_rescued": 0}
+        return board
+    return Board._from_raw(raw, p)
 
 
 # ---- moving a project to another board (HLR-2206) ---------------------------

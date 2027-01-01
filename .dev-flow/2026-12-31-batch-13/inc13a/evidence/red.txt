@@ -1,0 +1,88 @@
+taskboard.__file__: taskboard/__init__.py
+FFFFF.FFFF                                                               [100%]
+=================================== FAILURES ===================================
+_____________ test_tc_8101_llr_6301_1_hook_executable_permissions ______________
+tests/test_batch13_inc13a.py:56: in test_tc_8101_llr_6301_1_hook_executable_permissions
+    assert mode & stat.S_IXUSR, f"hook lacks user execute bit: {oct(mode)}"
+E   AssertionError: hook lacks user execute bit: 0o100644
+E   assert (33188 & 64)
+E    +  where 64 = stat.S_IXUSR
+________ test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back ________
+tests/test_batch13_inc13a.py:127: in test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back
+    assert r_clean.returncode == 0, f"clean failed: {r_clean.stderr}"
+E   AssertionError: clean failed: /tmp/tmp.4XW2hQY2Pb/pt/test_tc_8102_llr_6301_2_hook_d0/repo/.githooks/pre-commit: 5: exec: python: not found
+E     
+E   assert 127 == 0
+E    +  where 127 = CompletedProcess(args=['/bin/sh', '/tmp/tmp.4XW2hQY2Pb/pt/test_tc_8102_llr_6301_2_hook_d0/repo/.githooks/pre-commit'],...tderr='/tmp/tmp.4XW2hQY2Pb/pt/test_tc_8102_llr_6301_2_hook_d0/repo/.githooks/pre-commit: 5: exec: python: not found\n').returncode
+__________ test_tc_8103_llr_6302_1_open_local_image_portable_fallback __________
+tests/test_batch13_inc13a.py:173: in test_tc_8103_llr_6302_1_open_local_image_portable_fallback
+    app._open_local_image(str(real))
+taskboard/app.py:7678: in _open_local_image
+    os.startfile(ref)                       # Windows-only (DD-4)
+    ^^^^^^^^^^^^
+E   AttributeError: module 'os' has no attribute 'startfile'
+________ test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards _________
+tests/test_batch13_inc13a.py:225: in test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards
+    app._open_local_image(ref)
+taskboard/app.py:7669: in _open_local_image
+    if ref.startswith(("\\\\", "//")):          # UNC path -> refuse (F3)
+       ^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'startswith'
+_________ test_tc_8105_llr_6303_1_file_lock_posix_permission_fast_fail _________
+tests/test_batch13_inc13a.py:248: in test_tc_8105_llr_6303_1_file_lock_posix_permission_fast_fail
+    with boards.file_lock(tmp_path / "board.json"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+taskboard/boards.py:142: in file_lock
+    raise OSError(f"{label or Path(path).name} is busy — another taskboard is "
+E   OSError: board.json is busy — another taskboard is writing it; try again in a few seconds (/tmp/tmp.4XW2hQY2Pb/pt/test_tc_8105_llr_6303_1_file_l0/board.json.lock)
+____ test_tc_8107_llr_6304_1_peek_board_single_read_and_non_regular_reject _____
+tests/test_batch13_inc13a.py:311: in test_tc_8107_llr_6304_1_peek_board_single_read_and_non_regular_reject
+    peeked = boards.peek_board(good)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/boards.py:643: in peek_board
+    return Board.load(p)
+           ^^^^^^^^^^^^^
+tests/test_batch13_inc13a.py:307: in forbid_load
+    raise AssertionError("peek_board must not delegate to Board.load")
+E   AssertionError: peek_board must not delegate to Board.load
+_________ test_tc_8108_llr_6304_2_board_load_non_regular_and_warn_copy _________
+tests/test_batch13_inc13a.py:364: in test_tc_8108_llr_6304_2_board_load_non_regular_and_warn_copy
+    b_null = Board.load(str(tmp_path / "bad\x00.json"))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+taskboard/models.py:1602: in load
+    board.save()
+taskboard/models.py:1718: in save
+    self.path.write_text(self._serialized(), encoding="utf-8")
+/usr/lib/python3.12/pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: embedded null byte
+____________ test_tc_8109_llr_6304_3_quarantine_corrupt_file_guards ____________
+tests/test_batch13_inc13a.py:441: in test_tc_8109_llr_6304_3_quarantine_corrupt_file_guards
+    assert models._quarantine_corrupt_file(corrupt2) is None
+E   AssertionError: assert PosixPath('/tmp/tmp.4XW2hQY2Pb/pt/test_tc_8109_llr_6304_3_quaran0/bad2.json.corrupt') is None
+E    +  where PosixPath('/tmp/tmp.4XW2hQY2Pb/pt/test_tc_8109_llr_6304_3_quaran0/bad2.json.corrupt') = <function _quarantine_corrupt_file at 0x7b366e5e6980>(PosixPath('/tmp/tmp.4XW2hQY2Pb/pt/test_tc_8109_llr_6304_3_quaran0/bad2.json'))
+E    +    where <function _quarantine_corrupt_file at 0x7b366e5e6980> = models._quarantine_corrupt_file
+_________ test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular _________
+tests/test_batch13_inc13a.py:469: in test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular
+    assert boards.file_state(adir) == "file unreadable"
+E   AssertionError: assert '' == 'file unreadable'
+E     
+E     - file unreadable
+=========================== short test summary info ============================
+FAILED tests/test_batch13_inc13a.py::test_tc_8101_llr_6301_1_hook_executable_permissions
+FAILED tests/test_batch13_inc13a.py::test_tc_8102_llr_6301_2_hook_dispatches_python3_and_falls_back
+FAILED tests/test_batch13_inc13a.py::test_tc_8103_llr_6302_1_open_local_image_portable_fallback
+FAILED tests/test_batch13_inc13a.py::test_tc_8104_llr_6302_2_image_open_hostile_and_symlink_guards
+FAILED tests/test_batch13_inc13a.py::test_tc_8105_llr_6303_1_file_lock_posix_permission_fast_fail
+FAILED tests/test_batch13_inc13a.py::test_tc_8107_llr_6304_1_peek_board_single_read_and_non_regular_reject
+FAILED tests/test_batch13_inc13a.py::test_tc_8108_llr_6304_2_board_load_non_regular_and_warn_copy
+FAILED tests/test_batch13_inc13a.py::test_tc_8109_llr_6304_3_quarantine_corrupt_file_guards
+FAILED tests/test_batch13_inc13a.py::test_tc_8110_llr_6304_4_file_state_tags_and_lens_non_regular
+9 failed, 1 passed in 2.25s
