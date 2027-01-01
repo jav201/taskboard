@@ -283,9 +283,9 @@ class LensBoard(Board):
         if task not in self.tasks:
             self.tasks.append(task)
 
-    def delete_task(self, tid: str) -> None:
+    def delete_task(self, tid: str, *, atomic: bool = False) -> None:
         if any(t.id == tid for t in self.open_board.tasks):
-            self.open_board.delete_task(tid)
+            self.open_board.delete_task(tid, atomic=atomic)
         self.tasks = [t for t in self.tasks if t.id != tid]
 
     def delete_project(self, pid: str) -> None:

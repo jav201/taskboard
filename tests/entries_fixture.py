@@ -620,9 +620,9 @@ class SaveSpy:
             spy.stage_at_add.append(task_stage(proj, task) if task_stage else None)
             return real_add(board, task)
 
-        def delete_task(board, tid):
+        def delete_task(board, tid, *args, **kwargs):
             spy.counts["delete_task"] += 1
-            return real_del(board, tid)
+            return real_del(board, tid, *args, **kwargs)
 
         monkeypatch.setattr(models.Board, "save", save)
         monkeypatch.setattr(models.Board, "save_atomic", save_atomic)

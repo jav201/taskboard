@@ -24,7 +24,7 @@ from textual.color import Color
 from textual.command import DiscoveryHit, Hit, Hits, Provider
 from textual.containers import Grid, Horizontal, Vertical, VerticalScroll
 from textual.keys import format_key
-from textual.markup import escape as escape_markup
+from textual.markup import escape as escape_markup, to_content
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Input, Static
 
@@ -3654,16 +3654,28 @@ class TaskboardApp(App):
     # ---- the notice tray (batch 2026-12-18-batch-01, incP0) -------------------
     def notify(self, message: str, *, title: str = "", severity: str = "information",
                timeout: float | None = None, markup: bool = True) -> None:
-        """Every notification: the toolkit's own list first and unchanged (its toast box
-        is never painted, `Toast { visibility: hidden; }`), then a notice in the tray,
-        the counter, and one toast row on the screen on top (HLR-5801, HLR-5803)."""
+        """Every notification: downgrade malformed markup, control chars, or non-string
+        messages to plain text before handing to the toolkit, then record in the tray,
+        counter, and one toast row on top (HLR-5801, HLR-5803, LLR-6305.1, LLR-6305.2)."""
+        safe_markup = bool(markup)
+        if not isinstance(message, str):
+            message = str(message)
+            safe_markup = False
+        elif safe_markup:
+            if strip_controls(message) != message:
+                safe_markup = False
+            else:
+                try:
+                    to_content(message)
+                except Exception:
+                    safe_markup = False
         super().notify(message, title=title, severity=severity, timeout=timeout,
-                       markup=markup)
+                       markup=safe_markup)
         tray = getattr(self, "tray", None)
         if tray is None:
             return
         notice = Notice(at=datetime.now(), severity=severity, source=source_of(title),
-                        text=kept_text(message, markup), board=self._board_name(),
+                        text=kept_text(message, safe_markup), board=self._board_name(),
                         seen=self._tray_open)
         tray.record(notice)
         self._tray_changed()
@@ -5997,6 +6009,7 @@ class TaskboardApp(App):
                 self.refresh_view()
 
         def fail_save(exc, entry, rollback):
+            board._log_write(False)
             self._undo_stack.append(entry)
             rollback()
             done()
@@ -6006,9 +6019,6 @@ class TaskboardApp(App):
         while self._undo_stack:
             entry = self._undo_stack.pop()
             if "created" in entry:
-                # the add strip's commit is ONE step (incS2, LLR-5667.2): look
-                # the task up by id; a stale entry is skipped with no write and
-                # no notice, continuing down the stack
                 info = entry["created"]
                 tid = info.get("task_id")
                 task = board.task_by_id(tid)
@@ -6018,7 +6028,7 @@ class TaskboardApp(App):
                 idx = board.tasks.index(created_task)
                 try:
                     board.log_next(undo=True)
-                    board.delete_task(tid)
+                    board.delete_task(tid, atomic=True)
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         if board.task_by_id(tid) is None:
@@ -6067,9 +6077,9 @@ class TaskboardApp(App):
                 try:
                     board.log_next(undo=True)
                     if task is not None:
-                        board.delete_task(tid)          # its own save, the one save
+                        board.delete_task(tid, atomic=True)
                     else:
-                        board.save()
+                        board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         project.extra["entries"] = stored
@@ -6094,7 +6104,7 @@ class TaskboardApp(App):
                             setattr(t, f, v)
                 try:
                     board.log_next(undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         for t, f, v in reversed(prior):
@@ -6106,8 +6116,6 @@ class TaskboardApp(App):
                                  undo=False)
                 return
             if "migration" in entry:
-                # the whole link migration is ONE step; the mark stays, so it
-                # never runs again on its own (D-517)
                 prior = []
                 for one in entry["migration"]:
                     t = board.task_by_id(one["task_id"])
@@ -6118,7 +6126,7 @@ class TaskboardApp(App):
                             setattr(t, f, list(v) if f == "depends_on" else v)
                 try:
                     board.log_next(undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         for t, f, v in reversed(prior):
@@ -6130,9 +6138,6 @@ class TaskboardApp(App):
                                  undo=False)
                 return
             if "cascade" in entry:
-                # one date move is ONE step — every moved task's dates come back
-                # together (LLR-604.2; a task purged since is skipped, the
-                # shipped stale-entry rule)
                 cas = entry["cascade"]
                 snap = {one["task_id"]: (one["fields"]["start_date"],
                                          one["fields"]["due_date"])
@@ -6145,10 +6150,7 @@ class TaskboardApp(App):
                 restore(board, snap)
                 try:
                     board.log_next(undo=True)
-                    if len(cas["tasks"]) > 1:
-                        board.save_atomic()
-                    else:
-                        board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     fail_save(exc, entry, lambda: restore(board, current))
                     return
@@ -6156,8 +6158,6 @@ class TaskboardApp(App):
                 self._clear_outcome()
                 return
             if "templates" in entry:
-                # one insert is ONE step — every created task goes together
-                # (the milestones pattern, applied to removal)
                 n = len(entry["templates"])
                 before_tasks = list(board.tasks)
                 before_selected = self.selected_task_id
@@ -6167,7 +6167,7 @@ class TaskboardApp(App):
                 self.selected_task_id = None
                 try:
                     board.log_next([history.deleted(t) for t in removed], undo=True)
-                    board.save()
+                    board.save_atomic()
                 except (OSError, PermissionError) as exc:
                     def rollback():
                         board.tasks = before_tasks
@@ -6281,6 +6281,7 @@ class TaskboardApp(App):
                     board.log_next(undo=True)
                     board.save_atomic()
                 except OSError as exc:
+                    board._log_write(False)
                     board.projects[:] = before
                     self._undo_stack.append(entry)
                     self.notify(f"The project order could not be saved: {exc}.",
@@ -6296,9 +6297,9 @@ class TaskboardApp(App):
             if task is None:
                 gone = entry.get("task")
                 if gone is None:
-                    continue            # purged since the snapshot: stale, skip
+                    continue
                 idx = min(entry["index"], len(board.tasks))
-                board.tasks.insert(idx, gone)   # SAME object, SAME id
+                board.tasks.insert(idx, gone)
                 task = gone
                 back = [history.deleted(gone, back=True)]
             else:
@@ -6306,10 +6307,10 @@ class TaskboardApp(App):
                 for f, v in entry["fields"].items():
                     cur = getattr(task, f)
                     prior_fields.append((task, f, list(cur) if f == "depends_on" else cur))
-                    setattr(task, f, v)
+                    setattr(task, f, list(v) if f == "depends_on" else v)
             try:
                 board.log_next(back, undo=True)
-                board.save()
+                board.save_atomic()
             except (OSError, PermissionError) as exc:
                 def rollback():
                     if prior_fields:

@@ -2049,12 +2049,15 @@ class Board:
         self.projects.append(project)
         self.save()
 
-    def delete_task(self, tid: str) -> None:
+    def delete_task(self, tid: str, *, atomic: bool = False) -> None:
         first = next((t for t in self.tasks if t.id == tid), None)
         if first is not None:
             self.log_next([history.deleted(first)])
         self.tasks = [t for t in self.tasks if t.id != tid]
-        self.save()
+        if atomic:
+            self.save_atomic()
+        else:
+            self.save()
 
     def delete_project(self, pid: str) -> None:
         """Delete a project; its tasks become standalone (Inbox)."""
