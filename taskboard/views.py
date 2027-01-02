@@ -1271,10 +1271,200 @@ def _grid_mercury_cell(lane: LaneFacts, today: date, r: int, n_rows: int,
     return " " + c(rail, rail_tone)
 
 
+def _add_hit(hit_map: dict | None, y: int, x0: int, x1: int,
+             kind: str, target) -> None:
+    """Append one horizontal hit span `(x0, x1, kind, target)` on frame row `y`."""
+    if not isinstance(hit_map, dict) or y < 0 or x1 <= x0:
+        return
+    rows = hit_map.setdefault("rows", {})
+    rows.setdefault(y, []).append((x0, x1, kind, target))
+
+
+def _shift_hit_map(hit_map: dict | None, delta: int, min_y: int = 0) -> None:
+    """Shift hit rows, gantt bar rows, and kanban body_y0 at or below `min_y` by `delta`."""
+    if not isinstance(hit_map, dict) or delta == 0:
+        return
+    rows = hit_map.get("rows")
+    if isinstance(rows, dict):
+        shifted: dict[int, list] = {}
+        for y, spans in rows.items():
+            ny = y + delta if y >= min_y else y
+            if ny >= 0:
+                shifted.setdefault(ny, []).extend(spans)
+        hit_map["rows"] = shifted
+    gt = hit_map.get("gantt")
+    if isinstance(gt, dict) and isinstance(gt.get("bars"), dict):
+        shifted_bars = {}
+        for tid, (by, bx0, bx1) in gt["bars"].items():
+            ny = by + delta if by >= min_y else by
+            if ny >= 0:
+                shifted_bars[tid] = (ny, bx0, bx1)
+        gt["bars"] = shifted_bars
+    kb = hit_map.get("kanban")
+    if isinstance(kb, dict):
+        for key in ("body_y0", "body_y1"):
+            val = kb.get(key)
+            if isinstance(val, int) and not isinstance(val, bool) and val >= min_y:
+                kb[key] = max(0, val + delta)
+
+
+def hit_at(hit_map, x, y) -> tuple[str, object] | None:
+    """Resolve `(x, y)` in `hit_map` to `(kind, target)` or `None` with strict validation."""
+    if (isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or x < 0 or y < 0):
+        return None
+    if not isinstance(hit_map, dict):
+        return None
+    rows = hit_map.get("rows")
+    if not isinstance(rows, dict):
+        return None
+    spans = rows.get(y)
+    if not isinstance(spans, (list, tuple)):
+        return None
+    for span in spans:
+        if isinstance(span, tuple) and len(span) == 4:
+            x0, x1, kind, target = span
+            if (not isinstance(x0, bool) and not isinstance(x1, bool)
+                    and isinstance(x0, int) and isinstance(x1, int)
+                    and x0 <= x < x1):
+                return (kind, target)
+    return None
+
+
+def _task_bar_bounds(t: Task, ax: GanttAxis, field_x0: int) -> tuple[int, int] | None:
+    """Screen-column half-open `[x0, x1)` bounds for a dated task bar on `ax`."""
+    if ax.w <= 0:
+        return None
+    s = parse_iso(t.start_date)
+    d = parse_iso(t.due_date)
+    if t.milestone:
+        if d is None or ax.w < 3:
+            return None
+        c = max(0, min(ax.w - 1, ax.cell(d)))
+        return (field_x0 + c, field_x0 + c + 1)
+    if s is None and d is None:
+        return None
+    if s is not None and d is not None and s == d:
+        c = ax.cell(d)
+        if 0 <= c < ax.w:
+            return (field_x0 + c, field_x0 + c + 1)
+        return None
+    a = ax.cell(s or ax.today)
+    b = ax.end_cell(d or ax.today)
+    if b < a:
+        a, b = b, a
+    lo, hi = a, b + 1
+    c0 = max(0, min(ax.w, lo))
+    c1 = max(c0, min(ax.w, hi))
+    if c1 <= c0:
+        c0 = min(max(0, lo), ax.w - 1)
+        c1 = c0 + 1
+    return (field_x0 + c0, field_x0 + c1)
+
+
+def gantt_drag_mode(hit_map, x, y) -> tuple[str, str] | None:
+    """Classify `(x, y)` on a Gantt bar as `("resize", tid)` or `("move", tid)`, or `None`."""
+    if (isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or x < 0 or y < 0):
+        return None
+    if not isinstance(hit_map, dict):
+        return None
+    gt = hit_map.get("gantt")
+    if not isinstance(gt, dict):
+        return None
+    bars = gt.get("bars")
+    if not isinstance(bars, dict):
+        return None
+    for tid, rect in bars.items():
+        if not isinstance(tid, str) or not isinstance(rect, tuple) or len(rect) != 3:
+            continue
+        by, bx0, bx1 = rect
+        if (isinstance(by, bool) or isinstance(bx0, bool) or isinstance(bx1, bool)
+                or not isinstance(by, int) or not isinstance(bx0, int) or not isinstance(bx1, int)):
+            continue
+        if by == y and bx0 <= x < bx1:
+            if bx1 - bx0 >= 2 and x == bx1 - 1:
+                return ("resize", tid)
+            return ("move", tid)
+    return None
+
+
+def gantt_drag_delta(hit_map, start_x, cur_x) -> int:
+    """Convert bounded horizontal pointer motion `(start_x -> cur_x)` into exact integer calendar-day shift."""
+    if (isinstance(start_x, bool) or isinstance(cur_x, bool)
+            or not isinstance(start_x, int) or not isinstance(cur_x, int)
+            or start_x < 0 or cur_x < 0):
+        return 0
+    if not isinstance(hit_map, dict):
+        return 0
+    gt = hit_map.get("gantt")
+    if not isinstance(gt, dict):
+        return 0
+    ax = gt.get("ax")
+    field_x0 = gt.get("field_x0")
+    if (not isinstance(ax, GanttAxis)
+            or isinstance(field_x0, bool) or not isinstance(field_x0, int) or field_x0 < 0
+            or isinstance(ax.w, bool) or not isinstance(ax.w, int) or ax.w <= 0
+            or isinstance(ax.k, bool) or not isinstance(ax.k, (int, float))
+            or not math.isfinite(ax.k) or ax.k <= 0):
+        return 0
+    chip_w = gt.get("chip_w", 0)
+    if isinstance(chip_w, bool) or not isinstance(chip_w, int) or chip_w < 0:
+        chip_w = 0
+    if not (field_x0 <= start_x < field_x0 + ax.w):
+        return 0
+    if cur_x >= field_x0 + ax.w + chip_w:
+        return 0
+    try:
+        d0 = ax.day(start_x - field_x0)
+        d1 = ax.day(cur_x - field_x0)
+    except (OverflowError, ValueError, TypeError):
+        return 0
+    return (d1 - d0).days
+
+
+def kanban_col_at(hit_map, x, y) -> tuple[str, bool] | None:
+    """Resolve `(x, y)` inside Kanban column body bounds to `(phase_name, is_rail)` or `None`."""
+    if (isinstance(x, bool) or isinstance(y, bool)
+            or not isinstance(x, int) or not isinstance(y, int)
+            or x < 0 or y < 0):
+        return None
+    if not isinstance(hit_map, dict):
+        return None
+    kb = hit_map.get("kanban")
+    if not isinstance(kb, dict):
+        return None
+    by0 = kb.get("body_y0")
+    if isinstance(by0, bool) or not isinstance(by0, int) or by0 < 0 or y < by0:
+        return None
+    if "body_y1" in kb:
+        by1 = kb.get("body_y1")
+        if isinstance(by1, bool) or not isinstance(by1, int) or y >= by1:
+            return None
+    cols = kb.get("cols")
+    if not isinstance(cols, (list, tuple)):
+        return None
+    for item in cols:
+        if not isinstance(item, tuple) or len(item) != 4:
+            continue
+        cx0, cx1, phase, is_rail = item
+        if (isinstance(cx0, bool) or isinstance(cx1, bool)
+                or not isinstance(cx0, int) or not isinstance(cx1, int)
+                or not isinstance(phase, str) or not phase
+                or not isinstance(is_rail, bool)):
+            continue
+        if 0 <= cx0 < cx1 and cx0 <= x < cx1:
+            return (phase, is_rail)
+    return None
+
+
 def _grid_render(board: Board, show_archived: bool,
                  selected_id: str | None, today: date,
                  width: int, height: int, sweep: float = 1.0,
-                 line_map: dict[str, int] | None = None) -> Text:
+                 line_map: dict[str, int] | None = None,
+                 hit_map: dict | None = None) -> Text:
     """The grid: 2×3 panels with mercury spine + sediment bar + task rows."""
     today = today or date.today()
     w = _clamp_width(width)
@@ -1321,11 +1511,15 @@ def _grid_render(board: Board, show_archived: bool,
             for _ in range(n_cols - len(panels)):
                 parts.append(" " * (col_w - 1))
             lines.append(line(_pad(sep.join(parts), inner)))
-            if line_map is not None:
-                for lane, rows in panels:
-                    _, tid = rows[r_] if r_ < len(rows) else ("", None)
-                    if tid is not None:
-                        line_map[tid] = len(lines) - 1
+            y_row = len(lines) - 1
+            for ci, (lane, rows) in enumerate(panels):
+                _, tid = rows[r_] if r_ < len(rows) else ("", None)
+                if tid is not None:
+                    if line_map is not None:
+                        line_map[tid] = y_row
+                    if hit_map is not None:
+                        cx0 = ci * (col_w + 1)
+                        _add_hit(hit_map, y_row, cx0, cx0 + col_w, "task", tid)
         if li < layers_n - 1:
             lines.append(line(c("─" * inner, "frame")))
     lines.append(bottom(None, w))
@@ -1983,7 +2177,7 @@ def absence_line(lanes: list[LaneFacts], today: date, inner: int) -> str:
 
 def render_swimlanes(board, show_archived, selected_id, today=None,
                      width=68, height=0, line_map=None, tick=0,
-                     presentation="waves") -> Text:
+                     presentation="waves", hit_map=None) -> Text:
     """Lanes: projects RANKED by pressure on one shared axis of days. The one
     that needs you now gets a drawn field; the rest get a row each; the ones
     with nothing open rest at the bottom. Nothing is ever dropped in silence —
@@ -1996,7 +2190,7 @@ def render_swimlanes(board, show_archived, selected_id, today=None,
     today = today or date.today()
     if presentation == "grid":
         return _grid_render(board, show_archived, selected_id, today,
-                            width, height, line_map=line_map)
+                            width, height, line_map=line_map, hit_map=hit_map)
     w = _clamp_width(width)
     inner = w
     h = height or 24
@@ -2040,8 +2234,12 @@ def render_swimlanes(board, show_archived, selected_id, today=None,
 
     for markup, tid in body:
         lines.append(line(_pad(markup, inner)))
-        if tid is not None and line_map is not None:
-            line_map[tid] = len(lines) - 1
+        if tid is not None:
+            y_row = len(lines) - 1
+            if line_map is not None:
+                line_map[tid] = y_row
+            if hit_map is not None:
+                _add_hit(hit_map, y_row, 0, inner, "task", tid)
 
     # the ladder's third step, and only when the first two are exhausted:
     # nothing was shed, and there are cells the body did not want
@@ -3791,13 +3989,13 @@ def _gantt_legend(width: int, drawn: set[str], classes: tuple = (),
 def render_gantt(board, show_archived, selected_id, today=None,
                  width=68, height=0, line_map=None, tick=0,
                  focus: str | None = None, previous: str | None = None,
-                 staged_hint: bool = False) -> Text:
+                 staged_hint: bool = False, hit_map=None) -> Text:
     """The gantt as the app paints it: `_gantt_frame`'s rows, closed by the
     one-line legend when a row is spare (LLR-101.10)."""
     lines, drawn, _groups, _ax = _gantt_frame(board, show_archived, selected_id, today,
                                               width, height, line_map, tick, focus,
                                               previous, done_rows=True,
-                                              staged_hint=staged_hint)
+                                              staged_hint=staged_hint, hit_map=hit_map)
     w = _clamp_width(width)
     pinned = 0
     if len(lines) < (height or 24):
@@ -3812,7 +4010,8 @@ def render_gantt(board, show_archived, selected_id, today=None,
 def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height=0,
                  line_map=None, tick=0, focus: str | None = None,
                  previous: str | None = None, pinned_id: str | None = None,
-                 done_rows: bool = False, staged_hint: bool = False):
+                 done_rows: bool = False, staged_hint: bool = False,
+                 hit_map=None):
     """THE WHOLE BOARD, FITTED (G-A), WITH A RULER THAT ANSWERS (AX-2).
 
     The shipped gantt laid every board on two days per cell with today at 30 %
@@ -3863,11 +4062,17 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     # the head: what is late, and how long the critical chain is
     late_n = sum(g.late for g in groups)
     focus_p = board.project_by_id(focus) if focus else None
+    chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+    hdr_chips: list[tuple[int, int, str]] = []
     title = c("◆ GANTT", "bright", bold=True)
     if focus_p is not None:
+        fx0 = chip_w_hdr + vis(_strip(title))
         title += c(escape(" (focused: " + clip(focus_p.name, 40) + ")"), "mut")
-    elif focus:                    # the focused project is not on this (filtered) board
+        hdr_chips.append((fx0, chip_w_hdr + vis(_strip(title)), "focus_exit"))
+    elif focus:
+        fx0 = chip_w_hdr + vis(_strip(title))
         title += c(" (focused)", "mut")
+        hdr_chips.append((fx0, chip_w_hdr + vis(_strip(title)), "focus_exit"))
     right_bits = [c(f"▲{late_n} past due", "over", bold=True) if late_n
                   else c("nothing past due", "dim")]
     if chain:
@@ -3875,9 +4080,16 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
     right_str = c(" · ", "dim").join(right_bits)
     if staged_hint:
         cue = " · all projects (⇥ stages)" if focus is None else " · ⇥ stages"
-        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
         if chip_w_hdr + vis(_strip(title)) + len(cue) + vis(_strip(right_str)) + 3 <= w:
+            tx0 = chip_w_hdr + vis(_strip(title))
             title += c(cue, "mut")
+            hdr_chips.append((tx0, chip_w_hdr + vis(_strip(title)), "toggle_presentation"))
+    if hit_map is not None and hdr_chips:
+        tvis = chip_w_hdr + vis(_strip(title))
+        limit = (w - 1) if tvis > w else w
+        for cx0, cx1, act in hdr_chips:
+            if cx0 < limit and min(cx1, limit) > cx0:
+                _add_hit(hit_map, 0, cx0, min(cx1, limit), "chip", act)
     lines = [_head(board, title, right_str, w, tone="bright")]
 
     # the ruler
@@ -4080,20 +4292,50 @@ def _gantt_frame(board, show_archived, selected_id, today=None, width=68, height
 
     if not groups:
         lines.append(_pad(c("  (nothing scheduled — press 'a' to add a task)", "dim"), w))
+    field_x0 = label_w + 1
+    bars: dict[str, tuple[int, int, int]] = {}
     for markup, tid in rows:
         lines.append(markup)
-        if tid is not None and line_map is not None:
-            line_map[tid] = len(lines) - 1
+        y_row = len(lines) - 1
+        if tid is not None:
             lane = lane_by_stop.get(tid)
-            if lane is not None:                 # SEAM-9: every lane id maps here
-                for m in lane:
-                    line_map[m.id] = len(lines) - 1
+            if line_map is not None:
+                line_map[tid] = y_row
+                if lane is not None:
+                    for m in lane:
+                        line_map[m.id] = y_row
+            if hit_map is not None:
+                if lane is not None:
+                    for rec in _lane_marks(lane, selected_id, board, ax, today):
+                        lead = next((m for m in rec.members if m.id == selected_id),
+                                    rec.members[0])
+                        _add_hit(hit_map, y_row, field_x0 + rec.start,
+                                 field_x0 + rec.start + rec.length, "task", lead.id)
+                    _add_hit(hit_map, y_row, 0, w, "task", tid)
+                else:
+                    _add_hit(hit_map, y_row, 0, w, "task", tid)
+                    task_obj = board.task_by_id(tid)
+                    if task_obj is not None:
+                        bounds = _task_bar_bounds(task_obj, ax, field_x0)
+                        if bounds is not None:
+                            bars[tid] = (y_row, bounds[0], bounds[1])
+    if hit_map is not None:
+        hit_map["gantt"] = {
+            "ax": ax,
+            "label_w": label_w,
+            "field_x0": field_x0,
+            "field_w": field_w,
+            "chip_w": chip_w,
+            "bars": bars,
+        }
     if strip:
-        lines.insert(1 + GANTT_RULER_ROWS, strip)   # under the ruler, over the body
+        lines.insert(1 + GANTT_RULER_ROWS, strip)
         if line_map is not None:
             for tid in list(line_map):
                 if line_map[tid] >= 1 + GANTT_RULER_ROWS:
                     line_map[tid] += 1
+        if hit_map is not None:
+            _shift_hit_map(hit_map, 1, min_y=1 + GANTT_RULER_ROWS)
     return lines, drawn, groups, ax
 
 
@@ -5151,7 +5393,8 @@ def _stage_summary(projs) -> str:
 
 
 def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, height: int,
-                search_query: str | None = None, line_map: dict | None = None
+                search_query: str | None = None, line_map: dict | None = None,
+                hit_map: dict | None = None
                 ) -> tuple[Text, dict]:
     """THE GANTT WITH STAGES (HLR-5721..5729): the head, the shipped two-row
     ruler on the stage window, the gantt rows at the first fold that fits, the
@@ -5174,16 +5417,27 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
     chip_prefix = _stage_board_chip(getattr(board, "label", None))
     title = c("◆ GANTT · STAGES", "bright", bold=True)
     right = c("finished · read back", "done") if scope.retro else _stage_summary(projs)
+    hdr_chips: list[tuple[int, int, str]] = []
     if scope.focused is not None:
+        fx0 = vis(_strip(chip_prefix + title))
         title += c(" (focused: " + _literal_cell(scope.focused.name, 40, pad=False) + ")",
                    "mut")
+        hdr_chips.append((fx0, vis(_strip(chip_prefix + title)), "focus_exit"))
     else:
         unstaged_n = sum(1 for p in board.projects
                          if not p.archived and not models.project_stages(p))
         if unstaged_n:
             cue = f" · {unstaged_n} without stages (⇥ all)"
             if vis(_strip(chip_prefix + title)) + len(cue) + vis(_strip(right)) + 3 <= w:
+                tx0 = vis(_strip(chip_prefix + title))
                 title += c(cue, "mut")
+                hdr_chips.append((tx0, vis(_strip(chip_prefix + title)), "toggle_presentation"))
+    if hit_map is not None and hdr_chips:
+        tvis = vis(_strip(chip_prefix + title))
+        limit = (w - 1) if tvis > w else w
+        for cx0, cx1, act in hdr_chips:
+            if cx0 < limit and min(cx1, limit) > cx0:
+                _add_hit(hit_map, 0, cx0, min(cx1, limit), "chip", act)
     top = [_pad(header(chip_prefix + title, right, w, "bright"), w)]
     mcells = gantt_month_row(ax, today, marks)
     dcells, _meta = gantt_day_row(ax, today, None)
@@ -5241,6 +5495,29 @@ def stage_gantt(board, scope: StageScope, sel, today: date | None, width: int, h
         keys[lower + i] = key
     if line_map is not None:
         line_map.update(tids)
+    if hit_map is not None:
+        field_x0 = label_w + 1
+        bars: dict[str, tuple[int, int, int]] = {}
+        for y_row, key in sorted(keys.items()):
+            if isinstance(key, tuple) and key:
+                if key[0] == "task" and len(key) >= 2:
+                    tid = key[1]
+                    _add_hit(hit_map, y_row, 0, w, "task", tid)
+                    task_obj = board.task_by_id(tid)
+                    if task_obj is not None:
+                        bounds = _task_bar_bounds(task_obj, ax, field_x0)
+                        if bounds is not None:
+                            bars[tid] = (y_row, bounds[0], bounds[1])
+                else:
+                    _add_hit(hit_map, y_row, 0, w, key[0], key)
+        hit_map["gantt"] = {
+            "ax": ax,
+            "label_w": label_w,
+            "field_x0": field_x0,
+            "field_w": field_w,
+            "chip_w": chip_w,
+            "bars": bars,
+        }
     return to_text(lines, h, w, pinned=1), dict(sorted(keys.items()))
 
 
@@ -5505,7 +5782,8 @@ def _focus_detail_lines(board: Board, task: Task, today: date, width: int) -> li
 
 
 def _focus_cards(board: Board, tasks: list[Task], selected_id: str | None,
-                 today: date, inner: int, line_map: dict | None) -> list[str]:
+                 today: date, inner: int, line_map: dict | None,
+                 hit_map: dict | None = None, base_y: int = 0) -> list[str]:
     """Card-stream presentation: one vertical card per pinned task."""
     lines: list[str] = []
     if not tasks:
@@ -5516,6 +5794,7 @@ def _focus_cards(board: Board, tasks: list[Task], selected_id: str | None,
         p = board.project_by_id(t.project_id)
         pcol = p.color if p else "dim"
         spine = c("▌" if sel else "▎", pcol)
+        start_y = len(lines)
         lines.append(line(spine + " "
                           + _milestone_title(t, board, today, max(0, inner - 3), sel)))
         if line_map is not None:
@@ -5533,6 +5812,10 @@ def _focus_cards(board: Board, tasks: list[Task], selected_id: str | None,
         att = _focus_attachments(t, max(0, inner - 4))
         if att:
             lines.append(line("  " + att))
+
+        if hit_map is not None:
+            for row_i in range(start_y, len(lines)):
+                _add_hit(hit_map, base_y + row_i, 0, inner, "task", t.id)
 
         lines.append(line(c("─" * max(0, inner), "frame")))
     return lines
@@ -5573,7 +5856,8 @@ def _image_thumbnail_markup(path: str, width: int = 18, height: int = 4) -> str:
 
 def _focus_tiles(board: Board, tasks: list[Task], selected_id: str | None,
                  today: date, inner: int, line_map: dict | None,
-                 show_project_headers: bool = True) -> list[str]:
+                 show_project_headers: bool = True,
+                 hit_map: dict | None = None, base_y: int = 0) -> list[str]:
     """Tile-grid presentation: large, dense project-framed cards.
 
     Each tile is 58 cells wide and 11 rows tall, grouped under project headers.
@@ -5736,22 +6020,32 @@ def _focus_tiles(board: Board, tasks: list[Task], selected_id: str | None,
         else:
             gap_widths = []
 
+        row_top = len(lines)
         if line_map is not None:
             for t in row_tasks:
-                line_map[t.id] = len(lines)
+                line_map[t.id] = row_top
         for r in range(11):
             parts = [tl[r] for tl in row_tile_lines]
             combined = ""
+            rx = 0
             for j, part in enumerate(parts):
                 combined += part
+                if hit_map is not None:
+                    pw = vis(_strip(part))
+                    _add_hit(hit_map, base_y + row_top + r, rx, rx + pw,
+                             "task", row_tasks[j].id)
+                    rx += pw
                 if j < len(parts) - 1:
                     combined += " " * gap_widths[j]
+                    if hit_map is not None:
+                        rx += gap_widths[j]
             lines.append(line(combined))
     return lines
 
 
 def _focus_review(board: Board, tasks: list[Task], selected_id: str | None,
-                  today: date, inner: int, line_map: dict | None) -> list[str]:
+                  today: date, inner: int, line_map: dict | None,
+                  hit_map: dict | None = None) -> list[str]:
     """Review queue: one task full-size left, the rest in a stale-first rail."""
     lines: list[str] = []
     if not tasks:
@@ -5846,17 +6140,27 @@ def _focus_review(board: Board, tasks: list[Task], selected_id: str | None,
     for r in range(n_rows):
         lft = pad_m(left_rows[r], w_l) if r < len(left_rows) else " " * w_l
         rgt, tid = rail_rows[r] if r < len(rail_rows) else ("", None)
-        lines.append(line(lft + " " * gap + pad_m(rgt, w_r)))
+        rgt_padded = pad_m(rgt, w_r)
+        lines.append(line(lft + " " * gap + rgt_padded))
+        y_row = len(lines) - 1
         if line_map is not None:
             if tid and tid != t.id:
-                line_map[tid] = len(lines) - 1
+                line_map[tid] = y_row
+        if hit_map is not None:
+            lw = vis(_strip(lft))
+            if r < len(left_rows):
+                _add_hit(hit_map, y_row, 0, lw, "task", t.id)
+            if tid:
+                rw = vis(_strip(rgt_padded))
+                _add_hit(hit_map, y_row, lw + gap, lw + gap + rw, "task", tid)
     if line_map is not None:
         line_map[t.id] = selected_line
     return lines
 
 
 def _focus_stale(board: Board, tasks: list[Task], selected_id: str | None,
-                 today: date, inner: int, line_map: dict | None) -> list[str]:
+                 today: date, inner: int, line_map: dict | None,
+                 hit_map: dict | None = None) -> list[str]:
     """Stale-first tiles: the shipped tile grid reordered by `stale_order`,
     with a pressure strip and project headers suppressed so the order is honest."""
     lines: list[str] = []
@@ -5876,7 +6180,7 @@ def _focus_stale(board: Board, tasks: list[Task], selected_id: str | None,
                       + c("    ordered by days in phase", "dim")))
     ordered = stale_order(board, tasks, today)
     lines += _focus_tiles(board, ordered, selected_id, today, inner, line_map,
-                          show_project_headers=False)
+                          show_project_headers=False, hit_map=hit_map, base_y=len(lines))
     return lines
 
 
@@ -6047,7 +6351,8 @@ def _apply_search_overlay(text: Text, query: str, hits: int, total: int,
 
 
 def _focus_inspector(board: Board, tasks: list[Task], selected_id: str | None,
-                     today: date, inner: int, line_map: dict | None) -> list[str]:
+                     today: date, inner: int, line_map: dict | None,
+                     hit_map: dict | None = None, base_y: int = 0) -> list[str]:
     """Two-pane presentation: list left, detail right."""
     lines: list[str] = []
     if not tasks:
@@ -6080,8 +6385,15 @@ def _focus_inspector(board: Board, tasks: list[Task], selected_id: str | None,
         lpart, tid = left_rows[i] if i < len(left_rows) else (" " * left_w, None)
         rpart = right_lines[i] if i < len(right_lines) else " " * right_w
         lines.append(line(lpart + sep + rpart))
+        y_local = len(lines) - 1
         if tid is not None and line_map is not None:
-            line_map[tid] = len(lines) - 1
+            line_map[tid] = y_local
+        if hit_map is not None:
+            lw = vis(_strip(lpart))
+            if tid is not None:
+                _add_hit(hit_map, base_y + y_local, 0, lw, "task", tid)
+            if i < len(right_lines):
+                _add_hit(hit_map, base_y + y_local, lw + 1, inner, "task", selected.id)
     return lines
 
 
@@ -6113,7 +6425,8 @@ def _focus_compact_card(board: Board, t: Task, selected_id: str | None,
 
 
 def _focus_images(board: Board, tasks: list[Task], selected_id: str | None,
-                  today: date, inner: int, line_map: dict | None) -> list[str]:
+                  today: date, inner: int, line_map: dict | None,
+                  hit_map: dict | None = None, base_y: int = 0) -> list[str]:
     """Image-first presentation: tasks with images lead, then compact rows."""
     lines: list[str] = []
     if not tasks:
@@ -6131,6 +6444,8 @@ def _focus_images(board: Board, tasks: list[Task], selected_id: str | None,
             base = len(lines)
             for cl in _focus_image_card(board, t, selected_id, today, inner):
                 lines.append(cl)
+                if hit_map is not None:
+                    _add_hit(hit_map, base_y + len(lines) - 1, 0, inner, "task", t.id)
             if line_map is not None:
                 line_map[t.id] = base
 
@@ -6142,6 +6457,8 @@ def _focus_images(board: Board, tasks: list[Task], selected_id: str | None,
             base = len(lines)
             for cl in _focus_compact_card(board, t, selected_id, today, inner):
                 lines.append(cl)
+                if hit_map is not None:
+                    _add_hit(hit_map, base_y + len(lines) - 1, 0, inner, "task", t.id)
             if line_map is not None:
                 line_map[t.id] = base
 
@@ -6149,7 +6466,8 @@ def _focus_images(board: Board, tasks: list[Task], selected_id: str | None,
 
 
 def render_focus(board, show_archived, selected_id, today=None,
-                 width=68, height=0, line_map=None, presentation="tiles") -> Text:
+                 width=68, height=0, line_map=None, presentation="tiles",
+                 hit_map=None) -> Text:
     """The Focus Board: pinned tasks and tasks of pinned projects.
 
     Presentations:
@@ -6165,11 +6483,13 @@ def render_focus(board, show_archived, selected_id, today=None,
     tasks = focus_tasks(board, show_archived)
 
     if presentation == "review":
-        lines = _focus_review(board, tasks, selected_id, today, inner, line_map)
+        lines = _focus_review(board, tasks, selected_id, today, inner, line_map,
+                              hit_map=hit_map)
         lines.append(bottom(None, w))
         return to_text(lines, height, w)
     if presentation == "stale":
-        lines = _focus_stale(board, tasks, selected_id, today, inner, line_map)
+        lines = _focus_stale(board, tasks, selected_id, today, inner, line_map,
+                             hit_map=hit_map)
         lines.append(bottom(None, w))
         return to_text(lines, height, w)
 
@@ -6180,13 +6500,17 @@ def render_focus(board, show_archived, selected_id, today=None,
     lines = [_head(board, title, right, w)]
 
     if presentation == "inspector":
-        lines += _focus_inspector(board, tasks, selected_id, today, inner, line_map)
+        lines += _focus_inspector(board, tasks, selected_id, today, inner, line_map,
+                                  hit_map=hit_map, base_y=1)
     elif presentation == "images":
-        lines += _focus_images(board, tasks, selected_id, today, inner, line_map)
+        lines += _focus_images(board, tasks, selected_id, today, inner, line_map,
+                               hit_map=hit_map, base_y=1)
     elif presentation == "tiles":
-        lines += _focus_tiles(board, tasks, selected_id, today, inner, line_map)
-    else:  # legacy "cards" alias, kept for old tests / external callers
-        lines += _focus_cards(board, tasks, selected_id, today, inner, line_map)
+        lines += _focus_tiles(board, tasks, selected_id, today, inner, line_map,
+                              hit_map=hit_map, base_y=1)
+    else:
+        lines += _focus_cards(board, tasks, selected_id, today, inner, line_map,
+                              hit_map=hit_map, base_y=1)
 
     lines.append(bottom(None, w))
     return to_text(lines, height, w)
@@ -7425,7 +7749,7 @@ def _rail_cells(band: KanbanBand, plan: KanbanPlan, selected_id, today,
 
 def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_map,
                     *, sort="project", group="project", collapsed=False,
-                    focus=None) -> tuple[list[str], int]:
+                    focus=None, hit_map=None) -> tuple[list[str], int]:
     """(rows, pinned): the readable board — the chrome, the high band, the
     bands windowed around the selection, and the fold row (pinned) when bands
     are folded."""
@@ -7436,20 +7760,29 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
     marks = link_marks(board)
     sep = c("│", "frame")
     seps, x = [], 0
-    for wc in plan.widths:
+    col_bounds: list[tuple[int, int, str, bool]] = []
+    for ci, wc in enumerate(plan.widths):
+        col_bounds.append((x, x + wc, board.phases[plan.start + ci], False))
         x += wc
         seps.append(x)
         x += 1
+    rail_x0 = x if plan.widths else 0
+    if board.phases and plan.rail_w > 0:
+        col_bounds.append((rail_x0, rail_x0 + plan.rail_w, board.phases[-1], True))
 
     right = c(f"{len(plan.tasks)} tasks", "mut")
     mode = c(" · grouped", "mut")
-    if sort != "project":        # a non-default mode is NAMED (LLR-003.2) —
-        mode += c(f" · sort: {sort}", "mut")     # an unnamed mode is a lie
+    if sort != "project":
+        mode += c(f" · sort: {sort}", "mut")
     if group != "project":
         mode += c(f" · group: {group}", "mut")
-    if focused is not None:      # the focus is a mode too: it is NAMED (R-08),
-        mode += (c(" · focus: ", "mut")          # with the user's own text
-                 + c(escape(focused.name), "mut"))  # escaped like everywhere
+    focus_span: tuple[int, int] | None = None
+    if focused is not None:
+        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+        fx0 = chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode))
+        mode += (c(" · focus: ", "mut")
+                 + c(escape(focused.name), "mut"))
+        focus_span = (fx0, chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode)))
     head = [_head(board, c("KANBAN", "bright", bold=True) + mode, right, w, tone="bright")]
     n_done = len(phase_buckets(board, plan.tasks)[-1]) if board.phases else 0
     last = board.phases[-1].upper() if board.phases else ""
@@ -7458,25 +7791,48 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
     head.append(sep.join(_windowed_header(board, plan.start, plan.widths, plan.tasks,
                                           n=n_open))
                 + (sep if plan.widths else "") + rail_head)
-    head.append(rule_row({x: "┼" for x in seps}, w))
+    head.append(rule_row({sx: "┼" for sx in seps}, w))
+    if hit_map is not None:
+        hit_map["kanban"] = {"cols": col_bounds, "body_y0": len(head)}
+        if focus_span is not None:
+            limit = (w - 1) if focus_span[1] > w else w
+            if focus_span[0] < limit and min(focus_span[1], limit) > focus_span[0]:
+                _add_hit(hit_map, 0, focus_span[0], min(focus_span[1], limit), "chip", "focus_exit")
+        if board.phases and plan.rail_w > 0:
+            _add_hit(hit_map, 1, rail_x0, rail_x0 + plan.rail_w, "chip", "collapse_toggle")
     if not plan.tasks and not plan.bands:
+        if hit_map is not None:
+            hit_map["kanban"]["body_y1"] = max(len(head) + 1, height)
         return head + [c(fit("  (no tasks — press 'a' to add one)", w), "dim")], 0
 
     shown = range(plan.start, plan.start + len(plan.widths))
 
-    def block(cells: list[list], rail: list[str]) -> list[tuple[str, list]]:
-        """Rows across the drawn columns and the rail, with the ids each names."""
+    def block(cells: list[list], rail: list[str],
+              rail_ids: list[str] | None = None) -> list[tuple[str, list, list]]:
+        """Rows across the drawn columns and the rail, with ids and hit spans."""
         n = max([len(col) for col in cells] + [len(rail)])
         rows = []
+        r_ids = rail_ids or []
         for r in range(n):
             parts = [col[r][0] if r < len(col) else " " * wc
                      for col, wc in zip(cells, plan.widths)]
             ids = [col[r][1] for col in cells if r < len(col) and col[r][1]]
+            spans: list[tuple[int, int, str]] = []
+            for ci, col in enumerate(cells):
+                if r < len(col):
+                    tid = col[r][1]
+                    if tid is None and r > 0 and col[r - 1][1] is not None:
+                        tid = col[r - 1][1]
+                    if tid is not None:
+                        cx0, cx1 = col_bounds[ci][0], col_bounds[ci][1]
+                        spans.append((cx0, cx1, tid))
+            if r_ids and r // 2 < len(r_ids) and plan.rail_w > 0:
+                spans.append((rail_x0, rail_x0 + plan.rail_w, r_ids[r // 2]))
             rail_cell = rail[r] if r < len(rail) else " " * plan.rail_w
-            rows.append((sep.join(parts) + (sep if parts else "") + rail_cell, ids))
+            rows.append((sep.join(parts) + (sep if parts else "") + rail_cell, ids, spans))
         return rows
 
-    pinned_rows: list[tuple[str, list]] = []
+    pinned_rows: list[tuple[str, list, list]] = []
     card_marks = (group in ("priority", "horizon")
                   and any(origin(board, p) is not None for p in board.projects))
     if any(plan.high):
@@ -7493,7 +7849,7 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
         facts = [("── ", "frame"), ("high", "ink", True),
                  (f"  {len(drawn)} open · {n_proj} project{'s' if n_proj != 1 else ''}",
                   "mut")]
-        pinned_rows = [(_band_rule(facts, seps, w), [])] + block(cells, [])
+        pinned_rows = [(_band_rule(facts, seps, w), [], [])] + block(cells, [])
     bands = []
     for band in plan.bands:
         cells = [_kanban_cell(band.cols[i], board, wc, selected_id, today, marks,
@@ -7501,9 +7857,9 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
                  for i, wc in zip(shown, plan.widths)]
         rail = _rail_cells(band, plan, selected_id, today, board)
         facts, _ms = band_rule_facts(board, band, today, show_archived, w)
-        rows = [(_band_rule(facts, seps, w), [])] + block(cells, rail)
         rail_ids = [t.id for t in band.rail]
-        for k, tid in enumerate(rail_ids):        # a rail title names its row
+        rows = [(_band_rule(facts, seps, w), [], [])] + block(cells, rail, rail_ids)
+        for k, tid in enumerate(rail_ids):
             rows[1 + 2 * k][1].append(tid)
         bands.append(rows)
 
@@ -7512,39 +7868,42 @@ def _kanban_grouped(board, show_archived, selected_id, today, w, height, line_ma
     room = (height - len(head) - len(pinned_rows) - 1) if height else None
     keep = _fold_keep(band_rows, ids, selected_id, room)
     drawn = [r for k in keep for r in bands[k]]
-    whole = keep == list(range(len(bands)))     # then the fold row's line is free
+    whole = keep == list(range(len(bands)))
     cut = None
     if (room is not None and room >= 3 and len(keep) == 1
             and len(drawn) > room + whole):
-        # LLR-309.2: a band taller than the room is cut to it — its rule, then
-        # whole cards around the selection (cards sit every 3 rows: the cut
-        # starts on a card's first row and ends on a card's second) — and the
-        # fold row counts the band's cards cut off (P4 UXV3-1: drawn whole it
-        # scrolled the head, the card's row 2 and the fold row out of the panel)
         body = drawn[1:]
-        rows = (room - 1) - room % 3            # 3j + 2: j + 1 whole cards
+        rows = (room - 1) - room % 3
         at = next((i for i, r in enumerate(body) if selected_id in r[1]), 0)
         start = -(-max(0, at + 2 - rows) // 3) * 3
-        start = min(start, at)                  # a rail title (every 2 rows) stays drawn
+        start = min(start, at)
         band = plan.bands[keep[0]]
-        cards = {t.id for col in band.cols for t in col}     # open cards, not rail titles
+        cards = {t.id for col in band.cols for t in col}
         cut = (band.name,
                len(cards & {t for r in body[:start] for t in r[1]}),
                len(cards & {t for r in body[start + rows:] for t in r[1]}))
         drawn = [drawn[0]] + body[start:start + rows]
     lines = list(head)
-    for markup, ids in pinned_rows + drawn:
+    for markup, row_ids, row_spans in pinned_rows + drawn:
         lines.append(markup)
+        y_row = len(lines) - 1
         if line_map is not None:
-            for tid in ids:
-                line_map[tid] = len(lines) - 1
+            for tid in row_ids:
+                line_map[tid] = y_row
+        if hit_map is not None:
+            for sx0, sx1, stid in row_spans:
+                _add_hit(hit_map, y_row, sx0, sx1, "task", stid)
     if keep == list(range(len(bands))) and cut is None:
+        if hit_map is not None:
+            hit_map["kanban"]["body_y1"] = max(len(lines), height)
         return lines, 0
     # UX2-2: a late milestone folded off below marks the fold row (▲N ◆).
     late_ms = sum(
         1 for band in plan.bands[keep[-1] + 1:] if band.project is not None
         for kind, _t in band_milestones(board, band.project, today, show_archived)
         if kind == "late")
+    if hit_map is not None:
+        hit_map["kanban"]["body_y1"] = max(len(lines) + 1, height) - 1
     return lines + [_fold_row(plan.bands, keep, w, cut, late_ms)], 1
 
 
@@ -7637,7 +7996,8 @@ def _matrix_junctions(label_w: int, widths: list[int], mid: str) -> dict[int, st
     return j
 
 
-def _kanban_matrix(board, show_archived, selected_id, today, w, height, line_map) -> list[str]:
+def _kanban_matrix(board, show_archived, selected_id, today, w, height, line_map,
+                   hit_map=None) -> list[str]:
     inner = w
     tasks = kanban_work(board.visible_tasks(show_archived))
     label_w = max(6, min(14, inner // 5))
@@ -7680,9 +8040,18 @@ def _kanban_matrix(board, show_archived, selected_id, today, w, height, line_map
                           + c(escape(fit(name, name_w)), color, bold=True)
                           + sep + sep.join(cells) + sep
                           + c(fit(pct, prog_w, "right"), "hd" if pid else "dim")))
+        y_row = len(lines) - 1
         if line_map is not None:
             for t in items:
-                line_map[t.id] = len(lines) - 1
+                line_map[t.id] = y_row
+        if hit_map is not None and items:
+            _add_hit(hit_map, y_row, 0, label_w, "task", items[0].id)
+            cx = label_w + 1
+            for i, wc in enumerate(widths):
+                bucket = buckets[start + i]
+                if bucket:
+                    _add_hit(hit_map, y_row, cx, cx + wc, "task", bucket[0].id)
+                cx += wc + 1
 
     lines.append(rule_row(_matrix_junctions(label_w, widths, "┴"), w))
     if selected is None:
@@ -7726,7 +8095,7 @@ def _kanban_cell_order(board, tasks, sort, today):
 
 def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
                   *, sort="project", group="project", collapsed=False,
-                  focus=None) -> list[str]:
+                  focus=None, hit_map=None) -> list[str]:
     """Third kanban presentation: lanes (one per active group) × phase columns.
 
     The lane is the current `kanban_group` (`project`, `priority` or `horizon`).
@@ -7757,13 +8126,28 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
         mode += c(f" · group: {group}", "mut")
     if sort != "project":
         mode += c(f" · sort: {sort}", "mut")
+    focus_span: tuple[int, int] | None = None
     if focused is not None:
+        chip_w_hdr = vis(_strip(board_chip(getattr(board, "label", None))))
+        fx0 = chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode))
         mode += (c(" · focus: ", "mut")
                  + c(escape(focused.name), "mut"))
+        focus_span = (fx0, chip_w_hdr + vis(_strip(c("KANBAN", "bright", bold=True) + mode)))
     lines = [_head(board, c("KANBAN", "bright", bold=True) + mode, right, w, tone="bright")]
     lines.append(line(" " * label_w + sep
                       + sep.join(_windowed_header(board, start, widths, tasks))))
     lines.append(rule_row(juncs, w))
+    lane_col_bounds: list[tuple[int, int, str, bool]] = []
+    cx = label_w + 1
+    for i, wc in enumerate(widths):
+        lane_col_bounds.append((cx, cx + wc, board.phases[start + i], False))
+        cx += wc + 1
+    if hit_map is not None:
+        hit_map["kanban"] = {"cols": lane_col_bounds, "body_y0": len(lines)}
+        if focus_span is not None:
+            limit = (w - 1) if focus_span[1] > w else w
+            if focus_span[0] < limit and min(focus_span[1], limit) > focus_span[0]:
+                _add_hit(hit_map, 0, focus_span[0], min(focus_span[1], limit), "chip", "focus_exit")
 
     ph_idx = {ph: i for i, ph in enumerate(board.phases)}
     max_needed = 0
@@ -7833,35 +8217,42 @@ def _kanban_lanes(board, show_archived, selected_id, today, w, height, line_map,
                 label = " " * label_w
             row = label + sep + sep.join(cells[i][r][0] for i in range(n_ph))
             lines.append(line(row))
-            if line_map is not None:
-                for i in range(n_ph):
-                    tid = cells[i][r][1]
-                    if tid:
-                        line_map[tid] = len(lines) - 1
+            y_row = len(lines) - 1
+            for i in range(n_ph):
+                tid = cells[i][r][1]
+                if tid:
+                    if line_map is not None:
+                        line_map[tid] = y_row
+                    if hit_map is not None:
+                        cx0, cx1 = lane_col_bounds[i][0], lane_col_bounds[i][1]
+                        _add_hit(hit_map, y_row, cx0, cx1, "task", tid)
         if li < len(lanes) - 1:
             lines.append(rule_row(juncs, w))
 
     lines.append(rule_row(feet, w))
+    if hit_map is not None:
+        hit_map["kanban"]["body_y1"] = len(lines) - 1
     return lines
 
 
 def render_kanban(board, show_archived, selected_id, today=None,
                   width=68, height=0, line_map=None, presentation="grouped",
                   sort="project", group="project", collapsed=False,
-                  focus=None) -> Text:
+                  focus=None, hit_map=None) -> Text:
     today = today or date.today()
     w = _clamp_width(width)
-    if presentation == "matrix":     # matrix presentation sorting: out of scope
+    if presentation == "matrix":
         lines = _kanban_matrix(board, show_archived, selected_id, today, w,
-                               height, line_map)
+                               height, line_map, hit_map=hit_map)
     elif presentation == "lanes":
         lines = _kanban_lanes(board, show_archived, selected_id, today, w,
                               height, line_map, sort=sort, group=group,
-                              collapsed=collapsed, focus=focus)
+                              collapsed=collapsed, focus=focus, hit_map=hit_map)
     else:
         lines, pinned = _kanban_grouped(board, show_archived, selected_id, today, w,
                                         height, line_map, sort=sort, group=group,
-                                        collapsed=collapsed, focus=focus)
+                                        collapsed=collapsed, focus=focus,
+                                        hit_map=hit_map)
         return to_text(lines, height, w, pinned)
     return to_text(lines, height, w)
 
@@ -8219,7 +8610,7 @@ def _chainmap_open_tile(cv: _ChainmapCanvas, board: Board, t: Task, rr: int, x: 
 
 
 def render_chainmap(board, show_archived, selected_id, today=None,
-                    width=68, height=0, line_map=None) -> Text:
+                    width=68, height=0, line_map=None, hit_map=None) -> Text:
     """The chain map (the C-2b oracle): who waits on whom, per project, with the
     per-band dates switch and the heavy critical chain, fitting the screen at
     118x30 and 80x24."""
@@ -8357,18 +8748,25 @@ def render_chainmap(board, show_archived, selected_id, today=None,
         for (rr, x), k in arrows.items():
             cv.put(rr, x, "▸", _chainmap_edge_style(k))
         top = 1 + len(body)
+        max_y = 1 + max(0, body_h)
         for t in drawn:
             rr, x = 3 * slot[t.id], col_x[depth[t.id]]
             _chainmap_tile(cv, board, t, rr, x, tile_w, t.id == (sel.id if sel else None),
                            t.id in chain, today, wide)
             if line_map is not None:
                 line_map[t.id] = top + rr
+            if hit_map is not None:
+                for dr in (0, 1):
+                    if top + rr + dr < max_y:
+                        _add_hit(hit_map, top + rr + dr, x, x + tile_w, "task", t.id)
         for i, t in enumerate(unlinked[:n_tiles]):
             rr = chain_h + i
             _chainmap_open_tile(cv, board, t, rr, 0, w,
                                 t.id == (sel.id if sel else None), today, wide)
             if line_map is not None:
                 line_map[t.id] = top + rr
+            if hit_map is not None and top + rr < max_y:
+                _add_hit(hit_map, top + rr, 0, w, "task", t.id)
         body += [cv.line(r) for r in range(cv.h)]
         if tail_n:
             body.append(_chainmap_pad(c(f"+{tail_n} more ↓", "mut"), w))
@@ -10183,43 +10581,40 @@ def render_view(mode, board, show_archived, selected_id, today=None,
                 team_filter: str = "equipo",
                 setup_state: dict | None = None,
                 stage_sel: tuple | None = None,
-                stage_rows: dict | None = None) -> Text:
+                stage_rows: dict | None = None,
+                hit_map: dict | None = None) -> Text:
     query = (search_query or "").strip()
     w = _clamp_width(width)
-    # The `/` bar is INSERTED under the view's header, so a filtered view is
-    # drawn two rows shorter: drawn at full height, its last two rows — the
-    # gantt's time scale and the close — fell under the panel's fold.
     bar_h = max(1, height - 2) if height else height
     if mode == "focus":
         return render_focus(board, show_archived, selected_id, today, width, height,
-                            line_map, presentation=focus_presentation)
+                            line_map, presentation=focus_presentation, hit_map=hit_map)
     if mode == "kanban":
         if query:
             fb = filtered_board(board, query, show_archived)
-            total = len(kanban_work(board.visible_tasks(show_archived)))   # LLR-603.1
+            total = len(kanban_work(board.visible_tasks(show_archived)))
             hits = len(kanban_work(fb.visible_tasks(show_archived)))
             text = render_kanban(fb, show_archived, selected_id, today, width, bar_h,
                                  line_map, presentation, sort=kanban_sort,
                                  group=kanban_group, collapsed=kanban_collapsed,
-                                 focus=kanban_focus)
+                                 focus=kanban_focus, hit_map=hit_map)
             if line_map is not None:
                 for tid in list(line_map.keys()):
                     line_map[tid] += 2
+            _shift_hit_map(hit_map, 2, min_y=1)
             return _apply_search_overlay(text, query, hits, total, w, board.people,
                                          board.marks)
         return render_kanban(board, show_archived, selected_id, today, width, height,
                              line_map, presentation, sort=kanban_sort,
                              group=kanban_group, collapsed=kanban_collapsed,
-                             focus=kanban_focus)
+                             focus=kanban_focus, hit_map=hit_map)
     if mode == "gantt":
-        # THE ONE DISPATCHER (R-E3-3, E3-G3-4; amended batch 12 inc12A LLR-6203.1):
-        # gantt_presentation == "tasks" explicitly shows classic all-projects Gantt;
-        # default "stages" dispatches to stage_gantt when a staged project is in scope.
         scope = (None if gantt_presentation == "tasks"
                  else _stage_scope(board, gantt_focus, show_archived, today or date.today()))
         if scope is not None:
             text, rows = stage_gantt(board, scope, stage_sel, today or date.today(), width,
-                                     bar_h if query else height, query or None, line_map)
+                                     bar_h if query else height, query or None, line_map,
+                                     hit_map=hit_map)
             if query:
                 fb = filtered_board(board, query, show_archived)
                 total = len(board.visible_tasks(show_archived))
@@ -10228,6 +10623,7 @@ def render_view(mode, board, show_archived, selected_id, today=None,
                     for tid in list(line_map.keys()):
                         line_map[tid] += 2
                 rows = {i + 2: key for i, key in rows.items()}
+                _shift_hit_map(hit_map, 2, min_y=1)
                 text = _apply_search_overlay(text, query, hits, total, w, board.people,
                                              board.marks)
             if stage_rows is not None:
@@ -10242,19 +10638,25 @@ def render_view(mode, board, show_archived, selected_id, today=None,
             hits = len(fb.visible_tasks(show_archived))
             text = render_gantt(fb, show_archived, selected_id, today, width, bar_h,
                                 line_map, tick=tick, focus=gantt_focus,
-                                previous=gantt_previous, staged_hint=staged_hint)
+                                previous=gantt_previous, staged_hint=staged_hint,
+                                hit_map=hit_map)
             if line_map is not None:
                 for tid in list(line_map.keys()):
                     line_map[tid] += 2
+            _shift_hit_map(hit_map, 2, min_y=1)
             return _apply_search_overlay(text, query, hits, total, w, board.people,
                                          board.marks)
         return render_gantt(board, show_archived, selected_id, today, width, height,
                             line_map, tick=tick, focus=gantt_focus,
-                            previous=gantt_previous, staged_hint=staged_hint)
+                            previous=gantt_previous, staged_hint=staged_hint,
+                            hit_map=hit_map)
     if mode == "swimlanes":
         return render_swimlanes(board, show_archived, selected_id, today, width,
                                 height, line_map, tick=tick,
-                                presentation=lanes_presentation)
+                                presentation=lanes_presentation, hit_map=hit_map)
+    if mode == "chainmap":
+        return render_chainmap(board, show_archived, selected_id, today, width,
+                               height, line_map, hit_map=hit_map)
     if mode == "flow":
         return render_flow(board, show_archived, selected_id, today, width, height,
                            line_map)
@@ -10266,9 +10668,14 @@ def render_view(mode, board, show_archived, selected_id, today=None,
                              line_map, team_state=team_state, team_filter=team_filter)
     if mode == "setup":
         return render_setup(setup_state, board, width=width, height=height,
-                            team_state=team_state)
+                            team_state=team_state, hit_map=hit_map)
+    lm = line_map if line_map is not None else ({} if hit_map is not None else None)
     fn = RENDERERS.get(mode, render_swimlanes)
-    return fn(board, show_archived, selected_id, today, width, height, line_map)
+    text = fn(board, show_archived, selected_id, today, width, height, lm)
+    if hit_map is not None and lm is not None:
+        for tid, y_row in lm.items():
+            _add_hit(hit_map, y_row, 0, w, "task", tid)
+    return text
 
 
 # ---------------------------------------------------------------------------
@@ -10371,7 +10778,8 @@ def _fit_text(t: Text, width: int) -> Text:
 
 
 def render_setup(setup_state: dict | None, board, width: int = 68,
-                 height: int = 0, *, team_state: TeamState | None = None) -> Text:
+                 height: int = 0, *, team_state: TeamState | None = None,
+                 hit_map: dict | None = None) -> Text:
     """The in-app team setup screen.  It edits a staged copy of the team
     configuration; nothing on disk changes until `ctrl+s` commits."""
     from .team_sync import probe_setup_health
@@ -10390,6 +10798,7 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
 
     # Header
     lines: list[Text] = []
+    row_targets: dict[int, tuple[int, int]] = {}
     head = (Text.from_markup(board_chip(getattr(board, "label", None)), emoji=False)
             + Text.assemble(("SETUP", f"bold {HEX['bright']}"),
                             (" · team · projects · roster · calendar", HEX["mut"])))
@@ -10455,6 +10864,7 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
 
     section("team")
     for i, (label, control, check_key) in enumerate(equipo_rows):
+        row_targets[len(lines)] = (0, i)
         row(label, control, check_key,
             selected=(cursor_section == 0 and cursor_row == i))
 
@@ -10463,8 +10873,6 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
         shared = bool(proj.get("shared"))
         name = proj.get("name", proj.get("id", "?"))
         color = proj.get("color", "mut")
-        # styles reach the screen now (LLR-201.3), so a colour team.json
-        # spells wrong must not reach rich as a style (code review F9)
         color_hex = ((HEX.get(color) or (color if re.fullmatch(r"#[0-9a-fA-F]{6}", color)
                                          else None)) if isinstance(color, str) else None
                      ) or HEX["mut"]
@@ -10473,6 +10881,7 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
             ("   hue ", HEX["mut"]),
             ("██", color_hex),
         )
+        row_targets[len(lines)] = (1, i)
         row(f"▐ {name}", control, None,
             selected=(cursor_section == 1 and cursor_row == i))
 
@@ -10484,6 +10893,7 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
         control = Text.assemble((f"{name:<10}", HEX["ink"]),
                                 (" hue ", HEX["mut"]),
                                 ("██", hue))
+        row_targets[len(lines)] = (2, i)
         row(f"██ {mid}", control, "roster" if i == 0 else None,
             selected=(cursor_section == 2 and cursor_row == i))
 
@@ -10525,6 +10935,7 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
                                     else HEX["mut"]))
         lines.append(Text.assemble(label_text, " ", control))
 
+    row_targets[len(lines)] = (3, 0)
     cal_row("working days",
             Text.assemble(("Mon–Fri", HEX["ink"])),
             cursor_section == 3 and cursor_row == 0)
@@ -10532,21 +10943,27 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
         on = code in cal_countries
         control = Text.assemble((f"{'on' if on else 'off'}",
                                  f"bold {HEX['bright']}" if on else HEX["mut"]))
+        row_targets[len(lines)] = (3, 1 + i)
         cal_row(COUNTRY_NAMES[code], control,
                 cursor_section == 3 and cursor_row == 1 + i)
+    row_targets[len(lines)] = (3, 6)
     cal_row("own days off", Text(""),
             cursor_section == 3 and cursor_row == 6)
     for i, d in enumerate(add_dates):
+        row_targets[len(lines)] = (3, 7 + i)
         cal_row(f"{d:%b} {d.day} {d.year}", Text(""),
                 cursor_section == 3 and cursor_row == 7 + i)
     not_row = 7 + len(add_dates)
+    row_targets[len(lines)] = (3, not_row)
     cal_row("not a day off", Text(""),
             cursor_section == 3 and cursor_row == not_row)
     for i, d in enumerate(drop_dates):
+        row_targets[len(lines)] = (3, not_row + 1 + i)
         cal_row(f"{d:%b} {d.day} {d.year}{dropped_tag(d)}", Text(""),
                 cursor_section == 3 and cursor_row == not_row + 1 + i)
     counters = cal.get("counters")
     counters_label = COUNTER_LABELS.get(counters, COUNTER_LABELS["calendar"])
+    row_targets[len(lines)] = (3, 8 + len(add_dates) + len(drop_dates))
     cal_row("counters", Text.assemble((counters_label, HEX["ink"])),
             cursor_section == 3 and cursor_row == 8 + len(add_dates)
             + len(drop_dates))
@@ -10584,15 +11001,28 @@ def render_setup(setup_state: dict | None, board, width: int = 68,
     head, foot = lines[:3], lines[-3:]
     body = lines[3:-3]
     room = height - len(head) - len(foot)
-    if height > 0 and len(lines) > height and room >= 3:
+    windowed = height > 0 and len(lines) > height and room >= 3
+    if windowed:
         at = next((i for i, ln in enumerate(body) if ln.plain.startswith("> ")), 0)
         start = max(0, min(at - room // 2, len(body) - room))
         window = body[start:start + room]
+        replaced: set[int] = set()
         if start > 0 and at != start:
             window[0] = Text("  ↑ more", style=HEX["dim"])
+            replaced.add(0)
         if start + room < len(body) and at != start + room - 1:
             window[-1] = Text("  ↓ more", style=HEX["dim"])
+            replaced.add(len(window) - 1)
+        if hit_map is not None:
+            for wi in range(len(window)):
+                if wi not in replaced:
+                    tgt = row_targets.get(3 + start + wi)
+                    if tgt is not None:
+                        _add_hit(hit_map, 3 + wi, 0, w, "setup", tgt)
         lines = head + window + foot
+    elif hit_map is not None:
+        for orig_y, tgt in sorted(row_targets.items()):
+            _add_hit(hit_map, orig_y, 0, w, "setup", tgt)
     return Text("\n").join(lines)
 
 

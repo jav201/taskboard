@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ronda de Mouse · Batch 14 (PLAN-A A12–A14)</title>
+<style>
+:root {
+  --bg: #0b0f14;
+  --tui: #0d1117;
+  --bar: #0b0f17;
+  --panel: #101722;
+  --fg: #e6edf3;
+  --bright: #e6edf7;
+  --mut: #8b98a5;
+  --dim: #5a6573;
+  --frame: #233041;
+  --acc: #2dd4bf;
+  --over: #f43f5e;
+  --soon: #fbbf24;
+  --done: #34d399;
+  --sky: #60a5fa;
+  --violet: #a78bfa;
+  --pink: #f472b6;
+  --hd: #93c5fd;
+  --wk: #1a1d22;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+nav {
+  position: sticky; top: 0; z-index: 20;
+  background: #0d1219ee; backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--frame);
+  padding: .55rem 18px;
+  display: flex; gap: .8rem; flex-wrap: wrap; align-items: center;
+  font-size: .88rem;
+}
+nav a, main a { color: var(--acc); text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav .sw { margin-left: auto; display: flex; gap: .35rem; align-items: center; }
+nav .sw button {
+  background: var(--panel); color: var(--fg);
+  border: 1px solid var(--frame); border-radius: 5px;
+  padding: .22rem .6rem; cursor: pointer; font: inherit;
+}
+nav .sw button.on { background: var(--acc); color: #0b0f14; font-weight: 600; border-color: var(--acc); }
+main { max-width: 1440px; margin: 0 auto; padding: 1rem 18px 5rem; }
+h1 { font-size: 1.55rem; margin: .8rem 0 .4rem; color: var(--bright); }
+h2 { margin-top: 2.2rem; border-top: 1px solid var(--frame); padding-top: 1.1rem; color: var(--bright); font-size: 1.2rem; }
+h3 { margin: .3rem 0 .4rem; font-size: 1rem; color: var(--bright); }
+.num { display: inline-block; background: var(--acc); color: #0b0f14; border-radius: 4px; padding: 0 .48rem; font-weight: 700; margin-right: .35rem; }
+.box { border-left: 3px solid var(--acc); padding: .7rem 1rem; background: var(--panel); margin: .9rem 0; border-radius: 0 6px 6px 0; }
+.note { color: var(--mut); font-size: .9rem; }
+code, kbd { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; background: #151c26; padding: .08em .35em; border-radius: 3px; font-size: .9em; }
+kbd { border: 1px solid var(--frame); color: var(--bright); }
+
+/* --- Interactive TUI Sandbox --- */
+.sandbox-wrap {
+  margin: 1rem 0 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+.sandbox-controls {
+  display: flex; gap: .5rem; flex-wrap: wrap; align-items: center;
+  background: var(--panel); border: 1px solid var(--frame); border-radius: 8px; padding: .5rem .8rem;
+  font-size: .86rem;
+}
+.sandbox-controls button {
+  background: #151d2a; color: var(--fg); border: 1px solid var(--frame);
+  border-radius: 5px; padding: .28rem .65rem; cursor: pointer; font: inherit;
+}
+.sandbox-controls button.on { background: var(--acc); color: #0b0f14; border-color: var(--acc); font-weight: 600; }
+.sandbox-controls .hint { margin-left: auto; color: var(--mut); font-size: .83rem; }
+
+.tui-shell {
+  position: relative;
+  background: var(--tui);
+  border: 1px solid #2b394d;
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.38;
+  user-select: none;
+  box-shadow: 0 12px 36px #0008;
+  transition: max-width .15s ease;
+}
+body.s118 .tui-shell { max-width: 1120px; }
+body.s80 .tui-shell { max-width: 760px; font-size: 12.5px; }
+
+.tui-main-row { display: flex; min-height: 360px; position: relative; }
+.tui-board { flex: 1; padding: 8px 10px 6px; overflow: hidden; position: relative; }
+.tui-tray {
+  width: 290px; border-left: 1px solid var(--frame); background: var(--tui);
+  padding: 8px 10px; display: none; font-size: 12.5px;
+}
+.tui-tray.open { display: block; }
+.tui-tray .t-head { color: var(--bright); font-weight: 700; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.tui-tray .t-item { padding: 3px 4px; border-radius: 3px; cursor: pointer; margin-bottom: 3px; }
+.tui-tray .t-item:hover { background: #162030; }
+
+.tui-head {
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--frame); padding-bottom: 4px; margin-bottom: 6px;
+}
+.tui-head .title { color: var(--bright); font-weight: 700; }
+.chip-btn {
+  display: inline-block; color: var(--mut); padding: 0 5px; border-radius: 3px; cursor: pointer;
+}
+.chip-btn:hover { background: #1a2536; color: var(--bright); }
+.chip-btn.active { color: var(--acc); background: #11242a; }
+
+/* Kanban grid */
+.kb-cols { display: grid; grid-template-columns: 1fr 1fr 1fr 180px; gap: 0; }
+body.s80 .kb-cols { grid-template-columns: 1fr 1fr 1fr 86px; }
+.kb-col {
+  border-right: 1px solid var(--frame); padding: 0 7px; min-height: 290px;
+  transition: background .1s;
+}
+.kb-col:last-child { border-right: 0; }
+.kb-col.drop-over { background: #12252e; outline: 1px dashed var(--acc); outline-offset: -2px; }
+.kb-col-head {
+  font-weight: 700; color: var(--bright); padding: 2px 0 4px;
+  border-bottom: 1px solid var(--frame); margin-bottom: 6px;
+  display: flex; justify-content: space-between; cursor: pointer;
+}
+.kb-col-head.done { color: var(--done); }
+.kb-card {
+  padding: 3px 5px; margin-bottom: 6px; border-left: 3px solid var(--sky);
+  border-radius: 2px; cursor: grab; transition: background .08s;
+}
+.kb-card.p-beta { border-left-color: var(--pink); }
+.kb-card.p-blocked { border-left-color: var(--over); }
+.kb-card:hover { background: #151e2c; }
+.kb-card.sel { background: var(--bright); color: var(--tui); }
+.kb-card.sel .meta, .kb-card.sel .badge { color: #0d1117; }
+.kb-card.dragging { opacity: .45; }
+.kb-card .r1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kb-card .r2 { font-size: 12px; color: var(--mut); display: flex; justify-content: space-between; }
+.badge { padding: 0 3px; font-weight: 700; margin-right: 4px; border-radius: 2px; }
+.b-hi { background: var(--over); color: #0d1117; }
+.b-norm { background: var(--soon); color: #0d1117; }
+.b-lo { background: var(--done); color: #0d1117; }
+.due-over { color: var(--over); font-weight: 600; }
+.due-soon { color: var(--soon); }
+.due-mut { color: var(--mut); }
+.rail-item { padding: 2px 3px; cursor: pointer; color: var(--done); font-size: 12.5px; border-radius: 2px; }
+.rail-item:hover { background: #142228; }
+.rail-item.sel { background: var(--bright); color: var(--tui); }
+
+/* Gantt grid */
+.gt-wrap { display: flex; flex-direction: column; gap: 1px; }
+.gt-row {
+  display: grid; grid-template-columns: 230px 1fr 78px; align-items: center;
+  height: 23px; padding: 0 2px; border-radius: 2px;
+}
+body.s80 .gt-row { grid-template-columns: 165px 1fr 62px; }
+.gt-row.ruler { color: var(--mut); font-size: 12px; }
+.gt-row.group { color: var(--sky); font-weight: 700; margin-top: 4px; }
+.gt-row.group.p-beta { color: var(--pink); }
+.gt-row.task { cursor: pointer; }
+.gt-row.task:hover { background: #141d2b; }
+.gt-row.task.sel { background: #1d2a3d; outline: 1px solid #354b69; }
+.gt-row.stage { color: var(--sky); font-weight: 700; cursor: pointer; }
+.gt-row.stage.blocked { color: var(--over); }
+.gt-row.stage.sel { background: #223045; }
+.gt-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+.gt-row.task.sel .gt-label { background: var(--bright); color: var(--tui); padding: 0 4px; border-radius: 2px; }
+.gt-field {
+  position: relative; height: 100%; display: grid; grid-template-columns: repeat(20, 1fr);
+  align-items: center;
+}
+.gt-cell { height: 100%; border-left: 1px solid #161e2a; }
+.gt-cell.wk { background: var(--wk); }
+.gt-cell.today { border-left: 2px solid var(--acc); }
+.gt-bar {
+  position: absolute; top: 3px; bottom: 3px;
+  border-radius: 3px; cursor: grab; display: flex; align-items: center;
+  justify-content: flex-end; padding-right: 2px;
+  font-size: 11px; font-weight: 700; color: #0d1117;
+  transition: opacity .08s;
+}
+.gt-bar.sky { background: var(--sky); }
+.gt-bar.pink { background: var(--pink); }
+.gt-bar.over { background: var(--over); }
+.gt-bar.done { background: #3b4b5c; color: var(--mut); }
+.gt-bar.ghost {
+  background: transparent; border: 1.5px dashed var(--acc); pointer-events: none; z-index: 4;
+}
+.gt-bar .resize-handle {
+  width: 7px; height: 100%; cursor: ew-resize; position: absolute; right: 0; top: 0;
+  background: #ffffff33; border-radius: 0 3px 3px 0;
+}
+.gt-chip { text-align: right; font-size: 12px; padding-left: 6px; }
+.gt-log-rule { border-top: 1px solid var(--frame); margin-top: 6px; padding-top: 4px; color: var(--bright); font-weight: 700; font-size: 12.5px; }
+.gt-rb { padding: 2px 4px; cursor: pointer; font-size: 12.5px; color: var(--fg); border-radius: 2px; }
+.gt-rb:hover { background: #1c1520; }
+.gt-rb.sel { background: var(--bright); color: var(--tui); }
+
+/* Calendar modal preview */
+.cal-overlay {
+  display: none; position: absolute; inset: 0; background: #00000088;
+  align-items: center; justify-content: center; z-index: 10;
+}
+.cal-overlay.open { display: flex; }
+.cal-box {
+  background: var(--tui); border: 1px solid var(--acc); border-radius: 6px;
+  padding: 12px 16px; min-width: 310px;
+}
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: var(--bright); font-weight: 700; }
+.cal-head button { background: #162030; color: var(--bright); border: 1px solid var(--frame); border-radius: 4px; padding: 1px 8px; cursor: pointer; font: inherit; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.cal-dow { color: var(--dim); font-size: 12px; }
+.cal-day { padding: 3px 4px; border-radius: 3px; cursor: pointer; }
+.cal-day:hover { background: #1a2739; color: var(--bright); }
+.cal-day.dim { color: var(--dim); }
+.cal-day.sel { background: var(--bright); color: var(--tui); font-weight: 700; }
+
+/* Details / Edit modal overlay */
+.detail-overlay {
+  display: none; position: absolute; inset: 0; background: #00000088;
+  align-items: center; justify-content: center; z-index: 11;
+}
+.detail-overlay.open { display: flex; }
+.detail-box {
+  background: var(--tui); border: 1px solid var(--frame); border-radius: 6px;
+  padding: 12px 16px; width: 420px; max-width: 92%;
+}
+.detail-box h4 { margin: 0 0 6px; color: var(--bright); }
+.detail-box .d-row { font-size: 12.5px; color: var(--mut); margin: 3px 0; }
+.detail-box .d-btns { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
+.detail-box button { background: #182334; color: var(--bright); border: 1px solid var(--frame); border-radius: 4px; padding: 3px 10px; cursor: pointer; font: inherit; }
+.detail-box button.pri { background: var(--acc); color: #0b0f14; border-color: var(--acc); font-weight: 700; }
+
+/* Floating context menu */
+.ctx-menu {
+  display: none; position: absolute; z-index: 15;
+  background: #101824; border: 1px solid var(--acc); border-radius: 6px;
+  padding: 4px 0; min-width: 215px; box-shadow: 0 10px 28px #000a;
+}
+.ctx-menu.open { display: block; }
+.ctx-title { padding: 3px 10px 5px; font-size: 11.5px; color: var(--mut); border-bottom: 1px solid var(--frame); }
+.ctx-item {
+  padding: 4px 10px; display: flex; justify-content: space-between; cursor: pointer; font-size: 12.5px;
+}
+.ctx-item:hover { background: #1b2a3e; color: var(--bright); }
+.ctx-item .k { color: var(--bright); font-weight: 700; }
+.ctx-item.danger { color: var(--over); }
+.ctx-sep { height: 1px; background: var(--frame); margin: 3px 0; }
+
+/* Bottom 3 rows: Ribbon + StatusRow + KeyBar */
+.tui-statusbar { background: var(--bar); border-top: 1px solid var(--frame); padding: 3px 10px 5px; }
+.tui-ribbon { font-size: 12.5px; color: var(--mut); white-space: nowrap; overflow: hidden; }
+.tui-ribbon .t { color: var(--bright); font-weight: 700; }
+.tui-ribbon .d { color: var(--fg); }
+.tui-ribbon .c { color: var(--hd); }
+.tui-statusrow {
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 20px; font-size: 12.5px; margin-top: 1px;
+}
+.status-left { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-left.hover-only { color: var(--mut); }
+.undo-chip { color: var(--mut); cursor: pointer; padding: 0 4px; border-radius: 3px; }
+.undo-chip:hover { background: #1c2a3c; color: var(--bright); }
+.counter-chip { cursor: pointer; padding: 0 5px; border-radius: 3px; white-space: nowrap; }
+.counter-chip:hover { background: #1a2433; }
+.counter-chip .ov { color: var(--over); font-weight: 700; }
+.counter-chip .nw { color: var(--bright); font-weight: 700; }
+.counter-chip .yk { color: var(--bright); font-weight: 700; }
+.counter-chip .yl { color: var(--mut); }
+
+.tui-keybar {
+  display: flex; gap: 12px; flex-wrap: nowrap; overflow: hidden;
+  font-size: 12.5px; margin-top: 2px;
+}
+.k-item { cursor: pointer; white-space: nowrap; padding: 0 3px; border-radius: 3px; }
+.k-item:hover { background: #1b283a; }
+.k-item .ks { color: var(--bright); font-weight: 700; }
+.k-item .kl { color: var(--mut); }
+.k-item.active-view .ks, .k-item.active-view .kl { color: var(--acc); }
+
+/* Decision cards */
+.grid { display: grid; gap: .9rem; align-items: stretch; margin: .8rem 0; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--panel); border: 1px solid var(--frame); border-radius: 8px;
+  padding: .75rem .9rem; display: flex; flex-direction: column;
+}
+.card.rec { border-color: var(--acc); }
+.card .tag {
+  display: inline-block; font-size: .75rem; font-weight: 700;
+  color: #0b0f14; background: var(--acc); border-radius: 3px; padding: 0 .4rem; margin-left: .4rem;
+}
+.card p { font-size: .9rem; margin: .35rem 0; color: #cbd5e1; }
+.card ul { margin: .3rem 0 .6rem 1.1rem; padding: 0; font-size: .88rem; color: #cbd5e1; }
+.card .pick-row { margin-top: auto; padding-top: .5rem; }
+.pick {
+  display: inline-flex; align-items: center; gap: .4rem;
+  background: #0d1219; border: 1px solid var(--frame);
+  border-radius: 6px; padding: .28rem .75rem; cursor: pointer; font-size: .88rem;
+}
+.pick:has(input:checked) { border-color: var(--acc); background: #10242a; color: var(--bright); font-weight: 600; }
+.obj textarea {
+  display: block; width: 100%; min-height: 2.8rem; margin-top: .35rem;
+  background: var(--panel); color: var(--fg); border: 1px solid var(--frame);
+  border-radius: 6px; font: inherit; padding: .45rem .6rem;
+}
+table { border-collapse: collapse; margin: .8rem 0; font-size: .9rem; width: 100%; }
+th, td { border: 1px solid var(--frame); padding: .35rem .65rem; text-align: left; }
+th { color: var(--mut); background: #0f1620; }
+button.export-btn {
+  background: var(--acc); color: #0b0f14; border: 0; border-radius: 6px;
+  padding: .55rem 1.1rem; font: inherit; font-weight: 700; cursor: pointer;
+}
+pre#out {
+  background: var(--panel); border: 1px solid var(--frame); border-radius: 6px;
+  padding: .8rem 1rem; white-space: pre-wrap; font: 13px/1.45 ui-monospace, Consolas, monospace;
+  min-height: 5rem;
+}
+@media (max-width: 960px) { .g2, .g3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="s118">
+<nav>
+  <strong>Batch 14 · Mouse Round (PLAN-A A12–A14)</strong>
+  <a href="#sandbox">Sandbox vivo</a>
+  <a href="#d1">D1 Doble clic</a>
+  <a href="#d2">D2 Menú contextual</a>
+  <a href="#d3">D3 Chips/KeyBar</a>
+  <a href="#d4">D4 Rueda</a>
+  <a href="#d5">D5 Hover</a>
+  <a href="#d6">D6 Drag</a>
+  <a href="#plan">Plan E0</a>
+  <a href="#export">Exportar</a>
+  <span class="sw">Tamaño:
+    <button data-s="118" class="on">118×30</button>
+    <button data-s="80">80×24</button>
+  </span>
+</nav>
+
+<main>
+<h1>Ronda interactiva · Soporte completo de mouse (Batch 14 · PLAN-A A12–A14)</h1>
+<div class="box">
+  <strong>En corto:</strong> antes de escribir requisitos E1 o código, prueba aquí la sensación real de clic, doble clic, clic derecho, hover, rueda, barra de teclas clicable, calendario y <strong>drag-and-drop con cascada</strong> en los mismos tonos exactos de <code>taskboard</code>. Después confirma o cambia las 6 decisiones (<a href="#d1">D1</a>–<a href="#d6">D6</a>) y revisa el corte propuesto de 3 incrementos (<a href="#plan">inc14a / inc14b / inc14c</a>).
+</div>
+
+<section id="sandbox">
+<h2><span class="num">0</span> Sandbox vivo — prueba cada gesto con tu mouse</h2>
+<div class="sandbox-wrap">
+  <div class="sandbox-controls">
+    <span>Vista:</span>
+    <button id="btn-kanban" class="on">4 Kanban</button>
+    <button id="btn-gantt">3 Gantt (clásico)</button>
+    <button id="btn-stages">3 Gantt · Stages</button>
+    <button id="btn-cal">CalendarModal</button>
+    <span style="margin-left:8px;">Doble clic:</span>
+    <button id="btn-dbl-det" class="on">Details (A)</button>
+    <button id="btn-dbl-edit">Edit (B)</button>
+    <button id="btn-reset" style="margin-left:8px;">Reset datos</button>
+    <span class="hint">Clic = seleccionar · Doble clic = abrir · Clic der. = menú · Arrastra barra/tarjeta · Rueda = cursor</span>
+  </div>
+
+  <div class="tui-shell" id="tui">
+    <div class="tui-main-row">
+      <div class="tui-board" id="board"></div>
+      <div class="tui-tray" id="tray">
+        <div class="t-head"><span>NOTICES · tray</span><span class="chip-btn" id="tray-close">esc</span></div>
+        <div class="t-item" style="color:var(--over)">▲ 3wd silent · API auth token (Alpha)</div>
+        <div class="t-item" style="color:var(--over)">▲ 2wd silent · QA staging env (Beta)</div>
+        <div class="t-item" style="color:var(--mut)">• Dragged "API auth" +2wd (undoable)</div>
+      </div>
+
+      <div class="ctx-menu" id="ctx"></div>
+
+      <div class="cal-overlay" id="cal-ov">
+        <div class="cal-box">
+          <div class="cal-head">
+            <button id="cal-prev">←</button>
+            <span id="cal-month">January 2027</span>
+            <button id="cal-next">→</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div style="margin-top:8px;font-size:11.5px;color:var(--mut);display:flex;justify-content:space-between;">
+            <span>clic = mover · doble clic = elegir</span>
+            <span class="chip-btn" id="cal-close">esc</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-overlay" id="det-ov">
+        <div class="detail-box" id="det-box"></div>
+      </div>
+    </div>
+
+    <div class="tui-statusbar">
+      <div class="tui-ribbon">
+        <span class="t">22:05:14</span> · <span class="d">Thu 31 Dec 2026</span> · W53 · Monterrey <span class="c">22:05</span> · Berlin <span class="c">05:05</span>
+      </div>
+      <div class="tui-statusrow">
+        <div class="status-left" id="status-left"></div>
+        <div class="counter-chip" id="counter-chip" title="Clic para abrir/cerrar y notices">
+          <span class="ov">▲ 2 without follow-up</span> · <span class="nw">1 new</span>&nbsp;&nbsp;<span class="yk">y</span><span class="yl"> notices</span>
+        </div>
+      </div>
+      <div class="tui-keybar" id="keybar"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="d1">
+<h2><span class="num">D1</span> Doble clic en tarea / tarjeta / barra (A12)</h2>
+<div class="grid g3">
+  <div class="card rec">
+    <h3>A · Abre TaskDetails (<code>↵</code>) <span class="tag">Recomendada</span></h3>
+    <p>Un clic selecciona; doble clic abre <code>TaskDetails</code> (solo lectura, idéntico a pulsar <kbd>↵</kbd>). Desde ahí <kbd>e</kbd> edita, o clic derecho → Edit.</p>
+    <ul><li>Cero riesgo de abrir el formulario por accidente al empezar un drag.</li><li>1:1 con el modelo mental teclado = mouse (<kbd>↵</kbd>).</li></ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d1" value="A" checked> Elijo A</label></div>
+  </div>
+  <div class="card">
+    <h3>B · Abre TaskModal (<code>e</code>) directo</h3>
+    <p>Un clic selecciona; doble clic abre el editor completo (<code>e</code>) para editar de inmediato sin pasar por Details.</p>
+    <ul><li>Un paso menos al editar notas o fechas.</li><li>Details queda en clic derecho o <kbd>↵</kbd>.</li></ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d1" value="B"> Elijo B</label></div>
+  </div>
+  <div class="card">
+    <h3>C · Contextual: Details en tarjeta, <code>d</code> strip en barra Gantt</h3>
+    <p>Doble clic en título/tarjeta abre Details; doble clic sobre la barra de fechas en Gantt abre el strip <code>d</code> de fechas.</p>
+    <ul><li>Muy rápido en Gantt, pero dos comportamientos distintos según dónde cae el clic.</li></ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d1" value="C"> Elijo C</label></div>
+  </div>
+</div>
+</section>
+
+<section id="d2">
+<h2><span class="num">D2</span> Menú contextual (clic derecho) y fallback sin clic derecho (A13)</h2>
+<div class="grid g3">
+  <div class="card rec">
+    <h3>A · Menú flotante en clic derecho + <kbd>↵</kbd> sigue siendo Details <span class="tag">Recomendada</span></h3>
+    <p>Clic derecho sobre cualquier tarea/tarjeta/barra abre un menú compacto anclado al puntero, generado desde <code>KEYMAP</code> (respeta <code>check_action</code> y la vista activa). Cierra con clic fuera o <kbd>esc</kbd>. Terminales sin clic derecho usan <kbd>ctrl+p</kbd> (paleta).</p>
+    <ul><li>No rompe <kbd>↵</kbd> ni ningún test existente de teclado.</li><li>Cero acciones hardcodeadas fuera de <code>KEYMAP</code>.</li></ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d2" value="A" checked> Elijo A</label></div>
+  </div>
+  <div class="card">
+    <h3>B · Menú flotante en clic derecho + tecla propia (ej. <kbd>.</kbd>)</h3>
+    <p>Igual que A, pero añade una tecla libre (o <kbd>ctrl+k</kbd>) para abrir el mismo menú contextual sobre la tarea seleccionada en terminales que bloquean clic derecho.</p>
+    <ul><li>Añade 1 fila a <code>KEYMAP</code> (re-basea <code>len(KEYMAP)</code> y <code>README</code>).</li></ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d2" value="B"> Elijo B</label></div>
+  </div>
+  <div class="card">
+    <h3>C · Clic derecho abre Command Palette filtrada</h3>
+    <p>Sin widget de menú nuevo: clic derecho selecciona la tarea y abre el <code>ctrl+p</code> ya existente.</p>
+    <ul><li>Menor código, pero mucho menos directo que un menú pegado al puntero.</li></ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d2" value="C"> Elijo C</label></div>
+  </div>
+</div>
+</section>
+
+<section id="d3">
+<h2><span class="num">D3</span> KeyBar, StatusRow, CalendarModal y chips clicables (A12 + A13)</h2>
+<div class="grid g2">
+  <div class="card rec">
+    <h3>A · Completo: KeyBar + StatusRow + CalendarModal + chips de cabecera <span class="tag">Recomendada</span></h3>
+    <ul>
+      <li><strong>KeyBar:</strong> cada tecla visible ejecuta su acción de <code>KEYMAP</code> por rango horizontal de <code>fit_bar()</code> (cero <code>[@click]</code>, seguro contra S-1).</li>
+      <li><strong>StatusRow:</strong> clic en <code>#counter</code> abre/cierra <code>y notices</code>; clic en <code>· u undo</code> ejecuta <code>action_undo()</code>.</li>
+      <li><strong>CalendarModal:</strong> clic en día mueve cursor, doble clic selecciona y cierra; flechas mes ±1.</li>
+      <li><strong>Cabecera:</strong> clic en <code>focus: X</code> sale de foco, clic en <code>(⇥ all)</code> / <code>(⇥ stages)</code> alterna Gantt, clic en cabecera de rail <code>✓ DONE</code> alterna <code>z</code>.</li>
+    </ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d3" value="A" checked> Elijo A</label></div>
+  </div>
+  <div class="card">
+    <h3>B · Conservador: solo KeyBar + StatusRow + CalendarModal</h3>
+    <ul>
+      <li>Deja las cabeceras de vistas 100% pasivas (solo filas de tareas/etapas y barra inferior).</li>
+      <li>Menor superficie en <code>views.py</code>, aunque los avisos <code>(⇥ all)</code> o <code>focus: X</code> no reaccionan al clic.</li>
+    </ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d3" value="B"> Elijo B</label></div>
+  </div>
+</div>
+</section>
+
+<section id="d4">
+<h2><span class="num">D4</span> Comportamiento de la rueda del mouse (A12)</h2>
+<div class="grid g2">
+  <div class="card rec">
+    <h3>A · Mueve cursor ±1 fila en vistas con selección; scroll directo en vistas largas <span class="tag">Recomendada</span></h3>
+    <p>En Kanban, Gantt, Stage Gantt, Agenda, Focus y Chains la rueda avanza/retrocede <code>action_cursor(±1)</code> (lo que despliega grupos y pagina automáticamente con <code>_scroll_selected_into_view</code>). En drawers (Project Info), Flow, Standup y modales hace scroll vertical nativo.</p>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d4" value="A" checked> Elijo A</label></div>
+  </div>
+  <div class="card">
+    <h3>B · Solo scroll de <code>#viewport</code> (no cambia selección)</h3>
+    <p>La rueda nunca mueve <code>selected_task_id</code>; solo desplaza el scroll si el contenido rebasa la pantalla. En vistas paginadas al tamaño de pantalla (Kanban/Gantt) puede sentirse inerte.</p>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d4" value="B"> Elijo B</label></div>
+  </div>
+</div>
+</section>
+
+<section id="d5">
+<h2><span class="num">D5</span> Eco de hover en la StatusLine (A13)</h2>
+<div class="grid g3">
+  <div class="card rec">
+    <h3>A · Eco pasivo solo cuando StatusLine está libre <span class="tag">Recomendada</span></h3>
+    <p>Al pasar el puntero sobre una tarjeta, barra Gantt o tecla, muestra un resumen breve en gris (<code>mut</code>) <strong>sin borrar nunca un resultado con <code>u undo</code></strong>. Lee solo el mapa de geometría en memoria → 0 repintados de <code>BoardView</code> (respeta el piso de rendimiento A1).</p>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d5" value="A" checked> Elijo A</label></div>
+  </div>
+  <div class="card">
+    <h3>B · Eco temporal sobre cualquier resultado</h3>
+    <p>Muestra el hover encima aunque haya un resultado <code>u undo</code> activo, y restaura el resultado al sacar el puntero del tablero.</p>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d5" value="B"> Elijo B</label></div>
+  </div>
+  <div class="card">
+    <h3>C · Sin eco de hover</h3>
+    <p>La barra de estado muestra únicamente resultados de acciones confirmadas. Cero movimiento visual al mover el mouse.</p>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d5" value="C"> Elijo C</label></div>
+  </div>
+</div>
+</section>
+
+<section id="d6">
+<h2><span class="num">D6</span> Drag-and-drop en Gantt y Kanban (A14)</h2>
+<div class="grid g2">
+  <div class="card rec">
+    <h3>A · Cuerpo = mover fechas (+ borde derecho = estirar due) + drag Kanban entre fases <span class="tag">Recomendada</span></h3>
+    <ul>
+      <li><strong>Gantt (clásico y filas de tareas en Stage Gantt):</strong> arrastrar cuerpo desplaza <code>start</code>+<code>due</code>; arrastrar el extremo derecho cambia solo <code>due</code>. Vista previa en vivo por <code>plan_move</code> (<code>+Nwd · pushes K · ends A → B</code>) y confirmación por <code>_apply_cascade</code> como <strong>1 solo paso de undo</strong>.</li>
+      <li><strong>Kanban (grouped y lanes):</strong> arrastrar tarjeta a otra columna o rail <code>✓ DONE</code> resalta la columna destino y confirma por <code>set_task_phase</code> (1 paso de undo).</li>
+      <li><kbd>esc</kbd> o soltar en origen cancela sin escribir disco. <code>PlanView</code> nunca arma drag. El resultado sobrevive al <code>MouseUp</code> (fix PLAN-A #48).</li>
+    </ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d6" value="A" checked> Elijo A</label></div>
+  </div>
+  <div class="card">
+    <h3>B · Solo mover barra completa en Gantt + drag Kanban</h3>
+    <ul>
+      <li>Omite el tirador de borde derecho en Gantt (evita estiramientos accidentales en barras angostas de 1–2 celdas; para cambiar solo <code>due</code> se usa <code>d</code>).</li>
+      <li>Misma vista previa de cascada, mismo undo único y mismo drag Kanban.</li>
+    </ul>
+    <div class="pick-row"><label class="pick"><input type="radio" name="d6" value="B"> Elijo B</label></div>
+  </div>
+</div>
+</section>
+
+<section id="plan">
+<h2><span class="num">E0</span> Arquitectura e incrementos propuestos para Batch 14</h2>
+<div class="box">
+  <strong>Invariantes no negociables (PLAN-A §4 + leyes del repo):</strong>
+  cero <code>style.meta</code> en spans de tablero (<code>test_span_economy.py</code>), cero <code>[@click=…]</code> en <code>views.py</code> (<code>test_markup_census.py</code> / S-1), cero estado o geometría almacenada dentro de <code>views.py</code> (los renderizadores devuelven geometría pura a <code>app.py</code> vía dict <code>hit_map</code> / <code>geometry</code>), cero repintados de <code>BoardView</code> en hover (<code>test_perf_floor.py</code>), y <strong>≤ 4 archivos fuente por incremento</strong>.
+</div>
+<table>
+  <thead>
+    <tr><th>Incremento</th><th>PLAN-A</th><th>Alcance</th><th>Archivos fuente (≤ 4)</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>inc14a</code></td>
+      <td>A12</td>
+      <td>Geometría pura de hit-map en vistas (Kanban, Gantt, Stage Gantt, Lanes, Agenda, Focus, Chains, Setup), clic para seleccionar, doble clic para abrir, rueda del mouse, y <code>KeyBar</code> clicable desde <code>fit_bar()</code>.</td>
+      <td><code>views.py</code>, <code>keymap.py</code>, <code>app.py</code> (3)</td>
+    </tr>
+    <tr>
+      <td><code>inc14b</code></td>
+      <td>A13</td>
+      <td>Menú contextual en clic derecho (desde <code>KEYMAP</code>), eco de hover pasivo en <code>StatusLine</code>, chips clicables (<code>#counter</code> → <code>y</code>, <code>u undo</code>, cabecera), y días/meses clicables en <code>CalendarModal</code>.</td>
+      <td><code>app.py</code>, <code>ribbon.py</code>, <code>modals.py</code>, <code>views.py</code> (4)</td>
+    </tr>
+    <tr>
+      <td><code>inc14c</code></td>
+      <td>A14</td>
+      <td>Drag-and-drop en Gantt (preview puro <code>plan_move</code> + cascada + <code>ends A → B</code> + commit <code>_apply_cascade</code>) y Kanban (drop en columna/rail → <code>set_task_phase</code>), cancelación <kbd>esc</kbd>, 1 undo, resultado preservado tras <code>MouseUp</code>.</td>
+      <td><code>views.py</code>, <code>app.py</code> (2)</td>
+    </tr>
+  </tbody>
+</table>
+</section>
+
+<section id="export">
+<h2><span class="num">✓</span> Objeciones y exportar veredicto</h2>
+<div class="obj">
+  <label for="notes">Notas u objeciones (opcional):</label>
+  <textarea id="notes" placeholder="Ej. D1=A, pero en Stage Gantt quiero que doble clic en un roadblock abra el entry strip..."></textarea>
+</div>
+<p><button class="export-btn" id="btn-export">Generar veredicto para pegar</button></p>
+<pre id="out">(Pulsa "Generar veredicto para pegar" o responde directo en el chat: ej. "todas A, go")</pre>
+</section>
+</main>
+
+<script>
+const INIT_TASKS = () => ([
+  { id: "t1", title: "API auth gateway", proj: "Alpha", pcls: "p-alpha", hue: "sky", phase: "Doing", prio: "high", start: 2, due: 6, blocked: false, deps: [] },
+  { id: "t2", title: "Token refresh tests", proj: "Alpha", pcls: "p-alpha", hue: "sky", phase: "Backlog", prio: "normal", start: 7, due: 11, blocked: false, deps: ["t1"] },
+  { id: "t3", title: "Linux CI hardening", proj: "Alpha", pcls: "p-alpha", hue: "sky", phase: "Review", prio: "normal", start: 4, due: 8, blocked: false, deps: [] },
+  { id: "t4", title: "QA staging env", proj: "Beta", pcls: "p-beta", hue: "pink", phase: "Doing", prio: "high", start: 5, due: 9, blocked: true, deps: [] },
+  { id: "t5", title: "Client demo deck", proj: "Beta", pcls: "p-beta", hue: "pink", phase: "Backlog", prio: "low", start: 10, due: 14, blocked: false, deps: ["t4"] },
+  { id: "t6", title: "Pre-commit hook fix", proj: "Alpha", pcls: "p-alpha", hue: "sky", phase: "Done", prio: "normal", start: 0, due: 3, blocked: false, deps: [] },
+]);
+
+const PHASES = ["Backlog", "Doing", "Review", "Done"];
+const BASE_DATE = new Date(Date.UTC(2026, 11, 28)); // Mon Dec 28 2026
+
+function fmtDay(offset) {
+  const d = new Date(BASE_DATE.getTime() + offset * 86400000);
+  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()];
+  return `${m} ${d.getUTCDate()}`;
+}
+
+let state = {
+  view: "kanban", // kanban | gantt | stages
+  dblMode: "details", // details | edit
+  tasks: INIT_TASKS(),
+  sel: "t1",
+  stageSel: "st1",
+  focusProj: null,
+  railCollapsed: false,
+  undoStack: [],
+  outcome: null, // { text, undo }
+  hoverText: "",
+  trayOpen: false,
+  moreLayer: false,
+  calYear: 2027,
+  calMonth: 0,
+  calDay: 14,
+  drag: null,
+};
+
+const boardEl = document.getElementById("board");
+const statusLeftEl = document.getElementById("status-left");
+const keybarEl = document.getElementById("keybar");
+const ctxEl = document.getElementById("ctx");
+const trayEl = document.getElementById("tray");
+const calOv = document.getElementById("cal-ov");
+const detOv = document.getElementById("det-ov");
+const detBox = document.getElementById("det-box");
+
+function cloneTasks() { return state.tasks.map(t => ({ ...t, deps: [...t.deps] })); }
+
+function pushUndo(label) {
+  state.undoStack.push({ tasks: cloneTasks(), label });
+}
+
+function setOutcome(text, undo = true) {
+  state.outcome = { text, undo };
+  renderStatus();
+}
+
+function doUndo() {
+  const last = state.undoStack.pop();
+  if (!last) { setOutcome("Nothing to undo.", false); return; }
+  state.tasks = last.tasks;
+  setOutcome(`Undone — ${last.label}`, false);
+  render();
+}
+
+function planCascade(taskId, delta, resizeOnly) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t || delta === 0) return { moves: [], endBefore: 0, endAfter: 0 };
+  const projTasks = state.tasks.filter(x => x.proj === t.proj && x.phase !== "Done");
+  const endBefore = Math.max(...projTasks.map(x => x.due));
+  const newStart = resizeOnly ? t.start : Math.max(0, Math.min(18, t.start + delta));
+  const newDue = resizeOnly ? Math.max(t.start, Math.min(19, t.due + delta)) : Math.max(0, Math.min(19, t.due + delta));
+  const actualDelta = newDue - t.due;
+  const moves = [{ id: t.id, title: t.title, start: newStart, due: newDue }];
+  // push downstream tasks waiting on t
+  for (const other of state.tasks) {
+    if (other.deps.includes(t.id) && other.start <= newDue && actualDelta > 0) {
+      const shift = newDue + 1 - other.start;
+      moves.push({ id: other.id, title: other.title, start: Math.min(18, other.start + shift), due: Math.min(19, other.due + shift) });
+    }
+  }
+  const byId = Object.fromEntries(moves.map(m => [m.id, m]));
+  const endAfter = Math.max(...projTasks.map(x => (byId[x.id] ? byId[x.id].due : x.due)));
+  return { moves, endBefore, endAfter, actualDelta };
+}
+
+function applyCascade(taskId, delta, resizeOnly) {
+  const plan = planCascade(taskId, delta, resizeOnly);
+  if (!plan.moves.length) return;
+  const t = state.tasks.find(x => x.id === taskId);
+  pushUndo(`${t.title} dates`);
+  for (const m of plan.moves) {
+    const obj = state.tasks.find(x => x.id === m.id);
+    obj.start = m.start; obj.due = m.due;
+  }
+  const pushed = plan.moves.length - 1;
+  const pushStr = pushed ? ` · pushed ${pushed} linked` : "";
+  const endStr = plan.endBefore !== plan.endAfter ? ` · ends ${fmtDay(plan.endBefore)} → ${fmtDay(plan.endAfter)}` : "";
+  setOutcome(`Moved "${t.title}" to ${fmtDay(t.start)}–${fmtDay(t.due)}${pushStr}${endStr}`, true);
+  render();
+}
+
+function renderStatus() {
+  if (state.drag && state.drag.preview) {
+    statusLeftEl.className = "status-left";
+    statusLeftEl.innerHTML = `<span style="color:var(--acc)">⇄</span> ${state.drag.preview}`;
+    return;
+  }
+  if (state.outcome) {
+    statusLeftEl.className = "status-left";
+    const u = state.outcome.undo ? `<span class="undo-chip" id="undo-btn"> · u undo</span>` : "";
+    statusLeftEl.innerHTML = `${esc(state.outcome.text)}${u}`;
+    const ub = document.getElementById("undo-btn");
+    if (ub) ub.onclick = (e) => { e.stopPropagation(); doUndo(); };
+    return;
+  }
+  if (state.hoverText) {
+    statusLeftEl.className = "status-left hover-only";
+    statusLeftEl.textContent = state.hoverText;
+    return;
+  }
+  statusLeftEl.className = "status-left";
+  statusLeftEl.textContent = "";
+}
+
+function setHover(txt) {
+  state.hoverText = txt;
+  renderStatus();
+}
+
+function esc(s) { return String(s).replace(/[&<>]/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;" }[m])); }
+
+function openTaskOverlay(taskId, mode) {
+  const t = state.tasks.find(x => x.id === taskId);
+  if (!t) return;
+  const isEdit = mode === "edit";
+  detBox.innerHTML = `
+    <h4>${isEdit ? "Edit Task (e)" : "Task Details (↵)"} — ${esc(t.title)}</h4>
+    <div class="d-row">Project: <strong style="color:var(--${t.hue})">${t.proj}</strong> · Phase: <strong>${t.phase}</strong> · Priority: <strong>${t.prio}</strong></div>
+    <div class="d-row">Dates: <strong>${fmtDay(t.start)} → ${fmtDay(t.due)}</strong> · Blocked: <strong>${t.blocked ? "yes" : "no"}</strong></div>
+    ${isEdit ? `<div class="d-row" style="margin-top:8px;">Title: <input id="edit-title" value="${esc(t.title)}" style="background:#141c28;color:var(--fg);border:1px solid var(--acc);border-radius:4px;padding:3px 6px;width:72%;"></div>` : `<div class="d-row" style="margin-top:8px;color:var(--fg);">Read-only details view. Press <code>e</code> or click Edit to modify.</div>`}
+    <div class="d-btns">
+      ${isEdit ? `<button class="pri" id="ov-save">Save</button>` : `<button id="ov-to-edit">Edit (e)</button>`}
+      <button id="ov-close">Close (esc)</button>
+    </div>
+  `;
+  detOv.classList.add("open");
+  document.getElementById("ov-close").onclick = () => detOv.classList.remove("open");
+  const te = document.getElementById("ov-to-edit");
+  if (te) te.onclick = () => openTaskOverlay(taskId, "edit");
+  const sv = document.getElementById("ov-save");
+  if (sv) sv.onclick = () => {
+    const nv = document.getElementById("edit-title").value.trim();
+    if (nv && nv !== t.title) {
+      pushUndo(`edit "${t.title}"`);
+      t.title = nv;
+      setOutcome(`Saved "${nv}"`, true);
+      render();
+    }
+    detOv.classList.remove("open");
+  };
+}
+
+function openContextMenu(e, taskId) {
+  e.preventDefault();
+  state.sel = taskId;
+  render();
+  const t = state.tasks.find(x => x.id === taskId);
+  const rect = document.getElementById("tui").getBoundingClientRect();
+  const x = Math.min(rect.width - 225, Math.max(8, e.clientX - rect.left));
+  const y = Math.min(rect.height - 220, Math.max(8, e.clientY - rect.top));
+  ctxEl.style.left = x + "px";
+  ctxEl.style.top = y + "px";
+  ctxEl.innerHTML = `
+    <div class="ctx-title">${esc(t.title)} · ${t.phase}</div>
+    <div class="ctx-item" data-act="details"><span>Details</span><span class="k">↵</span></div>
+    <div class="ctx-item" data-act="edit"><span>Edit</span><span class="k">e</span></div>
+    <div class="ctx-item" data-act="phase+"><span>Next phase</span><span class="k">]</span></div>
+    <div class="ctx-item" data-act="phase-"><span>Prev phase</span><span class="k">[</span></div>
+    <div class="ctx-item" data-act="due+"><span>Shift +1wd</span><span class="k">+</span></div>
+    <div class="ctx-item" data-act="block"><span>${t.blocked ? "Unblock" : "Toggle blocked"}</span><span class="k">b</span></div>
+    <div class="ctx-item" data-act="prio"><span>Cycle priority</span><span class="k">!</span></div>
+    <div class="ctx-sep"></div>
+    <div class="ctx-item danger" data-act="del"><span>Delete task</span><span class="k">del</span></div>
+  `;
+  ctxEl.classList.add("open");
+  ctxEl.querySelectorAll(".ctx-item").forEach(el => {
+    el.onclick = () => {
+      const act = el.dataset.act;
+      ctxEl.classList.remove("open");
+      if (act === "details") openTaskOverlay(taskId, "details");
+      else if (act === "edit") openTaskOverlay(taskId, "edit");
+      else if (act === "phase+" || act === "phase-") {
+        const idx = PHASES.indexOf(t.phase);
+        const ni = Math.max(0, Math.min(PHASES.length - 1, idx + (act === "phase+" ? 1 : -1)));
+        if (ni !== idx) { pushUndo(`${t.title} phase`); t.phase = PHASES[ni]; setOutcome(`Moved "${t.title}" → ${t.phase}`, true); render(); }
+      } else if (act === "due+") applyCascade(taskId, 1, false);
+      else if (act === "block") { pushUndo(`${t.title} blocked`); t.blocked = !t.blocked; setOutcome(`"${t.title}" ${t.blocked ? "blocked" : "unblocked"}`, true); render(); }
+      else if (act === "prio") {
+        const order = ["low","normal","high"];
+        pushUndo(`${t.title} priority`);
+        t.prio = order[(order.indexOf(t.prio) + 1) % 3];
+        setOutcome(`"${t.title}" priority → ${t.prio}`, true); render();
+      } else if (act === "del") {
+        pushUndo(`delete "${t.title}"`);
+        state.tasks = state.tasks.filter(x => x.id !== taskId);
+        state.sel = state.tasks[0]?.id || null;
+        setOutcome(`Deleted "${t.title}"`, true); render();
+      }
+    };
+  });
+}
+
+function visibleTasks() {
+  return state.focusProj ? state.tasks.filter(t => t.proj === state.focusProj) : state.tasks;
+}
+
+function renderKanban() {
+  const tasks = visibleTasks();
+  const focusChip = state.focusProj
+    ? `<span class="chip-btn active" id="chip-focus" title="Clic para salir de foco">· focus: ${state.focusProj} ×</span>`
+    : `<span class="chip-btn" id="chip-focus" title="Clic para enfocar proyecto">· F focus</span>`;
+  let html = `<div class="tui-head">
+    <div><span class="title">KANBAN</span> <span style="color:var(--mut)">· grouped</span> ${focusChip}</div>
+    <div style="color:var(--mut)">${tasks.length} tasks</div>
+  </div><div class="kb-cols">`;
+
+  for (const phase of PHASES) {
+    const isDone = phase === "Done";
+    const colTasks = tasks.filter(t => t.phase === phase);
+    html += `<div class="kb-col" data-phase="${phase}">`;
+    html += `<div class="kb-col-head ${isDone ? "done" : ""}" data-phase-head="${phase}">
+      <span>${isDone ? (state.railCollapsed ? `✓${colTasks.length}` : `✓ DONE ${colTasks.length}`) : `${phase.toUpperCase()} ${colTasks.length}`}</span>
+      ${isDone ? `<span style="color:var(--mut);font-weight:400;font-size:11px;">z</span>` : ""}
+    </div>`;
+    if (isDone) {
+      if (state.railCollapsed) {
+        html += `<div style="color:var(--mut);font-size:12px;">✓${colTasks.length} done (clic en cabecera para expandir)</div>`;
+      } else {
+        for (const t of colTasks) {
+          html += `<div class="rail-item ${state.sel === t.id ? "sel" : ""}" data-tid="${t.id}">✓ ${esc(t.title)}</div>`;
+        }
+      }
+    } else {
+      for (const t of colTasks) {
+        const bCls = t.prio === "high" ? "b-hi" : t.prio === "low" ? "b-lo" : "b-norm";
+        const bTxt = t.prio === "high" ? "!!" : t.prio === "low" ? "++" : "==";
+        const dueCls = t.due <= 6 ? "due-over" : t.due <= 9 ? "due-soon" : "due-mut";
+        html += `<div class="kb-card ${t.pcls} ${t.blocked ? "p-blocked" : ""} ${state.sel === t.id ? "sel" : ""}" draggable="true" data-tid="${t.id}">
+          <div class="r1"><span class="badge ${bCls}">${bTxt}</span>${t.blocked ? "▲ " : ""}${esc(t.title)}</div>
+          <div class="r2"><span>${t.proj}</span><span class="${dueCls}">${fmtDay(t.due)}</span></div>
+        </div>`;
+      }
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+  boardEl.innerHTML = html;
+
+  document.getElementById("chip-focus").onclick = () => {
+    state.focusProj = state.focusProj === null ? "Alpha" : state.focusProj === "Alpha" ? "Beta" : null;
+    render();
+  };
+  boardEl.querySelectorAll('[data-phase-head="Done"]').forEach(el => {
+    el.onclick = () => { state.railCollapsed = !state.railCollapsed; render(); };
+  });
+  boardEl.querySelectorAll("[data-tid]").forEach(el => {
+    const tid = el.dataset.tid;
+    const t = state.tasks.find(x => x.id === tid);
+    el.onclick = () => { state.sel = tid; render(); };
+    el.ondblclick = () => openTaskOverlay(tid, state.dblMode);
+    el.oncontextmenu = (e) => openContextMenu(e, tid);
+    el.onmouseenter = () => setHover(`Hover: ${t.title} · ${t.proj} · ${t.phase} · due ${fmtDay(t.due)} (drag card to move phase)`);
+    el.onmouseleave = () => setHover("");
+    el.ondragstart = (e) => {
+      e.dataTransfer.setData("text/plain", tid);
+      el.classList.add("dragging");
+      state.drag = { kind: "kanban", tid, preview: `Dragging "${t.title}" — drop on a phase column (esc cancels)` };
+      renderStatus();
+    };
+    el.ondragend = () => {
+      el.classList.remove("dragging");
+      boardEl.querySelectorAll(".kb-col").forEach(c => c.classList.remove("drop-over"));
+      state.drag = null;
+      renderStatus();
+    };
+  });
+  boardEl.querySelectorAll(".kb-col").forEach(col => {
+    const targetPhase = col.dataset.phase;
+    col.ondragover = (e) => {
+      e.preventDefault();
+      col.classList.add("drop-over");
+      if (state.drag && state.drag.kind === "kanban") {
+        const t = state.tasks.find(x => x.id === state.drag.tid);
+        state.drag.preview = `Move "${t.title}" → ${targetPhase} · release to commit, esc to cancel`;
+        renderStatus();
+      }
+    };
+    col.ondragleave = () => col.classList.remove("drop-over");
+    col.ondrop = (e) => {
+      e.preventDefault();
+      col.classList.remove("drop-over");
+      const tid = e.dataTransfer.getData("text/plain");
+      const t = state.tasks.find(x => x.id === tid);
+      state.drag = null;
+      if (t && t.phase !== targetPhase) {
+        pushUndo(`${t.title} phase`);
+        t.phase = targetPhase;
+        state.sel = tid;
+        setOutcome(`Moved "${t.title}" → ${targetPhase}`, true);
+        render();
+      } else {
+        renderStatus();
+      }
+    };
+  });
+}
+
+function renderGantt() {
+  const tasks = visibleTasks();
+  let html = `<div class="tui-head">
+    <div><span class="title">GANTT</span> <span class="chip-btn" id="chip-gmode" title="Clic para alternar Stages/Tasks">· all projects (⇥ stages)</span></div>
+    <div style="color:var(--mut)">${tasks.filter(t => t.phase !== "Done").length} open · drag bar to shift, right edge to resize</div>
+  </div><div class="gt-wrap">`;
+
+  // Ruler row
+  html += `<div class="gt-row ruler"><div class="gt-label" style="text-align:right;color:var(--acc);">today Thu Dec 31</div><div class="gt-field">`;
+  for (let i = 0; i < 20; i++) {
+    const wk = (i % 7 === 5 || i % 7 === 6) ? "wk" : "";
+    const td = i === 3 ? "today" : "";
+    const lbl = i % 3 === 0 ? `<span style="font-size:10px;padding-left:2px;">${fmtDay(i).split(" ")[1]}</span>` : "";
+    html += `<div class="gt-cell ${wk} ${td}">${lbl}</div>`;
+  }
+  html += `</div><div class="gt-chip">due</div></div>`;
+
+  for (const proj of ["Alpha", "Beta"]) {
+    const pTasks = tasks.filter(t => t.proj === proj);
+    if (!pTasks.length) continue;
+    const endIdx = Math.max(...pTasks.filter(t => t.phase !== "Done").map(t => t.due), 0);
+    html += `<div class="gt-row group ${proj === "Beta" ? "p-beta" : ""}">
+      <div class="gt-label">▾ ${proj} (${pTasks.filter(t => t.phase !== "Done").length} open)</div>
+      <div class="gt-field">${Array.from({length:20}, (_,i)=>`<div class="gt-cell ${(i%7===5||i%7===6)?"wk":""} ${i===3?"today":""}"></div>`).join("")}</div>
+      <div class="gt-chip" style="color:var(--mut)">ends ${fmtDay(endIdx)}</div>
+    </div>`;
+
+    for (const t of pTasks) {
+      const barCls = t.phase === "Done" ? "done" : t.blocked ? "over" : t.hue;
+      const leftPct = (t.start / 20) * 100;
+      const widthPct = ((t.due - t.start + 1) / 20) * 100;
+      const depMark = t.deps.length ? "↳ " : "  ";
+      html += `<div class="gt-row task ${state.sel === t.id ? "sel" : ""}" data-tid="${t.id}">
+        <div class="gt-label">${depMark}${esc(t.title)}</div>
+        <div class="gt-field" data-field-tid="${t.id}">
+          ${Array.from({length:20}, (_,i)=>`<div class="gt-cell ${(i%7===5||i%7===6)?"wk":""} ${i===3?"today":""}"></div>`).join("")}
+          <div class="gt-bar ${barCls}" data-bar-tid="${t.id}" style="left:${leftPct}%;width:${widthPct}%;">
+            <span class="resize-handle" data-resize-tid="${t.id}" title="Arrastra borde para cambiar solo due"></span>
+          </div>
+        </div>
+        <div class="gt-chip ${t.phase==="Done"?"due-mut":t.due<=6?"due-over":"due-mut"}">${t.phase==="Done"?"✓":fmtDay(t.due)}</div>
+      </div>`;
+    }
+  }
+  html += `</div>`;
+  boardEl.innerHTML = html;
+
+  document.getElementById("chip-gmode").onclick = () => { state.view = "stages"; syncViewButtons(); render(); };
+
+  boardEl.querySelectorAll(".gt-row.task").forEach(row => {
+    const tid = row.dataset.tid;
+    const t = state.tasks.find(x => x.id === tid);
+    row.onclick = () => { state.sel = tid; render(); };
+    row.ondblclick = () => openTaskOverlay(tid, state.dblMode);
+    row.oncontextmenu = (e) => openContextMenu(e, tid);
+    row.onmouseenter = () => setHover(`Hover: ${t.title} (${fmtDay(t.start)} → ${fmtDay(t.due)}) · drag bar to shift dates`);
+    row.onmouseleave = () => setHover("");
+  });
+
+  boardEl.querySelectorAll(".gt-bar").forEach(bar => {
+    bar.onmousedown = (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      const tid = bar.dataset.barTid;
+      const resizeOnly = e.target.classList.contains("resize-handle");
+      const fieldEl = bar.parentElement;
+      const fieldRect = fieldEl.getBoundingClientRect();
+      const cellW = fieldRect.width / 20;
+      const startX = e.clientX;
+      let ghost = document.createElement("div");
+      ghost.className = "gt-bar ghost";
+      fieldEl.appendChild(ghost);
+
+      const t = state.tasks.find(x => x.id === tid);
+      let lastDelta = 0;
+      state.drag = { kind: "gantt", tid, resizeOnly, preview: "" };
+
+      const onMove = (me) => {
+        const delta = Math.round((me.clientX - startX) / cellW);
+        lastDelta = delta;
+        const plan = planCascade(tid, delta, resizeOnly);
+        const meMove = plan.moves[0] || { start: t.start, due: t.due };
+        ghost.style.left = (meMove.start / 20) * 100 + "%";
+        ghost.style.width = ((meMove.due - meMove.start + 1) / 20) * 100 + "%";
+        const pushed = Math.max(0, plan.moves.length - 1);
+        const endChg = plan.endBefore !== plan.endAfter ? ` · ends ${fmtDay(plan.endBefore)} → ${fmtDay(plan.endAfter)}` : "";
+        const verb = resizeOnly ? "Resize due" : "Move";
+        state.drag.preview = delta === 0
+          ? `${verb} "${t.title}" — drag horizontally (esc cancels)`
+          : `${verb} "${t.title}" (${delta > 0 ? "+" : ""}${delta}d → ${fmtDay(meMove.due)})${pushed ? ` · pushes ${pushed}` : ""}${endChg} · release to commit`;
+        renderStatus();
+      };
+      const cleanup = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        window.removeEventListener("keydown", onEsc);
+        ghost.remove();
+        state.drag = null;
+      };
+      const onEsc = (ke) => {
+        if (ke.key === "Escape") { cleanup(); setOutcome("Drag cancelled.", false); }
+      };
+      const onUp = () => {
+        cleanup();
+        if (lastDelta !== 0) applyCascade(tid, lastDelta, resizeOnly);
+        else renderStatus();
+      };
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      window.addEventListener("keydown", onEsc);
+    };
+  });
+}
+
+function renderStages() {
+  let html = `<div class="tui-head">
+    <div><span class="title">◆ GANTT · STAGES</span> <span class="chip-btn" id="chip-stmode" title="Clic para ver todos los proyectos">· 1 without stages (⇥ all)</span></div>
+    <div style="color:var(--mut)">2 stages · 1 blocked</div>
+  </div><div class="gt-wrap">`;
+
+  const stages = [
+    { id: "st1", name: "┣━┫ Alpha · Foundation", start: 1, due: 8, blocked: false },
+    { id: "st2", name: "┣━┫ Beta · QA & Cutover ▲", start: 5, due: 14, blocked: true },
+  ];
+  for (const s of stages) {
+    html += `<div class="gt-row stage ${s.blocked ? "blocked" : ""} ${state.stageSel === s.id ? "sel" : ""}" data-sid="${s.id}">
+      <div class="gt-label">${s.name}</div>
+      <div class="gt-field">
+        ${Array.from({length:20}, (_,i)=>`<div class="gt-cell ${(i%7===5||i%7===6)?"wk":""} ${i===3?"today":""}"></div>`).join("")}
+        <div class="gt-bar ${s.blocked ? "over" : "sky"}" style="left:${(s.start/20)*100}%;width:${((s.due-s.start+1)/20)*100}%;cursor:pointer;"></div>
+      </div>
+      <div class="gt-chip ${s.blocked ? "due-over" : "due-mut"}">${fmtDay(s.due)}</div>
+    </div>`;
+  }
+  html += `<div class="gt-log-rule">OPEN ROADBLOCKS <span style="color:var(--mut);font-weight:400;">· clic para seleccionar</span></div>`;
+  html += `<div class="gt-rb ${state.stageSel === "rb1" ? "sel" : ""}" data-sid="rb1"><span style="color:var(--over)">▲</span> QA staging env blocked on firewall rule · since Dec 28 · 3wd · @maria</div>`;
+  html += `</div>`;
+  boardEl.innerHTML = html;
+
+  document.getElementById("chip-stmode").onclick = () => { state.view = "gantt"; syncViewButtons(); render(); };
+  boardEl.querySelectorAll("[data-sid]").forEach(el => {
+    el.onclick = () => { state.stageSel = el.dataset.sid; render(); };
+    el.onmouseenter = () => setHover(`Hover: ${el.dataset.sid === "rb1" ? "Open roadblock (E to log follow-up)" : "Stage row (clic selects stage)"}`);
+    el.onmouseleave = () => setHover("");
+  });
+}
+
+function renderKeyBar() {
+  const keys = state.moreLayer
+    ? [
+        ["?", "Map", () => setOutcome("Help map (?) opened", false)],
+        [";", "Primary", () => { state.moreLayer = false; renderKeyBar(); }],
+        ["[", "Phase−", () => bumpPhase(-1)],
+        ["]", "Phase+", () => bumpPhase(1)],
+        ["+", "Due+", () => applyCascade(state.sel, 1, false)],
+        ["-", "Due−", () => applyCascade(state.sel, -1, false)],
+        ["u", "Undo", () => doUndo()],
+        ["b", "Blocked", () => toggleBlocked()],
+        ["z", "Collapse", () => { state.railCollapsed = !state.railCollapsed; render(); }],
+      ]
+    : [
+        ["?", "Map", () => setOutcome("Help map (?) opened", false)],
+        [";", "More", () => { state.moreLayer = true; renderKeyBar(); }],
+        ["3", "Gantt", () => { state.view = "gantt"; syncViewButtons(); render(); }, state.view !== "kanban"],
+        ["4", "Kanban", () => { state.view = "kanban"; syncViewButtons(); render(); }, state.view === "kanban"],
+        ["⇥", "Layout", () => { if (state.view !== "kanban") { state.view = state.view === "gantt" ? "stages" : "gantt"; syncViewButtons(); render(); } }],
+        ["↵", "Details", () => openTaskOverlay(state.sel, "details")],
+        ["e", "Edit", () => openTaskOverlay(state.sel, "edit")],
+        ["d", "Due", () => { calOv.classList.add("open"); renderCal(); }],
+      ];
+  keybarEl.innerHTML = keys.map((k, idx) =>
+    `<span class="k-item ${k[3] ? "active-view" : ""}" data-kidx="${idx}"><span class="ks">${k[0]}</span> <span class="kl">${k[1]}</span></span>`
+  ).join("");
+  keybarEl.querySelectorAll(".k-item").forEach(el => {
+    const k = keys[Number(el.dataset.kidx)];
+    el.onclick = () => k[2]();
+    el.onmouseenter = () => setHover(`KeyBar click → runs action "${k[1]}" (${k[0]})`);
+    el.onmouseleave = () => setHover("");
+  });
+}
+
+function bumpPhase(delta) {
+  const t = state.tasks.find(x => x.id === state.sel);
+  if (!t) return;
+  const ni = Math.max(0, Math.min(PHASES.length - 1, PHASES.indexOf(t.phase) + delta));
+  if (ni !== PHASES.indexOf(t.phase)) { pushUndo(`${t.title} phase`); t.phase = PHASES[ni]; setOutcome(`Moved "${t.title}" → ${t.phase}`, true); render(); }
+}
+
+function toggleBlocked() {
+  const t = state.tasks.find(x => x.id === state.sel);
+  if (!t) return;
+  pushUndo(`${t.title} blocked`); t.blocked = !t.blocked; setOutcome(`"${t.title}" ${t.blocked ? "blocked" : "unblocked"}`, true); render();
+}
+
+function renderCal() {
+  const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("cal-month").textContent = `${months[state.calMonth]} ${state.calYear}`;
+  const first = new Date(Date.UTC(state.calYear, state.calMonth, 1));
+  const startDow = (first.getUTCDay() + 6) % 7; // Mon=0
+  const daysInMonth = new Date(Date.UTC(state.calYear, state.calMonth + 1, 0)).getUTCDate();
+  let html = ["Mo","Tu","We","Th","Fr","Sa","Su"].map(d => `<div class="cal-dow">${d}</div>`).join("");
+  for (let i = 0; i < startDow; i++) html += `<div class="cal-day dim">·</div>`;
+  for (let d = 1; d <= daysInMonth; d++) {
+    html += `<div class="cal-day ${d === state.calDay ? "sel" : ""}" data-day="${d}">${d}</div>`;
+  }
+  const cg = document.getElementById("cal-grid");
+  cg.innerHTML = html;
+  cg.querySelectorAll("[data-day]").forEach(el => {
+    const d = Number(el.dataset.day);
+    el.onclick = () => { state.calDay = d; renderCal(); };
+    el.ondblclick = () => {
+      state.calDay = d;
+      const iso = `${state.calYear}-${String(state.calMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      calOv.classList.remove("open");
+      setOutcome(`CalendarModal picked ${iso}`, false);
+    };
+  });
+}
+
+function syncViewButtons() {
+  document.getElementById("btn-kanban").classList.toggle("on", state.view === "kanban");
+  document.getElementById("btn-gantt").classList.toggle("on", state.view === "gantt");
+  document.getElementById("btn-stages").classList.toggle("on", state.view === "stages");
+}
+
+function render() {
+  if (state.view === "kanban") renderKanban();
+  else if (state.view === "gantt") renderGantt();
+  else renderStages();
+  renderKeyBar();
+  renderStatus();
+  trayEl.classList.toggle("open", state.trayOpen);
+}
+
+// Wheel navigation
+boardEl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const list = visibleTasks();
+  if (!list.length) return;
+  const i = Math.max(0, list.findIndex(t => t.id === state.sel));
+  const ni = Math.max(0, Math.min(list.length - 1, i + (e.deltaY > 0 ? 1 : -1)));
+  state.sel = list[ni].id;
+  render();
+}, { passive: false });
+
+document.addEventListener("click", (e) => { if (!ctxEl.contains(e.target)) ctxEl.classList.remove("open"); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    ctxEl.classList.remove("open");
+    calOv.classList.remove("open");
+    detOv.classList.remove("open");
+    state.trayOpen = false;
+    trayEl.classList.remove("open");
+  }
+});
+
+document.getElementById("btn-kanban").onclick = () => { state.view = "kanban"; syncViewButtons(); render(); };
+document.getElementById("btn-gantt").onclick = () => { state.view = "gantt"; syncViewButtons(); render(); };
+document.getElementById("btn-stages").onclick = () => { state.view = "stages"; syncViewButtons(); render(); };
+document.getElementById("btn-cal").onclick = () => { calOv.classList.add("open"); renderCal(); };
+document.getElementById("cal-close").onclick = () => calOv.classList.remove("open");
+document.getElementById("cal-prev").onclick = () => { state.calMonth--; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } renderCal(); };
+document.getElementById("cal-next").onclick = () => { state.calMonth++; if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCal(); };
+document.getElementById("btn-dbl-det").onclick = () => { state.dblMode = "details"; document.getElementById("btn-dbl-det").classList.add("on"); document.getElementById("btn-dbl-edit").classList.remove("on"); };
+document.getElementById("btn-dbl-edit").onclick = () => { state.dblMode = "edit"; document.getElementById("btn-dbl-edit").classList.add("on"); document.getElementById("btn-dbl-det").classList.remove("on"); };
+document.getElementById("btn-reset").onclick = () => { state.tasks = INIT_TASKS(); state.undoStack = []; state.outcome = null; state.sel = "t1"; render(); };
+document.getElementById("counter-chip").onclick = () => { state.trayOpen = !state.trayOpen; trayEl.classList.toggle("open", state.trayOpen); };
+document.getElementById("tray-close").onclick = () => { state.trayOpen = false; trayEl.classList.remove("open"); };
+
+document.querySelectorAll("nav .sw button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("nav .sw button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    document.body.className = "s" + b.dataset.s;
+  };
+});
+
+document.getElementById("btn-export").onclick = () => {
+  const picks = ["d1","d2","d3","d4","d5","d6"].map(k => {
+    const v = document.querySelector(`input[name="${k}"]:checked`)?.value || "A";
+    return `${k.toUpperCase()}: ${v}`;
+  }).join(" · ");
+  const notes = document.getElementById("notes").value.trim() || "(sin objeciones)";
+  document.getElementById("out").textContent = `VEREDICTO BATCH 14 (MOUSE ROUND)\n${picks}\nNotas: ${notes}`;
+};
+
+render();
+</script>
+</body>
+</html>

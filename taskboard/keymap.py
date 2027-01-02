@@ -22,10 +22,11 @@ from __future__ import annotations
 from typing import NamedTuple
 
 from rich.text import Text
+from textual import events
 from textual.binding import Binding
 from textual.widgets import Static
 
-from .views import HEX
+from .views import HEX, vis
 
 VIEWS = ("swimlanes", "agenda", "gantt", "kanban", "focus")
 
@@ -519,6 +520,23 @@ def render_key_bar(width: int, view: str, layer: str = "more") -> str:
     return markup + (f"[{HEX['dim']}]{note}[/]" if note else "")
 
 
+def bar_hit_map(width: int, view: str, layer: str = "more") -> list[tuple[int, int, Key]]:
+    """Pure horizontal display-cell spans `[(x0, x1, Key), ...]` matching `render_key_bar`."""
+    keys = bar_keys(view, layer)
+    entries, _dropped = fit_bar(width, view, layer)
+    spans: list[tuple[int, int, Key]] = []
+    pos = 0
+    sep_w = vis(SEP)
+    for idx, (show, label) in enumerate(entries):
+        if idx:
+            pos += sep_w
+        text = f"{show} {label}".strip()
+        w = vis(text)
+        spans.append((pos, pos + w, keys[idx]))
+        pos += w
+    return spans
+
+
 class KeyBar(Static):
     """The docked key row. It re-reads the contract on every resize and on every
     view change, so what it shows is never a snapshot of an older state."""
@@ -543,3 +561,21 @@ class KeyBar(Static):
         markup = render_key_bar(max(0, width), self.view_mode, self.bar_layer)
         self.update(markup)
         return markup
+
+    async def on_click(self, event: events.Click) -> None:
+        """Left-clicking a visible key entry dispatches its KEYMAP action on the main screen."""
+        if (event.button != 1
+                or len(self.app.screen_stack) != 1
+                or self.screen is not self.app.screen):
+            return
+        if event.y != self.styles.padding.top:
+            return
+        cx = event.x - self.styles.padding.left
+        if cx < 0:
+            return
+        width = max(0, self.content_size.width or self.size.width)
+        for x0, x1, key in bar_hit_map(width, self.view_mode, self.bar_layer):
+            if x0 <= cx < x1:
+                event.stop()
+                await self.app.run_action(key.action)
+                return

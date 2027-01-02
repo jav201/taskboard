@@ -1,0 +1,133 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+___________ test_tc_8401_llr_6405_1_gantt_drag_mode_delta_and_bounds ___________
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8401_llr_6405_1_gantt_0')
+
+    def test_tc_8401_llr_6405_1_gantt_drag_mode_delta_and_bounds(tmp_path):
+        """TC-8401 (LLR-6405.1): _task_bar_bounds aligns with milestone/1-day/ranged bars, gantt_drag_mode splits move vs resize, and gantt_drag_delta computes exact day shifts."""
+        mode_fn = getattr(views, "gantt_drag_mode", None)
+        delta_fn = getattr(views, "gantt_drag_delta", None)
+>       assert callable(mode_fn), "views.gantt_drag_mode missing"
+E       AssertionError: views.gantt_drag_mode missing
+E       assert False
+E        +  where False = callable(None)
+
+tests/test_batch14_inc14c.py:79: AssertionError
+_______ test_tc_8402_llr_6405_2_gantt_live_cascade_preview_non_mutating ________
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8402_llr_6405_2_gantt_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x704f925d6900>
+
+    async def test_tc_8402_llr_6405_2_gantt_live_cascade_preview_non_mutating(tmp_path, monkeypatch):
+        """TC-8402 (LLR-6405.2): Gantt drag shows live pure cascade finish preview, preserves due/start-only tasks, clamps resize >= start, and repaints BoardView 0 times."""
+>       assert callable(getattr(views, "gantt_drag_mode", None)), "views.gantt_drag_mode missing"
+E       AssertionError: views.gantt_drag_mode missing
+E       assert False
+E        +  where False = callable(None)
+E        +    where None = getattr(views, 'gantt_drag_mode', None)
+
+tests/test_batch14_inc14c.py:123: AssertionError
+_ test_tc_8403_llr_6405_3_gantt_drag_commit_single_undo_and_outcome_preservation _
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8403_llr_6405_3_gantt_0')
+
+    async def test_tc_8403_llr_6405_3_gantt_drag_commit_single_undo_and_outcome_preservation(tmp_path):
+        """TC-8403 (LLR-6405.3): Gantt move/resize commit as 1 undo entry in classic and Stage Gantt while preserving post-drop outcome across trailing release clicks."""
+>       assert callable(getattr(views, "gantt_drag_mode", None)), "views.gantt_drag_mode missing"
+E       AssertionError: views.gantt_drag_mode missing
+E       assert False
+E        +  where False = callable(None)
+E        +    where None = getattr(views, 'gantt_drag_mode', None)
+
+tests/test_batch14_inc14c.py:205: AssertionError
+_ test_tc_8404_llr_6405_4_gantt_drag_cancel_zero_delta_escape_and_interruption _
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8404_llr_6405_4_gantt_0')
+
+    async def test_tc_8404_llr_6405_4_gantt_drag_cancel_zero_delta_escape_and_interruption(tmp_path):
+        """TC-8404 (LLR-6405.4): Gantt zero-delta drop, clamped-zero resize, Escape (keeping search/focus), MouseRelease, and refresh cancel cleanly."""
+>       assert callable(getattr(views, "gantt_drag_mode", None)), "views.gantt_drag_mode missing"
+E       AssertionError: views.gantt_drag_mode missing
+E       assert False
+E        +  where False = callable(None)
+E        +    where None = getattr(views, 'gantt_drag_mode', None)
+
+tests/test_batch14_inc14c.py:287: AssertionError
+_____ test_tc_8405_llr_6405_5_gantt_hostile_coords_lens_and_overlay_guards _____
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8405_llr_6405_5_gantt_0')
+
+    async def test_tc_8405_llr_6405_5_gantt_hostile_coords_lens_and_overlay_guards(tmp_path):
+        """TC-8405 (LLR-6405.5): Gantt drag rejects bool/OOB/non-finite inputs, non-left buttons, foreign lens tasks, and overlay screens."""
+        mode_fn = getattr(views, "gantt_drag_mode", None)
+        delta_fn = getattr(views, "gantt_drag_delta", None)
+>       assert callable(mode_fn) and callable(delta_fn)
+E       assert (False)
+E        +  where False = callable(None)
+
+tests/test_batch14_inc14c.py:358: AssertionError
+____________ test_tc_8406_llr_6406_1_kanban_col_at_bounds_and_shift ____________
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8406_llr_6406_1_kanban0')
+
+    def test_tc_8406_llr_6406_1_kanban_col_at_bounds_and_shift(tmp_path):
+        """TC-8406 (LLR-6406.1): kanban_col_at resolves body columns and done rail while rejecting headers, fold rows, bottom rules, gaps, OOB, and bools."""
+        col_fn = getattr(views, "kanban_col_at", None)
+>       assert callable(col_fn), "views.kanban_col_at missing"
+E       AssertionError: views.kanban_col_at missing
+E       assert False
+E        +  where False = callable(None)
+
+tests/test_batch14_inc14c.py:425: AssertionError
+__ test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollback ___
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8407_llr_6406_2_kanban0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x704f925d6240>
+
+    async def test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollback(tmp_path, monkeypatch):
+        """TC-8407 (LLR-6406.2): Kanban drag previews target column, commits with 1 undo entry in grouped/lanes/collapsed rail, rolls back on write error, rejects foreign-only lens phases, and preserves outcome."""
+>       assert callable(getattr(views, "kanban_col_at", None)), "views.kanban_col_at missing"
+E       AssertionError: views.kanban_col_at missing
+E       assert False
+E        +  where False = callable(None)
+E        +    where None = getattr(views, 'kanban_col_at', None)
+
+tests/test_batch14_inc14c.py:473: AssertionError
+____ test_tc_8408_llr_6406_3_kanban_drag_cancel_same_col_outside_and_escape ____
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8408_llr_6406_3_kanban0')
+
+    async def test_tc_8408_llr_6406_3_kanban_drag_cancel_same_col_outside_and_escape(tmp_path):
+        """TC-8408 (LLR-6406.3): Kanban same-col, gap, header, outside-viewport drop, Escape (preserving search/focus), and MouseRelease cancel cleanly."""
+>       assert callable(getattr(views, "kanban_col_at", None)), "views.kanban_col_at missing"
+E       AssertionError: views.kanban_col_at missing
+E       assert False
+E        +  where False = callable(None)
+E        +    where None = getattr(views, 'kanban_col_at', None)
+
+tests/test_batch14_inc14c.py:577: AssertionError
+__ test_tc_8409_llr_6406_4_kanban_hostile_planview_matrix_and_no_text_select ___
+
+tmp_path = PosixPath('/tmp/tmp.4TFGOptRJ2/pt/test_tc_8409_llr_6406_4_kanban0')
+
+    async def test_tc_8409_llr_6406_4_kanban_hostile_planview_matrix_and_no_text_select(tmp_path):
+        """TC-8409 (LLR-6406.4): Kanban drag never arms in PlanView, matrix, behind overlays, on foreign lens tasks, or on hostile/non-left inputs, keeping ALLOW_SELECT False."""
+>       assert callable(getattr(views, "kanban_col_at", None)), "views.kanban_col_at missing"
+E       AssertionError: views.kanban_col_at missing
+E       assert False
+E        +  where False = callable(None)
+E        +    where None = getattr(views, 'kanban_col_at', None)
+
+tests/test_batch14_inc14c.py:642: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_batch14_inc14c.py::test_tc_8401_llr_6405_1_gantt_drag_mode_delta_and_bounds
+FAILED tests/test_batch14_inc14c.py::test_tc_8402_llr_6405_2_gantt_live_cascade_preview_non_mutating
+FAILED tests/test_batch14_inc14c.py::test_tc_8403_llr_6405_3_gantt_drag_commit_single_undo_and_outcome_preservation
+FAILED tests/test_batch14_inc14c.py::test_tc_8404_llr_6405_4_gantt_drag_cancel_zero_delta_escape_and_interruption
+FAILED tests/test_batch14_inc14c.py::test_tc_8405_llr_6405_5_gantt_hostile_coords_lens_and_overlay_guards
+FAILED tests/test_batch14_inc14c.py::test_tc_8406_llr_6406_1_kanban_col_at_bounds_and_shift
+FAILED tests/test_batch14_inc14c.py::test_tc_8407_llr_6406_2_kanban_card_drag_preview_commit_rail_and_rollback
+FAILED tests/test_batch14_inc14c.py::test_tc_8408_llr_6406_3_kanban_drag_cancel_same_col_outside_and_escape
+FAILED tests/test_batch14_inc14c.py::test_tc_8409_llr_6406_4_kanban_hostile_planview_matrix_and_no_text_select
+9 failed in 0.33s

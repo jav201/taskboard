@@ -1,0 +1,6 @@
+{
+  "argv": [".venv/bin/python", "-m", "pytest", "-q", "tests/test_batch14_inc14b.py"],
+  "form": "pytest",
+  "stream": "stdout",
+  "file_argv": [".venv/bin/python", "-m", "pytest", "-q", "{path}"]
+}

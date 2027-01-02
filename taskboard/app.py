@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import os
 import stat
 import time
 import webbrowser
 from functools import partial
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,6 +19,7 @@ from typing import NamedTuple
 from rich.style import Style
 from rich.text import Text
 from textual import events
+from textual.actions import parse as parse_action
 from textual.app import App, ComposeResult, SystemCommand
 from textual.binding import Binding
 from textual.color import Color
@@ -54,7 +56,7 @@ from .models import (AUTO_ARCHIVE_DAYS, IMAGE_EXTS, LINKS_MIGRATION, MILESTONES_
                      clean_strings,
                      CASCADE_MODES, apply_plan, plan_move, resolve_mode, restore,
                      snapshot, stamp, task_calendar, task_stage)
-from .modals import (BoardForm, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, ConfirmModal,
+from .modals import (BoardForm, ContextMenu, PersonForm, SearchPrompt, ClockModal, GanttLinkMode, InkArea, INK_MAX_LINE, LinkPicker, ConfirmModal,
                      HelpModal, ImageViewer, MarkForm, MilestoneOffer, MoveConfirm, MoveProjectTarget, MoveTarget,
                      PhaseEditor, ProjectModal,
                      PresentHiddenPicker, PresentKeys, ProjectPicker, ReportExport, StandupModal,
@@ -94,7 +96,8 @@ from .views import (HEX, _plain_line, ago, added_order, added_rows, agenda_bucke
                     render_present_all, render_view, PresentAll,
                     PRESENT_MIN_WIDTH, PRESENT_RAIL_MIN, PRESENT_SCREEN_VIEWS,
                     sort_by_due, fit, vis, valid_url, _md,
-                    milestone_mark, render_marks, stage_order,
+                    milestone_mark, render_marks, stage_order, hit_at,
+                    GanttAxis, gantt_drag_mode, gantt_drag_delta, kanban_col_at,
                     _stage_scope as views_stage_scope)
 
 
@@ -133,6 +136,85 @@ class BoardView(Static, can_focus=True):
     def on_resize(self, event: events.Resize) -> None:
         self.app.refresh_view()
 
+    def on_mouse_down(self, event: events.MouseDown) -> None:
+        if (isinstance(event.button, bool) or not isinstance(event.button, int)
+                or isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        if self.app._drag is not None:
+            self.app._drag_cancel()
+        self.app._suppress_click = False
+        if event.button == 1 and self.app._board_drag_start(event.x, event.y):
+            self.capture_mouse()
+            event.stop()
+
+    def on_click(self, event: events.Click) -> None:
+        if (isinstance(event.button, bool) or not isinstance(event.button, int)
+                or isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        if self.app._drag is not None:
+            event.stop()
+            return
+        if event.button == 1:
+            if self.app._consume_suppressed_click():
+                event.stop()
+                return
+            if self.app._board_click(event.x, event.y, chain=event.chain):
+                event.stop()
+        elif event.button == 3:
+            if (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                    or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)):
+                return
+            if self.app._board_context_menu(event.x, event.y, event.screen_x, event.screen_y):
+                event.stop()
+
+    def on_mouse_move(self, event: events.MouseMove) -> None:
+        if (isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            return
+        if self.app._drag is not None:
+            mx, my = event.x, event.y
+            if self.app._drag.get("kind") == "kanban":
+                vps = self.app.query("#viewport")
+                if vps and (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                            or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)
+                            or not vps.first().region.contains(event.screen_x, event.screen_y)):
+                    mx, my = -1, -1
+            self.app._board_drag_move(mx, my)
+            event.stop()
+            return
+        self.app._board_hover(event.x, event.y)
+
+    def on_mouse_up(self, event: events.MouseUp) -> None:
+        if self.app._drag is None:
+            return
+        if isinstance(event.button, bool) or event.button not in (0, 1):
+            return
+        self.release_mouse()
+        if (isinstance(event.x, bool) or isinstance(event.y, bool)
+                or not isinstance(event.x, int) or not isinstance(event.y, int)):
+            self.app._drag_cancel()
+            event.stop()
+            return
+        mx, my = event.x, event.y
+        if self.app._drag.get("kind") == "kanban":
+            vps = self.app.query("#viewport")
+            if vps and (isinstance(event.screen_x, bool) or isinstance(event.screen_y, bool)
+                        or not isinstance(event.screen_x, int) or not isinstance(event.screen_y, int)
+                        or not vps.first().region.contains(event.screen_x, event.screen_y)):
+                mx, my = -1, -1
+        self.app._board_drag_end(mx, my)
+        event.stop()
+
+    def on_mouse_release(self, _event: events.MouseRelease) -> None:
+        if self.app._drag is not None:
+            self.app._drag_cancel()
+
+    def on_leave(self, _event: events.Leave) -> None:
+        if self.app._drag is None:
+            self.app._board_hover_clear()
+
 
 class Viewport(VerticalScroll):
     """`#viewport`, the board's scroll surface. `refresh_view` renders the view
@@ -148,6 +230,16 @@ class Viewport(VerticalScroll):
         height, self._height = self._height, event.size.height
         if height is not None and height != event.size.height:
             self.app.refresh_view()
+
+    def on_mouse_scroll_up(self, event: events.MouseScrollUp) -> None:
+        if self.app._board_wheel(-1):
+            event.stop()
+            event.prevent_default()
+
+    def on_mouse_scroll_down(self, event: events.MouseScrollDown) -> None:
+        if self.app._board_wheel(1):
+            event.stop()
+            event.prevent_default()
 
 
 def binding_map(screen, shown: bool | None = None) -> list[tuple[str, str, Binding]]:
@@ -3172,6 +3264,11 @@ class TaskboardApp(App):
         # Variant A right-docked Project Info drawer (batch 2026-12-22-batch-01, inc11C)
         self._pinfo_open = False
         self._pinfo_pid: str | None = None
+        self._hit_map: dict = {}
+        self._last_click: tuple | None = None
+        self._last_hover_hit: tuple | None = None
+        self._drag: dict | None = None
+        self._suppress_click: bool = False
 
     def _started_key(self) -> str:
         """The board the start record names: the registry id, or a stable key for an --open board."""
@@ -4438,6 +4535,7 @@ class TaskboardApp(App):
         the ` · u undo` suffix when `undo` is true, replacing the previous one;
         never posts a toast. Refusals, warnings and unlisted notices stay on
         `notify`."""
+        self._last_hover_hit = None
         lines = self.query("#statusline")
         if lines:
             lines.first(StatusLine).show(text, undo)
@@ -4450,6 +4548,7 @@ class TaskboardApp(App):
 
     def _clear_outcome(self) -> None:
         """Clear the status line outcome (board switch and undo clears)."""
+        self._last_hover_hit = None
         lines = self.query("#statusline")
         if lines:
             lines.first(StatusLine).clear()
@@ -6349,6 +6448,8 @@ class TaskboardApp(App):
     def refresh_view(self) -> None:
         self._warn_history_error()    # every screen's board writes are said at the repaint
         self._validate_focus()
+        if self._drag is not None:
+            self._drag_cancel()
         # the stage gantt (incG3, E3-G3-5): its selection lives only while the
         # stage mode holds; outside it `stage_sel` is None and the row map empty
         stage = self._stage_scope() is not None
@@ -6361,6 +6462,7 @@ class TaskboardApp(App):
         boards = self.query("#board")
         if not boards:
             self._stage_rows = {}
+            self._hit_map = {}
             return
         board_widget = boards.first(BoardView)
         w = board_widget.size.width or 0
@@ -6371,6 +6473,7 @@ class TaskboardApp(App):
             # selection the fresh row map no longer draws is healed and painted
             # again before the update (E3-G3-14), at most twice
             self._line_map: dict[str, int] = {}
+            self._hit_map = {}
             stage_rows: dict[int, tuple] = {}
             content = render_view(self.view_mode, self.board, self.show_archived,
                                   self.selected_task_id, width=w, height=h,
@@ -6389,7 +6492,8 @@ class TaskboardApp(App):
                                   team_state=self.team_state,
                                   team_filter=self.team_filter,
                                   setup_state=self._setup_state,
-                                  stage_sel=self.stage_sel, stage_rows=stage_rows)
+                                  stage_sel=self.stage_sel, stage_rows=stage_rows,
+                                  hit_map=self._hit_map)
             self._stage_rows = stage_rows
             if not stage:
                 break
@@ -6399,6 +6503,7 @@ class TaskboardApp(App):
             self.stage_sel = healed
             self._mirror_stage_sel()
         board_widget.update(content)
+        self._board_hover_clear()
         if stage:
             at = next((i for i, key in self._stage_rows.items() if key == self.stage_sel), None)
             if at is not None:
@@ -6462,6 +6567,514 @@ class TaskboardApp(App):
             vp.scroll_to(y=idx, animate=False)
         elif idx >= top + h:
             vp.scroll_to(y=idx - h + 1, animate=False)
+
+    _WHEEL_VIEWS = frozenset(("swimlanes", "agenda", "gantt", "kanban",
+                              "focus", "chainmap", "setup"))
+    _CHIP_ACTIONS = frozenset(("focus_exit", "toggle_presentation", "collapse_toggle"))
+    _CTX_ACTIONS = (
+        "details", "edit", "due",
+        "phase_move(-1)", "phase_move(1)",
+        "stage_move(-1)", "stage_move(1)",
+        "prio_cycle", "toggle_blocked", "pin_toggle", "milestone_toggle",
+        "link", "week_later", "week_earlier", "task_move_board",
+        "archive", "delete",
+    )
+
+    def _board_mouse_active(self) -> bool:
+        """True when main-board pointer actions are permitted (no modal, strip, tray, or drawer)."""
+        return (len(self.screen_stack) == 1
+                and getattr(self, "_when_strip", None) is None
+                and not self._tray_open
+                and not self._pinfo_open)
+
+    def _context_menu_items(self) -> list[tuple[str, str, str]]:
+        """Derive ordered context menu entries strictly from KEYMAP filtered by view, stage scope, and check_action."""
+        by_action = {k.action: k for k in KEYMAP}
+        stage_on = self._stage_scope() is not None
+        out: list[tuple[str, str, str]] = []
+        for action in self._CTX_ACTIONS:
+            k = by_action.get(action)
+            if k is None:
+                continue
+            if k.views is not None and self.view_mode not in k.views:
+                continue
+            if action.startswith("stage_move(") and not stage_on:
+                continue
+            _ns, base, params = parse_action(k.action)
+            if self.check_action(base, params) is False:
+                continue
+            out.append((k.show, k.label, k.action))
+        return out
+
+    def _board_context_menu(self, x: int, y: int, screen_x: int, screen_y: int) -> bool:
+        """Select a right-clicked task and open the floating KEYMAP context menu anchored at the pointer."""
+        if not self._board_mouse_active():
+            return False
+        hit = hit_at(self._hit_map, x, y)
+        if hit is None or hit[0] != "task":
+            return False
+        task = self.board.task_by_id(hit[1])
+        if task is None:
+            return False
+        items = self._context_menu_items()
+        if not items:
+            return False
+        self._board_hover_clear()
+        if self._stage_scope() is not None:
+            self.stage_sel = ("task", task.id)
+            self._mirror_stage_sel()
+        else:
+            self.selected_task_id = task.id
+        self.refresh_view()
+        offered = frozenset(act for _show, _lbl, act in items)
+
+        async def _on_ctx(chosen: str | None) -> None:
+            if chosen is not None and chosen in offered and self._board_mouse_active():
+                await self.run_action(chosen)
+
+        self.push_screen(ContextMenu(items, anchor=(screen_x, screen_y), title=task.title), _on_ctx)
+        return True
+
+    def _board_hover_clear(self) -> None:
+        """Clear passive hover text on StatusLine without clobbering active outcomes."""
+        self._last_hover_hit = None
+        lines = self.query("#statusline")
+        if lines:
+            lines.first(StatusLine).set_hover("")
+
+    def _board_hover(self, x: int, y: int) -> None:
+        """Echo a quiet control-stripped hover summary on StatusLine with zero BoardView repaints."""
+        if not self._board_mouse_active():
+            self._board_hover_clear()
+            return
+        hit = hit_at(self._hit_map, x, y)
+        if hit == self._last_hover_hit:
+            return
+        self._last_hover_hit = hit
+        lines = self.query("#statusline")
+        if not lines:
+            return
+        sl = lines.first(StatusLine)
+        if hit is None:
+            sl.set_hover("")
+            return
+        kind, target = hit
+        summary = ""
+        if kind == "task" and isinstance(target, str):
+            t = self.board.task_by_id(target)
+            if t is not None:
+                parts = [strip_controls(t.title), strip_controls(t.phase or "")]
+                if t.due_date:
+                    parts.append(f"due {t.due_date}")
+                summary = " · ".join(p for p in parts if p)
+        elif kind == "stage" and isinstance(target, tuple) and len(target) == 3:
+            proj = self.board.project_by_id(target[1])
+            st = next((s for s in (project_stages(proj) if proj else ())
+                       if s.id == target[2]), None)
+            if st is not None:
+                summary = f"stage · {strip_controls(st.name)}"
+        elif kind == "entry" and isinstance(target, tuple) and len(target) == 3:
+            proj = self.board.project_by_id(target[1])
+            ent = next((e for e in (entries.project_entries(proj) if proj else ())
+                        if e.id == target[2]), None)
+            if ent is not None:
+                summary = f"{strip_controls(ent.kind)} · {strip_controls(ent.text)}"
+        elif kind == "chip" and isinstance(target, str):
+            chip_labels = {
+                "focus_exit": "click: clear project focus",
+                "toggle_presentation": "click: switch layout (⇥)",
+                "collapse_toggle": "click: toggle done rail (z)",
+            }
+            summary = chip_labels.get(target, "")
+        elif kind == "setup" and isinstance(target, tuple) and len(target) == 2:
+            summary = "click: select setup row · double-click: toggle or edit"
+        sl.set_hover(summary)
+
+    def _board_click(self, x: int, y: int, chain: int = 1) -> bool:
+        """Handle a left-click (single or double) on the main board surface."""
+        if not self._board_mouse_active():
+            self._last_click = None
+            return False
+        hit = None
+        if (chain >= 2 and self._last_click is not None
+                and self._last_click[3] in ("task", "setup")
+                and self._last_click[0] == self.view_mode
+                and self._last_click[1] == x and self._last_click[2] == y):
+            hit = (self._last_click[3], self._last_click[4])
+        else:
+            hit = hit_at(self._hit_map, x, y)
+        if hit is None:
+            self._last_click = None
+            return False
+        kind, target = hit
+        if kind == "chip":
+            self._last_click = None
+            if not isinstance(target, str) or target not in self._CHIP_ACTIONS:
+                return False
+            if self.check_action(target, ()) is False:
+                return False
+            if target == "focus_exit":
+                if self.focused_project_id is None:
+                    return False
+                self.focused_project_id = None
+                if self._stage_scope() is not None:
+                    self.stage_sel = None
+                self.refresh_view()
+                return True
+            if target == "toggle_presentation":
+                self.action_toggle_presentation()
+                return True
+            if target == "collapse_toggle":
+                self.action_collapse_toggle()
+                return True
+            return False
+        if chain == 1:
+            self._last_click = (self.view_mode, x, y, kind, target)
+        if kind == "task":
+            if self.board.task_by_id(target) is None:
+                self._last_click = None
+                return False
+            if self._stage_scope() is not None:
+                self.stage_sel = ("task", target)
+                self._mirror_stage_sel()
+            else:
+                self.selected_task_id = target
+            self.refresh_view()
+            if chain >= 2:
+                self.action_details()
+            return True
+        if kind in ("stage", "entry"):
+            if self._stage_scope() is None or target not in self._stage_rows.values():
+                self._last_click = None
+                return False
+            self.stage_sel = target
+            self._mirror_stage_sel()
+            self.refresh_view()
+            return True
+        if kind == "setup" and self.view_mode == "setup" and self._setup_state is not None:
+            if not (isinstance(target, tuple) and len(target) == 2
+                    and all(isinstance(v, int) and not isinstance(v, bool) and v >= 0
+                            for v in target)):
+                self._last_click = None
+                return False
+            sec, row = target
+            self._setup_state["cursor_section"] = sec
+            self._setup_state["cursor_row"] = row
+            self.refresh_view()
+            if chain >= 2:
+                if (sec == 0 and row in (0, 4)) or (
+                        sec == 3 and self._calendar_row(row)[0] == "counters"):
+                    self.action_setup_toggle()
+                else:
+                    self.action_setup_edit()
+            return True
+        return False
+
+    def _consume_suppressed_click(self) -> bool:
+        """Consume a single trailing left-click immediately after an active drag release."""
+        if self._suppress_click:
+            self._suppress_click = False
+            return True
+        return False
+
+    def _restore_drag_status(self, prior: tuple[str, bool]) -> None:
+        lines = self.query("#statusline")
+        if not lines:
+            return
+        sl = lines.first(StatusLine)
+        if prior[0]:
+            sl.show(prior[0], prior[1])
+        else:
+            sl.clear()
+
+    def _drag_cancel(self) -> bool:
+        """Cancel any armed or active board drag, releasing capture and restoring prior status line."""
+        drag = self._drag
+        if drag is None:
+            return False
+        self._drag = None
+        boards = self.query("#board")
+        if boards:
+            boards.first(BoardView).release_mouse()
+        if drag.get("active"):
+            self._suppress_click = True
+            self._restore_drag_status(drag.get("prior_outcome", ("", False)))
+        return True
+
+    def _gantt_effective_deltas(self, task: Task, mode: str, delta: int) -> tuple[int, int]:
+        s = parse_iso(task.start_date)
+        d = parse_iso(task.due_date)
+        try:
+            if task.milestone:
+                if d is not None:
+                    _ = d + timedelta(days=delta)
+                return (0, delta)
+            if mode == "resize" and s is not None and d is not None:
+                new_due = max(s, d + timedelta(days=delta))
+                return (0, (new_due - d).days)
+            if s is not None:
+                _ = s + timedelta(days=delta)
+            if d is not None:
+                _ = d + timedelta(days=delta)
+        except OverflowError:
+            return (0, 0)
+        return (delta if s is not None else 0, delta if d is not None else 0)
+
+    def _board_drag_start(self, x: int, y: int) -> bool:
+        """Arm a Gantt bar drag or Kanban card drag on the active main board."""
+        if not self._board_mouse_active() or not isinstance(self._hit_map, dict):
+            return False
+        lines = self.query("#statusline")
+        prior = lines.first(StatusLine).outcome if lines else ("", False)
+        real_board = self._real_board()
+        if self.view_mode == "gantt":
+            gt = self._hit_map.get("gantt")
+            if not isinstance(gt, dict):
+                return False
+            ax = gt.get("ax")
+            field_x0 = gt.get("field_x0")
+            if (not isinstance(ax, GanttAxis)
+                    or isinstance(field_x0, bool) or not isinstance(field_x0, int) or field_x0 < 0
+                    or isinstance(ax.w, bool) or not isinstance(ax.w, int) or ax.w <= 0
+                    or isinstance(ax.k, bool) or not isinstance(ax.k, (int, float))
+                    or not math.isfinite(ax.k) or ax.k <= 0
+                    or not (field_x0 <= x < field_x0 + ax.w)):
+                return False
+            hit = gantt_drag_mode(self._hit_map, x, y)
+            if hit is None:
+                return False
+            mode, tid = hit
+            view_task = self.board.task_by_id(tid)
+            if view_task is None:
+                return False
+            if self._lens_on():
+                rec = origin(self.board, view_task)
+                if rec is not None and not rec.own:
+                    return False
+            task = real_board.task_by_id(tid)
+            if task is None:
+                return False
+            s = parse_iso(task.start_date)
+            d = parse_iso(task.due_date)
+            try:
+                clipped_right = d is not None and ax.end_cell(d) >= ax.w
+            except (OverflowError, ValueError, TypeError, ZeroDivisionError):
+                return False
+            if task.milestone or s is None or d is None or s >= d or clipped_right:
+                mode = "move"
+            self._drag = {
+                "kind": "gantt", "mode": mode, "task_id": tid,
+                "start_x": x, "start_y": y, "active": False,
+                "prior_outcome": prior, "view_mode": self.view_mode,
+            }
+            return True
+        if (self.view_mode == "kanban"
+                and self.kanban_presentation in ("grouped", "lanes")
+                and kanban_col_at(self._hit_map, x, y) is not None):
+            hit = hit_at(self._hit_map, x, y)
+            if hit is None or hit[0] != "task" or not isinstance(hit[1], str):
+                return False
+            tid = hit[1]
+            view_task = self.board.task_by_id(tid)
+            if view_task is None:
+                return False
+            if self._lens_on():
+                rec = origin(self.board, view_task)
+                if rec is not None and not rec.own:
+                    return False
+            task = real_board.task_by_id(tid)
+            if task is None:
+                return False
+            self._drag = {
+                "kind": "kanban", "task_id": tid, "orig_phase": task.phase,
+                "start_x": x, "start_y": y, "active": False,
+                "prior_outcome": prior, "view_mode": self.view_mode,
+            }
+            return True
+        return False
+
+    def _board_drag_move(self, x: int, y: int) -> None:
+        """Update pure non-mutating live preview on StatusLine during an armed drag."""
+        drag = self._drag
+        if drag is None:
+            return
+        if not self._board_mouse_active() or drag.get("view_mode") != self.view_mode:
+            self._drag_cancel()
+            return
+        kind = drag["kind"]
+        if not drag["active"]:
+            if kind == "gantt" and x == drag["start_x"]:
+                return
+            if kind == "kanban" and x == drag["start_x"] and y == drag["start_y"]:
+                return
+            drag["active"] = True
+        real_board = self._real_board()
+        task = real_board.task_by_id(drag["task_id"])
+        if task is None:
+            self._drag_cancel()
+            return
+        lines = self.query("#statusline")
+        if not lines:
+            return
+        sl = lines.first(StatusLine)
+        name = clip(strip_controls(task.title), 32)
+        if kind == "gantt":
+            raw_delta = gantt_drag_delta(self._hit_map, drag["start_x"], x)
+            sd, dd = self._gantt_effective_deltas(task, drag["mode"], raw_delta)
+            if sd == 0 and dd == 0:
+                sl.show(f"{name} · no shift (release to cancel · esc cancel)", undo=False)
+                return
+            mode_rule = resolve_mode(real_board, task.id)
+            try:
+                plan = plan_move(real_board, task.id, sd, dd, mode_rule, date.today())
+            except OverflowError:
+                sl.show(f"{name} · date out of range (release to cancel · esc cancel)", undo=False)
+                return
+            old_end = plan.project_end_before
+            new_end = plan.project_end_after
+            parts = [f"{'Resize' if drag['mode'] == 'resize' else 'Move'} {name} ({dd:+d}d)"
+                     if dd else f"Move {name} ({sd:+d}d)"]
+            if old_end is not None and new_end is not None:
+                if new_end != old_end:
+                    parts.append(f"ends {_md(old_end)} → {_md(new_end)}")
+                else:
+                    parts.append(f"ends {_md(new_end)}")
+            elif new_end is not None:
+                parts.append(f"ends {_md(new_end)}")
+            pushed = sum(1 for k, v in plan.moved.items()
+                         if k != task.id and v != (None, None))
+            if pushed:
+                parts.append(f"+{pushed} pushed")
+            elif plan.new_conflicts:
+                n_cf = len(plan.new_conflicts)
+                parts.append(f"{n_cf} conflict{'s' if n_cf != 1 else ''}")
+            parts.append("esc cancel")
+            sl.show(" · ".join(parts), undo=False)
+            return
+        col = kanban_col_at(self._hit_map, x, y)
+        if col is None:
+            sl.show(f"{name} · outside columns (release to cancel · esc cancel)", undo=False)
+            return
+        target_phase, _is_rail = col
+        own_phases = {p.strip().lower(): p for p in real_board.phases}
+        canon_target = own_phases.get(target_phase.strip().lower())
+        if canon_target is None:
+            sl.show(f"{name} · phase unavailable on open board (release to cancel)", undo=False)
+            return
+        if canon_target == task.phase:
+            sl.show(f"{name} · {task.phase} (same column · esc cancel)", undo=False)
+            return
+        sl.show(f"Move {name}: {task.phase} → {canon_target} · release to drop · esc cancel", undo=False)
+
+    def _board_drag_end(self, x: int, y: int) -> bool:
+        """Commit a valid active drag with single undo entry or cancel cleanly restoring prior status line."""
+        drag = self._drag
+        if drag is None:
+            return False
+        self._drag = None
+        active = bool(drag.get("active"))
+        prior = drag.get("prior_outcome", ("", False))
+        if not active:
+            return False
+        self._suppress_click = True
+        if not self._board_mouse_active() or drag.get("view_mode") != self.view_mode:
+            self._restore_drag_status(prior)
+            return False
+        real_board = self._real_board()
+        task = real_board.task_by_id(drag["task_id"])
+        if task is None:
+            self._restore_drag_status(prior)
+            return False
+        if drag["kind"] == "gantt":
+            raw_delta = gantt_drag_delta(self._hit_map, drag["start_x"], x)
+            sd, dd = self._gantt_effective_deltas(task, drag["mode"], raw_delta)
+            if sd == 0 and dd == 0:
+                self._restore_drag_status(prior)
+                return False
+            prev_sel = self.selected_task_id
+            prev_stage_sel = self.stage_sel
+            if self._stage_scope() is not None:
+                self.stage_sel = ("task", task.id)
+                self._mirror_stage_sel()
+            else:
+                self.selected_task_id = task.id
+            try:
+                ok = self._apply_cascade(task, sd, dd)
+            except OverflowError:
+                ok = False
+            if not ok:
+                self.selected_task_id = prev_sel
+                self.stage_sel = prev_stage_sel
+                self._restore_drag_status(prior)
+            return ok
+        col = kanban_col_at(self._hit_map, x, y)
+        if col is None:
+            self._restore_drag_status(prior)
+            return False
+        target_phase, _is_rail = col
+        own_phases = {p.strip().lower(): p for p in real_board.phases}
+        canon_target = own_phases.get(target_phase.strip().lower())
+        if canon_target is None or canon_target == task.phase:
+            self._restore_drag_status(prior)
+            return False
+        lens_on = self._lens_on()
+        kanban_grouped = self.view_mode == "kanban" and self.kanban_presentation == "grouped"
+        was = None
+        if kanban_grouped:
+            for ci, c_ids in enumerate(self._nav_columns()):
+                if task.id in c_ids:
+                    was = (ci, c_ids.index(task.id))
+                    break
+        old_phase = task.phase
+        old_changed = task.phase_changed
+        snap = self._snapshot(task)
+        waiting = waiting_ids(real_board)
+        if not real_board.set_task_phase(task, canon_target):
+            self._restore_drag_status(prior)
+            return False
+        self._undo_stack.append(snap)
+        try:
+            real_board.save_atomic()
+        except (OSError, PermissionError) as exc:
+            task.phase = old_phase
+            task.phase_changed = old_changed
+            if self._undo_stack and self._undo_stack[-1] is snap:
+                self._undo_stack.pop()
+            if lens_on:
+                self.recompose_lens()
+            else:
+                self.refresh_view()
+            self.say_outcome(f"Could not save the board: {exc}", undo=False)
+            return False
+        self._warn_history_error()
+        self.selected_task_id = task.id
+        counted_rail = False
+        if lens_on:
+            self.recompose_lens()
+        else:
+            if was is not None:
+                cols = self._nav_columns()
+                if not any(task.id in c_ids for c_ids in cols):
+                    counted_rail = True
+                    col_list = cols[was[0]] if was[0] < len(cols) else []
+                    if col_list:
+                        self.selected_task_id = col_list[min(was[1], len(col_list) - 1)]
+                    else:
+                        self._relocate_out_of_collapsed()
+            self.refresh_view()
+        if counted_rail:
+            self.say_outcome(f"{task.title} done · counted in the ✓ rail", undo=True)
+        else:
+            self.say_outcome(f"{task.title} → {canon_target}", undo=True)
+        self._say_ready(waiting, task)
+        return True
+
+    def _board_wheel(self, delta: int) -> bool:
+        """Handle mouse wheel scrolling on the main board viewport."""
+        if not self._board_mouse_active() or self.view_mode not in self._WHEEL_VIEWS:
+            return False
+        self.action_cursor(delta)
+        return True
 
     def action_view(self, mode: str) -> None:
         if mode not in VIEW_ORDER:
@@ -7103,6 +7716,9 @@ class TaskboardApp(App):
         NOTHING otherwise (§6.5 AMD-03). In a lens it clears the search first,
         then the focus, and only with neither leaves the lens (LLR-5626.2). While the
         notice panel is open it closes it and touches nothing else (LLR-5808.2)."""
+        if self._drag is not None:
+            self._drag_cancel()
+            return
         if self._tray_active():
             self._tray_close()
             return

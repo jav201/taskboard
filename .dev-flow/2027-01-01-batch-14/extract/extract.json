@@ -1,0 +1,6839 @@
+{
+  "marks": [
+    {
+      "name": "BoardView.on_mouse_down",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 139,
+      "def": {
+        "qualname": "BoardView.on_mouse_down",
+        "line": 140,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.MouseDown",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "BoardView.on_click",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6406.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 152,
+      "def": {
+        "qualname": "BoardView.on_click",
+        "line": 153,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.Click",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "BoardView.on_mouse_move",
+      "reqs": [
+        "LLR-6405.2",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 174,
+      "def": {
+        "qualname": "BoardView.on_mouse_move",
+        "line": 175,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.MouseMove",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "BoardView.on_mouse_up",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6405.4",
+        "LLR-6406.2",
+        "LLR-6406.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 192,
+      "def": {
+        "qualname": "BoardView.on_mouse_up",
+        "line": 193,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.MouseUp",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "BoardView.on_mouse_release",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 214,
+      "def": {
+        "qualname": "BoardView.on_mouse_release",
+        "line": 215,
+        "params": [
+          {
+            "name": "_event",
+            "type": "events.MouseRelease",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "BoardView.on_leave",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 219,
+      "def": {
+        "qualname": "BoardView.on_leave",
+        "line": 220,
+        "params": [
+          {
+            "name": "_event",
+            "type": "events.Leave",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "Viewport.on_mouse_scroll_up",
+      "reqs": [
+        "LLR-6401.5",
+        "LLR-6401.6"
+      ],
+      "file": "taskboard/app.py",
+      "line": 240,
+      "def": {
+        "qualname": "Viewport.on_mouse_scroll_up",
+        "line": 241,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.MouseScrollUp",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "Viewport.on_mouse_scroll_down",
+      "reqs": [
+        "LLR-6401.5",
+        "LLR-6401.6"
+      ],
+      "file": "taskboard/app.py",
+      "line": 246,
+      "def": {
+        "qualname": "Viewport.on_mouse_scroll_down",
+        "line": 247,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.MouseScrollDown",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp.__init__",
+      "reqs": [
+        "LLR-6405.2",
+        "LLR-6406.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 3176,
+      "def": {
+        "qualname": "TaskboardApp.__init__",
+        "line": 3177,
+        "params": [
+          {
+            "name": "board_path",
+            "type": "str | Path | None",
+            "default": "None"
+          },
+          {
+            "name": "team_sync_interval",
+            "type": "float",
+            "default": "1800.0"
+          },
+          {
+            "name": "registry",
+            "type": "Registry | None",
+            "default": "None"
+          }
+        ],
+        "returns": null
+      }
+    },
+    {
+      "name": "TaskboardApp.say_outcome",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 4542,
+      "def": {
+        "qualname": "TaskboardApp.say_outcome",
+        "line": 4543,
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "default": null
+          },
+          {
+            "name": "undo",
+            "type": "bool",
+            "default": "True"
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp._clear_outcome",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 4559,
+      "def": {
+        "qualname": "TaskboardApp._clear_outcome",
+        "line": 4560,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp.refresh_view",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6459,
+      "def": {
+        "qualname": "TaskboardApp.refresh_view",
+        "line": 6460,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp._context_menu_items",
+      "reqs": [
+        "LLR-6403.1",
+        "LLR-6403.5"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6602,
+      "def": {
+        "qualname": "TaskboardApp._context_menu_items",
+        "line": 6603,
+        "params": [],
+        "returns": "list[tuple[str, str, str]]"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_context_menu",
+      "reqs": [
+        "LLR-6403.1",
+        "LLR-6403.2",
+        "LLR-6403.5"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6622,
+      "def": {
+        "qualname": "TaskboardApp._board_context_menu",
+        "line": 6623,
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "screen_x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "screen_y",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_hover_clear",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6652,
+      "def": {
+        "qualname": "TaskboardApp._board_hover_clear",
+        "line": 6653,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_hover",
+      "reqs": [
+        "LLR-6403.4",
+        "LLR-6403.5"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6660,
+      "def": {
+        "qualname": "TaskboardApp._board_hover",
+        "line": 6661,
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_click",
+      "reqs": [
+        "LLR-6404.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6709,
+      "def": {
+        "qualname": "TaskboardApp._board_click",
+        "line": 6710,
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "chain",
+            "type": "int",
+            "default": "1"
+          }
+        ],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp._consume_suppressed_click",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6406.2"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6790,
+      "def": {
+        "qualname": "TaskboardApp._consume_suppressed_click",
+        "line": 6791,
+        "params": [],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp._drag_cancel",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6808,
+      "def": {
+        "qualname": "TaskboardApp._drag_cancel",
+        "line": 6809,
+        "params": [],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_drag_start",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6842,
+      "def": {
+        "qualname": "TaskboardApp._board_drag_start",
+        "line": 6843,
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_drag_move",
+      "reqs": [
+        "LLR-6405.2",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6916,
+      "def": {
+        "qualname": "TaskboardApp._board_drag_move",
+        "line": 6917,
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_drag_end",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6405.4",
+        "LLR-6406.2",
+        "LLR-6406.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 6990,
+      "def": {
+        "qualname": "TaskboardApp._board_drag_end",
+        "line": 6991,
+        "params": [
+          {
+            "name": "x",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp._board_wheel",
+      "reqs": [
+        "LLR-6401.5",
+        "LLR-6401.6"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7094,
+      "def": {
+        "qualname": "TaskboardApp._board_wheel",
+        "line": 7095,
+        "params": [
+          {
+            "name": "delta",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "bool"
+      }
+    },
+    {
+      "name": "TaskboardApp.action_focus_exit",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "file": "taskboard/app.py",
+      "line": 7737,
+      "def": {
+        "qualname": "TaskboardApp.action_focus_exit",
+        "line": 7738,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "bar_hit_map",
+      "reqs": [
+        "LLR-6402.1"
+      ],
+      "file": "taskboard/keymap.py",
+      "line": 523,
+      "def": {
+        "qualname": "bar_hit_map",
+        "line": 524,
+        "params": [
+          {
+            "name": "width",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "view",
+            "type": "str",
+            "default": null
+          },
+          {
+            "name": "layer",
+            "type": "str",
+            "default": "'more'"
+          }
+        ],
+        "returns": "list[tuple[int, int, Key]]"
+      }
+    },
+    {
+      "name": "KeyBar.on_click",
+      "reqs": [
+        "LLR-6402.2"
+      ],
+      "file": "taskboard/keymap.py",
+      "line": 566,
+      "def": {
+        "qualname": "KeyBar.on_click",
+        "line": 567,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.Click",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "calendar_day_at",
+      "reqs": [
+        "LLR-6404.4",
+        "LLR-6404.5"
+      ],
+      "file": "taskboard/modals.py",
+      "line": 170,
+      "def": {
+        "qualname": "calendar_day_at",
+        "line": 171,
+        "params": [
+          {
+            "name": "year",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "month",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "x",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "date | None"
+      }
+    },
+    {
+      "name": "calendar_month_arrow_at",
+      "reqs": [
+        "LLR-6404.4",
+        "LLR-6404.5"
+      ],
+      "file": "taskboard/modals.py",
+      "line": 189,
+      "def": {
+        "qualname": "calendar_month_arrow_at",
+        "line": 190,
+        "params": [
+          {
+            "name": "title_plain",
+            "type": "str",
+            "default": null
+          },
+          {
+            "name": "x",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "int | None"
+      }
+    },
+    {
+      "name": "CalendarModal._title_text",
+      "reqs": [
+        "LLR-6404.4"
+      ],
+      "file": "taskboard/modals.py",
+      "line": 402,
+      "def": {
+        "qualname": "CalendarModal._title_text",
+        "line": 403,
+        "params": [],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "CalendarModal.on_click",
+      "reqs": [
+        "LLR-6404.4",
+        "LLR-6404.5"
+      ],
+      "file": "taskboard/modals.py",
+      "line": 447,
+      "def": {
+        "qualname": "CalendarModal.on_click",
+        "line": 448,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.Click",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "undo_suffix_span",
+      "reqs": [
+        "LLR-6404.1",
+        "LLR-6404.5"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 53,
+      "def": {
+        "qualname": "undo_suffix_span",
+        "line": 54,
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "default": null
+          },
+          {
+            "name": "undo",
+            "type": "bool",
+            "default": null
+          },
+          {
+            "name": "width",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "tuple[int, int] | None"
+      }
+    },
+    {
+      "name": "StatusLine._paint",
+      "reqs": [
+        "LLR-6403.4",
+        "LLR-6403.5"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 154,
+      "def": {
+        "qualname": "StatusLine._paint",
+        "line": 155,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "StatusLine.set_hover",
+      "reqs": [
+        "LLR-6403.4",
+        "LLR-6403.5"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 165,
+      "def": {
+        "qualname": "StatusLine.set_hover",
+        "line": 166,
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "StatusLine.show",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 182,
+      "def": {
+        "qualname": "StatusLine.show",
+        "line": 183,
+        "params": [
+          {
+            "name": "text",
+            "type": "str",
+            "default": null
+          },
+          {
+            "name": "undo",
+            "type": "bool",
+            "default": "True"
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "StatusLine.clear",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 189,
+      "def": {
+        "qualname": "StatusLine.clear",
+        "line": 190,
+        "params": [],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "StatusLine.on_click",
+      "reqs": [
+        "LLR-6404.1",
+        "LLR-6404.5"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 196,
+      "def": {
+        "qualname": "StatusLine.on_click",
+        "line": 197,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.Click",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "Counter.on_click",
+      "reqs": [
+        "LLR-6404.1",
+        "LLR-6404.5"
+      ],
+      "file": "taskboard/ribbon.py",
+      "line": 293,
+      "def": {
+        "qualname": "Counter.on_click",
+        "line": 294,
+        "params": [
+          {
+            "name": "event",
+            "type": "events.Click",
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "_add_hit",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1274,
+      "def": {
+        "qualname": "_add_hit",
+        "line": 1275,
+        "params": [
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "x0",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "x1",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "kind",
+            "type": "str",
+            "default": null
+          },
+          {
+            "name": "target",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "_shift_hit_map",
+      "reqs": [
+        "LLR-6406.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1284,
+      "def": {
+        "qualname": "_shift_hit_map",
+        "line": 1285,
+        "params": [
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "delta",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "min_y",
+            "type": "int",
+            "default": "0"
+          }
+        ],
+        "returns": "None"
+      }
+    },
+    {
+      "name": "hit_at",
+      "reqs": [
+        "LLR-6401.2"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1313,
+      "def": {
+        "qualname": "hit_at",
+        "line": 1314,
+        "params": [
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "x",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "tuple[str, object] | None"
+      }
+    },
+    {
+      "name": "_task_bar_bounds",
+      "reqs": [
+        "LLR-6405.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1338,
+      "def": {
+        "qualname": "_task_bar_bounds",
+        "line": 1339,
+        "params": [
+          {
+            "name": "t",
+            "type": "Task",
+            "default": null
+          },
+          {
+            "name": "ax",
+            "type": "GanttAxis",
+            "default": null
+          },
+          {
+            "name": "field_x0",
+            "type": "int",
+            "default": null
+          }
+        ],
+        "returns": "tuple[int, int] | None"
+      }
+    },
+    {
+      "name": "gantt_drag_mode",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1370,
+      "def": {
+        "qualname": "gantt_drag_mode",
+        "line": 1371,
+        "params": [
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "x",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "tuple[str, str] | None"
+      }
+    },
+    {
+      "name": "gantt_drag_delta",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1399,
+      "def": {
+        "qualname": "gantt_drag_delta",
+        "line": 1400,
+        "params": [
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "start_x",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "cur_x",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "int"
+      }
+    },
+    {
+      "name": "kanban_col_at",
+      "reqs": [
+        "LLR-6406.1",
+        "LLR-6406.4"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1434,
+      "def": {
+        "qualname": "kanban_col_at",
+        "line": 1435,
+        "params": [
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "x",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "y",
+            "type": null,
+            "default": null
+          }
+        ],
+        "returns": "tuple[str, bool] | None"
+      }
+    },
+    {
+      "name": "_grid_render",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 1470,
+      "def": {
+        "qualname": "_grid_render",
+        "line": 1471,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": "bool",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "width",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "height",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "sweep",
+            "type": "float",
+            "default": "1.0"
+          },
+          {
+            "name": "line_map",
+            "type": "dict[str, int] | None",
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "render_swimlanes",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 2186,
+      "def": {
+        "qualname": "render_swimlanes",
+        "line": 2187,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "tick",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "presentation",
+            "type": null,
+            "default": "'waves'"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "render_gantt",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 3998,
+      "def": {
+        "qualname": "render_gantt",
+        "line": 3999,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "tick",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "focus",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "previous",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "staged_hint",
+            "type": "bool",
+            "default": "False"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "_gantt_frame",
+      "reqs": [
+        "LLR-6404.2"
+      ],
+      "file": "taskboard/views.py",
+      "line": 4020,
+      "def": {
+        "qualname": "_gantt_frame",
+        "line": 4021,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "tick",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "focus",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "previous",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "pinned_id",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "done_rows",
+            "type": "bool",
+            "default": "False"
+          },
+          {
+            "name": "staged_hint",
+            "type": "bool",
+            "default": "False"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": null
+      }
+    },
+    {
+      "name": "stage_gantt",
+      "reqs": [
+        "LLR-6404.2"
+      ],
+      "file": "taskboard/views.py",
+      "line": 5406,
+      "def": {
+        "qualname": "stage_gantt",
+        "line": 5407,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "scope",
+            "type": "StageScope",
+            "default": null
+          },
+          {
+            "name": "sel",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date | None",
+            "default": null
+          },
+          {
+            "name": "width",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "height",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "search_query",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          }
+        ],
+        "returns": "tuple[Text, dict]"
+      }
+    },
+    {
+      "name": "_focus_cards",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 5796,
+      "def": {
+        "qualname": "_focus_cards",
+        "line": 5797,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "tasks",
+            "type": "list[Task]",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "inner",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "base_y",
+            "type": "int",
+            "default": "0"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "_focus_tiles",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 5870,
+      "def": {
+        "qualname": "_focus_tiles",
+        "line": 5871,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "tasks",
+            "type": "list[Task]",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "inner",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "show_project_headers",
+            "type": "bool",
+            "default": "True"
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "base_y",
+            "type": "int",
+            "default": "0"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "_focus_review",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 6060,
+      "def": {
+        "qualname": "_focus_review",
+        "line": 6061,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "tasks",
+            "type": "list[Task]",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "inner",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "_focus_stale",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 6176,
+      "def": {
+        "qualname": "_focus_stale",
+        "line": 6177,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "tasks",
+            "type": "list[Task]",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "inner",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "_focus_inspector",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 6369,
+      "def": {
+        "qualname": "_focus_inspector",
+        "line": 6370,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "tasks",
+            "type": "list[Task]",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "inner",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "base_y",
+            "type": "int",
+            "default": "0"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "_focus_images",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 6444,
+      "def": {
+        "qualname": "_focus_images",
+        "line": 6445,
+        "params": [
+          {
+            "name": "board",
+            "type": "Board",
+            "default": null
+          },
+          {
+            "name": "tasks",
+            "type": "list[Task]",
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": "str | None",
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": "date",
+            "default": null
+          },
+          {
+            "name": "inner",
+            "type": "int",
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "base_y",
+            "type": "int",
+            "default": "0"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "render_focus",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 6486,
+      "def": {
+        "qualname": "render_focus",
+        "line": 6487,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "presentation",
+            "type": null,
+            "default": "'tiles'"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "_kanban_grouped",
+      "reqs": [
+        "LLR-6406.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 7769,
+      "def": {
+        "qualname": "_kanban_grouped",
+        "line": 7770,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "w",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "sort",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "group",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "collapsed",
+            "type": null,
+            "default": "False"
+          },
+          {
+            "name": "focus",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "tuple[list[str], int]"
+      }
+    },
+    {
+      "name": "_kanban_matrix",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 8019,
+      "def": {
+        "qualname": "_kanban_matrix",
+        "line": 8020,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "w",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "_kanban_lanes",
+      "reqs": [
+        "LLR-6406.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 8117,
+      "def": {
+        "qualname": "_kanban_lanes",
+        "line": 8118,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "w",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "sort",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "group",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "collapsed",
+            "type": null,
+            "default": "False"
+          },
+          {
+            "name": "focus",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "list[str]"
+      }
+    },
+    {
+      "name": "render_kanban",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 8260,
+      "def": {
+        "qualname": "render_kanban",
+        "line": 8261,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "presentation",
+            "type": null,
+            "default": "'grouped'"
+          },
+          {
+            "name": "sort",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "group",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "collapsed",
+            "type": null,
+            "default": "False"
+          },
+          {
+            "name": "focus",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "render_chainmap",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 8635,
+      "def": {
+        "qualname": "render_chainmap",
+        "line": 8636,
+        "params": [
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": null,
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "render_view",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 10596,
+      "def": {
+        "qualname": "render_view",
+        "line": 10597,
+        "params": [
+          {
+            "name": "mode",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "show_archived",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "selected_id",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "today",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "width",
+            "type": null,
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "line_map",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "presentation",
+            "type": null,
+            "default": "'grouped'"
+          },
+          {
+            "name": "tick",
+            "type": null,
+            "default": "0"
+          },
+          {
+            "name": "kanban_sort",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "kanban_group",
+            "type": null,
+            "default": "'project'"
+          },
+          {
+            "name": "kanban_collapsed",
+            "type": null,
+            "default": "False"
+          },
+          {
+            "name": "kanban_focus",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "gantt_focus",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "gantt_previous",
+            "type": null,
+            "default": "None"
+          },
+          {
+            "name": "lanes_presentation",
+            "type": null,
+            "default": "'waves'"
+          },
+          {
+            "name": "focus_presentation",
+            "type": null,
+            "default": "'cards'"
+          },
+          {
+            "name": "gantt_presentation",
+            "type": "str",
+            "default": "'stages'"
+          },
+          {
+            "name": "search_query",
+            "type": "str | None",
+            "default": "None"
+          },
+          {
+            "name": "team_state",
+            "type": "TeamState | None",
+            "default": "None"
+          },
+          {
+            "name": "team_filter",
+            "type": "str",
+            "default": "'equipo'"
+          },
+          {
+            "name": "setup_state",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "stage_sel",
+            "type": "tuple | None",
+            "default": "None"
+          },
+          {
+            "name": "stage_rows",
+            "type": "dict | None",
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    },
+    {
+      "name": "render_setup",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "file": "taskboard/views.py",
+      "line": 10805,
+      "def": {
+        "qualname": "render_setup",
+        "line": 10806,
+        "params": [
+          {
+            "name": "setup_state",
+            "type": "dict | None",
+            "default": null
+          },
+          {
+            "name": "board",
+            "type": null,
+            "default": null
+          },
+          {
+            "name": "width",
+            "type": "int",
+            "default": "68"
+          },
+          {
+            "name": "height",
+            "type": "int",
+            "default": "0"
+          },
+          {
+            "name": "team_state",
+            "type": "TeamState | None",
+            "default": "None"
+          },
+          {
+            "name": "hit_map",
+            "type": "dict | None",
+            "default": "None"
+          }
+        ],
+        "returns": "Text"
+      }
+    }
+  ],
+  "graph_nodes": [
+    {
+      "name": "_add_hit",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Optional[dict] hit_map, int y, int x0, int x1, str kind, Any",
+          "name": "target",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) hit_map `{}`, y `4`, x0 `0`, x1 `30`, kind `\"task\"`, target `\"t1\"` -> `hit_map[\"rows\"][4] == [(0, 30, \"task\", \"t1\")]`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "appends one horizontal span (x0, x1, kind, target) onto hit_map[\"rows\"][y] when hit_map is a dict, y >= 0, and x1 > x0",
+      "volatile": [],
+      "oracle": [],
+      "key": "_add_hit"
+    },
+    {
+      "name": "_shift_hit_map",
+      "reqs": [
+        "LLR-6406.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Optional[dict] hit_map, int delta, int",
+          "name": "min_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8406) kanban `{\"body_y0\": 3, \"body_y1\": 24, \"cols\": []}` shifted by `2` (`min_y=1`) -> `body_y0 == 5`, `body_y1 == 26`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "shifts row keys, gantt bar rows, and both kanban body_y0 and optional body_y1 >= min_y by delta (clamped >= 0, rejecting bools) while keeping rows < min_y intact",
+      "volatile": [],
+      "oracle": [],
+      "key": "_shift_hit_map"
+    },
+    {
+      "name": "hit_at",
+      "reqs": [
+        "LLR-6401.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Any hit_map, Any x, Any",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[tuple]",
+        "names": [
+          "target"
+        ],
+        "raw": "tuple? target"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8202) x `True` -> `None`; x `-1` -> `None`; hit_map `\"bad\"` -> `None`; x `5` inside `(0, 20, \"task\", \"t1\")` -> `(\"task\", \"t1\")`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "rejects bool/non-int/negative coordinates and non-dict hit_map or rows containers, returning the first valid (kind, target) span in rows[y] with x0 <= x < x1 or None",
+      "volatile": [],
+      "oracle": [],
+      "key": "hit_at"
+    },
+    {
+      "name": "render_view",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str mode, Board board, bool show_archived, Optional[str] selected_id, Optional[dict] line_map, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) mode `\"kanban\"`, query `\"alpha\"`, hit_map `{}` -> card spans shifted +2 rows below search bar while row 0 stays unshifted"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "passes caller-owned hit_map through every selectable view renderer, uses internal line_map when line_map is None and hit_map is given for linear views (swimlanes waves, agenda), and shifts hit_map by +2 with min_y=1 when search overlay is active",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_view"
+    },
+    {
+      "name": "render_swimlanes",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, int tick, str presentation, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) grid presentation with 2 columns -> column 0 and column 1 tasks occupy disjoint horizontal spans on shared y"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "forwards hit_map to _grid_render in grid presentation and populates full-row task spans in waves presentation",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_swimlanes"
+    },
+    {
+      "name": "_grid_render",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, date today, int width, int height, Optional[dict] line_map, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) 2-column grid at width 118 -> clicking column 1 returns right-panel task id, never column 0's task id"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records column-scoped spans (ci * (col_w + 1), ci * (col_w + 1) + col_w, \"task\", tid) for every task row across the 1..2 side-by-side project panels",
+      "volatile": [],
+      "oracle": [],
+      "key": "_grid_render"
+    },
+    {
+      "name": "render_gantt",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, int tick, Optional[str] focus, Optional[str] previous, bool staged_hint, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) render_gantt with hit_map={} -> populates hit_map[\"rows\"] and hit_map[\"gantt\"]"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "forwards hit_map into _gantt_frame and returns the rendered classic Gantt frame unchanged",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_gantt"
+    },
+    {
+      "name": "_gantt_frame",
+      "reqs": [
+        "LLR-6404.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, int tick, Optional[str] focus, Optional[str] previous, Optional[str] pinned_id, bool done_rows, bool staged_hint, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "tuple",
+        "names": [
+          "frame"
+        ],
+        "raw": "tuple frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8306) classic Gantt with focus `p1` and staged_hint `True` -> row 0 records `(\"chip\", \"focus_exit\")` over `\" (focused: Alpha)\"` and `(\"chip\", \"toggle_presentation\")` over `\" · ⇥ stages\"`; narrow truncation omits phantom `\"…\"` cell"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records row-0 chip spans for active focus (\"focus_exit\" on both focus_p and filtered-out focus branches) and staged_hint cue (\"toggle_presentation\") measured with board_chip prefix and bounded by paint_limit = w - 1 when header truncates else w, without altering painted bytes",
+      "volatile": [],
+      "oracle": [],
+      "key": "_gantt_frame"
+    },
+    {
+      "name": "stage_gantt",
+      "reqs": [
+        "LLR-6404.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, StageScope scope, Any sel, Optional[date] today, int width, int height, Optional[str] search_query, Optional[dict] line_map, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "tuple",
+        "names": [
+          "result"
+        ],
+        "raw": "tuple result"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8306) Stage Gantt with unstaged project -> row 0 records `(\"chip\", \"toggle_presentation\")` over `\" · 1 without stages (⇥ all)\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records row-0 chip spans for scope.focused (\"focus_exit\") and unstaged_n cue (\"toggle_presentation\") measured with chip_prefix and bounded by paint_limit without altering painted bytes",
+      "volatile": [],
+      "oracle": [],
+      "key": "stage_gantt"
+    },
+    {
+      "name": "render_kanban",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, str presentation, str sort, str group, bool collapsed, Optional[str] focus, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) render_kanban(..., presentation=\"grouped\", hit_map={}) -> populates card spans and hit_map[\"kanban\"]"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "forwards hit_map into _kanban_grouped, _kanban_lanes, or _kanban_matrix while keeping rendered output byte-identical",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_kanban"
+    },
+    {
+      "name": "_kanban_grouped",
+      "reqs": [
+        "LLR-6406.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, date today, int w, int height, Optional[dict] line_map, str sort, str group, bool collapsed, Optional[str] focus, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "tuple",
+        "names": [
+          "result"
+        ],
+        "raw": "tuple result"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8406) grouped Kanban with pinned fold row -> `body_y1` excludes the fold row at the bottom"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "populates hit_map[\"kanban\"][\"body_y1\"] excluding any pinned fold row at the bottom while preserving empty-column drop area",
+      "volatile": [],
+      "oracle": [],
+      "key": "_kanban_grouped"
+    },
+    {
+      "name": "_kanban_lanes",
+      "reqs": [
+        "LLR-6406.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, date today, int w, int height, Optional[dict] line_map, str sort, str group, bool collapsed, Optional[str] focus, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "rows"
+        ],
+        "raw": "list rows"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8406) lanes Kanban -> `body_y1` equals bottom rule y so drops on feet rule return `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "populates hit_map[\"kanban\"][\"body_y1\"] as len(lines) - 1 excluding the bottom feet rule",
+      "volatile": [],
+      "oracle": [],
+      "key": "_kanban_lanes"
+    },
+    {
+      "name": "_kanban_matrix",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, date today, int w, int height, Optional[dict] line_map, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) matrix row for project `p1` with task `t1` in col 0 -> `hit_at(hm, label_w + 2, y) == (\"task\", t1.id)`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records phase-bucket task hits inside each project matrix row and project label hit to the project's first visible task",
+      "volatile": [],
+      "oracle": [],
+      "key": "_kanban_matrix"
+    },
+    {
+      "name": "render_focus",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, str presentation, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) focus presentation `\"stale\"` -> tile hits start at base_y `2` with exact gap_widths x offsets"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "dispatches hit_map and exact base_y into all six Focus helpers (tiles, stale, review, inspector, cards, images)",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_focus"
+    },
+    {
+      "name": "_focus_tiles",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, bool show_project_headers, Optional[dict] hit_map, int",
+          "name": "base_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) 2 side-by-side tiles at width 120 with base_y `1` -> right tile starts at `TILE_W + gap_widths[0]` for all 11 rows"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records (x0, x0 + TILE_W, \"task\", t.id) using computed gap_widths across all 11 rows of each tile offset by base_y",
+      "volatile": [],
+      "oracle": [],
+      "key": "_focus_tiles"
+    },
+    {
+      "name": "_focus_cards",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int",
+          "name": "base_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) 4-row focus card starting at local_y 0 with base_y 1 -> rows 1..4 map to `(\"task\", t.id)`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records (0, inner, \"task\", t.id) for every painted body row of each focus card (excluding separator rules) offset by base_y",
+      "volatile": [],
+      "oracle": [],
+      "key": "_focus_cards"
+    },
+    {
+      "name": "_focus_review",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int",
+          "name": "base_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) review layout -> clicking left pane selects current task; clicking right pane row selects queued task"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records left detail pane [0, w_l) for selected task and right queue pane [w_l + gap, w_l + gap + w_r) for each queued task row",
+      "volatile": [],
+      "oracle": [],
+      "key": "_focus_review"
+    },
+    {
+      "name": "_focus_stale",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) stale layout -> first tile row maps at y `2`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "delegates to _focus_tiles with show_project_headers=False and base_y=2 below header and pressure strip",
+      "volatile": [],
+      "oracle": [],
+      "key": "_focus_stale"
+    },
+    {
+      "name": "_focus_inspector",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int",
+          "name": "base_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) inspector layout -> clicking right detail pane does not hijack selection to adjacent left-list task"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records left list pane [0, left_w) per listed task and right detail pane [left_w + 1, inner) for selected task",
+      "volatile": [],
+      "oracle": [],
+      "key": "_focus_inspector"
+    },
+    {
+      "name": "_focus_images",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int",
+          "name": "base_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "lines"
+        ],
+        "raw": "list lines"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) focus images card -> both row 1 and row 2 hit `(\"task\", t.id)`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records (0, inner, \"task\", t.id) across both rows of image cards and single rows of compact cards offset by base_y",
+      "volatile": [],
+      "oracle": [],
+      "key": "_focus_images"
+    },
+    {
+      "name": "render_chainmap",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) chainmap with depth-0 tile `t1` and depth-1 tile `t2` on same row -> clicking col 1 hits `t2`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "records 2-row tile rects [col_x, col_x + tile_w) for linked tiles and full-row spans for unlinked tiles, bounded by y < 1 + max(0, body_h)",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_chainmap"
+    },
+    {
+      "name": "render_setup",
+      "reqs": [
+        "LLR-6401.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Optional[dict] setup_state, Board board, int width, int height, Optional[TeamState] team_state, Optional[dict]",
+          "name": "hit_map",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "frame"
+        ],
+        "raw": "Text frame"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8201) setup at height 24 -> windowed calendar rows map to exact post-window y and `↑ more`/`↓ more` lines return `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "tracks pre-window interactive row targets across all 4 setup sections (excluding non-selectable next-off preview) and emits post-window (\"setup\", (sec, row)) hits omitting rows replaced by up/down more indicators",
+      "volatile": [],
+      "oracle": [],
+      "key": "render_setup"
+    },
+    {
+      "name": "bar_hit_map",
+      "reqs": [
+        "LLR-6402.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "int width, str view, str",
+          "name": "layer",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "spans"
+        ],
+        "raw": "list spans"
+      },
+      "module": "taskboard/keymap.py",
+      "examples": [
+        "(TC-8207) width `118`, view `\"kanban\"`, layer `\"primary\"` -> each `(x0, x1, key)` slices `key_bar_plain(118, \"kanban\", \"primary\")` to that key's rendered text"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "pairs fit_bar(width, view, layer) entries with bar_keys(view, layer) and returns [(x0, x1, Key)] measured in display cells matching render_key_bar exactly",
+      "volatile": [],
+      "oracle": [],
+      "key": "bar_hit_map"
+    },
+    {
+      "name": "KeyBar.on_click",
+      "reqs": [
+        "LLR-6402.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Click",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/keymap.py",
+      "examples": [
+        "(TC-8208) left click on `3 Gantt` on main screen -> switches to gantt; click behind TaskDetails modal -> ignored"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "guards left button, len(screen_stack) == 1, screen is active top screen, and event.y == padding.top; adjusts event.x by padding.left, resolves Key via bar_hit_map, stops event, and awaits app.run_action(key.action)",
+      "volatile": [],
+      "oracle": [],
+      "key": "KeyBar.on_click"
+    },
+    {
+      "name": "TaskboardApp.__init__",
+      "reqs": [
+        "LLR-6405.2",
+        "LLR-6406.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, Any board_path, float team_sync_interval, Any",
+          "name": "registry",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8402) freshly initialized TaskboardApp has `_drag is None` and `_suppress_click is False`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "initializes _drag to None and _suppress_click to False alongside _hit_map, _last_click, and _last_hover_hit",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.__init__"
+    },
+    {
+      "name": "TaskboardApp.refresh_view",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8404) mid-drag resize/refresh cancels drag cleanly so stale `_hit_map` is never used"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "if self._drag is not None when refresh_view runs (external view switch or resize mid-drag), cancels drag via _drag_cancel before re-rendering",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.refresh_view"
+    },
+    {
+      "name": "BoardView.on_click",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6406.2"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "BoardView self, Click",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8403) synthetic trailing left Click after active drag drop is swallowed without clobbering statusline outcome; subsequent fresh clicks work normally"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "on button==1 consumes and stops trailing Click immediately after an active drag release via app._consume_suppressed_click() without ever swallowing button==3 right-clicks",
+      "volatile": [],
+      "oracle": [],
+      "key": "BoardView.on_click"
+    },
+    {
+      "name": "TaskboardApp._board_click",
+      "reqs": [
+        "LLR-6404.3"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, int x, int y, int",
+          "name": "chain",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "handled"
+        ],
+        "raw": "bool handled"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8307) left-click on `(\"chip\", \"focus_exit\")` clears `focused_project_id` while keeping `search_query`; injected `(\"chip\", \"quit\")` or unhashable `(\"chip\", [])` returns `False`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "reuses _last_click on chain>=2 only for task/setup hits; for kind==\"chip\" clears _last_click, checks isinstance(target, str) and target in _CHIP_ACTIONS and check_action(target, ()), clearing focused_project_id directly for \"focus_exit\" (preserving search_query and lens) or calling action_toggle_presentation / action_collapse_toggle",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_click"
+    },
+    {
+      "name": "Viewport.on_mouse_scroll_up",
+      "reqs": [
+        "LLR-6401.5",
+        "LLR-6401.6"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "MouseScrollUp",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8205) wheel up in kanban -> moves cursor -1 and stops native scroll; wheel up in flow -> leaves native scroll intact"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "delegates wheel-up to app._board_wheel(-1) and calls event.stop() and event.prevent_default() only when handled",
+      "volatile": [],
+      "oracle": [],
+      "key": "Viewport.on_mouse_scroll_up"
+    },
+    {
+      "name": "Viewport.on_mouse_scroll_down",
+      "reqs": [
+        "LLR-6401.5",
+        "LLR-6401.6"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "MouseScrollDown",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8205) wheel down in gantt -> moves cursor +1 and stops native scroll"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "delegates wheel-down to app._board_wheel(1) and calls event.stop() and event.prevent_default() only when handled",
+      "volatile": [],
+      "oracle": [],
+      "key": "Viewport.on_mouse_scroll_down"
+    },
+    {
+      "name": "TaskboardApp._board_wheel",
+      "reqs": [
+        "LLR-6401.5",
+        "LLR-6401.6"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "int",
+          "name": "delta",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "handled"
+        ],
+        "raw": "bool handled"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8205) kanban main screen -> calls `action_cursor(delta)` and returns True; (TC-8206) modal, tray, pinfo drawer, strip, or flow view -> returns False"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "guards len(screen_stack) == 1, _when_strip is None, not _tray_open, not _pinfo_open, and view_mode in (\"swimlanes\", \"agenda\", \"gantt\", \"kanban\", \"focus\", \"chainmap\", \"setup\"); calls action_cursor(delta) and returns True, else returns False",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_wheel"
+    },
+    {
+      "name": "undo_suffix_span",
+      "reqs": [
+        "LLR-6404.1",
+        "LLR-6404.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str text, bool undo, Any",
+          "name": "width",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[tuple]",
+        "names": [
+          "span"
+        ],
+        "raw": "tuple? span"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8305) text `\"Moved to Done\"`, undo `True`, width `60` -> `(13, 22)` matching `\" · u undo\"`; width `True` or `0` or undo `False` -> `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "rejects bool/non-int/non-positive width and undo=False; computes exact display-cell span (x0, min(width, x0 + vis(SUFFIX))) using format_outcome's exact strip_controls + clip(clean, room) measurement",
+      "volatile": [],
+      "oracle": [],
+      "key": "undo_suffix_span"
+    },
+    {
+      "name": "StatusLine._paint",
+      "reqs": [
+        "LLR-6403.4",
+        "LLR-6403.5"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "StatusLine",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8304) `_text=\"Saved\"`, `_hover=\"Alpha\"` -> paints `\"Saved\"` outcome; `_text=\"\"`, `_hover=\"Alpha\\x07 [red]x[/]\"` -> paints literal `\"Alpha [red]x[/]\"` in mut tone"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "renders format_outcome(_text, _undo, w) when _text is non-empty, else muted markup-inert Text(clip(clean(_hover), w)) when _hover is non-empty, else empty Text (using plain assignments so markup census verifies inertness)",
+      "volatile": [],
+      "oracle": [],
+      "key": "StatusLine._paint"
+    },
+    {
+      "name": "StatusLine.set_hover",
+      "reqs": [
+        "LLR-6403.4",
+        "LLR-6403.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "StatusLine self, str",
+          "name": "text",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8304) `set_hover(\"Alpha · Doing\")` with `_text=\"\"` -> updates painted text; with `_text=\"Saved\"` -> keeps painted outcome unchanged"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "deduplicates identical hover strings, stores _hover, and repaints StatusLine only when _text is empty so active outcomes are never clobbered",
+      "volatile": [],
+      "oracle": [],
+      "key": "StatusLine.set_hover"
+    },
+    {
+      "name": "StatusLine.show",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "StatusLine self, str text, bool",
+          "name": "undo",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8304) `show(\"Moved\", True)` after hover echo -> replaces hover with outcome `\"Moved · u undo\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "sets _text and _undo, clears _hover, and repaints StatusLine",
+      "volatile": [],
+      "oracle": [],
+      "key": "StatusLine.show"
+    },
+    {
+      "name": "StatusLine.clear",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "StatusLine",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8304) `clear()` -> `outcome == (\"\", False)` and painted text is `\"\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "resets _text, _undo, and _hover and repaints blank StatusLine",
+      "volatile": [],
+      "oracle": [],
+      "key": "StatusLine.clear"
+    },
+    {
+      "name": "StatusLine.on_click",
+      "reqs": [
+        "LLR-6404.1",
+        "LLR-6404.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "StatusLine self, Click",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8305) left-click on `\" · u undo\"` -> dispatches `\"undo\"`; click on outcome text, hover text, bool coord, or behind modal -> no-op"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "rejects bool/non-left button, bool/non-int coords, non-main screen, empty _text or _undo=False, and y != padding.top; when cx falls inside undo_suffix_span(_text, _undo, _content_width()), stops event and awaits app.run_action(\"undo\")",
+      "volatile": [],
+      "oracle": [],
+      "key": "StatusLine.on_click"
+    },
+    {
+      "name": "Counter.on_click",
+      "reqs": [
+        "LLR-6404.1",
+        "LLR-6404.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Counter self, Click",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/ribbon.py",
+      "examples": [
+        "(TC-8305) left-click on visible `\"#counter\"` -> toggles notice tray; click on hidden counter, padding, bool coord, or behind modal -> no-op"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "rejects bool/non-left button, bool/non-int coords, non-main screen, hidden Counter or cells <= 0, and y != padding.top; when 0 <= cx < self.cells, stops event and awaits app.run_action(\"tray\")",
+      "volatile": [],
+      "oracle": [],
+      "key": "Counter.on_click"
+    },
+    {
+      "name": "ContextMenu",
+      "reqs": [
+        "LLR-6403.1",
+        "LLR-6403.2",
+        "LLR-6403.3",
+        "LLR-6403.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "list items, tuple anchor, str",
+          "name": "title",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "ContextMenu",
+        "names": [
+          "screen"
+        ],
+        "raw": "ContextMenu screen"
+      },
+      "module": "taskboard/modals.py",
+      "examples": [
+        "(TC-8302) items `[(\"e\", \"Edit\", \"edit\")]`, anchor `(999, 999)`, title `\"T\\x07[red]x[/]\"` -> clamps inside screen, renders literal title, left-click item returns `\"edit\"`, click outside returns `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "ModalScreen[str | None] registered in test_modal_keys INVENTORY with zero Button widgets; computes content-based box width/height capped to terminal size and clamps offset in on_mount and on_resize; uses frame border (accent only on cursor); renders markup-inert Text rows; box.region.contains(screen_x, screen_y) detects outside click; left click on item row or Enter dismisses with action; Esc/outside click dismisses with None",
+      "volatile": [],
+      "oracle": [],
+      "key": "ContextMenu"
+    },
+    {
+      "name": "calendar_day_at",
+      "reqs": [
+        "LLR-6404.4",
+        "LLR-6404.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "int year, int month, Any x, Any",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[date]",
+        "names": [
+          "day"
+        ],
+        "raw": "date? day"
+      },
+      "module": "taskboard/modals.py",
+      "examples": [
+        "(TC-8308) `(2026, 12, 0, 0)` -> `None`; `(2026, 12, 2, 1)` -> `None`; `(2026, 12, True, 1)` -> `None`; `(2026, 12, 3, 1)` -> `date(2026, 12, 1)`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "maps CalendarModal #cal-grid content-local (x, y) to date or None, rejecting bools, negative/OOB coordinates, y==0 weekday header, and x % 3 == 2 separator gaps",
+      "volatile": [],
+      "oracle": [],
+      "key": "calendar_day_at"
+    },
+    {
+      "name": "calendar_month_arrow_at",
+      "reqs": [
+        "LLR-6404.4",
+        "LLR-6404.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "str title_plain, Any x, Any",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[int]",
+        "names": [
+          "delta"
+        ],
+        "raw": "int? delta"
+      },
+      "module": "taskboard/modals.py",
+      "examples": [
+        "(TC-8308) title `\"‹ December 2026 ›  —  ... [ ] month ...\"`, x `0`, y `0` -> `-1`; x on `\"›\"` -> `1`; x on `\"December\"` -> `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "maps CalendarModal #cal-title content-local (x, y) to -1 for \"‹\" or \"[\", +1 for \"›\" or \"]\", or None for non-arrow cells, y != 0, or bool/negative/OOB coordinates",
+      "volatile": [],
+      "oracle": [],
+      "key": "calendar_month_arrow_at"
+    },
+    {
+      "name": "CalendarModal._title_text",
+      "reqs": [
+        "LLR-6404.4"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "CalendarModal",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Text",
+        "names": [
+          "title"
+        ],
+        "raw": "Text title"
+      },
+      "module": "taskboard/modals.py",
+      "examples": [
+        "(TC-8308) `_sel=date(2026, 10, 15)` -> contains bold `\"October 2026\"`, `\"‹ \"`, `\" ›\"`, and `\"[ ] month\"` without backslashes"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "builds markup-inert Text with dim \"‹ \", bold month-year, dim \" ›\", and existing \"[ ] month\" key hint preserved intact",
+      "volatile": [],
+      "oracle": [],
+      "key": "CalendarModal._title_text"
+    },
+    {
+      "name": "CalendarModal.on_click",
+      "reqs": [
+        "LLR-6404.4",
+        "LLR-6404.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "CalendarModal self, Click",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/modals.py",
+      "examples": [
+        "(TC-8308) single-click day `22` updates `_sel` to `\"2026-12-22\"`; double-click out-of-month `\"2026-11-30\"` dismisses `\"2026-11-30\"`; click `\"›\"` advances to January 2027"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "validates non-bool button==1 and screen_x/screen_y; resolves visible target via get_widget_at(screen_x, screen_y) and content_region.contains; maps #cal-grid clicks with _last_day_click cache so double-clicking adjacent-month dim days picks the initial day without month-switch drift; maps #cal-title clicks to month(-1/+1) clearing _last_day_click",
+      "volatile": [],
+      "oracle": [],
+      "key": "CalendarModal.on_click"
+    },
+    {
+      "name": "BoardView.on_mouse_move",
+      "reqs": [
+        "LLR-6405.2",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "BoardView self, MouseMove",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8402) moving pointer during armed Gantt drag updates `#statusline` preview without repainting `BoardView`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "validates non-bool ints (x, y); when app._drag is set checks viewport bounds for Kanban (passing (-1, -1) if outside #viewport), routes to app._board_drag_move and stops event; else forwards to passive app._board_hover with zero BoardView repaints",
+      "volatile": [],
+      "oracle": [],
+      "key": "BoardView.on_mouse_move"
+    },
+    {
+      "name": "BoardView.on_leave",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "BoardView self, Leave",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8304) pointer leaves BoardView -> `#statusline` hover echo cleared to `\"\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "clears statusline hover echo via app._board_hover_clear without repainting BoardView",
+      "volatile": [],
+      "oracle": [],
+      "key": "BoardView.on_leave"
+    },
+    {
+      "name": "TaskboardApp.say_outcome",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, str text, bool",
+          "name": "undo",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8304) `say_outcome(\"Saved\", True)` clears `_last_hover_hit` to `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "resets _last_hover_hit to None when showing an outcome so subsequent hover after outcome clear re-echoes cleanly",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.say_outcome"
+    },
+    {
+      "name": "TaskboardApp._clear_outcome",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8304) `_clear_outcome()` resets `_last_hover_hit` to `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "resets _last_hover_hit to None when clearing an outcome so subsequent pointer movement over the same target echoes cleanly",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._clear_outcome"
+    },
+    {
+      "name": "TaskboardApp._context_menu_items",
+      "reqs": [
+        "LLR-6403.1",
+        "LLR-6403.5"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "list",
+        "names": [
+          "items"
+        ],
+        "raw": "list items"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8301) in `\"kanban\"` -> includes `(\"↵\", \"Details\", \"details\")` and `(\"e\", \"Edit\", \"edit\")` and excludes `\"< Stage−\"`; in Stage Gantt -> includes `\"< Stage−\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "projects ordered task-scoped (show, label, action) entries strictly from keymap.KEYMAP filtered by view_mode, active _stage_scope for stage_move, and self.check_action(base, params) parsed via textual.actions.parse",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._context_menu_items"
+    },
+    {
+      "name": "TaskboardApp._board_context_menu",
+      "reqs": [
+        "LLR-6403.1",
+        "LLR-6403.2",
+        "LLR-6403.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, int x, int y, int screen_x, int",
+          "name": "screen_y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "handled"
+        ],
+        "raw": "bool handled"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8301) right-click on card `t2` in Kanban -> selects `t2` and pushes `ContextMenu`; right-click behind modal or on empty canvas -> `False`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "when _board_mouse_active() and hit_at(_hit_map, x, y) hits a live task and _context_menu_items() is non-empty, clears hover, selects task (with stage_sel sync in Stage Gantt), refreshes board, and pushes ContextMenu anchored at (screen_x, screen_y) with async callback verifying chosen in offered_actions and _board_mouse_active() before await run_action(chosen)",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_context_menu"
+    },
+    {
+      "name": "TaskboardApp._board_hover",
+      "reqs": [
+        "LLR-6403.4",
+        "LLR-6403.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, int x, int",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8304) move over task `t1` -> `#statusline` echoes `\"Alpha Backlog · Backlog · due 2026-12-19\"`; move over empty -> `\"\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "deduplicates hit_at(_hit_map, x, y) against _last_hover_hit when _board_mouse_active() and updates #statusline via set_hover with a safe control-stripped summary across task/stage/entry/setup/chip targets (or clears when inactive/miss) with zero BoardView repaints",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_hover"
+    },
+    {
+      "name": "TaskboardApp._board_hover_clear",
+      "reqs": [
+        "LLR-6403.4"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8304) `_board_hover_clear()` -> `_last_hover_hit is None` and `#statusline` hover is `\"\"`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "resets _last_hover_hit to None and calls #statusline.set_hover(\"\")",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_hover_clear"
+    },
+    {
+      "name": "_task_bar_bounds",
+      "reqs": [
+        "LLR-6405.1"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Task t, GanttAxis ax, int",
+          "name": "field_x0",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[tuple]",
+        "names": [
+          "bounds"
+        ],
+        "raw": "tuple? bounds"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8401) milestone at `k=0.5` -> 1-cell `(field_x0 + c, field_x0 + c + 1)`; due-only task spans `[today, due]`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "computes drawn bar bounds aligned with _gantt_bar and gantt_milestone_cells: None when ax.w <= 0; 1-cell at ax.cell(d) for milestones and s == d single-day bars; ranged [ax.cell(s or ax.today), ax.end_cell(d or ax.today) + 1) clipped to [0, ax.w] with 1-cell edge fallback",
+      "volatile": [],
+      "oracle": [],
+      "key": "_task_bar_bounds"
+    },
+    {
+      "name": "gantt_drag_mode",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Any hit_map, Any x, Any",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[tuple]",
+        "names": [
+          "result"
+        ],
+        "raw": "tuple? result"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8401) bar `t1` at `(y=4, x0=30, x1=36)`: `(32, 4)` -> `(\"move\", \"t1\")`, `(35, 4)` -> `(\"resize\", \"t1\")`; 1-cell bar `(4, 30, 31)` -> `(\"move\", \"t1\")`; `x=True` -> `None`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "validates non-bool ints (x, y) and hit_map[\"gantt\"][\"bars\"]; returns (\"resize\", tid) for rightmost cell of a multi-cell bar (bx1 - bx0 >= 2 and x == bx1 - 1), (\"move\", tid) for bar body or 1-cell bar, else None without storing renderer state",
+      "volatile": [],
+      "oracle": [],
+      "key": "gantt_drag_mode"
+    },
+    {
+      "name": "gantt_drag_delta",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Any hit_map, Any start_x, Any",
+          "name": "cur_x",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "int",
+        "names": [
+          "delta_days"
+        ],
+        "raw": "int delta_days"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8401) `GanttAxis` `k=1.0`, `field_x0=25`, `start_x=30`, `cur_x=33` -> `3`; `cur_x=10**9` or `start_x=True` -> `0`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "validates non-bool ints start_x/cur_x, GanttAxis ax with valid w > 0 and finite positive k, bounded start_x in [field_x0, field_x0 + ax.w) and cur_x in [0, field_x0 + ax.w + chip_w), wrapping ax.day() against OverflowError/ValueError to return exact calendar-day shift or 0",
+      "volatile": [],
+      "oracle": [],
+      "key": "gantt_drag_delta"
+    },
+    {
+      "name": "kanban_col_at",
+      "reqs": [
+        "LLR-6406.1",
+        "LLR-6406.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "Any hit_map, Any x, Any",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "Optional[tuple]",
+        "names": [
+          "col"
+        ],
+        "raw": "tuple? col"
+      },
+      "module": "taskboard/views.py",
+      "examples": [
+        "(TC-8406) `body_y0=3`, `body_y1=20`, col 0 `(0, 30, \"Backlog\", False)`, rail `(62, 80, \"Done\", True)`: `(5, 4)` -> `(\"Backlog\", False)`, `(30, 4)` -> `None`, `(5, 1)` -> `None`, `(5, 20)` -> `None`, `(65, 4)` -> `(\"Done\", True)`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "validates non-bool ints (x, y), hit_map[\"kanban\"] body_y0, optional body_y1, and strict column tuple types; returns (phase_name, is_rail) when body_y0 <= y (< body_y1 if set) and cx0 <= x < cx1, else None",
+      "volatile": [],
+      "oracle": [],
+      "key": "kanban_col_at"
+    },
+    {
+      "name": "BoardView.on_mouse_down",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "BoardView self, MouseDown",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8402) left press on Gantt bar arms drag and captures mouse; fresh press clears any sticky `_suppress_click`; right press or bool coord ignored"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "validates non-bool ints (button, x, y); clears stale _suppress_click and any stale drag; on button==1 calls app._board_drag_start(event.x, event.y) and calls capture_mouse() and stops event only when armed",
+      "volatile": [],
+      "oracle": [],
+      "key": "BoardView.on_mouse_down"
+    },
+    {
+      "name": "BoardView.on_mouse_up",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6405.4",
+        "LLR-6406.2",
+        "LLR-6406.3"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "BoardView self, MouseUp",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8403) releasing active Gantt drag commits via `_apply_cascade` and releases capture; releasing Kanban drag over `#statusline` cancels cleanly"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "when app._drag is set ignores non-left buttons (not in (0, 1) or bool), releases mouse capture, checks viewport bounds for Kanban (passing (-1, -1) if outside #viewport or invalid coords), delegates to app._board_drag_end, and stops event",
+      "volatile": [],
+      "oracle": [],
+      "key": "BoardView.on_mouse_up"
+    },
+    {
+      "name": "BoardView.on_mouse_release",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "BoardView self, MouseRelease",
+          "name": "event",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8404) modal push mid-drag delivers `MouseRelease` -> cancels drag and restores `#statusline`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "if app._drag is still set when Textual revokes capture (e.g. modal push mid-drag), calls app._drag_cancel() cleanly",
+      "volatile": [],
+      "oracle": [],
+      "key": "BoardView.on_mouse_release"
+    },
+    {
+      "name": "TaskboardApp._consume_suppressed_click",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6406.2"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "consumed"
+        ],
+        "raw": "bool consumed"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8403) first call after active drag drop returns `True`, second call returns `False`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "returns True once and resets _suppress_click to False when an active drag just ended, else returns False",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._consume_suppressed_click"
+    },
+    {
+      "name": "TaskboardApp._drag_cancel",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "cancelled"
+        ],
+        "raw": "bool cancelled"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8404) `_drag_cancel()` during active drag restores prior statusline outcome and leaves board unchanged; cancelling an unmoved press does not touch `#statusline` or `_suppress_click`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "cancels any armed or active drag, releases #board capture, sets _suppress_click=True and restores saved prior_outcome on #statusline (clear if empty) ONLY when drag[\"active\"] was True, resets _drag=None, and returns True if a drag existed",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._drag_cancel"
+    },
+    {
+      "name": "TaskboardApp._board_drag_start",
+      "reqs": [
+        "LLR-6405.1",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, int x, int",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "armed"
+        ],
+        "raw": "bool armed"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8402) press on Gantt bar returns `True` with `_drag[\"kind\"] == \"gantt\"`; press on foreign lens task, matrix Kanban, or behind PlanView returns `False` silently"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "guards _board_mouse_active(); silently refuses foreign lens tasks checked directly on the hit task via origin() and real_board lookup; arms Gantt bar drag (coercing milestones, one-date tasks, and right-clipped bars to \"move\") or Kanban card drag (only in grouped/lanes with valid hit_map[\"kanban\"]), saving prior #statusline outcome and view_mode",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_drag_start"
+    },
+    {
+      "name": "TaskboardApp._board_drag_move",
+      "reqs": [
+        "LLR-6405.2",
+        "LLR-6405.5",
+        "LLR-6406.2",
+        "LLR-6406.4"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, int x, int",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8402) dragging Gantt bar +3d shows `\"ends Dec 20 → Dec 23\"` on `#statusline` while `task.due_date` stays unchanged; moving back to 0d shows cancel preview"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "cancels if inactive overlay or view changed; activates only on non-zero displacement (x != start_x for Gantt, (x, y) != (start_x, start_y) for Kanban); computes pure Gantt plan_move preview with clamped (eff_sd, eff_dd), None-safe finish dates, and push/conflict count or Kanban real-board phase preview, displaying via sl.show(preview, undo=False) with zero BoardView repaints",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_drag_move"
+    },
+    {
+      "name": "TaskboardApp._board_drag_end",
+      "reqs": [
+        "LLR-6405.3",
+        "LLR-6405.4",
+        "LLR-6406.2",
+        "LLR-6406.3"
+      ],
+      "in": [
+        {
+          "kind": "value",
+          "type": "TaskboardApp self, int x, int",
+          "name": "y",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "bool",
+        "names": [
+          "handled"
+        ],
+        "raw": "bool handled"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8403) drop Gantt bar +3d commits dates and pushes 1 cascade undo entry; drop clamped to 0d or Kanban drop onto foreign-only lens phase cancels with 0 undo entries"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "cancels if inactive/view changed/unmoved; sets _suppress_click=True if active; commits non-zero clamped Gantt move via stage_sel/selection sync + _apply_cascade on real board (1 undo); commits valid real-board Kanban phase change via set_task_phase + save_atomic rollback + _warn_history_error + collapsed-rail neighbor relocation + recompose_lens/refresh_view + say_outcome + _say_ready (1 undo); restores prior_outcome on no-op or invalid drop",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp._board_drag_end"
+    },
+    {
+      "name": "TaskboardApp.action_focus_exit",
+      "reqs": [
+        "LLR-6405.4",
+        "LLR-6406.3"
+      ],
+      "in": [
+        {
+          "kind": "self",
+          "type": "TaskboardApp",
+          "name": "self",
+          "default": null
+        }
+      ],
+      "out": {
+        "type": "None",
+        "names": [],
+        "raw": "None"
+      },
+      "module": "taskboard/app.py",
+      "examples": [
+        "(TC-8404) Escape during active Kanban drag with search_query active cancels drag while preserving `search_query` and `focused_project_id`"
+      ],
+      "modify": [],
+      "assign": [],
+      "func": "checks self._drag first and calls self._drag_cancel() before tray, drawer, search, focus, or lens exit so pressing Escape during a drag cancels only the drag",
+      "volatile": [],
+      "oracle": [],
+      "key": "TaskboardApp.action_focus_exit"
+    }
+  ],
+  "calls": [
+    {
+      "caller": "BoardView.on_click",
+      "callee": "TaskboardApp._board_click",
+      "sites": [
+        "taskboard/app.py:165"
+      ]
+    },
+    {
+      "caller": "BoardView.on_click",
+      "callee": "TaskboardApp._board_context_menu",
+      "sites": [
+        "taskboard/app.py:171"
+      ]
+    },
+    {
+      "caller": "BoardView.on_click",
+      "callee": "TaskboardApp._consume_suppressed_click",
+      "sites": [
+        "taskboard/app.py:162"
+      ]
+    },
+    {
+      "caller": "BoardView.on_leave",
+      "callee": "TaskboardApp._board_hover_clear",
+      "sites": [
+        "taskboard/app.py:222"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_down",
+      "callee": "TaskboardApp._board_drag_start",
+      "sites": [
+        "taskboard/app.py:148"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_down",
+      "callee": "TaskboardApp._drag_cancel",
+      "sites": [
+        "taskboard/app.py:146"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_move",
+      "callee": "TaskboardApp._board_drag_move",
+      "sites": [
+        "taskboard/app.py:187"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_move",
+      "callee": "TaskboardApp._board_hover",
+      "sites": [
+        "taskboard/app.py:190"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_release",
+      "callee": "TaskboardApp._drag_cancel",
+      "sites": [
+        "taskboard/app.py:217"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_up",
+      "callee": "TaskboardApp._board_drag_end",
+      "sites": [
+        "taskboard/app.py:211"
+      ]
+    },
+    {
+      "caller": "BoardView.on_mouse_up",
+      "callee": "TaskboardApp._drag_cancel",
+      "sites": [
+        "taskboard/app.py:201"
+      ]
+    },
+    {
+      "caller": "CalendarModal.on_click",
+      "callee": "CalendarModal._title_text",
+      "sites": [
+        "taskboard/modals.py:425",
+        "taskboard/modals.py:488"
+      ]
+    },
+    {
+      "caller": "CalendarModal.on_click",
+      "callee": "calendar_day_at",
+      "sites": [
+        "taskboard/modals.py:472"
+      ]
+    },
+    {
+      "caller": "CalendarModal.on_click",
+      "callee": "calendar_month_arrow_at",
+      "sites": [
+        "taskboard/modals.py:488"
+      ]
+    },
+    {
+      "caller": "KeyBar.on_click",
+      "callee": "bar_hit_map",
+      "sites": [
+        "taskboard/keymap.py:579"
+      ]
+    },
+    {
+      "caller": "StatusLine.clear",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/ribbon.py:194"
+      ]
+    },
+    {
+      "caller": "StatusLine.on_click",
+      "callee": "undo_suffix_span",
+      "sites": [
+        "taskboard/ribbon.py:209"
+      ]
+    },
+    {
+      "caller": "StatusLine.set_hover",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/ribbon.py:174"
+      ]
+    },
+    {
+      "caller": "StatusLine.show",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/ribbon.py:187"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_click",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/app.py:3842"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_click",
+      "callee": "StatusLine.show",
+      "sites": [
+        "taskboard/app.py:4199"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_click",
+      "callee": "TaskboardApp._clear_outcome",
+      "sites": [
+        "taskboard/app.py:4184"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_click",
+      "callee": "TaskboardApp.refresh_view",
+      "sites": [
+        "taskboard/app.py:3573",
+        "taskboard/app.py:3710",
+        "taskboard/app.py:4098",
+        "taskboard/app.py:4194",
+        "taskboard/app.py:5659",
+        "taskboard/app.py:6739",
+        "taskboard/app.py:6759",
+        "taskboard/app.py:6769",
+        "taskboard/app.py:6780",
+        "taskboard/app.py:7118",
+        "taskboard/app.py:7226",
+        "taskboard/app.py:7332",
+        "taskboard/app.py:7340",
+        "taskboard/app.py:7381",
+        "taskboard/app.py:7441",
+        "taskboard/app.py:7531",
+        "taskboard/app.py:7536",
+        "taskboard/app.py:7541",
+        "taskboard/app.py:7574",
+        "taskboard/app.py:7697"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_click",
+      "callee": "TaskboardApp.say_outcome",
+      "sites": [
+        "taskboard/app.py:4283",
+        "taskboard/app.py:7546"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_click",
+      "callee": "hit_at",
+      "sites": [
+        "taskboard/app.py:6722"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_context_menu",
+      "callee": "TaskboardApp._board_hover_clear",
+      "sites": [
+        "taskboard/app.py:6636"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_context_menu",
+      "callee": "TaskboardApp._context_menu_items",
+      "sites": [
+        "taskboard/app.py:6633"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_context_menu",
+      "callee": "TaskboardApp.refresh_view",
+      "sites": [
+        "taskboard/app.py:6642"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_context_menu",
+      "callee": "hit_at",
+      "sites": [
+        "taskboard/app.py:6627"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/app.py:3842"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "StatusLine.clear",
+      "sites": [
+        "taskboard/app.py:6806"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "StatusLine.show",
+      "sites": [
+        "taskboard/app.py:6804"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "TaskboardApp.refresh_view",
+      "sites": [
+        "taskboard/app.py:3580",
+        "taskboard/app.py:3604",
+        "taskboard/app.py:5993",
+        "taskboard/app.py:6000",
+        "taskboard/app.py:7068",
+        "taskboard/app.py:7086"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "TaskboardApp.say_outcome",
+      "sites": [
+        "taskboard/app.py:5824",
+        "taskboard/app.py:7069",
+        "taskboard/app.py:7088",
+        "taskboard/app.py:7090"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "gantt_drag_delta",
+      "sites": [
+        "taskboard/app.py:7011"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_end",
+      "callee": "kanban_col_at",
+      "sites": [
+        "taskboard/app.py:7032"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_move",
+      "callee": "StatusLine.show",
+      "sites": [
+        "taskboard/app.py:6946",
+        "taskboard/app.py:6952",
+        "taskboard/app.py:6973",
+        "taskboard/app.py:6977",
+        "taskboard/app.py:6983",
+        "taskboard/app.py:6986",
+        "taskboard/app.py:6988"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_move",
+      "callee": "TaskboardApp._drag_cancel",
+      "sites": [
+        "taskboard/app.py:6923",
+        "taskboard/app.py:6935"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_move",
+      "callee": "gantt_drag_delta",
+      "sites": [
+        "taskboard/app.py:6943"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_move",
+      "callee": "kanban_col_at",
+      "sites": [
+        "taskboard/app.py:6975"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_start",
+      "callee": "gantt_drag_mode",
+      "sites": [
+        "taskboard/app.py:6863"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_start",
+      "callee": "hit_at",
+      "sites": [
+        "taskboard/app.py:6894"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_drag_start",
+      "callee": "kanban_col_at",
+      "sites": [
+        "taskboard/app.py:6893"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_hover",
+      "callee": "StatusLine.set_hover",
+      "sites": [
+        "taskboard/app.py:6675",
+        "taskboard/app.py:6707"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_hover",
+      "callee": "TaskboardApp._board_hover_clear",
+      "sites": [
+        "taskboard/app.py:6664"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_hover",
+      "callee": "hit_at",
+      "sites": [
+        "taskboard/app.py:6666"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_hover_clear",
+      "callee": "StatusLine.set_hover",
+      "sites": [
+        "taskboard/app.py:6658"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._board_wheel",
+      "callee": "TaskboardApp.refresh_view",
+      "sites": [
+        "taskboard/app.py:5117",
+        "taskboard/app.py:5124",
+        "taskboard/app.py:5130",
+        "taskboard/app.py:5136"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._clear_outcome",
+      "callee": "StatusLine.clear",
+      "sites": [
+        "taskboard/app.py:4565"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._drag_cancel",
+      "callee": "StatusLine.clear",
+      "sites": [
+        "taskboard/app.py:6806"
+      ]
+    },
+    {
+      "caller": "TaskboardApp._drag_cancel",
+      "callee": "StatusLine.show",
+      "sites": [
+        "taskboard/app.py:6804"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.action_focus_exit",
+      "callee": "TaskboardApp._drag_cancel",
+      "sites": [
+        "taskboard/app.py:7744"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.action_focus_exit",
+      "callee": "TaskboardApp.refresh_view",
+      "sites": [
+        "taskboard/app.py:3573",
+        "taskboard/app.py:7125",
+        "taskboard/app.py:7763",
+        "taskboard/app.py:7769"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.refresh_view",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/app.py:3842"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.refresh_view",
+      "callee": "TaskboardApp._board_hover_clear",
+      "sites": [
+        "taskboard/app.py:6518"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.refresh_view",
+      "callee": "TaskboardApp._drag_cancel",
+      "sites": [
+        "taskboard/app.py:6464"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.refresh_view",
+      "callee": "render_view",
+      "sites": [
+        "taskboard/app.py:6490"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.say_outcome",
+      "callee": "StatusLine._paint",
+      "sites": [
+        "taskboard/app.py:3842"
+      ]
+    },
+    {
+      "caller": "TaskboardApp.say_outcome",
+      "callee": "StatusLine.show",
+      "sites": [
+        "taskboard/app.py:4551"
+      ]
+    },
+    {
+      "caller": "Viewport.on_mouse_scroll_down",
+      "callee": "TaskboardApp._board_wheel",
+      "sites": [
+        "taskboard/app.py:248"
+      ]
+    },
+    {
+      "caller": "Viewport.on_mouse_scroll_up",
+      "callee": "TaskboardApp._board_wheel",
+      "sites": [
+        "taskboard/app.py:242"
+      ]
+    },
+    {
+      "caller": "_focus_cards",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:5831"
+      ]
+    },
+    {
+      "caller": "_focus_images",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:6466",
+        "taskboard/views.py:6479"
+      ]
+    },
+    {
+      "caller": "_focus_inspector",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:6411",
+        "taskboard/views.py:6413"
+      ]
+    },
+    {
+      "caller": "_focus_review",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:6167",
+        "taskboard/views.py:6170"
+      ]
+    },
+    {
+      "caller": "_focus_stale",
+      "callee": "_focus_tiles",
+      "sites": [
+        "taskboard/views.py:6198"
+      ]
+    },
+    {
+      "caller": "_focus_tiles",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:6049"
+      ]
+    },
+    {
+      "caller": "_gantt_frame",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:4103",
+        "taskboard/views.py:4323",
+        "taskboard/views.py:4325",
+        "taskboard/views.py:4327"
+      ]
+    },
+    {
+      "caller": "_gantt_frame",
+      "callee": "_shift_hit_map",
+      "sites": [
+        "taskboard/views.py:4349"
+      ]
+    },
+    {
+      "caller": "_gantt_frame",
+      "callee": "_task_bar_bounds",
+      "sites": [
+        "taskboard/views.py:4330"
+      ]
+    },
+    {
+      "caller": "_grid_render",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:1530"
+      ]
+    },
+    {
+      "caller": "_kanban_grouped",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:7820",
+        "taskboard/views.py:7822",
+        "taskboard/views.py:7915"
+      ]
+    },
+    {
+      "caller": "_kanban_lanes",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:8172",
+        "taskboard/views.py:8250"
+      ]
+    },
+    {
+      "caller": "_kanban_matrix",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:8069",
+        "taskboard/views.py:8074"
+      ]
+    },
+    {
+      "caller": "render_chainmap",
+      "callee": "StatusLine.clear",
+      "sites": [
+        "taskboard/views.py:8644"
+      ]
+    },
+    {
+      "caller": "render_chainmap",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:8785",
+        "taskboard/views.py:8793"
+      ]
+    },
+    {
+      "caller": "render_focus",
+      "callee": "_focus_cards",
+      "sites": [
+        "taskboard/views.py:6531"
+      ]
+    },
+    {
+      "caller": "render_focus",
+      "callee": "_focus_images",
+      "sites": [
+        "taskboard/views.py:6525"
+      ]
+    },
+    {
+      "caller": "render_focus",
+      "callee": "_focus_inspector",
+      "sites": [
+        "taskboard/views.py:6522"
+      ]
+    },
+    {
+      "caller": "render_focus",
+      "callee": "_focus_review",
+      "sites": [
+        "taskboard/views.py:6505"
+      ]
+    },
+    {
+      "caller": "render_focus",
+      "callee": "_focus_stale",
+      "sites": [
+        "taskboard/views.py:6510"
+      ]
+    },
+    {
+      "caller": "render_focus",
+      "callee": "_focus_tiles",
+      "sites": [
+        "taskboard/views.py:6528"
+      ]
+    },
+    {
+      "caller": "render_gantt",
+      "callee": "_gantt_frame",
+      "sites": [
+        "taskboard/views.py:4005"
+      ]
+    },
+    {
+      "caller": "render_kanban",
+      "callee": "_kanban_grouped",
+      "sites": [
+        "taskboard/views.py:8275"
+      ]
+    },
+    {
+      "caller": "render_kanban",
+      "callee": "_kanban_lanes",
+      "sites": [
+        "taskboard/views.py:8271"
+      ]
+    },
+    {
+      "caller": "render_kanban",
+      "callee": "_kanban_matrix",
+      "sites": [
+        "taskboard/views.py:8268"
+      ]
+    },
+    {
+      "caller": "render_setup",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:11047",
+        "taskboard/views.py:11051"
+      ]
+    },
+    {
+      "caller": "render_swimlanes",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:2251"
+      ]
+    },
+    {
+      "caller": "render_swimlanes",
+      "callee": "_grid_render",
+      "sites": [
+        "taskboard/views.py:2201"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:10702"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "_shift_hit_map",
+      "sites": [
+        "taskboard/views.py:10629",
+        "taskboard/views.py:10651",
+        "taskboard/views.py:10671"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "render_chainmap",
+      "sites": [
+        "taskboard/views.py:10683"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "render_focus",
+      "sites": [
+        "taskboard/views.py:10615"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "render_gantt",
+      "sites": [
+        "taskboard/views.py:10664",
+        "taskboard/views.py:10674"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "render_kanban",
+      "sites": [
+        "taskboard/views.py:10622",
+        "taskboard/views.py:10632"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "render_setup",
+      "sites": [
+        "taskboard/views.py:10695"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "render_swimlanes",
+      "sites": [
+        "taskboard/views.py:10679",
+        "taskboard/views.py:10698 (ref)"
+      ]
+    },
+    {
+      "caller": "render_view",
+      "callee": "stage_gantt",
+      "sites": [
+        "taskboard/views.py:10640"
+      ]
+    },
+    {
+      "caller": "stage_gantt",
+      "callee": "_add_hit",
+      "sites": [
+        "taskboard/views.py:5452",
+        "taskboard/views.py:5517",
+        "taskboard/views.py:5524"
+      ]
+    },
+    {
+      "caller": "stage_gantt",
+      "callee": "_task_bar_bounds",
+      "sites": [
+        "taskboard/views.py:5520"
+      ]
+    }
+  ],
+  "top_level_sites": {
+    "render_view": [
+      ".fast-dev-flow/probes/_probe_collision.py:33",
+      ".fast-dev-flow/probes/_probe_gantt.py:37",
+      ".fast-dev-flow/probes/_probe_premises.py:62",
+      "prototypes/kanban_ideas/proto.py:39"
+    ],
+    "StatusLine.clear": [
+      ".fast-dev-flow/probes/_probe_cost.py:21",
+      ".fast-dev-flow/probes/_probe_identity.py:21",
+      "prototypes/build_languages_html.py:100",
+      "prototypes/build_languages_html.py:94",
+      "prototypes/capture_round/proto.py:1239",
+      "prototypes/capture_round/proto.py:1241",
+      "prototypes/capture_round/proto.py:394",
+      "prototypes/milestone_marks/proto.py:920",
+      "prototypes/milestone_marks/proto.py:969",
+      "prototypes/milestone_marks/proto.py:973",
+      "prototypes/milestone_row/proto.py:148",
+      "prototypes/milestone_row/proto.py:307",
+      "prototypes/people_round/proto.py:1092",
+      "prototypes/verify_language.py:5670",
+      "prototypes/verify_language.py:5671",
+      "prototypes/verify_language.py:5698",
+      "prototypes/verify_language.py:5703",
+      "prototypes/verify_language.py:6521",
+      "taskboard/marks.py:63",
+      "taskboard/people.py:120",
+      "taskboard/plan_view.py:910",
+      "taskboard/postmortem_view.py:1052"
+    ],
+    "render_swimlanes": [
+      ".fast-dev-flow/probes/_probe_cost.py:75",
+      ".fast-dev-flow/probes/_probe_identity.py:69"
+    ],
+    "TaskboardApp.refresh_view": [
+      "prototypes/backlog_round/proto.py:193",
+      "prototypes/backlog_round/proto.py:689",
+      "prototypes/backlog_round/proto.py:695",
+      "prototypes/capture_round/proto.py:1016",
+      "prototypes/capture_round/proto.py:1429",
+      "prototypes/capture_round/proto.py:570",
+      "prototypes/kanban_priority/proto.py:232",
+      "prototypes/milestone_marks/proto.py:917",
+      "prototypes/milestone_marks/proto.py:922",
+      "prototypes/milestone_marks/proto.py:944",
+      "prototypes/milestone_row/proto.py:388",
+      "prototypes/multi_board/app_capture.py:80",
+      "prototypes/multi_board/mb_proto.py:753",
+      "prototypes/multi_board/mb_proto.py:970",
+      "prototypes/people_round/proto.py:1068",
+      "taskboard/app.py:1066",
+      "taskboard/app.py:1095",
+      "taskboard/app.py:137",
+      "taskboard/app.py:1628",
+      "taskboard/app.py:1646",
+      "taskboard/app.py:238",
+      "taskboard/app.py:2672",
+      "taskboard/app.py:2726",
+      "taskboard/app.py:2924",
+      "taskboard/app.py:2978",
+      "taskboard/app.py:3477",
+      "taskboard/app.py:3551",
+      "taskboard/app.py:4252",
+      "taskboard/app.py:4407",
+      "taskboard/app.py:4433",
+      "taskboard/app.py:4532",
+      "taskboard/app.py:4813",
+      "taskboard/app.py:5151",
+      "taskboard/app.py:5157",
+      "taskboard/app.py:5163",
+      "taskboard/app.py:5225",
+      "taskboard/app.py:5286",
+      "taskboard/app.py:5293",
+      "taskboard/app.py:5348",
+      "taskboard/app.py:5375",
+      "taskboard/app.py:5439",
+      "taskboard/app.py:5510",
+      "taskboard/app.py:5522",
+      "taskboard/app.py:5802",
+      "taskboard/app.py:5809",
+      "taskboard/app.py:6048",
+      "taskboard/app.py:6068",
+      "taskboard/app.py:6119",
+      "taskboard/app.py:7199",
+      "taskboard/app.py:7305",
+      "taskboard/app.py:7324",
+      "taskboard/app.py:7453",
+      "taskboard/app.py:7467",
+      "taskboard/app.py:7482",
+      "taskboard/app.py:7488",
+      "taskboard/app.py:7498",
+      "taskboard/app.py:7504",
+      "taskboard/app.py:7513",
+      "taskboard/app.py:7590",
+      "taskboard/app.py:7613",
+      "taskboard/app.py:7622",
+      "taskboard/app.py:7631",
+      "taskboard/app.py:7680",
+      "taskboard/app.py:7735",
+      "taskboard/app.py:7793",
+      "taskboard/app.py:7851",
+      "taskboard/app.py:7863",
+      "taskboard/app.py:7988",
+      "taskboard/app.py:7995",
+      "taskboard/app.py:8028",
+      "taskboard/app.py:8160",
+      "taskboard/app.py:8190",
+      "taskboard/app.py:8216",
+      "taskboard/app.py:8267",
+      "taskboard/app.py:8271",
+      "taskboard/app.py:8449",
+      "taskboard/app.py:8646",
+      "taskboard/app.py:8726",
+      "taskboard/app.py:8802",
+      "taskboard/app.py:8806",
+      "taskboard/modals.py:2393",
+      "taskboard/modals.py:2513",
+      "taskboard/modals.py:2529",
+      "taskboard/modals.py:3872"
+    ],
+    "render_gantt": [
+      "prototypes/capture_gantt_shipped.py:39",
+      "prototypes/next_level/capture.py:100 (ref)",
+      "prototypes/next_level/proto.py:209"
+    ],
+    "TaskboardApp.__init__": [
+      "prototypes/edit_modal/measure_real.py:44",
+      "prototypes/multi_board/app_capture.py:66",
+      "prototypes/present_portfolio/app_capture.py:330",
+      "prototypes/present_portfolio/app_capture.py:367",
+      "prototypes/present_rulers/app_capture.py:216",
+      "prototypes/present_rulers/legend_proto.py:95",
+      "prototypes/present_views/app_capture.py:141",
+      "prototypes/verify_aperture.py:103",
+      "prototypes/verify_aperture.py:188",
+      "prototypes/verify_aperture.py:324",
+      "prototypes/verify_aperture.py:388",
+      "prototypes/verify_aperture.py:400",
+      "prototypes/verify_aperture.py:465",
+      "prototypes/verify_aperture.py:699",
+      "prototypes/verify_language.py:680",
+      "taskboard/__main__.py:30",
+      "taskboard/__main__.py:34"
+    ],
+    "render_kanban": [
+      "prototypes/edit_modal/measure_real.py:77",
+      "prototypes/kanban_priority/proto.py:202",
+      "prototypes/next_level/capture.py:85",
+      "prototypes/next_level/capture.py:97 (ref)",
+      "prototypes/next_level/proto.py:258"
+    ],
+    "_gantt_frame": [
+      "prototypes/milestone_row/proto.py:524",
+      "taskboard/views.py:11470",
+      "taskboard/views.py:11658"
+    ],
+    "_focus_tiles": [
+      "prototypes/next_level/proto.py:409"
+    ],
+    "StatusLine._paint": [
+      "taskboard/app.py:1541",
+      "taskboard/ribbon.py:177",
+      "taskboard/ribbon.py:180",
+      "taskboard/ribbon.py:285",
+      "taskboard/ribbon.py:329"
+    ],
+    "TaskboardApp.say_outcome": [
+      "taskboard/app.py:4244",
+      "taskboard/app.py:5230",
+      "taskboard/app.py:5329",
+      "taskboard/app.py:5332",
+      "taskboard/app.py:5378",
+      "taskboard/app.py:5385",
+      "taskboard/app.py:5511",
+      "taskboard/app.py:5523",
+      "taskboard/app.py:6225",
+      "taskboard/app.py:6247",
+      "taskboard/app.py:6288",
+      "taskboard/app.py:6365",
+      "taskboard/app.py:6436",
+      "taskboard/app.py:8649",
+      "taskboard/app.py:8729"
+    ],
+    "TaskboardApp._clear_outcome": [
+      "taskboard/app.py:6268",
+      "taskboard/app.py:6438"
+    ],
+    "CalendarModal._title_text": [
+      "taskboard/modals.py:399"
+    ],
+    "StatusLine.show": [
+      "taskboard/plan_view.py:915"
+    ]
+  },
+  "findings": [
+    {
+      "kind": "info_nodes_replaced",
+      "where": "graphs",
+      "msg": "10 replaced by a later graph: `_gantt_frame`, `stage_gantt`, `_kanban_grouped`, `_kanban_lanes`, `BoardView.on_click`, `TaskboardApp.__init__`, `TaskboardApp.refresh_view`, `TaskboardApp._board_click`, `_shift_hit_map`, `BoardView.on_mouse_move`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1274",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1274",
+      "msg": "parameter `y: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1274",
+      "msg": "parameter `x0: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1274",
+      "msg": "parameter `x1: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1274",
+      "msg": "parameter `kind: str` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:1274",
+      "msg": "`target` has no annotation (graph: `Optional[dict] hit_map, int y, int x0, int x1, str kind, Any`)"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1284",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1284",
+      "msg": "parameter `delta: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:1284",
+      "msg": "`min_y`: graph `Optional[dict] hit_map, int delta, int` vs code `int`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:1284",
+      "msg": "`min_y`: graph no default vs code default `0`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1313",
+      "msg": "parameter `hit_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1313",
+      "msg": "parameter `x: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:1313",
+      "msg": "`y` has no annotation (graph: `Any hit_map, Any x, Any`)"
+    },
+    {
+      "kind": "output_type_mismatch",
+      "where": "taskboard/views.py:1313",
+      "msg": "graph `Optional[tuple]` vs code `tuple[str, object] | None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `mode: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `presentation: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `tick: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `kanban_sort: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `kanban_group: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `kanban_collapsed: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `kanban_focus: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `gantt_focus: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `gantt_previous: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `lanes_presentation: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `focus_presentation: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `gantt_presentation: str` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `search_query: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `team_state: TeamState | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `team_filter: str` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `setup_state: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `stage_sel: tuple | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10596",
+      "msg": "parameter `stage_rows: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:10596",
+      "msg": "`hit_map`: graph `str mode, Board board, bool show_archived, Optional[str] selected_id, Optional[dict] line_map, Optional[dict]` vs code `dict | None`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:10596",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `tick: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:2186",
+      "msg": "parameter `presentation: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:2186",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, int tick, str presentation, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:2186",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `show_archived: bool` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `width: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `height: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `sweep: float` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1470",
+      "msg": "parameter `line_map: dict[str, int] | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:1470",
+      "msg": "`hit_map`: graph `Board board, bool show_archived, Optional[str] selected_id, date today, int width, int height, Optional[dict] line_map, Optional[dict]` vs code `dict | None`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:1470",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `tick: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `focus: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `previous: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:3998",
+      "msg": "parameter `staged_hint: bool` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:3998",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, int tick, Optional[str] focus, Optional[str] previous, bool staged_hint, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:3998",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `tick: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `focus: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `previous: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `pinned_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `done_rows: bool` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:4020",
+      "msg": "parameter `staged_hint: bool` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:4020",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, int tick, Optional[str] focus, Optional[str] previous, Optional[str] pinned_id, bool done_rows, bool staged_hint, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:4020",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "info_output_untyped_in_code",
+      "where": "taskboard/views.py:4020",
+      "msg": "graph `tuple`, no return annotation"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `scope: StageScope` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `sel: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `today: date | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `width: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `height: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `search_query: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5406",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:5406",
+      "msg": "`hit_map`: graph `Board board, StageScope scope, Any sel, Optional[date] today, int width, int height, Optional[str] search_query, Optional[dict] line_map, Optional[dict]` vs code `dict | None`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:5406",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:5406",
+      "msg": "output: graph `tuple` vs code `tuple[Text, dict]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `presentation: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `sort: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `group: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `collapsed: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8260",
+      "msg": "parameter `focus: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:8260",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, str presentation, str sort, str group, bool collapsed, Optional[str] focus, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:8260",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `w: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `sort: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `group: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `collapsed: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:7769",
+      "msg": "parameter `focus: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:7769",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, date today, int w, int height, Optional[dict] line_map, str sort, str group, bool collapsed, Optional[str] focus, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:7769",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:7769",
+      "msg": "output: graph `tuple` vs code `tuple[list[str], int]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `w: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `sort: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `group: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `collapsed: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8117",
+      "msg": "parameter `focus: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:8117",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, date today, int w, int height, Optional[dict] line_map, str sort, str group, bool collapsed, Optional[str] focus, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:8117",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:8117",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `w: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8019",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:8019",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, date today, int w, int height, Optional[dict] line_map, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:8019",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:8019",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6486",
+      "msg": "parameter `presentation: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:6486",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, str presentation, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:6486",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `tasks: list[Task]` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `inner: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `show_project_headers: bool` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5870",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:5870",
+      "msg": "`base_y`: graph `Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, bool show_project_headers, Optional[dict] hit_map, int` vs code `int`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:5870",
+      "msg": "`base_y`: graph no default vs code default `0`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:5870",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `tasks: list[Task]` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `inner: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:5796",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:5796",
+      "msg": "`base_y`: graph `Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int` vs code `int`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:5796",
+      "msg": "`base_y`: graph no default vs code default `0`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:5796",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_code",
+      "where": "taskboard/views.py:6060",
+      "msg": "graph input `base_y` not a parameter of `_focus_review`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `tasks: list[Task]` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `inner: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6060",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:6060",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6176",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6176",
+      "msg": "parameter `tasks: list[Task]` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6176",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6176",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6176",
+      "msg": "parameter `inner: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6176",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:6176",
+      "msg": "`hit_map`: graph `Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict]` vs code `dict | None`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:6176",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:6176",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `tasks: list[Task]` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `inner: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6369",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:6369",
+      "msg": "`base_y`: graph `Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int` vs code `int`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:6369",
+      "msg": "`base_y`: graph no default vs code default `0`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:6369",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `board: Board` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `tasks: list[Task]` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `selected_id: str | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `today: date` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `inner: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `line_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:6444",
+      "msg": "parameter `hit_map: dict | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:6444",
+      "msg": "`base_y`: graph `Board board, list tasks, Optional[str] selected_id, date today, int inner, Optional[dict] line_map, Optional[dict] hit_map, int` vs code `int`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:6444",
+      "msg": "`base_y`: graph no default vs code default `0`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/views.py:6444",
+      "msg": "output: graph `list` vs code `list[str]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `show_archived: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `selected_id: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `today: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `width: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `height: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:8635",
+      "msg": "parameter `line_map: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:8635",
+      "msg": "`hit_map` has no annotation (graph: `Board board, bool show_archived, Optional[str] selected_id, Optional[date] today, int width, int height, Optional[dict] line_map, Optional[dict]`)"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:8635",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10805",
+      "msg": "parameter `setup_state: dict | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10805",
+      "msg": "parameter `board: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10805",
+      "msg": "parameter `width: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10805",
+      "msg": "parameter `height: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:10805",
+      "msg": "parameter `team_state: TeamState | None` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:10805",
+      "msg": "`hit_map`: graph `Optional[dict] setup_state, Board board, int width, int height, Optional[TeamState] team_state, Optional[dict]` vs code `dict | None`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/views.py:10805",
+      "msg": "`hit_map`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/keymap.py:523",
+      "msg": "parameter `width: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/keymap.py:523",
+      "msg": "parameter `view: str` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/keymap.py:523",
+      "msg": "`layer`: graph `int width, str view, str` vs code `str`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/keymap.py:523",
+      "msg": "`layer`: graph no default vs code default `'more'`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/keymap.py:523",
+      "msg": "output: graph `list` vs code `list[tuple[int, int, Key]]`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/keymap.py:566",
+      "msg": "`event`: graph `Click` vs code `events.Click`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:3176",
+      "msg": "parameter `board_path: str | Path | None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:3176",
+      "msg": "parameter `team_sync_interval: float` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:3176",
+      "msg": "`registry`: graph `TaskboardApp self, Any board_path, float team_sync_interval, Any` vs code `Registry | None`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/app.py:3176",
+      "msg": "`registry`: graph no default vs code default `None`"
+    },
+    {
+      "kind": "output_type_mismatch",
+      "where": "taskboard/app.py:3176",
+      "msg": "constructor node: graph `None` vs class `TaskboardApp`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:152",
+      "msg": "`event`: graph `BoardView self, Click` vs code `events.Click`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6709",
+      "msg": "parameter `x: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6709",
+      "msg": "parameter `y: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:6709",
+      "msg": "`chain`: graph `TaskboardApp self, int x, int y, int` vs code `int`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/app.py:6709",
+      "msg": "`chain`: graph no default vs code default `1`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:240",
+      "msg": "`event`: graph `MouseScrollUp` vs code `events.MouseScrollUp`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:246",
+      "msg": "`event`: graph `MouseScrollDown` vs code `events.MouseScrollDown`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/ribbon.py:53",
+      "msg": "parameter `text: str` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/ribbon.py:53",
+      "msg": "parameter `undo: bool` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/ribbon.py:53",
+      "msg": "`width`: graph `str text, bool undo, Any` vs code `int`"
+    },
+    {
+      "kind": "output_type_mismatch",
+      "where": "taskboard/ribbon.py:53",
+      "msg": "graph `Optional[tuple]` vs code `tuple[int, int] | None`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/ribbon.py:165",
+      "msg": "`text`: graph `StatusLine self, str` vs code `str`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/ribbon.py:182",
+      "msg": "parameter `text: str` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/ribbon.py:182",
+      "msg": "`undo`: graph `StatusLine self, str text, bool` vs code `bool`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/ribbon.py:182",
+      "msg": "`undo`: graph no default vs code default `True`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/ribbon.py:196",
+      "msg": "`event`: graph `StatusLine self, Click` vs code `events.Click`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/ribbon.py:293",
+      "msg": "`event`: graph `Counter self, Click` vs code `events.Click`"
+    },
+    {
+      "kind": "graph_node_without_mark",
+      "where": "taskboard/modals.py",
+      "msg": "`ContextMenu`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/modals.py:170",
+      "msg": "parameter `year: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/modals.py:170",
+      "msg": "parameter `month: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/modals.py:170",
+      "msg": "parameter `x: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/modals.py:170",
+      "msg": "`y` has no annotation (graph: `int year, int month, Any x, Any`)"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/modals.py:189",
+      "msg": "parameter `title_plain: str` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/modals.py:189",
+      "msg": "parameter `x: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/modals.py:189",
+      "msg": "`y` has no annotation (graph: `str title_plain, Any x, Any`)"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/modals.py:447",
+      "msg": "`event`: graph `CalendarModal self, Click` vs code `events.Click`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:174",
+      "msg": "`event`: graph `BoardView self, MouseMove` vs code `events.MouseMove`"
+    },
+    {
+      "kind": "input_missing_in_code",
+      "where": "taskboard/app.py:219",
+      "msg": "graph input `event` not a parameter of `BoardView.on_leave`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:219",
+      "msg": "parameter `_event: events.Leave` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:4542",
+      "msg": "parameter `text: str` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:4542",
+      "msg": "`undo`: graph `TaskboardApp self, str text, bool` vs code `bool`"
+    },
+    {
+      "kind": "default_mismatch",
+      "where": "taskboard/app.py:4542",
+      "msg": "`undo`: graph no default vs code default `True`"
+    },
+    {
+      "kind": "info_type_loose",
+      "where": "taskboard/app.py:6602",
+      "msg": "output: graph `list` vs code `list[tuple[str, str, str]]`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6622",
+      "msg": "parameter `x: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6622",
+      "msg": "parameter `y: int` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6622",
+      "msg": "parameter `screen_x: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:6622",
+      "msg": "`screen_y`: graph `TaskboardApp self, int x, int y, int screen_x, int` vs code `int`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6660",
+      "msg": "parameter `x: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:6660",
+      "msg": "`y`: graph `TaskboardApp self, int x, int` vs code `int`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1338",
+      "msg": "parameter `t: Task` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1338",
+      "msg": "parameter `ax: GanttAxis` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/views.py:1338",
+      "msg": "`field_x0`: graph `Task t, GanttAxis ax, int` vs code `int`"
+    },
+    {
+      "kind": "output_type_mismatch",
+      "where": "taskboard/views.py:1338",
+      "msg": "graph `Optional[tuple]` vs code `tuple[int, int] | None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1370",
+      "msg": "parameter `hit_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1370",
+      "msg": "parameter `x: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:1370",
+      "msg": "`y` has no annotation (graph: `Any hit_map, Any x, Any`)"
+    },
+    {
+      "kind": "output_type_mismatch",
+      "where": "taskboard/views.py:1370",
+      "msg": "graph `Optional[tuple]` vs code `tuple[str, str] | None`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1399",
+      "msg": "parameter `hit_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1399",
+      "msg": "parameter `start_x: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:1399",
+      "msg": "`cur_x` has no annotation (graph: `Any hit_map, Any start_x, Any`)"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1434",
+      "msg": "parameter `hit_map: None` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/views.py:1434",
+      "msg": "parameter `x: None` not in graph"
+    },
+    {
+      "kind": "info_input_untyped_in_code",
+      "where": "taskboard/views.py:1434",
+      "msg": "`y` has no annotation (graph: `Any hit_map, Any x, Any`)"
+    },
+    {
+      "kind": "output_type_mismatch",
+      "where": "taskboard/views.py:1434",
+      "msg": "graph `Optional[tuple]` vs code `tuple[str, bool] | None`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:139",
+      "msg": "`event`: graph `BoardView self, MouseDown` vs code `events.MouseDown`"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:192",
+      "msg": "`event`: graph `BoardView self, MouseUp` vs code `events.MouseUp`"
+    },
+    {
+      "kind": "input_missing_in_code",
+      "where": "taskboard/app.py:214",
+      "msg": "graph input `event` not a parameter of `BoardView.on_mouse_release`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:214",
+      "msg": "parameter `_event: events.MouseRelease` not in graph"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6842",
+      "msg": "parameter `x: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:6842",
+      "msg": "`y`: graph `TaskboardApp self, int x, int` vs code `int`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6916",
+      "msg": "parameter `x: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:6916",
+      "msg": "`y`: graph `TaskboardApp self, int x, int` vs code `int`"
+    },
+    {
+      "kind": "input_missing_in_graph",
+      "where": "taskboard/app.py:6990",
+      "msg": "parameter `x: int` not in graph"
+    },
+    {
+      "kind": "input_type_mismatch",
+      "where": "taskboard/app.py:6990",
+      "msg": "`y`: graph `TaskboardApp self, int x, int` vs code `int`"
+    }
+  ],
+  "parse_failures": []
+}

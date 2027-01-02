@@ -290,6 +290,7 @@ INVENTORY: dict[str, dict[str, str]] = {
     "ColourPalette": {},   # the notes' colour palette (batch 2026-11-01-v3-incC, TC-4278): keys only
     "ReviewList": {},      # the capture view's batch review on alt+a (Inc K, P-V-5): keys only
     "TagPicker": {},       # the `#` tag picker (batch 2026-12-17-batch-01, incT3): keys only, four priority keys
+    "ContextMenu": {},     # right-click KEYMAP context menu (batch 2027-01-01-batch-14, inc14b, E3 F-2): zero buttons
 }
 
 
